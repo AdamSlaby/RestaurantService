@@ -150,6 +150,7 @@ const routes: Routes = [
       {
         path: 'menu',
         component: MenuPageComponent,
+        canActivate: [AuthenticationGuard],
         data: {
           role: [
             "admin"
@@ -159,6 +160,7 @@ const routes: Routes = [
       {
         path: 'orders',
         component: OrderPageComponent,
+        canActivate: [AuthenticationGuard],
         data: {
           role: [
             "admin", "manager", "waiter"
@@ -168,6 +170,7 @@ const routes: Routes = [
       {
         path: 'invoices',
         component: InvoicesComponent,
+        canActivate: [AuthenticationGuard],
         data: {
           role: [
             "admin", "manager"
@@ -177,6 +180,7 @@ const routes: Routes = [
       {
         path: 'restaurant',
         component: RestaurantComponent,
+        canActivate: [AuthenticationGuard],
         data: {
           role: [
             "admin"
@@ -186,6 +190,7 @@ const routes: Routes = [
       {
         path: 'supply',
         component: SupplyPageComponent,
+        canActivate: [AuthenticationGuard],
         data: {
           role: [
             "admin", "manager"
@@ -195,6 +200,7 @@ const routes: Routes = [
       {
         path: 'statistics',
         component: StatisticsPageComponent,
+        canActivate: [AuthenticationGuard],
         data: {
           role: [
             "admin", "manager"
@@ -204,6 +210,7 @@ const routes: Routes = [
       {
         path: 'reservations',
         component: ReservationsComponent,
+        canActivate: [AuthenticationGuard],
         data: {
           role: [
             "admin", "manager"
