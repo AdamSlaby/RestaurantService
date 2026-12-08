@@ -15,7 +15,7 @@ export class UnauthenticatedGuard implements CanActivate {
     route: ActivatedRouteSnapshot,
     state: RouterStateSnapshot): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
     if (this.employeeService.isLoggedIn()) {
-      this.pageNavigation.replace('/login');
+      this.pageNavigation.replace('/admin');
       return false;
     } else {
       return true;
