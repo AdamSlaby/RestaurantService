@@ -19,6 +19,7 @@ import {Router} from "@angular/router";
 import {RestaurantShortInfo} from "../../model/restaurant/restaurant-short-info";
 import {RestaurantService} from "../../service/restaurant.service";
 import {EmployeeService} from "../../service/employee.service";
+import {PageNavigation} from "../../service/page-navigation";
 
 @Component({
   selector: 'app-main-nav',
@@ -52,7 +53,7 @@ export class MainNavComponent implements OnInit, AfterViewInit {
 
   constructor(private cd: ChangeDetectorRef, private router: Router,
               private restaurantService: RestaurantService,
-              private employeeService: EmployeeService) {
+              private employeeService: EmployeeService, private pageNavigation: PageNavigation) {
     this.router.events.subscribe(val => {
       let url = this.router.url;
       this.contentHeader = MainNavComponent.getHeader(url);
@@ -165,7 +166,7 @@ export class MainNavComponent implements OnInit, AfterViewInit {
   logout() {
     this.employeeService.logout().subscribe(data => {
       localStorage.clear();
-      location.replace('/login');
+      this.pageNavigation.replace('/login');
     }, error => {
       console.error(error);
     })

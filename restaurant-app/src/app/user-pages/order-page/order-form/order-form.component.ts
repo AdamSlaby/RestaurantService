@@ -11,6 +11,7 @@ import {Order} from "../../../model/order/order";
 import { OrderService } from 'src/app/service/order.service';
 import { RestaurantService } from 'src/app/service/restaurant.service';
 import { PaymentService } from 'src/app/service/payment.service';
+import {PageNavigation} from "../../../service/page-navigation";
 
 @Component({
   selector: 'app-order-form',
@@ -42,7 +43,8 @@ export class OrderFormComponent implements OnInit, AfterViewInit {
 
   constructor(private fb: FormBuilder, private route: ActivatedRoute,
               private basketService: BasketService, private orderService: OrderService, 
-              private restaurantService: RestaurantService, private paymentService: PaymentService) { }
+              private restaurantService: RestaurantService, private paymentService: PaymentService,
+              private pageNavigation: PageNavigation) { }
 
   ngOnInit(): void {
     let restaurantId = sessionStorage.getItem('restaurantId');
@@ -96,13 +98,13 @@ export class OrderFormComponent implements OnInit, AfterViewInit {
       this.isSuccessful = true;
       if (onlineOrder.paymentMethod === PaymentMethod.PAYPAL) {
         this.paymentService.payPayPal(data).subscribe(link => {
-          window.location.href = link;
+          this.pageNavigation.assign(link);
         }, error => {
           console.error(error);
         })
       } else if (onlineOrder.paymentMethod === PaymentMethod.PAYU) {
         this.paymentService.payPayU(data).subscribe(link => {
-          window.location.href = link;
+          this.pageNavigation.assign(link);
         }, error => {
           console.error(error);
         })

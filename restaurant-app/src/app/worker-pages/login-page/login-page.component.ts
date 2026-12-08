@@ -3,6 +3,7 @@ import {FormBuilder, Validators} from "@angular/forms";
 import {Credentials} from "../../model/credentials";
 import {EmployeeService} from "../../service/employee.service";
 import {LoginResponse} from "../../model/login-response";
+import {PageNavigation} from "../../service/page-navigation";
 
 @Component({
   selector: 'app-login-page',
@@ -22,7 +23,7 @@ export class LoginPageComponent implements OnInit, AfterViewInit {
   errors: Map<string, string> = new Map<string, string>();
 
   constructor(private fb: FormBuilder, private cd: ChangeDetectorRef,
-              private employeeService: EmployeeService) { }
+              private employeeService: EmployeeService, private pageNavigation: PageNavigation) { }
 
   ngOnInit(): void {
   }
@@ -60,7 +61,7 @@ export class LoginPageComponent implements OnInit, AfterViewInit {
       localStorage.setItem("fullName", this.loginResponse.fullName);
       localStorage.setItem("restaurantId", this.loginResponse.restaurantId.toString());
       localStorage.setItem("employeeId", this.loginResponse.employeeId.toString());
-      location.assign("/admin");
+      this.pageNavigation.assign("/admin");
     }, error => {
       this.errors = new Map(Object.entries(error.error));
       this.loginForm.markAsPristine();
