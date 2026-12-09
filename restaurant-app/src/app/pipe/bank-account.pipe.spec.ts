@@ -25,13 +25,11 @@ describe('BankAccountPipe', () => {
     });
   });
 
-  // BUG? A missing account number (for example while data is loading) throws
-  // instead of rendering nothing.
-  it('throws a TypeError when the account number is missing', () => {
-    const missing = null as unknown as string;
+  [null, undefined].forEach(missing => {
+    it(`shows nothing when the account number is ${missing}, for example while data is loading`, () => {
+      const result = pipe.transform(missing);
 
-    const transform = () => pipe.transform(missing);
-
-    expect(transform).toThrowError(TypeError);
+      expect(result).toBe('');
+    });
   });
 });
