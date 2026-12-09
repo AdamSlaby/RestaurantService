@@ -8,6 +8,7 @@ describe('personIdValidator (PESEL)', () => {
   const accepted: [string, string][] = [
     ['44051401359', 'a valid PESEL'],
     ['02070803628', 'a valid PESEL with a leading zero'],
+    ['85031210020', 'a valid PESEL whose check digit is 0'],
   ];
   accepted.forEach(([pesel, description]) => {
     it(`accepts ${pesel}, ${description}`, () => {
@@ -30,16 +31,6 @@ describe('personIdValidator (PESEL)', () => {
 
       expect(result).toEqual(INVALID);
     });
-  });
-
-  // BUG? The check digit is computed as 10 - (sum % 10) without a final % 10,
-  // so a valid PESEL whose check digit is 0 is rejected.
-  it('rejects 85031210020, a valid PESEL whose check digit is 0', () => {
-    const peselWithCheckDigitZero = '85031210020';
-
-    const result = validate(peselWithCheckDigitZero);
-
-    expect(result).toEqual(INVALID);
   });
 
   // BUG? Only the first 11 characters are checked, so extra trailing digits are accepted.

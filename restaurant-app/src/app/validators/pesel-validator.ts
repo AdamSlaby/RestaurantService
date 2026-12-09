@@ -10,7 +10,7 @@ export function personIdValidator(): ValidatorFn {
     for (let i = 0; i < wages.length; i++)
       sum += Number.parseInt(pesel[i]) * wages[i];
     sum %= 10;
-    let isInvalid = Number.parseInt(pesel[10]) !== (10 - sum);
+    let isInvalid = Number.parseInt(pesel[10]) !== (10 - sum) % 10;
     return isInvalid ? {invalidPersonId: true} : null;
   };
 }
