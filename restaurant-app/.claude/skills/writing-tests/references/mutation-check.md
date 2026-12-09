@@ -1,0 +1,69 @@
+# Mutation check
+
+Coverage does not show whether a test can fail. This check does: for every new or
+changed test, break the production code in the smallest way that breaks the behaviour
+in the test's name, confirm that test fails, and restore the code.
+
+## 1. Choose one mutation per test
+
+The mutation must break exactly the behaviour the test names, the way a real bug would:
+
+| Test says | Typical mutation |
+|---|---|
+| groups digits in fours | `i += 4` → `i += 3` |
+| rejects a missing value | the empty-value branch returns `null` |
+| notifies subscribers | delete the `next(...)` / notify call |
+| stores the day at midnight UTC | build local midnight instead (`new Date(y, m - 1, d)`) |
+| accepts a value with check digit 0 | drop the final `% 10` |
+| a `// BUG?` test | apply the likely fix |
+
+Rules:
+
+- The mutated code must compile. Under strict TypeScript, removing a null check often
+  needs a non-null assertion (`date!`), otherwise the build fails and proves nothing.
+- One mutation may serve several tests when it breaks each of their behaviours, but
+  every test must be listed under a mutation that targets it.
+- If no realistic mutation can make a test fail, the test is weak or redundant: change
+  its input (for example put a letter where it replaces a `0` digit) or drop it.
+- If a behaviour is enforced twice (a pattern check and arithmetic that also rejects),
+  a single mutation cannot fail the test. That is acceptable; say so in the report.
+
+## 2. Write the mutations file
+
+Keep it outside the repository (the session scratchpad). Test names are the full
+names Karma prints: every `describe` name and the `it` name joined by spaces.
+
+```json
+[
+  {"tests": ["personIdValidator (PESEL) accepts 85031210020, a valid PESEL whose check digit is 0"],
+   "desc": "drop the final % 10",
+   "file": "src/app/validators/pesel-validator.ts",
+   "old": "!== (10 - sum) % 10;", "new": "!== (10 - sum);"}
+]
+```
+
+`old` must occur exactly once in the file; include surrounding text when needed.
+
+## 3. Run it
+
+From `restaurant-app/`, with the plan's Node version active and `CHROME_BIN` set:
+
+```bash
+. ~/.nvm/nvm.sh && nvm use 16      # the Node version of the current plan phase
+python3 -I .claude/skills/writing-tests/scripts/mutate.py /path/to/mutations.json --out /path/to/results.json
+```
+
+The script first checks that the suite is green, then applies each mutation alone,
+runs the whole suite (about 20 seconds per mutation), and restores the file byte for
+byte. It prints the report table and exits non-zero if any test survived or any
+mutation was invalid. Do not edit production files while it runs.
+
+For more than a few mutations, run it in the background.
+
+Set `MUTATION_TEST_CMD` or `--cmd` to change the test command (needed after the
+Vitest migration, together with the failed-test pattern in the script).
+
+## 4. Report
+
+Paste the printed table into the step report. Every row must say `yes`. Afterwards,
+`git status` must show no change to production code.

@@ -1,0 +1,59 @@
+---
+name: writing-tests
+description: Conventions and tools for tests in the restaurant-app Angular frontend. Use whenever you write, change or review a *.spec.ts file, add helpers or builders under src/testing, run the test suite, or do the mutation check that proves a test can fail. Covers unit tests (validators, pipes, utilities, adapters, services with logic), test structure and naming, test data builders, timezone-independent dates, "// BUG?" tests, the mutation check script and the report table.
+---
+
+# Writing tests in restaurant-app
+
+A test is worth keeping only if it fails when the behaviour it names is broken.
+Every rule here serves that. The owner reviews every test step; these are the
+conventions they approved.
+
+## When writing tests
+
+1. Read the reference for the kind of test you are writing:
+   - Unit tests for pure logic: [references/unit-tests.md](references/unit-tests.md)
+   - Flow tests through the UI: not written yet (added with the login reference tests, plan step 0.5).
+2. Copy the shape of the examples in that reference. They are the approved shape;
+   existing specs may have drifted.
+3. Write tests for today's behaviour. A suspected bug gets a `// BUG?` test, not a fix
+   (see the unit test reference); the fix is a separate `fix:` commit.
+4. Run the suite, including the timezone runs if anything touches dates.
+5. Run the mutation check for every new or changed test:
+   [references/mutation-check.md](references/mutation-check.md).
+6. Report: what was added, what the checks printed, the mutation table, and every
+   `// BUG?` found.
+
+## Rules that apply to every test
+
+- One behaviour per test. The name is a sentence stating it:
+  `rejects a date in the previous month`, never `should work` or `onSubmit`.
+- Arrange, act, assert, separated by one blank line, no `// given` comments.
+- Assert the outcome precisely: `toEqual`/`toBe` on whole values, exact spy arguments.
+  No `toBeTruthy`, `toBeDefined` or "was called" alone.
+- Test data comes from builders in `src/testing/builders`, showing only the values
+  that matter to the test.
+- Deterministic: no real clock, no timers, no dependence on the machine's timezone
+  or on test order.
+- Never delete or skip a failing test to get a step through; decide whether the test
+  or the code is wrong and say which.
+
+## Running the tests
+
+The runner is Karma with Jasmine and headless Chrome until plan step C1 (Vitest).
+Use the Node version the plan gives for the current phase (`nvm use`), and
+`CHROME_BIN` set to the headless Chrome (see `~/.bashrc`).
+
+```bash
+npm run test:ci                                                    # what CI runs
+npx ng test --watch=false --browsers=ChromeHeadless                # same, local Chrome sandbox
+TZ=UTC npx ng test --watch=false --browsers=ChromeHeadless         # repeat date tests in other zones:
+TZ=America/New_York npx ng test --watch=false --browsers=ChromeHeadless
+TZ=Pacific/Auckland npx ng test --watch=false --browsers=ChromeHeadless
+```
+
+Headless Chrome honours `TZ`. The local machine runs Europe/Warsaw; CI runs UTC.
+
+The editor may underline `describe`/`it`/`expect` in spec files: VS Code checks them
+against `tsconfig.json`, which lacks the Jasmine types. The test build uses
+`tsconfig.spec.json` and compiles fine. Ignore it until the Vitest migration.
