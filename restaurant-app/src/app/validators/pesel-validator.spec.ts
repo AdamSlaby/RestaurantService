@@ -21,6 +21,7 @@ describe('personIdValidator (PESEL)', () => {
   const rejected: [unknown, string][] = [
     ['44051401358', 'a PESEL with a wrong check digit'],
     ['4405140135', 'a PESEL one digit too short'],
+    ['440514013591', 'a valid PESEL followed by an extra digit'],
     ['440514X1359', 'a PESEL with a letter in place of a digit'],
     ['', 'an empty value'],
     [null, 'a missing value'],
@@ -31,14 +32,5 @@ describe('personIdValidator (PESEL)', () => {
 
       expect(result).toEqual(INVALID);
     });
-  });
-
-  // BUG? Only the first 11 characters are checked, so extra trailing digits are accepted.
-  it('accepts 440514013591, a valid PESEL followed by an extra digit', () => {
-    const twelveDigits = '440514013591';
-
-    const result = validate(twelveDigits);
-
-    expect(result).toBeNull();
   });
 });
