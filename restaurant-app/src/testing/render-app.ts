@@ -2,6 +2,7 @@ import {Location} from '@angular/common';
 import {HttpBackend} from '@angular/common/http';
 import {SpyLocation} from '@angular/common/testing';
 import {TestBed} from '@angular/core/testing';
+import {NgbConfig} from '@ng-bootstrap/ng-bootstrap';
 import {render} from '@testing-library/angular';
 
 import {AppComponent} from '../app/app.component';
@@ -79,6 +80,8 @@ export async function renderApp(url: string, {restaurantId = 1, session, replies
   // Refresh the view whenever the Angular zone settles, as the running app does.
   // Testing Library 11 does not switch this on itself.
   fixture.autoDetectChanges();
+  // Dialogs and other ng-bootstrap widgets open and close at once, not after an animation.
+  TestBed.inject(NgbConfig).animation = false;
   await navigate(url);
   await backend.settled();
 

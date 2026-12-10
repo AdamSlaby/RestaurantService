@@ -369,6 +369,9 @@ when Testing Library is bumped:
 
 - It does not call `autoDetectChanges()`; the helper does, so the view refreshes when
   the Angular zone settles, as in the running app.
+- ng-bootstrap animates dialogs and other widgets; a closing dialog stays in the page
+  until its animation ends, so a test could see a dialog the app has already closed. The
+  helper sets `NgbConfig.animation = false`.
 - It always imports `RouterTestingModule.withRoutes([])` and runs the router's initial
   navigation, which would open the restaurant selection page and load data. The helper
   starts `SpyLocation` on an unmatched path (`/test-start`, the 404 page) instead.
