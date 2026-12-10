@@ -1,8 +1,25 @@
 # Mutation check
 
-Coverage does not show whether a test can fail. This check does: for every new or
-changed test, break the production code in the smallest way that breaks the behaviour
-in the test's name, confirm that test fails, and restore the code.
+Coverage does not show whether a test can fail. This check does: break the production
+code in the smallest way that breaks the behaviour in the test's name, confirm that
+test fails, and restore the code.
+
+## 0. When to run it
+
+Each mutation costs a full rebuild of the test bundle (about 20 seconds); running only
+the affected spec (`ng test --include`) is no faster, and Karma's watch mode saves only
+about a quarter. So the owner limits how often it runs:
+
+| Commit | Check |
+|---|---|
+| Test commit (`test:`), new or changed tests | Full check with the script: one mutation per test, report table |
+| Fix that turns a `// BUG?` test around (`fix:`) | None. The test already failed against the old code when it was written as a `// BUG?` test; say so in the report |
+| Small fix that adds one or two tests (a11y names, a label) | One manual check: undo the fix, run once, confirm the new tests fail, restore |
+| Only names or comments of tests changed | None |
+
+Do not batch several mutations into one run (owner's decision): a test could then fail
+because of another mutation in the batch. Run a long check in the background and
+prepare the report meanwhile.
 
 ## 1. Choose one mutation per test
 

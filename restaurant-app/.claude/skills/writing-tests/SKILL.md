@@ -19,8 +19,10 @@ conventions they approved.
 3. Write tests for today's behaviour. A suspected bug gets a `// BUG?` test, not a fix
    (see the unit test reference); the fix is a separate `fix:` commit.
 4. Run the suite, including the timezone runs if anything touches dates.
-5. Run the mutation check for every new or changed test:
-   [references/mutation-check.md](references/mutation-check.md).
+5. Run the mutation check where the rules in
+   [references/mutation-check.md](references/mutation-check.md) ask for it: the full
+   check for test commits; none for fixes that turn a `// BUG?` test around; one manual
+   check for small fixes.
 6. Report: what was added, what the checks printed, the mutation table, and every
    `// BUG?` found.
 
