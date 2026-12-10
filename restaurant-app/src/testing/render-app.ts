@@ -1,0 +1,81 @@
+import {Location} from '@angular/common';
+import {HttpBackend} from '@angular/common/http';
+import {SpyLocation} from '@angular/common/testing';
+import {TestBed} from '@angular/core/testing';
+import {render} from '@testing-library/angular';
+
+import {AppComponent} from '../app/app.component';
+import {AppModule} from '../app/app.module';
+import {PageNavigation} from '../app/service/page-navigation';
+import {aRestaurantInfo} from './builders/restaurant-info';
+import {FakeBackend} from './fake-backend';
+import {FakePageNavigation} from './fake-page-navigation';
+
+export interface RenderAppOptions {
+  /** The restaurant the visitor picked on the start page; `null` when none was picked. */
+  restaurantId?: number | null;
+}
+
+export interface RenderedApp {
+  backend: FakeBackend;
+  navigation: FakePageNavigation;
+}
+
+/**
+ * Where the router starts before the test opens its page. Testing Library runs the
+ * router's initial navigation on render, and its default start is the restaurant
+ * selection page, which loads data. This path matches no route, so the first
+ * navigation shows the 404 page instead, which sends no requests and runs no guards.
+ */
+const START_PATH = '/test-start';
+
+/**
+ * Opens `url` in the whole app, as a user typing it into the address bar would:
+ * real module, routes, guards, interceptor and services; only the backend and
+ * full-page navigation are fakes. Starts from empty local and session storage.
+ *
+ * The public pages' footer loads the selected restaurant's details on every page;
+ * the reply to that request is declared here, so tests only declare the replies of
+ * their page. A test can override it with its own `backend.on(...)`.
+ */
+export async function renderApp(url: string, {restaurantId = 1}: RenderAppOptions = {}): Promise<RenderedApp> {
+  localStorage.clear();
+  sessionStorage.clear();
+  if (restaurantId !== null) {
+    sessionStorage.setItem('restaurantId', String(restaurantId));
+  }
+  const backend = new FakeBackend();
+  backend.on('GET', `/restaurant/info/${restaurantId}`).reply(200, aRestaurantInfo());
+  const navigation = new FakePageNavigation();
+
+  const {fixture, navigate} = await render(AppComponent, {
+    imports: [AppModule],
+    excludeComponentDeclaration: true,
+    providers: [
+      {provide: HttpBackend, useValue: backend},
+      {provide: PageNavigation, useValue: navigation},
+      {provide: Location, useFactory: locationAt(START_PATH)},
+    ],
+  });
+  // Refresh the view whenever the Angular zone settles, as the running app does.
+  // Testing Library 11 does not switch this on itself.
+  fixture.autoDetectChanges();
+  await navigate(url);
+  await backend.settled();
+
+  return {backend, navigation};
+}
+
+/** Fails the test if the app sent a request for which the test declared no reply. Call it in `afterEach` of every flow spec. */
+export function expectNoUnansweredRequests(): void {
+  (TestBed.inject(HttpBackend) as FakeBackend).verify();
+}
+
+/** The address bar as Testing Library fakes it (`SpyLocation`), showing `path` before the first navigation. */
+function locationAt(path: string): () => SpyLocation {
+  return () => {
+    const location = new SpyLocation();
+    location.replaceState(path);
+    return location;
+  };
+}

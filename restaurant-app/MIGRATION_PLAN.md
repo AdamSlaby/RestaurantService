@@ -171,7 +171,7 @@ By now the suite from phase 0 exists and has been carried through every upgrade,
 
 | Step | Work | Commit |
 |---|---|---|
-| C1 | Follow `https://angular.dev/guide/testing/migrating-to-vitest`: install `vitest` and `jsdom`, switch the `test` target to `@angular/build:unit-test`, delete `karma.conf.js` and `src/test.ts`, uninstall Karma and Jasmine packages, change `tsconfig.spec.json` types to `vitest/globals`. Run the refactor schematic over all specs (`ng g @schematics/angular:refactor-jasmine-vitest`, **verify** the name). Only the mechanical conversion in this commit | `test: migrate from karma to vitest` |
+| C1 | Follow `https://angular.dev/guide/testing/migrating-to-vitest`: install `vitest` and `jsdom`, switch the `test` target to `@angular/build:unit-test`, delete `karma.conf.js` and `src/test.ts`, uninstall Karma and Jasmine packages, change `tsconfig.spec.json` types to `vitest/globals`. Run the refactor schematic over all specs (`ng g @schematics/angular:refactor-jasmine-vitest`, **verify** the name). Only the mechanical conversion in this commit. Then, as its own commit `test: fake the backend with msw`, reimplement `src/testing/fake-backend.ts` on msw 2 (`msw/node`, `onUnhandledRequest: 'error'`) behind the same interface (`on().reply()`, `requests()`, `settled()`, `verify()`); no spec should change | `test: migrate from karma to vitest` |
 | C2 | Fix what the schematic missed. Tests move from a real browser to jsdom, so anything that depended on layout (element sizes, `getBoundingClientRect`, `ResizeObserver`, `window.innerHeight`) needs a stub or a rewrite. Update the hooks and the `check` script to the new test command | `test: fix specs after the vitest migration` |
 | C3 | Add `@testing-library/jest-dom` matchers (`toBeVisible`, `toBeDisabled`, `toHaveValue`) through the Vitest setup file and use them where they make assertions clearer | `test: use jest-dom matchers` |
 
@@ -427,7 +427,7 @@ Ask at the step where each one is needed; do not guess.
 
 | Decision | Needed at | Default if the owner has no preference |
 |---|---|---|
-| Add form labels where inputs only have placeholders | 0.5 | Yes, as `fix(a11y):` commits |
+| Add form labels where inputs only have placeholders | 0.5 | Decided at 0.5: no labels; tests use `getByPlaceholderText` |
 | pnpm from the start (pnpm 8 on Node 16) or at A6 | 0.1 | At A6 |
 | `explicit-member-accessibility` lint rule | B3 | Off |
 | Gateway address for the nginx `/api` rule | E1 | Environment variable in the container, `http://localhost:9000` for local use |
