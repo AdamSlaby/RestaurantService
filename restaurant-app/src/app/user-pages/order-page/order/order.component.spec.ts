@@ -304,9 +304,7 @@ describe('Order page', () => {
     expect(screen.queryByRole('heading', {name: 'Zamówienie', level: 4})).toBeNull();
   });
 
-  // BUG? The search results' list has no handler for its addOrder output, so the dish
-  // is checked with the backend but never reaches the basket.
-  it('leaves the basket empty when a dish is ordered from the search results', async () => {
+  it('puts a dish ordered from the search results into the basket', async () => {
     const user = userEvent.setup();
     const backend = await openOrderPage();
     await user.click(screen.getByRole('button', {name: 'Szukaj'}));
@@ -315,7 +313,7 @@ describe('Order page', () => {
     await orderDish(user, backend, 'Żurek');
     const basket = await openBasket(user);
 
-    expect(backend.requests('POST', VALIDATE_ORDER).length).toBe(1);
-    expect(basket.queryByText('Koszyk jest pusty')).not.toBeNull();
+    expect(basket.queryByText('1x')).not.toBeNull();
+    expect(basket.queryByText('Żurek')).not.toBeNull();
   });
 });
