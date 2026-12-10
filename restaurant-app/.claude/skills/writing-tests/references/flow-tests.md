@@ -61,6 +61,7 @@ Options:
 | `restaurantId` | `1` | The restaurant picked on the start page (session storage, needed by `RestaurantGuard`). `null` for none |
 | `session` | nobody logged in | A logged-in employee, as the login page stores it: `aSession({role: 'admin'})` |
 | `replies` | none | `backend => { backend.on(...)... }` for requests the page sends **while it opens**; declared before navigation |
+| `windowWidth` | the runner's (785 px in Karma) | The `window.innerWidth` the page sees, for parts a page shows or hides by width in code (the menu's section navigation from 800 px). Only `innerWidth` changes, not layout or media queries; `src/test.ts` restores it after every test |
 
 The footer of public pages loads the restaurant's details on every page; `renderApp`
 declares that reply, and `replies` can override it.
@@ -371,6 +372,15 @@ when Testing Library is bumped:
 - It always imports `RouterTestingModule.withRoutes([])` and runs the router's initial
   navigation, which would open the restaurant selection page and load data. The helper
   starts `SpyLocation` on an unmatched path (`/test-start`, the 404 page) instead.
+- Its `navigate(url)` calls `router.navigate([url])`, so a `#fragment` ends up inside the
+  path (`/menu#fish` opens the 404 page) and query strings are rebuilt by hand. No test
+  needs a fragment yet. When one does, have `renderApp` call `router.navigateByUrl(url)`
+  inside `NgZone.run` instead.
+
+Things a flow test cannot observe in Karma, so they stay untested (say so in the report):
+scrolling (`scrollIntoView`, scroll position) and anything the page computes from element
+positions while scrolling (`getBoundingClientRect`). Bootstrap scrolls smoothly, so the
+result depends on timing and on the runner's small window.
 
 ## Runner specifics and what changes later
 
@@ -379,7 +389,7 @@ matchers. Planned changes that touch these tests:
 
 | Step | Change |
 |---|---|
-| C1 | Fake backend reimplemented on msw 2 (`msw/node`); specs unchanged |
+| C1 | Fake backend reimplemented on msw 2 (`msw/node`); specs unchanged. Move the global `afterEach(restoreWindowWidth)` from `src/test.ts` to the Vitest setup file |
 | C3 | `not.toBeNull()` / `toBeNull()` on queries become `toBeInTheDocument()` / `not.toBeInTheDocument()` |
 | D1 | `render-app.ts` switches to standalone bootstrapping |
 | E1 | Base URL becomes `/api`: change `API` in `fake-backend.ts` |

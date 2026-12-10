@@ -6,6 +6,9 @@ import {expectNoUnansweredRequests, renderApp} from '../../../../testing/render-
 import {Dish} from '../../../model/dish/dish';
 
 const MENU = '/menu/dishes';
+/** The menu shows its section navigation only in windows at least this wide. */
+const NAVIGATION_FROM_WIDTH = 800;
+const SECTIONS = ['Zupy', 'Dania główne', 'Ryby', 'Sałatki', 'Desery', 'Napoje'];
 
 function menuWith(...dishes: Dish[]): (backend: FakeBackend) => void {
   return backend => backend.on('GET', MENU).reply(200, dishes);
@@ -79,5 +82,20 @@ describe('Menu page', () => {
     )});
 
     expect(within(entryOf('Rosół')).queryByText('polecane')).toBeNull();
+  });
+
+  it('offers a button for each menu section in the section navigation', async () => {
+    await renderApp('/menu', {windowWidth: NAVIGATION_FROM_WIDTH, replies: menuWith(aDish())});
+
+    const navigation = within(screen.getByRole('navigation', {name: 'Sekcje menu'}));
+    const sectionsWithButton = SECTIONS.filter(name => navigation.queryByRole('button', {name}) !== null);
+    expect(sectionsWithButton).toEqual(SECTIONS);
+  });
+
+  it('leaves out the section navigation in a narrower window', async () => {
+    await renderApp('/menu', {windowWidth: NAVIGATION_FROM_WIDTH - 1, replies: menuWith(aDish())});
+
+    expect(screen.queryByRole('heading', {name: 'Zupy'})).not.toBeNull();
+    expect(screen.queryByRole('navigation', {name: 'Sekcje menu'})).toBeNull();
   });
 });

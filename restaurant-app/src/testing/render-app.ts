@@ -11,6 +11,7 @@ import {aRestaurantInfo} from './builders/restaurant-info';
 import {StoredSession} from './builders/session';
 import {FakeBackend} from './fake-backend';
 import {FakePageNavigation} from './fake-page-navigation';
+import {setWindowWidth} from './window-width';
 
 export interface RenderAppOptions {
   /** The restaurant the visitor picked on the start page; `null` when none was picked. */
@@ -22,6 +23,11 @@ export interface RenderAppOptions {
    * after the default footer reply is declared, so it can override it.
    */
   replies?: (backend: FakeBackend) => void;
+  /**
+   * The window width in pixels the page sees (`window.innerWidth`); by default the test
+   * runner's real one, which is narrower than a desktop browser. Restored after each test.
+   */
+  windowWidth?: number;
 }
 
 export interface RenderedApp {
@@ -46,13 +52,16 @@ const START_PATH = '/test-start';
  * the reply to that request is declared here, so tests only declare the replies of
  * their page; the `replies` option can override it.
  */
-export async function renderApp(url: string, {restaurantId = 1, session, replies}: RenderAppOptions = {}): Promise<RenderedApp> {
+export async function renderApp(url: string, {restaurantId = 1, session, replies, windowWidth}: RenderAppOptions = {}): Promise<RenderedApp> {
   localStorage.clear();
   sessionStorage.clear();
   if (restaurantId !== null) {
     sessionStorage.setItem('restaurantId', String(restaurantId));
   }
   Object.entries(session ?? {}).forEach(([key, value]) => localStorage.setItem(key, value));
+  if (windowWidth !== undefined) {
+    setWindowWidth(windowWidth);
+  }
   const backend = new FakeBackend();
   backend.on('GET', `/restaurant/info/${restaurantId}`).reply(200, aRestaurantInfo());
   replies?.(backend);

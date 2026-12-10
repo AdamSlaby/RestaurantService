@@ -54,31 +54,31 @@
       <app-dish-list [dishes]="getDishes('Napoje', 1)" [showBest]="true"></app-dish-list>
     </div>
   </div>
-  <ng-container *ngIf="innerWidth >= 800">
-    <a (window:scroll)="onScroll()" id="soupLink" class="btn btn-outline-grey p-2 position-fixed"
-       [class.active]="activeFragment === 'soup'" (click)="scrollToSection('soup')"
-       style="top: 41vh; right: 30px">
-    </a>
-    <a id="mainDishLink" class="btn p-2 position-fixed"
-       [class.active]="activeFragment === 'main-dish'" (click)="scrollToSection('main-dish')"
-       style="top: 44vh; right: 30px">
-    </a>
-    <a id="fishLink" class="btn p-2 position-fixed"
-       [class.active]="activeFragment === 'fish'" (click)="scrollToSection('fish')"
-       style="top: 47vh; right: 30px">
-    </a>
-    <a id="saladLink" class="btn p-2 position-fixed"
-       [class.active]="activeFragment === 'salad'" (click)="scrollToSection('salad')"
-       style="top: 50vh; right: 30px">
-    </a>
-    <a id="dessertLink" class="btn p-2 position-fixed"
-       [class.active]="activeFragment === 'dessert'" (click)="scrollToSection('dessert')"
-       style="top: 53vh; right: 30px">
-    </a>
-    <a id="beverageLink" class="btn p-2 position-fixed"
-       [class.active]="activeFragment === 'beverage'" (click)="scrollToSection('beverage')"
-       style="top: 56vh; right: 30px">
-    </a>
-  </ng-container>
+  <nav *ngIf="innerWidth >= 800" aria-label="Sekcje menu">
+    <button type="button" (window:scroll)="onScroll()" id="soupLink" class="btn btn-outline-grey p-2 position-fixed" aria-label="Zupy"
+            [class.active]="activeFragment === 'soup'" [attr.aria-current]="activeFragment === 'soup' ? 'true' : null"
+            (click)="scrollToSection('soup')" style="top: 41vh; right: 30px">
+    </button>
+    <button type="button" id="mainDishLink" class="btn p-2 position-fixed" aria-label="Dania główne"
+            [class.active]="activeFragment === 'main-dish'" [attr.aria-current]="activeFragment === 'main-dish' ? 'true' : null"
+            (click)="scrollToSection('main-dish')" style="top: 44vh; right: 30px">
+    </button>
+    <button type="button" id="fishLink" class="btn p-2 position-fixed" aria-label="Ryby"
+            [class.active]="activeFragment === 'fish'" [attr.aria-current]="activeFragment === 'fish' ? 'true' : null"
+            (click)="scrollToSection('fish')" style="top: 47vh; right: 30px">
+    </button>
+    <button type="button" id="saladLink" class="btn p-2 position-fixed" aria-label="Sałatki"
+            [class.active]="activeFragment === 'salad'" [attr.aria-current]="activeFragment === 'salad' ? 'true' : null"
+            (click)="scrollToSection('salad')" style="top: 50vh; right: 30px">
+    </button>
+    <button type="button" id="dessertLink" class="btn p-2 position-fixed" aria-label="Desery"
+            [class.active]="activeFragment === 'dessert'" [attr.aria-current]="activeFragment === 'dessert' ? 'true' : null"
+            (click)="scrollToSection('dessert')" style="top: 53vh; right: 30px">
+    </button>
+    <button type="button" id="beverageLink" class="btn p-2 position-fixed" aria-label="Napoje"
+            [class.active]="activeFragment === 'beverage'" [attr.aria-current]="activeFragment === 'beverage' ? 'true' : null"
+            (click)="scrollToSection('beverage')" style="top: 56vh; right: 30px">
+    </button>
+  </nav>
 </section>
 <app-footer></app-footer>
