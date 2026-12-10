@@ -1,5 +1,6 @@
-import {AfterViewInit, Component, OnInit} from '@angular/core';
-import {FormBuilder, Validators} from "@angular/forms";
+import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
+import {HttpErrorResponse} from '@angular/common/http';
+import {FormBuilder, FormGroupDirective, Validators} from "@angular/forms";
 import {ActivatedRoute} from "@angular/router";
 import {RegexPattern} from "../../../model/regex-pattern";
 import {faCreditCard, faMoneyBill1Wave} from "@fortawesome/free-solid-svg-icons";
@@ -13,6 +14,17 @@ import { RestaurantService } from 'src/app/service/restaurant.service';
 import { PaymentService } from 'src/app/service/payment.service';
 import {PageNavigation} from "../../../service/page-navigation";
 
+const FORM_FIELDS_BY_BACKEND_FIELD: Record<string, string> = {
+  'phoneNr': 'phoneNumber',
+  'address.city': 'city',
+  'address.street': 'street',
+  'address.houseNr': 'houseNr',
+  'address.flatNr': 'flatNr',
+  'address.postcode': 'postcode',
+};
+
+const PAYMENT_ERROR = 'Nie udało się przejść do płatności. Spróbuj ponownie.';
+
 @Component({
   selector: 'app-order-form',
   templateUrl: './order-form.component.html',
@@ -20,6 +32,9 @@ import {PageNavigation} from "../../../service/page-navigation";
 })
 export class OrderFormComponent implements OnInit, AfterViewInit {
   errors: Map<string, string> = new Map<string, string>();
+  paymentError: string | null = null;
+  acceptedOrderId: number | null = null;
+  @ViewChild(FormGroupDirective) formDirective!: FormGroupDirective;
   faMoneyBill1Wave = faMoneyBill1Wave;
   payment = PaymentMethod;
   faCreditCard = faCreditCard;
@@ -72,6 +87,8 @@ export class OrderFormComponent implements OnInit, AfterViewInit {
 
   onSubmit() {
     this.errors.clear();
+    this.paymentError = null;
+    this.acceptedOrderId = null;
     this.loading=true;
     let orders:Order[] = []
     this.basketService.basket.forEach(el => orders.push(el));
@@ -100,21 +117,41 @@ export class OrderFormComponent implements OnInit, AfterViewInit {
         this.paymentService.payPayPal(data).subscribe(link => {
           this.pageNavigation.assign(link);
         }, error => {
+          this.paymentError = this.paymentErrorMessage(error);
           console.error(error);
         })
       } else if (onlineOrder.paymentMethod === PaymentMethod.PAYU) {
         this.paymentService.payPayU(data).subscribe(link => {
           this.pageNavigation.assign(link);
         }, error => {
+          this.paymentError = this.paymentErrorMessage(error);
           console.error(error);
         })
+      } else {
+        this.acceptedOrderId = data;
+        this.basketService.addOrders(new Map());
+        this.formDirective.resetForm({
+          firstName: '', surname: '', email: '', phoneNumber: '', city: '', street: '',
+          houseNr: '', flatNr: '', postcode: '', floor: '', paymentMethod: this.payment.PAYPAL,
+        });
       }
     }, error => {
-      this.errors = new Map(Object.entries(error.error));
+      this.errors = new Map(Object.entries(error.error as Record<string, string>)
+        .map(([field, message]) => [FORM_FIELDS_BY_BACKEND_FIELD[field] ?? field, message]));
         this.orderForm.markAsPristine();
         this.loading = false;
         this.isSuccessful = false;
         console.error(error);
     });
+  }
+
+  private paymentErrorMessage(error: HttpErrorResponse): string {
+    try {
+      const body = typeof error.error === 'string' ? JSON.parse(error.error) : error.error;
+      const message = body ? Object.values(body)[0] : undefined;
+      return typeof message === 'string' ? message : PAYMENT_ERROR;
+    } catch {
+      return PAYMENT_ERROR;
+    }
   }
 }

@@ -143,6 +143,13 @@ describe('Order form', () => {
     expect(options).toEqual(['Wybierz miasto', 'Kraków']);
   });
 
+  it('names the city list after its label', async () => {
+    const user = userEvent.setup();
+    await openOrderFormWithABasket(user);
+
+    expect(screen.queryByRole('combobox', {name: 'Miasto:'})).not.toBeNull();
+  });
+
   it('chooses PayPal as the payment method until the customer picks another', async () => {
     const user = userEvent.setup();
     await openOrderFormWithABasket(user);
@@ -212,9 +219,7 @@ describe('Order form', () => {
     expect(navigation.pageLoads).toEqual([{method: 'assign', url: 'https://secure.snd.payu.com/pay/?orderId=42'}]);
   });
 
-  // BUG? After an order paid in cash or by card is accepted, nothing tells the customer:
-  // the form stays filled in, no message appears and the basket keeps the dishes.
-  it('stays on the filled-in form with the basket unchanged after an order paid in cash is accepted', async () => {
+  it('thanks the customer with the order number after an order paid in cash is accepted', async () => {
     const user = userEvent.setup();
     const {backend, navigation} = await openOrderFormWithABasket(user);
     backend.on('POST', RESERVE).reply(200, 42);
@@ -223,10 +228,22 @@ describe('Order form', () => {
     await user.click(screen.getByRole('radio', {name: 'Gotówka'}));
     await submitOrder(user, backend);
 
-    expect(backend.requests('POST', RESERVE).length).toBe(1);
+    expect(screen.queryByText('Dziękujemy! Zamówienie nr 42 zostało przyjęte.')).not.toBeNull();
     expect(navigation.pageLoads).toEqual([]);
-    expect((screen.getByLabelText(LABELS.firstName) as HTMLInputElement).value).toBe('Jan');
-    expect(screen.queryByText('2x')).not.toBeNull();
+  });
+
+  it('empties the basket and clears the form without error messages after an order paid by card is accepted', async () => {
+    const user = userEvent.setup();
+    const {backend} = await openOrderFormWithABasket(user);
+    backend.on('POST', RESERVE).reply(200, 42);
+
+    await fillOrderForm(user, VALID);
+    await user.click(screen.getByRole('radio', {name: 'Karta'}));
+    await submitOrder(user, backend);
+
+    expect(screen.queryByText('Koszyk jest pusty')).not.toBeNull();
+    expect((screen.getByLabelText(LABELS.firstName) as HTMLInputElement).value).toBe('');
+    expect(screen.queryByText('Imię jest wymagane')).toBeNull();
   });
 
   it('shows the backend\'s message next to the field it rejects', async () => {
@@ -241,22 +258,21 @@ describe('Order form', () => {
     expect(screen.queryByText('Formularz zawiera błędy')).not.toBeNull();
   });
 
-  // BUG? The backend names rejected fields after the request (phoneNr, address.street, …),
-  // but the form looks them up as phoneNumber, street, …, so these messages never show.
-  it('shows no field message when the backend rejects the phone number or an address field', async () => {
+  it('shows the backend\'s messages next to the phone number and the address fields', async () => {
     const user = userEvent.setup();
     const {backend} = await openOrderFormWithABasket(user);
     backend.on('POST', RESERVE).reply(400, {
       'phoneNr': 'Podany numer telefonu jest nieprawidłowy',
+      'address.city': 'Nazwa miasta jest nieprawidłowa',
       'address.street': 'Nazwa ulicy jest nieprawidłowa',
     });
 
     await fillOrderForm(user, VALID);
     await submitOrder(user, backend);
 
-    expect(screen.queryByText('Formularz zawiera błędy')).not.toBeNull();
-    expect(screen.queryByText('Podany numer telefonu jest nieprawidłowy')).toBeNull();
-    expect(screen.queryByText('Nazwa ulicy jest nieprawidłowa')).toBeNull();
+    expect(screen.queryByText('Podany numer telefonu jest nieprawidłowy')).not.toBeNull();
+    expect(screen.queryByText('Nazwa miasta jest nieprawidłowa')).not.toBeNull();
+    expect(screen.queryByText('Nazwa ulicy jest nieprawidłowa')).not.toBeNull();
   });
 
   it('shows the backend\'s message about the order as a whole', async () => {
@@ -270,9 +286,7 @@ describe('Order form', () => {
     expect(screen.queryByText('Restauracja nie przyjmuje teraz zamówień')).not.toBeNull();
   });
 
-  // BUG? When the payment link cannot be obtained after the order is reserved, the error
-  // only goes to the console; the customer stays on the form without any message.
-  it('shows nothing when the payment page cannot be obtained for the reserved order', async () => {
+  it('shows the payment provider\'s message when the payment page cannot be obtained', async () => {
     const user = userEvent.setup();
     const {backend, navigation} = await openOrderFormWithABasket(user);
     backend.on('POST', RESERVE).reply(200, 42);
@@ -281,9 +295,20 @@ describe('Order form', () => {
     await fillOrderForm(user, VALID);
     await submitOrder(user, backend);
 
-    expect(backend.requests('GET', '/order/pay/paypal/42').length).toBe(1);
+    expect(screen.queryByText('Nie udało się połączyć z PayPal')).not.toBeNull();
     expect(navigation.pageLoads).toEqual([]);
-    expect(screen.queryByText('Nie udało się połączyć z PayPal')).toBeNull();
-    expect(screen.queryByText('Formularz zawiera błędy')).toBeNull();
+  });
+
+  it('shows a general message when the payment page cannot be obtained and the backend gives no reason', async () => {
+    const user = userEvent.setup();
+    const {backend} = await openOrderFormWithABasket(user);
+    backend.on('POST', RESERVE).reply(200, 42);
+    backend.on('GET', '/order/pay/payu/42').reply(500, null);
+
+    await fillOrderForm(user, VALID);
+    await user.click(screen.getByRole('radio', {name: 'PayU'}));
+    await submitOrder(user, backend);
+
+    expect(screen.queryByText('Nie udało się przejść do płatności. Spróbuj ponownie.')).not.toBeNull();
   });
 });

@@ -75,7 +75,7 @@
     <label for="citySelect">Miasto:</label>
     <select class="form-select" id="citySelect"
             [ngClass]="{ 'is-invalid': form.submitted && f['city'].errors}"
-            formControlName="city" aria-label="City select">
+            formControlName="city">
       <option [selected]="f['city'].value === ''" ngValue="">Wybierz miasto</option>
       <option *ngFor="let city of availableCities" [ngValue]="city">{{city}}</option>
     </select>
@@ -83,6 +83,9 @@
       <div *ngIf="f['city'].errors['required']">
         Miasto jest wymagane
       </div>
+    </div>
+    <div *ngIf="errors.has('city') && f['city'].valid && f['city'].pristine" class="invalid-feedback d-block">
+      {{errors.get('city')}}
     </div>
   </div>
   <div class="form-group mb-4 offset-md-2 col-md-5 d-md-inline-block">
@@ -212,6 +215,12 @@
   </div>
   <div *ngIf="errors.has('order')" class="invalid-feedback d-block">
     {{errors.get('order')}}
+  </div>
+  <div *ngIf="paymentError" class="invalid-feedback d-block">
+    {{paymentError}}
+  </div>
+  <div *ngIf="acceptedOrderId !== null" class="valid-feedback d-block">
+    Dziękujemy! Zamówienie nr {{acceptedOrderId}} zostało przyjęte.
   </div>
 
   <div *ngIf="(form.submitted && form.invalid) || errors.size > 0" class="invalid-feedback d-block">

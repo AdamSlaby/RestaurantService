@@ -89,7 +89,7 @@ export class FakeBackend implements HttpBackend {
       const timer = setTimeout(() => {
         delivered = true;
         this.repliesInFlight--;
-        const body = throughJson(reply.body);
+        const body = request.responseType === 'text' ? asText(reply.body) : throughJson(reply.body);
         const statusText = STATUS_TEXT[reply.status] ?? 'Unknown';
         if (reply.status < 400) {
           observer.next(new HttpResponse({body, status: reply.status, statusText, url: request.url}));
@@ -126,4 +126,12 @@ function headersOf(request: HttpRequest<unknown>): Record<string, string> {
 
 function throughJson(body: unknown): unknown {
   return body === null || body === undefined ? null : JSON.parse(JSON.stringify(body));
+}
+
+/** What the app receives for a request made with `responseType: 'text'`: the body as it went over the network. */
+function asText(body: unknown): string | null {
+  if (body === null || body === undefined) {
+    return null;
+  }
+  return typeof body === 'string' ? body : JSON.stringify(body);
 }
