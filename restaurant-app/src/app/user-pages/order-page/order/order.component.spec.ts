@@ -1,4 +1,5 @@
 import {screen} from '@testing-library/angular';
+import userEvent from '@testing-library/user-event';
 
 import {aDishOrderView} from '../../../../testing/builders/dish-order-view';
 import {FakeBackend} from '../../../../testing/fake-backend';
@@ -6,6 +7,7 @@ import {expectNoUnansweredRequests, renderApp} from '../../../../testing/render-
 import {DishOrderView} from '../../../model/dish/dish-order-view';
 
 const DISHES = '/menu/dishes/list';
+const VALIDATE_ORDER = '/menu/meal/valid/1';
 
 function dishesToOrder(...dishes: DishOrderView[]): (backend: FakeBackend) => void {
   return backend => backend.on('GET', DISHES).reply(200, dishes);
@@ -24,6 +26,19 @@ describe('Order page', () => {
       'Zmniejsz ilość: Żurek', 'Zwiększ ilość: Żurek', 'Zamów: Żurek',
       'Zmniejsz ilość: Rosół', 'Zwiększ ilość: Rosół', 'Zamów: Rosół',
     ];
+    expect(expected.filter(name => screen.queryByRole('button', {name}) !== null)).toEqual(expected);
+  });
+
+  it('names the basket quantity buttons after the dish', async () => {
+    const user = userEvent.setup();
+    const {backend} = await renderApp('/order', {replies: dishesToOrder(aDishOrderView({id: 1, name: 'Żurek', type: 'Zupy'}))});
+    backend.on('POST', VALIDATE_ORDER).reply(200, null);
+
+    await user.click(screen.getByRole('button', {name: 'Zamów: Żurek'}));
+    await backend.settled();
+    await user.click(screen.getByRole('button', {name: 'Koszyk'}));
+
+    const expected = ['Zmniejsz ilość w koszyku: Żurek', 'Zwiększ ilość w koszyku: Żurek'];
     expect(expected.filter(name => screen.queryByRole('button', {name}) !== null)).toEqual(expected);
   });
 });

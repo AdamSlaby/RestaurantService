@@ -377,6 +377,11 @@ when Testing Library is bumped:
   needs a fragment yet. When one does, have `renderApp` call `router.navigateByUrl(url)`
   inside `NgZone.run` instead.
 
+Global state outside the app is reset after every test by `afterEach` in `src/test.ts`:
+`window.innerWidth` (`windowWidth` option) and `<body>`'s classes and inline style, which
+ng-bootstrap dialogs (`NgbModal`, for example the order page's basket) change and leave
+behind when a test ends with a dialog open. Something new of this kind belongs there too.
+
 Things a flow test cannot observe in Karma, so they stay untested (say so in the report):
 scrolling (`scrollIntoView`, scroll position) and anything the page computes from element
 positions while scrolling (`getBoundingClientRect`). Bootstrap scrolls smoothly, so the
@@ -389,7 +394,7 @@ matchers. Planned changes that touch these tests:
 
 | Step | Change |
 |---|---|
-| C1 | Fake backend reimplemented on msw 2 (`msw/node`); specs unchanged. Move the global `afterEach(restoreWindowWidth)` from `src/test.ts` to the Vitest setup file |
+| C1 | Fake backend reimplemented on msw 2 (`msw/node`); specs unchanged. Move the global `afterEach` (`restoreWindowWidth`, `restoreBody`) from `src/test.ts` to the Vitest setup file |
 | C3 | `not.toBeNull()` / `toBeNull()` on queries become `toBeInTheDocument()` / `not.toBeInTheDocument()` |
 | D1 | `render-app.ts` switches to standalone bootstrapping |
 | E1 | Base URL becomes `/api`: change `API` in `fake-backend.ts` |

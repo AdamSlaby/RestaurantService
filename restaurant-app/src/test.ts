@@ -7,6 +7,7 @@ import {
   platformBrowserDynamicTesting
 } from '@angular/platform-browser-dynamic/testing';
 
+import { restoreBody } from './testing/body';
 import { restoreWindowWidth } from './testing/window-width';
 
 declare const require: {
@@ -23,7 +24,10 @@ getTestBed().initTestEnvironment(
 );
 
 // Undo what flow tests change outside the app, so no test depends on another.
-afterEach(() => restoreWindowWidth());
+afterEach(() => {
+  restoreWindowWidth();
+  restoreBody();
+});
 
 // Then we find all the tests.
 const context = require.context('./', true, /\.spec\.ts$/);
