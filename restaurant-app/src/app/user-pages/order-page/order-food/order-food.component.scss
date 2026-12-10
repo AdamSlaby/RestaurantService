@@ -3,6 +3,14 @@ ul > li > a {
   border-radius: 20px;
 }
 
+.search-toggle {
+  padding: 0 24px;
+  border: 0;
+  background-color: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
 .nav-pills .nav-link.active{
   background-color: var(--grey);
   color: white;

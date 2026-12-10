@@ -1,9 +1,10 @@
 <div>
   <ul ngbNav [(activeId)]="activeId" #nav="ngbNav" class="nav-pills sticky-top bg-white border-bottom border-top py-2">
     <li *ngIf="!showSearchInput">
-      <a style="cursor: pointer" (click)="onSearchClick()">
+      <button type="button" class="search-toggle" aria-label="Szukaj"
+              (click)="onSearchClick()">
         <fa-icon style="font-size: 24px" [icon]="faMagnifyingGlass"></fa-icon>
-      </a>
+      </button>
     </li>
     <li *ngIf="!showSearchInput" [ngbNavItem]="0">
       <a (click)="getDishesByType('Zupy')" ngbNavLink>Zupy</a>
@@ -59,9 +60,10 @@
                [(ngModel)]="searchPhrase"
                aria-label="Szukaj" aria-describedby="searchInput">
         <div class="input-group-append">
-                <span class="input-group-text bg-danger" style="cursor: pointer" (click)="onCloseClick()">
+                <button type="button" class="input-group-text bg-danger" style="cursor: pointer"
+                        aria-label="Zamknij wyszukiwanie" (click)="onCloseClick()">
                   <fa-icon style="font-size: 20px" [icon]="faXmark"></fa-icon>
-                </span>
+                </button>
         </div>
       </div>
     </li>

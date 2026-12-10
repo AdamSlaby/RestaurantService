@@ -41,4 +41,24 @@ describe('Order page', () => {
     const expected = ['Zmniejsz ilość w koszyku: Żurek', 'Zwiększ ilość w koszyku: Żurek'];
     expect(expected.filter(name => screen.queryByRole('button', {name}) !== null)).toEqual(expected);
   });
+
+  it('opens the dish search with the search button', async () => {
+    const user = userEvent.setup();
+    await renderApp('/order', {replies: dishesToOrder(aDishOrderView({type: 'Zupy'}))});
+
+    await user.click(screen.getByRole('button', {name: 'Szukaj'}));
+
+    expect(screen.queryByRole('textbox', {name: 'Szukaj'})).not.toBeNull();
+  });
+
+  it('closes the dish search with the close button', async () => {
+    const user = userEvent.setup();
+    await renderApp('/order', {replies: dishesToOrder(aDishOrderView({type: 'Zupy'}))});
+
+    await user.click(screen.getByRole('button', {name: 'Szukaj'}));
+    await user.click(screen.getByRole('button', {name: 'Zamknij wyszukiwanie'}));
+
+    expect(screen.queryByRole('tab', {name: 'Zupy'})).not.toBeNull();
+    expect(screen.queryByRole('textbox', {name: 'Szukaj'})).toBeNull();
+  });
 });
