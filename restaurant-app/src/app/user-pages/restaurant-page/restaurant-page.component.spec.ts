@@ -36,8 +36,8 @@ describe('Restaurant selection page', () => {
   it('offers every restaurant from the backend by its city', async () => {
     await renderApp('/', {restaurantId: null, replies: twoRestaurants});
 
-    expect(screen.queryByText('Kraków')).not.toBeNull();
-    expect(screen.queryByText('Gdańsk')).not.toBeNull();
+    const choices = screen.getAllByRole('button').map(button => button.textContent?.trim());
+    expect(choices).toEqual(['Kraków', 'Gdańsk']);
   });
 
   it('remembers the picked restaurant for the visit', async () => {
@@ -45,7 +45,7 @@ describe('Restaurant selection page', () => {
     const {backend} = await renderApp('/', {restaurantId: null, replies: twoRestaurants});
     mainPageOf(2)(backend);
 
-    await user.click(screen.getByText('Gdańsk'));
+    await user.click(screen.getByRole('button', {name: 'Gdańsk'}));
     await backend.settled();
 
     expect(contentsOf(sessionStorage)).toEqual({restaurantId: '2'});
@@ -56,10 +56,23 @@ describe('Restaurant selection page', () => {
     const {backend} = await renderApp('/', {restaurantId: null, replies: twoRestaurants});
     mainPageOf(2)(backend);
 
-    await user.click(screen.getByText('Gdańsk'));
+    await user.click(screen.getByRole('button', {name: 'Gdańsk'}));
     await backend.settled();
 
     expect(screen.queryByRole('heading', {name: MAIN_PAGE_HEADING})).not.toBeNull();
+  });
+
+  // focus() rather than user.tab(): in Karma, Tab starts in the test reporter's links.
+  it('lets a keyboard user pick a restaurant with Enter', async () => {
+    const user = userEvent.setup();
+    const {backend} = await renderApp('/', {restaurantId: null, replies: twoRestaurants});
+    mainPageOf(2)(backend);
+
+    screen.getByRole('button', {name: 'Gdańsk'}).focus();
+    await user.keyboard('{Enter}');
+    await backend.settled();
+
+    expect(contentsOf(sessionStorage)).toEqual({restaurantId: '2'});
   });
 
   it('picks the only restaurant by itself and remembers it for the visit', async () => {
