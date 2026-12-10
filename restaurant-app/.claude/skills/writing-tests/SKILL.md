@@ -1,6 +1,6 @@
 ---
 name: writing-tests
-description: Conventions and tools for tests in the restaurant-app Angular frontend. Use whenever you write, change or review a *.spec.ts file, add helpers or builders under src/testing, run the test suite, or do the mutation check that proves a test can fail. Covers unit tests (validators, pipes, utilities, adapters, services with logic), test structure and naming, test data builders, timezone-independent dates, "// BUG?" tests, the mutation check script and the report table.
+description: Conventions and tools for tests in the restaurant-app Angular frontend. Use whenever you write, change or review a *.spec.ts file, add helpers or builders under src/testing, run the test suite, or do the mutation check that proves a test can fail. Covers unit tests (validators, pipes, utilities, adapters, services with logic), flow tests through the UI with Angular Testing Library, renderApp and the fake backend, test structure and naming, test data builders, timezone-independent dates, "// BUG?" tests, the mutation check script and the report table.
 ---
 
 # Writing tests in restaurant-app
@@ -13,7 +13,7 @@ conventions they approved.
 
 1. Read the reference for the kind of test you are writing:
    - Unit tests for pure logic: [references/unit-tests.md](references/unit-tests.md)
-   - Flow tests through the UI: not written yet (added with the login reference tests, plan step 0.5).
+   - Flow tests through the UI (pages, forms, guards, interceptors): [references/flow-tests.md](references/flow-tests.md)
 2. Copy the shape of the examples in that reference. They are the approved shape;
    existing specs may have drifted.
 3. Write tests for today's behaviour. A suspected bug gets a `// BUG?` test, not a fix
