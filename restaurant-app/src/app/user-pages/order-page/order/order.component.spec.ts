@@ -290,21 +290,18 @@ describe('Order page', () => {
     expect(basket.queryByText('Żurek')).toBeNull();
   });
 
-  it('shows the basket beside the dishes in a window wider than 1200 px', async () => {
-    await openOrderPage(1201);
+  it('shows the basket beside the dishes in a window at least 1200 px wide', async () => {
+    await openOrderPage(1200);
 
     expect(screen.queryByRole('heading', {name: 'Zamówienie', level: 4})).not.toBeNull();
     expect(screen.queryByRole('button', {name: 'Koszyk'})).toBeNull();
   });
 
-  // BUG? The side panel needs a window wider than 1200 px and the "Koszyk" button a
-  // narrower one, so a window of exactly 1200 px has no basket at all.
-  it('shows no basket at all in a window exactly 1200 px wide', async () => {
-    await openOrderPage(1200);
+  it('offers the basket behind a button in a window narrower than 1200 px', async () => {
+    await openOrderPage(1199);
 
-    expect(listedDishes()).toEqual(['Żurek', 'Rosół']);
+    expect(screen.queryByRole('button', {name: 'Koszyk'})).not.toBeNull();
     expect(screen.queryByRole('heading', {name: 'Zamówienie', level: 4})).toBeNull();
-    expect(screen.queryByRole('button', {name: 'Koszyk'})).toBeNull();
   });
 
   // BUG? The search results' list has no handler for its addOrder output, so the dish
