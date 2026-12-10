@@ -110,17 +110,13 @@ describe('Login page', () => {
     expect(navigation.pageLoads).toEqual([]);
   });
 
-  // BUG? Spaces pass the required check, the backend rejects them under the key
-  // "username", and the page only shows the message under "password", so the user
-  // gets no feedback at all.
-  it('shows no message when the backend rejects a username made of spaces', async () => {
+  it('shows "Nazwa użytkownika jest wymagana" and sends nothing when the username is only spaces', async () => {
     const user = userEvent.setup();
     const {backend} = await renderApp('/login');
-    backend.on('POST', LOGIN).reply(400, {username: 'Nazwa użytkownika nie może być pusta'});
 
     await submitLoginForm(user, '   ', 'tajne-haslo');
-    await backend.settled();
 
-    expect(screen.queryByText('Nazwa użytkownika nie może być pusta')).toBeNull();
+    expect(screen.queryByText('Nazwa użytkownika jest wymagana')).not.toBeNull();
+    expect(backend.requests('POST', LOGIN)).toEqual([]);
   });
 });

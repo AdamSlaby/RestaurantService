@@ -5,6 +5,7 @@ import {EmployeeService} from "../../service/employee.service";
 import {LoginResponse} from "../../model/login-response";
 import {PageNavigation} from "../../service/page-navigation";
 import {HttpErrorResponse} from "@angular/common/http";
+import {notBlankValidator} from "../../validators/not-blank-validator";
 
 /** The same for a wrong username and a wrong password, so the page does not tell which one exists. */
 const INVALID_CREDENTIALS = 'Hasło lub nazwa użytkownika są nieprawidłowe';
@@ -20,7 +21,7 @@ export class LoginPageComponent implements OnInit, AfterViewInit {
   sectionHeight!: string;
   loginResponse!: LoginResponse;
   loginForm = this.fb.group({
-    username: ['', [Validators.required]],
+    username: ['', [notBlankValidator]],
     password: ['', [Validators.required]],
   });
   loading = false;
