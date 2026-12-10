@@ -8,12 +8,20 @@ import {AppComponent} from '../app/app.component';
 import {AppModule} from '../app/app.module';
 import {PageNavigation} from '../app/service/page-navigation';
 import {aRestaurantInfo} from './builders/restaurant-info';
+import {StoredSession} from './builders/session';
 import {FakeBackend} from './fake-backend';
 import {FakePageNavigation} from './fake-page-navigation';
 
 export interface RenderAppOptions {
   /** The restaurant the visitor picked on the start page; `null` when none was picked. */
   restaurantId?: number | null;
+  /** A logged-in employee; by default nobody is logged in. */
+  session?: StoredSession;
+  /**
+   * Declares the backend's replies for requests the page sends while it opens. Called
+   * after the default footer reply is declared, so it can override it.
+   */
+  replies?: (backend: FakeBackend) => void;
 }
 
 export interface RenderedApp {
@@ -36,16 +44,18 @@ const START_PATH = '/test-start';
  *
  * The public pages' footer loads the selected restaurant's details on every page;
  * the reply to that request is declared here, so tests only declare the replies of
- * their page. A test can override it with its own `backend.on(...)`.
+ * their page; the `replies` option can override it.
  */
-export async function renderApp(url: string, {restaurantId = 1}: RenderAppOptions = {}): Promise<RenderedApp> {
+export async function renderApp(url: string, {restaurantId = 1, session, replies}: RenderAppOptions = {}): Promise<RenderedApp> {
   localStorage.clear();
   sessionStorage.clear();
   if (restaurantId !== null) {
     sessionStorage.setItem('restaurantId', String(restaurantId));
   }
+  Object.entries(session ?? {}).forEach(([key, value]) => localStorage.setItem(key, value));
   const backend = new FakeBackend();
   backend.on('GET', `/restaurant/info/${restaurantId}`).reply(200, aRestaurantInfo());
+  replies?.(backend);
   const navigation = new FakePageNavigation();
 
   const {fixture, navigate} = await render(AppComponent, {

@@ -17,7 +17,9 @@ export class TokenExpirationInterceptor implements HttpInterceptor {
     return next.handle(request).pipe(
       catchError(
         (err: HttpErrorResponse) => {
-          if (err.status === 401) {
+          // Only a request sent with a token can mean an expired session. A 401 on a
+          // request without one (a failed login) is left to the caller.
+          if (err.status === 401 && request.headers.has('Authorization')) {
             localStorage.clear();
             this.pageNavigation.replace('/login');
             return throwError(err);

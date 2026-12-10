@@ -88,10 +88,10 @@ describe('Login page', () => {
     expect(navigation.pageLoads).toEqual([{method: 'assign', url: '/admin'}]);
   });
 
-  it('shows the message the backend returns for rejected credentials', async () => {
+  it('shows "Hasło lub nazwa użytkownika są nieprawidłowe" when the backend rejects the credentials, whatever it says', async () => {
     const user = userEvent.setup();
     const {backend} = await renderApp('/login');
-    backend.on('POST', LOGIN).reply(401, {password: 'Hasło lub nazwa użytkownika są nieprawidłowe'});
+    backend.on('POST', LOGIN).reply(401, {password: 'Invalid user credentials'});
 
     await submitLoginForm(user, 'jkowalski', 'zle-haslo');
     await backend.settled();
@@ -99,10 +99,7 @@ describe('Login page', () => {
     expect(screen.queryByText('Hasło lub nazwa użytkownika są nieprawidłowe')).not.toBeNull();
   });
 
-  // BUG? The backend answers rejected credentials with 401, and the 401 interceptor
-  // takes that for an expired session: it clears the storage and reloads /login, so the
-  // message from the previous test is replaced by an empty form almost at once.
-  it('reloads the login page when the backend rejects the credentials', async () => {
+  it('stays on the login page when the backend rejects the credentials', async () => {
     const user = userEvent.setup();
     const {backend, navigation} = await renderApp('/login');
     backend.on('POST', LOGIN).reply(401, {password: 'Hasło lub nazwa użytkownika są nieprawidłowe'});
@@ -110,7 +107,7 @@ describe('Login page', () => {
     await submitLoginForm(user, 'jkowalski', 'zle-haslo');
     await backend.settled();
 
-    expect(navigation.pageLoads).toEqual([{method: 'replace', url: '/login'}]);
+    expect(navigation.pageLoads).toEqual([]);
   });
 
   // BUG? Spaces pass the required check, the backend rejects them under the key

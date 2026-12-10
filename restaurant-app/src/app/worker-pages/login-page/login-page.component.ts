@@ -4,6 +4,10 @@ import {Credentials} from "../../model/credentials";
 import {EmployeeService} from "../../service/employee.service";
 import {LoginResponse} from "../../model/login-response";
 import {PageNavigation} from "../../service/page-navigation";
+import {HttpErrorResponse} from "@angular/common/http";
+
+/** The same for a wrong username and a wrong password, so the page does not tell which one exists. */
+const INVALID_CREDENTIALS = 'Hasło lub nazwa użytkownika są nieprawidłowe';
 
 @Component({
   selector: 'app-login-page',
@@ -62,8 +66,10 @@ export class LoginPageComponent implements OnInit, AfterViewInit {
       localStorage.setItem("restaurantId", this.loginResponse.restaurantId.toString());
       localStorage.setItem("employeeId", this.loginResponse.employeeId.toString());
       this.pageNavigation.assign("/admin");
-    }, error => {
-      this.errors = new Map(Object.entries(error.error));
+    }, (error: HttpErrorResponse) => {
+      this.errors = error.status === 401
+        ? new Map([['password', INVALID_CREDENTIALS]])
+        : new Map(Object.entries(error.error));
       this.loginForm.markAsPristine();
       this.loading = false;
       console.error(error);
