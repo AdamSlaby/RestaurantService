@@ -385,6 +385,12 @@ Global state outside the app is reset after every test by `afterEach` in `src/te
 ng-bootstrap dialogs (`NgbModal`, for example the order page's basket) change and leave
 behind when a test ends with a dialog open. Something new of this kind belongs there too.
 
+An unhandled promise rejection fails the suite, but zone.js reports it later, in the
+`afterAll` of whatever spec runs next, and Jasmine runs specs in random order, so it
+shows in some runs only ("An error was thrown in afterAll … Uncaught (in promise)").
+After a change that opens or closes dialogs or chains promises, run the suite at least
+three times.
+
 Things a flow test cannot observe in Karma, so they stay untested (say so in the report):
 scrolling (`scrollIntoView`, scroll position) and anything the page computes from element
 positions while scrolling (`getBoundingClientRect`). Bootstrap scrolls smoothly, so the
