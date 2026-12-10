@@ -27,8 +27,8 @@
       <span class="d-block text-black fw-bold">Godziny otwarcia:</span>
       <ng-container *ngFor="let hour of restaurantInfo.openingHours">
         <span class="d-block text-black text-capitalize fw-light py-1">
-          <span class="fw-normal">{{hour.weekDayNr | day}}</span>: {{hour.fromHour | date:'HH:mm':'+0200':'pl-PL'}} -
-          {{hour.toHour | date:'HH:mm':'+0200':'pl-PL'}}
+          <span class="fw-normal">{{hour.weekDayNr | day}}</span>: {{hour.fromHour | date:'HH:mm'}} -
+          {{hour.toHour | date:'HH:mm'}}
         </span>
       </ng-container>
     </div>

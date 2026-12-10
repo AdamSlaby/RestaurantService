@@ -11,7 +11,7 @@
           {{news.title}}
         </a>
         <span class="d-block" style="color: gray; font-size: 12px">
-            {{news.date | date :'longDate':'+0200':'pl-PL'}}
+            {{news.date | date :'longDate':'UTC'}}
           </span>
       </div>
       <div class="pt-4" style="text-align: justify;font-weight: 200">

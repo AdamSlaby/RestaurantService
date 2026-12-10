@@ -54,10 +54,10 @@
             <th scope="row">{{reservation.id}}</th>
             <td>{{reservation.tableIds}}</td>
             <td>
-              {{reservation.fromHour | date:'HH:mm':'+0200':'pl-PL'}}
+              {{reservation.fromHour | date:'HH:mm'}}
             </td>
             <td>
-              {{reservation.toHour | date:'HH:mm':'+0200':'pl-PL'}}
+              {{reservation.toHour | date:'HH:mm'}}
             </td>
             <td>
               <fa-icon style="cursor: pointer" class="text-info me-2" ngbTooltip="Zobacz detale"
@@ -94,14 +94,14 @@
     <div class="form-group">
       <label for="fromHour">Rezerwacja od godziny:</label>
       <span id="fromHour" class="form-control">
-        {{reservation.fromHour | date:'HH:mm':'+0200':'pl-PL'}}
+        {{reservation.fromHour | date:'HH:mm'}}
       </span>
     </div>
 
     <div class="form-group">
       <label for="toHour">Rezerwacja do godziny:</label>
       <span id="toHour" class="form-control">
-        {{reservation.toHour | date:'HH:mm':'+0200':'pl-PL'}}
+        {{reservation.toHour | date:'HH:mm'}}
       </span>
     </div>
 
