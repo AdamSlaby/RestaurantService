@@ -40,7 +40,7 @@
           <span class="mb-2 d-flex"><fa-icon class="me-2" [icon]="faClock"></fa-icon> Wybierz czas</span>
           <a *ngFor="let hour of availableHours" (click)="hourClick(hour)"
              class="btn btn-outline-grey me-2 mb-2">
-            {{hour.hour | date: 'HH:mm':'+0200':'pl-PL'}}
+            {{hour.hour | date: 'HH:mm'}}
           </a>
         </div>
       </div>

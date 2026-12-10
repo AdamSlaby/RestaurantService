@@ -60,6 +60,7 @@ Options:
 |---|---|---|
 | `restaurantId` | `1` | The restaurant picked on the start page (session storage, needed by `RestaurantGuard`). `null` for none |
 | `session` | nobody logged in | A logged-in employee, as the login page stores it: `aSession({role: 'admin'})` |
+| `today` | the real date | "Today" for ng-bootstrap's calendar (`NgbCalendar.getToday`, via `src/testing/fixed-calendar.ts`), for pages with a datepicker: `{year: 2026, month: 12, day: 10}` |
 | `replies` | none | `backend => { backend.on(...)... }` for requests the page sends **while it opens**; declared before navigation |
 | `windowWidth` | the runner's (785 px in Karma) | The `window.innerWidth` the page sees, for parts a page shows or hides by width in code (the menu's section navigation from 800 px). Only `innerWidth` changes, not layout or media queries; `src/test.ts` restores it after every test |
 

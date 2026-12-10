@@ -2,7 +2,7 @@ import {Location} from '@angular/common';
 import {HttpBackend} from '@angular/common/http';
 import {SpyLocation} from '@angular/common/testing';
 import {TestBed} from '@angular/core/testing';
-import {NgbConfig} from '@ng-bootstrap/ng-bootstrap';
+import {NgbCalendar, NgbConfig, NgbDateStruct} from '@ng-bootstrap/ng-bootstrap';
 import {render} from '@testing-library/angular';
 
 import {AppComponent} from '../app/app.component';
@@ -12,6 +12,7 @@ import {aRestaurantInfo} from './builders/restaurant-info';
 import {StoredSession} from './builders/session';
 import {FakeBackend} from './fake-backend';
 import {FakePageNavigation} from './fake-page-navigation';
+import {FixedCalendar} from './fixed-calendar';
 import {setWindowWidth} from './window-width';
 
 export interface RenderAppOptions {
@@ -29,6 +30,8 @@ export interface RenderAppOptions {
    * runner's real one, which is narrower than a desktop browser. Restored after each test.
    */
   windowWidth?: number;
+  /** "Today" for ng-bootstrap's calendar (datepickers); by default the real date. */
+  today?: NgbDateStruct;
 }
 
 export interface RenderedApp {
@@ -53,7 +56,7 @@ const START_PATH = '/test-start';
  * the reply to that request is declared here, so tests only declare the replies of
  * their page; the `replies` option can override it.
  */
-export async function renderApp(url: string, {restaurantId = 1, session, replies, windowWidth}: RenderAppOptions = {}): Promise<RenderedApp> {
+export async function renderApp(url: string, {restaurantId = 1, session, replies, windowWidth, today}: RenderAppOptions = {}): Promise<RenderedApp> {
   localStorage.clear();
   sessionStorage.clear();
   if (restaurantId !== null) {
@@ -75,6 +78,7 @@ export async function renderApp(url: string, {restaurantId = 1, session, replies
       {provide: HttpBackend, useValue: backend},
       {provide: PageNavigation, useValue: navigation},
       {provide: Location, useFactory: locationAt(START_PATH)},
+      ...(today ? [{provide: NgbCalendar, useValue: new FixedCalendar(today)}] : []),
     ],
   });
   // Refresh the view whenever the Angular zone settles, as the running app does.
