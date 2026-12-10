@@ -132,20 +132,17 @@ describe('Reservation customer step', () => {
     expect(screen.queryByText('Formularz zawiera błędy')).not.toBeNull();
   });
 
-  // BUG? The backend names the phone field phoneNr, the form looks it up as phoneNumber.
-  it('shows no message next to the phone number when the backend rejects it', async () => {
+  it('shows the backend\'s message next to the phone number', async () => {
     const user = userEvent.setup();
     const backend = await openCustomerStep(user);
     backend.on('POST', RESERVE).reply(400, {phoneNr: 'Podany numer telefonu jest nieprawidłowy'});
 
     await reserve(user, backend, VALID);
 
-    expect(screen.queryByText('Formularz zawiera błędy')).not.toBeNull();
-    expect(screen.queryByText('Podany numer telefonu jest nieprawidłowy')).toBeNull();
+    expect(screen.queryByText('Podany numer telefonu jest nieprawidłowy')).not.toBeNull();
   });
 
-  // BUG? The form has no place for the backend's messages about the time or the table.
-  it('shows only the general message when the backend rejects the time or the table', async () => {
+  it('shows the backend\'s messages about the time and the table', async () => {
     const user = userEvent.setup();
     const backend = await openCustomerStep(user);
     backend.on('POST', RESERVE).reply(400, {
@@ -155,9 +152,8 @@ describe('Reservation customer step', () => {
 
     await reserve(user, backend, VALID);
 
-    expect(screen.queryByText('Formularz zawiera błędy')).not.toBeNull();
-    expect(screen.queryByText('Data i godzina rezerwacji muszą być z przyszłości')).toBeNull();
-    expect(screen.queryByText('Stolik o podanym identyfikatorze nie istnieje')).toBeNull();
+    expect(screen.queryByText('Data i godzina rezerwacji muszą być z przyszłości')).not.toBeNull();
+    expect(screen.queryByText('Stolik o podanym identyfikatorze nie istnieje')).not.toBeNull();
   });
 
   it('sends the customer back to the date step when nothing was chosen yet', async () => {

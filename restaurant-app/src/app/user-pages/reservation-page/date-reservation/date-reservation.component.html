@@ -8,7 +8,8 @@
           Liczba osób
         </div>
         <div class="">
-          <button [class.active]="selectedGuestsNumber === number" (click)="selectButton(number)"
+          <button [class.active]="selectedGuestsNumber === number" [attr.aria-pressed]="selectedGuestsNumber === number"
+                  (click)="selectButton(number)"
                   class="d-inline-block btn btn-outline-grey px-4 me-2 mb-2"
                   *ngFor="let number of guestsNumberArray">
             {{number}}

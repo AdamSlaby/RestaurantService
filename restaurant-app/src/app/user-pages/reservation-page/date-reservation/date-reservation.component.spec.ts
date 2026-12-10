@@ -81,4 +81,14 @@ describe('Reservation date step', () => {
 
     expect(screen.queryByRole('combobox', {name: 'Grupa osób'})).not.toBeNull();
   });
+
+  it('marks only the chosen number of people as pressed', async () => {
+    const user = userEvent.setup();
+    await renderApp('/reservation', {today: TODAY});
+
+    await user.click(screen.getByRole('button', {name: '2'}));
+
+    const pressed = screen.getAllByRole('button', {pressed: true}).map(button => button.textContent?.trim());
+    expect(pressed).toEqual(['2']);
+  });
 });

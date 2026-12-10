@@ -79,7 +79,8 @@ export class CustomerReservationComponent implements OnInit, AfterViewInit {
       this.loading = false;
       this.isSuccessful = true;
     }, error => {
-      this.errors = new Map(Object.entries(error.error));
+      this.errors = new Map(Object.entries(error.error as Record<string, string>)
+        .map(([field, message]) => [field === 'phoneNr' ? 'phoneNumber' : field, message]));
       this.customerForm.markAsPristine();
       this.loading = false;
       this.isSuccessful = false;

@@ -98,6 +98,12 @@
         </div>
       </div>
 
+      <div *ngIf="errors.has('fromHour')" class="invalid-feedback d-block">
+        {{errors.get('fromHour')}}
+      </div>
+      <div *ngIf="errors.has('tableId')" class="invalid-feedback d-block">
+        {{errors.get('tableId')}}
+      </div>
       <div *ngIf="(form.submitted && form.invalid) || errors.size > 0" class="invalid-feedback d-block">
         Formularz zawiera błędy
       </div>
