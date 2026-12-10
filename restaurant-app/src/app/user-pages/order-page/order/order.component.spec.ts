@@ -236,9 +236,7 @@ describe('Order page', () => {
     expect(screen.queryByRole('heading', {name: 'Formularz zamówienia'})).not.toBeNull();
   });
 
-  // BUG? Nothing closes the basket dialog when checkout is chosen in it, so on a narrow
-  // screen the order form opens behind the dialog, which the customer has to close.
-  it('keeps the basket dialog open over the order form after checkout from the dialog', async () => {
+  it('closes the basket dialog when checkout is chosen in it', async () => {
     const user = userEvent.setup();
     const backend = await openOrderPage();
     backend.on('GET', '/restaurant/short/1').reply(200, aRestaurantShortInfo());
@@ -249,8 +247,8 @@ describe('Order page', () => {
     await user.click(basket.getByRole('button', {name: 'Przejdź do kasy'}));
     await backend.settled();
 
-    expect(screen.queryByRole('heading', {name: 'Formularz zamówienia', hidden: true})).not.toBeNull();
-    expect(screen.queryByRole('dialog')).not.toBeNull();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('heading', {name: 'Formularz zamówienia'})).not.toBeNull();
   });
 
   it('adds a portion from the basket', async () => {

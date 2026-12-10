@@ -1,4 +1,7 @@
-import {Component, HostListener, OnInit} from '@angular/core';
+import {Component, HostListener, OnDestroy, OnInit} from '@angular/core';
+import {NavigationStart, Router} from '@angular/router';
+import {Subscription} from 'rxjs';
+import {filter} from 'rxjs/operators';
 import {faBasketShopping} from "@fortawesome/free-solid-svg-icons";
 import {NgbModal} from "@ng-bootstrap/ng-bootstrap";
 import { MenuService } from 'src/app/service/menu.service';
@@ -10,19 +13,23 @@ import {BasketService} from "../../../service/basket.service";
   templateUrl: './order.component.html',
   styleUrls: ['./order.component.scss']
 })
-export class OrderComponent implements OnInit {
+export class OrderComponent implements OnInit, OnDestroy {
   orderImgUrl: string = 'assets/order_image.jpg';
   innerWidth!: number;
   innerHeight!: number;
   heightDif!: string;
   faBasketShopping = faBasketShopping;
   dishes!: DishOrderView[];
+  private closeDialogsOnNavigation!: Subscription;
 
   constructor(private modalService: NgbModal, private basketService: BasketService,
-              private menuService: MenuService) {
+              private menuService: MenuService, private router: Router) {
   }
 
   ngOnInit(): void {
+    this.closeDialogsOnNavigation = this.router.events
+      .pipe(filter(event => event instanceof NavigationStart))
+      .subscribe(() => this.modalService.dismissAll());
     this.innerWidth = window.innerWidth;
     this.innerHeight = window.innerHeight;
     this.menuService.getDisheOrderViewsFromMenu().subscribe(data => {
@@ -31,6 +38,10 @@ export class OrderComponent implements OnInit {
     }, error => {
       console.error(error);
     })
+  }
+
+  ngOnDestroy(): void {
+    this.closeDialogsOnNavigation.unsubscribe();
   }
 
   open(content: any) {
