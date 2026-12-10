@@ -17,6 +17,16 @@ about a quarter. So the owner limits how often it runs:
 | Small fix that adds one or two tests (a11y names, a label) | One manual check: undo the fix, run once, confirm the new tests fail, restore |
 | Only names or comments of tests changed | None |
 
+How many mutations in a full check (owner's decision, until the Vitest switch in plan
+step C1; review it then, when a rebuild is much faster):
+
+- At most one mutation per test.
+- Table-driven validation tests (one generated `it` per rule): mutate two rows per table,
+  one "missing" rule and one format rule. Each row asserts its own message, which only
+  its validator produces; the two rows prove that the table and its helper work.
+- Every other test, every `// BUG?` test (with its likely fix) and every accessibility
+  test keeps its mutation.
+
 Do not batch several mutations into one run (owner's decision): a test could then fail
 because of another mutation in the batch. Run a long check in the background and
 prepare the report meanwhile.

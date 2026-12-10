@@ -2,25 +2,78 @@ import {screen} from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
 import {expectNoUnansweredRequests, renderApp} from '../../../../testing/render-app';
-
-const TODAY = {year: 2026, month: 12, day: 10};
-
-// The page sends the picked day as 14:00 local time.
-const HOURS_FOR_15_DECEMBER = `/restaurant/reservation/hours?date=${new Date(2026, 11, 15, 14, 0).toISOString()}&people=2&restaurant=1`;
+import {chooseTwoPeopleOn15DecemberAt17, hoursPath, TODAY} from '../../../../testing/reservation-steps';
 
 describe('Reservation date step', () => {
   afterEach(() => expectNoUnansweredRequests());
 
+  it('shows no calendar before the number of people is chosen', async () => {
+    await renderApp('/reservation', {today: TODAY});
+
+    expect(screen.queryByRole('heading', {name: 'Zarezerwuj stolik już dzisiaj'})).not.toBeNull();
+    expect(screen.queryAllByRole('gridcell')).toEqual([]);
+  });
+
+  it('lets the customer pick days from tomorrow on', async () => {
+    const user = userEvent.setup({pointerEventsCheck: 0});
+    const {backend} = await renderApp('/reservation', {today: TODAY});
+    backend.on('GET', hoursPath(11, 2)).reply(200, []);
+
+    await user.click(screen.getByRole('button', {name: '2'}));
+    await user.click(screen.getByRole('gridcell', {name: 'czwartek, 10 grudnia 2026'}));
+    await user.click(screen.getByRole('gridcell', {name: 'piątek, 11 grudnia 2026'}));
+    await backend.settled();
+
+    expect(backend.requests('GET', hoursPath(10, 2))).toEqual([]);
+    expect(backend.requests('GET', hoursPath(11, 2)).length).toBe(1);
+  });
+
+  it('asks for the hours available to the chosen number of people', async () => {
+    const user = userEvent.setup();
+    const {backend} = await renderApp('/reservation', {today: TODAY});
+    backend.on('GET', hoursPath(15, 4)).reply(200, []);
+
+    await user.click(screen.getByRole('button', {name: '4'}));
+    await user.click(screen.getByRole('gridcell', {name: 'wtorek, 15 grudnia 2026'}));
+    await backend.settled();
+
+    expect(backend.requests('GET', hoursPath(15, 4)).length).toBe(1);
+  });
+
+  it('asks for the hours available to a group chosen from the group-size list', async () => {
+    const user = userEvent.setup();
+    const {backend} = await renderApp('/reservation', {today: TODAY});
+    backend.on('GET', hoursPath(15, 12)).reply(200, []);
+
+    await user.selectOptions(screen.getByRole('combobox', {name: 'Grupa osób'}), screen.getByRole('option', {name: '12'}));
+    await user.click(screen.getByRole('gridcell', {name: 'wtorek, 15 grudnia 2026'}));
+    await backend.settled();
+
+    expect(backend.requests('GET', hoursPath(15, 12)).length).toBe(1);
+  });
+
   it('shows each available hour as the restaurant\'s time the backend sends', async () => {
     const user = userEvent.setup();
     const {backend} = await renderApp('/reservation', {today: TODAY});
-    backend.on('GET', HOURS_FOR_15_DECEMBER).reply(200, [{hour: '2026-12-15T17:00:00', tables: [3]}]);
+    backend.on('GET', hoursPath(15, 2)).reply(200, [{hour: '2026-12-15T17:00:00', tables: [3]}]);
 
     await user.click(screen.getByRole('button', {name: '2'}));
     await user.click(screen.getByRole('gridcell', {name: 'wtorek, 15 grudnia 2026'}));
     await backend.settled();
 
     expect(screen.queryByRole('button', {name: '17:00'})).not.toBeNull();
+  });
+
+  it('takes the customer to their details with the chosen day, hour and number of people', async () => {
+    const user = userEvent.setup();
+    const {backend} = await renderApp('/reservation', {today: TODAY});
+
+    await chooseTwoPeopleOn15DecemberAt17(user, backend);
+
+    expect(screen.queryByRole('heading', {name: 'Podaj swoje dane'})).not.toBeNull();
+    expect(screen.queryByText('wtorek, 15 grudnia 2026')).not.toBeNull();
+    expect(screen.queryByText('17:00')).not.toBeNull();
+    expect(screen.queryByText('2')).not.toBeNull();
   });
 
   it('names the group-size list after its label', async () => {
