@@ -121,6 +121,18 @@ describe('Reservation customer step', () => {
     expect(screen.queryByText('Termin został zarezerwowany. Potwierdzenie znajduje się na podanej skrzynce pocztowej.')).not.toBeNull();
   });
 
+  it('clears the form without error messages once the reservation is confirmed', async () => {
+    const user = userEvent.setup();
+    const backend = await openCustomerStep(user);
+    backend.on('POST', RESERVE).reply(200, null);
+
+    await reserve(user, backend, VALID);
+
+    const values = Object.values(LABELS).map(label => (screen.getByLabelText(label) as HTMLInputElement).value);
+    expect(values).toEqual(['', '', '', '']);
+    expect(screen.queryByText('Imię jest wymagane')).toBeNull();
+  });
+
   it('shows the backend\'s message when the term is already reserved', async () => {
     const user = userEvent.setup();
     const backend = await openCustomerStep(user);

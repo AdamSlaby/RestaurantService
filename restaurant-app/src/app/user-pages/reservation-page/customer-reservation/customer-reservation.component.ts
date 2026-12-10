@@ -1,6 +1,6 @@
-import {AfterViewInit, Component, OnInit} from '@angular/core';
+import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {ActivatedRoute} from "@angular/router";
-import {FormBuilder, Validators} from "@angular/forms";
+import {FormBuilder, FormGroupDirective, Validators} from "@angular/forms";
 import {faUserGroup, faCalendar, faClock} from "@fortawesome/free-solid-svg-icons";
 import {RegexPattern} from "../../../model/regex-pattern";
 import {Reservation} from "../../../model/reservation/reservation";
@@ -19,6 +19,7 @@ export class CustomerReservationComponent implements OnInit, AfterViewInit {
   faClock = faClock;
   isSuccessful: boolean = false;
   errors: Map<string, string> = new Map<string, string>();
+  @ViewChild(FormGroupDirective) formDirective!: FormGroupDirective;
   customerForm = this.fb.group({
     firstName: ['', [Validators.required, Validators.pattern(RegexPattern.NAME)]],
     surname: ['', [Validators.required, Validators.pattern(RegexPattern.SURNAME)]],
@@ -78,6 +79,7 @@ export class CustomerReservationComponent implements OnInit, AfterViewInit {
     this.reservationService.addReservation(reservation).subscribe(data => {
       this.loading = false;
       this.isSuccessful = true;
+      this.formDirective.resetForm({firstName: '', surname: '', email: '', phoneNumber: ''});
     }, error => {
       this.errors = new Map(Object.entries(error.error as Record<string, string>)
         .map(([field, message]) => [field === 'phoneNr' ? 'phoneNumber' : field, message]));
