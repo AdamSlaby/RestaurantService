@@ -15,9 +15,8 @@
           </button>
         </div>
         <div class="pt-2">
-          <span class="me-2 d-inline-block">Grupa osób</span>
-          <select class="p-1 bg-white" style="border-radius: 5px" (change)="onGroupChange()"
-                  aria-label="Select number of guests in group"
+          <label for="groupGuests" class="me-2 d-inline-block">Grupa osób</label>
+          <select id="groupGuests" class="p-1 bg-white" style="border-radius: 5px" (change)="onGroupChange()"
                   [(ngModel)]="selectedGroupGuests">
             <option [selected]="!selectedGroupGuests" [ngValue]="undefined"></option>
             <option *ngFor="let number of guestsGroupNumberArray"
@@ -38,10 +37,10 @@
         <div *ngIf="(selectedGuestsNumber || selectedGroupGuests) && selectedDate && availableHours"
              style="font-size: 20px" class="pb-2 col-xl-6 d-inline-block">
           <span class="mb-2 d-flex"><fa-icon class="me-2" [icon]="faClock"></fa-icon> Wybierz czas</span>
-          <a *ngFor="let hour of availableHours" (click)="hourClick(hour)"
-             class="btn btn-outline-grey me-2 mb-2">
+          <button type="button" *ngFor="let hour of availableHours" (click)="hourClick(hour)"
+                  class="btn btn-outline-grey me-2 mb-2">
             {{hour.hour | date: 'HH:mm'}}
-          </a>
+          </button>
         </div>
       </div>
     </div>

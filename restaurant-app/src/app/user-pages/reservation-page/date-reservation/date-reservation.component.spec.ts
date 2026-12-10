@@ -20,6 +20,12 @@ describe('Reservation date step', () => {
     await user.click(screen.getByRole('gridcell', {name: 'wtorek, 15 grudnia 2026'}));
     await backend.settled();
 
-    expect(screen.queryByText('17:00')).not.toBeNull();
+    expect(screen.queryByRole('button', {name: '17:00'})).not.toBeNull();
+  });
+
+  it('names the group-size list after its label', async () => {
+    await renderApp('/reservation', {today: TODAY});
+
+    expect(screen.queryByRole('combobox', {name: 'Grupa osób'})).not.toBeNull();
   });
 });
