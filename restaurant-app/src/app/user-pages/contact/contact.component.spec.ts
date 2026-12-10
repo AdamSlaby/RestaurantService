@@ -167,6 +167,18 @@ describe('Contact page', () => {
     expect(screen.queryByText('Wiadomość została wysłana')).not.toBeNull();
   });
 
+  it('clears the form without error messages once the message is sent', async () => {
+    const user = userEvent.setup();
+    const backend = await openContactPage();
+    backend.on('POST', SEND_MAIL).reply(200, null);
+
+    await sendMessage(user, backend, VALID);
+
+    const values = Object.values(LABELS).map(label => (screen.getByLabelText(label) as HTMLInputElement).value);
+    expect(values).toEqual(['', '', '', '', '']);
+    expect(screen.queryByText('Imię jest wymagane')).toBeNull();
+  });
+
   it('shows the backend\'s message next to the field it rejects', async () => {
     const user = userEvent.setup();
     const backend = await openContactPage();

@@ -1,6 +1,6 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, ViewChild} from '@angular/core';
 import {OpeningHour} from "../../model/opening-hour";
-import {FormBuilder, Validators} from "@angular/forms";
+import {FormBuilder, FormGroupDirective, Validators} from "@angular/forms";
 import {faPhone, faEnvelope, faLocationDot, faCity} from "@fortawesome/free-solid-svg-icons";
 import {MailInfo} from "../../model/mail-info";
 import {RestaurantInfo} from "../../model/restaurant/restaurant-info";
@@ -23,6 +23,7 @@ export class ContactComponent implements OnInit {
   isSuccessful: boolean = false;
   errors: Map<string, string> = new Map<string, string>();
   restaurantInfo!: RestaurantInfo;
+  @ViewChild(FormGroupDirective) formDirective!: FormGroupDirective;
 
   contactForm = this.fb.group({
     firstName: ['', [Validators.required, Validators.pattern(RegexPattern.NAME)]],
@@ -65,6 +66,7 @@ export class ContactComponent implements OnInit {
     this.mailService.sendMail(mailInfo).subscribe(data => {
       this.loading = false;
       this.isSuccessful = true;
+      this.formDirective.resetForm({firstName: '', email: '', phoneNumber: '', subject: '', content: ''});
     }, error => {
       this.errors = new Map(Object.entries(error.error));
       this.contactForm.markAsPristine();
