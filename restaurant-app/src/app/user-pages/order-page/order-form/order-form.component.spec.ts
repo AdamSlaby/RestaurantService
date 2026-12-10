@@ -37,7 +37,7 @@ const VALID: FormValues = {
 };
 
 const LABELS: Record<keyof FormValues, string> = {
-  firstName: 'Imie',
+  firstName: 'Imię',
   surname: 'Nazwisko',
   email: 'E-mail',
   phone: 'Numer telefonu',
@@ -100,8 +100,8 @@ interface Rule {
 }
 
 const RULES: Rule[] = [
-  {field: 'firstName', problem: 'missing', value: '', message: 'Imie jest wymagane'},
-  {field: 'firstName', problem: 'too short', value: 'Al', message: 'Imie jest nieprawidłowe'},
+  {field: 'firstName', problem: 'missing', value: '', message: 'Imię jest wymagane'},
+  {field: 'firstName', problem: 'too short', value: 'Al', message: 'Imię jest nieprawidłowe'},
   {field: 'surname', problem: 'missing', value: '', message: 'Nazwisko jest wymagane'},
   {field: 'surname', problem: 'too short', value: 'Ko', message: 'Nazwisko jest nieprawidłowe'},
   {field: 'email', problem: 'missing', value: '', message: 'Email jest wymagany'},

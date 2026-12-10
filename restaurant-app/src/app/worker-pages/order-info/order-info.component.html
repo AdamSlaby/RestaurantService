@@ -24,17 +24,17 @@
           <h5>Dane klienta</h5>
           <div class="row m-0">
             <div class="form-group mb-2 mb-md-4 col-md-6">
-              <label for="name">Imie</label>
+              <label for="name">Imię</label>
               <input type="text" placeholder="Podaj imię" formControlName="firstName" class="form-control" id="name"
                      maxlength="32"
                      [ngClass]="{ 'is-invalid': form.submitted && fo['firstName'].errors ||
                     (errors.has('name') && fo['firstName'].pristine)  }"/>
               <div *ngIf="form.submitted && fo['firstName'].errors" class="invalid-feedback">
                 <div *ngIf="fo['firstName'].errors['required']">
-                  Imie jest wymagane
+                  Imię jest wymagane
                 </div>
                 <div *ngIf="fo['firstName'].errors['pattern']">
-                  Imie jest nieprawidłowe
+                  Imię jest nieprawidłowe
                 </div>
               </div>
               <div *ngIf="errors.has('name') && fo['firstName'].valid && fo['firstName'].pristine"

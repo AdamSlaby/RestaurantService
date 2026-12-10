@@ -2,16 +2,16 @@
 <form class="px-2" [formGroup]="orderForm" #form="ngForm" (ngSubmit)="!orderForm.invalid && onSubmit()">
   <h5>Dane klienta</h5>
   <div class="form-group mb-4 col-md-5 d-md-inline-block">
-    <label for="name">Imie</label>
+    <label for="name">Imię</label>
     <input type="text" placeholder="Podaj imię" formControlName="firstName" class="form-control" id="name" maxlength="32"
            [ngClass]="{ 'is-invalid': form.submitted && f['firstName'].errors ||
                     (errors.has('name') && f['firstName'].pristine)  }" />
     <div *ngIf="form.submitted && f['firstName'].errors" class="invalid-feedback">
       <div *ngIf="f['firstName'].errors['required']">
-        Imie jest wymagane
+        Imię jest wymagane
       </div>
       <div *ngIf="f['firstName'].errors['pattern']">
-        Imie jest nieprawidłowe
+        Imię jest nieprawidłowe
       </div>
     </div>
     <div *ngIf="errors.has('name') && f['firstName'].valid && f['firstName'].pristine" class="invalid-feedback d-block">
