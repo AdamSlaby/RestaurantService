@@ -18,9 +18,10 @@
             <a class="nav-link" routerLink="/news" routerLinkActive="active">aktualności</a>
           </li>
           <li ngbDropdown class="dropdown me-4 my-auto">
-            <a class="nav-link" ngbDropdownToggle id="dropdownMenuButton1" aria-expanded="false">
+            <button type="button" class="nav-link bg-transparent border-0 text-uppercase w-100 text-start"
+                    ngbDropdownToggle id="dropdownMenuButton1">
               menu
-            </a>
+            </button>
             <ul ngbDropdownMenu aria-labelledby="dropdownMenuButton1" class="text-center">
               <li><a ngbDropdownItem [routerLink]="['/menu']" fragment="soup">zupy</a></li>
               <li><a ngbDropdownItem [routerLink]="['/menu']" fragment="main-dish">dania główne</a></li>
