@@ -4,7 +4,7 @@
       <a class="mx-auto d-flex d-lg-none" routerLink="/main-site">
         <img src="../../../../assets/restaurantIcon.jpg" alt="Icon">
       </a>
-      <button class="navbar-toggler" type="button" (click)="isMenuCollapsed = !isMenuCollapsed">
+      <button class="navbar-toggler" type="button" aria-label="Nawigacja" (click)="isMenuCollapsed = !isMenuCollapsed">
         &#9776;
       </button>
       <div [ngbCollapse]="isMenuCollapsed" class="collapse navbar-collapse text-uppercase text-size py-1" id="navbarSupportedContent">

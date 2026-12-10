@@ -14,7 +14,7 @@ async function openAPublicPage(): Promise<void> {
 
 /** The test runner's window is narrower than Bootstrap's large breakpoint, so the navigation starts collapsed. */
 async function expandTheNavigation(user: User): Promise<void> {
-  await user.click(screen.getByRole('button', {name: '☰'}));
+  await user.click(screen.getByRole('button', {name: 'Nawigacja'}));
 }
 
 function visibleCategories(): string[] {
