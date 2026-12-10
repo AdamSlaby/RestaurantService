@@ -26,8 +26,12 @@ conventions they approved.
 
 ## Rules that apply to every test
 
-- One behaviour per test. The name is a sentence stating it:
+- One behaviour per test. The name is an English sentence stating it:
   `rejects a date in the previous month`, never `should work` or `onSubmit`.
+- UI text (Polish) goes in assertions, not in names: `shows the required-password
+  message`, not `shows "Hasło jest wymagane"`. A reworded message must not leave a
+  stale name behind. Exception: table-driven unit tests, whose names are generated
+  from the same row as the assertion (see the unit test reference).
 - Arrange, act, assert, separated by one blank line, no `// given` comments.
 - Assert the outcome precisely: `toEqual`/`toBe` on whole values, exact spy arguments.
   No `toBeTruthy`, `toBeDefined` or "was called" alone.

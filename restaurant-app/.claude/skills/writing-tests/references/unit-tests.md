@@ -53,6 +53,9 @@ raise it with the owner.
 - A sentence stating the behaviour, read after the `describe` names:
   `BasketService addOrder adds to the existing order when the same dish is added again, at the unit price already in the basket`.
 - For table rows, put input and output in the name: `` `${behaviour}: "${input}" → "${expected}"` ``.
+  This is the one place where Polish UI text appears in a name (`shows day 1 as
+  "Poniedziałek"`): the name and the assertion come from the same row, so they cannot
+  drift apart. Everywhere else, names are English and UI text stays in assertions.
 
 ## Arrange, act, assert
 

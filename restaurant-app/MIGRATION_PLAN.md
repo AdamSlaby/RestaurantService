@@ -326,7 +326,7 @@ A test is worth keeping only if it fails when the behaviour it names is broken. 
 
 ### What each test must be
 
-1. **About one behaviour a user or caller can observe.** The name states it as a sentence: `shows "Hasło jest wymagane" when the form is submitted without a password`. Names like `should create`, `should work` or `onSubmit` are not accepted.
+1. **About one behaviour a user or caller can observe.** The name states it as a sentence, in English: `shows the required-password message when the form is submitted without a password`. UI text belongs in the assertions, not in the name (except table-driven unit tests, whose names show input and output). Names like `should create`, `should work` or `onSubmit` are not accepted.
 2. **Driven through the public surface.** Flow tests type, click and read the screen. They never call component methods, read component fields, or query by CSS class or element id. Unit tests call the exported function or the public method.
 3. **Asserting the outcome, precisely.** What the user sees, what request was sent (method, URL, full body, relevant headers), where the app navigated, what was stored. Compare whole values with `toEqual`; do not settle for `toBeTruthy`, `toBeDefined` or "was called".
 4. **Arranged from readable data.** Use builder functions in `src/testing/builders` with sensible defaults (`anEmployee({ role: 'MANAGER' })`), so each test shows only the values that matter to it. No copy-pasted object literals of 30 lines.
@@ -378,7 +378,7 @@ describe('Login page', () => {
     expect(navigation.assign).toHaveBeenCalledWith('/admin');
   });
 
-  it('shows "Hasło jest wymagane" and sends nothing when the password is empty', async () => {
+  it('shows the required-password message and sends nothing when the password is empty', async () => {
     const user = userEvent.setup();
     const { http } = await renderApp(LoginPageComponent);
 

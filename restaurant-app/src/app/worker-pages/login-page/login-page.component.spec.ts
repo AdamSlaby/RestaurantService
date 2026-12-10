@@ -18,7 +18,7 @@ async function submitLoginForm(user: User, username: string, password: string): 
 describe('Login page', () => {
   afterEach(() => expectNoUnansweredRequests());
 
-  it('shows "Nazwa użytkownika jest wymagana" and sends nothing when the username is empty', async () => {
+  it('shows the required-username message and sends nothing when the username is empty', async () => {
     const user = userEvent.setup();
     const {backend} = await renderApp('/login');
 
@@ -29,7 +29,7 @@ describe('Login page', () => {
     expect(backend.requests('POST', LOGIN)).toEqual([]);
   });
 
-  it('shows "Hasło jest wymagane" and sends nothing when the password is empty', async () => {
+  it('shows the required-password message and sends nothing when the password is empty', async () => {
     const user = userEvent.setup();
     const {backend} = await renderApp('/login');
 
@@ -88,7 +88,7 @@ describe('Login page', () => {
     expect(navigation.pageLoads).toEqual([{method: 'assign', url: '/admin'}]);
   });
 
-  it('shows "Hasło lub nazwa użytkownika są nieprawidłowe" when the backend rejects the credentials, whatever it says', async () => {
+  it('shows its own invalid-credentials message when the backend rejects the credentials, whatever the backend says', async () => {
     const user = userEvent.setup();
     const {backend} = await renderApp('/login');
     backend.on('POST', LOGIN).reply(401, {password: 'Invalid user credentials'});
@@ -110,7 +110,7 @@ describe('Login page', () => {
     expect(navigation.pageLoads).toEqual([]);
   });
 
-  it('shows "Nazwa użytkownika jest wymagana" and sends nothing when the username is only spaces', async () => {
+  it('shows the required-username message and sends nothing when the username is only spaces', async () => {
     const user = userEvent.setup();
     const {backend} = await renderApp('/login');
 
