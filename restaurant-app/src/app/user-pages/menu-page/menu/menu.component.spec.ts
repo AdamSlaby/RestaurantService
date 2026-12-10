@@ -42,7 +42,7 @@ describe('Menu page', () => {
 
     const headings = ['Żurek', 'Schabowy', 'Dorsz', 'Grecka', 'Sernik', 'Kompot']
       .map(name => headingAbove(screen.getByText(name)));
-    expect(headings).toEqual(['Zupy', 'Dania glówne', 'Ryby', 'Salatki', 'Desery', 'Napoje']);
+    expect(headings).toEqual(['Zupy', 'Dania główne', 'Ryby', 'Sałatki', 'Desery', 'Napoje']);
   });
 
   it('shows every dish of a type when the type has an odd number of dishes', async () => {
