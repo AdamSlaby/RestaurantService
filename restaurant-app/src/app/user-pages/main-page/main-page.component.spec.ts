@@ -39,14 +39,22 @@ describe('Main page', () => {
     expect(targets).toEqual(['/menu#soup', '/reservation', '/order']);
   });
 
-  it('opens the news from the see-more button', async () => {
+  it('opens the news from the see-more link', async () => {
     const user = userEvent.setup();
     const backend = await openMainPage();
     backend.on('GET', '/news/list/info?pageNr=0').reply(200, [aNewsInfo({title: 'Nowe menu zimowe'})]);
 
-    await user.click(screen.getByRole('button', {name: 'Zobacz więcej'}));
+    await user.click(screen.getByRole('link', {name: 'Zobacz więcej'}));
     await backend.settled();
 
     expect(screen.queryByRole('link', {name: 'Czytaj więcej: Nowe menu zimowe'})).not.toBeNull();
+  });
+
+  it('leaves the decorative pictures out of what screen readers announce', async () => {
+    await openMainPage();
+
+    expect(screen.queryByRole('heading', {name: 'Restaurant'})).not.toBeNull();
+    expect(screen.queryByRole('img', {name: 'food picture'})).toBeNull();
+    expect(screen.queryByRole('img', {name: 'Best Dishes image'})).toBeNull();
   });
 });
