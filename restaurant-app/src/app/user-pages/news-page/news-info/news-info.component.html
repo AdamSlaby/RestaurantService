@@ -1,6 +1,6 @@
 <div class="row mt-5" id="newsContent">
   <div class="col-lg-6 offset-lg-3">
-    <img *ngIf="news" class="img-fluid d-flex mx-auto" src="{{news.imageUrl}}" alt="{{news.imageUrl}}">
+    <img *ngIf="news" class="img-fluid d-flex mx-auto" src="{{news.imageUrl}}" alt="">
   </div>
 </div>
 <div *ngIf="news" class="row my-5">
@@ -13,7 +13,7 @@
     </span>
     <div class="border-bottom"></div>
     <div class="text-end mt-2">
-      <a id="read-more" style="font-size: 13px" routerLink="/news">
+      <a class="read-more" style="font-size: 13px" routerLink="/news">
         Powrót do aktualności
         <span style="font-weight: 900">&gt;</span>
       </a>

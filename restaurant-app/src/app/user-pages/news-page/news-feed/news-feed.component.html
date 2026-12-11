@@ -2,7 +2,7 @@
   <div id="news-{{i}}" class="d-flex col-lg-6 offset-lg-3 my-5 mb-3 border-bottom pb-5"
        *ngFor="let news of newsFeed; index as i">
     <div class="col-4">
-      <img class="img-fluid" src="{{news.imageUrl}}" alt="{{news.imageUrl}}">
+      <img class="img-fluid" src="{{news.imageUrl}}" alt="">
     </div>
     <div class="col-8 px-4">
       <div>
@@ -17,7 +17,8 @@
       <div class="pt-4" style="text-align: justify;font-weight: 200">
         {{news.content}}
         <p class="w-100 text-end text-black pt-2" style="font-size: 13px">
-          <a [routerLink]="['/news/'+ news.newsId]" fragment="newsContent" id="read-more">
+          <a [routerLink]="['/news/'+ news.newsId]" fragment="newsContent" class="read-more"
+             [attr.aria-label]="'Czytaj więcej: ' + news.title">
             Czytaj więcej <span style="font-weight: 800">&gt;</span>
           </a>
         </p>
