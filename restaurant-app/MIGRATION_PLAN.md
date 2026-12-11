@@ -272,7 +272,7 @@ Out of scope for the frontend, to be listed for the owner: validation messages r
 |---|---|---|
 | J1 | Raise every remaining `warn` rule to `error` and fix the leftovers. Enable `@angular-eslint/prefer-on-push-component-change-detection`, `prefer-standalone`, `template/prefer-control-flow`, `prefer-signals` | `build: enforce strict lint rules` |
 | J2 | Dependency audit: `pnpm audit` and `pnpm outdated`; fix or document every finding. Run a licence check over the full dependency tree (`license-checker` or `pnpm licenses list`) and report anything that is not MIT, Apache-2.0, BSD, ISC, 0BSD, OFL or CC-BY | `build: resolve audit findings` |
-| J3 | Optional, owner decides each: FullCalendar 6 → 7; multi-stage `Dockerfile` that builds the app; move to Node 24 LTS; a few Playwright visual snapshots of the style guide page | separate `build:` commits |
+| J3 | Optional, owner decides each: FullCalendar 6 → 7; multi-stage `Dockerfile` that builds the app; move to Node 24 LTS; a few Playwright visual snapshots of the style guide page; the security improvements in section 13 | separate `build:` commits |
 | J4 | Update the README (scripts, Node version, architecture notes). Delete this plan and the progress file, and remove the "Migration in progress" section from `CLAUDE.md`. Merge to `master` with a merge commit, not a squash: the step-sized commits are the reviewed history | `docs: update readme after migration` |
 
 ## 6. ESLint and formatting rules requested by the owner
@@ -445,3 +445,21 @@ Ask at the step where each one is needed; do not guess.
 - Where tokens are stored. They stay in `localStorage`, as today; moving to cookies would need backend work.
 - Automated end-to-end tests against the real backend, and automated visual regression. Both stay manual, done by the owner.
 - Server-side rendering, PWA features and performance work beyond lazy loading and self-hosted fonts.
+
+## 13. Security improvements to consider at the end of the migration
+
+Collected during phase 0 (step 0.6, news flow). The owner decides each in step J3. None of them is needed for the migration itself.
+
+| Area | Finding | Proposal |
+|---|---|---|
+| Payment redirect | The order form sends the customer to whatever address the backend returns for PayPal or PayU (`PageNavigation.assign(link)`). A compromised or misconfigured backend, or a tampered connection, could send customers to a fake payment page | Redirect only to the PayPal and PayU domains (allowlist checked before `assign`); show the payment error message otherwise |
+| Content-Security-Policy | nginx serves the app without a CSP | Add a CSP header in the nginx configuration: scripts, styles and images only from the app's own origin and the API (plus what fonts and payment pages need). Defence in depth against injected markup, tracking images and external media |
+| Session token | The access and refresh tokens live in `localStorage`, so any script injection anywhere would steal an employee's session. Phase E centralises the session but keeps the storage | Move to `httpOnly`, `Secure`, `SameSite` cookies (needs the backend), or at least keep the access token in memory only |
+| Transport | The API base URL is `http://localhost:9000` | HTTPS for every call in production (step E1 moves the base URL to `/api` behind the same origin) |
+| HTML from data | Resolved in `fix(news): show news content as plain text with its line breaks`: the news detail rendered staff-typed content through `[innerHTML]`, which Angular's sanitizer only strips of scripts, event handlers and `style`; links (`href`, `target`, `download`), images, audio and video, and `class` (fake dialogs built from the app's own Bootstrap classes) stayed possible for anyone able to publish news | Keep the rule: no `innerHTML`, `outerHTML` or `bypassSecurityTrust…` in the app; if rich news content is wanted later, build a fixed set of formatting (or links recognised automatically) instead of rendering HTML |
+
+Backend notes, outside the scope of this migration (`../restaurantservice` is read-only here):
+
+- Uploaded images (news, menu) are checked by file extension only (`jpg`/`jpeg`), not by content; depending on how the files are served, a disguised file could be a problem on the backend's origin.
+- Times: run every JVM explicitly in UTC (`TZ=UTC` or `-Duser.timezone=UTC`), stamp moments as `Instant`/`OffsetDateTime` sent with `Z`, keep restaurant wall-clock times (opening hours, reservations) zone-less (details in the progress file, `fix(ui): show restaurant times as the restaurant's wall-clock time`).
+
