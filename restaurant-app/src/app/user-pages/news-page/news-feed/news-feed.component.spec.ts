@@ -13,6 +13,11 @@ async function openNewsList(...news: ReturnType<typeof aNewsInfo>[]): Promise<Fa
   return backend;
 }
 
+/** Five news items, the size of a page the backend sends; titles "Aktualność {firstId}" and on. */
+function aFullPage(firstId: number): ReturnType<typeof aNewsInfo>[] {
+  return [0, 1, 2, 3, 4].map(i => aNewsInfo({newsId: firstId + i, title: `Aktualność ${firstId + i}`}));
+}
+
 describe('News list', () => {
   afterEach(() => expectNoUnansweredRequests());
 
@@ -76,27 +81,34 @@ describe('News list', () => {
     expect(screen.queryByRole('heading', {name: 'Nowe menu zimowe', level: 1})).not.toBeNull();
   });
 
-  it('adds the next page of news below the first when more are asked for', async () => {
+  it('adds the next page of news below a full first page when more are asked for', async () => {
     const user = userEvent.setup();
-    const backend = await openNewsList(aNewsInfo({newsId: 1, title: 'Nowe menu zimowe'}));
-    backend.on('GET', SECOND_PAGE).reply(200, [aNewsInfo({newsId: 2, title: 'Wigilia w restauracji'})]);
+    const backend = await openNewsList(...aFullPage(1));
+    backend.on('GET', SECOND_PAGE).reply(200, [aNewsInfo({newsId: 6, title: 'Wigilia w restauracji'})]);
 
     await user.click(screen.getByRole('button', {name: 'Wczytaj więcej'}));
     await backend.settled();
 
-    const titles = ['Nowe menu zimowe', 'Wigilia w restauracji'].filter(name => screen.queryByRole('link', {name}) !== null);
-    expect(titles).toEqual(['Nowe menu zimowe', 'Wigilia w restauracji']);
+    const titles = ['Aktualność 1', 'Wigilia w restauracji'].filter(name => screen.queryByRole('link', {name}) !== null);
+    expect(titles).toEqual(['Aktualność 1', 'Wigilia w restauracji']);
   });
 
-  it('stops offering more news once a page comes back empty', async () => {
+  it('offers no more news after a page with fewer than five items', async () => {
+    await openNewsList(aNewsInfo({title: 'Nowe menu zimowe'}));
+
+    expect(screen.queryByRole('link', {name: 'Nowe menu zimowe'})).not.toBeNull();
+    expect(screen.queryByRole('button', {name: 'Wczytaj więcej'})).toBeNull();
+  });
+
+  it('stops offering more news when the page after a full one comes back empty', async () => {
     const user = userEvent.setup();
-    const backend = await openNewsList(aNewsInfo());
+    const backend = await openNewsList(...aFullPage(1));
     backend.on('GET', SECOND_PAGE).reply(200, []);
 
     await user.click(screen.getByRole('button', {name: 'Wczytaj więcej'}));
     await backend.settled();
 
-    expect(screen.queryByRole('link', {name: 'Nowe menu zimowe'})).not.toBeNull();
+    expect(screen.queryByRole('link', {name: 'Aktualność 1'})).not.toBeNull();
     expect(screen.queryByRole('button', {name: 'Wczytaj więcej'})).toBeNull();
   });
 });

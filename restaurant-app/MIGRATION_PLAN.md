@@ -461,5 +461,6 @@ Collected during phase 0 (step 0.6, news flow). The owner decides each in step J
 Backend notes, outside the scope of this migration (`../restaurantservice` is read-only here):
 
 - Uploaded images (news, menu) are checked by file extension only (`jpg`/`jpeg`), not by content; depending on how the files are served, a disguised file could be a problem on the backend's origin.
+- The public news list (`GET /news/list/info?pageNr=`) returns pages of 5 without a total; the frontend ends the list on a page shorter than 5, so when the number of news is a multiple of 5 one more click returns an empty page first. Returning the total (or a `last` flag) would remove that click.
 - Times: run every JVM explicitly in UTC (`TZ=UTC` or `-Duser.timezone=UTC`), stamp moments as `Instant`/`OffsetDateTime` sent with `Z`, keep restaurant wall-clock times (opening hours, reservations) zone-less (details in the progress file, `fix(ui): show restaurant times as the restaurant's wall-clock time`).
 

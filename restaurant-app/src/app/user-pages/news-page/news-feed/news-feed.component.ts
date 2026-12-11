@@ -2,6 +2,8 @@ import {AfterViewInit, Component, OnInit} from '@angular/core';
 import { NewsService } from 'src/app/service/news.service';
 import {NewsInfo} from "../../../model/news/news-info";
 
+const NEWS_PAGE_SIZE = 5;
+
 @Component({
   selector: 'app-news-feed',
   templateUrl: './news-feed.component.html',
@@ -11,7 +13,7 @@ export class NewsFeedComponent implements OnInit, AfterViewInit {
   newsPage!: number
   pageNr!: number;
   newsFeed!: NewsInfo[];
-  isNewsListEmpty: boolean = false;
+  isLastPage: boolean = false;
 
   constructor(private newsService: NewsService) { }
 
@@ -31,12 +33,8 @@ export class NewsFeedComponent implements OnInit, AfterViewInit {
         this.newsFeed = this.newsFeed.concat(data);
       } else
         this.newsFeed = data;
-      if (data.length === 0) {
-        this.isNewsListEmpty = true;
-      } else {
-        this.newsFeed.forEach(el => el.date = new Date(el.date));
-        this.isNewsListEmpty = false;
-      }
+      this.newsFeed.forEach(el => el.date = new Date(el.date));
+      this.isLastPage = data.length < NEWS_PAGE_SIZE;
       console.log(data);
       this.removeBorder();
     }, errror => {
