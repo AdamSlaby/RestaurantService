@@ -11,16 +11,38 @@ const EMPLOYEES = '/employee/list';
 const KOWALSKI = {id: 1, name: 'Jan', surname: 'Kowalski', workstationId: 1};
 const NOWAK = {id: 2, name: 'Anna', surname: 'Nowak', workstationId: 2};
 
-async function openEmployeesPage(): Promise<FakeBackend> {
+async function openEmployeesPage(totalElements = 2): Promise<FakeBackend> {
   const {backend} = await renderApp('/admin/employees', {
     session: aSession({role: 'manager', restaurantId: '1'}),
     replies: replies => {
       replies.on('GET', '/restaurant/').reply(200, [aRestaurantShortInfo()]);
       replies.on('GET', '/employee/workstation').reply(200, [{id: 1, name: 'Kelner'}, {id: 2, name: 'Kucharz'}]);
-      replies.on('POST', EMPLOYEES).reply(200, {totalElements: 2, employees: [KOWALSKI, NOWAK]});
+      replies.on('POST', EMPLOYEES).reply(200, {totalElements, employees: [KOWALSKI, NOWAK]});
     },
   });
   return backend;
+}
+
+type User = ReturnType<typeof userEvent.setup>;
+
+const FIRST_REQUEST = {restaurantId: '1', workstationId: null, active: true, sortEvent: null, pageNr: 0};
+
+function bodies(backend: FakeBackend): unknown[] {
+  return backend.requests('POST', EMPLOYEES).map(request => request.body);
+}
+
+function lastBody(backend: FakeBackend): Record<string, unknown> {
+  const all = bodies(backend);
+  return all[all.length - 1] as Record<string, unknown>;
+}
+
+function currentPage(): string | undefined {
+  return screen.getByRole('listitem', {current: 'page'}).textContent?.replace(/\(current\)/, '').trim();
+}
+
+async function goToPage(user: User, backend: FakeBackend, page: string): Promise<void> {
+  await user.click(screen.getByRole('link', {name: page}));
+  await backend.settled();
 }
 
 describe('Employees page', () => {
@@ -71,5 +93,147 @@ describe('Employees page', () => {
     await user.click(screen.getByRole('button', {name: 'Zwolnij: Jan Kowalski'}));
 
     expect(within(screen.getByRole('dialog')).queryByRole('button', {name: 'Zamknij'})).not.toBeNull();
+  });
+
+  it('lists the employees the backend sends with their workstations', async () => {
+    await openEmployeesPage();
+
+    const rows = ['Kowalski', 'Nowak'].map(surname => {
+      const row = within(screen.getByRole('row', {name: new RegExp(surname)}));
+      return [row.getByRole('rowheader'), ...row.getAllByRole('cell').slice(0, 3)].map(cell => cell.textContent?.trim());
+    });
+    expect(rows).toEqual([['1', 'Kowalski', 'Jan', 'Kelner'], ['2', 'Nowak', 'Anna', 'Kucharz']]);
+  });
+
+  it('asks for the active employees of the employee\'s restaurant when it opens', async () => {
+    const backend = await openEmployeesPage();
+
+    expect(bodies(backend)).toEqual([FIRST_REQUEST]);
+  });
+
+  it('searches by identifier, surname, status and workstation', async () => {
+    const user = userEvent.setup();
+    const backend = await openEmployeesPage();
+
+    await user.type(screen.getByPlaceholderText('Identyfikator pracownika'), '5');
+    await user.type(screen.getByPlaceholderText('Nazwisko pracownika'), 'Now');
+    await user.selectOptions(screen.getByRole('combobox', {name: 'Status'}), screen.getByRole('option', {name: 'Nieaktywny'}));
+    await user.selectOptions(screen.getByRole('combobox', {name: 'Stanowisko'}), screen.getByRole('option', {name: 'Kucharz'}));
+    await user.click(screen.getByRole('button', {name: 'Szukaj'}));
+    await backend.settled();
+
+    expect(lastBody(backend)).toEqual({restaurantId: '1', employeeId: '5', surname: 'Now', workstationId: 2, active: false, sortEvent: null, pageNr: 0});
+  });
+
+  it('loads the page chosen in the pagination', async () => {
+    const user = userEvent.setup();
+    const backend = await openEmployeesPage(25);
+
+    await goToPage(user, backend, '2');
+
+    expect(lastBody(backend)).toEqual({...FIRST_REQUEST, pageNr: 1});
+    expect(currentPage()).toBe('2');
+  });
+
+  it('sorts descending on the second click on a column and stops sorting on the third', async () => {
+    const user = userEvent.setup();
+    const backend = await openEmployeesPage();
+
+    await user.click(screen.getByRole('columnheader', {name: 'Imię'}));
+    await user.click(screen.getByRole('columnheader', {name: 'Imię'}));
+    await user.click(screen.getByRole('columnheader', {name: 'Imię'}));
+    await backend.settled();
+
+    expect(bodies(backend).map(body => (body as {sortEvent: unknown}).sortEvent))
+      .toEqual([null, {column: 'name', direction: 0}, {column: 'name', direction: 1}, {column: 'name', direction: 2}]);
+  });
+
+  // BUG? Only the sort request carries the sort; paging and searching build their request
+  // without it, so the list comes back unsorted while the column still shows its arrow.
+  it('loads the next page unsorted after the list was sorted', async () => {
+    const user = userEvent.setup();
+    const backend = await openEmployeesPage(25);
+    await user.click(screen.getByRole('columnheader', {name: 'Nazwisko'}));
+    await backend.settled();
+
+    await goToPage(user, backend, '2');
+
+    expect(lastBody(backend)).toEqual({...FIRST_REQUEST, pageNr: 1});
+    expect(screen.getByRole('columnheader', {name: 'Nazwisko'}).getAttribute('aria-sort')).toBe('ascending');
+  });
+
+  // BUG? A search asks for the first page but leaves the pagination on the page shown before.
+  it('keeps the previous page number in the pagination after a search', async () => {
+    const user = userEvent.setup();
+    const backend = await openEmployeesPage(25);
+    await goToPage(user, backend, '2');
+
+    await user.click(screen.getByRole('button', {name: 'Szukaj'}));
+    await backend.settled();
+
+    expect(lastBody(backend)).toEqual({...FIRST_REQUEST, pageNr: 0});
+    expect(currentPage()).toBe('2');
+  });
+
+  // BUG? The page opens with "Aktywny", but Reset sets the status to "Brak" and asks for
+  // the page shown before instead of the first.
+  it('resets the status to none instead of active and keeps the current page', async () => {
+    const user = userEvent.setup();
+    const backend = await openEmployeesPage(25);
+    await goToPage(user, backend, '2');
+
+    await user.click(screen.getByRole('button', {name: 'Reset'}));
+    await backend.settled();
+
+    expect(lastBody(backend)).toEqual({restaurantId: '1', employeeId: null, surname: null, workstationId: null, active: null, sortEvent: null, pageNr: 1});
+  });
+
+  it('asks for confirmation before dismissing an employee', async () => {
+    const user = userEvent.setup();
+    await openEmployeesPage();
+
+    await user.click(screen.getByRole('button', {name: 'Zwolnij: Jan Kowalski'}));
+
+    expect(within(screen.getByRole('dialog')).queryByRole('heading', {name: 'Czy zwolnić pracownika o identyfikatorze 1?'})).not.toBeNull();
+  });
+
+  it('dismisses the employee after confirmation and loads the list again', async () => {
+    const user = userEvent.setup();
+    const backend = await openEmployeesPage();
+    backend.on('DELETE', '/employee/dismiss/1').reply(200, null);
+
+    await user.click(screen.getByRole('button', {name: 'Zwolnij: Jan Kowalski'}));
+    await user.click(screen.getByRole('button', {name: 'Tak'}));
+    await backend.settled();
+
+    expect(backend.requests('DELETE', '/employee/dismiss/1').length).toBe(1);
+    expect(bodies(backend).length).toBe(2);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('keeps the employee when the dismissal is cancelled', async () => {
+    const user = userEvent.setup();
+    const backend = await openEmployeesPage();
+
+    await user.click(screen.getByRole('button', {name: 'Zwolnij: Jan Kowalski'}));
+    await user.click(screen.getByRole('button', {name: 'Anuluj'}));
+    await backend.settled();
+
+    expect(backend.requests('DELETE', '/employee/dismiss/1')).toEqual([]);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  // BUG? When the backend refuses the dismissal, the dialog stays open and nothing says why.
+  it('keeps the dialog open without a message when the backend refuses the dismissal', async () => {
+    const user = userEvent.setup();
+    const backend = await openEmployeesPage();
+    backend.on('DELETE', '/employee/dismiss/1').reply(400, {employeeId: 'Pracownik nie może zostać zwolniony'});
+
+    await user.click(screen.getByRole('button', {name: 'Zwolnij: Jan Kowalski'}));
+    await user.click(screen.getByRole('button', {name: 'Tak'}));
+    await backend.settled();
+
+    expect(screen.queryByRole('dialog')).not.toBeNull();
+    expect(screen.queryByText('Pracownik nie może zostać zwolniony')).toBeNull();
   });
 });
