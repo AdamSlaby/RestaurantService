@@ -595,8 +595,7 @@ describe('Employee schedule', () => {
     expect(shiftDialog().queryByText(SHIFT_TAKEN)).not.toBeNull();
   });
 
-  // BUG? Shift errors go into the same list as the employee form's, so the employee form below the dialog reports errors too.
-  it('shows the form error under the employee form as well when the backend rejects a shift', async () => {
+  it('shows a rejected shift\'s form error only in the dialog', async () => {
     const user = userEvent.setup();
     const backend = await openEmployeeDetails(user);
     backend.on('POST', ADD_SHIFT).reply(400, {startShift: SHIFT_TAKEN});
@@ -604,7 +603,20 @@ describe('Employee schedule', () => {
     await user.click(screen.getByRole('button', {name: 'Dodaj godziny pracy'}));
     await submitShift(user, backend, {date: TODAY, start: '08:00', end: '12:30'});
 
-    expect(screen.getAllByText('Formularz zawiera błędy').length).toBe(2);
+    expect(shiftDialog().queryByText('Formularz zawiera błędy')).not.toBeNull();
+    expect(screen.getAllByText('Formularz zawiera błędy').length).toBe(1);
+  });
+
+  it('opens the shift dialog without the employee form\'s errors', async () => {
+    const user = userEvent.setup();
+    const backend = await openEmployeeDetails(user);
+    backend.on('PUT', UPDATE_EMPLOYEE).reply(400, {accountNr: 'Podany numer konta bankowego jest nieprawidłowy'});
+
+    await save(user, backend);
+    await user.click(screen.getByRole('button', {name: 'Dodaj godziny pracy'}));
+
+    expect(shiftDialog().queryByRole('heading', {name: 'Dodaj/Zmień godziny pracy'})).not.toBeNull();
+    expect(shiftDialog().queryByText('Formularz zawiera błędy')).toBeNull();
   });
 
   it('opens the edit dialog with the shift\'s date and hours', async () => {
@@ -674,11 +686,9 @@ describe('Employee schedule', () => {
     expect(screen.queryByRole('button', {name: 'Dodaj godziny pracy'})).not.toBeNull();
   });
 
-  // BUG? Only the dialog's ✕ forgets the shift being edited; after a click outside (or Esc) "Dodaj godziny pracy" edits that shift again.
-  it('edits the previous shift instead of adding one after the edit dialog was closed by a click outside it', async () => {
+  it('adds a new shift after the edit dialog was closed by a click outside it', async () => {
     const user = userEvent.setup();
     const backend = await openDetailsWithShiftToday(user);
-    backend.on('PUT', UPDATE_SHIFT).reply(200, aShift({id: 7, startShift: `${TODAY}T19:00:00`, endShift: `${TODAY}T21:00:00`}));
     backend.on('POST', ADD_SHIFT).reply(200, aShift({id: 8, startShift: `${TODAY}T19:00:00`, endShift: `${TODAY}T21:00:00`}));
 
     await user.click(screen.getByRole('button', {name: 'Edytuj godziny pracy: 10:00 - 18:00'}));
@@ -686,30 +696,44 @@ describe('Employee schedule', () => {
     await user.click(screen.getByRole('button', {name: 'Dodaj godziny pracy'}));
     await submitShift(user, backend, {date: TODAY, start: '19:00', end: '21:00'});
 
-    expect(backend.requests('PUT', UPDATE_SHIFT).map(request => request.body)).toEqual([{
-      id: '7',
+    expect(backend.requests('POST', ADD_SHIFT).map(request => request.body)).toEqual([{
+      employeeId: 1,
       startShift: `${TODAY}T19:00:00.000Z`,
       endShift: `${TODAY}T21:00:00.000Z`,
     }]);
-    expect(backend.requests('POST', ADD_SHIFT)).toEqual([]);
+    expect(backend.requests('PUT', UPDATE_SHIFT)).toEqual([]);
   });
 
-  // BUG? The shift being edited is forgotten as soon as the edit is sent, so after a rejected edit the same dialog adds a new shift.
-  it('adds a new shift when a rejected edit is sent again', async () => {
+  it('opens the add dialog empty after a shift was edited', async () => {
+    const user = userEvent.setup();
+    const backend = await openDetailsWithShiftToday(user);
+    backend.on('PUT', UPDATE_SHIFT).reply(200, aShift({id: 7, startShift: `${TODAY}T10:00:00`, endShift: `${TODAY}T20:00:00`}));
+
+    await user.click(screen.getByRole('button', {name: 'Edytuj godziny pracy: 10:00 - 18:00'}));
+    await submitShift(user, backend, {date: '', start: '', end: '20:00'});
+    await user.click(screen.getByRole('button', {name: 'Dodaj godziny pracy'}));
+
+    const start = within(shiftDialog().getByRole('group', {name: 'Godzina rozpoczęcia pracy'}));
+    const end = within(shiftDialog().getByRole('group', {name: 'Godzina zakończenia pracy'}));
+    expect([
+      (shiftDialog().getByLabelText('Data rozpoczęcia') as HTMLInputElement).value,
+      (start.getByRole('textbox', {name: 'Hours'}) as HTMLInputElement).value,
+      (end.getByRole('textbox', {name: 'Hours'}) as HTMLInputElement).value,
+    ]).toEqual(['', '', '']);
+  });
+
+  it('edits the same shift again when a rejected edit is sent again', async () => {
     const user = userEvent.setup();
     const backend = await openDetailsWithShiftToday(user);
     backend.on('PUT', UPDATE_SHIFT).reply(400, {startShift: SHIFT_TAKEN});
-    backend.on('POST', ADD_SHIFT).reply(200, aShift({id: 8, startShift: `${TODAY}T10:00:00`, endShift: `${TODAY}T20:00:00`}));
 
     await user.click(screen.getByRole('button', {name: 'Edytuj godziny pracy: 10:00 - 18:00'}));
     await submitShift(user, backend, {date: '', start: '', end: '20:00'});
     await user.click(shiftDialog().getByRole('button', {name: 'Dodaj'}));
     await backend.settled();
 
-    expect(backend.requests('POST', ADD_SHIFT).map(request => request.body)).toEqual([{
-      employeeId: 1,
-      startShift: `${TODAY}T10:00:00.000Z`,
-      endShift: `${TODAY}T20:00:00.000Z`,
-    }]);
+    const edited = {id: '7', startShift: `${TODAY}T10:00:00.000Z`, endShift: `${TODAY}T20:00:00.000Z`};
+    expect(backend.requests('PUT', UPDATE_SHIFT).map(request => request.body)).toEqual([edited, edited]);
+    expect(backend.requests('POST', ADD_SHIFT)).toEqual([]);
   });
 });

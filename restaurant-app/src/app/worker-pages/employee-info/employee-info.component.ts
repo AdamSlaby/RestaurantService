@@ -57,6 +57,7 @@ export class EmployeeInfoComponent implements OnInit {
   _employeeId!: any;
   editScheduleId: any;
   errors: Map<string, string> = new Map<string, string>();
+  scheduleErrors: Map<string, string> = new Map<string, string>();
   loading = false;
   startDate = this.calendar.getToday();
   calendarOptions: CalendarOptions = {
@@ -71,7 +72,7 @@ export class EmployeeInfoComponent implements OnInit {
       addEventButton: {
         text: 'Dodaj godziny pracy',
         click: () => {
-          this.open(this.eventForm)
+          this.openNewShift();
         },
       }
     },
@@ -141,14 +142,20 @@ export class EmployeeInfoComponent implements OnInit {
     return this.employeeForm.controls;
   }
 
-  open(content: any) {
-    this.modalService.open(content, {}).result.then(result => {
+  openNewShift() {
+    this.editScheduleId = undefined;
+    this.scheduleForm.reset({startShiftDate: '', startShiftTime: '', endShiftTime: ''});
+    this.openShiftDialog();
+  }
+
+  private openShiftDialog() {
+    this.scheduleErrors.clear();
+    this.modalService.open(this.eventForm, {}).result.then(result => {
     }).catch(() => {});
   }
 
   onScheduleFormSubmit(modal: any, scheduleId?: number) {
-    //todo
-    this.errors.clear();
+    this.scheduleErrors.clear();
     if (this.editScheduleId && scheduleId) {
       let schedule: ScheduleInfo = {
         id: scheduleId,
@@ -158,7 +165,6 @@ export class EmployeeInfoComponent implements OnInit {
           this.scheduleForm.get('endShiftTime')?.value)
       }
       this.editScheduleFromCalendar(schedule, this.editScheduleId, modal)
-      this.editScheduleId = null;
     } else {
       let schedule: Schedule = {
         employeeId: this.employeeInfo.shortInfo.id,
@@ -183,7 +189,7 @@ export class EmployeeInfoComponent implements OnInit {
   }
 
   editScheduleFromCalendar(schedule: any, id: string, modal: any) {
-    this.errors.clear();
+    this.scheduleErrors.clear();
     this.loading = true;
     this.employeeService.updateEmployeeSchedule(schedule).subscribe(data => {
       this.loading = false;
@@ -195,9 +201,10 @@ export class EmployeeInfoComponent implements OnInit {
         end: new Date(data.endShift),
       })
       this.calendarOptions.events = Object.assign([], events);
+      this.editScheduleId = undefined;
       modal.close();
     }, error => {
-      this.errors = new Map(Object.entries(error.error));
+      this.scheduleErrors = new Map(Object.entries(error.error));
       this.scheduleForm.markAsPristine();
       this.loading = false;
       console.error(error);
@@ -215,7 +222,7 @@ export class EmployeeInfoComponent implements OnInit {
   }
 
   addSchedule(schedule: any, modal: any) {
-    this.errors.clear();
+    this.scheduleErrors.clear();
     this.loading = true;
     this.employeeService.addScheduleForEmployee(schedule).subscribe(data => {
       this.loading = false;
@@ -224,7 +231,7 @@ export class EmployeeInfoComponent implements OnInit {
       this.addScheduleTocalendar(data, data.id);
       modal.close();
     }, error => {
-      this.errors = new Map(Object.entries(error.error));
+      this.scheduleErrors = new Map(Object.entries(error.error));
       this.scheduleForm.markAsPristine();
       this.loading = false;
       console.error(error);
@@ -270,12 +277,7 @@ export class EmployeeInfoComponent implements OnInit {
       this.scheduleForm.get('endShiftTime')?.setValue(endTime);
     }
     this.editScheduleId = id;
-    this.open(this.eventForm);
-  }
-
-  dismiss(modal: any) {
-    this.editScheduleId = undefined;
-    modal.dismiss();
+    this.openShiftDialog();
   }
 
   onEmployeeFormSubmit() {

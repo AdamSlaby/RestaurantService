@@ -401,7 +401,7 @@
 <ng-template #eventForm let-modal>
   <div class="modal-header">
     <h4 class="modal-title">Dodaj/Zmień godziny pracy</h4>
-    <button type="button" class="btn-close" aria-label="Zamknij" (click)="dismiss(modal)"></button>
+    <button type="button" class="btn-close" aria-label="Zamknij" (click)="modal.dismiss()"></button>
   </div>
   <div class="modal-body">
     <form [formGroup]="scheduleForm" #form="ngForm" (ngSubmit)="!scheduleForm.invalid && onScheduleFormSubmit(modal, editScheduleId)">
@@ -426,9 +426,9 @@
             Data rozpoczęcia pracy nie może być z przeszłości.
           </div>
         </div>
-        <div *ngIf="errors.has('startShiftDate') && fs['startShiftDate'].valid && fs['startShiftDate'].pristine"
+        <div *ngIf="scheduleErrors.has('startShiftDate') && fs['startShiftDate'].valid && fs['startShiftDate'].pristine"
              class="invalid-feedback d-block">
-          {{errors.get('startShiftDate')}}
+          {{scheduleErrors.get('startShiftDate')}}
         </div>
       </div>
 
@@ -442,9 +442,9 @@
             Godzina rozpoczęcia pracy jest wymagana
           </div>
         </div>
-        <div *ngIf="errors.has('startShift') && fs['startShiftTime'].valid"
+        <div *ngIf="scheduleErrors.has('startShift') && fs['startShiftTime'].valid"
              class="invalid-feedback d-block">
-          {{errors.get('startShift')}}
+          {{scheduleErrors.get('startShift')}}
         </div>
       </div>
 
@@ -458,9 +458,9 @@
             Godzina zakończenia pracy jest wymagana
           </div>
         </div>
-        <div *ngIf="errors.has('endShift') && fs['endShiftTime'].valid"
+        <div *ngIf="scheduleErrors.has('endShift') && fs['endShiftTime'].valid"
              class="invalid-feedback d-block">
-          {{errors.get('endShift')}}
+          {{scheduleErrors.get('endShift')}}
         </div>
       </div>
 
@@ -471,7 +471,7 @@
           </button>
         </div>
       </div>
-      <div *ngIf="(form.submitted && form.invalid) || errors.size > 0" class="invalid-feedback d-block">
+      <div *ngIf="(form.submitted && form.invalid) || scheduleErrors.size > 0" class="invalid-feedback d-block">
         <div class="d-flex justify-content-center align-items-center">
           Formularz zawiera błędy
         </div>
