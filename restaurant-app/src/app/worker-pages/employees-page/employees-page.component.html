@@ -105,5 +105,6 @@
       <button type="button" class="btn btn-outline-success me-4" (click)="dismissEmployee(modal)">Tak</button>
       <button type="button" class="btn btn-outline-danger" (click)="modal.close()">Anuluj</button>
     </div>
+    <div *ngIf="dismissError" class="invalid-feedback d-block text-center mt-3">{{dismissError}}</div>
   </div>
 </ng-template>

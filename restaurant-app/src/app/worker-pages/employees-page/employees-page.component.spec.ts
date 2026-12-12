@@ -148,9 +148,7 @@ describe('Employees page', () => {
       .toEqual([null, {column: 'name', direction: 0}, {column: 'name', direction: 1}, {column: 'name', direction: 2}]);
   });
 
-  // BUG? Only the sort request carries the sort; paging and searching build their request
-  // without it, so the list comes back unsorted while the column still shows its arrow.
-  it('loads the next page unsorted after the list was sorted', async () => {
+  it('keeps the sort when another page is loaded', async () => {
     const user = userEvent.setup();
     const backend = await openEmployeesPage(25);
     await user.click(screen.getByRole('columnheader', {name: 'Nazwisko'}));
@@ -158,12 +156,22 @@ describe('Employees page', () => {
 
     await goToPage(user, backend, '2');
 
-    expect(lastBody(backend)).toEqual({...FIRST_REQUEST, pageNr: 1});
-    expect(screen.getByRole('columnheader', {name: 'Nazwisko'}).getAttribute('aria-sort')).toBe('ascending');
+    expect(lastBody(backend)).toEqual({...FIRST_REQUEST, sortEvent: {column: 'surname', direction: 0}, pageNr: 1});
   });
 
-  // BUG? A search asks for the first page but leaves the pagination on the page shown before.
-  it('keeps the previous page number in the pagination after a search', async () => {
+  it('clears the arrow of the column sorted before when another column is sorted', async () => {
+    const user = userEvent.setup();
+    const backend = await openEmployeesPage();
+
+    await user.click(screen.getByRole('columnheader', {name: 'Nazwisko'}));
+    await user.click(screen.getByRole('columnheader', {name: 'Imię'}));
+    await backend.settled();
+
+    const sorts = ['Nazwisko', 'Imię'].map(name => screen.getByRole('columnheader', {name}).getAttribute('aria-sort'));
+    expect(sorts).toEqual(['none', 'ascending']);
+  });
+
+  it('goes back to the first page of the pagination after a search', async () => {
     const user = userEvent.setup();
     const backend = await openEmployeesPage(25);
     await goToPage(user, backend, '2');
@@ -172,20 +180,23 @@ describe('Employees page', () => {
     await backend.settled();
 
     expect(lastBody(backend)).toEqual({...FIRST_REQUEST, pageNr: 0});
-    expect(currentPage()).toBe('2');
+    expect(currentPage()).toBe('1');
   });
 
-  // BUG? The page opens with "Aktywny", but Reset sets the status to "Brak" and asks for
-  // the page shown before instead of the first.
-  it('resets the status to none instead of active and keeps the current page', async () => {
+  it('goes back to the state the page opened in on Reset', async () => {
     const user = userEvent.setup();
     const backend = await openEmployeesPage(25);
+    await user.selectOptions(screen.getByRole('combobox', {name: 'Status'}), screen.getByRole('option', {name: 'Nieaktywny'}));
+    await user.click(screen.getByRole('columnheader', {name: 'Nazwisko'}));
     await goToPage(user, backend, '2');
 
     await user.click(screen.getByRole('button', {name: 'Reset'}));
     await backend.settled();
 
-    expect(lastBody(backend)).toEqual({restaurantId: '1', employeeId: null, surname: null, workstationId: null, active: null, sortEvent: null, pageNr: 1});
+    expect(lastBody(backend)).toEqual({restaurantId: '1', employeeId: null, surname: null, workstationId: null, active: true, sortEvent: null, pageNr: 0});
+    expect((screen.getByRole('option', {name: 'Aktywny'}) as HTMLOptionElement).selected).toBe(true);
+    expect(currentPage()).toBe('1');
+    expect(screen.getByRole('columnheader', {name: 'Nazwisko'}).getAttribute('aria-sort')).toBe('none');
   });
 
   it('asks for confirmation before dismissing an employee', async () => {
@@ -223,8 +234,7 @@ describe('Employees page', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  // BUG? When the backend refuses the dismissal, the dialog stays open and nothing says why.
-  it('keeps the dialog open without a message when the backend refuses the dismissal', async () => {
+  it('shows why the backend refused the dismissal', async () => {
     const user = userEvent.setup();
     const backend = await openEmployeesPage();
     backend.on('DELETE', '/employee/dismiss/1').reply(400, {employeeId: 'Pracownik nie może zostać zwolniony'});
@@ -233,7 +243,18 @@ describe('Employees page', () => {
     await user.click(screen.getByRole('button', {name: 'Tak'}));
     await backend.settled();
 
-    expect(screen.queryByRole('dialog')).not.toBeNull();
-    expect(screen.queryByText('Pracownik nie może zostać zwolniony')).toBeNull();
+    expect(within(screen.getByRole('dialog')).queryByText('Pracownik nie może zostać zwolniony')).not.toBeNull();
+  });
+
+  it('shows a general message when the dismissal fails without a reason', async () => {
+    const user = userEvent.setup();
+    const backend = await openEmployeesPage();
+    backend.on('DELETE', '/employee/dismiss/1').reply(500, null);
+
+    await user.click(screen.getByRole('button', {name: 'Zwolnij: Jan Kowalski'}));
+    await user.click(screen.getByRole('button', {name: 'Tak'}));
+    await backend.settled();
+
+    expect(within(screen.getByRole('dialog')).queryByText('Nie udało się zwolnić pracownika.')).not.toBeNull();
   });
 });

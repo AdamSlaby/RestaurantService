@@ -3,6 +3,7 @@ import {faEye, faPenToSquare, faUserPlus, faXmark} from "@fortawesome/free-solid
 import {EmployeeListView} from "../../model/employee/employee-list-view";
 import {NgbdSortableHeaderDirective} from "../../directive/ngbd-sortable-header.directive";
 import {SortEvent} from "../../model/sort-event";
+import {SortDirection} from "../../model/sort-direction";
 import {NgbModal} from "@ng-bootstrap/ng-bootstrap";
 import {WorkstationListView} from "../../model/workstation/workstation-list-view";
 import {HtmlUtility} from "../../utility/html-utility";
@@ -33,6 +34,8 @@ export class EmployeesPageComponent implements OnInit {
   chosenActive: any = true;
   workstations!: WorkstationListView[];
   employeesList!: EmployeeListView;
+  sortEvent: SortEvent | null = null;
+  dismissError: string | null = null;
 
   constructor(private cd: ChangeDetectorRef, private modalService: NgbModal,
               private restaurantService: RestaurantService,
@@ -72,6 +75,7 @@ export class EmployeesPageComponent implements OnInit {
 
   openDismissModal(id: number, dismissEmployeeForm: any) {
     this.selectedEmployeeId = id;
+    this.dismissError = null;
     this.open(dismissEmployeeForm);
   }
 
@@ -94,8 +98,9 @@ export class EmployeesPageComponent implements OnInit {
   }
 
   onSort(event: SortEvent) {
+    this.headers.filter(header => header.sortable !== event.column).forEach(header => header.direction = SortDirection.EMPTY);
+    this.sortEvent = event;
     let filters = this.filters
-    filters.sortEvent = event;
     this.employeeService.getEmployees(filters).subscribe(data => {
       this.employeesList = data;
     }, error => {
@@ -104,6 +109,8 @@ export class EmployeesPageComponent implements OnInit {
   }
 
   filterEmployees() {
+    this.pageNr = 1;
+    this.previousPage = 1;
     let filters = this.filters
     filters.pageNr = 0;
     this.employeeService.getEmployees(filters).subscribe(data => {
@@ -114,10 +121,14 @@ export class EmployeesPageComponent implements OnInit {
   }
 
   resetFilters() {
-    this.chosenActive = null;
+    this.chosenActive = true;
     this.chosenEmployeeId = null;
     this.chosenSurname = null;
     this.chosenWorkstation = null;
+    this.pageNr = 1;
+    this.previousPage = 1;
+    this.sortEvent = null;
+    this.headers.forEach(header => header.direction = SortDirection.EMPTY);
     let filters = this.filters
     this.employeeService.getEmployees(filters).subscribe(data => {
       this.employeesList = data;
@@ -146,6 +157,8 @@ export class EmployeesPageComponent implements OnInit {
       dismissEmployeeForm.close();
       this.filterEmployees();
     }, error => {
+      const message = error.error ? Object.values(error.error)[0] : undefined;
+      this.dismissError = typeof message === 'string' ? message : 'Nie udało się zwolnić pracownika.';
       console.error(error);
     });
   }
@@ -157,7 +170,7 @@ export class EmployeesPageComponent implements OnInit {
       surname: this.chosenSurname,
       workstationId: this.chosenWorkstation,
       active: this.chosenActive,
-      sortEvent: null,
+      sortEvent: this.sortEvent,
       pageNr: this.pageNr - 1
     } as EmployeeFilters;
   }
