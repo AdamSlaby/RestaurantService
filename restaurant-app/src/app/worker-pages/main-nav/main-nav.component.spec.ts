@@ -3,10 +3,27 @@ import userEvent from '@testing-library/user-event';
 
 import {aSession} from '../../../testing/builders/session';
 import {answerDashboard} from '../../../testing/dashboard';
-import {expectNoUnansweredRequests, renderApp} from '../../../testing/render-app';
+import {expectNoUnansweredRequests, renderApp, RenderedApp} from '../../../testing/render-app';
+import {contentsOf} from '../../../testing/storage';
 
 const ADMIN_MENU = ['Panel główny', 'Restauracja', 'Zamówienia', 'Rezerwacje', 'Pracownicy', 'Faktury',
   'Zaopatrzenie', 'Aktualności', 'Menu', 'Statystyki'];
+
+const MANAGER_MENU = ['Panel główny', 'Zamówienia', 'Rezerwacje', 'Pracownicy', 'Faktury', 'Zaopatrzenie', 'Statystyki'];
+const WAITER_MENU = ['Panel główny', 'Zamówienia'];
+
+/** Menu items shown, in the order of ADMIN_MENU (the full menu). */
+function menuItems(): string[] {
+  return ADMIN_MENU.filter(name => screen.queryAllByRole('link', {name}).length > 0);
+}
+
+async function openDashboardAs(role: string, restaurantId = '1', path = '/admin/dashboard', windowWidth?: number): Promise<RenderedApp> {
+  return renderApp(path, {
+    windowWidth,
+    session: aSession({role, restaurantId, fullName: 'Jan Kowalski', refreshToken: 'refresh-1', accessToken: 'access-1'}),
+    replies: replies => answerDashboard(replies, restaurantId),
+  });
+}
 
 async function openDashboardAsAdmin(): Promise<void> {
   await renderApp('/admin/dashboard', {
@@ -50,5 +67,97 @@ describe('Worker navigation', () => {
     await openDashboardAsAdmin();
 
     expect(screen.queryByRole('button', {name: 'Konto: Jan Kowalski'})).not.toBeNull();
+  });
+
+  it('shows an admin every part of the panel', async () => {
+    await openDashboardAs('admin', 'null');
+
+    expect(menuItems()).toEqual(ADMIN_MENU);
+  });
+
+  it('shows a manager everything except the restaurant, news and menu settings', async () => {
+    await openDashboardAs('manager');
+
+    expect(menuItems()).toEqual(MANAGER_MENU);
+  });
+
+  it('shows a waiter only the dashboard and the orders', async () => {
+    await openDashboardAs('waiter');
+
+    expect(menuItems()).toEqual(WAITER_MENU);
+  });
+
+  it('lets only an admin choose the restaurant', async () => {
+    await openDashboardAs('manager');
+
+    expect(screen.queryByRole('link', {name: 'Pracownicy'})).not.toBeNull();
+    expect(screen.queryByRole('combobox', {name: 'Restauracja'})).toBeNull();
+  });
+
+  it('offers an admin each restaurant and all of them together', async () => {
+    await openDashboardAs('admin', 'null');
+
+    const options = screen.getAllByRole('option').map(option => option.textContent?.trim());
+    expect(options).toEqual(['Kraków, ul. Floriańska', 'Gdańsk, ul. Długa', 'Wszystkie']);
+  });
+
+  it('remembers the restaurant an admin chooses', async () => {
+    const user = userEvent.setup();
+    await openDashboardAs('admin', 'null');
+
+    await user.selectOptions(screen.getByRole('combobox', {name: 'Restauracja'}), screen.getByRole('option', {name: 'Gdańsk, ul. Długa'}));
+
+    expect(localStorage.getItem('restaurantId')).toBe('2');
+  });
+
+  it('shows the title of the page that is open', async () => {
+    await openDashboardAs('manager');
+
+    expect(screen.queryByText('Panel główny', {selector: 'span'})).not.toBeNull();
+  });
+
+  // BUG? The title is looked up by the exact URL, and /admin (where the login page sends the
+  // employee) is not in the list, so the first page after logging in has no title.
+  it('shows no title on the dashboard opened at /admin', async () => {
+    await openDashboardAs('manager', '1', '/admin');
+
+    expect(screen.queryByRole('link', {name: 'Pracownicy'})).not.toBeNull();
+    expect(screen.queryByText('Panel główny', {selector: 'span'})).toBeNull();
+  });
+
+  it('shows the employee\'s name in the wide menu', async () => {
+    await openDashboardAs('manager', '1', '/admin/dashboard', 1300);
+
+    expect(screen.queryByText('Jan Kowalski')).not.toBeNull();
+  });
+
+  it('logs out with the refresh token and opens the login page', async () => {
+    const user = userEvent.setup();
+    const {backend, navigation} = await openDashboardAs('manager');
+    backend.on('POST', '/employee/logout').reply(200, null);
+
+    await user.click(screen.getByRole('button', {name: 'Konto: Jan Kowalski'}));
+    await user.click(screen.getByRole('button', {name: 'Wyloguj się'}));
+    await backend.settled();
+
+    expect(backend.requests('POST', '/employee/logout').map(request => request.body)).toEqual([{refreshToken: 'refresh-1'}]);
+    expect(contentsOf(localStorage)).toEqual({});
+    expect(navigation.pageLoads).toEqual([{method: 'replace', url: '/login'}]);
+  });
+
+  // BUG? Logging out only ends the session in the browser after the backend confirms it; when
+  // the backend fails for another reason than an expired session (401), the employee stays
+  // logged in without any message.
+  it('stays logged in without a message when the backend cannot log out', async () => {
+    const user = userEvent.setup();
+    const {backend, navigation} = await openDashboardAs('manager');
+    backend.on('POST', '/employee/logout').reply(500, null);
+
+    await user.click(screen.getByRole('button', {name: 'Konto: Jan Kowalski'}));
+    await user.click(screen.getByRole('button', {name: 'Wyloguj się'}));
+    await backend.settled();
+
+    expect(localStorage.getItem('accessToken')).toBe('access-1');
+    expect(navigation.pageLoads).toEqual([]);
   });
 });
