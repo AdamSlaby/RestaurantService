@@ -12,7 +12,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @ContextConfiguration(initializers = {MysqlTest.Initializer.class})
 public abstract class MysqlTest {
     @ClassRule
-    public static MySQLContainer mySQLContainer = new MySQLContainer("mysql")
+    public static MySQLContainer mySQLContainer = new MySQLContainer("mysql:8.4")
             .withDatabaseName("test")
             .withUsername("user")
             .withPassword("test");
