@@ -9,7 +9,7 @@
         <input type="text" class="form-control" [(ngModel)]="chosenSurname" placeholder="Nazwisko pracownika"/>
       </div>
       <div class="form-group mb-3">
-        <select class="form-select" [(ngModel)]="chosenActive">
+        <select class="form-select" aria-label="Status" [(ngModel)]="chosenActive">
           <option [ngValue]="null">Brak</option>
           <option [ngValue]="true">Aktywny</option>
           <option [ngValue]="false">Nieaktywny</option>
@@ -17,7 +17,7 @@
       </div>
       <div class="mb-3">
         <select class="form-select" id="workstation"
-                [(ngModel)]="chosenWorkstation" aria-label="Workstation select">
+                [(ngModel)]="chosenWorkstation" aria-label="Stanowisko">
           <option disabled hidden [selected]="chosenWorkstation === null" [ngValue]="null">
             Wybierz stanowisko pracy
           </option>
@@ -65,13 +65,15 @@
               {{getWorkstationById(employee.workstationId)}}
             </td>
             <td>
-              <fa-icon style="cursor: pointer" class="me-2 text-info" placement="top"
-                       ngbTooltip="Zobacz pełne informacje"
-                       (click)="editEmployee(employee.id)" [icon]="faEye"></fa-icon>
-              <fa-icon style="cursor: pointer" class="me-2 text-warning" placement="top" ngbTooltip="Edytuj"
-                       (click)="editEmployee(employee.id)" [icon]="faPenToSquare"></fa-icon>
-              <fa-icon style="cursor: pointer" class="text-danger" placement="top" ngbTooltip="Zwolnij"
-                       (click)="openDismissModal(employee.id, dismissEmployeeForm)" [icon]="faXmark"></fa-icon>
+              <button type="button" class="row-action me-2 text-info" placement="top" ngbTooltip="Zobacz pełne informacje"
+                      [attr.aria-label]="'Zobacz pełne informacje: ' + employee.name + ' ' + employee.surname"
+                      (click)="editEmployee(employee.id)"><fa-icon [icon]="faEye"></fa-icon></button>
+              <button type="button" class="row-action me-2 text-warning" placement="top" ngbTooltip="Edytuj"
+                      [attr.aria-label]="'Edytuj: ' + employee.name + ' ' + employee.surname"
+                      (click)="editEmployee(employee.id)"><fa-icon [icon]="faPenToSquare"></fa-icon></button>
+              <button type="button" class="row-action text-danger" placement="top" ngbTooltip="Zwolnij"
+                      [attr.aria-label]="'Zwolnij: ' + employee.name + ' ' + employee.surname"
+                      (click)="openDismissModal(employee.id, dismissEmployeeForm)"><fa-icon [icon]="faXmark"></fa-icon></button>
             </td>
           </tr>
           </tbody>
@@ -96,7 +98,7 @@
 <ng-template #dismissEmployeeForm let-modal>
   <div class="modal-header">
     <h4 class="modal-title" id="modal-basic-title">Czy zwolnić pracownika o identyfikatorze {{selectedEmployeeId}}?</h4>
-    <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+    <button type="button" class="btn-close" aria-label="Zamknij" (click)="modal.dismiss()"></button>
   </div>
   <div class="modal-body">
     <div class="d-flex justify-content-center align-items-center">

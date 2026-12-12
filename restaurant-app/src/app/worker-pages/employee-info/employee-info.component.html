@@ -401,7 +401,7 @@
 <ng-template #eventForm let-modal>
   <div class="modal-header">
     <h4 class="modal-title">Dodaj/Zmień godziny pracy</h4>
-    <button type="button" class="btn-close" aria-label="Close" (click)="dismiss(modal)"></button>
+    <button type="button" class="btn-close" aria-label="Zamknij" (click)="dismiss(modal)"></button>
   </div>
   <div class="modal-body">
     <form [formGroup]="scheduleForm" #form="ngForm" (ngSubmit)="!scheduleForm.invalid && onScheduleFormSubmit(modal, editScheduleId)">

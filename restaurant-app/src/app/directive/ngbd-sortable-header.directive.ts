@@ -5,9 +5,13 @@ import {SortEvent} from "../model/sort-event";
 @Directive({
   selector: 'th[sortable]',
   host: {
+    'tabindex': '0',
     '[class.asc]': 'direction === sortDirection.ASC',
     '[class.desc]': 'direction === sortDirection.DESC',
-    '(click)': 'rotate()'
+    '[attr.aria-sort]': 'ariaSort',
+    '(click)': 'rotate()',
+    '(keydown.enter)': 'rotate()',
+    '(keydown.space)': '$event.preventDefault(); rotate()'
   }
 })
 export class NgbdSortableHeaderDirective {
@@ -15,6 +19,14 @@ export class NgbdSortableHeaderDirective {
   @Input() sortable: string = '';
   @Input() direction: SortDirection = SortDirection.EMPTY;
   @Output() sort = new EventEmitter<SortEvent>();
+
+  get ariaSort(): string {
+    switch (this.direction) {
+      case SortDirection.ASC: return 'ascending';
+      case SortDirection.DESC: return 'descending';
+      default: return 'none';
+    }
+  }
 
   rotate() {
     this.direction = this.changeDirection();

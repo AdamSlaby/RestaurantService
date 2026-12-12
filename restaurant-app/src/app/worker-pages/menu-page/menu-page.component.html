@@ -189,7 +189,7 @@
 <ng-template #removeMealForm let-modal>
   <div class="modal-header">
     <h4 class="modal-title">Czy usunąć posiłek o identyfikatorze {{selectedMealId}}?</h4>
-    <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+    <button type="button" class="btn-close" aria-label="Zamknij" (click)="modal.dismiss()"></button>
   </div>
   <div class="modal-body">
     <div class="d-flex justify-content-center align-items-center">
@@ -202,7 +202,7 @@
 <ng-template #mealTypeForm let-modal>
   <div class="modal-header">
     <h4 class="modal-title">Typy posiłków</h4>
-    <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+    <button type="button" class="btn-close" aria-label="Zamknij" (click)="modal.dismiss()"></button>
   </div>
   <div class="modal-body">
     <ng-container *ngFor="let type of types; index as i">
@@ -237,7 +237,7 @@
 <ng-template #mealFormModal let-modal>
   <div class="modal-header">
     <h4 class="modal-title">Dodaj/Edytuj posiłek</h4>
-    <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+    <button type="button" class="btn-close" aria-label="Zamknij" (click)="modal.dismiss()"></button>
   </div>
   <div class="modal-body overflow-auto" style="max-height: 80vh">
     <form [formGroup]="mealForm" #form="ngForm"
