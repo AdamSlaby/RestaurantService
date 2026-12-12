@@ -1,6 +1,7 @@
-import {screen, within} from '@testing-library/angular';
+import {screen, waitFor, within} from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
+import {anEmployeeInfo, aShift, EmployeeInfoReply} from '../../../testing/builders/employee-info';
 import {aRestaurantShortInfo} from '../../../testing/builders/restaurant-short-info';
 import {aSession} from '../../../testing/builders/session';
 import {FakeBackend} from '../../../testing/fake-backend';
@@ -8,42 +9,175 @@ import {expectNoUnansweredRequests, renderApp} from '../../../testing/render-app
 
 type User = ReturnType<typeof userEvent.setup>;
 
+const ADD_EMPLOYEE = '/employee/';
+const UPDATE_EMPLOYEE = '/employee/1';
+
 /** Today as yyyy-mm-dd: FullCalendar always opens on the real current week, so shifts are placed today. */
 function todayIso(): string {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 }
 
-function anEmployeeInfo(): unknown {
-  return {
-    shortInfo: {id: 1, name: 'Jan', surname: 'Kowalski', workstationId: 1},
-    phoneNr: '123456789',
-    pesel: '85031210020',
-    accountNr: '12345678901234567890123456',
-    salary: 4500,
-    active: true,
-    employmentDate: '2024-03-01',
-    dismissalDate: null,
-    address: {city: 'Kraków', street: 'Długa', houseNr: '5', flatNr: '2', postcode: '31-147'},
-    restaurantInfo: {restaurantId: 1, city: 'Kraków', street: 'Floriańska'},
-    schedulesInfo: [{id: 7, startShift: `${todayIso()}T10:00:00`, endShift: `${todayIso()}T18:00:00`}],
-  };
+interface TextValues {
+  pesel: string;
+  firstName: string;
+  surname: string;
+  phoneNr: string;
+  accountNr: string;
+  city: string;
+  street: string;
+  houseNr: string;
+  flatNr: string;
+  postcode: string;
+  employmentDate: string;
+  salary: string;
 }
 
-async function openEmployeeDetails(user: User): Promise<FakeBackend> {
+const LABELS: Record<keyof TextValues, string> = {
+  pesel: 'Numer pesel',
+  firstName: 'Imię',
+  surname: 'Nazwisko',
+  phoneNr: 'Numer telefonu',
+  accountNr: 'Numer konta bankowego',
+  city: 'Miasto zamieszkania',
+  street: 'Ulica:',
+  houseNr: 'Numer domu:',
+  flatNr: 'Numer mieszkania:',
+  postcode: 'Kod pocztowy:',
+  employmentDate: 'Data zatrudnienia:',
+  salary: 'Pensja:',
+};
+
+const FIELD_NAMES: Record<keyof TextValues, string> = {
+  pesel: 'PESEL',
+  firstName: 'first name',
+  surname: 'surname',
+  phoneNr: 'phone number',
+  accountNr: 'bank account number',
+  city: 'city',
+  street: 'street',
+  houseNr: 'house number',
+  flatNr: 'flat number',
+  postcode: 'postcode',
+  employmentDate: 'employment date',
+  salary: 'salary',
+};
+
+const NEW_EMPLOYEE: TextValues = {
+  pesel: '92051407318',
+  firstName: 'Anna',
+  surname: 'Nowak',
+  phoneNr: '987654321',
+  accountNr: '61109010140000071219812874',
+  city: 'Kraków',
+  street: 'Floriańska',
+  houseNr: '12',
+  flatNr: '3',
+  postcode: '31-019',
+  employmentDate: '2026-01-15',
+  salary: '5200',
+};
+
+async function openEmployeesPage(): Promise<FakeBackend> {
   const {backend} = await renderApp('/admin/employees', {
     session: aSession({role: 'manager', restaurantId: '1'}),
     replies: replies => {
-      replies.on('GET', '/restaurant/').reply(200, [aRestaurantShortInfo()]);
+      replies.on('GET', '/restaurant/').reply(200, [
+        aRestaurantShortInfo({restaurantId: 1, city: 'Kraków', street: 'Floriańska'}),
+        aRestaurantShortInfo({restaurantId: 2, city: 'Warszawa', street: 'Nowy Świat'}),
+      ]);
       replies.on('GET', '/employee/workstation').reply(200, [{id: 1, name: 'Kelner'}, {id: 2, name: 'Kucharz'}]);
       replies.on('POST', '/employee/list').reply(200, {totalElements: 1, employees: [{id: 1, name: 'Jan', surname: 'Kowalski', workstationId: 1}]});
     },
   });
-  backend.on('GET', '/employee/info/1').reply(200, anEmployeeInfo());
+  return backend;
+}
+
+async function openEmployeeDetails(user: User, employee: EmployeeInfoReply = anEmployeeInfo()): Promise<FakeBackend> {
+  const backend = await openEmployeesPage();
+  backend.on('GET', '/employee/info/1').reply(200, employee);
   await user.click(screen.getByRole('button', {name: 'Edytuj: Jan Kowalski'}));
   await backend.settled();
   return backend;
 }
+
+/** The empty form is ready once it has set the new employee to active. */
+async function openNewEmployeeForm(user: User): Promise<FakeBackend> {
+  const backend = await openEmployeesPage();
+  await user.click(screen.getByRole('button', {name: 'Dodaj nowego pracownika'}));
+  await waitFor(() => screen.getByRole('radio', {name: 'TAK', checked: true}));
+  return backend;
+}
+
+async function choose(user: User, listLabel: string, option: string): Promise<void> {
+  const list = screen.getByRole('combobox', {name: listLabel});
+  await user.selectOptions(list, within(list).getByRole('option', {name: option}));
+}
+
+/** Fills the text fields with `values`; an empty value leaves the field empty. */
+async function fillTextFields(user: User, values: TextValues): Promise<void> {
+  const fields = Object.keys(values) as (keyof TextValues)[];
+  for (const field of fields.filter(name => values[name] !== '')) {
+    await user.type(screen.getByLabelText(LABELS[field]), values[field]);
+  }
+}
+
+/** Clears the field and types `value` into it, unless it is empty. */
+async function retype(user: User, label: string, value: string): Promise<void> {
+  const field = screen.getByLabelText(label);
+  await user.clear(field);
+  if (value !== '') {
+    await user.type(field, value);
+  }
+}
+
+async function save(user: User, backend: FakeBackend): Promise<void> {
+  await user.click(screen.getByRole('button', {name: 'Zapisz'}));
+  await backend.settled();
+}
+
+function valueOf(label: string): string {
+  return (screen.getByLabelText(label) as HTMLInputElement).value;
+}
+
+function chosenOption(listLabel: string): string | undefined {
+  const list = screen.getByRole('combobox', {name: listLabel});
+  return within(list).getByRole('option', {selected: true}).textContent?.trim();
+}
+
+interface Rule {
+  field: keyof TextValues;
+  problem: string;
+  value: string;
+  message: string;
+}
+
+const RULES: Rule[] = [
+  {field: 'pesel', problem: 'missing', value: '', message: 'Pesel jest wymagany'},
+  {field: 'pesel', problem: '10 digits long', value: '8503121002', message: 'Pesel musi składać się z 11 liczb'},
+  {field: 'pesel', problem: 'one with a wrong check digit', value: '85031210021', message: 'Pesel jest nieprawidłowy'},
+  {field: 'firstName', problem: 'missing', value: '', message: 'Imię jest wymagane'},
+  {field: 'firstName', problem: 'one with a digit', value: 'J4n', message: 'Wpisane imie jest nieprawidłowe'},
+  {field: 'surname', problem: 'missing', value: '', message: 'Nazwisko jest wymagane'},
+  {field: 'surname', problem: 'one ending in a hyphen', value: 'Kowalski-', message: 'Nazwisko jest nieprawidłowe'},
+  {field: 'phoneNr', problem: 'missing', value: '', message: 'Numer telefonu jest wymagany'},
+  {field: 'phoneNr', problem: 'too short', value: '12345', message: 'Numer telefonu jest nieprawidłowy'},
+  {field: 'accountNr', problem: 'missing', value: '', message: 'Numer konta bankowego jest wymagany'},
+  {field: 'accountNr', problem: 'too short', value: '1234', message: 'Numer konta bankowego jest nieprawidłowy'},
+  {field: 'city', problem: 'missing', value: '', message: 'Miasto jest wymagane'},
+  {field: 'city', problem: 'one with a digit', value: 'Kr4ków', message: 'Miasto jest nieprawidłowe'},
+  {field: 'street', problem: 'missing', value: '', message: 'Nazwa ulicy jest wymagana'},
+  {field: 'street', problem: 'too short', value: 'Dł', message: 'Nazwa ulicy jest nieprawidłowa'},
+  {field: 'houseNr', problem: 'missing', value: '', message: 'Numer domu jest wymagany'},
+  {field: 'houseNr', problem: '0', value: '0', message: 'Numer domu jest nieprawidłowy'},
+  {field: 'flatNr', problem: 'missing', value: '', message: 'Numer mieszkania jest wymagany'},
+  {field: 'flatNr', problem: '0', value: '0', message: 'Numer mieszkania jest nieprawidłowy'},
+  {field: 'postcode', problem: 'missing', value: '', message: 'Kod pocztowy jest wymagany'},
+  {field: 'postcode', problem: 'without the hyphen', value: '31147', message: 'Kod pocztowy jest nieprawidłowy'},
+  {field: 'employmentDate', problem: 'missing', value: '', message: 'Data zatrudnienia jest wymagana'},
+  {field: 'salary', problem: 'missing', value: '', message: 'Pensja jest wymagana'},
+  {field: 'salary', problem: '0', value: '0', message: 'Pensja musi być liczbą dodatnią'},
+];
 
 describe('Employee details', () => {
   afterEach(() => expectNoUnansweredRequests());
@@ -82,7 +216,9 @@ describe('Employee details', () => {
 
   it('names a shift\'s edit and remove buttons after its hours', async () => {
     const user = userEvent.setup();
-    await openEmployeeDetails(user);
+    await openEmployeeDetails(user, anEmployeeInfo({
+      schedulesInfo: [aShift({startShift: `${todayIso()}T10:00:00`, endShift: `${todayIso()}T18:00:00`})],
+    }));
 
     expect(screen.queryByRole('button', {name: 'Edytuj godziny pracy: 10:00 - 18:00'})).not.toBeNull();
     expect(screen.queryByRole('button', {name: 'Usuń godziny pracy: 10:00 - 18:00'})).not.toBeNull();
@@ -98,5 +234,218 @@ describe('Employee details', () => {
     expect(dialog.queryByRole('button', {name: 'Wybierz datę rozpoczęcia'})).not.toBeNull();
     expect(dialog.queryByRole('group', {name: 'Godzina rozpoczęcia pracy'})).not.toBeNull();
     expect(dialog.queryByRole('group', {name: 'Godzina zakończenia pracy'})).not.toBeNull();
+  });
+
+  it('fills the form with the employee\'s details', async () => {
+    const user = userEvent.setup();
+
+    await openEmployeeDetails(user, anEmployeeInfo({
+      shortInfo: {id: 1, name: 'Jan', surname: 'Kowalski', workstationId: 2},
+      pesel: '85031210020',
+      phoneNr: '123456789',
+      accountNr: '12345678901234567890123456',
+      address: {city: 'Kraków', street: 'Długa', houseNr: '5', flatNr: '2', postcode: '31-147'},
+      salary: 4500,
+      restaurantInfo: {restaurantId: 2, city: 'Warszawa', street: 'Nowy Świat'},
+      active: true,
+    }));
+
+    expect({
+      pesel: valueOf('Numer pesel'),
+      firstName: valueOf('Imię'),
+      surname: valueOf('Nazwisko'),
+      phoneNr: valueOf('Numer telefonu'),
+      accountNr: valueOf('Numer konta bankowego'),
+      city: valueOf('Miasto zamieszkania'),
+      street: valueOf('Ulica:'),
+      houseNr: valueOf('Numer domu:'),
+      flatNr: valueOf('Numer mieszkania:'),
+      postcode: valueOf('Kod pocztowy:'),
+      salary: valueOf('Pensja:'),
+      workstation: chosenOption('Stanowisko pracy:'),
+      restaurant: chosenOption('Miejsce pracy:'),
+    }).toEqual({
+      pesel: '85031210020',
+      firstName: 'Jan',
+      surname: 'Kowalski',
+      phoneNr: '123456789',
+      accountNr: '12345678901234567890123456',
+      city: 'Kraków',
+      street: 'Długa',
+      houseNr: '5',
+      flatNr: '2',
+      postcode: '31-147',
+      salary: '4500',
+      workstation: 'Kucharz',
+      restaurant: 'Warszawa, ul Nowy Świat',
+    });
+    expect(screen.queryByRole('radio', {name: 'TAK', checked: true})).not.toBeNull();
+  });
+
+  // BUG? The form sets "active" with `active ? active : true`, so a dismissed employee loads as active and is saved back as active.
+  it('marks an inactive employee as active', async () => {
+    const user = userEvent.setup();
+
+    await openEmployeeDetails(user, anEmployeeInfo({active: false, dismissalDate: '2025-06-30'}));
+
+    expect(screen.queryByRole('radio', {name: 'TAK', checked: true})).not.toBeNull();
+  });
+
+  RULES.forEach(rule => {
+    it(`shows a message and saves nothing when the ${FIELD_NAMES[rule.field]} is ${rule.problem}`, async () => {
+      const user = userEvent.setup();
+      const backend = await openEmployeeDetails(user);
+
+      await retype(user, LABELS[rule.field], rule.value);
+      await save(user, backend);
+
+      expect(screen.queryByText(rule.message)).not.toBeNull();
+      expect(backend.requests('PUT', UPDATE_EMPLOYEE)).toEqual([]);
+    });
+  });
+
+  it('shows a message and saves nothing when a new employee has no workstation', async () => {
+    const user = userEvent.setup();
+    const backend = await openNewEmployeeForm(user);
+
+    await fillTextFields(user, NEW_EMPLOYEE);
+    await choose(user, 'Miejsce pracy:', 'Kraków, ul Floriańska');
+    await save(user, backend);
+
+    expect(screen.queryByText('Stanowsiko pracy jest wymagane')).not.toBeNull();
+    expect(backend.requests('POST', ADD_EMPLOYEE)).toEqual([]);
+  });
+
+  it('shows a message and saves nothing when a new employee has no workplace', async () => {
+    const user = userEvent.setup();
+    const backend = await openNewEmployeeForm(user);
+
+    await fillTextFields(user, NEW_EMPLOYEE);
+    await choose(user, 'Stanowisko pracy:', 'Kucharz');
+    await save(user, backend);
+
+    expect(screen.queryByText('Miejsce pracy jest wymagane')).not.toBeNull();
+    expect(backend.requests('POST', ADD_EMPLOYEE)).toEqual([]);
+  });
+
+  it('sends a new employee to the backend as active, with the dates as UTC midnight', async () => {
+    const user = userEvent.setup();
+    const backend = await openNewEmployeeForm(user);
+    backend.on('POST', ADD_EMPLOYEE).reply(200, {username: 'anowak', password: 'Haslo-123'});
+
+    await fillTextFields(user, NEW_EMPLOYEE);
+    await choose(user, 'Stanowisko pracy:', 'Kucharz');
+    await choose(user, 'Miejsce pracy:', 'Warszawa, ul Nowy Świat');
+    await save(user, backend);
+
+    expect(backend.requests('POST', ADD_EMPLOYEE).map(request => request.body)).toEqual([{
+      name: 'Anna',
+      surname: 'Nowak',
+      workstationId: 2,
+      pesel: '92051407318',
+      phoneNr: '987654321',
+      salary: 5200,
+      active: true,
+      accountNr: '61109010140000071219812874',
+      employmentDate: '2026-01-15T00:00:00.000Z',
+      dismissalDate: null,
+      address: {city: 'Kraków', street: 'Floriańska', houseNr: '12', flatNr: '3', postcode: '31-019'},
+      restaurantId: 2,
+    }]);
+  });
+
+  it('shows the new employee\'s username and password from the backend', async () => {
+    const user = userEvent.setup();
+    const backend = await openNewEmployeeForm(user);
+    backend.on('POST', ADD_EMPLOYEE).reply(200, {username: 'anowak', password: 'Haslo-123'});
+
+    await fillTextFields(user, NEW_EMPLOYEE);
+    await choose(user, 'Stanowisko pracy:', 'Kucharz');
+    await choose(user, 'Miejsce pracy:', 'Kraków, ul Floriańska');
+    await save(user, backend);
+
+    expect(screen.queryByText('Username: anowak Password: Haslo-123')).not.toBeNull();
+  });
+
+  it('sends an existing employee\'s changed details to the backend', async () => {
+    const user = userEvent.setup();
+    const backend = await openEmployeeDetails(user);
+    backend.on('PUT', UPDATE_EMPLOYEE).reply(200, null);
+
+    await retype(user, 'Nazwisko', 'Nowak-Kowalska');
+    await retype(user, 'Data zatrudnienia:', '2024-04-02');
+    await retype(user, 'Data zwolnienia:', '2026-12-31');
+    await user.click(screen.getByRole('radio', {name: 'NIE'}));
+    await choose(user, 'Stanowisko pracy:', 'Kucharz');
+    await save(user, backend);
+
+    expect(backend.requests('PUT', UPDATE_EMPLOYEE).map(request => request.body)).toEqual([{
+      name: 'Jan',
+      surname: 'Nowak-Kowalska',
+      workstationId: 2,
+      pesel: '85031210020',
+      phoneNr: '123456789',
+      salary: 4500,
+      active: false,
+      accountNr: '12345678901234567890123456',
+      employmentDate: '2024-04-02T00:00:00.000Z',
+      dismissalDate: '2026-12-31T00:00:00.000Z',
+      address: {city: 'Kraków', street: 'Długa', houseNr: '5', flatNr: '2', postcode: '31-147'},
+      restaurantId: 1,
+    }]);
+  });
+
+  it('confirms that an existing employee\'s details were saved', async () => {
+    const user = userEvent.setup();
+    const backend = await openEmployeeDetails(user);
+    backend.on('PUT', UPDATE_EMPLOYEE).reply(200, null);
+
+    await retype(user, 'Nazwisko', 'Nowak');
+    await save(user, backend);
+
+    expect(screen.queryByText('Dane zostały zaktualizowane')).not.toBeNull();
+  });
+
+  it('shows the backend\'s message under the field it rejects', async () => {
+    const user = userEvent.setup();
+    const backend = await openEmployeeDetails(user);
+    backend.on('PUT', UPDATE_EMPLOYEE).reply(400, {accountNr: 'Podany numer konta bankowego jest nieprawidłowy'});
+
+    await save(user, backend);
+
+    expect(screen.queryByText('Podany numer konta bankowego jest nieprawidłowy')).not.toBeNull();
+  });
+
+  it('shows the form error and no confirmation when the backend rejects the employee', async () => {
+    const user = userEvent.setup();
+    const backend = await openEmployeeDetails(user);
+    backend.on('PUT', UPDATE_EMPLOYEE).reply(404, {restaurantId: 'Restauracja o podanym identyfikatorze nie istnieje'});
+
+    await save(user, backend);
+
+    expect(screen.queryByText('Formularz zawiera błędy')).not.toBeNull();
+    expect(screen.queryByText('Dane zostały zaktualizowane')).toBeNull();
+  });
+
+  // BUG? The backend names the field "pesel" (and the first name "name"), the form looks for "personId" ("firstName"), so the message is never shown.
+  it('shows only the form error when the backend rejects the PESEL', async () => {
+    const user = userEvent.setup();
+    const backend = await openEmployeeDetails(user);
+    backend.on('PUT', UPDATE_EMPLOYEE).reply(400, {pesel: 'Podany pesel jest nieprawidłowy'});
+
+    await save(user, backend);
+
+    expect(screen.queryByText('Formularz zawiera błędy')).not.toBeNull();
+    expect(screen.queryByText('Podany pesel jest nieprawidłowy')).toBeNull();
+  });
+
+  it('closes the details and keeps the employees list', async () => {
+    const user = userEvent.setup();
+    await openEmployeeDetails(user);
+
+    await user.click(screen.getByRole('button', {name: 'Zamknij informacje o pracowniku'}));
+
+    expect(screen.queryByRole('heading', {name: 'Informacje na temat pracownika'})).toBeNull();
+    expect(screen.queryByRole('heading', {name: 'Lista pracowników'})).not.toBeNull();
   });
 });
