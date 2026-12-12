@@ -363,7 +363,7 @@ export class EmployeeInfoComponent implements OnInit {
         month: this.employeeInfo?.dismissalDate?.getMonth() + 1,
         day: this.employeeInfo?.dismissalDate?.getDate(),
       } as NgbDateStruct : null,
-      active: this.employeeInfo?.active ? this.employeeInfo?.active : true,
+      active: this.employeeInfo?.active ?? true,
       workstation: this.employeeInfo?.shortInfo?.workstationId,
       salary: this.employeeInfo?.salary,
       restaurant: this.employeeInfo?.restaurantInfo?.restaurantId,

@@ -282,13 +282,24 @@ describe('Employee details', () => {
     expect(screen.queryByRole('radio', {name: 'TAK', checked: true})).not.toBeNull();
   });
 
-  // BUG? The form sets "active" with `active ? active : true`, so a dismissed employee loads as active and is saved back as active.
-  it('marks an inactive employee as active', async () => {
+  it('shows an inactive employee as inactive', async () => {
     const user = userEvent.setup();
 
     await openEmployeeDetails(user, anEmployeeInfo({active: false, dismissalDate: '2025-06-30'}));
 
-    expect(screen.queryByRole('radio', {name: 'TAK', checked: true})).not.toBeNull();
+    expect(screen.queryByRole('radio', {name: 'NIE', checked: true})).not.toBeNull();
+  });
+
+  it('keeps an inactive employee inactive when other details are saved', async () => {
+    const user = userEvent.setup();
+    const backend = await openEmployeeDetails(user, anEmployeeInfo({active: false}));
+    backend.on('PUT', UPDATE_EMPLOYEE).reply(200, null);
+
+    await retype(user, 'Numer telefonu', '987654321');
+    await save(user, backend);
+
+    const sent = backend.requests('PUT', UPDATE_EMPLOYEE).map(request => (request.body as {active: boolean}).active);
+    expect(sent).toEqual([false]);
   });
 
   RULES.forEach(rule => {
@@ -427,16 +438,24 @@ describe('Employee details', () => {
     expect(screen.queryByText('Dane zostały zaktualizowane')).toBeNull();
   });
 
-  // BUG? The backend names the field "pesel" (and the first name "name"), the form looks for "personId" ("firstName"), so the message is never shown.
-  it('shows only the form error when the backend rejects the PESEL', async () => {
+  it('shows the backend\'s message under the PESEL when the backend rejects it', async () => {
     const user = userEvent.setup();
     const backend = await openEmployeeDetails(user);
     backend.on('PUT', UPDATE_EMPLOYEE).reply(400, {pesel: 'Podany pesel jest nieprawidłowy'});
 
     await save(user, backend);
 
-    expect(screen.queryByText('Formularz zawiera błędy')).not.toBeNull();
-    expect(screen.queryByText('Podany pesel jest nieprawidłowy')).toBeNull();
+    expect(screen.queryByText('Podany pesel jest nieprawidłowy')).not.toBeNull();
+  });
+
+  it('shows the backend\'s message under the first name when the backend rejects it', async () => {
+    const user = userEvent.setup();
+    const backend = await openEmployeeDetails(user);
+    backend.on('PUT', UPDATE_EMPLOYEE).reply(400, {name: 'Podane imię jest nieprawidłowe'});
+
+    await save(user, backend);
+
+    expect(screen.queryByText('Podane imię jest nieprawidłowe')).not.toBeNull();
   });
 
   it('closes the details and keeps the employees list', async () => {

@@ -28,7 +28,7 @@
                 <input type="text" placeholder="Wpisz numer pesel pracownika" formControlName="personId"
                        class="form-control" id="personId"
                        [ngClass]="{ 'is-invalid': form.submitted && fe['personId'].errors ||
-                    (errors.has('personId') && fe['personId'].pristine)  }"/>
+                    (errors.has('pesel') && fe['personId'].pristine)  }"/>
                 <div *ngIf="form.submitted && fe['personId'].errors" class="invalid-feedback">
                   <div *ngIf="fe['personId'].errors['required']">
                     Pesel jest wymagany
@@ -40,9 +40,9 @@
                     Pesel jest nieprawidłowy
                   </div>
                 </div>
-                <div *ngIf="errors.has('personId') && fe['personId'].valid && fe['personId'].pristine"
+                <div *ngIf="errors.has('pesel') && fe['personId'].valid && fe['personId'].pristine"
                      class="invalid-feedback d-block">
-                  {{errors.get('personId')}}
+                  {{errors.get('pesel')}}
                 </div>
               </div>
             </div>
@@ -53,7 +53,7 @@
                        id="firstName"
                        maxlength="32" minlength="3"
                        [ngClass]="{ 'is-invalid': form.submitted && fe['firstName'].errors ||
-                    (errors.has('firstName') && fe['firstName'].pristine)  }"/>
+                    (errors.has('name') && fe['firstName'].pristine)  }"/>
                 <div *ngIf="form.submitted && fe['firstName'].errors" class="invalid-feedback">
                   <div *ngIf="fe['firstName'].errors['required']">
                     Imię jest wymagane
@@ -62,9 +62,9 @@
                     Wpisane imie jest nieprawidłowe
                   </div>
                 </div>
-                <div *ngIf="errors.has('firstName') && fe['firstName'].valid && fe['firstName'].pristine"
+                <div *ngIf="errors.has('name') && fe['firstName'].valid && fe['firstName'].pristine"
                      class="invalid-feedback d-block">
-                  {{errors.get('firstName')}}
+                  {{errors.get('name')}}
                 </div>
               </div>
             </div>
