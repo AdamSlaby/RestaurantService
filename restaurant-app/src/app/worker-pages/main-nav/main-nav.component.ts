@@ -133,6 +133,7 @@ export class MainNavComponent implements OnInit, AfterViewInit {
 
   private static getHeader(url: string): string {
     switch (url) {
+      case '/admin':
       case '/admin/dashboard': return 'Panel główny';
       case '/admin/orders': return 'Zamówienia';
       case '/admin/employees': return 'Pracownicy';
@@ -164,11 +165,17 @@ export class MainNavComponent implements OnInit, AfterViewInit {
   }
 
   logout() {
-    this.employeeService.logout().subscribe(data => {
-      localStorage.clear();
-      this.pageNavigation.replace('/login');
-    }, error => {
+    this.employeeService.logout().subscribe(() => this.endSession(), error => {
       console.error(error);
-    })
+      this.endSession();
+    });
+  }
+
+  private endSession() {
+    if (localStorage.getItem('accessToken') === null) {
+      return;
+    }
+    localStorage.clear();
+    this.pageNavigation.replace('/login');
   }
 }

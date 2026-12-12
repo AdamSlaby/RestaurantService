@@ -116,13 +116,10 @@ describe('Worker navigation', () => {
     expect(screen.queryByText('Panel główny', {selector: 'span'})).not.toBeNull();
   });
 
-  // BUG? The title is looked up by the exact URL, and /admin (where the login page sends the
-  // employee) is not in the list, so the first page after logging in has no title.
-  it('shows no title on the dashboard opened at /admin', async () => {
+  it('shows the dashboard title also at /admin, where the login page sends the employee', async () => {
     await openDashboardAs('manager', '1', '/admin');
 
-    expect(screen.queryByRole('link', {name: 'Pracownicy'})).not.toBeNull();
-    expect(screen.queryByText('Panel główny', {selector: 'span'})).toBeNull();
+    expect(screen.queryByText('Panel główny', {selector: 'span'})).not.toBeNull();
   });
 
   it('shows the employee\'s name in the wide menu', async () => {
@@ -145,10 +142,7 @@ describe('Worker navigation', () => {
     expect(navigation.pageLoads).toEqual([{method: 'replace', url: '/login'}]);
   });
 
-  // BUG? Logging out only ends the session in the browser after the backend confirms it; when
-  // the backend fails for another reason than an expired session (401), the employee stays
-  // logged in without any message.
-  it('stays logged in without a message when the backend cannot log out', async () => {
+  it('ends the session and opens the login page even when the backend cannot log out', async () => {
     const user = userEvent.setup();
     const {backend, navigation} = await openDashboardAs('manager');
     backend.on('POST', '/employee/logout').reply(500, null);
@@ -157,7 +151,19 @@ describe('Worker navigation', () => {
     await user.click(screen.getByRole('button', {name: 'Wyloguj się'}));
     await backend.settled();
 
-    expect(localStorage.getItem('accessToken')).toBe('access-1');
-    expect(navigation.pageLoads).toEqual([]);
+    expect(contentsOf(localStorage)).toEqual({});
+    expect(navigation.pageLoads).toEqual([{method: 'replace', url: '/login'}]);
+  });
+
+  it('opens the login page once when the logout is rejected as an expired session', async () => {
+    const user = userEvent.setup();
+    const {backend, navigation} = await openDashboardAs('manager');
+    backend.on('POST', '/employee/logout').reply(401, null);
+
+    await user.click(screen.getByRole('button', {name: 'Konto: Jan Kowalski'}));
+    await user.click(screen.getByRole('button', {name: 'Wyloguj się'}));
+    await backend.settled();
+
+    expect(navigation.pageLoads).toEqual([{method: 'replace', url: '/login'}]);
   });
 });
