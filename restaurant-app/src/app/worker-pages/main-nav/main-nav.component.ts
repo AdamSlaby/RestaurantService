@@ -1,4 +1,4 @@
-import {AfterViewInit, ChangeDetectorRef, Component, HostListener, OnInit} from '@angular/core';
+import {AfterViewInit, ChangeDetectorRef, Component, ElementRef, HostListener, OnInit, ViewChild} from '@angular/core';
 import {
   faArrowRightFromBracket,
   faBars,
@@ -27,6 +27,7 @@ import {PageNavigation} from "../../service/page-navigation";
   styleUrls: ['./main-nav.component.scss']
 })
 export class MainNavComponent implements OnInit, AfterViewInit {
+  @ViewChild('menu') private menu?: ElementRef<HTMLUListElement>;
   faBars = faBars;
   faXmark = faXmark;
   faArrowRightFromBracket = faArrowRightFromBracket;
@@ -114,7 +115,7 @@ export class MainNavComponent implements OnInit, AfterViewInit {
 
   private setMaxNavWidth() {
     setTimeout(() => {
-      let ul = document.querySelector('ul');
+      let ul = this.menu?.nativeElement;
       let maxWidth = 0;
       if (ul) {
         let children = ul.children;
