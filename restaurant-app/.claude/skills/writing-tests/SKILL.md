@@ -14,6 +14,8 @@ conventions they approved.
 1. Read the reference for the kind of test you are writing:
    - Unit tests for pure logic: [references/unit-tests.md](references/unit-tests.md)
    - Flow tests through the UI (pages, forms, guards, interceptors): [references/flow-tests.md](references/flow-tests.md)
+   - A change that must keep the look (accessibility fixes that change element types or
+     classes): prove it with screenshots, [references/visual-check.md](references/visual-check.md)
 2. Copy the shape of the examples in that reference. They are the approved shape;
    existing specs may have drifted.
 3. Write tests for today's behaviour. A suspected bug gets a `// BUG?` test, not a fix

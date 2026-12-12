@@ -1,0 +1,85 @@
+# Visual check: proving a change keeps the look
+
+Use it whenever a change must not alter what users see: an accessibility fix that turns an
+icon into a button, a class renamed, an element type changed. The owner's condition for
+such fixes is "looks the same", and the proof is screenshots of the production build,
+before and after, compared pixel by pixel, plus the computed styles and boxes of the
+elements that changed.
+
+Tools in `scripts/visual/` (keep scenarios and screenshots in the session scratchpad, not
+in the repository):
+
+| Tool | What it does |
+|---|---|
+| `serve.py <site dir> <replies.json>` | Serves a build on `:8765` and a fake backend on `:9000` (the app's `BASE_URL`); replies from a JSON file `{"GET": {path: body}, "POST": {...}}`, unknown paths answer `{}` |
+| `browser.mjs` | Headless Chrome through the DevTools protocol: `open` (with session and local storage), `still`, `scrollTo`, `hover`, `click`, `away`, `shot`, `dump`, `close`. Real mouse input, so hover, focus rings and dropdown placement behave as for a user |
+| `png.py` | `diff a b`, `pairs <dir> <before> <after>` (every state, plus style and box differences from the dumps), `crop` (enlarged side-by-side view of a region) |
+
+## Workflow
+
+1. Write a scenario for the page (example below) and a `replies.json` with realistic data
+   for every request the page sends while it opens and in the states you capture.
+2. Capture "before" from the committed code:
+
+   ```bash
+   git stash                                   # only if the change is already in the tree
+   . ~/.nvm/nvm.sh && nvm use 16 && npx ng build
+   rm -rf $SCRATCH/site-before && cp -r dist/restaurant-app $SCRATCH/site-before
+   python3 -I .claude/skills/writing-tests/scripts/visual/serve.py $SCRATCH/site-before $SCRATCH/replies.json &
+   nvm use 22 && node $SCRATCH/scenario.mjs before    # one run per state, see the example
+   kill %1; git stash pop
+   ```
+
+3. Make the change, build, capture "after" the same way.
+4. Compare: `python3 -I .claude/skills/writing-tests/scripts/visual/png.py pairs $SCRATCH before after`.
+   Every state must say `identical` (or within 1/255 on a few dozen values, which is
+   capture noise), and the changed elements must keep their boxes. Look at any difference
+   with `png.py crop` before deciding what it is.
+5. Report the states, widths and results in the step report and the progress line.
+
+Capture at a wide (1400 px) and a narrow (800 px) window, at rest and in every state the
+change touches: hover, open dropdowns and tooltips, dialogs, sorted tables, collapsed menus.
+
+## Example scenario (employees page, manager)
+
+```js
+import {openBrowser} from '/home/adam/RestaurantService/restaurant-app/.claude/skills/writing-tests/scripts/visual/browser.mjs';
+
+const [label] = process.argv.slice(2);
+const dir = process.env.SCRATCH;
+const ACTION = i => `document.querySelectorAll('app-employees-page tbody tr')[0].querySelectorAll('td:last-child > *')[${i}]`;
+const MANAGER = {accessToken: 't', refreshToken: 'r', role: 'manager', fullName: 'Jan Kowalski', restaurantId: '1', employeeId: '1'};
+
+for (const state of ['table', 'hover-action', 'dialog']) {
+  const b = await openBrowser({width: 1400});
+  await b.open('http://127.0.0.1:8765', '/admin/employees', {session: {restaurantId: '1'}, local: MANAGER});
+  await b.waitFor("document.querySelectorAll('app-employees-page tbody tr').length === 3");
+  await b.still();
+  await b.sleep(3000);
+  await b.away();
+  if (state === 'hover-action') await b.hover(ACTION(1));
+  if (state === 'dialog') await b.click(ACTION(2));
+  await b.shot(`${dir}/${label}-${state}.png`);
+  await b.dump(`${dir}/${label}-${state}.json`, {view: ACTION(0), edit: ACTION(1), dismiss: ACTION(2)});
+  b.close();
+}
+```
+
+Select elements in a way that finds both the old and the new markup (here "the children of
+the last cell", not `button`), so the same scenario runs before and after.
+
+## Pitfalls met so far
+
+| Symptom | Cause | Remedy |
+|---|---|---|
+| Scrolled screenshots blank or unchanged | Bootstrap sets `scroll-behavior: smooth`; headless capture does not run the animation | `scrollTo` uses `behavior: 'instant'` |
+| Same build differs from itself | A transition or animation caught halfway | `still()` before capturing |
+| Whole screenshot shifted after a small change | The scenario scrolled an element into view whose box changed | Scroll to a fixed position or to an element the change does not touch |
+| Focus ring only in "after" | A script `click()` gives focus without a pointer, so Chrome shows `:focus-visible` | Use `click()` from `browser.mjs` (real mouse events); mouse clicks show no ring |
+| Tooltip or dropdown 2 px off | An icon (inline, padding outside its height) became a button (inline-block, 24 px line box); ng-bootstrap places popups from the anchor's box | Give the button the old box: `line-height` equal to the old height (19 px for 16 px text, 11 px for 10 px icons) |
+| Link stretches across its column | A `<button>` shrinks to its text; an `<a>` with `d-flex` (block) fills the width, `w-auto` does not help outside a flex row | `d-table mx-auto` (or keep the flex parent) |
+| Part of the page lands at one of two heights at random | Layout measured on a timer (worker menu: 500 ms) | Compare captures that landed the same way; record it as pre-existing |
+| Page or capture breaks with `ERR_CONNECTION_REFUSED` | A previous `serve.py` still runs on 8765/9000 | `ps -eo pid,args \| grep "[s]erve.py"`, kill it |
+
+Screenshots of the scratchpad disappear between sessions; the tools in `scripts/visual/`
+stay with the skill.
