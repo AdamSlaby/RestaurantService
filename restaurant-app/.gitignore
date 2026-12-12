@@ -40,3 +40,6 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
+
+# Python bytecode cache (from the writing-tests skill scripts)
+__pycache__/

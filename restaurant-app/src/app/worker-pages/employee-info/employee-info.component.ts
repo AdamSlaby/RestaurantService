@@ -82,8 +82,10 @@ export class EmployeeInfoComponent implements OnInit {
       return {
         html: '<div class="d-block d-md-flex">' +
           '<span class="position-relative" style="font-size: 16px;">'+ event.timeText +'</span>' +
-          '<span class="editBtn ms-md-4 position-relative" id="edit-' + event.event.id + '"></span>' +
-          '<span class="removeBtn ms-md-1 position-relative" id="remove-'+ event.event.id + '"></span>' +
+          '<button type="button" class="editBtn ms-md-4 position-relative" id="edit-' + event.event.id + '"' +
+          ' aria-label="Edytuj godziny pracy: ' + event.timeText + '"></button>' +
+          '<button type="button" class="removeBtn ms-md-1 position-relative" id="remove-' + event.event.id + '"' +
+          ' aria-label="Usuń godziny pracy: ' + event.timeText + '"></button>' +
           '</div>'
       };
     },

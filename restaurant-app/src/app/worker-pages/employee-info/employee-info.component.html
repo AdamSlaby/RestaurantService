@@ -7,7 +7,8 @@
         <h4 class="text-center pt-2">Informacje na temat pracownika</h4>
       </div>
       <div>
-        <fa-icon (click)="closeComponent()" style="font-size: 1.5rem;cursor: pointer" [icon]="faXmark"></fa-icon>
+        <button type="button" class="close-details" aria-label="Zamknij informacje o pracowniku" (click)="closeComponent()"
+                style="font-size: 1.5rem"><fa-icon [icon]="faXmark"></fa-icon></button>
       </div>
     </div>
     <div class="row m-0">
@@ -251,7 +252,8 @@
                     (errors.has('employmentDate') && fe['employmentDate'].pristine)}"
                          id="employmentDate" formControlName="employmentDate" ngbDatepicker
                          #d="ngbDatepicker">
-                  <button class="btn btn-outline-grey calendar" (click)="d.toggle()" type="button"></button>
+                  <button class="btn btn-outline-grey calendar" (click)="d.toggle()" type="button"
+                          aria-label="Wybierz datę zatrudnienia"></button>
                 </div>
                 <div *ngIf="form.submitted && fe['employmentDate'].errors" class="invalid-feedback d-block">
                   <div *ngIf="fe['employmentDate'].errors['required']">
@@ -275,7 +277,8 @@
                          [ngClass]="{ 'is-invalid': form.submitted && fe['dismissalDate'].errors ||
                     (errors.has('dismissalDate') && fe['dismissalDate'].pristine) }"
                          id="dismissalDate" formControlName="dismissalDate" ngbDatepicker #ngd="ngbDatepicker">
-                  <button class="btn btn-outline-grey calendar" (click)="ngd.toggle()" type="button"></button>
+                  <button class="btn btn-outline-grey calendar" (click)="ngd.toggle()" type="button"
+                          aria-label="Wybierz datę zwolnienia"></button>
                 </div>
                 <div *ngIf="errors.has('dismissalDate') && fe['dismissalDate'].valid && fe['dismissalDate'].pristine"
                      class="invalid-feedback d-block">
@@ -284,8 +287,8 @@
               </div>
             </div>
             <div class="col-md-4 mb-2 mb-md-4">
-              <div class="form-group">
-                <label class="fw-bolder" for="dismissalDate">Pracownik aktywny:</label>
+              <div class="form-group" role="radiogroup" aria-labelledby="activeLabel">
+                <label class="fw-bolder" id="activeLabel">Pracownik aktywny:</label>
                 <div class="form-check">
                   <input class="form-check-input" [value]="true" formControlName="active" type="radio" id="activeYes">
                   <label class="form-check-label" for="activeYes">
@@ -302,10 +305,10 @@
             </div>
             <div class="col-md-4 mb-2 mb-md-4">
               <div class="form-group">
-                <label class="fw-bolder" for="workstation">Stanowisko pracy:</label>
-                <select class="form-select" id="workstation"
+                <label class="fw-bolder" for="employeeWorkstation">Stanowisko pracy:</label>
+                <select class="form-select" id="employeeWorkstation"
                         [ngClass]="{ 'is-invalid': form.submitted && fe['workstation'].errors}"
-                        formControlName="workstation" aria-label="Workstation select">
+                        formControlName="workstation">
                   <option disabled hidden [selected]="fe['workstation']?.value === null" [ngValue]="null">Wybierz
                     stanowisko pracy
                   </option>
@@ -345,7 +348,7 @@
                 <label class="fw-bolder" for="restaurant">Miejsce pracy:</label>
                 <select class="form-select" id="restaurant"
                         [ngClass]="{ 'is-invalid': form.submitted && fe['restaurant'].errors}"
-                        formControlName="restaurant" aria-label="Restaurant select">
+                        formControlName="restaurant">
                   <option disabled hidden [selected]="fe['restaurant']?.value === null" [ngValue]="null">
                     Wybierz miejsce pracy
                   </option>
@@ -412,7 +415,8 @@
                  [ngClass]="{ 'is-invalid': form.submitted && fs['startShiftDate'].errors}"
                  id="startShift" formControlName="startShiftDate" [minDate]="startDate" ngbDatepicker
                  #d="ngbDatepicker">
-          <button class="btn btn-outline-grey calendar" (click)="d.toggle()" type="button"></button>
+          <button class="btn btn-outline-grey calendar" (click)="d.toggle()" type="button"
+                  aria-label="Wybierz datę rozpoczęcia"></button>
         </div>
         <div *ngIf="form.submitted && fs['startShiftDate'].errors" class="invalid-feedback d-block">
           <div *ngIf="fs['startShiftDate'].errors['required']">
@@ -432,8 +436,8 @@
       </div>
 
       <div class="form-group mb-3">
-        <label for="startHour">Godzina rozpoczęcia pracy</label>
-        <div id="startHour" class="d-flex justify-content-center align-items-center position-relative">
+        <label id="startHourLabel">Godzina rozpoczęcia pracy</label>
+        <div id="startHour" role="group" aria-labelledby="startHourLabel" class="d-flex justify-content-center align-items-center position-relative">
           <ngb-timepicker formControlName="startShiftTime"></ngb-timepicker>
         </div>
         <div *ngIf="form.submitted && fs['startShiftTime'].errors" class="invalid-feedback d-block">
@@ -448,8 +452,8 @@
       </div>
 
       <div class="form-group mb-3">
-        <label for="endHour">Godzina zakończenia pracy</label>
-        <div id="endHour" class="d-flex justify-content-center align-items-center position-relative">
+        <label id="endHourLabel">Godzina zakończenia pracy</label>
+        <div id="endHour" role="group" aria-labelledby="endHourLabel" class="d-flex justify-content-center align-items-center position-relative">
           <ngb-timepicker formControlName="endShiftTime"></ngb-timepicker>
         </div>
         <div *ngIf="form.submitted && fs['endShiftTime'].errors" class="invalid-feedback d-block">

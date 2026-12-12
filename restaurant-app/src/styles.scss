@@ -73,6 +73,13 @@ a {
   color: grey;
 }
 
+.removeBtn,
+.editBtn {
+  border: 0;
+  padding: 0;
+  color: inherit;
+}
+
 .removeBtn {
   display: inline-block;
   cursor: pointer;
