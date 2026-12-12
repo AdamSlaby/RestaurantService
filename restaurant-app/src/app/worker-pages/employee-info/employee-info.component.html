@@ -59,7 +59,7 @@
                     Imię jest wymagane
                   </div>
                   <div *ngIf="fe['firstName'].errors['pattern']">
-                    Wpisane imie jest nieprawidłowe
+                    Wpisane imię jest nieprawidłowe
                   </div>
                 </div>
                 <div *ngIf="errors.has('name') && fe['firstName'].valid && fe['firstName'].pristine"
@@ -259,9 +259,6 @@
                   <div *ngIf="fe['employmentDate'].errors['required']">
                     Data zatrudnienia jest wymagana
                   </div>
-                  <div *ngIf="fe['employmentDate'].errors['invalidDate']">
-                    Data zatrudnienia nie może być z przeszłości.
-                  </div>
                 </div>
                 <div *ngIf="errors.has('employmentDate') && fe['employmentDate'].valid && fe['employmentDate'].pristine"
                      class="invalid-feedback d-block">
@@ -317,7 +314,7 @@
                 </select>
                 <div *ngIf="form.submitted && fe['workstation'].errors" class="invalid-feedback">
                   <div *ngIf="fe['workstation'].errors['required']">
-                    Stanowsiko pracy jest wymagane
+                    Stanowisko pracy jest wymagane
                   </div>
                 </div>
               </div>

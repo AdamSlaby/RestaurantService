@@ -157,7 +157,7 @@ const RULES: Rule[] = [
   {field: 'pesel', problem: '10 digits long', value: '8503121002', message: 'Pesel musi składać się z 11 liczb'},
   {field: 'pesel', problem: 'one with a wrong check digit', value: '85031210021', message: 'Pesel jest nieprawidłowy'},
   {field: 'firstName', problem: 'missing', value: '', message: 'Imię jest wymagane'},
-  {field: 'firstName', problem: 'one with a digit', value: 'J4n', message: 'Wpisane imie jest nieprawidłowe'},
+  {field: 'firstName', problem: 'one with a digit', value: 'J4n', message: 'Wpisane imię jest nieprawidłowe'},
   {field: 'surname', problem: 'missing', value: '', message: 'Nazwisko jest wymagane'},
   {field: 'surname', problem: 'one ending in a hyphen', value: 'Kowalski-', message: 'Nazwisko jest nieprawidłowe'},
   {field: 'phoneNr', problem: 'missing', value: '', message: 'Numer telefonu jest wymagany'},
@@ -323,7 +323,7 @@ describe('Employee details', () => {
     await choose(user, 'Miejsce pracy:', 'Kraków, ul Floriańska');
     await save(user, backend);
 
-    expect(screen.queryByText('Stanowsiko pracy jest wymagane')).not.toBeNull();
+    expect(screen.queryByText('Stanowisko pracy jest wymagane')).not.toBeNull();
     expect(backend.requests('POST', ADD_EMPLOYEE)).toEqual([]);
   });
 
