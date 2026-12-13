@@ -21,6 +21,7 @@ import pl.restaurant.orderservice.business.service.statistic.Time;
 import pl.restaurant.orderservice.data.entity.OnlineOrderEntity;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -36,6 +37,7 @@ public class OrderServiceImpl implements OrderService {
     private final static int AMOUNT = 10;
     private OnlineOrderService onlineService;
     private RestaurantOrderService restaurantService;
+    private Clock clock;
 
     @Override
     public OrderListView getOrderList(OrderFilters filters) {
@@ -68,8 +70,8 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     public List<Integer> getMostPopularMeals() {
-        LocalDateTime from = LocalDateTime.now().minusDays(31);
-        LocalDateTime to = LocalDateTime.now();
+        LocalDateTime from = LocalDateTime.now(clock).minusDays(31);
+        LocalDateTime to = LocalDateTime.now(clock);
         //map<mealId, mealAmount>
         Time time = new Time(from, to);
         Map<Integer, MealAmount> resultSoldMealsAmount = onlineService
@@ -91,32 +93,32 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     public BigDecimal getTodayIncome(Long restaurantId) {
-        LocalDateTime from = LocalDateTime.now().withHour(0).withMinute(0).withSecond(0);
-        LocalDateTime to = LocalDateTime.now();
+        LocalDateTime from = LocalDateTime.now(clock).withHour(0).withMinute(0).withSecond(0);
+        LocalDateTime to = LocalDateTime.now(clock);
         BigDecimal value = onlineService.getTodayIncome(restaurantId, from, to);
         return value.add(restaurantService.getTodayIncome(restaurantId, from, to));
     }
 
     @Override
     public Integer getTodayDeliveredOrders(Long restaurantId) {
-        LocalDateTime from = LocalDateTime.now().withHour(0).withMinute(0).withSecond(0);
-        LocalDateTime to = LocalDateTime.now();
+        LocalDateTime from = LocalDateTime.now(clock).withHour(0).withMinute(0).withSecond(0);
+        LocalDateTime to = LocalDateTime.now(clock);
         Integer amount = onlineService.getTodayDeliveredOrders(restaurantId, from, to);
         return amount + restaurantService.getTodayDeliveredOrders(restaurantId, from, to);
     }
 
     @Override
     public Integer getTodayDeliveredMealsAmount(Long restaurantId) {
-        LocalDateTime from = LocalDateTime.now().withHour(0).withMinute(0).withSecond(0);
-        LocalDateTime to = LocalDateTime.now();
+        LocalDateTime from = LocalDateTime.now(clock).withHour(0).withMinute(0).withSecond(0);
+        LocalDateTime to = LocalDateTime.now(clock);
         Integer amount = onlineService.getTodayDeliveredMealsAmount(restaurantId, from, to);
         return amount + restaurantService.getTodayDeliveredMealsAmount(restaurantId, from, to);
     }
 
     @Override
     public Integer getActiveOrdersAmount(Long restaurantId) {
-        LocalDateTime from = LocalDateTime.now().withHour(0).withMinute(0).withSecond(0);
-        LocalDateTime to = LocalDateTime.now();
+        LocalDateTime from = LocalDateTime.now(clock).withHour(0).withMinute(0).withSecond(0);
+        LocalDateTime to = LocalDateTime.now(clock);
         Integer amount = onlineService.getActiveOrdersAmount(restaurantId, from, to);
         return amount + restaurantService.getActiveOrdersAmount(restaurantId, from, to);
     }
