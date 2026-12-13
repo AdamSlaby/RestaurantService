@@ -356,14 +356,14 @@ export class EmployeeInfoComponent implements OnInit {
       flatNr: this.employeeInfo?.address?.flatNr,
       postcode: this.employeeInfo?.address?.postcode,
       employmentDate: this.employeeInfo?.employmentDate ? {
-        year: this.employeeInfo?.employmentDate?.getFullYear(),
-        month: this.employeeInfo?.employmentDate?.getMonth() + 1,
-        day: this.employeeInfo?.employmentDate?.getDate()
+        year: this.employeeInfo?.employmentDate?.getUTCFullYear(),
+        month: this.employeeInfo?.employmentDate?.getUTCMonth() + 1,
+        day: this.employeeInfo?.employmentDate?.getUTCDate()
       } as NgbDateStruct : null,
       dismissalDate: this.employeeInfo?.dismissalDate ? {
-        year: this.employeeInfo?.dismissalDate?.getFullYear(),
-        month: this.employeeInfo?.dismissalDate?.getMonth() + 1,
-        day: this.employeeInfo?.dismissalDate?.getDate(),
+        year: this.employeeInfo?.dismissalDate?.getUTCFullYear(),
+        month: this.employeeInfo?.dismissalDate?.getUTCMonth() + 1,
+        day: this.employeeInfo?.dismissalDate?.getUTCDate(),
       } as NgbDateStruct : null,
       active: this.employeeInfo?.active ?? true,
       workstation: this.employeeInfo?.shortInfo?.workstationId,

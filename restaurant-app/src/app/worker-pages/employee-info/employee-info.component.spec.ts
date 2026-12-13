@@ -343,6 +343,27 @@ describe('Employee details', () => {
     expect(screen.queryByRole('radio', {name: 'TAK', checked: true})).not.toBeNull();
   });
 
+  it('shows the employment and dismissal days the backend sends', async () => {
+    const user = userEvent.setup();
+
+    await openEmployeeDetails(user, anEmployeeInfo({employmentDate: '2024-03-01', dismissalDate: '2024-06-30'}));
+
+    expect([valueOf('Data zatrudnienia:'), valueOf('Data zwolnienia:')]).toEqual(['2024-03-01', '2024-06-30']);
+  });
+
+  it('sends the employment and dismissal days unchanged when the employee is saved', async () => {
+    const user = userEvent.setup();
+    const backend = await openEmployeeDetails(user, anEmployeeInfo({employmentDate: '2024-03-01', dismissalDate: '2024-06-30'}));
+    backend.on('PUT', UPDATE_EMPLOYEE).reply(200, null);
+
+    await save(user, backend);
+
+    const days = backend.requests('PUT', UPDATE_EMPLOYEE)
+      .map(request => request.body as {employmentDate: string; dismissalDate: string})
+      .map(body => [body.employmentDate, body.dismissalDate]);
+    expect(days).toEqual([['2024-03-01T00:00:00.000Z', '2024-06-30T00:00:00.000Z']]);
+  });
+
   it('shows an inactive employee as inactive', async () => {
     const user = userEvent.setup();
 
