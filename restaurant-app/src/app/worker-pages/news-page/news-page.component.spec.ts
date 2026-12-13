@@ -105,6 +105,13 @@ describe('Worker news page', () => {
     expect(await screen.findByRole('img', {name: 'Podgląd wybranego zdjęcia'})).not.toBeNull();
   });
 
+  it('names the content field by its label', async () => {
+    const user = userEvent.setup();
+    await openNewsDetails(user);
+
+    expect(screen.queryByRole('textbox', {name: 'Treść wiadomości'})).not.toBeNull();
+  });
+
   it('empties the form at once when a new news item is started after editing one', async () => {
     const user = userEvent.setup();
     await openNewsDetails(user);

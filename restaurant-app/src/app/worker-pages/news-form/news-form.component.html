@@ -65,8 +65,8 @@
           </div>
 
           <div class="form-group mb-2 mb-md-4">
-            <label for="content" class="fw-bolder">Treść wiadomości</label>
-            <textarea rows="25" id="content" formControlName="content" maxlength="2500" class="form-control"
+            <label for="newsText" class="fw-bolder">Treść wiadomości</label>
+            <textarea rows="25" id="newsText" formControlName="content" maxlength="2500" class="form-control"
                       style="resize: none"
                       [ngClass]="{ 'is-invalid': form.submitted && f['content'].errors ||
                     (errors.has('content') && f['content'].pristine)}"
