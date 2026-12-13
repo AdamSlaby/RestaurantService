@@ -1,0 +1,27 @@
+server:
+  port: 0
+
+spring:
+  application:
+    name: MENU-SERVICE
+  cloud:
+    service-registry:
+      auto-registration:
+        enabled: false
+
+eureka:
+  client:
+    enabled: false
+    service-url:
+      registerWithEureka: false
+
+keycloak:
+  realm: restaurant
+  resource: menu-service
+  auth-server-url: http://localhost:8080/
+  ssl-required: external
+  use-resource-role-mappings: true
+
+app:
+  file:
+    path: ${java.io.tmpdir}/
