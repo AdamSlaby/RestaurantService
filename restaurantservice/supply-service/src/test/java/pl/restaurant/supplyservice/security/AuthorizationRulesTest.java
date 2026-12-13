@@ -58,6 +58,7 @@ class AuthorizationRulesTest {
                 secured(HttpMethod.POST, "/invoice/list", "admin", "manager"),
                 secured(HttpMethod.POST, "/invoice/", "admin", "manager"),
                 secured(HttpMethod.PUT, "/invoice/?nr=1", "admin", "manager"),
+                secured(HttpMethod.GET, "/list/1", "admin", "manager"),
                 secured(HttpMethod.PUT, "/update/1", "computer"),
                 secured(HttpMethod.PUT, "/rollback/1", "computer")
         );
@@ -66,8 +67,6 @@ class AuthorizationRulesTest {
     static Stream<Arguments> publicEndpoints() {
         return Stream.of(
                 Arguments.of(HttpMethod.POST, "/1"),
-                // BUG? the rule "/list" (admin, manager) matches no endpoint; GET /list/{id} falls through to anyRequest().permitAll()
-                Arguments.of(HttpMethod.GET, "/list/1"),
                 // no rule of its own: public through anyRequest().permitAll()
                 Arguments.of(HttpMethod.GET, "/unit/"),
                 Arguments.of(HttpMethod.GET, "/v3/api-docs")

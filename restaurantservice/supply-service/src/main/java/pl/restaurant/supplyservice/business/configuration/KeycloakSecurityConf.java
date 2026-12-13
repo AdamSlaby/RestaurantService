@@ -54,7 +54,7 @@ public class KeycloakSecurityConf extends KeycloakWebSecurityConfigurerAdapter {
                 .antMatchers("/invoice/list").hasAnyRole(Role.ADMIN.toString(), Role.MANAGER.toString())
                 .antMatchers("/invoice/").hasAnyRole(Role.ADMIN.toString(), Role.MANAGER.toString())
                 //supply
-                .antMatchers("/list").hasAnyRole(Role.ADMIN.toString(), Role.MANAGER.toString())
+                .antMatchers("/list/{id}").hasAnyRole(Role.ADMIN.toString(), Role.MANAGER.toString())
                 .antMatchers("/").hasAnyRole(Role.ADMIN.toString(), Role.MANAGER.toString())
                 .antMatchers("/{id}").permitAll()
                 .antMatchers("/rollback/{id}").hasAnyRole(Role.COMPUTER.toString())
