@@ -1,6 +1,7 @@
 import {screen, within} from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
+import {answerDashboard} from '../../../testing/dashboard';
 import {aMealInfo, aMealShortInfo, aMenuView, anIngredientView} from '../../../testing/builders/meal';
 import {aRestaurantShortInfo} from '../../../testing/builders/restaurant-short-info';
 import {aSession} from '../../../testing/builders/session';
@@ -160,6 +161,28 @@ const MEAL_RULES: MealRule[] = [
   {problem: 'the price is missing', values: {...NEW_MEAL, price: ''}, message: 'Cena posiłku jest wymagana'},
   {problem: 'the price is negative', values: {...NEW_MEAL, price: '-1'}, message: 'Cena posiłku musi być liczbą dodatnią'},
 ];
+
+const TYPES = '/menu/type/';
+const MENU = '/menu/';
+const TAKEN = 'Posiłek już został dodany do danego menu.';
+
+async function openTypesDialog(user: User): Promise<FakeBackend> {
+  const backend = await openMenuPage();
+  await user.click(screen.getByRole('button', {name: 'Dodaj nowy typ dań'}));
+  return backend;
+}
+
+/** The open panel of a type in a season menu. */
+function panel(heading: string, type: string): ReturnType<typeof within> {
+  return within(seasonMenu(heading).getByRole('tabpanel', {name: type}));
+}
+
+async function addToMenu(user: User, backend: FakeBackend, heading: string, type: string, meal: string): Promise<void> {
+  await openPanel(user, heading, type);
+  await user.type(panel(heading, type).getByPlaceholderText('Nazwa lub id potrawy'), meal);
+  await user.click(panel(heading, type).getByRole('button', {name: `Dodaj do menu: ${type}`}));
+  await backend.settled();
+}
 
 /** Opens a type's panel in a season menu unless it is open already. */
 async function openPanel(user: User, heading: string, type: string): Promise<void> {
@@ -618,5 +641,179 @@ describe('Menu management page', () => {
     await backend.settled();
 
     expect(backend.requests('POST', ADD_MEAL).length).toBe(2);
+  });
+
+  it('lists the meal types as names to edit', async () => {
+    const user = userEvent.setup();
+
+    await openTypesDialog(user);
+
+    expect(dialog().getAllByPlaceholderText('Wpisz nazwę typu').map((field: HTMLElement) => (field as HTMLInputElement).value))
+      .toEqual(['Zupy', 'Dania główne']);
+  });
+
+  it('sends a renamed meal type to the backend', async () => {
+    const user = userEvent.setup();
+    const backend = await openTypesDialog(user);
+    backend.on('PUT', '/menu/type/1').reply(200, null);
+
+    await user.type(dialog().getAllByPlaceholderText('Wpisz nazwę typu')[0], ' i kremy');
+    await user.click(dialog().getByRole('button', {name: 'Zmień nazwę typu: Zupy i kremy'}));
+    await backend.settled();
+
+    expect(backend.requests('PUT', '/menu/type/1').map(request => request.body)).toEqual(['Zupy i kremy']);
+  });
+
+  it('shows the backend\'s message under a type it refuses to rename', async () => {
+    const user = userEvent.setup();
+    const backend = await openTypesDialog(user);
+    backend.on('PUT', '/menu/type/1').reply(400, {type: 'Typ posiłku o podanej nazwie już istnieje'});
+
+    await user.click(dialog().getByRole('button', {name: 'Zmień nazwę typu: Zupy'}));
+    await backend.settled();
+
+    expect(dialog().queryByText('Typ posiłku o podanej nazwie już istnieje')).not.toBeNull();
+  });
+
+  it('sends a new meal type to the backend', async () => {
+    const user = userEvent.setup();
+    const backend = await openTypesDialog(user);
+    backend.on('POST', TYPES).reply(200, {id: 3, name: 'Napoje'});
+
+    await user.type(dialog().getByPlaceholderText('Wpisz nazwę nowego typu'), 'Napoje');
+    await user.click(dialog().getByRole('button', {name: 'Dodaj typ'}));
+    await backend.settled();
+
+    expect(backend.requests('POST', TYPES).map(request => request.body)).toEqual(['Napoje']);
+  });
+
+  it('lists the new meal type the backend returns', async () => {
+    const user = userEvent.setup();
+    const backend = await openTypesDialog(user);
+    backend.on('POST', TYPES).reply(200, {id: 3, name: 'Napoje'});
+
+    await user.type(dialog().getByPlaceholderText('Wpisz nazwę nowego typu'), 'Napoje');
+    await user.click(dialog().getByRole('button', {name: 'Dodaj typ'}));
+    await backend.settled();
+
+    expect(dialog().queryByRole('button', {name: 'Zmień nazwę typu: Napoje'})).not.toBeNull();
+  });
+
+  it('shows the backend\'s message when it refuses a new meal type', async () => {
+    const user = userEvent.setup();
+    const backend = await openTypesDialog(user);
+    backend.on('POST', TYPES).reply(400, {type: 'Typ posiłku o podanej nazwie już istnieje'});
+
+    await user.type(dialog().getByPlaceholderText('Wpisz nazwę nowego typu'), 'Zupy');
+    await user.click(dialog().getByRole('button', {name: 'Dodaj typ'}));
+    await backend.settled();
+
+    expect(dialog().queryByText('Typ posiłku o podanej nazwie już istnieje')).not.toBeNull();
+  });
+
+  it('lists each season\'s meals under their types', async () => {
+    const user = userEvent.setup();
+    await openMenuPage();
+
+    await openPanel(user, 'Menu zimowe', 'Zupy');
+
+    expect(panel('Menu zimowe', 'Zupy').queryByText('Żurek')).not.toBeNull();
+  });
+
+  it('removes a meal from a season\'s menu', async () => {
+    const user = userEvent.setup();
+    const backend = await openMenuPage();
+    backend.on('DELETE', '/menu/1?meal=1').reply(200, null);
+    await openPanel(user, 'Menu zimowe', 'Zupy');
+
+    await user.click(panel('Menu zimowe', 'Zupy').getByRole('button', {name: 'Usuń z menu: Żurek'}));
+    await backend.settled();
+
+    expect(backend.requests('DELETE', '/menu/1?meal=1').length).toBe(1);
+    expect(panel('Menu zimowe', 'Zupy').queryByText('Żurek')).toBeNull();
+  });
+
+  it('sends a meal added to a season\'s menu by its name', async () => {
+    const user = userEvent.setup();
+    const backend = await openMenuPage();
+    backend.on('POST', MENU).reply(200, {id: 2, name: 'Pierogi ruskie'});
+
+    await addToMenu(user, backend, 'Menu zimowe', 'Dania główne', 'Pierogi ruskie');
+
+    expect(backend.requests('POST', MENU).map(request => request.body)).toEqual([{meal: 'Pierogi ruskie', menuId: 1}]);
+  });
+
+  it('lists the meal the backend added to the menu', async () => {
+    const user = userEvent.setup();
+    const backend = await openMenuPage();
+    backend.on('POST', MENU).reply(200, {id: 2, name: 'Pierogi ruskie'});
+
+    await addToMenu(user, backend, 'Menu zimowe', 'Dania główne', '2');
+
+    expect(panel('Menu zimowe', 'Dania główne').queryByText('Pierogi ruskie')).not.toBeNull();
+  });
+
+  // BUG? Every season's every type panel shares one add field, so typing in one panel fills the others.
+  it('fills the add field of another season\'s panel while typing in one', async () => {
+    const user = userEvent.setup();
+    await openMenuPage();
+    await openPanel(user, 'Menu zimowe', 'Zupy');
+    await openPanel(user, 'Menu wiosenne', 'Zupy');
+
+    await user.type(panel('Menu zimowe', 'Zupy').getByPlaceholderText('Nazwa lub id potrawy'), 'Barszcz');
+
+    expect((panel('Menu wiosenne', 'Zupy').getByPlaceholderText('Nazwa lub id potrawy') as HTMLInputElement).value).toBe('Barszcz');
+  });
+
+  // BUG? One error for all panels: a refused addition shows its message in every open panel of every season.
+  it('shows a refused addition\'s message in every open panel', async () => {
+    const user = userEvent.setup();
+    const backend = await openMenuPage();
+    backend.on('POST', MENU).reply(400, {meal: TAKEN});
+    await openPanel(user, 'Menu wiosenne', 'Zupy');
+
+    await addToMenu(user, backend, 'Menu zimowe', 'Zupy', 'Żurek');
+
+    expect([panel('Menu zimowe', 'Zupy').queryByText(TAKEN) !== null, panel('Menu wiosenne', 'Zupy').queryByText(TAKEN) !== null])
+      .toEqual([true, true]);
+  });
+
+  // BUG? A meal added from another type's panel is listed under that panel, not under its own type, until the page is loaded again.
+  it('lists a meal added from another type\'s panel under that panel', async () => {
+    const user = userEvent.setup();
+    const backend = await openMenuPage();
+    backend.on('POST', MENU).reply(200, {id: 2, name: 'Pierogi ruskie'});
+
+    await addToMenu(user, backend, 'Menu zimowe', 'Zupy', 'Pierogi ruskie');
+
+    expect(panel('Menu zimowe', 'Zupy').queryByText('Pierogi ruskie')).not.toBeNull();
+  });
+
+  // BUG? A refused removal from a menu says nothing; the meal just stays.
+  it('says nothing when the backend refuses to remove a meal from a menu', async () => {
+    const user = userEvent.setup();
+    const backend = await openMenuPage();
+    backend.on('DELETE', '/menu/1?meal=1').reply(404, {meal: 'POsiłek o podanym identyfikatorze nie istnieje'});
+    await openPanel(user, 'Menu zimowe', 'Zupy');
+
+    await user.click(panel('Menu zimowe', 'Zupy').getByRole('button', {name: 'Usuń z menu: Żurek'}));
+    await backend.settled();
+
+    expect(panel('Menu zimowe', 'Zupy').queryByText('Żurek')).not.toBeNull();
+    expect(screen.queryByText('POsiłek o podanym identyfikatorze nie istnieje')).toBeNull();
+  });
+
+  // BUG? Panel ids come from one counter for the whole app and the menus open only "ngb-panel-0", so a later visit opens no panel.
+  it('opens no menu panel when the page is visited again', async () => {
+    const user = userEvent.setup();
+    const backend = await openMenuPage();
+    answerDashboard(backend, 'null');
+    await user.click(screen.getAllByRole('link', {name: 'Panel główny'})[0]);
+    await backend.settled();
+
+    await user.click(screen.getByRole('link', {name: 'Menu'}));
+    await backend.settled();
+
+    expect(seasonMenu('Menu zimowe').getByRole('button', {name: 'Zupy'}).getAttribute('aria-expanded')).toBe('false');
   });
 });
