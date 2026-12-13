@@ -1,0 +1,44 @@
+package pl.restaurant.supplyservice.component;
+
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import pl.restaurant.supplyservice.business.service.UnitService;
+
+import java.util.stream.Stream;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+class TrailingSlashPathsTest {
+    @Autowired
+    private MockMvc mvc;
+
+    @MockBean
+    private UnitService unitService;
+
+    static Stream<Arguments> pathsTheFrontendCalls() {
+        return Stream.of(
+                Arguments.of(HttpMethod.GET, "/unit/")
+        );
+    }
+
+    @ParameterizedTest(name = "{0} {1}")
+    @MethodSource("pathsTheFrontendCalls")
+    void pathIsMappedExactly(HttpMethod method, String path) throws Exception {
+        int status = mvc.perform(request(method, path).contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andReturn().getResponse().getStatus();
+        assertThat(status).isNotIn(404, 405);
+    }
+}
