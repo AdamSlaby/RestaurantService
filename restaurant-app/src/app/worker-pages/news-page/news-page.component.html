@@ -82,7 +82,7 @@
     </div>
   </div>
 
-  <app-news-form id="newsForm" *ngIf="showNewsDetails" (closeNewsDetails)="closeNewsDetails()"
+  <app-news-form id="newsForm" *ngIf="showNewsDetails" (closeNewsDetails)="closeNewsDetails()" (saved)="getNewsList(filters)"
                  [newsId]="selectedNewsId"></app-news-form>
 </div>
 
@@ -97,5 +97,6 @@
       <button type="button" class="btn btn-outline-success me-4" (click)="removeNews(modal)">Tak</button>
       <button type="button" class="btn btn-outline-danger" (click)="modal.close()">Anuluj</button>
     </div>
+    <div *ngIf="removeError" class="invalid-feedback d-block text-center mt-3">{{removeError}}</div>
   </div>
 </ng-template>

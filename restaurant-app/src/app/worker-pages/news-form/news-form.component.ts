@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, OnInit, Output, ViewChild} from '@angular/core';
+import {Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild} from '@angular/core';
 import {faXmark, faNewspaper} from "@fortawesome/free-solid-svg-icons";
 import {NgbCalendar} from "@ng-bootstrap/ng-bootstrap";
 import {News} from "../../model/news/news";
@@ -12,6 +12,7 @@ import { NewsService } from 'src/app/service/news.service';
 })
 export class NewsFormComponent implements OnInit {
   @ViewChild('form') form!: NgForm;
+  @ViewChild('imageInput') imageInput?: ElementRef<HTMLInputElement>;
   @Input() set newsId(value: any) {
     this._newsId = value;
     if (value !== -1) {
@@ -31,6 +32,7 @@ export class NewsFormComponent implements OnInit {
     }
   }
   @Output() closeNewsDetails = new EventEmitter<void>();
+  @Output() saved = new EventEmitter<void>();
   faXmark = faXmark;
   faNewspaper = faNewspaper;
   _newsId!: any;
@@ -58,6 +60,7 @@ export class NewsFormComponent implements OnInit {
   }
 
   onNewsFormSubmit() {
+    this.news = new FormData();
     this.errors.clear();
     let employeeId = '';
     if (localStorage.getItem('employeeId'))
@@ -71,7 +74,13 @@ export class NewsFormComponent implements OnInit {
     if (this._newsId === -1) {
       this.newsService.addNews(this.news).subscribe(data => {
         this.loading = false;
+        this.form.resetForm();
+        this.imageUrl = null;
+        if (this.imageInput) {
+          this.imageInput.nativeElement.value = '';
+        }
         this.isSuccessful = true;
+        this.saved.emit();
       }, error => {
         this.errors = new Map(Object.entries(error.error));
         this.newsForm.markAsPristine();
@@ -83,6 +92,7 @@ export class NewsFormComponent implements OnInit {
       this.newsService.patchNews(this.news, this._newsId).subscribe(data => {
         this.loading = false;
         this.isSuccessful = true;
+        this.saved.emit();
       }, error => {
         this.errors = new Map(Object.entries(error.error));
         this.newsForm.markAsPristine();

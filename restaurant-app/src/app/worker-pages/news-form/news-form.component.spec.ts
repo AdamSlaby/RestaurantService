@@ -225,8 +225,7 @@ describe('News form', () => {
     expect(screen.queryByRole('heading', {name: 'Lista opublikowanych wiadomości'})).not.toBeNull();
   });
 
-  // BUG? Saving does not load the list again, so a created news item is missing from it until the next search.
-  it('does not load the list again after a news item is created', async () => {
+  it('loads the list again after a news item is created', async () => {
     const user = userEvent.setup();
     const backend = await openNewNewsForm(user);
     backend.on('POST', ADD_NEWS).reply(200, null);
@@ -235,11 +234,10 @@ describe('News form', () => {
     await fillNewNews(user, {title: 'Koncert w sobotę', content: 'Zapraszamy o 20:00.'});
     await save(user, backend);
 
-    expect(backend.requests('POST', NEWS_LIST).length).toBe(1);
+    expect(backend.requests('POST', NEWS_LIST).length).toBe(2);
   });
 
-  // BUG? The same as after creating: the list keeps the old title of a changed news item.
-  it('does not load the list again after a news item is changed', async () => {
+  it('loads the list again after a news item is changed', async () => {
     const user = userEvent.setup();
     const backend = await openNewsDetails(user);
     backend.on('PATCH', UPDATE_NEWS).reply(200, null);
@@ -247,11 +245,27 @@ describe('News form', () => {
     await retype(user, 'Tytuł', 'Nowe menu na zimę');
     await save(user, backend);
 
-    expect(backend.requests('POST', NEWS_LIST).length).toBe(1);
+    expect(backend.requests('POST', NEWS_LIST).length).toBe(2);
   });
 
-  // BUG? After a news item is created the form stays a new-news form, so saving again creates a second copy.
-  it('creates the news item a second time when it is saved again', async () => {
+  it('empties the form and keeps the confirmation after a news item is created', async () => {
+    const user = userEvent.setup();
+    const backend = await openNewNewsForm(user);
+    backend.on('POST', ADD_NEWS).reply(200, null);
+
+    await choosePicture(user, [PICTURE]);
+    await fillNewNews(user, {title: 'Koncert w sobotę', content: 'Zapraszamy o 20:00.'});
+    await save(user, backend);
+
+    expect([
+      (screen.getByLabelText('Tytuł') as HTMLInputElement).value,
+      (screen.getByLabelText('Treść wiadomości') as HTMLTextAreaElement).value,
+      (screen.getByLabelText('Zdjęcie wiadomości') as HTMLInputElement).files?.length,
+    ]).toEqual(['', '', 0]);
+    expect(screen.queryByText('Dane zostały zaktualizowane')).not.toBeNull();
+  });
+
+  it('creates nothing more when the emptied form is saved again', async () => {
     const user = userEvent.setup();
     const backend = await openNewNewsForm(user);
     backend.on('POST', ADD_NEWS).reply(200, null);
@@ -261,11 +275,23 @@ describe('News form', () => {
     await save(user, backend);
     await save(user, backend);
 
-    expect(backend.requests('POST', ADD_NEWS).length).toBe(2);
+    expect(backend.requests('POST', ADD_NEWS).length).toBe(1);
   });
 
-  // BUG? The form keeps its multipart data between saves and only overwrites the picture, so a cleared choice still sends the earlier picture.
-  it('sends the earlier picture again after the choice was cleared', async () => {
+  it('sends a news item once when Zapisz is clicked twice in quick succession', async () => {
+    const user = userEvent.setup({delay: null});
+    const backend = await openNewNewsForm(user);
+    backend.on('POST', ADD_NEWS).reply(200, null);
+    await choosePicture(user, [PICTURE]);
+    await fillNewNews(user, {title: 'Koncert w sobotę', content: 'Zapraszamy o 20:00.'});
+
+    await user.dblClick(screen.getByRole('button', {name: 'Zapisz'}));
+    await backend.settled();
+
+    expect(backend.requests('POST', ADD_NEWS).length).toBe(1);
+  });
+
+  it('sends no picture after the choice was cleared', async () => {
     const user = userEvent.setup();
     const backend = await openNewsDetails(user);
     backend.on('PATCH', UPDATE_NEWS).reply(200, null);
@@ -277,7 +303,7 @@ describe('News form', () => {
     await save(user, backend);
 
     expect(sent(backend, 'PATCH', UPDATE_NEWS)[1]).toEqual(
-      {employeeId: '4', image: 'file zima.jpg', title: 'Nowe menu na zimę', content: 'Od poniedziałku nowe dania.'},
+      {employeeId: '4', title: 'Nowe menu na zimę', content: 'Od poniedziałku nowe dania.'},
     );
   });
 });

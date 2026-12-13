@@ -1,9 +1,11 @@
-import {ChangeDetectorRef, Component, OnInit} from '@angular/core';
+import {ChangeDetectorRef, Component, OnInit, QueryList, ViewChildren} from '@angular/core';
 import {NgbCalendar, NgbDateAdapter, NgbDateStruct, NgbModal} from "@ng-bootstrap/ng-bootstrap";
 import {faEye, faPenToSquare, faPlus, faXmark} from "@fortawesome/free-solid-svg-icons";
 import {NewsListView} from "../../model/news/news-list-view";
 import {SortEvent} from "../../model/sort-event";
 import {HtmlUtility} from "../../utility/html-utility";
+import {NgbdSortableHeaderDirective} from "../../directive/ngbd-sortable-header.directive";
+import {SortDirection} from "../../model/sort-direction";
 import { NewsFilters } from 'src/app/model/news/news-filters';
 import { NewsService } from 'src/app/service/news.service';
 import { NgbDateToDateAdapter } from 'src/app/adapter/datepicker-date-adapter';
@@ -15,6 +17,7 @@ import { NgbDateToDateAdapter } from 'src/app/adapter/datepicker-date-adapter';
   providers: [{provide: NgbDateAdapter, useClass: NgbDateToDateAdapter}]
 })
 export class NewsPageComponent implements OnInit {
+  @ViewChildren(NgbdSortableHeaderDirective) headers!: QueryList<NgbdSortableHeaderDirective>;
   faPlus = faPlus;
   faEye = faEye;
   faPenToSquare = faPenToSquare;
@@ -28,6 +31,8 @@ export class NewsPageComponent implements OnInit {
   pageNr!: number;
   showNewsDetails: boolean = false;
   newsList!: NewsListView;
+  sortEvent: SortEvent | null = null;
+  removeError: string | null = null;
 
   constructor(private cd: ChangeDetectorRef, private newsService: NewsService,
               private modalService: NgbModal) {}
@@ -43,6 +48,8 @@ export class NewsPageComponent implements OnInit {
   }
 
   filterNews() {
+    this.pageNr = 1;
+    this.previousPage = 1;
     let filters = this.filters;
     filters.pageNr = 0;
     this.getNewsList(filters);
@@ -53,13 +60,17 @@ export class NewsPageComponent implements OnInit {
     this.chosenEmployeeId = null;
     this.chosenTitle = null;
     this.chosenDate = null;
+    this.pageNr = 1;
+    this.previousPage = 1;
+    this.sortEvent = null;
+    this.headers.forEach(header => header.direction = SortDirection.EMPTY);
     this.getNewsList(this.filters);
   }
 
   onSort($event: SortEvent) {
-    let filters = this.filters
-    filters.sortEvent = $event;
-    this.getNewsList(filters);
+    this.headers.filter(header => header.sortable !== $event.column).forEach(header => header.direction = SortDirection.EMPTY);
+    this.sortEvent = $event;
+    this.getNewsList(this.filters);
   }
 
   loadPage(page: number) {
@@ -90,12 +101,15 @@ export class NewsPageComponent implements OnInit {
       modal.close();
       this.getNewsList(this.filters);
     }, error => {
+      const message = error.error ? Object.values(error.error)[0] : undefined;
+      this.removeError = typeof message === 'string' ? message : 'Nie udało się usunąć wiadomości.';
       console.error(error);
     });
   }
 
   openRemoveModal(id: number, removeNewsForm: any) {
     this.selectedNewsId = id;
+    this.removeError = null;
     this.open(removeNewsForm);
   }
 
@@ -127,7 +141,7 @@ export class NewsPageComponent implements OnInit {
       employeeId: this.chosenEmployeeId,
       title: this.chosenTitle,
       date: this.chosenDate,
-      sortEvent: null,
+      sortEvent: this.sortEvent,
       pageNr: this.pageNr - 1
     } as NewsFilters;
   }

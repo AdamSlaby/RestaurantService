@@ -183,20 +183,29 @@ describe('Worker news page', () => {
       .toEqual([null, DATE_SORT, {column: 'date', direction: 1}, {column: 'date', direction: 2}]);
   });
 
-  // BUG? Only the sort request carries the sort; paging (and searching) ask for unsorted news while the column keeps its arrow.
-  it('drops the sort when another page is loaded', async () => {
+  it('keeps the sort when another page is loaded', async () => {
     const user = userEvent.setup();
     const backend = await openNewsPage(25);
     await sortByDate(user, backend);
 
     await goToPage(user, backend, '2');
 
-    expect(lastBody(backend)).toEqual({sortEvent: null, pageNr: 1});
-    expect(screen.getByRole('columnheader', {name: 'Data publikacji'}).getAttribute('aria-sort')).toBe('ascending');
+    expect(lastBody(backend)).toEqual({sortEvent: DATE_SORT, pageNr: 1});
   });
 
-  // BUG? A search asks for the first page but leaves the pagination on the page shown before.
-  it('leaves the pagination on the previous page after a search', async () => {
+  it('keeps the sort when searching', async () => {
+    const user = userEvent.setup();
+    const backend = await openNewsPage();
+    await sortByDate(user, backend);
+
+    await user.type(screen.getByPlaceholderText('Tytuł wiadomości'), 'Koncert');
+    await user.click(screen.getByRole('button', {name: 'Szukaj'}));
+    await backend.settled();
+
+    expect(lastBody(backend)).toEqual({title: 'Koncert', sortEvent: DATE_SORT, pageNr: 0});
+  });
+
+  it('goes back to the first page of the pagination after a search', async () => {
     const user = userEvent.setup();
     const backend = await openNewsPage(25);
     await goToPage(user, backend, '2');
@@ -205,11 +214,10 @@ describe('Worker news page', () => {
     await backend.settled();
 
     expect(lastBody(backend)).toEqual({sortEvent: null, pageNr: 0});
-    expect(currentPage()).toBe('2');
+    expect(currentPage()).toBe('1');
   });
 
-  // BUG? Reset clears the filters but asks for the page shown instead of the first.
-  it('asks for the page shown instead of the first on Reset', async () => {
+  it('goes back to the first page on Reset', async () => {
     const user = userEvent.setup();
     const backend = await openNewsPage(25);
     await user.type(screen.getByPlaceholderText('Tytuł wiadomości'), 'Koncert');
@@ -218,11 +226,11 @@ describe('Worker news page', () => {
     await user.click(screen.getByRole('button', {name: 'Reset'}));
     await backend.settled();
 
-    expect(lastBody(backend)).toEqual({newsId: null, employeeId: null, title: null, date: null, sortEvent: null, pageNr: 1});
+    expect(lastBody(backend)).toEqual({newsId: null, employeeId: null, title: null, date: null, sortEvent: null, pageNr: 0});
+    expect(currentPage()).toBe('1');
   });
 
-  // BUG? Reset asks for unsorted news but the sorted column keeps its arrow.
-  it('keeps the sort arrow on Reset although the news come unsorted', async () => {
+  it('stops sorting and clears the sort arrow on Reset', async () => {
     const user = userEvent.setup();
     const backend = await openNewsPage();
     await sortByDate(user, backend);
@@ -231,7 +239,7 @@ describe('Worker news page', () => {
     await backend.settled();
 
     expect((lastBody(backend) as {sortEvent: unknown}).sortEvent).toBeNull();
-    expect(screen.getByRole('columnheader', {name: 'Data publikacji'}).getAttribute('aria-sort')).toBe('ascending');
+    expect(screen.getByRole('columnheader', {name: 'Data publikacji'}).getAttribute('aria-sort')).toBe('none');
   });
 
   it('opens the news details from a row', async () => {
@@ -278,14 +286,35 @@ describe('Worker news page', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  // BUG? A refused removal leaves the dialog open with nothing but its question and buttons.
-  it('says nothing when the backend refuses the removal', async () => {
+  it('shows why the backend refused the removal', async () => {
     const user = userEvent.setup();
     const backend = await openNewsPage();
     backend.on('DELETE', '/news/1').reply(404, {newsId: 'Wiadomość o podanym iddentyfikatorze nie istnieje'});
 
     await confirmRemoval(user, backend);
 
-    expect(screen.getByRole('dialog').textContent?.replace(/\s+/g, '')).toBe('Czyusunąćwiadomośćoidentyfikatorze1?TakAnuluj');
+    expect(within(screen.getByRole('dialog')).queryByText('Wiadomość o podanym iddentyfikatorze nie istnieje')).not.toBeNull();
+  });
+
+  it('shows a general message when the removal fails without a reason', async () => {
+    const user = userEvent.setup();
+    const backend = await openNewsPage();
+    backend.on('DELETE', '/news/1').reply(500, null);
+
+    await confirmRemoval(user, backend);
+
+    expect(within(screen.getByRole('dialog')).queryByText('Nie udało się usunąć wiadomości.')).not.toBeNull();
+  });
+
+  it('opens the removal dialog without the message of an earlier refusal', async () => {
+    const user = userEvent.setup();
+    const backend = await openNewsPage();
+    backend.on('DELETE', '/news/1').reply(500, null);
+    await confirmRemoval(user, backend);
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', {name: 'Anuluj'}));
+
+    await user.click(screen.getByRole('button', {name: 'Usuń: Nowe menu zimowe'}));
+
+    expect(within(screen.getByRole('dialog')).queryByText('Nie udało się usunąć wiadomości.')).toBeNull();
   });
 });
