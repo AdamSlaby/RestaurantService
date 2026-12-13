@@ -3,7 +3,7 @@ server:
 
 spring:
   application:
-    name: MENU-SERVICE
+    name: ORDER-SERVICE
   cloud:
     service-registry:
       auto-registration:
@@ -25,7 +25,7 @@ eureka:
 
 keycloak:
   realm: restaurant
-  resource: menu-service
+  resource: order-service
   auth-server-url: http://localhost:8080/
   ssl-required: external
   use-resource-role-mappings: true
