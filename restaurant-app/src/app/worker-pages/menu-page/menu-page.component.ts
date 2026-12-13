@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, QueryList, ViewChildren} from '@angular/core';
 import {faEye, faMinus, faPenToSquare, faPlus, faXmark} from "@fortawesome/free-solid-svg-icons";
 import {Type} from "../../model/meal/type";
 import {MealListView} from "../../model/meal/meal-list-view";
@@ -20,6 +20,8 @@ import { MenuService } from 'src/app/service/menu.service';
 import { TypeService } from 'src/app/service/type.service';
 import { UnitService } from 'src/app/service/unit.service';
 import { MealShortView } from 'src/app/model/meal/meal-short-view';
+import { NgbdSortableHeaderDirective } from 'src/app/directive/ngbd-sortable-header.directive';
+import { SortDirection } from 'src/app/model/sort-direction';
 
 @Component({
   selector: 'app-menu-page',
@@ -27,6 +29,7 @@ import { MealShortView } from 'src/app/model/meal/meal-short-view';
   styleUrls: ['./menu-page.component.scss']
 })
 export class MenuPageComponent implements OnInit {
+  @ViewChildren(NgbdSortableHeaderDirective) headers!: QueryList<NgbdSortableHeaderDirective>;
   faPlus = faPlus;
   faEye = faEye;
   faPenToSquare = faPenToSquare;
@@ -39,7 +42,10 @@ export class MenuPageComponent implements OnInit {
   previousPage!: number;
   pageNr!: number;
   selectedMealId!: number;
-  dish!: string;
+  dishes: Record<string, string> = {};
+  menuErrors: Record<string, string> = {};
+  sortEvent: SortEvent | null = null;
+  removeError: string | null = null;
   typeName!: string;
   errors: Map<string, string> = new Map<string, string>();
   imageUrl: any;
@@ -68,18 +74,13 @@ export class MenuPageComponent implements OnInit {
               private typeService: TypeService, private unitService: UnitService) { }
 
   ngOnInit(): void {
+    this.pageNr = 1;
+    this.previousPage = 1;
     this.getAllIngredients();
 
     this.getMealList(this.filters);
 
-    this.menuService.getAllMenus().subscribe(data => {
-      this.menus = data;
-      this.menus.forEach(el => {
-        el.mealMap =  new Map<string, MealShortView[]>(Object.entries(el.mealMap))
-      });
-    }, error => {
-      console.error(error);
-    });
+    this.loadMenus();
 
     this.typeService.getAllTypes().subscribe(data => {
       this.types = data;
@@ -92,8 +93,17 @@ export class MenuPageComponent implements OnInit {
     }, error => {
       console.error(error);
     })
-    this.pageNr = 1;
-    this.previousPage = 1;
+  }
+
+  loadMenus() {
+    this.menuService.getAllMenus().subscribe(data => {
+      this.menus = data;
+      this.menus.forEach(el => {
+        el.mealMap =  new Map<string, MealShortView[]>(Object.entries(el.mealMap))
+      });
+    }, error => {
+      console.error(error);
+    });
   }
 
   get f() {
@@ -113,6 +123,8 @@ export class MenuPageComponent implements OnInit {
   }
 
   filterMeals() {
+    this.pageNr = 1;
+    this.previousPage = 1;
     let filters = this.filters;
     filters.pageNr = 0;
     this.getMealList(filters);
@@ -121,6 +133,10 @@ export class MenuPageComponent implements OnInit {
   resetFilters() {
     this.chosenType = null;
     this.chosenMeal = null;
+    this.pageNr = 1;
+    this.previousPage = 1;
+    this.sortEvent = null;
+    this.headers.forEach(header => header.direction = SortDirection.EMPTY);
     this.getMealList(this.filters);
   }
 
@@ -144,9 +160,9 @@ export class MenuPageComponent implements OnInit {
   }
 
   onSort($event: SortEvent) {
-    let filters = this.filters
-    filters.sortEvent = $event;
-    this.getMealList(filters);
+    this.headers.filter(header => header.sortable !== $event.column).forEach(header => header.direction = SortDirection.EMPTY);
+    this.sortEvent = $event;
+    this.getMealList(this.filters);
   }
 
   loadPage(page: number) {
@@ -186,12 +202,14 @@ export class MenuPageComponent implements OnInit {
       meals.splice(index, 1);
       modal.close();
     }, error => {
+      this.removeError = MenuPageComponent.firstMessage(error, 'Nie udało się usunąć posiłku.');
       console.error(error);
     });
   }
 
   openRemoveModal(id: number, removeMealForm: any) {
     this.selectedMealId = id;
+    this.removeError = null;
     this.open(removeMealForm);
   }
 
@@ -201,6 +219,7 @@ export class MenuPageComponent implements OnInit {
 
   removeMealFromMenu(season: string, type: string, id: number) {
     let menu = this.menus.filter(el => el.season === season)[0];
+    delete this.menuErrors[season + type];
     this.menuService.removeMealFromMenu(menu.id, id).subscribe(data => {
       let mealArr = menu.mealMap.get(type);
       if (mealArr) {
@@ -208,28 +227,22 @@ export class MenuPageComponent implements OnInit {
         mealArr.splice(index, 1);
       }
     }, error => {
+      this.menuErrors[season + type] = MenuPageComponent.firstMessage(error, 'Nie udało się usunąć posiłku z menu.');
       console.error(error);
     });
   }
 
   addMealToMenu(season: string, type: string) {
-    this.errors.clear();
     let menu = this.menus.filter(el => el.season === season)[0];
+    delete this.menuErrors[season + type];
     let mealMenu: MealMenu = {
-      meal: this.dish,
+      meal: this.dishes[season + type],
       menuId: menu.id,
     }
     this.menuService.addMealToMenu(mealMenu).subscribe(data => {
-      let mealArray = menu.mealMap.get(type);
-      if (mealArray) {
-        mealArray.push(data);
-      } else {
-        let newArray = []
-        newArray.push(data);
-        menu.mealMap.set(type, newArray);
-      }
+      this.loadMenus();
     }, error => {
-      this.errors = new Map(Object.entries(error.error));
+      this.menuErrors[season + type] = MenuPageComponent.firstMessage(error, 'Nie udało się dodać posiłku do menu.');
       console.error(error);
     })
   }
@@ -270,6 +283,7 @@ export class MenuPageComponent implements OnInit {
   }
 
   onMealFormSubmit(modal: any) {
+    this.mealData = new FormData();
     this.errors.clear();
     let resultArr: IngredientView[];
     this.mealData.set('name', this.mealForm.get('name')?.value);
@@ -304,9 +318,10 @@ export class MenuPageComponent implements OnInit {
         this.mealForm.reset();
         this.newIngredients = [];
         this.getAllIngredients();
+        this.getMealList(this.filters);
         modal.close();
       }, error => {
-        this.errors = new Map(Object.entries(error.error));
+        this.errors = MenuPageComponent.mealErrors(error);
         this.mealForm.markAsPristine();
         this.loading = false;
         console.error(error);
@@ -318,9 +333,10 @@ export class MenuPageComponent implements OnInit {
         this.getAllIngredients();
         this.mealForm.reset();
         this.newIngredients = [];
+        this.getMealList(this.filters);
         modal.close();
       }, error => {
-        this.errors = new Map(Object.entries(error.error));
+        this.errors = MenuPageComponent.mealErrors(error);
         this.mealForm.markAsPristine();
         this.loading = false;
         console.error(error);
@@ -349,7 +365,7 @@ export class MenuPageComponent implements OnInit {
     this.newIngredients.push({
       id: -1,
       name: '',
-      amount: -1,
+      amount: null as unknown as number,
       unit: this.units[0],
     } as IngredientView);
   }
@@ -369,8 +385,18 @@ export class MenuPageComponent implements OnInit {
     return {
       mealName: this.chosenMeal,
       typeId: this.chosenType,
-      sortEvent: null,
+      sortEvent: this.sortEvent,
       pageNr: this.pageNr - 1
     } as MealFilters;
+  }
+
+  private static firstMessage(error: any, fallback: string): string {
+    const message = error.error ? Object.values(error.error)[0] : undefined;
+    return typeof message === 'string' ? message : fallback;
+  }
+
+  private static mealErrors(error: any): Map<string, string> {
+    return new Map(Object.entries(error.error ?? {})
+      .map(([key, message]) => [key.replace(/^ingredient\[/, 'ingredients['), message as string]));
   }
 }

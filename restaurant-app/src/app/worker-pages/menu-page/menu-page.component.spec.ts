@@ -17,6 +17,8 @@ const PIEROGI = aMealShortInfo({id: 2, type: 'Dania główne', name: 'Pierogi ru
 const FIRST_REQUEST = {typeId: null, sortEvent: null, pageNr: 0};
 const PRICE_SORT = {column: 'price', direction: 0};
 
+const WINTER_WITH_PIEROGI = aMenuView({id: 1, season: 'Zima', mealMap: {'Zupy': [{id: 1, name: 'Żurek'}], 'Dania główne': [{id: 2, name: 'Pierogi ruskie'}]}});
+
 const MENUS = [
   aMenuView({id: 1, season: 'Zima', mealMap: {Zupy: [{id: 1, name: 'Żurek'}]}}),
   aMenuView({id: 2, season: 'Wiosna'}),
@@ -280,11 +282,10 @@ describe('Menu management page', () => {
     expect(rows).toEqual([['1', 'Zupy', 'Żurek', '18,50 zł'], ['2', 'Dania główne', 'Pierogi ruskie', '24,00 zł']]);
   });
 
-  // BUG? The first request goes out before the page number is set, so it asks for page null (NaN in JSON); the backend reads it as 0.
-  it('asks for all meals, unsorted, with no page number when it opens', async () => {
+  it('asks for the first page of all meals, unsorted, when it opens', async () => {
     const backend = await openMenuPage();
 
-    expect(bodies(backend)).toEqual([{typeId: null, sortEvent: null, pageNr: null}]);
+    expect(bodies(backend)).toEqual([FIRST_REQUEST]);
   });
 
   it('searches by meal name and type', async () => {
@@ -332,20 +333,29 @@ describe('Menu management page', () => {
     expect((lastBody(backend) as {sortEvent: unknown}).sortEvent).toEqual({column: 'type', direction: 0});
   });
 
-  // BUG? Only the sort request carries the sort; paging (and searching) ask for unsorted meals while the column keeps its arrow.
-  it('drops the sort when another page is loaded', async () => {
+  it('keeps the sort when another page is loaded', async () => {
     const user = userEvent.setup();
     const backend = await openMenuPage(25);
     await sortByPrice(user, backend);
 
     await goToPage(user, backend, '2');
 
-    expect(lastBody(backend)).toEqual({...FIRST_REQUEST, pageNr: 1});
-    expect(screen.getByRole('columnheader', {name: 'Cena'}).getAttribute('aria-sort')).toBe('ascending');
+    expect(lastBody(backend)).toEqual({...FIRST_REQUEST, sortEvent: PRICE_SORT, pageNr: 1});
   });
 
-  // BUG? A search asks for the first page but leaves the pagination on the page shown before.
-  it('leaves the pagination on the previous page after a search', async () => {
+  it('keeps the sort when searching', async () => {
+    const user = userEvent.setup();
+    const backend = await openMenuPage();
+    await sortByPrice(user, backend);
+
+    await user.type(screen.getByPlaceholderText('Nazwa dania bądź napoju'), 'Żur');
+    await user.click(screen.getByRole('button', {name: 'Szukaj'}));
+    await backend.settled();
+
+    expect(lastBody(backend)).toEqual({mealName: 'Żur', typeId: null, sortEvent: PRICE_SORT, pageNr: 0});
+  });
+
+  it('goes back to the first page of the pagination after a search', async () => {
     const user = userEvent.setup();
     const backend = await openMenuPage(25);
     await goToPage(user, backend, '2');
@@ -354,11 +364,10 @@ describe('Menu management page', () => {
     await backend.settled();
 
     expect(lastBody(backend)).toEqual(FIRST_REQUEST);
-    expect(currentPage()).toBe('2');
+    expect(currentPage()).toBe('1');
   });
 
-  // BUG? Reset clears the filters but asks for the page shown instead of the first.
-  it('asks for the page shown instead of the first on Reset', async () => {
+  it('goes back to the first page on Reset', async () => {
     const user = userEvent.setup();
     const backend = await openMenuPage(25);
     await user.type(screen.getByPlaceholderText('Nazwa dania bądź napoju'), 'Żur');
@@ -367,11 +376,11 @@ describe('Menu management page', () => {
     await user.click(screen.getByRole('button', {name: 'Reset'}));
     await backend.settled();
 
-    expect(lastBody(backend)).toEqual({mealName: null, typeId: null, sortEvent: null, pageNr: 1});
+    expect(lastBody(backend)).toEqual({mealName: null, typeId: null, sortEvent: null, pageNr: 0});
+    expect(currentPage()).toBe('1');
   });
 
-  // BUG? Reset asks for unsorted meals but the sorted column keeps its arrow.
-  it('keeps the sort arrow on Reset although the meals come unsorted', async () => {
+  it('stops sorting and clears the sort arrow on Reset', async () => {
     const user = userEvent.setup();
     const backend = await openMenuPage();
     await sortByPrice(user, backend);
@@ -380,7 +389,7 @@ describe('Menu management page', () => {
     await backend.settled();
 
     expect((lastBody(backend) as {sortEvent: unknown}).sortEvent).toBeNull();
-    expect(screen.getByRole('columnheader', {name: 'Cena'}).getAttribute('aria-sort')).toBe('ascending');
+    expect(screen.getByRole('columnheader', {name: 'Cena'}).getAttribute('aria-sort')).toBe('none');
   });
 
   it('opens the meal dialog from a row', async () => {
@@ -428,15 +437,36 @@ describe('Menu management page', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  // BUG? A refused removal leaves the dialog open with nothing but its question and buttons.
-  it('says nothing when the backend refuses the removal', async () => {
+  it('shows why the backend refused the removal', async () => {
     const user = userEvent.setup();
     const backend = await openMenuPage();
     backend.on('DELETE', '/menu/meal/1').reply(404, {meal: 'POsiłek o podanym identyfikatorze nie istnieje'});
 
     await confirmRemoval(user, backend);
 
-    expect(screen.getByRole('dialog').textContent?.replace(/\s+/g, '')).toBe('Czyusunąćposiłekoidentyfikatorze1?TakAnuluj');
+    expect(dialog().queryByText('POsiłek o podanym identyfikatorze nie istnieje')).not.toBeNull();
+  });
+
+  it('shows a general message when the removal fails without a reason', async () => {
+    const user = userEvent.setup();
+    const backend = await openMenuPage();
+    backend.on('DELETE', '/menu/meal/1').reply(500, null);
+
+    await confirmRemoval(user, backend);
+
+    expect(dialog().queryByText('Nie udało się usunąć posiłku.')).not.toBeNull();
+  });
+
+  it('opens the removal dialog without the message of an earlier refusal', async () => {
+    const user = userEvent.setup();
+    const backend = await openMenuPage();
+    backend.on('DELETE', '/menu/meal/1').reply(500, null);
+    await confirmRemoval(user, backend);
+    await user.click(dialog().getByRole('button', {name: 'Anuluj'}));
+
+    await user.click(screen.getByRole('button', {name: 'Usuń: Żurek'}));
+
+    expect(dialog().queryByText('Nie udało się usunąć posiłku.')).toBeNull();
   });
 
   it('fills the meal dialog with the meal\'s type, name and price', async () => {
@@ -569,30 +599,36 @@ describe('Menu management page', () => {
     expect(backend.requests('PATCH', UPDATE_MEAL)).toEqual([]);
   });
 
-  // BUG? A new ingredient row starts with the amount -1, which is sent if left unchanged.
-  it('starts a new ingredient\'s amount at -1', async () => {
+  it('starts a new ingredient\'s amount empty', async () => {
     const user = userEvent.setup();
     await openNewMealDialog(user);
 
     await user.click(dialog().getByRole('button', {name: 'Dodaj składnik'}));
 
-    expect(valuesOf('Wpisz ilość składnika')).toEqual(['-1']);
+    expect(valuesOf('Wpisz ilość składnika')).toEqual(['']);
   });
 
-  // BUG? The backend names ingredient errors "ingredient[0].name", the dialog looks for "ingredients[0].name", so only the form error shows.
-  it('shows only the form error when the backend rejects an ingredient', async () => {
+  it('shows the backend\'s message under the ingredient it rejects', async () => {
     const user = userEvent.setup();
     const backend = await openMealDialog(user);
     backend.on('PATCH', UPDATE_MEAL).reply(400, {'ingredient[0].name': 'Składnik o podanej nazwie już istnieje'});
 
     await saveMeal(user, backend);
 
-    expect(dialog().queryByText('Formularz zawiera błędy')).not.toBeNull();
-    expect(dialog().queryByText('Składnik o podanej nazwie już istnieje')).toBeNull();
+    expect(dialog().queryByText('Składnik o podanej nazwie już istnieje')).not.toBeNull();
   });
 
-  // BUG? Saving does not load the meal list again, so a new meal is missing from it until the next search.
-  it('does not load the meal list again after a new meal is saved', async () => {
+  it('shows the backend\'s message under the unit it rejects', async () => {
+    const user = userEvent.setup();
+    const backend = await openMealDialog(user);
+    backend.on('PATCH', UPDATE_MEAL).reply(404, {'ingredient[1].unit': '1 Jednostka o podanym identyfikatorze nie istnieje'});
+
+    await saveMeal(user, backend);
+
+    expect(dialog().queryByText('1 Jednostka o podanym identyfikatorze nie istnieje')).not.toBeNull();
+  });
+
+  it('loads the meal list again after a new meal is saved', async () => {
     const user = userEvent.setup();
     const backend = await openNewMealDialog(user);
     backend.on('POST', ADD_MEAL).reply(200, null);
@@ -600,22 +636,20 @@ describe('Menu management page', () => {
     await fillMeal(user, NEW_MEAL);
     await saveMeal(user, backend);
 
-    expect(bodies(backend).length).toBe(1);
+    expect(bodies(backend).length).toBe(2);
   });
 
-  // BUG? The same after a change: the list keeps the old name and price.
-  it('does not load the meal list again after a meal is changed', async () => {
+  it('loads the meal list again after a meal is changed', async () => {
     const user = userEvent.setup();
     const backend = await openMealDialog(user);
     backend.on('PATCH', UPDATE_MEAL).reply(200, null);
 
     await saveMeal(user, backend);
 
-    expect(bodies(backend).length).toBe(1);
+    expect(bodies(backend).length).toBe(2);
   });
 
-  // BUG? The dialog keeps its multipart data between saves, so a meal saved without a picture gets the picture of the meal saved before.
-  it('sends the picture of the meal saved before with a new meal saved without one', async () => {
+  it('sends no picture with a new meal saved without one after another meal was saved with one', async () => {
     const user = userEvent.setup();
     const backend = await openMealDialog(user);
     backend.on('PATCH', UPDATE_MEAL).reply(200, null);
@@ -627,11 +661,10 @@ describe('Menu management page', () => {
     await fillMeal(user, NEW_MEAL);
     await saveMeal(user, backend);
 
-    expect(sent(backend, 'POST', ADD_MEAL).map(fields => fields['image'])).toEqual(['file zurek.jpg']);
+    expect(sent(backend, 'POST', ADD_MEAL)).toEqual([{name: 'Barszcz', typeId: '1', price: '15', ingredients: '[]'}]);
   });
 
-  // BUG? "Zapisz" stays enabled while the meal is being saved, so a double click sends it twice.
-  it('sends a new meal twice when Zapisz is clicked twice in quick succession', async () => {
+  it('sends a new meal once when Zapisz is clicked twice in quick succession', async () => {
     const user = userEvent.setup({delay: null});
     const backend = await openNewMealDialog(user);
     backend.on('POST', ADD_MEAL).reply(200, null);
@@ -640,7 +673,7 @@ describe('Menu management page', () => {
     await user.dblClick(dialog().getByRole('button', {name: 'Zapisz'}));
     await backend.settled();
 
-    expect(backend.requests('POST', ADD_MEAL).length).toBe(2);
+    expect(backend.requests('POST', ADD_MEAL).length).toBe(1);
   });
 
   it('lists the meal types as names to edit', async () => {
@@ -747,14 +780,14 @@ describe('Menu management page', () => {
     const user = userEvent.setup();
     const backend = await openMenuPage();
     backend.on('POST', MENU).reply(200, {id: 2, name: 'Pierogi ruskie'});
+    backend.on('GET', '/menu/all').reply(200, [WINTER_WITH_PIEROGI, ...MENUS.slice(1)]);
 
     await addToMenu(user, backend, 'Menu zimowe', 'Dania główne', '2');
 
     expect(panel('Menu zimowe', 'Dania główne').queryByText('Pierogi ruskie')).not.toBeNull();
   });
 
-  // BUG? Every season's every type panel shares one add field, so typing in one panel fills the others.
-  it('fills the add field of another season\'s panel while typing in one', async () => {
+  it('keeps each panel\'s add field to itself', async () => {
     const user = userEvent.setup();
     await openMenuPage();
     await openPanel(user, 'Menu zimowe', 'Zupy');
@@ -762,11 +795,10 @@ describe('Menu management page', () => {
 
     await user.type(panel('Menu zimowe', 'Zupy').getByPlaceholderText('Nazwa lub id potrawy'), 'Barszcz');
 
-    expect((panel('Menu wiosenne', 'Zupy').getByPlaceholderText('Nazwa lub id potrawy') as HTMLInputElement).value).toBe('Barszcz');
+    expect((panel('Menu wiosenne', 'Zupy').getByPlaceholderText('Nazwa lub id potrawy') as HTMLInputElement).value).toBe('');
   });
 
-  // BUG? One error for all panels: a refused addition shows its message in every open panel of every season.
-  it('shows a refused addition\'s message in every open panel', async () => {
+  it('shows a refused addition\'s message only in its own panel', async () => {
     const user = userEvent.setup();
     const backend = await openMenuPage();
     backend.on('POST', MENU).reply(400, {meal: TAKEN});
@@ -775,22 +807,33 @@ describe('Menu management page', () => {
     await addToMenu(user, backend, 'Menu zimowe', 'Zupy', 'Żurek');
 
     expect([panel('Menu zimowe', 'Zupy').queryByText(TAKEN) !== null, panel('Menu wiosenne', 'Zupy').queryByText(TAKEN) !== null])
-      .toEqual([true, true]);
+      .toEqual([true, false]);
   });
 
-  // BUG? A meal added from another type's panel is listed under that panel, not under its own type, until the page is loaded again.
-  it('lists a meal added from another type\'s panel under that panel', async () => {
+  it('shows a general message when an addition fails without a reason', async () => {
+    const user = userEvent.setup();
+    const backend = await openMenuPage();
+    backend.on('POST', MENU).reply(500, null);
+
+    await addToMenu(user, backend, 'Menu zimowe', 'Zupy', 'Barszcz');
+
+    expect(panel('Menu zimowe', 'Zupy').queryByText('Nie udało się dodać posiłku do menu.')).not.toBeNull();
+  });
+
+  it('lists a meal added from another type\'s panel under its own type', async () => {
     const user = userEvent.setup();
     const backend = await openMenuPage();
     backend.on('POST', MENU).reply(200, {id: 2, name: 'Pierogi ruskie'});
+    backend.on('GET', '/menu/all').reply(200, [WINTER_WITH_PIEROGI, ...MENUS.slice(1)]);
 
     await addToMenu(user, backend, 'Menu zimowe', 'Zupy', 'Pierogi ruskie');
+    await openPanel(user, 'Menu zimowe', 'Dania główne');
 
-    expect(panel('Menu zimowe', 'Zupy').queryByText('Pierogi ruskie')).not.toBeNull();
+    expect([panel('Menu zimowe', 'Zupy').queryByText('Pierogi ruskie') !== null, panel('Menu zimowe', 'Dania główne').queryByText('Pierogi ruskie') !== null])
+      .toEqual([false, true]);
   });
 
-  // BUG? A refused removal from a menu says nothing; the meal just stays.
-  it('says nothing when the backend refuses to remove a meal from a menu', async () => {
+  it('shows the backend\'s message in the panel when it refuses to remove a meal from a menu', async () => {
     const user = userEvent.setup();
     const backend = await openMenuPage();
     backend.on('DELETE', '/menu/1?meal=1').reply(404, {meal: 'POsiłek o podanym identyfikatorze nie istnieje'});
@@ -799,12 +842,22 @@ describe('Menu management page', () => {
     await user.click(panel('Menu zimowe', 'Zupy').getByRole('button', {name: 'Usuń z menu: Żurek'}));
     await backend.settled();
 
-    expect(panel('Menu zimowe', 'Zupy').queryByText('Żurek')).not.toBeNull();
-    expect(screen.queryByText('POsiłek o podanym identyfikatorze nie istnieje')).toBeNull();
+    expect(panel('Menu zimowe', 'Zupy').queryByText('POsiłek o podanym identyfikatorze nie istnieje')).not.toBeNull();
   });
 
-  // BUG? Panel ids come from one counter for the whole app and the menus open only "ngb-panel-0", so a later visit opens no panel.
-  it('opens no menu panel when the page is visited again', async () => {
+  it('shows a general message in the panel when a removal from a menu fails without a reason', async () => {
+    const user = userEvent.setup();
+    const backend = await openMenuPage();
+    backend.on('DELETE', '/menu/1?meal=1').reply(500, null);
+    await openPanel(user, 'Menu zimowe', 'Zupy');
+
+    await user.click(panel('Menu zimowe', 'Zupy').getByRole('button', {name: 'Usuń z menu: Żurek'}));
+    await backend.settled();
+
+    expect(panel('Menu zimowe', 'Zupy').queryByText('Nie udało się usunąć posiłku z menu.')).not.toBeNull();
+  });
+
+  it('opens the winter menu\'s first panel on every visit', async () => {
     const user = userEvent.setup();
     const backend = await openMenuPage();
     answerDashboard(backend, 'null');
@@ -814,6 +867,6 @@ describe('Menu management page', () => {
     await user.click(screen.getByRole('link', {name: 'Menu'}));
     await backend.settled();
 
-    expect(seasonMenu('Menu zimowe').getByRole('button', {name: 'Zupy'}).getAttribute('aria-expanded')).toBe('false');
+    expect(seasonMenu('Menu zimowe').getByRole('button', {name: 'Zupy'}).getAttribute('aria-expanded')).toBe('true');
   });
 });
