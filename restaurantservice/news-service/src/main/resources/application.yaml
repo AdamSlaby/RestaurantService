@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: NEWS-SERVICE
+  profiles:
+    active: dev
+  mvc:
+    static-path-pattern: /image/**
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+server:
+  tomcat:
+    threads:
+      max: 50
+    max-connections: 20
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
