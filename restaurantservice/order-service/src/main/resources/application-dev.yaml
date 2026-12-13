@@ -1,0 +1,51 @@
+server:
+  port: 9992
+
+spring:
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/orderdb
+    username: ${ORDER_DB_USERNAME}
+    password: ${ORDER_DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      max-lifetime: 180000
+  jpa:
+    generate-ddl: true
+    show-sql: true
+    hibernate:
+      ddl-auto: update
+  rabbitmq:
+    addresses: ${RABBITMQ_ADDRESSES}
+
+hibernate:
+  dialect: org.hibernate.dialect.MySQL8Dialect
+
+keycloak:
+  realm: restaurant
+  resource: order-service
+  auth-server-url: ${KEYCLOAK_URL:http://localhost:8080/}
+  ssl-required: external
+  use-resource-role-mappings: true
+
+paypal:
+  mode: ${PAYPAL_MODE:sandbox}
+  client:
+    app: ${PAYPAL_CLIENT_ID}
+    secret: ${PAYPAL_CLIENT_SECRET}
+
+app:
+  keycloak:
+    login:
+      url: ${KEYCLOAK_URL:http://localhost:8080/}realms/restaurant/protocol/openid-connect/token
+    logout:
+      url: ${KEYCLOAK_URL:http://localhost:8080/}realms/restaurant/protocol/openid-connect/logout
+    grant-type: password
+    client-id: order-service
+    client-secret: ${ORDER_KEYCLOAK_CLIENT_SECRET}
+    username: ${ORDER_KEYCLOAK_USERNAME:computer}
+    password: ${ORDER_KEYCLOAK_PASSWORD}
+  payu:
+    posId: ${PAYU_POS_ID:435993}
+    md5: ${PAYU_MD5_KEY}
+    clientId: ${PAYU_CLIENT_ID:435993}
+    secret: ${PAYU_CLIENT_SECRET}

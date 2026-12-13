@@ -1,0 +1,54 @@
+server:
+  port: 0
+
+spring:
+  application:
+    name: MENU-SERVICE
+  cloud:
+    service-registry:
+      auto-registration:
+        enabled: false
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      max-lifetime: 2000
+  jpa:
+    generate-ddl: true
+    hibernate:
+      ddl-auto: create-drop
+
+eureka:
+  client:
+    enabled: false
+    service-url:
+      registerWithEureka: false
+
+keycloak:
+  realm: restaurant
+  resource: menu-service
+  auth-server-url: http://localhost:8080/
+  ssl-required: external
+  use-resource-role-mappings: true
+
+paypal:
+  mode: sandbox
+  client:
+    app: test
+    secret: test
+
+app:
+  keycloak:
+    login:
+      url: http://localhost:8080/realms/restaurant/protocol/openid-connect/token
+    logout:
+      url: http://localhost:8080/realms/restaurant/protocol/openid-connect/logout
+    grant-type: password
+    client-id: order-service
+    client-secret: test
+    username: computer
+    password: test
+  payu:
+    posId: 435993
+    md5: test
+    clientId: 435993
+    secret: test

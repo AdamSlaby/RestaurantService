@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: ORDER-SERVICE
+  profiles:
+    active: dev
+
+server:
+  tomcat:
+    threads:
+      max: 50
+    max-connections: 20
+
+keycloak:
+  bearer-only: true
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    httptrace:
+      enabled: true
