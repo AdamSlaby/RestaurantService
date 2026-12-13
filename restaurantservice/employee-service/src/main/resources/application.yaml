@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: EMPLOYEE-SERVICE
+  profiles:
+    active: dev
+
+server:
+  tomcat:
+    threads:
+      max: 50
+    max-connections: 20
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}

@@ -1,0 +1,39 @@
+server:
+  port: 9997
+
+spring:
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/employeedb
+    username: ${EMPLOYEE_DB_USERNAME}
+    password: ${EMPLOYEE_DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      max-lifetime: 180000
+  jpa:
+    generate-ddl: true
+    show-sql: true
+    hibernate:
+      ddl-auto: update
+
+hibernate:
+  dialect: org.hibernate.dialect.MySQL8Dialect
+
+keycloak:
+  realm: restaurant
+  resource: employee-service
+  auth-server-url: ${KEYCLOAK_URL:http://localhost:8080/}
+  ssl-required: external
+  use-resource-role-mappings: true
+
+app:
+  keycloak:
+    login:
+      url: ${KEYCLOAK_URL:http://localhost:8080/}realms/restaurant/protocol/openid-connect/token
+    logout:
+      url: ${KEYCLOAK_URL:http://localhost:8080/}realms/restaurant/protocol/openid-connect/logout
+    grant-type: password
+    client-id: employee-service
+    client-secret: ${EMPLOYEE_KEYCLOAK_CLIENT_SECRET}
+    username: ${EMPLOYEE_KEYCLOAK_USERNAME:admin}
+    password: ${EMPLOYEE_KEYCLOAK_PASSWORD}
+    clients: employee-service,restaurant-service,news-service,menu-service,supply-service,order-service

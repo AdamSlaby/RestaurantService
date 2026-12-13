@@ -1,0 +1,36 @@
+server:
+  port: 0
+
+spring:
+  application:
+    name: EMPLOYEE-SERVICE
+  cloud:
+    service-registry:
+      auto-registration:
+        enabled: false
+
+eureka:
+  client:
+    enabled: false
+    service-url:
+      registerWithEureka: false
+
+keycloak:
+  realm: restaurant
+  resource: employee-service
+  auth-server-url: http://localhost:8080/
+  ssl-required: external
+  use-resource-role-mappings: true
+
+app:
+  keycloak:
+    login:
+      url: http://localhost:8080/realms/restaurant/protocol/openid-connect/token
+    logout:
+      url: http://localhost:8080/realms/restaurant/protocol/openid-connect/logout
+    grant-type: password
+    client-id: employee-service
+    client-secret: test
+    username: admin
+    password: test
+    clients: employee-service,restaurant-service,news-service,menu-service,supply-service,order-service
