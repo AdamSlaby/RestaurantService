@@ -3,6 +3,7 @@ package pl.restaurant.mailservice.business.service;
 import lombok.AllArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.apache.logging.log4j.Level;
+import org.springframework.amqp.rabbit.annotation.Queue;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
@@ -20,7 +21,7 @@ import java.io.InputStream;
 public class RabbitmqListenerImpl implements RabbitmqListener{
     private MailSender mailSender;
 
-    @RabbitListener(queues = "reservation")
+    @RabbitListener(queuesToDeclare = @Queue("reservation"))
     @Override
     public void receiveReservationMessage(ReservationEmailInfo info) {
         log.log(Level.INFO, info);
@@ -33,7 +34,7 @@ public class RabbitmqListenerImpl implements RabbitmqListener{
         }
     }
 
-    @RabbitListener(queues = "order")
+    @RabbitListener(queuesToDeclare = @Queue("order"))
     @Override
     public void receiveOrderMessage(OrderEmailInfo info) {
         log.log(Level.INFO, info);
