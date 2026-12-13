@@ -5,7 +5,7 @@ import {Observable} from 'rxjs';
 /** Base URL of the backend gateway, as the app calls it. */
 export const API = 'http://localhost:9000';
 
-export type Method = 'GET' | 'POST' | 'PUT' | 'DELETE';
+export type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 /** A request as the backend received it: the JSON body parsed, the headers by name. */
 export interface ReceivedRequest {
