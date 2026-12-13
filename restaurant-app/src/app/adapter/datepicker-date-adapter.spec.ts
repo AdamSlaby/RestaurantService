@@ -4,16 +4,16 @@ describe('NgbDateToDateAdapter', () => {
   const adapter = new NgbDateToDateAdapter();
 
   describe('fromModel', () => {
-    it('shows a Date as its local calendar day', () => {
-      const lateEvening = new Date(2026, 11, 8, 23, 59);
+    it('shows a day stored as UTC midnight as that day in every timezone', () => {
+      const stored = new Date(Date.UTC(2026, 11, 8));
 
-      const result = adapter.fromModel(lateEvening);
+      const result = adapter.fromModel(stored);
 
       expect(result).toEqual({year: 2026, month: 12, day: 8});
     });
 
     it('numbers January as month 1', () => {
-      const newYear = new Date(2026, 0, 1);
+      const newYear = new Date(Date.UTC(2026, 0, 1));
 
       const result = adapter.fromModel(newYear);
 
@@ -42,6 +42,14 @@ describe('NgbDateToDateAdapter', () => {
       const result = adapter.toModel(picked);
 
       expect(result?.toISOString()).toBe('2026-12-08T00:00:00.000Z');
+    });
+
+    it('shows the picked day again after storing it', () => {
+      const picked = {year: 2026, month: 3, day: 1};
+
+      const result = adapter.fromModel(adapter.toModel(picked));
+
+      expect(result).toEqual(picked);
     });
 
     it('stores nothing when no day is picked', () => {

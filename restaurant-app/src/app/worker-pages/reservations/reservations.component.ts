@@ -31,7 +31,8 @@ export class ReservationsComponent implements OnInit {
               private reservationService: ReservationService) { }
 
   ngOnInit(): void {
-    this.selectedDate = new Date();
+    const today = new Date();
+    this.selectedDate = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()));
     this.getReservationsFromDate();
   }
 
