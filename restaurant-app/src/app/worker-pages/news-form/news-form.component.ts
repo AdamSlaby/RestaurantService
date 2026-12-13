@@ -26,9 +26,8 @@ export class NewsFormComponent implements OnInit {
         console.error(error);
       })
     } else {
-      setTimeout(() => {
-        this.form.resetForm();
-      }, 500);
+      this.newsForm.reset();
+      this.form?.resetForm();
     }
   }
   @Output() closeNewsDetails = new EventEmitter<void>();

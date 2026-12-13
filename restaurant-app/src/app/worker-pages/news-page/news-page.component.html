@@ -14,7 +14,8 @@
       <div class="input-group mb-3">
         <input type="text" class="form-control" [(ngModel)]="chosenDate" ngbDatepicker #d="ngbDatepicker"
                placeholder="Data publikacji wiadomości"/>
-        <button class="btn btn-outline-grey calendar" type="button" (click)="d.toggle()"></button>
+        <button class="btn btn-outline-grey calendar" type="button" (click)="d.toggle()"
+                aria-label="Wybierz datę publikacji"></button>
       </div>
       <div class="d-grid">
         <button class="btn btn-outline-grey mb-2" type="button" (click)="filterNews()">Szukaj</button>
@@ -56,13 +57,15 @@
               {{news.date | date:'mediumDate':'UTC'}}
             </td>
             <td>
-              <fa-icon style="cursor: pointer" class="me-2 text-info" placement="top"
-                       ngbTooltip="Zobacz pełne informacje"
-                       (click)="editNews(news.id)" [icon]="faEye"></fa-icon>
-              <fa-icon style="cursor: pointer" class="me-2 text-warning" placement="top" ngbTooltip="Edytuj"
-                       (click)="editNews(news.id)" [icon]="faPenToSquare"></fa-icon>
-              <fa-icon style="cursor: pointer" class="text-danger" placement="top" ngbTooltip="Usuń"
-                       (click)="openRemoveModal(news.id, removeNewsForm)" [icon]="faXmark"></fa-icon>
+              <button type="button" class="row-action me-2 text-info" placement="top" ngbTooltip="Zobacz pełne informacje"
+                      [attr.aria-label]="'Zobacz pełne informacje: ' + news.title"
+                      (click)="editNews(news.id)"><fa-icon [icon]="faEye"></fa-icon></button>
+              <button type="button" class="row-action me-2 text-warning" placement="top" ngbTooltip="Edytuj"
+                      [attr.aria-label]="'Edytuj: ' + news.title"
+                      (click)="editNews(news.id)"><fa-icon [icon]="faPenToSquare"></fa-icon></button>
+              <button type="button" class="row-action text-danger" placement="top" ngbTooltip="Usuń"
+                      [attr.aria-label]="'Usuń: ' + news.title"
+                      (click)="openRemoveModal(news.id, removeNewsForm)"><fa-icon [icon]="faXmark"></fa-icon></button>
             </td>
           </tr>
           </tbody>
