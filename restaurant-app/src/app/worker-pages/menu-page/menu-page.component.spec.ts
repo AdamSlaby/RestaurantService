@@ -82,6 +82,85 @@ async function confirmRemoval(user: User, backend: FakeBackend): Promise<void> {
   await backend.settled();
 }
 
+const ADD_MEAL = '/menu/meal/';
+const UPDATE_MEAL = '/menu/meal/1';
+const PICTURE = new File(['jpg'], 'barszcz.jpg', {type: 'image/jpeg'});
+
+function dialog(): ReturnType<typeof within> {
+  return within(screen.getByRole('dialog'));
+}
+
+async function openNewMealDialog(user: User): Promise<FakeBackend> {
+  const backend = await openMenuPage();
+  await user.click(screen.getByRole('button', {name: 'Dodaj nowy posiłek'}));
+  return backend;
+}
+
+interface MealValues {
+  type: string;
+  name: string;
+  price: string;
+}
+
+/** Fills the meal's own fields; an empty value leaves the field as it is. */
+async function fillMeal(user: User, values: MealValues): Promise<void> {
+  if (values.type !== '') {
+    const types = dialog().getByRole('combobox', {name: 'Typ posiłku'});
+    await user.selectOptions(types, within(types).getByRole('option', {name: values.type}));
+  }
+  if (values.name !== '') {
+    await user.type(dialog().getByLabelText('Nazwa posiłku'), values.name);
+  }
+  if (values.price !== '') {
+    await user.type(dialog().getByLabelText('Cena posiłku'), values.price);
+  }
+}
+
+/** Adds an ingredient row and fills it; the unit stays the first one, g. */
+async function addIngredient(user: User, name: string, amount: string): Promise<void> {
+  await user.click(dialog().getByRole('button', {name: 'Dodaj składnik'}));
+  const nameField = dialog().getAllByPlaceholderText('Wpisz nazwę składnika').pop()!;
+  const amountField = dialog().getAllByPlaceholderText('Wpisz ilość składnika').pop()!;
+  await user.type(nameField, name);
+  await user.clear(amountField);
+  await user.type(amountField, amount);
+}
+
+async function saveMeal(user: User, backend: FakeBackend): Promise<void> {
+  await user.click(dialog().getByRole('button', {name: 'Zapisz'}));
+  await backend.settled();
+}
+
+function valuesOf(placeholder: string): string[] {
+  return dialog().getAllByPlaceholderText(placeholder).map((field: HTMLElement) => (field as HTMLInputElement).value);
+}
+
+/** The multipart fields a request carried; a file shows as `file <name>`. */
+function fieldsOf(body: unknown): Record<string, string> {
+  const fields: Record<string, string> = {};
+  (body as FormData).forEach((value, name) => fields[name] = value instanceof File ? `file ${value.name}` : value);
+  return fields;
+}
+
+function sent(backend: FakeBackend, method: 'POST' | 'PATCH', path: string): Record<string, string>[] {
+  return backend.requests(method, path).map(request => fieldsOf(request.body));
+}
+
+const NEW_MEAL: MealValues = {type: 'Zupy', name: 'Barszcz', price: '15'};
+
+interface MealRule {
+  problem: string;
+  values: MealValues;
+  message: string;
+}
+
+const MEAL_RULES: MealRule[] = [
+  {problem: 'the type is missing', values: {...NEW_MEAL, type: ''}, message: 'Typ posiłku jest wymagany'},
+  {problem: 'the name is missing', values: {...NEW_MEAL, name: ''}, message: 'Nazwa posiłku jest wymagana'},
+  {problem: 'the price is missing', values: {...NEW_MEAL, price: ''}, message: 'Cena posiłku jest wymagana'},
+  {problem: 'the price is negative', values: {...NEW_MEAL, price: '-1'}, message: 'Cena posiłku musi być liczbą dodatnią'},
+];
+
 /** Opens a type's panel in a season menu unless it is open already. */
 async function openPanel(user: User, heading: string, type: string): Promise<void> {
   const header = seasonMenu(heading).getByRole('button', {name: type});
@@ -335,5 +414,209 @@ describe('Menu management page', () => {
     await confirmRemoval(user, backend);
 
     expect(screen.getByRole('dialog').textContent?.replace(/\s+/g, '')).toBe('Czyusunąćposiłekoidentyfikatorze1?TakAnuluj');
+  });
+
+  it('fills the meal dialog with the meal\'s type, name and price', async () => {
+    const user = userEvent.setup();
+
+    await openMealDialog(user);
+
+    const types = dialog().getByRole('combobox', {name: 'Typ posiłku'});
+    expect([
+      within(types).getByRole('option', {selected: true}).textContent?.trim(),
+      (dialog().getByLabelText('Nazwa posiłku') as HTMLInputElement).value,
+      (dialog().getByLabelText('Cena posiłku') as HTMLInputElement).value,
+    ]).toEqual(['Zupy', 'Żurek', '18.5']);
+  });
+
+  it('lists the meal\'s ingredients with their amounts and units', async () => {
+    const user = userEvent.setup();
+
+    await openMealDialog(user);
+
+    const units = dialog().getAllByRole('combobox', {name: 'Jednostka'})
+      .map((list: HTMLElement) => within(list).getByRole('option', {selected: true}).textContent?.trim());
+    expect([valuesOf('Wpisz nazwę składnika'), valuesOf('Wpisz ilość składnika'), units])
+      .toEqual([['Mąka', 'Ziemniaki'], ['50', '200'], ['g', 'g']]);
+  });
+
+  MEAL_RULES.forEach(rule => {
+    it(`shows a message and sends nothing when ${rule.problem}`, async () => {
+      const user = userEvent.setup();
+      const backend = await openNewMealDialog(user);
+
+      await fillMeal(user, rule.values);
+      await saveMeal(user, backend);
+
+      expect(dialog().queryByText(rule.message)).not.toBeNull();
+      expect(backend.requests('POST', ADD_MEAL)).toEqual([]);
+    });
+  });
+
+  it('cuts the meal name at 30 characters', async () => {
+    const user = userEvent.setup();
+    const backend = await openNewMealDialog(user);
+    backend.on('POST', ADD_MEAL).reply(200, null);
+
+    await fillMeal(user, {...NEW_MEAL, name: ''});
+    await user.click(dialog().getByLabelText('Nazwa posiłku'));
+    await user.paste('x'.repeat(31));
+    await saveMeal(user, backend);
+
+    expect(sent(backend, 'POST', ADD_MEAL).map(fields => fields['name'])).toEqual(['x'.repeat(30)]);
+  });
+
+  it('sends a new meal with its picture and ingredients, known ingredients by their id', async () => {
+    const user = userEvent.setup();
+    const backend = await openNewMealDialog(user);
+    backend.on('POST', ADD_MEAL).reply(200, null);
+
+    await fillMeal(user, NEW_MEAL);
+    await user.upload(dialog().getByLabelText('Zdjęcie posiłku'), PICTURE);
+    await addIngredient(user, 'Mąka', '20');
+    await addIngredient(user, 'Buraki', '300');
+    await saveMeal(user, backend);
+
+    expect(sent(backend, 'POST', ADD_MEAL)).toEqual([{
+      name: 'Barszcz',
+      typeId: '1',
+      price: '15',
+      image: 'file barszcz.jpg',
+      ingredients: JSON.stringify([{id: 1, name: 'Mąka', amount: 20, unitId: 1}, {id: -1, name: 'Buraki', amount: 300, unitId: 1}]),
+    }]);
+  });
+
+  it('closes the meal dialog once a new meal is saved', async () => {
+    const user = userEvent.setup();
+    const backend = await openNewMealDialog(user);
+    backend.on('POST', ADD_MEAL).reply(200, null);
+
+    await fillMeal(user, NEW_MEAL);
+    await saveMeal(user, backend);
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('button', {name: 'Dodaj nowy posiłek'})).not.toBeNull();
+  });
+
+  it('sends the changed meal with the ingredients it keeps', async () => {
+    const user = userEvent.setup();
+    const backend = await openMealDialog(user);
+    backend.on('PATCH', UPDATE_MEAL).reply(200, null);
+
+    await user.clear(dialog().getByLabelText('Cena posiłku'));
+    await user.type(dialog().getByLabelText('Cena posiłku'), '19.9');
+    await user.click(dialog().getByRole('button', {name: 'Usuń składnik 1'}));
+    await saveMeal(user, backend);
+
+    expect(sent(backend, 'PATCH', UPDATE_MEAL)).toEqual([{
+      name: 'Żurek',
+      typeId: '1',
+      price: '19.9',
+      ingredients: JSON.stringify([{id: 2, name: 'Ziemniaki', amount: 200, unitId: 1}]),
+    }]);
+  });
+
+  it('shows the backend\'s message under the meal name when the backend rejects it', async () => {
+    const user = userEvent.setup();
+    const backend = await openMealDialog(user);
+    backend.on('PATCH', UPDATE_MEAL).reply(400, {name: 'Posiłek o podanej nazwie już istnieje'});
+
+    await saveMeal(user, backend);
+
+    expect(dialog().queryByText('Posiłek o podanej nazwie już istnieje')).not.toBeNull();
+  });
+
+  it('shows the form error and keeps the dialog open when the backend rejects the meal', async () => {
+    const user = userEvent.setup();
+    const backend = await openMealDialog(user);
+    backend.on('PATCH', UPDATE_MEAL).reply(404, {typeId: 'Typ o podanym identyfikatorze nie istnieje'});
+
+    await saveMeal(user, backend);
+
+    expect(dialog().queryByText('Formularz zawiera błędy')).not.toBeNull();
+  });
+
+  it('closes the meal dialog with its close button and sends nothing', async () => {
+    const user = userEvent.setup();
+    const backend = await openMealDialog(user);
+
+    await user.click(dialog().getByRole('button', {name: 'Zamknij'}));
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(backend.requests('PATCH', UPDATE_MEAL)).toEqual([]);
+  });
+
+  // BUG? A new ingredient row starts with the amount -1, which is sent if left unchanged.
+  it('starts a new ingredient\'s amount at -1', async () => {
+    const user = userEvent.setup();
+    await openNewMealDialog(user);
+
+    await user.click(dialog().getByRole('button', {name: 'Dodaj składnik'}));
+
+    expect(valuesOf('Wpisz ilość składnika')).toEqual(['-1']);
+  });
+
+  // BUG? The backend names ingredient errors "ingredient[0].name", the dialog looks for "ingredients[0].name", so only the form error shows.
+  it('shows only the form error when the backend rejects an ingredient', async () => {
+    const user = userEvent.setup();
+    const backend = await openMealDialog(user);
+    backend.on('PATCH', UPDATE_MEAL).reply(400, {'ingredient[0].name': 'Składnik o podanej nazwie już istnieje'});
+
+    await saveMeal(user, backend);
+
+    expect(dialog().queryByText('Formularz zawiera błędy')).not.toBeNull();
+    expect(dialog().queryByText('Składnik o podanej nazwie już istnieje')).toBeNull();
+  });
+
+  // BUG? Saving does not load the meal list again, so a new meal is missing from it until the next search.
+  it('does not load the meal list again after a new meal is saved', async () => {
+    const user = userEvent.setup();
+    const backend = await openNewMealDialog(user);
+    backend.on('POST', ADD_MEAL).reply(200, null);
+
+    await fillMeal(user, NEW_MEAL);
+    await saveMeal(user, backend);
+
+    expect(bodies(backend).length).toBe(1);
+  });
+
+  // BUG? The same after a change: the list keeps the old name and price.
+  it('does not load the meal list again after a meal is changed', async () => {
+    const user = userEvent.setup();
+    const backend = await openMealDialog(user);
+    backend.on('PATCH', UPDATE_MEAL).reply(200, null);
+
+    await saveMeal(user, backend);
+
+    expect(bodies(backend).length).toBe(1);
+  });
+
+  // BUG? The dialog keeps its multipart data between saves, so a meal saved without a picture gets the picture of the meal saved before.
+  it('sends the picture of the meal saved before with a new meal saved without one', async () => {
+    const user = userEvent.setup();
+    const backend = await openMealDialog(user);
+    backend.on('PATCH', UPDATE_MEAL).reply(200, null);
+    backend.on('POST', ADD_MEAL).reply(200, null);
+    await user.upload(dialog().getByLabelText('Zdjęcie posiłku'), new File(['jpg'], 'zurek.jpg', {type: 'image/jpeg'}));
+    await saveMeal(user, backend);
+
+    await user.click(screen.getByRole('button', {name: 'Dodaj nowy posiłek'}));
+    await fillMeal(user, NEW_MEAL);
+    await saveMeal(user, backend);
+
+    expect(sent(backend, 'POST', ADD_MEAL).map(fields => fields['image'])).toEqual(['file zurek.jpg']);
+  });
+
+  // BUG? "Zapisz" stays enabled while the meal is being saved, so a double click sends it twice.
+  it('sends a new meal twice when Zapisz is clicked twice in quick succession', async () => {
+    const user = userEvent.setup({delay: null});
+    const backend = await openNewMealDialog(user);
+    backend.on('POST', ADD_MEAL).reply(200, null);
+    await fillMeal(user, NEW_MEAL);
+
+    await user.dblClick(dialog().getByRole('button', {name: 'Zapisz'}));
+    await backend.settled();
+
+    expect(backend.requests('POST', ADD_MEAL).length).toBe(2);
   });
 });
