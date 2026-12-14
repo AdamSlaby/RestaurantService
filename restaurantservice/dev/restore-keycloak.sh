@@ -6,6 +6,7 @@ cd "$(dirname "$0")/.."
 
 docker compose stop keycloak
 awk '
+  NR == 1 { print "DROP DATABASE IF EXISTS `keycloakdb`;" }
   !started && /^CREATE DATABASE/ { started = 1 }
   !started { print; next }
   /^CREATE DATABASE/ { keycloak = ($0 ~ /`keycloakdb`/) }

@@ -22,7 +22,7 @@ set -a; . ./.env; set +a
 
 ## Local infrastructure
 
-`compose.yaml` runs MySQL (the six service databases and `keycloakdb`, each with its own user from `.env`) and Keycloak.
+`compose.yaml` runs MySQL (the six service databases and `keycloakdb`, each with its own user from `.env`) and Keycloak 26.
 
 First start, with an empty MySQL volume:
 
@@ -31,7 +31,24 @@ docker compose up -d mysql
 dev/restore-keycloak.sh <mysqldump file>
 ```
 
-The restore script loads only `keycloakdb` from a full `mysqldump` of the old environment and then starts Keycloak. The realm, its clients, their secrets and the users come from that dump and are never committed. Copy the client secrets of `employee-service` and `order-service` from the Keycloak admin console (http://localhost:8080) into `.env`.
+The restore script replaces `keycloakdb` with the one from a full `mysqldump` of the old environment (Keycloak 18) and then starts Keycloak, which migrates the database to its own version on that start. The realm, its clients, their secrets and the users come from that dump and are never committed.
+
+Once after the restore, in the Keycloak admin console (http://localhost:8080):
+
+1. Clients → `employee-service` → Client scopes → Add client scope → `kc-admin-api`, as Default. Since Keycloak 26 the admin API accepts only tokens with this scope's audience, and `employee-service` reads users and roles through it.
+2. Copy the client secrets of `employee-service` and `order-service` into `.env`.
+3. If the passwords of the realm users `admin` and `computer` (the ones in `EMPLOYEE_KEYCLOAK_USERNAME` and `ORDER_KEYCLOAK_USERNAME`) are unknown, set new ones and put them into `.env`.
+
+If the admin console password is lost, create a temporary admin with a password from an environment variable:
+
+```
+export KC_TMP_ADMIN_PASSWORD=<new password>
+docker compose stop keycloak
+docker compose run --rm -e KC_TMP_ADMIN_PASSWORD keycloak bootstrap-admin user --username temp-admin --password:env KC_TMP_ADMIN_PASSWORD --no-prompt
+docker compose up -d keycloak
+```
+
+Log in as `temp-admin`, give your own admin user a new password, then delete `temp-admin`.
 
 Later starts:
 
