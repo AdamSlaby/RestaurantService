@@ -242,7 +242,7 @@
               <div *ngIf="_orderInfo" class="mb-2 mb-md-4 col-md-6">
                 <label class="d-block" for="orderDate">Data zamówienia:</label>
                 <span id="orderDate">
-                {{_orderInfo.orderDate | date:'MMM d, y, HH:mm':'+0200':'pl-PL'}}
+                {{_orderInfo.orderDate | zonedTime}}
               </span>
               </div>
 
@@ -250,7 +250,7 @@
                 <label class="d-block" for="deliveryDate">Data realizacji zamówienia:</label>
                 <span id="deliveryDate">
                 <ng-container *ngIf="_orderInfo.deliveryDate !== null">
-                  {{_orderInfo.deliveryDate | date:'MMM d, y, HH:mm':'+0200':'pl-PL'}}
+                  {{_orderInfo.deliveryDate | zonedTime}}
                 </ng-container>
                 <ng-container *ngIf="_orderInfo.deliveryDate === null">
                   Brak
@@ -369,7 +369,7 @@
               <div *ngIf="_orderInfo" class="mb-2 mb-md-4 col-md-6">
                 <label class="d-block" for="restaurantOrderDate">Data zamówienia:</label>
                 <span id="restaurantOrderDate">
-                  {{_orderInfo.orderDate | date:'MMM d, y, HH:mm':'+0000':'pl-PL'}}
+                  {{_orderInfo.orderDate | zonedTime}}
                 </span>
               </div>
 
@@ -377,7 +377,7 @@
                 <label class="d-block" for="restaurantDeliveryDate">Data realizacji zamówienia:</label>
                 <span id="restaurantDeliveryDate">
                 <ng-container *ngIf="_orderInfo && _orderInfo.deliveryDate !== null">
-                  {{_orderInfo.deliveryDate | date:'MMM d, y, HH:mm':'+0000':'pl-PL'}}
+                  {{_orderInfo.deliveryDate | zonedTime}}
                 </ng-container>
                 <ng-container *ngIf="_orderInfo && _orderInfo.deliveryDate === null">
                   Brak

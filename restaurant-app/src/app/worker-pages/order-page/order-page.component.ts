@@ -43,7 +43,6 @@ export class OrderPageComponent implements OnInit {
   getOrderList(filters: OrderFilters) {
     this.orderService.getOrderList(filters).subscribe(data => {
       this.orderList = data;
-      this.orderList.orders.forEach(el => el.orderDate = new Date(el.orderDate));
     }, error => {
       console.error(error);
     })
@@ -101,7 +100,6 @@ export class OrderPageComponent implements OnInit {
         this.previousPage = this.pageNr;
         this.pageNr = page;
         this.orderList = data;
-        this.orderList.orders.forEach(el => el.orderDate = new Date(el.orderDate));
       }, error => {
         console.error(error);
       })

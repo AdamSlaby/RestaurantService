@@ -53,6 +53,7 @@ import { SupplyPageComponent } from './worker-pages/supply-page/supply-page.comp
 import {RestaurantComponent} from "./worker-pages/restaurant/restaurant.component";
 import { StatisticsPageComponent } from './worker-pages/statistics-page/statistics-page.component';
 import { MonthPipe } from './pipe/month.pipe';
+import { ZonedTimePipe } from './pipe/zoned-time.pipe';
 import { StatisticComponent } from './worker-pages/statistic/statistic.component';
 import { InvoicesComponent } from './worker-pages/invoice-page/invoices/invoices.component';
 import { InvoiceFormComponent } from './worker-pages/invoice-page/invoice-form/invoice-form.component';
@@ -105,6 +106,7 @@ FullCalendarModule.registerPlugins([
     RestaurantComponent,
     StatisticsPageComponent,
     MonthPipe,
+    ZonedTimePipe,
     StatisticComponent,
     InvoicesComponent,
     InvoiceFormComponent,

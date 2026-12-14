@@ -177,10 +177,6 @@ export class OrderInfoComponent implements OnInit {
     if (value.type === 'Online') {
       this.orderService.getOrderInfo(value.id, value.type).subscribe(data => {
         this._orderInfo = data.onlineOrder;
-        this._orderInfo.orderDate = new Date(this._orderInfo.orderDate);
-        if (this._orderInfo.deliveryDate)
-          this._orderInfo.deliveryDate = new Date(this._orderInfo.deliveryDate);
-
         this.onlineOrderForm.patchValue({
           firstName: this._orderInfo.name,
           surname: this._orderInfo.surname,
@@ -201,10 +197,6 @@ export class OrderInfoComponent implements OnInit {
     } else {
       this.orderService.getOrderInfo(value.id, value.type).subscribe(data => {
         this._orderInfo = data.restaurantOrder;
-        this._orderInfo.orderDate = new Date(this._orderInfo.orderDate);
-        if (this._orderInfo.deliveryDate)
-          this._orderInfo.deliveryDate = new Date(this._orderInfo.deliveryDate);
-
         this.restaurantOrderForm.patchValue({
           orders: this._orderInfo.orders,
           tableId: this._orderInfo.tableId,
