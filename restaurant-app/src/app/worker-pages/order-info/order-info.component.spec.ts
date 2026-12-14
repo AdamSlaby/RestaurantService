@@ -1,0 +1,511 @@
+import {screen, within} from '@testing-library/angular';
+import userEvent from '@testing-library/user-event';
+
+import {anOnlineOrderInfo, anOrderShortInfo, aRestaurantOrderInfo} from '../../../testing/builders/order';
+import {aRestaurantShortInfo} from '../../../testing/builders/restaurant-short-info';
+import {aSession} from '../../../testing/builders/session';
+import {FakeBackend} from '../../../testing/fake-backend';
+import {expectNoUnansweredRequests, renderApp} from '../../../testing/render-app';
+
+type User = ReturnType<typeof userEvent.setup>;
+
+const ORDER_LIST = '/order/list';
+const VALIDATE = '/menu/meal/valid/1';
+const ADD_RESTAURANT_ORDER = '/order/restaurant';
+const UPDATE_RESTAURANT_ORDER = '/order/restaurant/update/2';
+const RESERVE = '/order/reserve';
+const ZUREK_TWICE = {dishId: 1, name: 'Żurek', amount: 2, price: 37};
+const NO_STOCK = 'Brak składników do przygotowania dania';
+
+async function openOrdersPage(): Promise<FakeBackend> {
+  const {backend} = await renderApp('/admin/orders', {
+    session: aSession({role: 'manager', restaurantId: '1'}),
+    replies: replies => {
+      replies.on('GET', '/restaurant/').reply(200, [aRestaurantShortInfo()]);
+      replies.on('POST', ORDER_LIST).reply(200, {totalElements: 3, orders: [
+        anOrderShortInfo({id: 1, type: 'Online'}),
+        anOrderShortInfo({id: 2, type: 'Restaurant'}),
+        anOrderShortInfo({id: 3, type: 'Restaurant', completed: true}),
+      ]});
+    },
+  });
+  backend.on('GET', '/menu/meal/all').reply(200, [{id: 1, name: 'Żurek', price: 18.5}, {id: 2, name: 'Pierogi ruskie', price: 24}]);
+  backend.on('GET', '/restaurant/short/1').reply(200, aRestaurantShortInfo({city: 'Kraków'}));
+  backend.on('GET', '/restaurant/tables/1').reply(200, [1, 2, 3, 4]);
+  return backend;
+}
+
+async function openOnlineOrder(user: User, info = anOnlineOrderInfo()): Promise<FakeBackend> {
+  const backend = await openOrdersPage();
+  backend.on('GET', '/order/info/1?type=Online').reply(200, info);
+  await user.click(screen.getByRole('button', {name: 'Zobacz detale zamówienia 1'}));
+  await backend.settled();
+  return backend;
+}
+
+async function openRestaurantOrder(user: User, info = aRestaurantOrderInfo()): Promise<FakeBackend> {
+  const backend = await openOrdersPage();
+  backend.on('GET', '/order/info/2?type=Restaurant').reply(200, info);
+  await user.click(screen.getByRole('button', {name: 'Zobacz detale zamówienia 2'}));
+  await backend.settled();
+  return backend;
+}
+
+async function openNewOrder(user: User, type: 'online' | 'na miejscu'): Promise<FakeBackend> {
+  const backend = await openOrdersPage();
+  await user.click(screen.getByRole('button', {name: `Dodaj nowe zamówienie ${type}`}));
+  await backend.settled();
+  return backend;
+}
+
+async function addDish(user: User, backend: FakeBackend, dish: string, amount: string): Promise<void> {
+  await user.type(screen.getByPlaceholderText('Wpisz nazwę posiłku'), dish);
+  await user.type(screen.getByPlaceholderText('Wpisz ilość'), amount);
+  await user.click(screen.getByRole('button', {name: 'Dodaj'}));
+  await backend.settled();
+}
+
+async function chooseTable(user: User, table: string): Promise<void> {
+  const tables = screen.getByRole('combobox', {name: 'Numer stolika:'});
+  await user.selectOptions(tables, within(tables).getByRole('option', {name: table}));
+}
+
+async function save(user: User, backend: FakeBackend): Promise<void> {
+  await user.click(screen.getByRole('button', {name: 'Zapisz'}));
+  await backend.settled();
+}
+
+/** The order's dish table: the second table on the page, after the order list. */
+function dishRows(): string[][] {
+  const dishTable = within(screen.getAllByRole('table')[1]);
+  return dishTable.getAllByRole('row').slice(1)
+    .map((row: HTMLElement) => within(row).queryAllByRole('cell').map(cell => cell.textContent?.replace(/\s+/g, ' ').trim() ?? ''));
+}
+
+function valueOf(label: string): string {
+  return (screen.getByLabelText(label) as HTMLInputElement).value;
+}
+
+/** The text shown under a read-only caption such as "Data zamówienia:". */
+function shownUnder(caption: string): string | undefined {
+  return screen.getByText(caption).nextElementSibling?.textContent?.replace(/\s+/g, ' ').trim();
+}
+
+interface CustomerValues {
+  firstName: string;
+  surname: string;
+  email: string;
+  phone: string;
+  city: string;
+  street: string;
+  houseNr: string;
+  flatNr: string;
+  postcode: string;
+}
+
+const CUSTOMER: CustomerValues = {
+  firstName: 'Anna',
+  surname: 'Nowak',
+  email: 'anna.nowak@example.pl',
+  phone: '987654321',
+  city: 'Kraków',
+  street: 'Długa',
+  houseNr: '5',
+  flatNr: '2',
+  postcode: '31-147',
+};
+
+const LABELS: Record<keyof CustomerValues, string> = {
+  firstName: 'Imię',
+  surname: 'Nazwisko',
+  email: 'E-mail',
+  phone: 'Numer telefonu',
+  city: 'Miasto:',
+  street: 'Ulica:',
+  houseNr: 'Numer domu:',
+  flatNr: 'Numer mieszkania:',
+  postcode: 'Kod pocztowy:',
+};
+
+/** Fills the customer's fields; an empty value leaves the field empty. */
+async function fillCustomer(user: User, values: CustomerValues): Promise<void> {
+  const fields = (Object.keys(values) as (keyof CustomerValues)[]).filter(field => values[field] !== '');
+  for (const field of fields) {
+    if (field === 'city') {
+      const cities = screen.getByRole('combobox', {name: LABELS.city});
+      await user.selectOptions(cities, within(cities).getByRole('option', {name: values.city}));
+    } else {
+      await user.type(screen.getByLabelText(LABELS[field]), values[field]);
+    }
+  }
+}
+
+interface Rule {
+  field: string;
+  problem: string;
+  values: CustomerValues;
+  message: string;
+}
+
+const RULES: Rule[] = [
+  {field: 'first name', problem: 'missing', values: {...CUSTOMER, firstName: ''}, message: 'Imię jest wymagane'},
+  {field: 'first name', problem: 'too short', values: {...CUSTOMER, firstName: 'An'}, message: 'Imię jest nieprawidłowe'},
+  {field: 'surname', problem: 'missing', values: {...CUSTOMER, surname: ''}, message: 'Nazwisko jest wymagane'},
+  {field: 'surname', problem: 'one with a digit', values: {...CUSTOMER, surname: 'N0wak'}, message: 'Nazwisko jest nieprawidłowe'},
+  {field: 'email', problem: 'missing', values: {...CUSTOMER, email: ''}, message: 'Email jest wymagany'},
+  {field: 'email', problem: 'without a domain', values: {...CUSTOMER, email: 'anna@'}, message: 'Email jest nieprawidłowy'},
+  {field: 'phone number', problem: 'missing', values: {...CUSTOMER, phone: ''}, message: 'Numer telefonu jest wymagany'},
+  {field: 'phone number', problem: 'too short', values: {...CUSTOMER, phone: '12345'}, message: 'Numer telefonu jest nieprawidłowy'},
+  {field: 'city', problem: 'not chosen', values: {...CUSTOMER, city: ''}, message: 'Miasto jest wymagane'},
+  {field: 'street', problem: 'missing', values: {...CUSTOMER, street: ''}, message: 'Nazwa ulicy jest wymagana'},
+  {field: 'street', problem: 'too short', values: {...CUSTOMER, street: 'Dł'}, message: 'Nazwa ulicy jest nieprawidłowa'},
+  {field: 'house number', problem: 'missing', values: {...CUSTOMER, houseNr: ''}, message: 'Numer domu jest wymagany'},
+  {field: 'house number', problem: '0', values: {...CUSTOMER, houseNr: '0'}, message: 'Numer domu jest nieprawidłowy'},
+  {field: 'flat number', problem: 'missing', values: {...CUSTOMER, flatNr: ''}, message: 'Numer mieszkania jest wymagany'},
+  {field: 'flat number', problem: '0', values: {...CUSTOMER, flatNr: '0'}, message: 'Numer mieszkania jest nieprawidłowy'},
+  {field: 'postcode', problem: 'missing', values: {...CUSTOMER, postcode: ''}, message: 'Kod pocztowy jest wymagany'},
+  {field: 'postcode', problem: 'without the hyphen', values: {...CUSTOMER, postcode: '31147'}, message: 'Kod pocztowy jest nieprawidłowy'},
+];
+
+describe('Order details', () => {
+  afterEach(() => expectNoUnansweredRequests());
+
+  it('shows an online order\'s customer and delivery address', async () => {
+    const user = userEvent.setup();
+
+    await openOnlineOrder(user);
+
+    const cities = screen.getByRole('combobox', {name: 'Miasto:'});
+    expect([
+      valueOf('Imię'), valueOf('Nazwisko'), valueOf('E-mail'), valueOf('Numer telefonu'),
+      within(cities).getByRole('option', {selected: true}).textContent?.trim(),
+      valueOf('Ulica:'), valueOf('Numer domu:'), valueOf('Numer mieszkania:'), valueOf('Kod pocztowy:'),
+    ]).toEqual(['Jan', 'Kowalski', 'jan.kowalski@example.pl', '123456789', 'Kraków', 'Długa', '5', '2', '31-147']);
+  });
+
+  it('shows an online order\'s payment method and whether it is paid', async () => {
+    const user = userEvent.setup();
+
+    await openOnlineOrder(user, anOnlineOrderInfo({paymentMethod: 'Karta', paid: true}));
+
+    expect([shownUnder('Metoda płatności:'), shownUnder('Stan realizacji płatnośći:')]).toEqual(['Karta', 'Zapłacone']);
+  });
+
+  it('shows an online order\'s order and delivery times in Warsaw time', async () => {
+    const user = userEvent.setup();
+
+    await openOnlineOrder(user, anOnlineOrderInfo({orderDate: '2026-07-14T17:30:00', deliveryDate: '2026-07-14T18:15:00'}));
+
+    expect([shownUnder('Data zamówienia:'), shownUnder('Data realizacji zamówienia:')])
+      .toEqual(['14 lip 2026, 19:30', '14 lip 2026, 20:15']);
+  });
+
+  it('shows "Brak" for an order not yet delivered', async () => {
+    const user = userEvent.setup();
+
+    await openOnlineOrder(user, anOnlineOrderInfo({deliveryDate: null}));
+
+    expect(shownUnder('Data realizacji zamówienia:')).toBe('Brak');
+  });
+
+  it('shows an online order\'s price, restaurant and dishes', async () => {
+    const user = userEvent.setup();
+
+    await openOnlineOrder(user);
+
+    expect([shownUnder('Całkowity koszt zamówienia:'), shownUnder('Lokal zamówienia:')]).toEqual(['37,00 zł', 'Kraków, ul. Floriańska']);
+    expect(dishRows()).toEqual([['Żurek', '2', '37,00 zł']]);
+  });
+
+  it('offers no saving for an existing online order', async () => {
+    const user = userEvent.setup();
+
+    await openOnlineOrder(user);
+
+    expect(screen.queryByRole('heading', {name: 'Dane klienta'})).not.toBeNull();
+    expect(screen.queryByRole('button', {name: 'Zapisz'})).toBeNull();
+  });
+
+  // BUG? The backend sends the floor on the order, the form reads it from the address, so the customer's floor is never shown.
+  it('shows no floor for an online order that has one', async () => {
+    const user = userEvent.setup();
+
+    await openOnlineOrder(user, anOnlineOrderInfo({floor: 3}));
+
+    expect(valueOf('Piętro (opcjonalne):')).toBe('');
+  });
+
+  // BUG? The heading checks "isPaid", which the backend sends as "paid", so an existing order shows "Opcje" above no options.
+  it('shows the options heading above an existing order\'s dishes, which have no options', async () => {
+    const user = userEvent.setup();
+
+    await openOnlineOrder(user);
+
+    expect(within(screen.getAllByRole('table')[1]).queryByRole('columnheader', {name: 'Opcje'})).not.toBeNull();
+  });
+
+  it('shows a restaurant order\'s times in Warsaw time', async () => {
+    const user = userEvent.setup();
+
+    await openRestaurantOrder(user, aRestaurantOrderInfo({orderDate: '2026-12-14T18:00:00'}));
+
+    expect(shownUnder('Data zamówienia:')).toBe('14 gru 2026, 19:00');
+  });
+
+  it('shows a restaurant order\'s table and dishes', async () => {
+    const user = userEvent.setup();
+
+    await openRestaurantOrder(user);
+
+    const tables = screen.getByRole('combobox', {name: 'Numer stolika:'});
+    expect(within(tables).getByRole('option', {selected: true}).textContent?.trim()).toBe('Stolik nr 4');
+    expect(dishRows()).toEqual([['Pierogi ruskie', '1', '24,00 zł']]);
+  });
+
+  it('checks a dish added to a restaurant order against the stock', async () => {
+    const user = userEvent.setup();
+    const backend = await openRestaurantOrder(user);
+    backend.on('POST', VALIDATE).reply(200, null);
+
+    await addDish(user, backend, '1', '2');
+
+    expect(backend.requests('POST', VALIDATE).map(request => request.body)).toEqual([ZUREK_TWICE]);
+    expect(dishRows()).toEqual([['Pierogi ruskie', '1', '24,00 zł'], ['Żurek', '2', '37,00 zł']]);
+  });
+
+  it('sends only the newly added dishes when a restaurant order is saved', async () => {
+    const user = userEvent.setup();
+    const backend = await openRestaurantOrder(user);
+    backend.on('POST', VALIDATE).reply(200, null);
+    backend.on('PATCH', UPDATE_RESTAURANT_ORDER).reply(200, null);
+
+    await addDish(user, backend, '1', '2');
+    await save(user, backend);
+
+    expect(backend.requests('PATCH', UPDATE_RESTAURANT_ORDER).map(request => request.body))
+      .toEqual([{tableId: 4, restaurantId: '1', orders: [ZUREK_TWICE], price: 37}]);
+  });
+
+  it('confirms that a restaurant order was saved', async () => {
+    const user = userEvent.setup();
+    const backend = await openRestaurantOrder(user);
+    backend.on('PATCH', UPDATE_RESTAURANT_ORDER).reply(200, null);
+
+    await save(user, backend);
+
+    expect(screen.queryByText('Zamówienie zostało zapisane')).not.toBeNull();
+  });
+
+  it('offers no changes to a completed restaurant order', async () => {
+    const user = userEvent.setup();
+    const backend = await openOrdersPage();
+    backend.on('GET', '/order/info/3?type=Restaurant').reply(200, aRestaurantOrderInfo({id: 3, deliveryDate: '2026-12-14T19:00:00'}));
+
+    await user.click(screen.getByRole('button', {name: 'Zobacz detale zamówienia 3'}));
+    await backend.settled();
+
+    expect(shownUnder('Data realizacji zamówienia:')).toBe('14 gru 2026, 20:00');
+    expect(screen.queryByRole('button', {name: 'Zapisz'})).toBeNull();
+    expect(screen.queryByRole('button', {name: 'Dodaj'})).toBeNull();
+  });
+
+  // BUG? The stock check answers {message}, the details look for "order", so the reason is not shown; only the form error is.
+  it('shows only the form error when the stock check refuses a dish', async () => {
+    const user = userEvent.setup();
+    const backend = await openRestaurantOrder(user);
+    backend.on('POST', VALIDATE).reply(400, {message: NO_STOCK});
+
+    await addDish(user, backend, '1', '2');
+
+    expect(screen.queryByText('Formularz zawiera błędy')).not.toBeNull();
+    expect(screen.queryByText(NO_STOCK)).toBeNull();
+  });
+
+  // BUG? The dish field's list offers names but holds ids, and the field is read as an id, so a typed name adds nothing.
+  it('adds nothing when a dish is typed by its name', async () => {
+    const user = userEvent.setup();
+    const backend = await openRestaurantOrder(user);
+
+    await addDish(user, backend, 'Żurek', '2');
+
+    expect(backend.requests('POST', VALIDATE)).toEqual([]);
+    expect(dishRows()).toEqual([['Pierogi ruskie', '1', '24,00 zł']]);
+  });
+
+  it('shows a message and sends nothing when a new restaurant order has no table', async () => {
+    const user = userEvent.setup();
+    const backend = await openNewOrder(user, 'na miejscu');
+    backend.on('POST', VALIDATE).reply(200, null);
+
+    await addDish(user, backend, '1', '2');
+    await save(user, backend);
+
+    expect(screen.queryByText('Numer stolika jest wymagane')).not.toBeNull();
+    expect(backend.requests('POST', ADD_RESTAURANT_ORDER)).toEqual([]);
+  });
+
+  it('shows a message and sends nothing when a new restaurant order has no dishes', async () => {
+    const user = userEvent.setup();
+    const backend = await openNewOrder(user, 'na miejscu');
+
+    await chooseTable(user, 'Stolik nr 2');
+    await save(user, backend);
+
+    expect(screen.queryByText('Lista zamówionych potaw nie może być pusta')).not.toBeNull();
+    expect(backend.requests('POST', ADD_RESTAURANT_ORDER)).toEqual([]);
+  });
+
+  it('sends a new restaurant order with its table and dishes', async () => {
+    const user = userEvent.setup();
+    const backend = await openNewOrder(user, 'na miejscu');
+    backend.on('POST', VALIDATE).reply(200, null);
+    backend.on('POST', ADD_RESTAURANT_ORDER).reply(200, null);
+
+    await chooseTable(user, 'Stolik nr 2');
+    await addDish(user, backend, '1', '2');
+    await save(user, backend);
+
+    expect(backend.requests('POST', ADD_RESTAURANT_ORDER).map(request => request.body))
+      .toEqual([{tableId: 2, restaurantId: '1', orders: [ZUREK_TWICE], price: 37}]);
+  });
+
+  it('removes a dish from a new order', async () => {
+    const user = userEvent.setup();
+    const backend = await openNewOrder(user, 'na miejscu');
+    backend.on('POST', VALIDATE).reply(200, null);
+    await addDish(user, backend, '1', '2');
+
+    await user.click(screen.getByRole('button', {name: 'Usuń: Żurek'}));
+
+    expect(dishRows()).toEqual([]);
+  });
+
+  it('shows the form error when the backend rejects a new restaurant order', async () => {
+    const user = userEvent.setup();
+    const backend = await openNewOrder(user, 'na miejscu');
+    backend.on('POST', VALIDATE).reply(200, null);
+    backend.on('POST', ADD_RESTAURANT_ORDER).reply(404, {restaurantId: 'Restauracja o podanym identyfikatorze nie istnieje'});
+
+    await chooseTable(user, 'Stolik nr 2');
+    await addDish(user, backend, '1', '2');
+    await save(user, backend);
+
+    expect(screen.queryByText('Formularz zawiera błędy')).not.toBeNull();
+    expect(screen.queryByText('Zamówienie zostało zapisane')).toBeNull();
+  });
+
+  // BUG? After a new order is saved the form stays a new-order form, so saving again creates a second order.
+  it('creates the restaurant order a second time when it is saved again', async () => {
+    const user = userEvent.setup();
+    const backend = await openNewOrder(user, 'na miejscu');
+    backend.on('POST', VALIDATE).reply(200, null);
+    backend.on('POST', ADD_RESTAURANT_ORDER).reply(200, null);
+    await chooseTable(user, 'Stolik nr 2');
+    await addDish(user, backend, '1', '2');
+
+    await save(user, backend);
+    await save(user, backend);
+
+    expect(backend.requests('POST', ADD_RESTAURANT_ORDER).length).toBe(2);
+  });
+
+  // BUG? Saving does not load the order list again, so a new order is missing from it until the next search.
+  it('does not load the order list again after a new order is saved', async () => {
+    const user = userEvent.setup();
+    const backend = await openNewOrder(user, 'na miejscu');
+    backend.on('POST', VALIDATE).reply(200, null);
+    backend.on('POST', ADD_RESTAURANT_ORDER).reply(200, null);
+    await chooseTable(user, 'Stolik nr 2');
+    await addDish(user, backend, '1', '2');
+
+    await save(user, backend);
+
+    expect(backend.requests('POST', ORDER_LIST).length).toBe(1);
+  });
+
+  // BUG? "Zapisz" stays enabled while a restaurant order is saved (the form never marks itself as saving), so a double click sends it twice.
+  it('sends a restaurant order twice when Zapisz is clicked twice in quick succession', async () => {
+    const user = userEvent.setup({delay: null});
+    const backend = await openNewOrder(user, 'na miejscu');
+    backend.on('POST', VALIDATE).reply(200, null);
+    backend.on('POST', ADD_RESTAURANT_ORDER).reply(200, null);
+    await chooseTable(user, 'Stolik nr 2');
+    await addDish(user, backend, '1', '2');
+
+    await user.dblClick(screen.getByRole('button', {name: 'Zapisz'}));
+    await backend.settled();
+
+    expect(backend.requests('POST', ADD_RESTAURANT_ORDER).length).toBe(2);
+  });
+
+  it('starts a new online order paid in cash', async () => {
+    const user = userEvent.setup();
+
+    await openNewOrder(user, 'online');
+
+    expect(shownUnder('Metoda płatności:')).toBe('Gotówka');
+  });
+
+  RULES.forEach(rule => {
+    it(`shows a message and sends nothing when a new online order's ${rule.field} is ${rule.problem}`, async () => {
+      const user = userEvent.setup();
+      const backend = await openNewOrder(user, 'online');
+      backend.on('POST', VALIDATE).reply(200, null);
+
+      await fillCustomer(user, rule.values);
+      await addDish(user, backend, '1', '2');
+      await save(user, backend);
+
+      expect(screen.queryByText(rule.message)).not.toBeNull();
+      expect(backend.requests('POST', RESERVE)).toEqual([]);
+    });
+  });
+
+  it('shows a message and sends nothing when a new online order has no dishes', async () => {
+    const user = userEvent.setup();
+    const backend = await openNewOrder(user, 'online');
+
+    await fillCustomer(user, CUSTOMER);
+    await save(user, backend);
+
+    expect(screen.queryByText('Lista zamówionych potaw nie może być pusta')).not.toBeNull();
+    expect(backend.requests('POST', RESERVE)).toEqual([]);
+  });
+
+  it('sends a new online order with the customer, address, floor, dishes and payment method', async () => {
+    const user = userEvent.setup();
+    const backend = await openNewOrder(user, 'online');
+    backend.on('POST', VALIDATE).reply(200, null);
+    backend.on('POST', RESERVE).reply(200, 15);
+
+    await fillCustomer(user, CUSTOMER);
+    await user.type(screen.getByLabelText('Piętro (opcjonalne):'), '3');
+    await addDish(user, backend, '1', '2');
+    await save(user, backend);
+
+    expect(backend.requests('POST', RESERVE).map(request => request.body)).toEqual([{
+      name: 'Anna',
+      surname: 'Nowak',
+      phoneNr: '987654321',
+      email: 'anna.nowak@example.pl',
+      floor: 3,
+      restaurantId: '1',
+      orders: [ZUREK_TWICE],
+      address: {city: 'Kraków', street: 'Długa', houseNr: '5', flatNr: '2', postcode: '31-147'},
+      paymentMethod: 'Gotówka',
+    }]);
+  });
+
+  it('shows the backend\'s message under the field it rejects in a new online order', async () => {
+    const user = userEvent.setup();
+    const backend = await openNewOrder(user, 'online');
+    backend.on('POST', VALIDATE).reply(200, null);
+    backend.on('POST', RESERVE).reply(400, {email: 'Podany email jest za długi'});
+
+    await fillCustomer(user, CUSTOMER);
+    await addDish(user, backend, '1', '2');
+    await save(user, backend);
+
+    expect(screen.queryByText('Podany email jest za długi')).not.toBeNull();
+  });
+});
