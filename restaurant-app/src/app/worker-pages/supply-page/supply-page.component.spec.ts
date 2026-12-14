@@ -7,7 +7,13 @@ import {aSupply} from '../../../testing/builders/supply';
 import {FakeBackend} from '../../../testing/fake-backend';
 import {expectNoUnansweredRequests, renderApp} from '../../../testing/render-app';
 
+type User = ReturnType<typeof userEvent.setup>;
+
 const SUPPLIES = '/supply/list/1';
+const SUPPLY = '/supply/';
+const ADD_SUPPLY = '/supply/';
+const NEGATIVE = 'Ilość składnika  nie może być liczbą ujemną';
+const NEGATIVE_SHOWN = 'Ilość składnika nie może być liczbą ujemną';
 
 async function openSupplyPage(): Promise<FakeBackend> {
   const {backend} = await renderApp('/admin/supply', {
@@ -24,6 +30,75 @@ async function openSupplyPage(): Promise<FakeBackend> {
   });
   return backend;
 }
+
+/** An ingredient's row, found by the name in its second cell. */
+function rowOf(name: string): ReturnType<typeof within> {
+  return within(screen.getByRole('cell', {name}).closest('tr')!);
+}
+
+function rows(): string[][] {
+  const table = within(screen.getByRole('table'));
+  return table.getAllByRole('row').slice(1).map((row: HTMLElement) => {
+    const cells = within(row);
+    return [
+      cells.getByRole('rowheader').textContent?.trim() ?? '',
+      cells.getAllByRole('cell')[0].textContent?.trim() ?? '',
+      (cells.getByRole('spinbutton') as HTMLInputElement).value,
+      within(cells.getByRole('combobox')).getByRole('option', {selected: true}).textContent?.trim() ?? '',
+    ];
+  });
+}
+
+async function saveRow(user: User, backend: FakeBackend, name: string): Promise<void> {
+  await user.click(screen.getByRole('button', {name: `Zapisz: ${name}`}));
+  await backend.settled();
+}
+
+async function openAddDialog(user: User): Promise<ReturnType<typeof within>> {
+  await user.click(screen.getByRole('button', {name: 'Dodaj nowy składnik'}));
+  return within(screen.getByRole('dialog'));
+}
+
+interface NewIngredient {
+  name: string;
+  quantity: string;
+  unit: string;
+}
+
+/** Fills the dialog; an empty value leaves the field as it is. */
+async function fillNewIngredient(user: User, values: NewIngredient): Promise<void> {
+  const dialog = within(screen.getByRole('dialog'));
+  if (values.name !== '') {
+    await user.type(dialog.getByLabelText('Nazwa składnika'), values.name);
+  }
+  if (values.quantity !== '') {
+    await user.type(dialog.getByLabelText('Ilość składnika'), values.quantity);
+  }
+  if (values.unit !== '') {
+    const units = dialog.getByRole('combobox', {name: 'Jednostka miary'});
+    await user.selectOptions(units, within(units).getByRole('option', {name: values.unit}));
+  }
+}
+
+async function saveDialog(user: User, backend: FakeBackend): Promise<void> {
+  await user.click(within(screen.getByRole('dialog')).getByRole('button', {name: 'Zapisz'}));
+  await backend.settled();
+}
+
+const BURAKI: NewIngredient = {name: 'Buraki', quantity: '5', unit: 'kg'};
+
+interface Rule {
+  problem: string;
+  values: NewIngredient;
+  message: string;
+}
+
+const RULES: Rule[] = [
+  {problem: 'the name is missing', values: {...BURAKI, name: ''}, message: 'Nazwa składnika jest wymagana'},
+  {problem: 'the quantity is missing', values: {...BURAKI, quantity: ''}, message: 'Ilość składnika jest wymagana'},
+  {problem: 'the quantity is negative', values: {...BURAKI, quantity: '-1'}, message: 'Ilość składnika nie może być liczbą ujemną'},
+  {problem: 'the unit is not chosen', values: {...BURAKI, unit: ''}, message: 'Jednostka miary jest wymagana'},
+];
 
 describe('Supply page', () => {
   afterEach(() => expectNoUnansweredRequests());
@@ -49,5 +124,152 @@ describe('Supply page', () => {
     await user.click(screen.getByRole('button', {name: 'Dodaj nowy składnik'}));
 
     expect(within(screen.getByRole('dialog')).queryByRole('combobox', {name: 'Jednostka miary'})).not.toBeNull();
+  });
+
+  it('lists each ingredient\'s id, name, quantity and unit', async () => {
+    await openSupplyPage();
+
+    expect(rows()).toEqual([['1', 'Mąka', '12.5', 'kg'], ['2', 'Ziemniaki', '40', 'szt']]);
+  });
+
+  it('shows only the ingredients whose name contains the typed text, in any letter case', async () => {
+    const user = userEvent.setup();
+    await openSupplyPage();
+
+    await user.type(screen.getByPlaceholderText('Wpisz nazwę składnika'), 'ZIEM');
+
+    expect(rows().map(row => row[1])).toEqual(['Ziemniaki']);
+  });
+
+  it('sends an ingredient\'s changed quantity and unit when its row is saved', async () => {
+    const user = userEvent.setup();
+    const backend = await openSupplyPage();
+    backend.on('PUT', SUPPLY).reply(200, null);
+
+    await user.clear(rowOf('Mąka').getByRole('spinbutton'));
+    await user.type(rowOf('Mąka').getByRole('spinbutton'), '15');
+    const units = rowOf('Mąka').getByRole('combobox');
+    await user.selectOptions(units, within(units).getByRole('option', {name: 'szt'}));
+    await saveRow(user, backend, 'Mąka');
+
+    expect(backend.requests('PUT', SUPPLY).map(request => request.body))
+      .toEqual([{restaurantId: 1, ingredientId: 1, quantity: 15, unitId: 2, ingredientName: 'Mąka'}]);
+  });
+
+  it('shows the backend\'s message in the row it rejects', async () => {
+    const user = userEvent.setup();
+    const backend = await openSupplyPage();
+    backend.on('PUT', SUPPLY).reply(400, {quantity: NEGATIVE});
+
+    await saveRow(user, backend, 'Ziemniaki');
+
+    expect([rowOf('Ziemniaki').queryByText(NEGATIVE_SHOWN) !== null, rowOf('Mąka').queryByText(NEGATIVE_SHOWN) !== null]).toEqual([true, false]);
+  });
+
+  // BUG? A row's error is stored by its position in the filtered table, so after filtering it shows under another ingredient.
+  it('shows a row\'s error under another ingredient after the list is filtered', async () => {
+    const user = userEvent.setup();
+    const backend = await openSupplyPage();
+    backend.on('PUT', SUPPLY).reply(400, {quantity: NEGATIVE});
+    await saveRow(user, backend, 'Mąka');
+
+    await user.type(screen.getByPlaceholderText('Wpisz nazwę składnika'), 'Ziem');
+
+    expect(rowOf('Ziemniaki').queryByText(NEGATIVE_SHOWN)).not.toBeNull();
+  });
+
+  RULES.forEach(rule => {
+    it(`shows a message and sends nothing when ${rule.problem}`, async () => {
+      const user = userEvent.setup();
+      const backend = await openSupplyPage();
+      await openAddDialog(user);
+
+      await fillNewIngredient(user, rule.values);
+      await saveDialog(user, backend);
+
+      expect(within(screen.getByRole('dialog')).queryByText(rule.message)).not.toBeNull();
+      expect(backend.requests('POST', ADD_SUPPLY)).toEqual([]);
+    });
+  });
+
+  it('sends a new ingredient with its quantity and unit, and closes the dialog', async () => {
+    const user = userEvent.setup();
+    const backend = await openSupplyPage();
+    backend.on('POST', ADD_SUPPLY).reply(200, aSupply({ingredientId: 3, quantity: 5, unitId: 1}));
+    await openAddDialog(user);
+
+    await fillNewIngredient(user, BURAKI);
+    await saveDialog(user, backend);
+
+    expect(backend.requests('POST', ADD_SUPPLY).map(request => request.body))
+      .toEqual([{restaurantId: '1', ingredientName: 'Buraki', quantity: 5, unitId: 1}]);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('shows the backend\'s message under the ingredient name it rejects', async () => {
+    const user = userEvent.setup();
+    const backend = await openSupplyPage();
+    backend.on('POST', ADD_SUPPLY).reply(400, {ingredientName: 'Zaopatrzenie dla tego składnika już istnieje'});
+    await openAddDialog(user);
+
+    await fillNewIngredient(user, {...BURAKI, name: 'Mąka'});
+    await saveDialog(user, backend);
+
+    expect(within(screen.getByRole('dialog')).queryByText('Zaopatrzenie dla tego składnika już istnieje')).not.toBeNull();
+  });
+
+  // BUG? The backend's answer, the new ingredient, is ignored, so it appears in the table only after the page is loaded again.
+  it('does not list a new ingredient after it is saved', async () => {
+    const user = userEvent.setup();
+    const backend = await openSupplyPage();
+    backend.on('POST', ADD_SUPPLY).reply(200, aSupply({ingredientId: 3, quantity: 5, unitId: 1}));
+    await openAddDialog(user);
+
+    await fillNewIngredient(user, BURAKI);
+    await saveDialog(user, backend);
+
+    expect(rows().map(row => row[1])).toEqual(['Mąka', 'Ziemniaki']);
+  });
+
+  // BUG? The dialog's form lives in the page, so it opens again with what was typed before.
+  it('opens the new ingredient dialog with what was typed before', async () => {
+    const user = userEvent.setup();
+    await openSupplyPage();
+    await openAddDialog(user);
+    await fillNewIngredient(user, BURAKI);
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', {name: 'Zamknij'}));
+
+    const dialog = await openAddDialog(user);
+
+    expect((dialog.getByLabelText('Nazwa składnika') as HTMLInputElement).value).toBe('Buraki');
+  });
+
+  // BUG? The backend names the unit's error "unitId", the dialog looks for "unit", so only the form error shows.
+  it('shows only the form error when the backend rejects the unit', async () => {
+    const user = userEvent.setup();
+    const backend = await openSupplyPage();
+    backend.on('POST', ADD_SUPPLY).reply(404, {unitId: 'Jednostka o podanej nazwie nie istnieje'});
+    await openAddDialog(user);
+
+    await fillNewIngredient(user, BURAKI);
+    await saveDialog(user, backend);
+
+    const dialog = within(screen.getByRole('dialog'));
+    expect(dialog.queryByText('Formularz zawiera błędy')).not.toBeNull();
+    expect(dialog.queryByText('Jednostka o podanej nazwie nie istnieje')).toBeNull();
+  });
+
+  // BUG? "Zapisz" stays enabled while the new ingredient is saved, so a double click sends it twice.
+  it('sends a new ingredient twice when Zapisz is clicked twice in quick succession', async () => {
+    const user = userEvent.setup({delay: null});
+    const backend = await openSupplyPage();
+    backend.on('POST', ADD_SUPPLY).reply(400, {ingredientName: 'Zaopatrzenie dla tego składnika już istnieje'});
+    await openAddDialog(user);
+    await fillNewIngredient(user, BURAKI);
+
+    await user.dblClick(within(screen.getByRole('dialog')).getByRole('button', {name: 'Zapisz'}));
+    await backend.settled();
+
+    expect(backend.requests('POST', ADD_SUPPLY).length).toBe(2);
   });
 });
