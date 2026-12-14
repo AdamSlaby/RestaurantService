@@ -13,6 +13,8 @@ import org.springframework.security.web.SecurityFilterChain;
 import pl.restaurant.newsservice.business.exception.RestAccessDeniedHandler;
 import pl.restaurant.newsservice.business.exception.RestAuthenticationEntryPoint;
 
+import static org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher;
+
 @Profile("!test")
 @Configuration
 @EnableWebSecurity
@@ -31,16 +33,16 @@ public class SecurityConfiguration {
                 .formLogin(form -> form.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> requests
-                        .requestMatchers("/v3/api-docs", "/configuration/ui", "/swagger-resources/**",
-                                "/configuration/security", "/swagger-ui.html", "/webjars/**").permitAll()
-                        .requestMatchers("/image/**").permitAll()
-                        .requestMatchers("/info/{id}").permitAll()
-                        .requestMatchers("/list/info").permitAll()
-                        .requestMatchers("/details/{id}").hasAnyRole(Role.ADMIN.toString())
-                        .requestMatchers("/list").hasAnyRole(Role.ADMIN.toString())
-                        .requestMatchers("/").hasAnyRole(Role.ADMIN.toString())
-                        .requestMatchers("/{id}").hasAnyRole(Role.ADMIN.toString())
-                        .requestMatchers("/{id}").hasAnyRole(Role.ADMIN.toString())
+                        .requestMatchers(antMatcher("/v3/api-docs"), antMatcher("/configuration/ui"), antMatcher("/swagger-resources/**"),
+                                antMatcher("/configuration/security"), antMatcher("/swagger-ui.html"), antMatcher("/webjars/**")).permitAll()
+                        .requestMatchers(antMatcher("/image/**")).permitAll()
+                        .requestMatchers(antMatcher("/info/{id}")).permitAll()
+                        .requestMatchers(antMatcher("/list/info")).permitAll()
+                        .requestMatchers(antMatcher("/details/{id}")).hasAnyRole(Role.ADMIN.toString())
+                        .requestMatchers(antMatcher("/list")).hasAnyRole(Role.ADMIN.toString())
+                        .requestMatchers(antMatcher("/")).hasAnyRole(Role.ADMIN.toString())
+                        .requestMatchers(antMatcher("/{id}")).hasAnyRole(Role.ADMIN.toString())
+                        .requestMatchers(antMatcher("/{id}")).hasAnyRole(Role.ADMIN.toString())
                         .anyRequest().permitAll())
                 .oauth2ResourceServer(resourceServer -> resourceServer
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtConverter))
