@@ -9,6 +9,11 @@ spring:
     multipart:
       max-file-size: 5MB
       max-request-size: 6MB
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8080/realms/restaurant}
 
 server:
   tomcat:
@@ -20,3 +25,7 @@ eureka:
   client:
     service-url:
       defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+
+app:
+  keycloak:
+    client-id: news-service

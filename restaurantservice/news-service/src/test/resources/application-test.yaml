@@ -15,12 +15,6 @@ eureka:
     service-url:
       registerWithEureka: false
 
-keycloak:
-  realm: restaurant
-  resource: news-service
-  auth-server-url: http://localhost:8080/
-  ssl-required: external
-  use-resource-role-mappings: true
 
 app:
   file:

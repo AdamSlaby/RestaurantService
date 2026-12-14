@@ -52,6 +52,7 @@ class AuthorizationRulesTest {
         return Stream.of(
                 secured(HttpMethod.GET, "/details/1", "admin"),
                 secured(HttpMethod.POST, "/list", "admin"),
+                secured(HttpMethod.POST, "/", "admin"),
                 // BUG? "/{id}" is listed twice in KeycloakSecurityConf
                 secured(HttpMethod.PATCH, "/1", "admin"),
                 secured(HttpMethod.DELETE, "/1", "admin"),
@@ -66,13 +67,6 @@ class AuthorizationRulesTest {
                 Arguments.of(HttpMethod.GET, "/info/1"),
                 Arguments.of(HttpMethod.GET, "/list/info?pageNr=0"),
                 Arguments.of(HttpMethod.GET, "/v3/api-docs")
-        );
-    }
-
-    static Stream<Arguments> rulesOverriddenByTheAdapter() {
-        return Stream.of(
-                // BUG? "/" is meant for admin only, but the adapter's logout setup permits "/" first
-                Arguments.of(HttpMethod.POST, "/")
         );
     }
 
@@ -104,17 +98,8 @@ class AuthorizationRulesTest {
         assertThat(statusOf(anonymous(method, path))).isNotIn(401, 403);
     }
 
-    @ParameterizedTest(name = "{0} {1}")
-    @MethodSource("rulesOverriddenByTheAdapter")
-    void overriddenRulesAreOpen(HttpMethod method, String path) throws Exception {
-        assertThat(statusOf(anonymous(method, path))).isNotIn(401, 403);
-        for (String role : ROLES)
-            assertThat(statusOf(request(method, path).with(user("user").roles(role)))).as(role).isNotIn(401, 403);
-    }
-
     private static MockHttpServletRequestBuilder anonymous(HttpMethod method, String path) {
-        // without this header the adapter redirects to /sso/login instead of answering 401
-        return request(method, path).header("X-Requested-With", "XMLHttpRequest");
+        return request(method, path);
     }
 
     private int statusOf(MockHttpServletRequestBuilder request) throws Exception {
