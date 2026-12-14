@@ -12,13 +12,17 @@ type User = ReturnType<typeof userEvent.setup>;
 const ORDER_LIST = '/order/list';
 const ONLINE_ORDER = anOrderShortInfo({id: 1, type: 'Online'});
 const RESTAURANT_ORDER = anOrderShortInfo({id: 2, type: 'Restaurant', price: 24, orderDate: '2026-12-14T18:00:00'});
+const COMPLETED_ORDER = anOrderShortInfo({id: 3, type: 'Restaurant', price: 50, orderDate: '2026-07-13T10:00:00', completed: true});
 
-async function openOrdersPage(): Promise<FakeBackend> {
+const OPEN_REQUEST = {restaurantId: '1', isCompleted: null, type: 'Online', sortEvent: null};
+const DATE_SORT = {column: 'orderDate', direction: 0};
+
+async function openOrdersPage(totalElements = 3): Promise<FakeBackend> {
   const {backend} = await renderApp('/admin/orders', {
     session: aSession({role: 'manager', restaurantId: '1'}),
     replies: replies => {
       replies.on('GET', '/restaurant/').reply(200, [aRestaurantShortInfo()]);
-      replies.on('POST', ORDER_LIST).reply(200, {totalElements: 2, orders: [ONLINE_ORDER, RESTAURANT_ORDER]});
+      replies.on('POST', ORDER_LIST).reply(200, {totalElements, orders: [ONLINE_ORDER, RESTAURANT_ORDER, COMPLETED_ORDER]});
     },
   });
   backend.on('GET', '/menu/meal/all').reply(200, [{id: 1, name: 'Żurek', price: 18.5}, {id: 2, name: 'Pierogi ruskie', price: 24}]);
@@ -37,6 +41,39 @@ async function openOrder(user: User, backend: FakeBackend, id: number): Promise<
 async function openNewRestaurantOrder(user: User, backend: FakeBackend): Promise<void> {
   await user.click(screen.getByRole('button', {name: 'Dodaj nowe zamówienie na miejscu'}));
   await backend.settled();
+}
+
+function bodies(backend: FakeBackend): unknown[] {
+  return backend.requests('POST', ORDER_LIST).map(request => request.body);
+}
+
+function lastBody(backend: FakeBackend): unknown {
+  const all = bodies(backend);
+  return all[all.length - 1];
+}
+
+function currentPage(): string | undefined {
+  return screen.getByRole('listitem', {current: 'page'}).textContent?.replace(/\(current\)/, '').trim();
+}
+
+async function goToPage(user: User, backend: FakeBackend, page: string): Promise<void> {
+  await user.click(screen.getByRole('link', {name: page}));
+  await backend.settled();
+}
+
+async function sortByDate(user: User, backend: FakeBackend): Promise<void> {
+  await user.click(screen.getByRole('columnheader', {name: 'Data zamówienia'}));
+  await backend.settled();
+}
+
+async function search(user: User, backend: FakeBackend): Promise<void> {
+  await user.click(screen.getByRole('button', {name: 'Szukaj'}));
+  await backend.settled();
+}
+
+async function choose(user: User, listName: string, option: string): Promise<void> {
+  const list = screen.getByRole('combobox', {name: listName});
+  await user.selectOptions(list, within(list).getByRole('option', {name: option}));
 }
 
 function chosenTable(): string | undefined {
@@ -116,5 +153,136 @@ describe('Worker orders page', () => {
 
     expect(chosenTable()).toBe('Wybierz numer stolika');
     expect(within(screen.getAllByRole('table')[1]).queryByText('Pierogi ruskie')).toBeNull();
+  });
+
+  it('lists the orders with their type, price, Warsaw order time and completion', async () => {
+    await openOrdersPage();
+
+    const rows = ['1', '3'].map(id => {
+      const row = within(screen.getByRole('rowheader', {name: id}).closest('tr')!);
+      return row.getAllByRole('cell').slice(0, 4).map(cell => cell.textContent?.replace(/\s+/g, ' ').trim());
+    });
+    expect(rows).toEqual([['Online', '37,00 zł', '14 gru 2026, 18:30', 'NIE'], ['Restaurant', '50,00 zł', '13 lip 2026, 12:00', 'TAK']]);
+  });
+
+  it('offers editing only for orders not yet completed', async () => {
+    await openOrdersPage();
+
+    expect(screen.queryByRole('button', {name: 'Edytuj zamówienie 2'})).not.toBeNull();
+    expect(screen.queryByRole('button', {name: 'Edytuj zamówienie 3'})).toBeNull();
+  });
+
+  // BUG? The first request goes out before the page number is set, so it asks for page null (NaN in JSON); the backend reads it as 0.
+  it('asks for the online orders of the restaurant with no page number when it opens', async () => {
+    const backend = await openOrdersPage();
+
+    expect(bodies(backend)).toEqual([{...OPEN_REQUEST, pageNr: null}]);
+  });
+
+  it('searches by order id, type, completion and order day', async () => {
+    const user = userEvent.setup();
+    const backend = await openOrdersPage();
+
+    await user.type(screen.getByPlaceholderText('Identyfikator zamówienia'), '12');
+    await choose(user, 'Typ zamówienia', 'Na miejscu');
+    await choose(user, 'Stan realizacji', 'Zrealizowane');
+    await user.type(screen.getByPlaceholderText('Data złożenia zamówienia'), '2026-12-14');
+    await search(user, backend);
+
+    expect(lastBody(backend)).toEqual({
+      restaurantId: '1', orderId: 12, isCompleted: true, orderDate: '2026-12-14T00:00:00.000Z', type: 'Restaurant', sortEvent: null, pageNr: 0,
+    });
+  });
+
+  it('loads the page chosen in the pagination', async () => {
+    const user = userEvent.setup();
+    const backend = await openOrdersPage(25);
+
+    await goToPage(user, backend, '2');
+
+    expect(lastBody(backend)).toEqual({...OPEN_REQUEST, pageNr: 1});
+    expect(currentPage()).toBe('2');
+  });
+
+  it('sorts by order time ascending, then descending, then not at all', async () => {
+    const user = userEvent.setup();
+    const backend = await openOrdersPage();
+
+    await sortByDate(user, backend);
+    await sortByDate(user, backend);
+    await sortByDate(user, backend);
+
+    expect(bodies(backend).map(body => (body as {sortEvent: unknown}).sortEvent))
+      .toEqual([null, DATE_SORT, {column: 'orderDate', direction: 1}, {column: 'orderDate', direction: 2}]);
+  });
+
+  // BUG? Only the sort request carries the sort; paging (and searching) ask for unsorted orders while the column keeps its arrow.
+  it('drops the sort when another page is loaded', async () => {
+    const user = userEvent.setup();
+    const backend = await openOrdersPage(25);
+    await sortByDate(user, backend);
+
+    await goToPage(user, backend, '2');
+
+    expect(lastBody(backend)).toEqual({...OPEN_REQUEST, pageNr: 1});
+    expect(screen.getByRole('columnheader', {name: 'Data zamówienia'}).getAttribute('aria-sort')).toBe('ascending');
+  });
+
+  // BUG? A search asks for the first page but leaves the pagination on the page shown before.
+  it('leaves the pagination on the previous page after a search', async () => {
+    const user = userEvent.setup();
+    const backend = await openOrdersPage(25);
+    await goToPage(user, backend, '2');
+
+    await search(user, backend);
+
+    expect(lastBody(backend)).toEqual({...OPEN_REQUEST, pageNr: 0});
+    expect(currentPage()).toBe('2');
+  });
+
+  // BUG? Reset clears the filters but asks for the page shown instead of the first.
+  it('asks for the page shown instead of the first on Reset', async () => {
+    const user = userEvent.setup();
+    const backend = await openOrdersPage(25);
+    await user.type(screen.getByPlaceholderText('Identyfikator zamówienia'), '12');
+    await goToPage(user, backend, '2');
+
+    await user.click(screen.getByRole('button', {name: 'Reset'}));
+    await backend.settled();
+
+    expect(lastBody(backend)).toEqual({...OPEN_REQUEST, orderId: null, orderDate: null, pageNr: 1});
+  });
+
+  // BUG? Reset asks for unsorted orders but the sorted column keeps its arrow.
+  it('keeps the sort arrow on Reset although the orders come unsorted', async () => {
+    const user = userEvent.setup();
+    const backend = await openOrdersPage();
+    await sortByDate(user, backend);
+
+    await user.click(screen.getByRole('button', {name: 'Reset'}));
+    await backend.settled();
+
+    expect((lastBody(backend) as {sortEvent: unknown}).sortEvent).toBeNull();
+    expect(screen.getByRole('columnheader', {name: 'Data zamówienia'}).getAttribute('aria-sort')).toBe('ascending');
+  });
+
+  it('opens an order\'s details from its row', async () => {
+    const user = userEvent.setup();
+    const backend = await openOrdersPage();
+
+    await openOrder(user, backend, 1);
+
+    expect(screen.queryByRole('heading', {name: 'Dane klienta'})).not.toBeNull();
+  });
+
+  it('closes the order details and keeps the list', async () => {
+    const user = userEvent.setup();
+    const backend = await openOrdersPage();
+    await openOrder(user, backend, 1);
+
+    await user.click(screen.getByRole('button', {name: 'Zamknij detale zamówienia'}));
+
+    expect(screen.queryByRole('heading', {name: 'Dane klienta'})).toBeNull();
+    expect(screen.queryByRole('heading', {name: 'Lista dokonanych zamówień'})).not.toBeNull();
   });
 });
