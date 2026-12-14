@@ -15,15 +15,10 @@ eureka:
     service-url:
       registerWithEureka: false
 
-keycloak:
-  realm: restaurant
-  resource: employee-service
-  auth-server-url: http://localhost:8080/
-  ssl-required: external
-  use-resource-role-mappings: true
-
 app:
   keycloak:
+    server-url: http://localhost:8080/
+    realm: restaurant
     login:
       url: http://localhost:8080/realms/restaurant/protocol/openid-connect/token
     logout:

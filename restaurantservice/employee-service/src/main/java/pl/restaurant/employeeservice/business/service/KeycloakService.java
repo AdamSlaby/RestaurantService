@@ -18,9 +18,9 @@ import java.util.List;
 @Log4j2
 public class KeycloakService {
     private Keycloak keycloak = null;
-    @Value("${keycloak.auth-server-url}")
+    @Value("${app.keycloak.server-url}")
     private String serverUrl;
-    @Value("${keycloak.realm}")
+    @Value("${app.keycloak.realm}")
     private String realm;
     @Value("${app.keycloak.client-secret}")
     private String clientSecret;
