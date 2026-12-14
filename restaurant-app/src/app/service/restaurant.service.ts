@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {HttpClient, HttpHeaders} from "@angular/common/http";
 import {GeneralService} from "./general.service";
-import {Observable} from "rxjs";
+import {Observable, Subject} from "rxjs";
 import {RestaurantInfo} from "../model/restaurant/restaurant-info";
 import {Table} from "../model/table";
 import {Restaurant} from "../model/restaurant/restaurant";
@@ -21,6 +21,8 @@ export class RestaurantService {
   private ADD_RESTAURANT = `${this.COMMON_URL}/new`;
   private UPDATE_RESTAURANT = `${this.COMMON_URL}/`;
   private REMOVE_RESTAURANT_TABLE = `${this.COMMON_URL}/table`;
+
+  readonly restaurantsChanged = new Subject<void>();
 
   constructor(private http: HttpClient) { }
 

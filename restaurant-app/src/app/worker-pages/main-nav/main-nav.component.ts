@@ -1,4 +1,6 @@
-import {AfterViewInit, ChangeDetectorRef, Component, ElementRef, HostListener, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild} from '@angular/core';
+import {of, Subscription} from 'rxjs';
+import {catchError, startWith, switchMap} from 'rxjs/operators';
 import {chosenRestaurantId} from '../../utility/chosen-restaurant';
 import {
   faArrowRightFromBracket,
@@ -27,7 +29,8 @@ import {PageNavigation} from "../../service/page-navigation";
   templateUrl: './main-nav.component.html',
   styleUrls: ['./main-nav.component.scss']
 })
-export class MainNavComponent implements OnInit, AfterViewInit {
+export class MainNavComponent implements OnInit, AfterViewInit, OnDestroy {
+  private readonly subscriptions = new Subscription();
   @ViewChild('menu') private menu?: ElementRef<HTMLUListElement>;
   faBars = faBars;
   faXmark = faXmark;
@@ -57,10 +60,10 @@ export class MainNavComponent implements OnInit, AfterViewInit {
   constructor(private cd: ChangeDetectorRef, private router: Router,
               private restaurantService: RestaurantService,
               private employeeService: EmployeeService, private pageNavigation: PageNavigation) {
-    this.router.events.subscribe(val => {
+    this.subscriptions.add(this.router.events.subscribe(val => {
       let url = this.router.url;
       this.contentHeader = MainNavComponent.getHeader(url);
-    });
+    }));
   }
 
   ngOnInit(): void {
@@ -68,11 +71,18 @@ export class MainNavComponent implements OnInit, AfterViewInit {
     this.innerWidth = window.innerWidth;
     this.innerHeight = window.innerHeight;
     this.restaurantId = chosenRestaurantId();
-    this.restaurantService.getAllRestaurants().subscribe(data => {
-      this.restaurants = data;
-    }, error => {
-      console.error(error);
-    });
+    this.subscriptions.add(this.restaurantService.restaurantsChanged.pipe(
+      startWith(undefined),
+      switchMap(() => this.restaurantService.getAllRestaurants().pipe(
+        catchError(error => {
+          console.error(error);
+          return of(this.restaurants ?? []);
+        }))),
+    ).subscribe(data => this.restaurants = data));
+  }
+
+  ngOnDestroy(): void {
+    this.subscriptions.unsubscribe();
   }
 
   ngAfterViewInit() {

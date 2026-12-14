@@ -3,7 +3,7 @@ import {chosenRestaurantId} from '../../utility/chosen-restaurant';
 import {faInfo, faMinus, faPenToSquare, faPlus} from "@fortawesome/free-solid-svg-icons";
 import {FormBuilder, NgForm, Validators} from "@angular/forms";
 import {RegexPattern} from "../../model/regex-pattern";
-import {Restaurant} from "../../model/restaurant/restaurant";
+import {Restaurant, RestaurantOpeningHour} from "../../model/restaurant/restaurant";
 import {NgbTimeAdapter} from "@ng-bootstrap/ng-bootstrap";
 import {NgbTimeDateAdapter} from "../../adapter/timepicker-adapter";
 import {Table} from "../../model/table";
@@ -28,6 +28,8 @@ export class RestaurantComponent implements OnInit {
   seatsAmount!: any;
   newRestaurant: boolean = false;
   tables!: Table[];
+  openingHours!: RestaurantOpeningHour[];
+  restaurantChosen = chosenRestaurantId() !== null;
   errors: Map<string, string> =  new Map<string, string>();
   restaurantForm = this.fb.group({
     email: [null, [Validators.required, Validators.email]],
@@ -46,15 +48,16 @@ export class RestaurantComponent implements OnInit {
 
   ngOnInit(): void {
     let restaurantId = chosenRestaurantId();
+    if (restaurantId === null) {
+      return;
+    }
     this.loading = true;
     this.restaurantService.getRestaurant(restaurantId).subscribe(data => {
       this.restaurantInfo = data;
-      console.log(this.restaurantInfo);
       this.restaurantInfo.openingHours.forEach(el => {
-        el.fromHour = DateUtility.parseAsUtc(el.fromHour);
-        el.toHour = DateUtility.parseAsUtc(el.toHour);
+        el.fromHour = el.fromHour && DateUtility.parseAsUtc(el.fromHour);
+        el.toHour = el.toHour && DateUtility.parseAsUtc(el.toHour);
       });
-      console.log(this.restaurantInfo);
       this.loading = false;
       this.updateRestaurantFormValues();
     }, error => {
@@ -89,12 +92,13 @@ export class RestaurantComponent implements OnInit {
       postcode: this.restaurantInfo.address.postcode,
     });
     this.tables = this.restaurantInfo.tables;
+    this.openingHours = this.restaurantInfo.openingHours;
   }
 
   onRestaurantFormSubmit() {
     this.errors.clear();
     let restaurant: Restaurant = {
-      restaurantId: this.restaurantInfo.restaurantId,
+      restaurantId: this.newRestaurant ? null : this.restaurantInfo.restaurantId,
       email: this.restaurantForm.get('email')?.value,
       phoneNr: this.restaurantForm.get('phoneNr')?.value,
       deliveryFee: this.restaurantForm.get('deliveryFee')?.value,
@@ -106,15 +110,16 @@ export class RestaurantComponent implements OnInit {
         flatNr: this.restaurantForm.get('flatNr')?.value,
         postcode: this.restaurantForm.get('postcode')?.value,
       },
-      openingHours: this.restaurantInfo.openingHours,
+      openingHours: this.openingHours,
       tables: this.tables,
     };
-    console.log(restaurant);
     this.loading = true;
     if (this.newRestaurant) {
       this.restaurantService.addRestaurant(restaurant).subscribe(response => {
-        this.loading = false
+        this.loading = false;
+        this.startNewRestaurantForm();
         this.isSuccessful = true;
+        this.restaurantService.restaurantsChanged.next();
       }, error => {
         this.errors = new Map(Object.entries(error.error));
         this.restaurantForm.markAsPristine();
@@ -157,8 +162,17 @@ export class RestaurantComponent implements OnInit {
 
   addNewRestaurant() {
     this.newRestaurant = true;
+    this.isSuccessful = false;
+    this.errors.clear();
+    this.startNewRestaurantForm();
+  }
+
+  private startNewRestaurantForm() {
     this.tables = [];
-    this.form.resetForm();
+    this.openingHours = [1, 2, 3, 4, 5, 6, 7]
+      .map((day): RestaurantOpeningHour => ({hourId: null, weekDayNr: day, fromHour: null, toHour: null}));
+    this.form?.resetForm();
+    this.restaurantForm.reset();
   }
 
   editRestaurantData() {
@@ -167,11 +181,7 @@ export class RestaurantComponent implements OnInit {
   }
 
   isErrorsContainsOpeningHour(index: number): boolean {
-    for (let key in this.errors.keys()) {
-      if (key.includes('openingHour[' + index + ']'))
-        return true;
-    }
-    return false;
+    return Array.from(this.errors.keys()).some(key => key.startsWith('openingHours[' + index + ']'));
   }
 
   getRestaurantId(): any {

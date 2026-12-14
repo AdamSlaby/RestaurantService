@@ -124,6 +124,13 @@ const RULES: Rule[] = [
   {field: 'postcode', problem: 'without the hyphen', value: '31019', message: 'Kod pocztowy jest nieprawidłowy'},
 ];
 
+async function openRestaurantPageForAllRestaurants(): Promise<{backend: FakeBackend}> {
+  return renderApp('/admin/restaurant', {
+    session: aSession({role: 'admin', restaurantId: 'null'}),
+    replies: replies => replies.on('GET', '/restaurant/').reply(200, [aRestaurantShortInfo()]),
+  });
+}
+
 describe('Restaurant page', () => {
   afterEach(() => expectNoUnansweredRequests());
 
@@ -297,25 +304,31 @@ describe('Restaurant page', () => {
     await openRestaurantPage();
     await startNewRestaurant(user);
 
-    await user.click(screen.getByRole('button', {name: 'Edytuj dane retauracji'}));
+    await user.click(screen.getByRole('button', {name: 'Edytuj dane restauracji'}));
 
     expect([valueOf('E-mail:'), valueOf('Miasto:')]).toEqual(['krakow@restauracja.example', 'Kraków']);
   });
 
-  // BUG? The backend names opening-hour errors "openingHours[0]…", the page looks for "openingHour[0]…" and checks them with a for…in over a Map, which never runs.
-  it('shows no message under an opening hour the backend rejects', async () => {
+  it('shows the backend\'s message under the opening hour it rejects', async () => {
     const user = userEvent.setup();
     const backend = await openRestaurantPage();
     backend.on('PUT', UPDATE).reply(400, {'openingHours[0].fromHour': 'Godzina otwrcia jest wymagana'});
 
     await save(user, backend);
 
-    expect(screen.queryByText('Formularz zawiera błędy')).not.toBeNull();
-    expect(screen.queryByText('Godzina otwrcia jest wymagana')).toBeNull();
+    expect(screen.queryByText('Godzina otwrcia jest wymagana')).not.toBeNull();
   });
 
-  // BUG? A new restaurant keeps the current restaurant's id and opening hours: the form only swaps its mode.
-  it('sends the current restaurant\'s id and opening hours with a new restaurant', async () => {
+  it('starts a new restaurant with its own empty opening hours', async () => {
+    const user = userEvent.setup();
+    await openRestaurantPage();
+
+    await startNewRestaurant(user);
+
+    expect([timeShown('Poniedziałek: otwarcie'), timeShown('Niedziela: zamknięcie')]).toEqual([':', ':']);
+  });
+
+  it('sends a new restaurant without an id and with its own seven days of opening hours', async () => {
     const user = userEvent.setup();
     const backend = await openRestaurantPage();
     backend.on('POST', ADD).reply(200, null);
@@ -324,12 +337,26 @@ describe('Restaurant page', () => {
     await fill(user, GDANSK);
     await save(user, backend);
 
-    expect(backend.requests('POST', ADD).map(request => request.body as {restaurantId: number; openingHours: unknown[]})
-      .map(body => [body.restaurantId, body.openingHours])).toEqual([[1, STORED_HOURS]]);
+    const sent = backend.requests('POST', ADD).map(request => request.body as {restaurantId: unknown; openingHours: {weekDayNr: number; fromHour: unknown}[]});
+    expect(sent.map(body => [body.restaurantId, body.openingHours.map(day => [day.weekDayNr, day.fromHour])]))
+      .toEqual([[null, [1, 2, 3, 4, 5, 6, 7].map(day => [day, null])]]);
   });
 
-  // BUG? After a new restaurant is saved the form stays a new-restaurant form, so saving again creates a second one.
-  it('creates the new restaurant a second time when it is saved again', async () => {
+  it('empties the form and keeps the confirmation after a new restaurant is saved', async () => {
+    const user = userEvent.setup();
+    const backend = await openRestaurantPage();
+    backend.on('POST', ADD).reply(200, null);
+    backend.on('GET', ALL_RESTAURANTS).reply(200, [aRestaurantShortInfo()]);
+    await startNewRestaurant(user);
+    await fill(user, GDANSK);
+
+    await save(user, backend);
+
+    expect([valueOf('E-mail:'), valueOf('Miasto:')]).toEqual(['', '']);
+    expect(screen.queryByText('Dane zostały zaktualizowane')).not.toBeNull();
+  });
+
+  it('creates nothing more when the emptied new-restaurant form is saved again', async () => {
     const user = userEvent.setup();
     const backend = await openRestaurantPage();
     backend.on('POST', ADD).reply(200, null);
@@ -339,11 +366,10 @@ describe('Restaurant page', () => {
     await save(user, backend);
     await save(user, backend);
 
-    expect(backend.requests('POST', ADD).length).toBe(2);
+    expect(backend.requests('POST', ADD).length).toBe(1);
   });
 
-  // BUG? The worker menu's restaurant list is not loaded again, so a new restaurant cannot be chosen until the page is reloaded.
-  it('does not load the restaurant list again after a new restaurant is saved', async () => {
+  it('loads the worker menu\'s restaurant list again after a new restaurant is saved', async () => {
     const user = userEvent.setup();
     const backend = await openRestaurantPage();
     backend.on('POST', ADD).reply(200, null);
@@ -352,11 +378,10 @@ describe('Restaurant page', () => {
 
     await save(user, backend);
 
-    expect(backend.requests('GET', ALL_RESTAURANTS).length).toBe(1);
+    expect(backend.requests('GET', ALL_RESTAURANTS).length).toBe(2);
   });
 
-  // BUG? "Zapisz" stays enabled while the restaurant is saved, so a double click sends it twice.
-  it('sends the restaurant twice when Zapisz is clicked twice in quick succession', async () => {
+  it('sends the restaurant once when Zapisz is clicked twice in quick succession', async () => {
     const user = userEvent.setup({delay: null});
     const backend = await openRestaurantPage();
     backend.on('PUT', UPDATE).reply(200, null);
@@ -364,20 +389,23 @@ describe('Restaurant page', () => {
     await user.dblClick(screen.getByRole('button', {name: 'Zapisz'}));
     await backend.settled();
 
-    expect(backend.requests('PUT', UPDATE).length).toBe(2);
+    expect(backend.requests('PUT', UPDATE).length).toBe(1);
   });
 
-  // BUG? With "Wszystkie" chosen the page asks for the details of restaurant "null" and shows an empty form without a word.
-  it('asks for the details of restaurant null when an admin sees all restaurants', async () => {
-    const {backend} = await renderApp('/admin/restaurant', {
-      session: aSession({role: 'admin', restaurantId: 'null'}),
-      replies: replies => {
-        replies.on('GET', '/restaurant/').reply(200, [aRestaurantShortInfo()]);
-        replies.on('GET', '/restaurant/details/null').reply(400, null);
-      },
-    });
+  it('asks an admin seeing all restaurants to choose one and asks for no details', async () => {
+    const {backend} = await openRestaurantPageForAllRestaurants();
 
-    expect(backend.requests('GET', '/restaurant/details/null').length).toBe(1);
-    expect(valueOf('E-mail:')).toBe('');
+    expect(screen.queryByText('Wybierz restaurację z listy u góry, aby zobaczyć jej dane, albo dodaj nową restaurację.')).not.toBeNull();
+    expect(backend.requests('GET', '/restaurant/details/null')).toEqual([]);
+  });
+
+  it('lets an admin seeing all restaurants add a new one but not edit', async () => {
+    const user = userEvent.setup();
+    await openRestaurantPageForAllRestaurants();
+
+    await startNewRestaurant(user);
+
+    expect(screen.queryByLabelText('E-mail:')).not.toBeNull();
+    expect((screen.getByRole('button', {name: 'Edytuj dane restauracji'}) as HTMLButtonElement).disabled).toBe(true);
   });
 });
