@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.apache.logging.log4j.Level;
 import org.springframework.stereotype.Service;
+import org.springframework.util.Assert;
 import pl.restaurant.restaurantservice.api.mapper.*;
 import pl.restaurant.restaurantservice.api.request.OpeningHour;
 import pl.restaurant.restaurantservice.api.request.Restaurant;
@@ -19,8 +20,6 @@ import javax.transaction.Transactional;
 import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
-
-import static org.hibernate.validator.internal.util.Contracts.assertNotNull;
 
 @Service
 @Log4j2
@@ -59,7 +58,7 @@ public class RestaurantServiceImpl implements RestaurantService {
                     .map(RestaurantTableEntity::getTable)
                     .collect(Collectors.toList());
             for (FoodTableEntity table:tables) {
-                assertNotNull(restTables);
+                Assert.notNull(restTables, "must not be null");
                 if (!restTables.contains(table)) {
                     restaurantTableRepo.save(RestaurantTableMapper.mapToData(restaurant, table));
                     return TableMapper.mapDataToObject(table);
