@@ -23,8 +23,9 @@ conventions they approved.
 4. Run the suite, including the timezone runs if anything touches dates.
 5. Run the mutation check where the rules in
    [references/mutation-check.md](references/mutation-check.md) ask for it: the full
-   check for test commits; none for fixes that turn a `// BUG?` test around; one manual
-   check for small fixes.
+   check for test commits, except `// BUG?` tests whose fix is already decided; for fixes
+   that turn `// BUG?` tests around, one run of the new tests against the old code; one
+   manual check for small fixes.
 6. Report: what was added, what the checks printed, the mutation table, and every
    `// BUG?` found.
 

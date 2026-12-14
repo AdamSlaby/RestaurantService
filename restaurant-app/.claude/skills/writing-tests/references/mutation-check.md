@@ -6,14 +6,15 @@ test fails, and restore the code.
 
 ## 0. When to run it
 
-Each mutation costs a full rebuild of the test bundle (about 20 seconds); running only
-the affected spec (`ng test --include`) is no faster, and Karma's watch mode saves only
-about a quarter. So the owner limits how often it runs:
+Each mutation costs a full rebuild and run of the suite (about 20 seconds at step 0.6,
+about 80 seconds by step 0.7 with some 600 tests); running only the affected spec
+(`ng test --include`) was no faster when measured at 0.6, and Karma's watch mode saves
+only about a quarter. So the owner limits how often it runs:
 
 | Commit | Check |
 |---|---|
 | Test commit (`test:`), new or changed tests | Full check with the script: one mutation per test, report table |
-| Fix that turns a `// BUG?` test around (`fix:`) | None. The test already failed against the old code when it was written as a `// BUG?` test; say so in the report |
+| Fix that turns a `// BUG?` test around (`fix:`) | No mutations. Run the suite once with the old production code (test changes kept): every rewritten and new test must fail; one that passes there trivially gets a manual check against a partial fix. This run is what proves the `// BUG?` tests whose fix was decided in advance (see below) |
 | Small fix that adds one or two tests (a11y names, a label) | One manual check: undo the fix, run once, confirm the new tests fail, restore |
 | Only names or comments of tests changed | None |
 
@@ -24,8 +25,12 @@ step C1; review it then, when a rebuild is much faster):
 - Table-driven validation tests (one generated `it` per rule): mutate two rows per table,
   one "missing" rule and one format rule. Each row asserts its own message, which only
   its validator produces; the two rows prove that the table and its helper work.
-- Every other test, every `// BUG?` test (with its likely fix) and every accessibility
-  test keeps its mutation.
+- Every other test and every accessibility test keeps its mutation.
+- A `// BUG?` test whose fix the owner has already decided (to come in the next fix
+  commit) gets no mutation: it lives only until that commit, and the fix commit's run
+  against the old code proves it with the real fix (owner's decision, 2026-12-15).
+- A `// BUG?` test that stays unfixed, or whose fix is not decided yet, keeps its
+  mutation (its likely fix): nothing else proves it.
 
 Do not batch several mutations into one run (owner's decision): a test could then fail
 because of another mutation in the batch. Run a long check in the background and

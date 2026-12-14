@@ -346,7 +346,7 @@ A test is worth keeping only if it fails when the behaviour it names is broken. 
 
 ### Proving a test can fail
 
-Coverage numbers do not show this, so each test step includes a manual mutation check (how often and how exactly: the `writing-tests` skill, `references/mutation-check.md`; the full check for test commits, none for fixes that turn a `// BUG?` test around, one manual check for small fixes, no batching of mutations):
+Coverage numbers do not show this, so each test step includes a manual mutation check (how often and how exactly: the `writing-tests` skill, `references/mutation-check.md`; the full check for test commits, with no mutation for `// BUG?` tests whose fix is already decided; for fixes that turn `// BUG?` tests around, one run of the new tests against the old code instead; one manual check for small fixes; no batching of mutations):
 
 1. For every test, make the smallest production change that breaks the behaviour in its name (remove the validator, change the URL, drop a field from the request body, invert a condition).
 2. Run the suite and confirm that this test fails, with a message that points at the problem.
