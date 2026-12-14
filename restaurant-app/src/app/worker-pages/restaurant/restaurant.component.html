@@ -247,9 +247,9 @@
 
             <div *ngIf="restaurantInfo" class="row m-0">
               <div *ngFor="let hour of restaurantInfo.openingHours; index as i" class="col-md-6 mb-2 mb-md-4">
-                <label class="fw-bolder" for="monday">{{(i + 1) | day}}:</label>
-                <div class="d-flex justify-content-start align-items-start" id="monday">
-                  <div class="position-relative">
+                <span class="fw-bolder d-inline-block" [id]="'openingDay' + i">{{(i + 1) | day}}:</span>
+                <div class="d-flex justify-content-start align-items-start" role="group" [attr.aria-labelledby]="'openingDay' + i">
+                  <div class="position-relative" role="group" [attr.aria-label]="((i + 1) | day) + ': otwarcie'">
                     <ngb-timepicker [ngModelOptions]="{standalone: true}"
                                     [(ngModel)]="restaurantInfo.openingHours[i].fromHour"></ngb-timepicker>
                   </div>
@@ -258,7 +258,7 @@
                       -
                     </div>
                   </div>
-                  <div class="position-relative">
+                  <div class="position-relative" role="group" [attr.aria-label]="((i + 1) | day) + ': zamknięcie'">
                     <ngb-timepicker [ngModelOptions]="{standalone: true}"
                                     [(ngModel)]="restaurantInfo.openingHours[i].toHour"></ngb-timepicker>
                   </div>
@@ -285,6 +285,7 @@
                   </div>
                   <div style="flex: 0">
                     <button type="button" class="btn btn-outline-danger" (click)="removeTable(i)"
+                            [attr.aria-label]="'Usuń stolik nr ' + table.id"
                             style="border-bottom-left-radius: 0; border-top-left-radius: 0">
                       <fa-icon [icon]="faMinus"></fa-icon>
                     </button>
@@ -295,7 +296,7 @@
                 <div class="input-group">
                   <input type="number" placeholder="Wpisz liczbę miejsc" class="form-control"
                          [(ngModel)]="seatsAmount" [ngModelOptions]="{standalone: true}">
-                  <button type="button" class="btn btn-outline-success" (click)="addTable()">
+                  <button type="button" class="btn btn-outline-success" (click)="addTable()" aria-label="Dodaj stolik">
                     <fa-icon [icon]="faPlus"></fa-icon>
                   </button>
                 </div>
