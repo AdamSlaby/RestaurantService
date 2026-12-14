@@ -7,7 +7,8 @@
         <h4 class="text-center pt-2">Detale zamówienia</h4>
       </div>
       <div>
-        <fa-icon (click)="closeComponent()" style="font-size: 1.5rem;cursor: pointer" [icon]="faXmark"></fa-icon>
+        <button type="button" class="close-details" aria-label="Zamknij detale zamówienia" (click)="closeComponent()"
+                style="font-size: 1.5rem"><fa-icon [icon]="faXmark"></fa-icon></button>
       </div>
     </div>
 
@@ -112,7 +113,7 @@
               <select class="form-select" id="citySelect"
                       [ngClass]="{ 'is-invalid': form.submitted && fo['city'].errors ||
                       (errors.has('address.city') && fo['city'].pristine) }"
-                      formControlName="city" aria-label="City select">
+                      formControlName="city">
                 <option disabled hidden [selected]="fo['city'].value === null" ngValue="">Wybierz miasto</option>
                 <option *ngFor="let city of availableCities" [ngValue]="city">{{city}}</option>
               </select>
@@ -224,12 +225,12 @@
 
           <div class="row m-0">
             <div class="mb-2 mb-md-4 col-md-6">
-              <label class="d-block" for="orderDate">Metoda płatności:</label>
+              <span class="d-block">Metoda płatności:</span>
               <span style="font-size: 1rem">{{fo['paymentMethod'].value}}</span>
             </div>
 
             <div *ngIf="!newOrder && _orderInfo" class="mb-2 mb-md-4 col-md-6">
-              <label class="d-block" for="orderDate">Stan realizacji płatnośći:</label>
+              <span class="d-block">Stan realizacji płatnośći:</span>
               <span style="font-size: 1rem">{{_orderInfo.paid ? 'Zapłacone' : 'Niezapłacone'}}</span>
             </div>
           </div>
@@ -240,14 +241,14 @@
 
             <div class="row m-0">
               <div *ngIf="_orderInfo" class="mb-2 mb-md-4 col-md-6">
-                <label class="d-block" for="orderDate">Data zamówienia:</label>
+                <span class="d-block">Data zamówienia:</span>
                 <span id="orderDate">
                 {{_orderInfo.orderDate | zonedTime}}
               </span>
               </div>
 
               <div *ngIf="_orderInfo" class="mb-2 mb-md-4 col-md-6">
-                <label class="d-block" for="deliveryDate">Data realizacji zamówienia:</label>
+                <span class="d-block">Data realizacji zamówienia:</span>
                 <span id="deliveryDate">
                 <ng-container *ngIf="_orderInfo.deliveryDate !== null">
                   {{_orderInfo.deliveryDate | zonedTime}}
@@ -259,14 +260,14 @@
               </div>
 
               <div *ngIf="_orderInfo" class="mb-2 mb-md-4 col-md-6">
-                <label class="d-block" for="price">Całkowity koszt zamówienia:</label>
+                <span class="d-block">Całkowity koszt zamówienia:</span>
                 <span id="price">
                   {{_orderInfo.price | currency:'PLN':'symbol-narrow':'1.2-2':'pl-PL'}}
                 </span>
               </div>
 
               <div *ngIf="_orderInfo" class="mb-2 mb-md-4 col-md-6">
-                <label class="d-block" for="restaurant">Lokal zamówienia:</label>
+                <span class="d-block">Lokal zamówienia:</span>
                 <span id="restaurant">
                   {{_orderInfo.restaurantInfo.city}}, ul. {{_orderInfo.restaurantInfo.street}}
                 </span>
@@ -297,8 +298,9 @@
                 </td>
                 <td>{{order.price | currency:'PLN':'symbol-narrow':'1.2-2':'pl-PL'}}</td>
                 <td *ngIf="_orderInfo === null">
-                  <fa-icon style="cursor: pointer" class="text-danger" placement="top" ngbTooltip="Usuń"
-                           (click)="removeDish(i, fo)" [icon]="faXmark"></fa-icon>
+                  <button type="button" class="row-action text-danger" placement="top" ngbTooltip="Usuń"
+                          [attr.aria-label]="'Usuń: ' + order.name"
+                          (click)="removeDish(i, fo)"><fa-icon [icon]="faXmark"></fa-icon></button>
                 </td>
               </tr>
               </tbody>
@@ -367,14 +369,14 @@
           <div class="row m-0">
             <ng-container *ngIf="!newOrder">
               <div *ngIf="_orderInfo" class="mb-2 mb-md-4 col-md-6">
-                <label class="d-block" for="restaurantOrderDate">Data zamówienia:</label>
+                <span class="d-block">Data zamówienia:</span>
                 <span id="restaurantOrderDate">
                   {{_orderInfo.orderDate | zonedTime}}
                 </span>
               </div>
 
               <div class="mb-2 mb-md-4 col-md-6">
-                <label class="d-block" for="restaurantDeliveryDate">Data realizacji zamówienia:</label>
+                <span class="d-block">Data realizacji zamówienia:</span>
                 <span id="restaurantDeliveryDate">
                 <ng-container *ngIf="_orderInfo && _orderInfo.deliveryDate !== null">
                   {{_orderInfo.deliveryDate | zonedTime}}
@@ -386,14 +388,14 @@
               </div>
 
               <div *ngIf="_orderInfo" class="mb-2 mb-md-4 col-md-6">
-                <label class="d-block" for="restaurantPrice">Całkowity koszt zamówienia:</label>
+                <span class="d-block">Całkowity koszt zamówienia:</span>
                 <span id="restaurantPrice">
                   {{_orderInfo.price | currency:'PLN':'symbol-narrow':'1.2-2':'pl-PL'}}
                 </span>
               </div>
 
               <div *ngIf="_orderInfo" class="mb-2 mb-md-4 col-md-6">
-                <label class="d-block" for="_restaurant">Lokal zamówienia:</label>
+                <span class="d-block">Lokal zamówienia:</span>
                 <span id="_restaurant">
                   {{_orderInfo.restaurantInfo.city}}, ul. {{_orderInfo.restaurantInfo.street}}
                 </span>
@@ -404,7 +406,7 @@
               <label for="tableSelect">Numer stolika:</label>
               <select class="form-select" id="tableSelect"
                       [ngClass]="{ 'is-invalid': form2.submitted && fr['tableId'].errors}"
-                      formControlName="tableId" aria-label="Table select">
+                      formControlName="tableId">
                 <option disabled hidden [selected]="!fr['tableId'].value" ngValue="">Wybierz numer stolika</option>
                 <option *ngFor="let tableId of tables" [ngValue]="tableId">Stolik nr {{tableId}}</option>
               </select>
@@ -442,8 +444,9 @@
                 </td>
                 <td>{{order.price | currency:'PLN':'symbol-narrow':'1.2-2':'pl-PL'}}</td>
                 <td *ngIf="_orderInfo === null">
-                  <fa-icon style="cursor: pointer" class="text-danger" placement="top" ngbTooltip="Usuń"
-                           (click)="removeDish(i, fr)" [icon]="faXmark"></fa-icon>
+                  <button type="button" class="row-action text-danger" placement="top" ngbTooltip="Usuń"
+                          [attr.aria-label]="'Usuń: ' + order.name"
+                          (click)="removeDish(i, fr)"><fa-icon [icon]="faXmark"></fa-icon></button>
                 </td>
               </tr>
               </tbody>

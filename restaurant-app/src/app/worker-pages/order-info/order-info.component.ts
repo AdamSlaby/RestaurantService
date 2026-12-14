@@ -35,16 +35,13 @@ export class OrderInfoComponent implements OnInit {
     if (typeof value === 'string') {
       this.newOrder = true;
       this.showOnlineForm = value === 'Online';
-      setTimeout(() => {
-        if (this.showOnlineForm) {
-          this.onlineForm.resetForm();
-          this.onlineOrderForm.patchValue({paymentMethod: PaymentMethod.CASH, orders: []});
-        }
-        else {
-          this.restaurantForm.resetForm();
-          this.restaurantOrderForm.patchValue({orders: [], tableId: ''});
-        }
-      }, 100);
+      if (this.showOnlineForm) {
+        this.onlineForm?.resetForm();
+        this.onlineOrderForm.reset({paymentMethod: PaymentMethod.CASH, orders: []});
+      } else {
+        this.restaurantForm?.resetForm();
+        this.restaurantOrderForm.reset({orders: [], tableId: ''});
+      }
     } else {
       this.showOnlineForm = value.type === 'Online';
       if (value.type === 'Online')
