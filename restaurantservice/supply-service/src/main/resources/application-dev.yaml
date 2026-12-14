@@ -17,10 +17,3 @@ spring:
 
 hibernate:
   dialect: org.hibernate.dialect.MySQL8Dialect
-
-keycloak:
-  realm: restaurant
-  resource: supply-service
-  auth-server-url: ${KEYCLOAK_URL:http://localhost:8080/}
-  ssl-required: external
-  use-resource-role-mappings: true
