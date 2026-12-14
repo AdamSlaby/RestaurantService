@@ -166,16 +166,40 @@ describe('Supply page', () => {
     expect([rowOf('Ziemniaki').queryByText(NEGATIVE_SHOWN) !== null, rowOf('Mąka').queryByText(NEGATIVE_SHOWN) !== null]).toEqual([true, false]);
   });
 
-  // BUG? A row's error is stored by its position in the filtered table, so after filtering it shows under another ingredient.
-  it('shows a row\'s error under another ingredient after the list is filtered', async () => {
+  it('keeps a row\'s error under its own ingredient while the list is filtered', async () => {
     const user = userEvent.setup();
     const backend = await openSupplyPage();
     backend.on('PUT', SUPPLY).reply(400, {quantity: NEGATIVE});
     await saveRow(user, backend, 'Mąka');
+    const filter = screen.getByPlaceholderText('Wpisz nazwę składnika');
 
-    await user.type(screen.getByPlaceholderText('Wpisz nazwę składnika'), 'Ziem');
+    await user.type(filter, 'Ziem');
+    const whileFiltered = rowOf('Ziemniaki').queryByText(NEGATIVE_SHOWN);
+    await user.clear(filter);
 
-    expect(rowOf('Ziemniaki').queryByText(NEGATIVE_SHOWN)).not.toBeNull();
+    expect(whileFiltered).toBeNull();
+    expect(rowOf('Mąka').queryByText(NEGATIVE_SHOWN)).not.toBeNull();
+  });
+
+  it('announces a saved row to screen readers', async () => {
+    const user = userEvent.setup();
+    const backend = await openSupplyPage();
+    backend.on('PUT', SUPPLY).reply(200, null);
+
+    await saveRow(user, backend, 'Mąka');
+
+    expect(screen.getByRole('status').textContent?.trim()).toBe('Zapisano: Mąka');
+  });
+
+  it('clears the saved announcement when the row is changed again', async () => {
+    const user = userEvent.setup();
+    const backend = await openSupplyPage();
+    backend.on('PUT', SUPPLY).reply(200, null);
+    await saveRow(user, backend, 'Mąka');
+
+    await user.type(rowOf('Mąka').getByRole('spinbutton'), '0');
+
+    expect(screen.getByRole('status').textContent?.trim()).toBe('');
   });
 
   RULES.forEach(rule => {
@@ -218,8 +242,7 @@ describe('Supply page', () => {
     expect(within(screen.getByRole('dialog')).queryByText('Zaopatrzenie dla tego składnika już istnieje')).not.toBeNull();
   });
 
-  // BUG? The backend's answer, the new ingredient, is ignored, so it appears in the table only after the page is loaded again.
-  it('does not list a new ingredient after it is saved', async () => {
+  it('lists a new ingredient after it is saved', async () => {
     const user = userEvent.setup();
     const backend = await openSupplyPage();
     backend.on('POST', ADD_SUPPLY).reply(200, aSupply({ingredientId: 3, quantity: 5, unitId: 1}));
@@ -228,11 +251,10 @@ describe('Supply page', () => {
     await fillNewIngredient(user, BURAKI);
     await saveDialog(user, backend);
 
-    expect(rows().map(row => row[1])).toEqual(['Mąka', 'Ziemniaki']);
+    expect(rows()).toEqual([['1', 'Mąka', '12.5', 'kg'], ['2', 'Ziemniaki', '40', 'szt'], ['3', 'Buraki', '5', 'kg']]);
   });
 
-  // BUG? The dialog's form lives in the page, so it opens again with what was typed before.
-  it('opens the new ingredient dialog with what was typed before', async () => {
+  it('opens the new ingredient dialog empty every time', async () => {
     const user = userEvent.setup();
     await openSupplyPage();
     await openAddDialog(user);
@@ -241,11 +263,22 @@ describe('Supply page', () => {
 
     const dialog = await openAddDialog(user);
 
-    expect((dialog.getByLabelText('Nazwa składnika') as HTMLInputElement).value).toBe('Buraki');
+    expect((dialog.getByLabelText('Nazwa składnika') as HTMLInputElement).value).toBe('');
   });
 
-  // BUG? The backend names the unit's error "unitId", the dialog looks for "unit", so only the form error shows.
-  it('shows only the form error when the backend rejects the unit', async () => {
+  it('opens the new ingredient dialog without an earlier row\'s error', async () => {
+    const user = userEvent.setup();
+    const backend = await openSupplyPage();
+    backend.on('PUT', SUPPLY).reply(400, {quantity: NEGATIVE});
+    await saveRow(user, backend, 'Mąka');
+
+    const dialog = await openAddDialog(user);
+
+    expect(dialog.queryByRole('heading', {name: 'Dodaj nowy składnik'})).not.toBeNull();
+    expect(dialog.queryByText('Formularz zawiera błędy')).toBeNull();
+  });
+
+  it('shows the backend\'s message under the unit it rejects', async () => {
     const user = userEvent.setup();
     const backend = await openSupplyPage();
     backend.on('POST', ADD_SUPPLY).reply(404, {unitId: 'Jednostka o podanej nazwie nie istnieje'});
@@ -254,13 +287,10 @@ describe('Supply page', () => {
     await fillNewIngredient(user, BURAKI);
     await saveDialog(user, backend);
 
-    const dialog = within(screen.getByRole('dialog'));
-    expect(dialog.queryByText('Formularz zawiera błędy')).not.toBeNull();
-    expect(dialog.queryByText('Jednostka o podanej nazwie nie istnieje')).toBeNull();
+    expect(within(screen.getByRole('dialog')).queryByText('Jednostka o podanej nazwie nie istnieje')).not.toBeNull();
   });
 
-  // BUG? "Zapisz" stays enabled while the new ingredient is saved, so a double click sends it twice.
-  it('sends a new ingredient twice when Zapisz is clicked twice in quick succession', async () => {
+  it('sends a new ingredient once when Zapisz is clicked twice in quick succession', async () => {
     const user = userEvent.setup({delay: null});
     const backend = await openSupplyPage();
     backend.on('POST', ADD_SUPPLY).reply(400, {ingredientName: 'Zaopatrzenie dla tego składnika już istnieje'});
@@ -270,6 +300,6 @@ describe('Supply page', () => {
     await user.dblClick(within(screen.getByRole('dialog')).getByRole('button', {name: 'Zapisz'}));
     await backend.settled();
 
-    expect(backend.requests('POST', ADD_SUPPLY).length).toBe(2);
+    expect(backend.requests('POST', ADD_SUPPLY).length).toBe(1);
   });
 });

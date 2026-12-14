@@ -21,7 +21,8 @@ export class SupplyPageComponent implements OnInit {
   supplies!: SupplyInfo[];
   suppliesCopy!: SupplyInfo[];
   loading: boolean = false;
-  correctSupply!: number;
+  savedSupplyId: number | null = null;
+  saveStatus = '';
   ingredients!: Map<number, String>;
   errors: Map<string, string> = new Map<string, string>();
   units!: Unit[];
@@ -64,26 +65,33 @@ export class SupplyPageComponent implements OnInit {
   }
 
   open(content: any) {
+    this.supplyForm.reset();
+    this.errors.clear();
     this.modalService.open(content, {}).result.then(() => {}).catch(() => {});
   }
 
   filterIngredientList() {
-    this.suppliesCopy = [...this.supplies];
+    this.clearSaveMark();
+    const typed = (this.chosenIngredient ?? '').toLowerCase();
     this.suppliesCopy = this.supplies
-          .filter(el => el.ingredientName.toLocaleLowerCase().includes(this.chosenIngredient.toLowerCase()));
+          .filter(el => el.ingredientName.toLocaleLowerCase().includes(typed));
+  }
+
+  clearSaveMark() {
+    this.savedSupplyId = null;
+    this.saveStatus = '';
   }
 
   saveSupplyState(index: number) {
-    this.correctSupply = -1;
+    const supply = this.suppliesCopy[index];
+    this.clearSaveMark();
     this.errors.clear();
-    console.log(this.suppliesCopy[index]);
-    this.supplyService.updateSupply(this.suppliesCopy[index]).subscribe(data => {
-      this.correctSupply = index;
+    this.supplyService.updateSupply(supply).subscribe(data => {
+      this.savedSupplyId = supply.ingredientId;
+      this.saveStatus = 'Zapisano: ' + supply.ingredientName;
     }, error => {
       console.error(error);
-      this.errors = new Map(Object.entries(error.error));
-      let copy = new Map<string, string>(this.errors);
-      copy.forEach((v, k) => this.errors.set(k + index, v));
+      this.errors = new Map(Object.entries(error.error ?? {}).map(([k, v]) => [k + supply.ingredientId, v as string]));
     });
   }
 
@@ -98,9 +106,11 @@ export class SupplyPageComponent implements OnInit {
     this.loading = true;
     this.supplyService.addSupply(supply).subscribe(data => {
       this.loading = false;
+      this.supplies.push({...data, ingredientName: supply.ingredientName});
+      this.filterIngredientList();
       modal.close();
     }, error => {
-        this.errors = new Map(Object.entries(error.error));
+        this.errors = new Map(Object.entries(error.error ?? {}).map(([k, v]) => [k === 'unitId' ? 'unit' : k, v as string]));
         this.supplyForm.markAsPristine();
         this.loading = false;
         console.error(error);
