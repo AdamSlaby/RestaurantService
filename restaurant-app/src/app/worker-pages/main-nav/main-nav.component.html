@@ -130,7 +130,7 @@
       </div>
       <hr class="my-0">
       <div class="overflow-auto" [style.height.px]="contentHeight">
-        <router-outlet></router-outlet>
+        <ng-container *ngFor="let key of [outletKey]"><router-outlet></router-outlet></ng-container>
       </div>
     </div>
   </div>

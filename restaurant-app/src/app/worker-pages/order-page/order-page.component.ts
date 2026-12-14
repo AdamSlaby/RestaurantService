@@ -1,4 +1,5 @@
 import {Component, OnInit, QueryList, ViewChildren} from '@angular/core';
+import {chosenRestaurantId} from '../../utility/chosen-restaurant';
 import {faPlus, faEye, faPenToSquare} from "@fortawesome/free-solid-svg-icons";
 import {NgbCalendar, NgbDateAdapter, NgbDateStruct} from "@ng-bootstrap/ng-bootstrap";
 import {SortEvent} from "../../model/sort-event";
@@ -32,6 +33,7 @@ export class OrderPageComponent implements OnInit {
   selectedOrder!: OrderShortInfo | any;
   showOrderDetails: boolean = false;
   orderList!: OrderListView;
+  restaurantChosen = chosenRestaurantId() !== null;
   sortEvent: SortEvent | null = null;
 
   constructor(private orderService: OrderService) {
@@ -121,7 +123,7 @@ export class OrderPageComponent implements OnInit {
 
   get filters() {
     return {
-      restaurantId: localStorage.getItem('restaurantId'),
+      restaurantId: chosenRestaurantId(),
       orderId: this.chosenOrder,
       isCompleted: this.isCompleted,
       orderDate: this.chosenDate,

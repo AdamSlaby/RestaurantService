@@ -1,4 +1,5 @@
 import {AfterViewInit, ChangeDetectorRef, Component, ElementRef, HostListener, OnInit, ViewChild} from '@angular/core';
+import {chosenRestaurantId} from '../../utility/chosen-restaurant';
 import {
   faArrowRightFromBracket,
   faBars,
@@ -50,6 +51,7 @@ export class MainNavComponent implements OnInit, AfterViewInit {
   contentHeight!: number;
   navItemWidth!: number;
   restaurantId!: any;
+  outletKey = 0;
   restaurants!: RestaurantShortInfo[]
 
   constructor(private cd: ChangeDetectorRef, private router: Router,
@@ -65,7 +67,7 @@ export class MainNavComponent implements OnInit, AfterViewInit {
     this.isNavCollapsed = true;
     this.innerWidth = window.innerWidth;
     this.innerHeight = window.innerHeight;
-    this.restaurantId = localStorage.getItem('restaurantId') === 'null' ? null : localStorage.getItem('restaurantId');
+    this.restaurantId = chosenRestaurantId();
     this.restaurantService.getAllRestaurants().subscribe(data => {
       this.restaurants = data;
     }, error => {
@@ -151,6 +153,7 @@ export class MainNavComponent implements OnInit, AfterViewInit {
 
   changeRestaurantId() {
     localStorage.setItem('restaurantId', this.restaurantId + '');
+    this.outletKey++;
   }
 
   isAdmin() {

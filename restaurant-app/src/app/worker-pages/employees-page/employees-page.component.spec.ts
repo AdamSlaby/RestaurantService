@@ -105,6 +105,19 @@ describe('Employees page', () => {
     expect(rows).toEqual([['1', 'Kowalski', 'Jan', 'Kelner'], ['2', 'Nowak', 'Anna', 'Kucharz']]);
   });
 
+  it('asks for the employees of all restaurants when an admin sees all restaurants', async () => {
+    const {backend} = await renderApp('/admin/employees', {
+      session: aSession({role: 'admin', restaurantId: 'null'}),
+      replies: replies => {
+        replies.on('GET', '/restaurant/').reply(200, [aRestaurantShortInfo()]);
+        replies.on('GET', '/employee/workstation').reply(200, [{id: 1, name: 'Kelner'}, {id: 2, name: 'Kucharz'}]);
+        replies.on('POST', EMPLOYEES).reply(200, {totalElements: 0, employees: []});
+      },
+    });
+
+    expect(bodies(backend)).toEqual([{...FIRST_REQUEST, restaurantId: null}]);
+  });
+
   it('asks for the active employees of the employee\'s restaurant when it opens', async () => {
     const backend = await openEmployeesPage();
 

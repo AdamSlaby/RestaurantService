@@ -103,6 +103,19 @@ const RULES: Rule[] = [
 describe('Supply page', () => {
   afterEach(() => expectNoUnansweredRequests());
 
+  it('asks an admin seeing all restaurants to choose one and asks for no stock', async () => {
+    const {backend} = await renderApp('/admin/supply', {
+      session: aSession({role: 'admin', restaurantId: 'null'}),
+      replies: replies => {
+        replies.on('GET', '/restaurant/').reply(200, [aRestaurantShortInfo()]);
+        replies.on('GET', '/supply/unit/').reply(200, [{id: 1, name: 'kg'}]);
+      },
+    });
+
+    expect(screen.queryByText('Wybierz restaurację z listy u góry, aby zobaczyć stan składników.')).not.toBeNull();
+    expect(backend.requests('GET', '/supply/list/null')).toEqual([]);
+  });
+
   it('names each ingredient\'s save button after the ingredient', async () => {
     await openSupplyPage();
 

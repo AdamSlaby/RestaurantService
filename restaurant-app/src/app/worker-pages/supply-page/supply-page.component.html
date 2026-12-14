@@ -3,6 +3,7 @@
     <div class="bg-white p-2" style="border-radius: 10px;">
       <h4 class="text-center">Stan składników</h4>
 
+      <ng-container *ngIf="restaurantChosen; else noRestaurant">
       <div class="d-xl-flex d-block justify-content-xl-between mb-3">
         <div class="mb-2">
           <div class="input-group">
@@ -67,6 +68,10 @@
           </tbody>
         </table>
       </div>
+      </ng-container>
+      <ng-template #noRestaurant>
+        <p class="text-center mt-3">Wybierz restaurację z listy u góry, aby zobaczyć stan składników.</p>
+      </ng-template>
     </div>
   </div>
 </div>

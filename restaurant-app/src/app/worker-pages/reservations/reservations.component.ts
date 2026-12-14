@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import {chosenRestaurantId} from '../../utility/chosen-restaurant';
 import {NgbDateAdapter, NgbModal} from "@ng-bootstrap/ng-bootstrap";
 import {NgbDateToDateAdapter} from "../../adapter/datepicker-date-adapter";
 import {ReservationShortInfo} from "../../model/reservation/reservation-short-info";
@@ -41,7 +42,7 @@ export class ReservationsComponent implements OnInit {
   }
 
   getReservationsFromDate() {
-    let restaurantId = localStorage.getItem('restaurantId');
+    let restaurantId = chosenRestaurantId();
     this.reservationService.getReservations(this.selectedDate, restaurantId).subscribe(data => {
       this.reservations = data;
       this.reservations.forEach(el => {

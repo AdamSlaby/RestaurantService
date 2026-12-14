@@ -27,7 +27,7 @@ export class ReservationService {
 
   getReservations(date: Date, restaurantId: any): Observable<ReservationShortInfo[]> {
     const headers = new HttpHeaders({Authorization: 'Bearer ' + localStorage.getItem('accessToken')});
-    if (restaurantId === 'null')
+    if (!restaurantId)
       return this.http.get<ReservationShortInfo[]>(this.GET_RESERVATIONS + `?date=${date.toISOString()}`, {headers});
     else 
     return this.http.get<ReservationShortInfo[]>(this.GET_RESERVATIONS + `?date=${date.toISOString()}&restaurant=${restaurantId}`, {headers});

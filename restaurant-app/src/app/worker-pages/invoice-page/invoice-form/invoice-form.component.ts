@@ -1,4 +1,5 @@
 import {Component, EventEmitter, Input, OnInit, Output, ViewChild} from '@angular/core';
+import {chosenRestaurantId} from '../../../utility/chosen-restaurant';
 import {faFileInvoice, faXmark, faPlus} from "@fortawesome/free-solid-svg-icons";
 import {FormBuilder, NgForm, Validators} from "@angular/forms";
 import {RegexPattern} from "../../../model/regex-pattern";
@@ -142,7 +143,7 @@ export class InvoiceFormComponent implements OnInit {
 
     let invoice: Invoice = {
       nr: this.invoiceForm.get('nr')?.value,
-      restaurantId: localStorage.getItem('restaurantId'),
+      restaurantId: chosenRestaurantId(),
       date: this.invoiceForm.get('date')?.value,
       buyerName: this.invoiceForm.get('buyerName')?.value,
       sellerName: this.invoiceForm.get('sellerName')?.value,

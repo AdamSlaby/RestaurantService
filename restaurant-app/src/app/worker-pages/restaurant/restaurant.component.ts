@@ -1,4 +1,5 @@
 import {ChangeDetectorRef, Component, OnInit, ViewChild} from '@angular/core';
+import {chosenRestaurantId} from '../../utility/chosen-restaurant';
 import {faInfo, faMinus, faPenToSquare, faPlus} from "@fortawesome/free-solid-svg-icons";
 import {FormBuilder, NgForm, Validators} from "@angular/forms";
 import {RegexPattern} from "../../model/regex-pattern";
@@ -43,7 +44,7 @@ export class RestaurantComponent implements OnInit {
               private restaurantService: RestaurantService) { }
 
   ngOnInit(): void {
-    let restaurantId = localStorage.getItem('restaurantId');
+    let restaurantId = chosenRestaurantId();
     this.loading = true;
     this.restaurantService.getRestaurant(restaurantId).subscribe(data => {
       this.restaurantInfo = data;
@@ -174,7 +175,7 @@ export class RestaurantComponent implements OnInit {
 
   getRestaurantId(): any {
     if (!this.newRestaurant) {
-      return  localStorage.getItem('restaurantId');
+      return  chosenRestaurantId();
     } else
       return -1;
   }

@@ -80,8 +80,41 @@ function chosenTable(): string | undefined {
   return (screen.getByRole('combobox', {name: 'Numer stolika:'}) as HTMLSelectElement).selectedOptions[0]?.textContent?.trim();
 }
 
+async function openOrdersPageForAllRestaurants(): Promise<FakeBackend> {
+  const {backend} = await renderApp('/admin/orders', {
+    session: aSession({role: 'admin', restaurantId: 'null'}),
+    replies: replies => {
+      replies.on('GET', '/restaurant/').reply(200, [aRestaurantShortInfo()]);
+      replies.on('POST', ORDER_LIST).reply(200, {totalElements: 0, orders: []});
+    },
+  });
+  return backend;
+}
+
 describe('Worker orders page', () => {
   afterEach(() => expectNoUnansweredRequests());
+
+  it('asks for the orders of all restaurants when an admin sees all restaurants', async () => {
+    const backend = await openOrdersPageForAllRestaurants();
+
+    expect(bodies(backend)).toEqual([{...OPEN_REQUEST, restaurantId: null, pageNr: 0}]);
+  });
+
+  it('offers no new orders until an admin seeing all restaurants chooses one', async () => {
+    await openOrdersPageForAllRestaurants();
+
+    expect([
+      (screen.getByRole('button', {name: 'Dodaj nowe zamówienie online'}) as HTMLButtonElement).disabled,
+      (screen.getByRole('button', {name: 'Dodaj nowe zamówienie na miejscu'}) as HTMLButtonElement).disabled,
+    ]).toEqual([true, true]);
+    expect(screen.queryByText('Wybierz restaurację z listy u góry, aby dodać zamówienie.')).not.toBeNull();
+  });
+
+  it('offers new orders when a restaurant is chosen', async () => {
+    await openOrdersPage();
+
+    expect((screen.getByRole('button', {name: 'Dodaj nowe zamówienie online'}) as HTMLButtonElement).disabled).toBe(false);
+  });
 
   it('names each order\'s actions after the order', async () => {
     await openOrdersPage();

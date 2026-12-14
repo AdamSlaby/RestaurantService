@@ -1,4 +1,5 @@
 import {AfterViewInit, ChangeDetectorRef, Component, Input, NgZone, OnInit} from '@angular/core';
+import {chosenRestaurantId} from '../../utility/chosen-restaurant';
 import {ChartGenerateDataOptions} from "../../model/chart/chart-generate-data-options";
 import {Chart} from "../../model/chart/chart";
 import {RestaurantShortInfo} from "../../model/restaurant/restaurant-short-info";
@@ -40,7 +41,7 @@ export class StatisticComponent implements OnInit, AfterViewInit {
   chartOptionsValues: ChartGenerateDataOptions = {
     periodType: PeriodType.DAY,
     period: new Date().toUTCString(),
-    placeId: localStorage.getItem('restaurantId'),
+    placeId: chosenRestaurantId(),
     chartType: ChartType.VERTICAL_BAR_CHART,
     orderType: OrderType.ALL,
   };

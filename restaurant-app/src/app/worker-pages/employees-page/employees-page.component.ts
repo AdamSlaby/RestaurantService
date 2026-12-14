@@ -1,4 +1,5 @@
 import {ChangeDetectorRef, Component, OnInit, QueryList, ViewChildren} from '@angular/core';
+import {chosenRestaurantId} from '../../utility/chosen-restaurant';
 import {faEye, faPenToSquare, faUserPlus, faXmark} from "@fortawesome/free-solid-svg-icons";
 import {EmployeeListView} from "../../model/employee/employee-list-view";
 import {NgbdSortableHeaderDirective} from "../../directive/ngbd-sortable-header.directive";
@@ -165,7 +166,7 @@ export class EmployeesPageComponent implements OnInit {
 
   get filters() {
     return {
-      restaurantId: localStorage.getItem('restaurantId'),
+      restaurantId: chosenRestaurantId(),
       employeeId: this.chosenEmployeeId,
       surname: this.chosenSurname,
       workstationId: this.chosenWorkstation,

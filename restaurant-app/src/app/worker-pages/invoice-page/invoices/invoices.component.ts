@@ -1,4 +1,5 @@
 import {Component, OnInit} from '@angular/core';
+import {chosenRestaurantId} from '../../../utility/chosen-restaurant';
 import {NgbDateAdapter, NgbDateStruct} from "@ng-bootstrap/ng-bootstrap";
 import {faPlus, faEye, faPenToSquare} from "@fortawesome/free-solid-svg-icons";
 import {InvoiceListView} from "../../../model/invoice/invoice-list-view";
@@ -102,7 +103,7 @@ export class InvoicesComponent implements OnInit {
 
   get filters() {
     return {
-      restaurantId: localStorage.getItem('restaurantId'),
+      restaurantId: chosenRestaurantId(),
       nr: this.chosenInvoice,
       date: this.chosenInvoiceDate,
       sellerName: this.chosenSellerName,

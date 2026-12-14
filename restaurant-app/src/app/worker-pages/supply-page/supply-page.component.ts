@@ -1,4 +1,5 @@
 import {Component, OnInit} from '@angular/core';
+import {chosenRestaurantId} from '../../utility/chosen-restaurant';
 import {faSearch, faCheck} from "@fortawesome/free-solid-svg-icons";
 import {SupplyInfo} from "../../model/supply/supply-info";
 import {Unit} from "../../model/meal/unit";
@@ -21,6 +22,7 @@ export class SupplyPageComponent implements OnInit {
   supplies!: SupplyInfo[];
   suppliesCopy!: SupplyInfo[];
   loading: boolean = false;
+  restaurantChosen = chosenRestaurantId() !== null;
   savedSupplyId: number | null = null;
   saveStatus = '';
   ingredients!: Map<number, String>;
@@ -37,7 +39,10 @@ export class SupplyPageComponent implements OnInit {
               private unitService: UnitService) { }
 
   ngOnInit(): void {
-    let restaurantId = localStorage.getItem('restaurantId');
+    let restaurantId = chosenRestaurantId();
+    if (restaurantId === null) {
+      return;
+    }
     this.supplyService.getAllSupplies(restaurantId).subscribe(data => {
       this.supplies = data;
       this.ingredientService.getAllIngredientsMap().subscribe(data => {
@@ -98,7 +103,7 @@ export class SupplyPageComponent implements OnInit {
   onIngredientFormSubmit(modal: any) {
     this.errors.clear();
     let supply: NewSupply = {
-      restaurantId: localStorage.getItem('restaurantId'),
+      restaurantId: chosenRestaurantId(),
       ingredientName: this.supplyForm.get('ingredientName')?.value,
       quantity: this.supplyForm.get('quantity')?.value,
       unitId: this.supplyForm.get('unit')?.value,

@@ -1,4 +1,5 @@
 import {Component, EventEmitter, Input, OnInit, Output, ViewChild} from '@angular/core';
+import {chosenRestaurantId} from '../../utility/chosen-restaurant';
 import {OrderShortInfo} from "../../model/order/order-short-info";
 import {faCartShopping, faXmark} from "@fortawesome/free-solid-svg-icons";
 import {FormBuilder, NgForm, Validators} from "@angular/forms";
@@ -100,7 +101,7 @@ export class OrderInfoComponent implements OnInit {
     }, error => {
       console.error(error);
     });
-    let restaurantId = localStorage.getItem('restaurantId');
+    let restaurantId = chosenRestaurantId();
     this.restaurantService.getRestaurantShortInfo(restaurantId).subscribe(data => {
       this.availableCities = [];
       this.availableCities.push(data.city);
@@ -145,7 +146,7 @@ export class OrderInfoComponent implements OnInit {
       phoneNr: this.onlineOrderForm.get('phoneNumber')?.value,
       email: this.onlineOrderForm.get('email')?.value,
       floor: this.onlineOrderForm.get('floor')?.value,
-      restaurantId: localStorage.getItem('restaurantId'),
+      restaurantId: chosenRestaurantId(),
       orders: orderArr,
       address: {
         city: this.onlineOrderForm.get('city')?.value,
@@ -220,7 +221,7 @@ export class OrderInfoComponent implements OnInit {
     if (!dish) {
       this.errors.set('order', 'Nie znaleziono dania o podanej nazwie lub identyfikatorze.');
     } else {
-      let restaurantId = localStorage.getItem('restaurantId');
+      let restaurantId = chosenRestaurantId();
       this.loading = true;
       let order = this.mapDishToOrder(dish);
       this.mealService.validateOrder(restaurantId, order).subscribe(data => {
@@ -265,7 +266,7 @@ export class OrderInfoComponent implements OnInit {
     orderArr.forEach(el => price += el.price);
     let order: RestaurantOrder = {
      tableId: this.restaurantOrderForm.get('tableId')?.value,
-     restaurantId: localStorage.getItem('restaurantId'),
+     restaurantId: chosenRestaurantId(),
      orders: orderArr,
      price: price,
     }

@@ -1,4 +1,5 @@
 import {AfterViewInit, ChangeDetectorRef, Component, NgZone, OnInit} from '@angular/core';
+import {chosenRestaurantId} from '../../utility/chosen-restaurant';
 import {
   faArrowsRotate,
   faBowlFood,
@@ -46,7 +47,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
 
   ngOnInit(): void {
     this.lastUpdateTime = new Date();
-    let restaurantId = localStorage.getItem('restaurantId');
+    let restaurantId = chosenRestaurantId();
     this.statisticService.getOrderAmountFromHours(restaurantId).subscribe(data => {
       this.chartData = [];
       this.chartData.push(data);
@@ -93,7 +94,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
   }
 
   getDailyIncome() {
-    let restaurantId = localStorage.getItem('restaurantId');
+    let restaurantId = chosenRestaurantId();
     this.statisticService.getTodayIncome(restaurantId).subscribe(data => {
       this.income = data;
       this.lastUpdateTime = new Date();
@@ -103,7 +104,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
   }
 
   getDailyOrdersAmount() {
-    let restaurantId = localStorage.getItem('restaurantId');
+    let restaurantId = chosenRestaurantId();
     this.statisticService.getTodayDeliveredOrdersAmount(restaurantId).subscribe(data => {
       this.ordersAmount = data;
     }, error => {
@@ -112,7 +113,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
   }
 
   getDailyMealsAmount() {
-    let restaurantId = localStorage.getItem('restaurantId');
+    let restaurantId = chosenRestaurantId();
     this.statisticService.getTodayDeliveredMealsAmount(restaurantId).subscribe(data => {
       this.mealsAmount = data;
     }, error => {
@@ -121,7 +122,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
   }
 
   getDailyActiveOrdersAmount() {
-    let restaurantId = localStorage.getItem('restaurantId');
+    let restaurantId = chosenRestaurantId();
     this.statisticService.getActiveOrdersAmount(restaurantId).subscribe(data => {
       this.activeOrdersAmount = data;
     }, error => {

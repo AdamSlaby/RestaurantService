@@ -103,11 +103,24 @@ describe('Worker navigation', () => {
 
   it('remembers the restaurant an admin chooses', async () => {
     const user = userEvent.setup();
-    await openDashboardAs('admin', 'null');
+    const {backend} = await openDashboardAs('admin', 'null');
+    answerDashboard(backend, '2');
 
     await user.selectOptions(screen.getByRole('combobox', {name: 'Restauracja'}), screen.getByRole('option', {name: 'Gdańsk, ul. Długa'}));
+    await backend.settled();
 
     expect(localStorage.getItem('restaurantId')).toBe('2');
+  });
+
+  it('loads the open page again for the restaurant an admin chooses', async () => {
+    const user = userEvent.setup();
+    const {backend} = await openDashboardAs('admin', 'null');
+    answerDashboard(backend, '2');
+
+    await user.selectOptions(screen.getByRole('combobox', {name: 'Restauracja'}), screen.getByRole('option', {name: 'Gdańsk, ul. Długa'}));
+    await backend.settled();
+
+    expect([backend.requests('GET', '/order/active').length, backend.requests('GET', '/order/active?rId=2').length]).toEqual([1, 1]);
   });
 
   it('shows the title of the page that is open', async () => {

@@ -35,15 +35,16 @@
     <div class="bg-white p-2 mt-3" style="border-radius: 10px;">
       <h4 class="text-center mb-4">Opcje</h4>
       <div class="d-grid">
-        <button class="btn btn-outline-grey mb-3" (click)="addOnlineOrder()">
+        <button class="btn btn-outline-grey mb-3" (click)="addOnlineOrder()" [disabled]="!restaurantChosen">
           <fa-icon class="me-2" [icon]="faPlus"></fa-icon>
           <span>Dodaj nowe zamówienie online</span>
         </button>
 
-        <button class="btn btn-outline-grey mb-3" (click)="addRestaurantOrder()">
+        <button class="btn btn-outline-grey mb-3" (click)="addRestaurantOrder()" [disabled]="!restaurantChosen">
           <fa-icon class="me-2" [icon]="faPlus"></fa-icon>
           <span>Dodaj nowe zamówienie na miejscu</span>
         </button>
+        <p *ngIf="!restaurantChosen" class="text-center">Wybierz restaurację z listy u góry, aby dodać zamówienie.</p>
       </div>
     </div>
   </div>
