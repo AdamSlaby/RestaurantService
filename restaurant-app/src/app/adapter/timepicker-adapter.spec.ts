@@ -4,10 +4,10 @@ describe('NgbTimeDateAdapter', () => {
   const adapter = new NgbTimeDateAdapter();
 
   describe('fromModel', () => {
-    it('shows the local time of day of a Date', () => {
-      const afternoon = new Date(2026, 11, 8, 14, 30, 15);
+    it('shows the time of day of a time stored in UTC, in every timezone', () => {
+      const stored = new Date(Date.UTC(2026, 11, 8, 14, 30, 15));
 
-      const result = adapter.fromModel(afternoon);
+      const result = adapter.fromModel(stored);
 
       expect(result).toEqual({hour: 14, minute: 30, second: 15});
     });
@@ -27,6 +27,14 @@ describe('NgbTimeDateAdapter', () => {
       const result = adapter.toModel(picked);
 
       expect([result?.getUTCHours(), result?.getUTCMinutes(), result?.getUTCSeconds()]).toEqual([14, 30, 15]);
+    });
+
+    it('shows the picked time again after storing it', () => {
+      const picked = {hour: 22, minute: 45, second: 0};
+
+      const result = adapter.fromModel(adapter.toModel(picked));
+
+      expect(result).toEqual(picked);
     });
 
     it('stores nothing when no time is picked', () => {

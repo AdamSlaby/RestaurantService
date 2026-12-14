@@ -10,9 +10,9 @@ export class NgbTimeDateAdapter extends NgbTimeAdapter<Date> {
       return null;
     }
     return {
-      hour: value.getHours(),
-      minute: value.getMinutes(),
-      second: value.getSeconds(),
+      hour: value.getUTCHours(),
+      minute: value.getUTCMinutes(),
+      second: value.getUTCSeconds(),
     } as NgbTimeStruct;
   }
 

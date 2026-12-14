@@ -8,6 +8,7 @@ import {NgbTimeAdapter} from "@ng-bootstrap/ng-bootstrap";
 import {NgbTimeDateAdapter} from "../../adapter/timepicker-adapter";
 import {Table} from "../../model/table";
 import {RestaurantService} from "../../service/restaurant.service";
+import {DateUtility} from "../../utility/date-utility";
 
 @Component({
   selector: 'app-restaurant',
@@ -50,8 +51,8 @@ export class RestaurantComponent implements OnInit {
       this.restaurantInfo = data;
       console.log(this.restaurantInfo);
       this.restaurantInfo.openingHours.forEach(el => {
-        el.fromHour = new Date(el.fromHour);
-        el.toHour = new Date(el.toHour);
+        el.fromHour = DateUtility.parseAsUtc(el.fromHour);
+        el.toHour = DateUtility.parseAsUtc(el.toHour);
       });
       console.log(this.restaurantInfo);
       this.loading = false;

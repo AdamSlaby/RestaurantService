@@ -37,6 +37,28 @@ describe('DateUtility', () => {
     });
   });
 
+  describe('parseAsUtc', () => {
+    it('reads a backend time without a zone as UTC', () => {
+      const result = DateUtility.parseAsUtc('2026-12-15T10:00:00');
+
+      expect(result.toISOString()).toBe('2026-12-15T10:00:00.000Z');
+    });
+
+    it('reads a time that names its zone as that moment', () => {
+      const result = DateUtility.parseAsUtc('2026-12-15T12:00:00+02:00');
+
+      expect(result.toISOString()).toBe('2026-12-15T10:00:00.000Z');
+    });
+
+    it('keeps a Date as it is', () => {
+      const moment = new Date(Date.UTC(2026, 11, 15, 10));
+
+      const result = DateUtility.parseAsUtc(moment);
+
+      expect(result).toBe(moment);
+    });
+  });
+
   describe('mapNgbDateStructToDateString', () => {
     const dates: [{ year: number; month: number; day: number }, string, string][] = [
       [{year: 2026, month: 12, day: 8}, 'Tue, 08 Dec 2026 00:00:00 GMT', 'a date in December'],
