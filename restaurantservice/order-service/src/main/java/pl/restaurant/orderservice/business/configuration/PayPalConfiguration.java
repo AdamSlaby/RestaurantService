@@ -3,9 +3,9 @@ package pl.restaurant.orderservice.business.configuration;
 import com.paypal.base.rest.APIContext;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
-import org.springframework.stereotype.Component;
+import org.springframework.context.annotation.Configuration;
 
-@Component
+@Configuration
 public class PayPalConfiguration {
     @Value("${paypal.mode}")
     private String mode;

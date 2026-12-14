@@ -84,7 +84,7 @@ public class ReservationServiceImpl implements ReservationService {
                     .reservationTableId(new ReservationTableId(save.getReservationId(),
                             new RestaurantTableId(reservation.getRestaurantId(), id)))
                     .reservation(save)
-                    .restaurantTable(restaurantTableRepo.getById(new RestaurantTableId(reservation.getRestaurantId(), id)))
+                    .restaurantTable(restaurantTableRepo.getReferenceById(new RestaurantTableId(reservation.getRestaurantId(), id)))
                     .build());
         }
         Optional<RestaurantShortInfo> restaurant = restaurantRepo.getRestaurant(reservation.getRestaurantId());
