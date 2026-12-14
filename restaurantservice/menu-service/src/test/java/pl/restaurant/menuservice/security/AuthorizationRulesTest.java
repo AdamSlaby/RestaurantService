@@ -72,7 +72,7 @@ class AuthorizationRulesTest {
                 secured(HttpMethod.PATCH, "/meal/1", "admin"),
                 secured(HttpMethod.DELETE, "/meal/1", "admin"),
                 secured(HttpMethod.POST, "/meal/rollback/1", "computer"),
-                // BUG? "/meal/meals/{id}" is listed as public and later as computer; the later definition replaces the earlier one
+                // BUG? "/meal/meals/{id}" was listed as public and later as computer; the later definition replaced the earlier one
                 secured(HttpMethod.POST, "/meal/meals/1", "computer"),
                 secured(HttpMethod.GET, "/type/", "admin"),
                 secured(HttpMethod.POST, "/type/", "admin"),
@@ -80,6 +80,7 @@ class AuthorizationRulesTest {
                 secured(HttpMethod.GET, "/unit/", "admin"),
                 secured(HttpMethod.GET, "/all", "admin"),
                 secured(HttpMethod.DELETE, "/1", "admin"),
+                secured(HttpMethod.POST, "/", "admin"),
                 // BUG? "/{id}" also matches any other one-segment path
                 secured(HttpMethod.GET, "/favicon.ico", "admin")
         );
@@ -94,13 +95,6 @@ class AuthorizationRulesTest {
                 // BUG? no rule: public through anyRequest(), because supply-service calls it without a token
                 Arguments.of(HttpMethod.POST, "/ingredient/exists"),
                 Arguments.of(HttpMethod.GET, "/v3/api-docs")
-        );
-    }
-
-    static Stream<Arguments> rulesOverriddenByTheAdapter() {
-        return Stream.of(
-                // BUG? "/" is meant for admin only, but the adapter's logout setup permits "/" first
-                Arguments.of(HttpMethod.POST, "/")
         );
     }
 
@@ -132,17 +126,8 @@ class AuthorizationRulesTest {
         assertThat(statusOf(anonymous(method, path))).isNotIn(401, 403);
     }
 
-    @ParameterizedTest(name = "{0} {1}")
-    @MethodSource("rulesOverriddenByTheAdapter")
-    void overriddenRulesAreOpen(HttpMethod method, String path) throws Exception {
-        assertThat(statusOf(anonymous(method, path))).isNotIn(401, 403);
-        for (String role : ROLES)
-            assertThat(statusOf(request(method, path).with(user("user").roles(role)))).as(role).isNotIn(401, 403);
-    }
-
     private static MockHttpServletRequestBuilder anonymous(HttpMethod method, String path) {
-        // without this header the adapter redirects to /sso/login instead of answering 401
-        return request(method, path).header("X-Requested-With", "XMLHttpRequest");
+        return request(method, path);
     }
 
     private int statusOf(MockHttpServletRequestBuilder request) throws Exception {
