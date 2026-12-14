@@ -110,8 +110,7 @@ class AuthorizationRulesTest {
     }
 
     private static MockHttpServletRequestBuilder anonymous(HttpMethod method, String path) {
-        // without this header the adapter redirects to /sso/login instead of answering 401
-        return request(method, path).header("X-Requested-With", "XMLHttpRequest");
+        return request(method, path);
     }
 
     private int statusOf(MockHttpServletRequestBuilder request) throws Exception {

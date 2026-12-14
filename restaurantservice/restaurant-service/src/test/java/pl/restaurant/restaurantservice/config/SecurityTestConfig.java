@@ -1,28 +1,27 @@
 package pl.restaurant.restaurantservice.config;
 
-import org.junit.jupiter.api.Order;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.builders.WebSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
-
+import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
+import org.springframework.security.web.SecurityFilterChain;
 
 @Profile("test")
 @Configuration
-@Order(value = 1)
 @EnableWebSecurity
-public class SecurityTestConfig extends WebSecurityConfigurerAdapter {
-    @Override
-    protected void configure(HttpSecurity http) throws Exception {
-        http.authorizeRequests().antMatchers("/**").permitAll();
-        http.headers().frameOptions().disable();
-        http.csrf().disable();
+public class SecurityTestConfig {
+    @Bean
+    public SecurityFilterChain testSecurityFilterChain(HttpSecurity http) throws Exception {
+        http.authorizeHttpRequests(requests -> requests.anyRequest().permitAll())
+                .headers(headers -> headers.frameOptions().disable())
+                .csrf(csrf -> csrf.disable());
+        return http.build();
     }
 
-    @Override
-    public void configure(WebSecurity web) throws Exception {
-        web.ignoring().antMatchers("/**");
+    @Bean
+    public WebSecurityCustomizer ignoreEverything() {
+        return web -> web.ignoring().requestMatchers("/**");
     }
 }

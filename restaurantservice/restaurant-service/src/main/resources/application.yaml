@@ -3,6 +3,11 @@ spring:
     name: RESTAURANT-SERVICE
   profiles:
     active: dev
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8080/realms/restaurant}
 
 server:
   tomcat:
@@ -14,3 +19,7 @@ eureka:
   client:
     service-url:
       defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+
+app:
+  keycloak:
+    client-id: restaurant-service
