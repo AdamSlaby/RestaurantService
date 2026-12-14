@@ -230,7 +230,7 @@
             </div>
 
             <div *ngIf="!newOrder && _orderInfo" class="mb-2 mb-md-4 col-md-6">
-              <span class="d-block">Stan realizacji płatnośći:</span>
+              <span class="d-block">Stan realizacji płatności:</span>
               <span style="font-size: 1rem">{{_orderInfo.paid ? 'Zapłacone' : 'Niezapłacone'}}</span>
             </div>
           </div>
@@ -286,7 +286,7 @@
                 <th scope="col">Nazwa</th>
                 <th scope="col">Ilość</th>
                 <th scope="col">Cena</th>
-                <th *ngIf="_orderInfo === null || !_orderInfo?.isPaid" scope="col">Opcje</th>
+                <th *ngIf="_orderInfo === null" scope="col">Opcje</th>
               </tr>
               </thead>
               <tbody>
@@ -307,7 +307,7 @@
             </table>
             <div *ngIf="form.submitted && fo['orders'].errors" class="invalid-feedback d-block">
               <div *ngIf="fo['orders'].errors['required']">
-                Lista zamówionych potaw nie może być pusta
+                Lista zamówionych potraw nie może być pusta
               </div>
             </div>
             <div *ngIf="errors.has('orders') && fo['orders'].valid && fo['orders'].pristine"
@@ -340,7 +340,7 @@
 
           <div class="form-group">
             <div class="d-grid">
-              <button *ngIf="!disabled" class="btn btn-outline-grey">
+              <button *ngIf="!disabled" class="btn btn-outline-grey" [disabled]="loading">
                 Zapisz
               </button>
             </div>
@@ -412,10 +412,10 @@
               </select>
               <div *ngIf="form2.submitted && fr['tableId'].errors" class="invalid-feedback">
                 <div *ngIf="fr['tableId'].errors['required']">
-                  Numer stolika jest wymagane
+                  Numer stolika jest wymagany
                 </div>
                 <div *ngIf="fr['tableId'].errors['min']">
-                  Numer stolika jest wymagane
+                  Numer stolika jest wymagany
                 </div>
               </div>
             </div>
@@ -432,7 +432,7 @@
                 <th scope="col">Nazwa</th>
                 <th scope="col">Ilość</th>
                 <th scope="col">Cena</th>
-                <th *ngIf="_orderInfo === null || !_orderInfo?.isPaid" scope="col">Opcje</th>
+                <th *ngIf="_orderInfo === null" scope="col">Opcje</th>
               </tr>
               </thead>
               <tbody>
@@ -453,7 +453,7 @@
             </table>
             <div *ngIf="form2.submitted && fr['orders'].errors" class="invalid-feedback d-block">
               <div *ngIf="fr['orders'].errors['required']">
-                Lista zamówionych potaw nie może być pusta
+                Lista zamówionych potraw nie może być pusta
               </div>
             </div>
             <div *ngIf="errors.has('orders') && fr['orders'].valid && fr['orders'].pristine"
@@ -486,7 +486,7 @@
 
           <div class="form-group">
             <div class="d-grid">
-              <button *ngIf="!disabled" class="btn btn-outline-grey">
+              <button *ngIf="!disabled" class="btn btn-outline-grey" [disabled]="loading">
                 Zapisz
               </button>
             </div>

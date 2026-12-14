@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, QueryList, ViewChildren} from '@angular/core';
 import {faPlus, faEye, faPenToSquare} from "@fortawesome/free-solid-svg-icons";
 import {NgbCalendar, NgbDateAdapter, NgbDateStruct} from "@ng-bootstrap/ng-bootstrap";
 import {SortEvent} from "../../model/sort-event";
@@ -8,6 +8,8 @@ import {HtmlUtility} from "../../utility/html-utility";
 import { NgbDateToDateAdapter } from 'src/app/adapter/datepicker-date-adapter';
 import { OrderFilters } from 'src/app/model/order/order-filters';
 import { OrderService } from 'src/app/service/order.service';
+import { NgbdSortableHeaderDirective } from 'src/app/directive/ngbd-sortable-header.directive';
+import { SortDirection } from 'src/app/model/sort-direction';
 
 @Component({
   selector: 'app-order-page',
@@ -16,6 +18,7 @@ import { OrderService } from 'src/app/service/order.service';
   providers: [{provide: NgbDateAdapter, useClass: NgbDateToDateAdapter}]
 })
 export class OrderPageComponent implements OnInit {
+  @ViewChildren(NgbdSortableHeaderDirective) headers!: QueryList<NgbdSortableHeaderDirective>;
   faPlus = faPlus;
   faEye = faEye;
   faPenToSquare = faPenToSquare;
@@ -29,15 +32,16 @@ export class OrderPageComponent implements OnInit {
   selectedOrder!: OrderShortInfo | any;
   showOrderDetails: boolean = false;
   orderList!: OrderListView;
+  sortEvent: SortEvent | null = null;
 
   constructor(private orderService: OrderService) {
   }
 
   ngOnInit(): void {
     this.now = new Date();
-    this.getOrderList(this.filters);
     this.pageNr = 1;
     this.previousPage = 1;
+    this.getOrderList(this.filters);
   }
 
   getOrderList(filters: OrderFilters) {
@@ -49,6 +53,8 @@ export class OrderPageComponent implements OnInit {
   }
 
   filterOrders() {
+    this.pageNr = 1;
+    this.previousPage = 1;
     let filters = this.filters;
     filters.pageNr = 0;
     this.getOrderList(filters);
@@ -74,14 +80,17 @@ export class OrderPageComponent implements OnInit {
     this.chosenOrder = null;
     this.isCompleted = null;
     this.chosenDate = null;
-    this.chosenDate = null;
+    this.pageNr = 1;
+    this.previousPage = 1;
+    this.sortEvent = null;
+    this.headers.forEach(header => header.direction = SortDirection.EMPTY);
     this.getOrderList(this.filters);
   }
 
   onSort($event: SortEvent) {
-    let filters = this.filters
-    filters.sortEvent = $event;
-    this.getOrderList(filters);
+    this.headers.filter(header => header.sortable !== $event.column).forEach(header => header.direction = SortDirection.EMPTY);
+    this.sortEvent = $event;
+    this.getOrderList(this.filters);
   }
 
   editOrder(order: OrderShortInfo) {
@@ -117,7 +126,7 @@ export class OrderPageComponent implements OnInit {
       isCompleted: this.isCompleted,
       orderDate: this.chosenDate,
       type: this.chosenType,
-      sortEvent: null,
+      sortEvent: this.sortEvent,
       pageNr: this.pageNr - 1
     } as OrderFilters;
   }

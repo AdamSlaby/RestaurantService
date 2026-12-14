@@ -188,7 +188,7 @@ describe('Order details', () => {
 
     await openOnlineOrder(user, anOnlineOrderInfo({paymentMethod: 'Karta', paid: true}));
 
-    expect([shownUnder('Metoda płatności:'), shownUnder('Stan realizacji płatnośći:')]).toEqual(['Karta', 'Zapłacone']);
+    expect([shownUnder('Metoda płatności:'), shownUnder('Stan realizacji płatności:')]).toEqual(['Karta', 'Zapłacone']);
   });
 
   it('shows an online order\'s order and delivery times in Warsaw time', async () => {
@@ -226,22 +226,22 @@ describe('Order details', () => {
     expect(screen.queryByRole('button', {name: 'Zapisz'})).toBeNull();
   });
 
-  // BUG? The backend sends the floor on the order, the form reads it from the address, so the customer's floor is never shown.
-  it('shows no floor for an online order that has one', async () => {
+  it('shows the floor of an online order that has one', async () => {
     const user = userEvent.setup();
 
     await openOnlineOrder(user, anOnlineOrderInfo({floor: 3}));
 
-    expect(valueOf('Piętro (opcjonalne):')).toBe('');
+    expect(valueOf('Piętro (opcjonalne):')).toBe('3');
   });
 
-  // BUG? The heading checks "isPaid", which the backend sends as "paid", so an existing order shows "Opcje" above no options.
-  it('shows the options heading above an existing order\'s dishes, which have no options', async () => {
+  it('shows no options heading above an existing order\'s dishes', async () => {
     const user = userEvent.setup();
 
     await openOnlineOrder(user);
 
-    expect(within(screen.getAllByRole('table')[1]).queryByRole('columnheader', {name: 'Opcje'})).not.toBeNull();
+    const dishTable = within(screen.getAllByRole('table')[1]);
+    expect(dishTable.queryByRole('columnheader', {name: 'Cena'})).not.toBeNull();
+    expect(dishTable.queryByRole('columnheader', {name: 'Opcje'})).toBeNull();
   });
 
   it('shows a restaurant order\'s times in Warsaw time', async () => {
@@ -309,27 +309,44 @@ describe('Order details', () => {
     expect(screen.queryByRole('button', {name: 'Dodaj'})).toBeNull();
   });
 
-  // BUG? The stock check answers {message}, the details look for "order", so the reason is not shown; only the form error is.
-  it('shows only the form error when the stock check refuses a dish', async () => {
+  it('shows why the stock check refuses a dish', async () => {
     const user = userEvent.setup();
     const backend = await openRestaurantOrder(user);
     backend.on('POST', VALIDATE).reply(400, {message: NO_STOCK});
 
     await addDish(user, backend, '1', '2');
 
-    expect(screen.queryByText('Formularz zawiera błędy')).not.toBeNull();
-    expect(screen.queryByText(NO_STOCK)).toBeNull();
+    expect(screen.queryByText(NO_STOCK)).not.toBeNull();
   });
 
-  // BUG? The dish field's list offers names but holds ids, and the field is read as an id, so a typed name adds nothing.
-  it('adds nothing when a dish is typed by its name', async () => {
+  it('shows a general message when the stock check fails without a reason', async () => {
     const user = userEvent.setup();
     const backend = await openRestaurantOrder(user);
+    backend.on('POST', VALIDATE).reply(500, null);
+
+    await addDish(user, backend, '1', '2');
+
+    expect(screen.queryByText('Nie udało się dodać dania.')).not.toBeNull();
+  });
+
+  it('adds a dish typed by its name', async () => {
+    const user = userEvent.setup();
+    const backend = await openRestaurantOrder(user);
+    backend.on('POST', VALIDATE).reply(200, null);
 
     await addDish(user, backend, 'Żurek', '2');
 
+    expect(backend.requests('POST', VALIDATE).map(request => request.body)).toEqual([ZUREK_TWICE]);
+  });
+
+  it('says so and sends nothing when no dish has the typed name or id', async () => {
+    const user = userEvent.setup();
+    const backend = await openRestaurantOrder(user);
+
+    await addDish(user, backend, 'Bigos', '2');
+
+    expect(screen.queryByText('Nie znaleziono dania o podanej nazwie lub identyfikatorze.')).not.toBeNull();
     expect(backend.requests('POST', VALIDATE)).toEqual([]);
-    expect(dishRows()).toEqual([['Pierogi ruskie', '1', '24,00 zł']]);
   });
 
   it('shows a message and sends nothing when a new restaurant order has no table', async () => {
@@ -340,7 +357,7 @@ describe('Order details', () => {
     await addDish(user, backend, '1', '2');
     await save(user, backend);
 
-    expect(screen.queryByText('Numer stolika jest wymagane')).not.toBeNull();
+    expect(screen.queryByText('Numer stolika jest wymagany')).not.toBeNull();
     expect(backend.requests('POST', ADD_RESTAURANT_ORDER)).toEqual([]);
   });
 
@@ -351,7 +368,7 @@ describe('Order details', () => {
     await chooseTable(user, 'Stolik nr 2');
     await save(user, backend);
 
-    expect(screen.queryByText('Lista zamówionych potaw nie może być pusta')).not.toBeNull();
+    expect(screen.queryByText('Lista zamówionych potraw nie może być pusta')).not.toBeNull();
     expect(backend.requests('POST', ADD_RESTAURANT_ORDER)).toEqual([]);
   });
 
@@ -394,8 +411,21 @@ describe('Order details', () => {
     expect(screen.queryByText('Zamówienie zostało zapisane')).toBeNull();
   });
 
-  // BUG? After a new order is saved the form stays a new-order form, so saving again creates a second order.
-  it('creates the restaurant order a second time when it is saved again', async () => {
+  it('empties the new restaurant order and keeps the confirmation once it is saved', async () => {
+    const user = userEvent.setup();
+    const backend = await openNewOrder(user, 'na miejscu');
+    backend.on('POST', VALIDATE).reply(200, null);
+    backend.on('POST', ADD_RESTAURANT_ORDER).reply(200, null);
+    await chooseTable(user, 'Stolik nr 2');
+    await addDish(user, backend, '1', '2');
+
+    await save(user, backend);
+
+    expect(dishRows()).toEqual([]);
+    expect(screen.queryByText('Zamówienie zostało zapisane')).not.toBeNull();
+  });
+
+  it('creates nothing more when the emptied restaurant order is saved again', async () => {
     const user = userEvent.setup();
     const backend = await openNewOrder(user, 'na miejscu');
     backend.on('POST', VALIDATE).reply(200, null);
@@ -406,11 +436,39 @@ describe('Order details', () => {
     await save(user, backend);
     await save(user, backend);
 
-    expect(backend.requests('POST', ADD_RESTAURANT_ORDER).length).toBe(2);
+    expect(backend.requests('POST', ADD_RESTAURANT_ORDER).length).toBe(1);
   });
 
-  // BUG? Saving does not load the order list again, so a new order is missing from it until the next search.
-  it('does not load the order list again after a new order is saved', async () => {
+  it('empties the new online order once it is saved', async () => {
+    const user = userEvent.setup();
+    const backend = await openNewOrder(user, 'online');
+    backend.on('POST', VALIDATE).reply(200, null);
+    backend.on('POST', RESERVE).reply(200, 15);
+    await fillCustomer(user, CUSTOMER);
+    await addDish(user, backend, '1', '2');
+
+    await save(user, backend);
+
+    expect([valueOf('Imię'), valueOf('Nazwisko')]).toEqual(['', '']);
+    expect(dishRows()).toEqual([]);
+    expect(shownUnder('Metoda płatności:')).toBe('Gotówka');
+  });
+
+  it('sends the dishes added to an existing restaurant order only once when it is saved twice', async () => {
+    const user = userEvent.setup();
+    const backend = await openRestaurantOrder(user);
+    backend.on('POST', VALIDATE).reply(200, null);
+    backend.on('PATCH', UPDATE_RESTAURANT_ORDER).reply(200, null);
+    await addDish(user, backend, '1', '2');
+
+    await save(user, backend);
+    await save(user, backend);
+
+    expect(backend.requests('PATCH', UPDATE_RESTAURANT_ORDER).map(request => (request.body as {orders: unknown[]}).orders))
+      .toEqual([[ZUREK_TWICE], []]);
+  });
+
+  it('loads the order list again after a new order is saved', async () => {
     const user = userEvent.setup();
     const backend = await openNewOrder(user, 'na miejscu');
     backend.on('POST', VALIDATE).reply(200, null);
@@ -420,11 +478,20 @@ describe('Order details', () => {
 
     await save(user, backend);
 
-    expect(backend.requests('POST', ORDER_LIST).length).toBe(1);
+    expect(backend.requests('POST', ORDER_LIST).length).toBe(2);
   });
 
-  // BUG? "Zapisz" stays enabled while a restaurant order is saved (the form never marks itself as saving), so a double click sends it twice.
-  it('sends a restaurant order twice when Zapisz is clicked twice in quick succession', async () => {
+  it('loads the order list again after a restaurant order is updated', async () => {
+    const user = userEvent.setup();
+    const backend = await openRestaurantOrder(user);
+    backend.on('PATCH', UPDATE_RESTAURANT_ORDER).reply(200, null);
+
+    await save(user, backend);
+
+    expect(backend.requests('POST', ORDER_LIST).length).toBe(2);
+  });
+
+  it('sends a restaurant order once when Zapisz is clicked twice in quick succession', async () => {
     const user = userEvent.setup({delay: null});
     const backend = await openNewOrder(user, 'na miejscu');
     backend.on('POST', VALIDATE).reply(200, null);
@@ -435,7 +502,7 @@ describe('Order details', () => {
     await user.dblClick(screen.getByRole('button', {name: 'Zapisz'}));
     await backend.settled();
 
-    expect(backend.requests('POST', ADD_RESTAURANT_ORDER).length).toBe(2);
+    expect(backend.requests('POST', ADD_RESTAURANT_ORDER).length).toBe(1);
   });
 
   it('starts a new online order paid in cash', async () => {
@@ -468,7 +535,7 @@ describe('Order details', () => {
     await fillCustomer(user, CUSTOMER);
     await save(user, backend);
 
-    expect(screen.queryByText('Lista zamówionych potaw nie może być pusta')).not.toBeNull();
+    expect(screen.queryByText('Lista zamówionych potraw nie może być pusta')).not.toBeNull();
     expect(backend.requests('POST', RESERVE)).toEqual([]);
   });
 

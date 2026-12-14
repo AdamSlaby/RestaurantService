@@ -97,6 +97,6 @@
     </div>
   </div>
 
-  <app-order-info id="orderForm" *ngIf="showOrderDetails" (closeOrderDetails)="closeOrderDetails()"
+  <app-order-info id="orderForm" *ngIf="showOrderDetails" (closeOrderDetails)="closeOrderDetails()" (saved)="getOrderList(filters)"
                   [orderInfo]="selectedOrder"></app-order-info>
 </div>

@@ -172,11 +172,10 @@ describe('Worker orders page', () => {
     expect(screen.queryByRole('button', {name: 'Edytuj zamówienie 3'})).toBeNull();
   });
 
-  // BUG? The first request goes out before the page number is set, so it asks for page null (NaN in JSON); the backend reads it as 0.
-  it('asks for the online orders of the restaurant with no page number when it opens', async () => {
+  it('asks for the first page of the restaurant\'s online orders when it opens', async () => {
     const backend = await openOrdersPage();
 
-    expect(bodies(backend)).toEqual([{...OPEN_REQUEST, pageNr: null}]);
+    expect(bodies(backend)).toEqual([{...OPEN_REQUEST, pageNr: 0}]);
   });
 
   it('searches by order id, type, completion and order day', async () => {
@@ -216,20 +215,27 @@ describe('Worker orders page', () => {
       .toEqual([null, DATE_SORT, {column: 'orderDate', direction: 1}, {column: 'orderDate', direction: 2}]);
   });
 
-  // BUG? Only the sort request carries the sort; paging (and searching) ask for unsorted orders while the column keeps its arrow.
-  it('drops the sort when another page is loaded', async () => {
+  it('keeps the sort when another page is loaded', async () => {
     const user = userEvent.setup();
     const backend = await openOrdersPage(25);
     await sortByDate(user, backend);
 
     await goToPage(user, backend, '2');
 
-    expect(lastBody(backend)).toEqual({...OPEN_REQUEST, pageNr: 1});
-    expect(screen.getByRole('columnheader', {name: 'Data zamówienia'}).getAttribute('aria-sort')).toBe('ascending');
+    expect(lastBody(backend)).toEqual({...OPEN_REQUEST, sortEvent: DATE_SORT, pageNr: 1});
   });
 
-  // BUG? A search asks for the first page but leaves the pagination on the page shown before.
-  it('leaves the pagination on the previous page after a search', async () => {
+  it('keeps the sort when searching', async () => {
+    const user = userEvent.setup();
+    const backend = await openOrdersPage();
+    await sortByDate(user, backend);
+
+    await search(user, backend);
+
+    expect(lastBody(backend)).toEqual({...OPEN_REQUEST, sortEvent: DATE_SORT, pageNr: 0});
+  });
+
+  it('goes back to the first page of the pagination after a search', async () => {
     const user = userEvent.setup();
     const backend = await openOrdersPage(25);
     await goToPage(user, backend, '2');
@@ -237,11 +243,10 @@ describe('Worker orders page', () => {
     await search(user, backend);
 
     expect(lastBody(backend)).toEqual({...OPEN_REQUEST, pageNr: 0});
-    expect(currentPage()).toBe('2');
+    expect(currentPage()).toBe('1');
   });
 
-  // BUG? Reset clears the filters but asks for the page shown instead of the first.
-  it('asks for the page shown instead of the first on Reset', async () => {
+  it('goes back to the first page on Reset', async () => {
     const user = userEvent.setup();
     const backend = await openOrdersPage(25);
     await user.type(screen.getByPlaceholderText('Identyfikator zamówienia'), '12');
@@ -250,11 +255,11 @@ describe('Worker orders page', () => {
     await user.click(screen.getByRole('button', {name: 'Reset'}));
     await backend.settled();
 
-    expect(lastBody(backend)).toEqual({...OPEN_REQUEST, orderId: null, orderDate: null, pageNr: 1});
+    expect(lastBody(backend)).toEqual({...OPEN_REQUEST, orderId: null, orderDate: null, pageNr: 0});
+    expect(currentPage()).toBe('1');
   });
 
-  // BUG? Reset asks for unsorted orders but the sorted column keeps its arrow.
-  it('keeps the sort arrow on Reset although the orders come unsorted', async () => {
+  it('stops sorting and clears the sort arrow on Reset', async () => {
     const user = userEvent.setup();
     const backend = await openOrdersPage();
     await sortByDate(user, backend);
@@ -263,7 +268,7 @@ describe('Worker orders page', () => {
     await backend.settled();
 
     expect((lastBody(backend) as {sortEvent: unknown}).sortEvent).toBeNull();
-    expect(screen.getByRole('columnheader', {name: 'Data zamówienia'}).getAttribute('aria-sort')).toBe('ascending');
+    expect(screen.getByRole('columnheader', {name: 'Data zamówienia'}).getAttribute('aria-sort')).toBe('none');
   });
 
   it('opens an order\'s details from its row', async () => {

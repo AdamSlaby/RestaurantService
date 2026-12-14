@@ -26,6 +26,7 @@ export class OrderInfoComponent implements OnInit {
   @ViewChild('form') onlineForm!: NgForm;
   @ViewChild('form2') restaurantForm!: NgForm;
   @Output() closeOrderDetails = new EventEmitter<void>();
+  @Output() saved = new EventEmitter<void>();
   @Input() set orderInfo(value: OrderShortInfo | any) {
     this._orderInfo = null;
     this.disabled = false;
@@ -159,7 +160,10 @@ export class OrderInfoComponent implements OnInit {
     if (this.newOrder) {
       this.orderService.reserveOrder(order).subscribe(data => {
         this.loading = false;
+        this.onlineForm.resetForm();
+        this.onlineOrderForm.reset({paymentMethod: PaymentMethod.CASH, orders: []});
         this.isSuccessful = true;
+        this.saved.emit();
       }, error => {
         this.errors = new Map(Object.entries(error.error));
         this.onlineOrderForm.markAsPristine();
@@ -184,7 +188,7 @@ export class OrderInfoComponent implements OnInit {
           houseNr: this._orderInfo.address.houseNr,
           flatNr: this._orderInfo.address.flatNr,
           postcode: this._orderInfo.address.postcode,
-          floor: this._orderInfo.address.floor,
+          floor: this._orderInfo.floor,
           paymentMethod: this._orderInfo.paymentMethod,
           orders: this._orderInfo.orders,
         });
@@ -211,9 +215,11 @@ export class OrderInfoComponent implements OnInit {
 
   addDish(controls: any) {
     this.errors.clear();
-    let number = Number.parseInt(this.selectedDishId);
-    let dish =  this.dishes.find(el => el.id === number);
-    if (dish) {
+    let typed = (this.selectedDishId ?? '').toString().trim();
+    let dish = this.dishes.find(el => el.id.toString() === typed || el.name === typed);
+    if (!dish) {
+      this.errors.set('order', 'Nie znaleziono dania o podanej nazwie lub identyfikatorze.');
+    } else {
       let restaurantId = localStorage.getItem('restaurantId');
       this.loading = true;
       let order = this.mapDishToOrder(dish);
@@ -231,7 +237,8 @@ export class OrderInfoComponent implements OnInit {
         this.selectedDishId = '';
         this.selectedDishAmount = null;
       }, error => {
-        this.errors = new Map(Object.entries(error.error));
+        const message = error.error ? Object.values(error.error)[0] : undefined;
+        this.errors = new Map([['order', typeof message === 'string' ? message : 'Nie udało się dodać dania.']]);
         this.loading = false;
         console.error(error);
       });
@@ -262,10 +269,14 @@ export class OrderInfoComponent implements OnInit {
      orders: orderArr,
      price: price,
     }
+    this.loading = true;
     if (this.newOrder) {
       this.orderService.addRestaurantOrder(order).subscribe(data => {
         this.loading = false;
+        this.restaurantForm.resetForm();
+        this.restaurantOrderForm.reset({orders: [], tableId: ''});
         this.isSuccessful = true;
+        this.saved.emit();
       }, error => {
         this.errors = new Map(Object.entries(error.error));
         this.restaurantOrderForm.markAsPristine();
@@ -276,7 +287,9 @@ export class OrderInfoComponent implements OnInit {
     } else {
       this.orderService.updateRestaurantOrder(this._orderInfo.id, order).subscribe(data => {
         this.loading = false;
+        this.restaurantOrderForm.get('orders')?.value.forEach((el: OrderInfo) => el.isNew = false);
         this.isSuccessful = true;
+        this.saved.emit();
       }, error => {
         this.errors = new Map(Object.entries(error.error));
         this.restaurantOrderForm.markAsPristine();
