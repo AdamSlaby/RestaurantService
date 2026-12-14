@@ -27,6 +27,7 @@ import pl.restaurant.employeeservice.data.repository.EmployeeRepo;
 import pl.restaurant.employeeservice.data.repository.WorkstationRepo;
 
 import java.math.BigDecimal;
+import java.net.URI;
 import java.net.URL;
 import java.time.LocalDate;
 
@@ -62,7 +63,7 @@ public class EmployeeControllerTest {
         EmployeeEntity employee = employeeRepo.save(getEmployee("Kucharz"));
         this.employeeId = employee.getEmployeeId();
         this.workstationId = employee.getWorkstation().getWorkstationId();
-        this.url = new URL("http://localhost:" + port + "/");
+        this.url = URI.create("http://localhost:" + port + "/").toURL();
     }
 
     @AfterEach

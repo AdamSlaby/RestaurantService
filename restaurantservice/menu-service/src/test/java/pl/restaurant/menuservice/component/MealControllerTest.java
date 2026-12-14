@@ -73,7 +73,7 @@ public class MealControllerTest {
     public void setUp() throws Exception {
 
         getUnit("kg");
-        this.url = new URL("http://localhost:" + port + "/");
+        this.url = URI.create("http://localhost:" + port + "/").toURL();
     }
 
     @AfterEach

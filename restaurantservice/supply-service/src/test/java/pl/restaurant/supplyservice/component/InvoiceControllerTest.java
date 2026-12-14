@@ -77,7 +77,7 @@ public class InvoiceControllerTest {
         supplyRepo.save(getSupply(1, 1));
         supplyRepo.save(getSupply(1, 2));
         supplyRepo.save(getSupply(1, 3));
-        this.url = new URL("http://localhost:" + port + "/");
+        this.url = URI.create("http://localhost:" + port + "/").toURL();
     }
 
     @AfterEach

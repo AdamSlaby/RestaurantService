@@ -16,6 +16,7 @@ import pl.restaurant.employeeservice.api.response.WorkstationListView;
 import pl.restaurant.employeeservice.data.entity.WorkstationEntity;
 import pl.restaurant.employeeservice.data.repository.WorkstationRepo;
 
+import java.net.URI;
 import java.net.URL;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -43,7 +44,7 @@ public class WorkstationControllerTest {
         WorkstationEntity workstation2 = easyRandom.nextObject(WorkstationEntity.class);
         workstation2.setEmployees(null);
         workstationRepo.save(workstation2);
-        this.url = new URL("http://localhost:" + port + "/");
+        this.url = URI.create("http://localhost:" + port + "/").toURL();
     }
 
     @AfterEach

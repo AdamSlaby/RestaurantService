@@ -35,6 +35,7 @@ import pl.restaurant.restaurantservice.data.repository.RestaurantRepo;
 
 import javax.ws.rs.core.MediaType;
 import java.math.BigDecimal;
+import java.net.URI;
 import java.net.URL;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -62,7 +63,7 @@ public class RestaurantControllerTest {
 
     @BeforeEach
     public void setUp() throws Exception {
-        this.base = new URL("http://localhost:" + port + "/");
+        this.base = URI.create("http://localhost:" + port + "/").toURL();
     }
 
     @AfterEach

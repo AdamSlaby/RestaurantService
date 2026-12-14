@@ -27,6 +27,7 @@ import pl.restaurant.orderservice.data.repository.RestaurantOrderRepo;
 import pl.restaurant.orderservice.integration.MysqlTest;
 
 import java.math.BigDecimal;
+import java.net.URI;
 import java.net.URL;
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -95,7 +96,7 @@ public class StatisticControllerTest extends MysqlTest {
         restaurantOrder.setDeliveryDate(null);
         RestaurantOrderEntity rest4 = restaurantOrderRepo.save(restaurantOrder);
         restaurantOrderMealRepo.save(getRestaurantMeal(rest4.getOrderId(), 6, rest4));
-        this.url = new URL("http://localhost:" + port + "/");
+        this.url = URI.create("http://localhost:" + port + "/").toURL();
     }
 
     @AfterEach

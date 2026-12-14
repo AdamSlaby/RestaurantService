@@ -19,6 +19,7 @@ import pl.restaurant.newsservice.business.service.EmployeeServiceClient;
 import pl.restaurant.newsservice.data.entity.NewsEntity;
 import pl.restaurant.newsservice.data.repository.NewsRepo;
 
+import java.net.URI;
 import java.net.URL;
 import java.time.LocalDate;
 
@@ -51,7 +52,7 @@ public class NewsControllerTest {
         newsRepo.save(getNews(2L, "Zamkniecie restaurcji", LocalDate.now()));
         newsRepo.save(getNews(1L, "Nowe danie w menu", LocalDate.now()));
         newsRepo.save(getNews(3L, "Nowe danie w menu", LocalDate.now()));
-        this.url = new URL("http://localhost:" + port + "/");
+        this.url = URI.create("http://localhost:" + port + "/").toURL();
     }
 
     @AfterEach
