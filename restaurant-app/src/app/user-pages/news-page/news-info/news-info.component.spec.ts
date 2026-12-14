@@ -1,12 +1,11 @@
 import {screen} from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
-import {aNewsInfo} from '../../../../testing/builders/news-info';
+import {aNewsInfo, NewsInfoReply} from '../../../../testing/builders/news-info';
 import {FakeBackend} from '../../../../testing/fake-backend';
 import {expectNoUnansweredRequests, renderApp} from '../../../../testing/render-app';
-import {NewsInfo} from '../../../model/news/news-info';
 
-async function openNews(news: NewsInfo): Promise<FakeBackend> {
+async function openNews(news: NewsInfoReply): Promise<FakeBackend> {
   const {backend} = await renderApp(`/news/${news.newsId}`, {replies: replies => replies.on('GET', `/news/info/${news.newsId}`).reply(200, news)});
   return backend;
 }

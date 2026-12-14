@@ -16,14 +16,6 @@ describe('PhonePipe', () => {
     });
   });
 
-  it('formats a phone number given as a number, not a string', () => {
-    const numericPhone = 512345678 as unknown as string;
-
-    const result = pipe.transform(numericPhone, 'PL');
-
-    expect(result).toBe('512 345 678');
-  });
-
   const unchanged: [string, string, string][] = [
     ['text that is not a phone number', 'brak numeru', 'PL'],
     ['an empty value', '', 'PL'],

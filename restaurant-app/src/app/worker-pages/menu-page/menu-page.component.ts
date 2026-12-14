@@ -365,7 +365,7 @@ export class MenuPageComponent implements OnInit {
     this.newIngredients.push({
       id: -1,
       name: '',
-      amount: null as unknown as number,
+      amount: null,
       unit: this.units[0],
     } as IngredientView);
   }

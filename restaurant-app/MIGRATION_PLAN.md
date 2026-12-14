@@ -286,6 +286,7 @@ Out of scope for the frontend, to be listed for the owner: validation messages r
 | Always use braces | `curly: ['error', 'all']` | Auto-fixable |
 | No unused imports | `unused-imports/no-unused-imports` (auto-fix) and `unused-imports/no-unused-vars`; the Angular compiler already reports unused standalone `imports` | Turn off `@typescript-eslint/no-unused-vars` to avoid double reports |
 | Formatting | oxfmt only | Do not enable ESLint rules that fight the formatter (quotes, indent, semicolons, line length) |
+| No type-checker workarounds (owner, step 0.7) | `@typescript-eslint/no-unsafe-type-assertion` as `error`; if it is too broad, at least `no-restricted-syntax` against a double assertion (`as unknown as T`, `as any as T`) | **Verify** the rule exists in the typescript-eslint version B1 installs (it needs type information). Model the data instead: nullable fields, separate types for form drafts and for what the backend sends (as the `*Reply` test builder types do). Also covers spec and test builder code |
 
 Recommended additions: `eqeqeq`, `prefer-const`, `no-console` (allow `error`), `@typescript-eslint/no-explicit-any`, `@typescript-eslint/no-floating-promises`, `@typescript-eslint/explicit-member-accessibility` (owner to decide), `max-lines-per-function` at about 50, `complexity` at about 10, `@angular-eslint/template/*` accessibility set, `@angular-eslint/prefer-inject`, `rxjs` rule for the deprecated `subscribe` signature if a maintained plugin supports ESLint 10.
 

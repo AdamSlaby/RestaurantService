@@ -5,7 +5,7 @@ import {DateUtility} from "../utility/date-utility";
 @Injectable()
 export class NgbDateToDateAdapter extends NgbDateAdapter<Date> {
 
-  fromModel(value: Date | null): NgbDateStruct | null {
+  fromModel(value: Date | NgbDateStruct | null): NgbDateStruct | null {
     if (!value) {
       return null;
     }

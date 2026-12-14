@@ -2,10 +2,9 @@ import {screen, within} from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
 import {anOpeningHour} from '../../../testing/builders/opening-hour';
-import {aRestaurantInfo} from '../../../testing/builders/restaurant-info';
+import {aRestaurantInfo, RestaurantInfoReply} from '../../../testing/builders/restaurant-info';
 import {FakeBackend} from '../../../testing/fake-backend';
 import {expectNoUnansweredRequests, renderApp} from '../../../testing/render-app';
-import {RestaurantInfo} from '../../model/restaurant/restaurant-info';
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -49,7 +48,7 @@ function byWholeText(text: string): (content: string, element: Element | null) =
     && Array.from(element.children).every(child => child.textContent?.replace(/\s+/g, ' ').trim() !== text);
 }
 
-async function openContactPage(info: RestaurantInfo = aRestaurantInfo()): Promise<FakeBackend> {
+async function openContactPage(info: RestaurantInfoReply = aRestaurantInfo()): Promise<FakeBackend> {
   const {backend} = await renderApp('/contact', {replies: replies => replies.on('GET', '/restaurant/info/1').reply(200, info)});
   return backend;
 }

@@ -21,8 +21,8 @@ import { StatisticService } from 'src/app/service/statistic.service';
   providers: [{provide: NgbDateAdapter, useClass: NgbDateToStringAdapter}],
 })
 export class StatisticComponent implements OnInit, AfterViewInit {
-  @Input() set chartName(value: string) {
-    this._chartName = value as unknown as ChartName;
+  @Input() set chartName(value: ChartName) {
+    this._chartName = value;
     this.generateChart(this._chartName);
   }
 

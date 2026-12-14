@@ -23,7 +23,7 @@ describe('NgbDateToDateAdapter', () => {
     it('passes a value that is already a date struct through unchanged', () => {
       const struct = {year: 2026, month: 12, day: 8};
 
-      const result = adapter.fromModel(struct as unknown as Date);
+      const result = adapter.fromModel(struct);
 
       expect(result).toBe(struct);
     });
