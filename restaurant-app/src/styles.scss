@@ -73,6 +73,18 @@ a {
   color: grey;
 }
 
+.icon-button {
+  border: 0;
+  padding: 0;
+  background-color: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.icon-button-row {
+  line-height: 19px;
+}
+
 .removeBtn,
 .editBtn {
   border: 0;

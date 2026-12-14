@@ -7,7 +7,7 @@
         <h4 class="text-center pt-2">Detale zamówienia</h4>
       </div>
       <div>
-        <button type="button" class="close-details" aria-label="Zamknij detale zamówienia" (click)="closeComponent()"
+        <button type="button" class="icon-button" aria-label="Zamknij detale zamówienia" (click)="closeComponent()"
                 style="font-size: 1.5rem"><fa-icon [icon]="faXmark"></fa-icon></button>
       </div>
     </div>
@@ -298,7 +298,7 @@
                 </td>
                 <td>{{order.price | currency:'PLN':'symbol-narrow':'1.2-2':'pl-PL'}}</td>
                 <td *ngIf="_orderInfo === null">
-                  <button type="button" class="row-action text-danger" placement="top" ngbTooltip="Usuń"
+                  <button type="button" class="icon-button icon-button-row text-danger" placement="top" ngbTooltip="Usuń"
                           [attr.aria-label]="'Usuń: ' + order.name"
                           (click)="removeDish(i, fo)"><fa-icon [icon]="faXmark"></fa-icon></button>
                 </td>
@@ -444,7 +444,7 @@
                 </td>
                 <td>{{order.price | currency:'PLN':'symbol-narrow':'1.2-2':'pl-PL'}}</td>
                 <td *ngIf="_orderInfo === null">
-                  <button type="button" class="row-action text-danger" placement="top" ngbTooltip="Usuń"
+                  <button type="button" class="icon-button icon-button-row text-danger" placement="top" ngbTooltip="Usuń"
                           [attr.aria-label]="'Usuń: ' + order.name"
                           (click)="removeDish(i, fr)"><fa-icon [icon]="faXmark"></fa-icon></button>
                 </td>

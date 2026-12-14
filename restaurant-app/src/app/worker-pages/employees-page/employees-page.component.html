@@ -65,13 +65,13 @@
               {{getWorkstationById(employee.workstationId)}}
             </td>
             <td>
-              <button type="button" class="row-action me-2 text-info" placement="top" ngbTooltip="Zobacz pełne informacje"
+              <button type="button" class="icon-button icon-button-row me-2 text-info" placement="top" ngbTooltip="Zobacz pełne informacje"
                       [attr.aria-label]="'Zobacz pełne informacje: ' + employee.name + ' ' + employee.surname"
                       (click)="editEmployee(employee.id)"><fa-icon [icon]="faEye"></fa-icon></button>
-              <button type="button" class="row-action me-2 text-warning" placement="top" ngbTooltip="Edytuj"
+              <button type="button" class="icon-button icon-button-row me-2 text-warning" placement="top" ngbTooltip="Edytuj"
                       [attr.aria-label]="'Edytuj: ' + employee.name + ' ' + employee.surname"
                       (click)="editEmployee(employee.id)"><fa-icon [icon]="faPenToSquare"></fa-icon></button>
-              <button type="button" class="row-action text-danger" placement="top" ngbTooltip="Zwolnij"
+              <button type="button" class="icon-button icon-button-row text-danger" placement="top" ngbTooltip="Zwolnij"
                       [attr.aria-label]="'Zwolnij: ' + employee.name + ' ' + employee.surname"
                       (click)="openDismissModal(employee.id, dismissEmployeeForm)"><fa-icon [icon]="faXmark"></fa-icon></button>
             </td>

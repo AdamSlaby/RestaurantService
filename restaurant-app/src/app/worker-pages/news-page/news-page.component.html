@@ -57,13 +57,13 @@
               {{news.date | date:'mediumDate':'UTC'}}
             </td>
             <td>
-              <button type="button" class="row-action me-2 text-info" placement="top" ngbTooltip="Zobacz pełne informacje"
+              <button type="button" class="icon-button icon-button-row me-2 text-info" placement="top" ngbTooltip="Zobacz pełne informacje"
                       [attr.aria-label]="'Zobacz pełne informacje: ' + news.title"
                       (click)="editNews(news.id)"><fa-icon [icon]="faEye"></fa-icon></button>
-              <button type="button" class="row-action me-2 text-warning" placement="top" ngbTooltip="Edytuj"
+              <button type="button" class="icon-button icon-button-row me-2 text-warning" placement="top" ngbTooltip="Edytuj"
                       [attr.aria-label]="'Edytuj: ' + news.title"
                       (click)="editNews(news.id)"><fa-icon [icon]="faPenToSquare"></fa-icon></button>
-              <button type="button" class="row-action text-danger" placement="top" ngbTooltip="Usuń"
+              <button type="button" class="icon-button icon-button-row text-danger" placement="top" ngbTooltip="Usuń"
                       [attr.aria-label]="'Usuń: ' + news.title"
                       (click)="openRemoveModal(news.id, removeNewsForm)"><fa-icon [icon]="faXmark"></fa-icon></button>
             </td>

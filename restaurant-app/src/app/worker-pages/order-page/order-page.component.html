@@ -75,10 +75,10 @@
               {{order.completed ? 'TAK' : 'NIE'}}
             </td>
             <td>
-              <button type="button" class="row-action me-2 text-info" placement="top" ngbTooltip="Zobacz detale"
+              <button type="button" class="icon-button icon-button-row me-2 text-info" placement="top" ngbTooltip="Zobacz detale"
                       [attr.aria-label]="'Zobacz detale zamówienia ' + order.id"
                       (click)="editOrder(order)"><fa-icon [icon]="faEye"></fa-icon></button>
-              <button *ngIf="!order.completed" type="button" class="row-action me-2 text-warning" placement="top" ngbTooltip="Edytuj"
+              <button *ngIf="!order.completed" type="button" class="icon-button icon-button-row me-2 text-warning" placement="top" ngbTooltip="Edytuj"
                       [attr.aria-label]="'Edytuj zamówienie ' + order.id"
                       (click)="editOrder(order)"><fa-icon [icon]="faPenToSquare"></fa-icon></button>
             </td>
