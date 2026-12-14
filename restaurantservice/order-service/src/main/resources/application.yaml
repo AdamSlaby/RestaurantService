@@ -3,15 +3,17 @@ spring:
     name: ORDER-SERVICE
   profiles:
     active: dev
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8080/realms/restaurant}
 
 server:
   tomcat:
     threads:
       max: 50
     max-connections: 20
-
-keycloak:
-  bearer-only: true
 
 eureka:
   client:
@@ -26,3 +28,7 @@ management:
   endpoint:
     httptrace:
       enabled: true
+
+app:
+  keycloak:
+    client-id: order-service

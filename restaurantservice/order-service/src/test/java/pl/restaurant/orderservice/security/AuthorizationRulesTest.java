@@ -153,14 +153,13 @@ class AuthorizationRulesTest extends MysqlTest {
     }
 
     @Test
-    void basicAuthorizationIsRejectedElsewhere() throws Exception {
+    void basicAuthorizationIsIgnoredElsewhere() throws Exception {
         assertThat(statusOf(request(HttpMethod.GET, "/best").header("Authorization", PAYU_BASIC_AUTHORIZATION)))
-                .isEqualTo(401);
+                .isEqualTo(200);
     }
 
     private static MockHttpServletRequestBuilder anonymous(HttpMethod method, String path) {
-        // without this header the adapter redirects to /sso/login instead of answering 401
-        return request(method, path).header("X-Requested-With", "XMLHttpRequest");
+        return request(method, path);
     }
 
     private int statusOf(MockHttpServletRequestBuilder request) throws Exception {

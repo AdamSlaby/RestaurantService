@@ -23,13 +23,6 @@ eureka:
     service-url:
       registerWithEureka: false
 
-keycloak:
-  realm: restaurant
-  resource: order-service
-  auth-server-url: http://localhost:8080/
-  ssl-required: external
-  use-resource-role-mappings: true
-
 paypal:
   mode: sandbox
   client:

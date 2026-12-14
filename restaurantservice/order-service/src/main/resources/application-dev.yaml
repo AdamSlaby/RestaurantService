@@ -20,13 +20,6 @@ spring:
 hibernate:
   dialect: org.hibernate.dialect.MySQL8Dialect
 
-keycloak:
-  realm: restaurant
-  resource: order-service
-  auth-server-url: ${KEYCLOAK_URL:http://localhost:8080/}
-  ssl-required: external
-  use-resource-role-mappings: true
-
 paypal:
   mode: ${PAYPAL_MODE:sandbox}
   client:
@@ -40,7 +33,6 @@ app:
     logout:
       url: ${KEYCLOAK_URL:http://localhost:8080/}realms/restaurant/protocol/openid-connect/logout
     grant-type: password
-    client-id: order-service
     client-secret: ${ORDER_KEYCLOAK_CLIENT_SECRET}
     username: ${ORDER_KEYCLOAK_USERNAME:computer}
     password: ${ORDER_KEYCLOAK_PASSWORD}
