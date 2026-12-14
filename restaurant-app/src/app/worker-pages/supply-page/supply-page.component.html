@@ -42,6 +42,7 @@
             <td>{{supply.ingredientName}}</td>
             <td>
               <input type="number" class="form-control" placeholder="Ilość składnika"
+                     [attr.aria-label]="'Ilość: ' + supply.ingredientName"
                      [ngClass]="{'is-valid': correctSupply === i}"
                      [(ngModel)]="supply.quantity">
               <div *ngIf="errors.has('quantity' + i)" class="invalid-feedback d-block">
@@ -49,7 +50,7 @@
               </div>
             </td>
             <td>
-              <select class="form-select" [(ngModel)]="supply.unitId">
+              <select class="form-select" [(ngModel)]="supply.unitId" [attr.aria-label]="'Jednostka miary: ' + supply.ingredientName">
                 <option *ngFor="let unit of units" [ngValue]="unit.id">{{unit.name}}</option>
               </select>
               <div *ngIf="errors.has('unitId' + i)" class="invalid-feedback d-block">
@@ -57,8 +58,9 @@
               </div>
             </td>
             <td>
-              <fa-icon style="cursor: pointer" class="text-success" [icon]="faCheck" placement="top" ngbTooltip="Zapisz" 
-              (click)="saveSupplyState(i)"></fa-icon>
+              <button type="button" class="icon-button icon-button-row text-success" placement="top" ngbTooltip="Zapisz"
+                      [attr.aria-label]="'Zapisz: ' + supply.ingredientName"
+                      (click)="saveSupplyState(i)"><fa-icon [icon]="faCheck"></fa-icon></button>
             </td>
           </tr>
           </tbody>
@@ -101,7 +103,7 @@
                  [ngClass]="{ 'is-invalid': form.submitted && f['quantity'].errors ||
                     (errors.has('quantity') && f['quantity'].pristine)  }"
                  id="quantity" formControlName="quantity">
-          <select class="form-select" formControlName="unit"
+          <select class="form-select" formControlName="unit" aria-label="Jednostka miary"
                   [ngClass]="{ 'is-invalid': form.submitted && f['unit'].errors ||
                     (errors.has('unit') && f['unit'].pristine)  }">
             <option hidden disabled [ngValue]="null">Wybierz jednostkę miary</option>
