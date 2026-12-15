@@ -15,68 +15,70 @@ spring:
     name: GATEWAY-SERVICE
   cloud:
     gateway:
-      routes:
-        - id: RESTAURANT-SERVICE
-          uri: lb://RESTAURANT-SERVICE
-          predicates:
-            - Path=/restaurant/**
-          filters:
-            - RewritePath=/restaurant/(?<path>.*), /$\{path}
-        - id: EMPLOYEE-SERVICE
-          uri: lb://EMPLOYEE-SERVICE
-          predicates:
-            - Path=/employee/**
-          filters:
-            - RewritePath=/employee/(?<path>.*), /$\{path}
-        - id: NEWS-SERVICE
-          uri: lb://NEWS-SERVICE
-          predicates:
-            - Path=/news/**
-          filters:
-            - RewritePath=/news/(?<path>.*), /$\{path}
-        - id: MAIL-SERVICE
-          uri: lb://MAIL-SERVICE
-          predicates:
-            - Path=/mail/**
-          filters:
-            - RewritePath=/mail/(?<path>.*), /$\{path}
-        - id: MENU-SERVICE
-          uri: lb://MENU-SERVICE
-          predicates:
-            - Path=/menu/**
-          filters:
-            - RewritePath=/menu/(?<path>.*), /$\{path}
-        - id: SUPPLY-SERVICE
-          uri: lb://SUPPLY-SERVICE
-          predicates:
-            - Path=/supply/**
-          filters:
-            - RewritePath=/supply/(?<path>.*), /$\{path}
-        - id: ORDER-SERVICE
-          uri: lb://ORDER-SERVICE
-          predicates:
-            - Path=/order/**
-          filters:
-            - RewritePath=/order/(?<path>.*), /$\{path}
-        - id: openapi
-          uri: http://localhost:${server.port}
-          predicates:
-            - Path=/v3/api-docs/**
-          filters:
-            - RewritePath=/v3/api-docs/(?<path>.*), /$\{path}/v3/api-docs
-      globalcors:
-        corsConfigurations:
-          '[/**]':
-            allowedOrigins: "http://localhost:4200"
-            allowedMethods:
-              - GET
-              - POST
-              - PUT
-              - DELETE
-              - PATCH
-            allowed-headers:
-              - content-type
-              - authorization
+      server:
+        webflux:
+          routes:
+            - id: RESTAURANT-SERVICE
+              uri: lb://RESTAURANT-SERVICE
+              predicates:
+                - Path=/restaurant/**
+              filters:
+                - RewritePath=/restaurant/(?<path>.*), /$\{path}
+            - id: EMPLOYEE-SERVICE
+              uri: lb://EMPLOYEE-SERVICE
+              predicates:
+                - Path=/employee/**
+              filters:
+                - RewritePath=/employee/(?<path>.*), /$\{path}
+            - id: NEWS-SERVICE
+              uri: lb://NEWS-SERVICE
+              predicates:
+                - Path=/news/**
+              filters:
+                - RewritePath=/news/(?<path>.*), /$\{path}
+            - id: MAIL-SERVICE
+              uri: lb://MAIL-SERVICE
+              predicates:
+                - Path=/mail/**
+              filters:
+                - RewritePath=/mail/(?<path>.*), /$\{path}
+            - id: MENU-SERVICE
+              uri: lb://MENU-SERVICE
+              predicates:
+                - Path=/menu/**
+              filters:
+                - RewritePath=/menu/(?<path>.*), /$\{path}
+            - id: SUPPLY-SERVICE
+              uri: lb://SUPPLY-SERVICE
+              predicates:
+                - Path=/supply/**
+              filters:
+                - RewritePath=/supply/(?<path>.*), /$\{path}
+            - id: ORDER-SERVICE
+              uri: lb://ORDER-SERVICE
+              predicates:
+                - Path=/order/**
+              filters:
+                - RewritePath=/order/(?<path>.*), /$\{path}
+            - id: openapi
+              uri: http://localhost:${server.port}
+              predicates:
+                - Path=/v3/api-docs/**
+              filters:
+                - RewritePath=/v3/api-docs/(?<path>.*), /$\{path}/v3/api-docs
+          globalcors:
+            corsConfigurations:
+              '[/**]':
+                allowedOrigins: "http://localhost:4200"
+                allowedMethods:
+                  - GET
+                  - POST
+                  - PUT
+                  - DELETE
+                  - PATCH
+                allowed-headers:
+                  - content-type
+                  - authorization
 
 springdoc:
   swagger-ui:
