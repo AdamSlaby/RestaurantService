@@ -9,7 +9,8 @@
         <input type="text" placeholder="Data wystawienia faktury" ngbDatepicker #d="ngbDatepicker"
                [(ngModel)]="chosenInvoiceDate"
                class="form-control">
-        <button type="button" class="btn btn-outline-grey calendar" (click)="d.toggle()"></button>
+        <button type="button" class="btn btn-outline-grey calendar" (click)="d.toggle()"
+                aria-label="Wybierz datę wystawienia faktury do wyszukania"></button>
       </div>
       <div class="form-group mb-3">
         <input type="text" class="form-control" placeholder="Nazwa sprzedawcy" [(ngModel)]="chosenSellerName">
@@ -54,11 +55,12 @@
               {{invoice.price | currency:'PLN':'symbol-narrow':'1.2-2':'pl-PL'}}
             </td>
             <td>
-              <fa-icon style="cursor: pointer" class="me-2 text-info" placement="top"
-                       ngbTooltip="Zobacz detale"
-                       (click)="editInvoice(invoice.nr)" [icon]="faEye"></fa-icon>
-              <fa-icon style="cursor: pointer" class="me-2 text-warning" placement="top" ngbTooltip="Edytuj"
-                       (click)="editInvoice(invoice.nr)" [icon]="faPenToSquare"></fa-icon>
+              <button type="button" class="icon-button icon-button-row me-2 text-info" placement="top" ngbTooltip="Zobacz detale"
+                      [attr.aria-label]="'Zobacz detale faktury ' + invoice.nr"
+                      (click)="editInvoice(invoice.nr)"><fa-icon [icon]="faEye"></fa-icon></button>
+              <button type="button" class="icon-button icon-button-row me-2 text-warning" placement="top" ngbTooltip="Edytuj"
+                      [attr.aria-label]="'Edytuj fakturę ' + invoice.nr"
+                      (click)="editInvoice(invoice.nr)"><fa-icon [icon]="faPenToSquare"></fa-icon></button>
             </td>
           </tr>
           </tbody>
