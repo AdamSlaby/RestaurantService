@@ -2,6 +2,7 @@ package pl.restaurant.menuservice.integration;
 
 import org.jeasy.random.EasyRandom;
 import org.jeasy.random.EasyRandomParameters;
+import org.jeasy.random.FieldPredicates;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +17,7 @@ import pl.restaurant.menuservice.data.repository.MealRepo;
 import pl.restaurant.menuservice.data.repository.TypeRepo;
 
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.PersistenceContext;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -148,6 +150,7 @@ public class MealRepoTest {
         EasyRandomParameters parameters = new EasyRandomParameters();
         parameters.stringLengthRange(3, 3);
         parameters.collectionSizeRange(1, 3);
+        parameters.excludeField(FieldPredicates.isAnnotatedWith(GeneratedValue.class));
         return parameters;
     }
 }
