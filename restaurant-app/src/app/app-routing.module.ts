@@ -31,7 +31,7 @@ import {ReservationsComponent} from "./worker-pages/reservations/reservations.co
 import {AuthenticationGuard} from "./guard/authentication.guard";
 import {UnauthenticatedGuard} from "./guard/unauthenticated.guard";
 
-const routes: Routes = [
+export const routes: Routes = [
   {
     path: "",
     component: RestaurantPageComponent,
