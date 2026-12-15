@@ -10,8 +10,8 @@ import pl.restaurant.employeeservice.api.response.LoginResponse;
 import pl.restaurant.employeeservice.api.response.ScheduleInfo;
 import pl.restaurant.employeeservice.business.service.EmployeeService;
 
-import javax.servlet.ServletException;
-import javax.validation.Valid;
+import jakarta.servlet.ServletException;
+import jakarta.validation.Valid;
 
 @RestController
 @CrossOrigin

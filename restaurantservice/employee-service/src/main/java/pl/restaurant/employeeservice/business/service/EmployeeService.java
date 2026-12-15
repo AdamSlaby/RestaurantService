@@ -6,7 +6,7 @@ import pl.restaurant.employeeservice.api.response.EmployeeListView;
 import pl.restaurant.employeeservice.api.response.LoginResponse;
 import pl.restaurant.employeeservice.api.response.ScheduleInfo;
 
-import javax.servlet.ServletException;
+import jakarta.servlet.ServletException;
 
 public interface EmployeeService {
     EmployeeListView getEmployees(EmployeeFilters filter);
