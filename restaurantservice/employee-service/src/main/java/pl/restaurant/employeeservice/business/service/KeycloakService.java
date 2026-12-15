@@ -1,6 +1,7 @@
 package pl.restaurant.employeeservice.business.service;
 
 import lombok.extern.log4j.Log4j2;
+import jakarta.ws.rs.client.ClientBuilder;
 import org.jboss.resteasy.client.jaxrs.ResteasyClientBuilder;
 import org.keycloak.OAuth2Constants;
 import org.keycloak.admin.client.Keycloak;
@@ -44,7 +45,7 @@ public class KeycloakService {
                     .password(password)
                     .clientId(clientId)
                     .clientSecret(clientSecret)
-                    .resteasyClient(new ResteasyClientBuilder()
+                    .resteasyClient(((ResteasyClientBuilder) ClientBuilder.newBuilder())
                             .connectionPoolSize(10)
                             .build())
                     .build();
