@@ -36,11 +36,13 @@ public class SecurityConfiguration {
                 .logout(logout -> logout.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> requests
-                        .requestMatchers(antMatcher("/v3/api-docs"), antMatcher("/configuration/ui"), antMatcher("/swagger-resources/**"),
+                        .requestMatchers(antMatcher("/v3/api-docs/**"), antMatcher("/v3/api-docs.yaml"), antMatcher("/configuration/ui"), antMatcher("/swagger-resources/**"),
                                 antMatcher("/configuration/security"), antMatcher("/swagger-ui.html"), antMatcher("/webjars/**")).permitAll()
+                        .requestMatchers(antMatcher("/error")).permitAll()
                         .requestMatchers(antMatcher("/list")).hasAnyRole(Role.MANAGER.toString(), Role.ADMIN.toString(), Role.WAITER.toString())
                         .requestMatchers(antMatcher("/info/{id}")).hasAnyRole(Role.MANAGER.toString(), Role.ADMIN.toString(), Role.WAITER.toString())
                         .requestMatchers(antMatcher("/active")).hasAnyRole(Role.MANAGER.toString(), Role.ADMIN.toString(), Role.WAITER.toString())
+                        .requestMatchers(antMatcher("/best")).permitAll()
                         .requestMatchers(antMatcher("/restaurant")).hasAnyRole(Role.MANAGER.toString(), Role.ADMIN.toString(), Role.WAITER.toString())
                         .requestMatchers(antMatcher("/reserve")).permitAll()
                         .requestMatchers(antMatcher("/restaurant/{id}")).hasAnyRole(Role.MANAGER.toString(), Role.ADMIN.toString(), Role.WAITER.toString())
@@ -55,7 +57,7 @@ public class SecurityConfiguration {
                         .requestMatchers(antMatcher("/statistic/active")).hasAnyRole(Role.MANAGER.toString(), Role.ADMIN.toString(), Role.WAITER.toString())
                         .requestMatchers(antMatcher("/statistic/hours")).hasAnyRole(Role.MANAGER.toString(), Role.ADMIN.toString(), Role.WAITER.toString())
                         .requestMatchers(antMatcher("/statistic/")).hasAnyRole(Role.MANAGER.toString(), Role.ADMIN.toString())
-                        .anyRequest().permitAll())
+                        .anyRequest().denyAll())
                 .oauth2ResourceServer(resourceServer -> resourceServer
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtConverter))
                         .authenticationEntryPoint(authenticationEntryPoint))

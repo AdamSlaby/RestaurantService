@@ -7,6 +7,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -17,6 +18,9 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 import pl.restaurant.orderservice.business.configuration.Role;
 import pl.restaurant.orderservice.business.service.order.OnlineOrderService;
 import pl.restaurant.orderservice.business.service.order.OrderService;
@@ -29,6 +33,7 @@ import pl.restaurant.orderservice.integration.MysqlTest;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -59,6 +64,10 @@ class AuthorizationRulesTest extends MysqlTest {
 
     @Autowired
     private MockMvc mvc;
+
+    @Autowired
+    @Qualifier("requestMappingHandlerMapping")
+    private RequestMappingHandlerMapping handlerMapping;
 
     @MockBean
     private OnlineOrderService onlineOrderService;
@@ -107,11 +116,19 @@ class AuthorizationRulesTest extends MysqlTest {
                 Arguments.of(HttpMethod.GET, "/pay/paypal/1"),
                 Arguments.of(HttpMethod.GET, "/pay/cancel"),
                 Arguments.of(HttpMethod.GET, "/pay/success"),
-                // no rule of their own: public through anyRequest().permitAll()
                 Arguments.of(HttpMethod.GET, "/best"),
+                // excluded from security by the WebSecurityCustomizer
                 Arguments.of(HttpMethod.GET, "/pay/payu/1"),
                 Arguments.of(HttpMethod.POST, "/pay/payu/notify?id=1"),
                 Arguments.of(HttpMethod.GET, "/v3/api-docs")
+        );
+    }
+
+    static Stream<Arguments> deniedEndpoints() {
+        return Stream.of(
+                Arguments.of(HttpMethod.GET, "/favicon.ico"),
+                Arguments.of(HttpMethod.POST, "/pay/payu/1"),
+                Arguments.of(HttpMethod.GET, "/not/mapped")
         );
     }
 
@@ -141,6 +158,31 @@ class AuthorizationRulesTest extends MysqlTest {
     @MethodSource("publicEndpoints")
     void publicEndpointsAreOpen(HttpMethod method, String path) throws Exception {
         assertThat(statusOf(anonymous(method, path))).isNotIn(401, 403);
+    }
+
+    @ParameterizedTest(name = "{0} {1}")
+    @MethodSource("deniedEndpoints")
+    void unlistedRequestsAreDenied(HttpMethod method, String path) throws Exception {
+        assertThat(statusOf(anonymous(method, path))).isEqualTo(401);
+        for (String role : ROLES)
+            assertThat(statusOf(request(method, path).with(user("user").roles(role)))).as(role).isEqualTo(403);
+    }
+
+    @Test
+    void everyEndpointIsReachableBySomeone() throws Exception {
+        for (RequestMappingInfo info : handlerMapping.getHandlerMethods().keySet()) {
+            Set<RequestMethod> methods = info.getMethodsCondition().getMethods();
+            for (String pattern : info.getPatternValues()) {
+                String path = pattern.isEmpty() ? "/" : pattern.replaceAll("\\{[^}]+}", "1");
+                for (RequestMethod requestMethod : methods.isEmpty() ? Set.of(RequestMethod.GET) : methods) {
+                    HttpMethod method = HttpMethod.valueOf(requestMethod.name());
+                    boolean reachable = !List.of(401, 403).contains(statusOf(anonymous(method, path)));
+                    for (String role : ROLES)
+                        reachable |= !List.of(401, 403).contains(statusOf(request(method, path).with(user("user").roles(role))));
+                    assertThat(reachable).as(method + " " + path).isTrue();
+                }
+            }
+        }
     }
 
     @Test
