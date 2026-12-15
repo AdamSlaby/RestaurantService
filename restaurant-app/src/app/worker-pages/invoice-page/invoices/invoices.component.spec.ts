@@ -100,11 +100,10 @@ describe('Invoices page', () => {
     ]);
   });
 
-  // BUG? The first request goes out before the page number is set, so it asks for page null (NaN in JSON); the backend reads it as 0.
-  it('asks for the restaurant\'s invoices with no page number when it opens', async () => {
+  it('asks for the first page of the restaurant\'s invoices when it opens', async () => {
     const backend = await openInvoicesPage();
 
-    expect(bodies(backend)).toEqual([{...OPEN_REQUEST, pageNr: null}]);
+    expect(bodies(backend)).toEqual([{...OPEN_REQUEST, pageNr: 0}]);
   });
 
   it('asks for the invoices of all restaurants when an admin sees all restaurants', async () => {
@@ -116,7 +115,7 @@ describe('Invoices page', () => {
       },
     });
 
-    expect(bodies(backend)).toEqual([{...OPEN_REQUEST, restaurantId: null, pageNr: null}]);
+    expect(bodies(backend)).toEqual([{...OPEN_REQUEST, restaurantId: null, pageNr: 0}]);
   });
 
   it('searches by invoice number, issue day and seller', async () => {
@@ -155,8 +154,7 @@ describe('Invoices page', () => {
       .toEqual([null, DATE_SORT, {column: 'date', direction: 1}, {column: 'date', direction: 2}]);
   });
 
-  // BUG? Sorting by price asks for invoices sorted by price only, but the issue date keeps its arrow.
-  it('keeps the issue date\'s sort arrow when sorting by price', async () => {
+  it('clears the issue date\'s sort arrow when sorting by price', async () => {
     const user = userEvent.setup();
     const backend = await openInvoicesPage();
     await sortBy(user, backend, 'Data wystawienia');
@@ -164,35 +162,30 @@ describe('Invoices page', () => {
     await sortBy(user, backend, 'Cena');
 
     expect((lastBody(backend) as {sortEvent: unknown}).sortEvent).toEqual({column: 'price', direction: 0});
-    expect([sortOf('Data wystawienia'), sortOf('Cena')]).toEqual(['ascending', 'ascending']);
+    expect([sortOf('Data wystawienia'), sortOf('Cena')]).toEqual(['none', 'ascending']);
   });
 
-  // BUG? Only the sort request carries the sort; paging asks for unsorted invoices while the column keeps its arrow.
-  it('drops the sort when another page is loaded', async () => {
+  it('keeps the sort when another page is loaded', async () => {
     const user = userEvent.setup();
     const backend = await openInvoicesPage(25);
     await sortBy(user, backend, 'Data wystawienia');
 
     await goToPage(user, backend, '2');
 
-    expect(lastBody(backend)).toEqual({...OPEN_REQUEST, pageNr: 1});
-    expect(sortOf('Data wystawienia')).toBe('ascending');
+    expect(lastBody(backend)).toEqual({...OPEN_REQUEST, sortEvent: DATE_SORT, pageNr: 1});
   });
 
-  // BUG? A search asks for unsorted invoices while the column keeps its arrow.
-  it('drops the sort when searching', async () => {
+  it('keeps the sort when searching', async () => {
     const user = userEvent.setup();
     const backend = await openInvoicesPage();
     await sortBy(user, backend, 'Data wystawienia');
 
     await search(user, backend);
 
-    expect(lastBody(backend)).toEqual({...OPEN_REQUEST, pageNr: 0});
-    expect(sortOf('Data wystawienia')).toBe('ascending');
+    expect(lastBody(backend)).toEqual({...OPEN_REQUEST, sortEvent: DATE_SORT, pageNr: 0});
   });
 
-  // BUG? A search asks for the first page but leaves the pagination on the page shown before.
-  it('leaves the pagination on the previous page after a search', async () => {
+  it('goes back to the first page of the pagination after a search', async () => {
     const user = userEvent.setup();
     const backend = await openInvoicesPage(25);
     await goToPage(user, backend, '2');
@@ -200,11 +193,10 @@ describe('Invoices page', () => {
     await search(user, backend);
 
     expect(lastBody(backend)).toEqual({...OPEN_REQUEST, pageNr: 0});
-    expect(currentPage()).toBe('2');
+    expect(currentPage()).toBe('1');
   });
 
-  // BUG? Reset clears the filters but asks for the page shown instead of the first.
-  it('asks for the page shown instead of the first on Reset', async () => {
+  it('goes back to the first page on Reset', async () => {
     const user = userEvent.setup();
     const backend = await openInvoicesPage(25);
     await user.type(screen.getByPlaceholderText('Numer faktury'), 'FV/12');
@@ -212,11 +204,11 @@ describe('Invoices page', () => {
 
     await reset(user, backend);
 
-    expect(lastBody(backend)).toEqual({...OPEN_REQUEST, date: null, pageNr: 1});
+    expect(lastBody(backend)).toEqual({...OPEN_REQUEST, date: null, pageNr: 0});
+    expect(currentPage()).toBe('1');
   });
 
-  // BUG? Reset asks for unsorted invoices but the sorted column keeps its arrow.
-  it('keeps the sort arrow on Reset although the invoices come unsorted', async () => {
+  it('stops sorting and clears the sort arrow on Reset', async () => {
     const user = userEvent.setup();
     const backend = await openInvoicesPage();
     await sortBy(user, backend, 'Data wystawienia');
@@ -224,7 +216,7 @@ describe('Invoices page', () => {
     await reset(user, backend);
 
     expect((lastBody(backend) as {sortEvent: unknown}).sortEvent).toBeNull();
-    expect(sortOf('Data wystawienia')).toBe('ascending');
+    expect(sortOf('Data wystawienia')).toBe('none');
   });
 
   it('opens an invoice\'s details from its view button', async () => {

@@ -23,7 +23,7 @@ const BUYER_ADDRESS = {city: 'Kraków', street: 'Floriańska', houseNr: '10', fl
 
 const SAVED_INVOICE = {
   nr: NR,
-  restaurantId: '1',
+  restaurantId: 1,
   date: '2026-12-14T00:00:00.000Z',
   sellerName: 'Hurtownia Smak',
   buyerName: 'Restauracja Floriańska',
@@ -68,8 +68,6 @@ async function openInvoice(user: User, backend: FakeBackend, nr = NR): Promise<v
 async function openNewInvoice(user: User, backend: FakeBackend): Promise<void> {
   await user.click(screen.getByRole('button', {name: 'Dodaj nową fakturę'}));
   await backend.settled();
-  // The form empties itself 100 ms after a new invoice is started (B9), wiping anything typed before.
-  await new Promise(resolve => setTimeout(resolve, 150));
 }
 
 async function save(user: User, backend: FakeBackend): Promise<void> {
@@ -243,9 +241,9 @@ const RULES: Rule[] = [
   {field: 'number', problem: 'missing', values: {...NEW_INVOICE, nr: ''}, message: 'Numer faktury jest wymagany'},
   {field: 'issue date', problem: 'missing', values: {...NEW_INVOICE, date: ''}, message: 'Data wystawienia faktury jest wymagana'},
   {field: 'completion date', problem: 'missing', values: {...NEW_INVOICE, completionDate: ''}, message: 'Data realizacji faktury jest wymagana'},
-  {field: 'gross price', problem: 'missing', values: {...NEW_INVOICE, price: ''}, message: 'Cena brutto faktury jest wymagany'},
+  {field: 'gross price', problem: 'missing', values: {...NEW_INVOICE, price: ''}, message: 'Cena brutto faktury jest wymagana'},
   {field: 'gross price', problem: 'negative', values: {...NEW_INVOICE, price: '-1'}, message: 'Cena brutto faktury nie może być liczbą ujemną'},
-  ...partyRules('seller', 'Numer NIP sprzedawcy jest wymagana', 'Numer NIP sprzedawcy jest nieprawidłowy', 'Nazwa sprzedawcy jest wymagana'),
+  ...partyRules('seller', 'Numer NIP sprzedawcy jest wymagany', 'Numer NIP sprzedawcy jest nieprawidłowy', 'Nazwa sprzedawcy jest wymagana'),
   ...partyRules('buyer', 'Numer NIP kupca jest wymagany', 'Numer NIP kupca jest nieprawidłowy', 'Nazwa kupca jest wymagana'),
 ];
 
@@ -482,7 +480,7 @@ describe('Invoice form', () => {
     await fillNewInvoice(user, backend);
     await save(user, backend);
 
-    expect(savedBodies(backend, 'POST', ADD_INVOICE)).toEqual([{...SAVED_INVOICE, nr: 'FV/1/2027', goods: [FLOUR]}]);
+    expect(savedBodies(backend, 'POST', ADD_INVOICE)).toEqual([{...SAVED_INVOICE, nr: 'FV/1/2027', restaurantId: '1', goods: [FLOUR]}]);
   });
 
   it('confirms that a new invoice was saved', async () => {
@@ -507,8 +505,7 @@ describe('Invoice form', () => {
     expect(screen.queryByText('Faktura o podanym numerze już istnieje')).not.toBeNull();
   });
 
-  // BUG? The invoice list is not loaded again after a save, so a changed number, seller or price shows only after reloading the page.
-  it('does not load the invoice list again after an invoice is saved', async () => {
+  it('loads the invoice list again after an invoice is saved', async () => {
     const user = userEvent.setup();
     const backend = await openInvoicesPage();
     backend.on('PUT', INVOICE).reply(200, null);
@@ -516,11 +513,35 @@ describe('Invoice form', () => {
 
     await save(user, backend);
 
-    expect(backend.requests('POST', INVOICE_LIST).length).toBe(1);
+    expect(backend.requests('POST', INVOICE_LIST).length).toBe(2);
   });
 
-  // BUG? A saved new invoice stays a new-invoice form, so saving again sends it a second time.
-  it('sends a new invoice again when the saved form is saved again', async () => {
+  it('loads the invoice list again after a new invoice is saved', async () => {
+    const user = userEvent.setup();
+    const backend = await openInvoicesPage();
+    backend.on('POST', ADD_INVOICE).reply(200, null);
+    await fillNewInvoice(user, backend);
+
+    await save(user, backend);
+
+    expect(backend.requests('POST', INVOICE_LIST).length).toBe(2);
+  });
+
+  it('empties the form and keeps the confirmation after a new invoice is saved', async () => {
+    const user = userEvent.setup();
+    const backend = await openInvoicesPage();
+    backend.on('POST', ADD_INVOICE).reply(200, null);
+    await fillNewInvoice(user, backend);
+
+    await save(user, backend);
+
+    expect([field('nr').value, field('sellerName').value]).toEqual(['', '']);
+    expect(screen.queryByRole('combobox', {name: 'Nazwa towaru 1'})).toBeNull();
+    expect(screen.queryByText('Dane zostały zaktualizowane')).not.toBeNull();
+    expect(screen.queryByText('Numer faktury jest wymagany')).toBeNull();
+  });
+
+  it('sends nothing more when the emptied form is saved again', async () => {
     const user = userEvent.setup();
     const backend = await openInvoicesPage();
     backend.on('POST', ADD_INVOICE).reply(200, null);
@@ -529,11 +550,10 @@ describe('Invoice form', () => {
 
     await save(user, backend);
 
-    expect(backend.requests('POST', ADD_INVOICE).length).toBe(2);
+    expect(backend.requests('POST', ADD_INVOICE).length).toBe(1);
   });
 
-  // BUG? "Zapisz" stays enabled while saving, so a double click sends the new invoice twice.
-  it('sends a new invoice twice when Zapisz is clicked twice in quick succession', async () => {
+  it('sends a new invoice once when Zapisz is clicked twice in quick succession', async () => {
     const user = userEvent.setup({delay: null});
     const backend = await openInvoicesPage();
     backend.on('POST', ADD_INVOICE).reply(200, null);
@@ -542,22 +562,34 @@ describe('Invoice form', () => {
     await user.dblClick(screen.getByRole('button', {name: 'Zapisz'}));
     await backend.settled();
 
-    expect(backend.requests('POST', ADD_INVOICE).length).toBe(2);
+    expect(backend.requests('POST', ADD_INVOICE).length).toBe(1);
   });
 
-  // BUG? A new invoice's form is emptied only 100 ms after it opens, so the invoice viewed before stays in it meanwhile.
-  it('keeps the invoice viewed before in the form for a moment when a new invoice is started', async () => {
+  it('empties the form at once when a new invoice is started after viewing one', async () => {
     const user = userEvent.setup();
     const backend = await openInvoicesPage();
     await openInvoice(user, backend);
 
     await user.click(screen.getByRole('button', {name: 'Dodaj nową fakturę'}));
 
-    expect(field('nr').value).toBe(NR);
+    expect(field('nr').value).toBe('');
+    expect(screen.queryByRole('combobox', {name: 'Nazwa towaru 1'})).toBeNull();
+    await backend.settled();
   });
 
-  // BUG? The confirmation stays when another invoice is opened in the same form.
-  it('keeps the confirmation when another invoice is opened', async () => {
+  it('keeps a new invoice\'s form empty when the invoice opened just before arrives late', async () => {
+    const user = userEvent.setup({delay: null});
+    const backend = await openInvoicesPage();
+
+    await user.click(screen.getByRole('button', {name: `Edytuj fakturę ${NR}`}));
+    await user.click(screen.getByRole('button', {name: 'Dodaj nową fakturę'}));
+    await backend.settled();
+
+    expect(field('nr').value).toBe('');
+    expect(screen.queryByRole('combobox', {name: 'Nazwa towaru 1'})).toBeNull();
+  });
+
+  it('drops the confirmation when another invoice is opened', async () => {
     const user = userEvent.setup();
     const backend = await openInvoicesPage();
     backend.on('PUT', INVOICE).reply(200, null);
@@ -567,11 +599,10 @@ describe('Invoice form', () => {
     await openInvoice(user, backend, OTHER_NR);
 
     expect(field('nr').value).toBe(OTHER_NR);
-    expect(screen.queryByText('Dane zostały zaktualizowane')).not.toBeNull();
+    expect(screen.queryByText('Dane zostały zaktualizowane')).toBeNull();
   });
 
-  // BUG? The backend's messages stay when another invoice is opened, shown under that invoice's fields.
-  it('keeps the backend\'s message when another invoice is opened', async () => {
+  it('drops the backend\'s message when another invoice is opened', async () => {
     const user = userEvent.setup();
     const backend = await openInvoicesPage();
     backend.on('PUT', INVOICE).reply(400, {sellerNip: 'Podany nip jest nieprawidłowy'});
@@ -581,70 +612,39 @@ describe('Invoice form', () => {
     await openInvoice(user, backend, OTHER_NR);
 
     expect(field('nr').value).toBe(OTHER_NR);
-    expect(screen.queryByText('Podany nip jest nieprawidłowy')).not.toBeNull();
+    expect(screen.queryByText('Podany nip jest nieprawidłowy')).toBeNull();
+    expect(screen.queryByText('Formularz zawiera błędy')).toBeNull();
   });
 
-  // BUG? The seller's postcode shows the backend's flat-number message (`sellerAddress.flatNr`), never its own.
-  it('does not show the backend\'s message for the seller\'s postcode', async () => {
-    const user = userEvent.setup();
-    const backend = await openInvoicesPage();
-    backend.on('PUT', INVOICE).reply(400, {'sellerAddress.postcode': 'Kod pocztowy jest nieprawidłowy'});
-    await openInvoice(user, backend);
+  const BACKEND_MESSAGES: [string, number, Record<string, string>][] = [
+    ['the seller\'s postcode', 400, {'sellerAddress.postcode': 'Kod pocztowy jest nieprawidłowy'}],
+    ['a good\'s ingredient', 400, {'goods[0].ingredientId': 'Identyfikator składnika nie może być liczbą ujemną'}],
+    ['an unknown ingredient', 404, {ingredientId: 'Składnik o podanym identyfikatorze nie istnieje'}],
+    ['the restaurant', 400, {restaurantId: 'Identyfikator restauracji nie może być pusty'}],
+    ['an invoice that no longer exists', 404, {invoiceNr: 'Faktura o podanym numerze nie istnieje'}],
+  ];
 
-    await save(user, backend);
+  BACKEND_MESSAGES.forEach(([what, status, reply]) => {
+    it(`shows the backend's message for ${what}`, async () => {
+      const user = userEvent.setup();
+      const backend = await openInvoicesPage();
+      backend.on('PUT', INVOICE).reply(status, reply);
+      await openInvoice(user, backend);
 
-    expect(screen.queryByText('Formularz zawiera błędy')).not.toBeNull();
-    expect(screen.queryByText('Kod pocztowy jest nieprawidłowy')).toBeNull();
+      await save(user, backend);
+
+      expect(screen.queryByText(Object.values(reply)[0])).not.toBeNull();
+    });
   });
 
-  // BUG? The backend names a good's ingredient `goods[i].ingredientId`; the form looks for `goods[i].ingredient`.
-  it('does not show the backend\'s message for a good\'s ingredient', async () => {
-    const user = userEvent.setup();
-    const backend = await openInvoicesPage();
-    backend.on('PUT', INVOICE).reply(400, {'goods[0].ingredientId': 'Identyfikator składnika nie może być liczbą ujemną'});
-    await openInvoice(user, backend);
-
-    await save(user, backend);
-
-    expect(screen.queryByText('Formularz zawiera błędy')).not.toBeNull();
-    expect(screen.queryByText('Identyfikator składnika nie może być liczbą ujemną')).toBeNull();
-  });
-
-  // BUG? An unknown ingredient is rejected under `ingredientId`, which the form does not show.
-  it('does not show the backend\'s message for an unknown ingredient', async () => {
-    const user = userEvent.setup();
-    const backend = await openInvoicesPage();
-    backend.on('PUT', INVOICE).reply(404, {ingredientId: 'Składnik o podanym identyfikatorze nie istnieje'});
-    await openInvoice(user, backend);
-
-    await save(user, backend);
-
-    expect(screen.queryByText('Formularz zawiera błędy')).not.toBeNull();
-    expect(screen.queryByText('Składnik o podanym identyfikatorze nie istnieje')).toBeNull();
-  });
-
-  // BUG? A missing restaurant is rejected under `restaurantId`, which the form does not show.
-  it('does not show the backend\'s message for the restaurant', async () => {
-    const user = userEvent.setup();
-    const backend = await openInvoicesPage();
-    backend.on('PUT', INVOICE).reply(400, {restaurantId: 'Identyfikator restauracji nie może być pusty'});
-    await openInvoice(user, backend);
-
-    await save(user, backend);
-
-    expect(screen.queryByText('Formularz zawiera błędy')).not.toBeNull();
-    expect(screen.queryByText('Identyfikator restauracji nie może być pusty')).toBeNull();
-  });
-
-  // BUG? A new invoice needs one restaurant, but an admin seeing all restaurants can start one and saves it without a restaurant.
-  it('offers a new invoice to an admin seeing all restaurants', async () => {
+  it('offers no new invoice until an admin seeing all restaurants chooses one', async () => {
     await openInvoicesPage(aSession({role: 'admin', restaurantId: 'null'}));
 
-    expect((screen.getByRole('button', {name: 'Dodaj nową fakturę'}) as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByRole('button', {name: 'Dodaj nową fakturę'}) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByText('Wybierz restaurację z listy u góry, aby dodać fakturę.')).not.toBeNull();
   });
 
-  // BUG? An invoice edited while an admin sees all restaurants is sent without a restaurant, which the backend refuses.
-  it('saves an edited invoice without a restaurant when an admin sees all restaurants', async () => {
+  it('saves an edited invoice under its own restaurant when an admin sees all restaurants', async () => {
     const user = userEvent.setup();
     const backend = await openInvoicesPage(aSession({role: 'admin', restaurantId: 'null'}));
     backend.on('PUT', INVOICE).reply(200, null);
@@ -652,11 +652,10 @@ describe('Invoice form', () => {
 
     await save(user, backend);
 
-    expect(savedBodies(backend)).toEqual([{...SAVED_INVOICE, restaurantId: null}]);
+    expect(savedBodies(backend)).toEqual([SAVED_INVOICE]);
   });
 
-  // BUG? An edited invoice is saved under the chosen restaurant instead of the one it belongs to.
-  it('saves an edited invoice under the chosen restaurant instead of its own', async () => {
+  it('saves an edited invoice under its own restaurant, not the chosen one', async () => {
     const user = userEvent.setup();
     const backend = await openInvoicesPage(MANAGER, anInvoiceWithTwoGoods({restaurantId: 2}));
     backend.on('PUT', INVOICE).reply(200, null);
@@ -664,22 +663,20 @@ describe('Invoice form', () => {
 
     await save(user, backend);
 
-    expect(savedBodies(backend)).toEqual([SAVED_INVOICE]);
+    expect(savedBodies(backend)).toEqual([{...SAVED_INVOICE, restaurantId: 2}]);
   });
 
-  // BUG? The VAT is not rounded to the grosz; the backend refuses more than two decimals.
-  it('fills in the VAT unrounded', async () => {
+  it('fills in the VAT rounded to two decimal places', async () => {
     const user = userEvent.setup();
     const backend = await openInvoicesPage();
     await openInvoice(user, backend);
 
     await addGood(user, 3, {...NEW_FLOUR, netPrice: '12.34', taxType: 'A'});
 
-    expect(valueOf('spinbutton', 'Kwota podatku Vat towaru 3')).toBe('2.8382');
+    expect(valueOf('spinbutton', 'Kwota podatku Vat towaru 3')).toBe('2.84');
   });
 
-  // BUG? The VAT is filled in only when the tax type is chosen, so a later net price keeps the old VAT.
-  it('keeps the VAT when the net price changes after the tax type is chosen', async () => {
+  it('fills in the VAT again when the net price changes after the tax type is chosen', async () => {
     const user = userEvent.setup();
     const backend = await openInvoicesPage();
     await openInvoice(user, backend);
@@ -687,46 +684,58 @@ describe('Invoice form', () => {
 
     await replace(user, screen.getByRole('spinbutton', {name: 'Cena netto towaru 3'}), '200');
 
-    expect(valueOf('spinbutton', 'Kwota podatku Vat towaru 3')).toBe('23');
+    expect(valueOf('spinbutton', 'Kwota podatku Vat towaru 3')).toBe('46');
   });
 
-  // BUG? A good renamed to an ingredient not in the list keeps its previous ingredient, without a word.
-  it('sends a good\'s previous ingredient when its name is changed to one not in the list', async () => {
+  it('sends the VAT typed over the filled-in one', async () => {
     const user = userEvent.setup();
     const backend = await openInvoicesPage();
     backend.on('PUT', INVOICE).reply(200, null);
+    await openInvoice(user, backend);
+    await addGood(user, 3, {...NEW_FLOUR, netPrice: '100', taxType: 'A'});
+
+    await replace(user, screen.getByRole('spinbutton', {name: 'Kwota podatku Vat towaru 3'}), '22.99');
+    await save(user, backend);
+
+    expect(savedBodies(backend)).toEqual([{...SAVED_INVOICE, goods: [FLOUR, POTATOES, {...FLOUR, netPrice: 100, taxType: 'A', taxPrice: 22.99}]}]);
+  });
+
+  it('shows a message and sends nothing when a good is renamed to an ingredient not in the list', async () => {
+    const user = userEvent.setup();
+    const backend = await openInvoicesPage();
     await openInvoice(user, backend);
 
     await replace(user, screen.getByRole('combobox', {name: 'Nazwa towaru 1'}), 'Cukier');
     await save(user, backend);
 
-    expect(savedBodies(backend)).toEqual([SAVED_INVOICE]);
+    expect(screen.queryByText('Nie znaleziono składnika o podanej nazwie.')).not.toBeNull();
+    expect(backend.requests('PUT', INVOICE)).toEqual([]);
   });
 
-  // BUG? A new good named after an ingredient not in the list is sent with ingredient id -1.
-  it('sends a new good whose name is not in the list with ingredient id -1', async () => {
+  it('shows a message and sends nothing when a new good\'s name is not in the list', async () => {
     const user = userEvent.setup();
     const backend = await openInvoicesPage();
-    backend.on('PUT', INVOICE).reply(200, null);
     await openInvoice(user, backend);
 
     await addGood(user, 3, {...NEW_FLOUR, ingredient: 'Cukier'});
     await save(user, backend);
 
-    expect(savedBodies(backend)).toEqual([{...SAVED_INVOICE, goods: [FLOUR, POTATOES, {...FLOUR, ingredientId: -1}]}]);
+    expect(screen.queryByText('Nie znaleziono składnika o podanej nazwie.')).not.toBeNull();
+    expect(backend.requests('PUT', INVOICE)).toEqual([]);
   });
 
-  // BUG? After the number is changed and saved, the next save still addresses the old number.
-  it('saves a renumbered invoice again under its old number', async () => {
+  it('saves a renumbered invoice again under its new number', async () => {
     const user = userEvent.setup();
     const backend = await openInvoicesPage();
     backend.on('PUT', INVOICE).reply(200, null);
+    backend.on('PUT', '/supply/invoice/?nr=FV/12/2026/K').reply(200, null);
     await openInvoice(user, backend);
     await replace(user, field('nr'), 'FV/12/2026/K');
     await save(user, backend);
 
     await save(user, backend);
 
-    expect(savedBodies(backend)).toEqual([{...SAVED_INVOICE, nr: 'FV/12/2026/K'}, {...SAVED_INVOICE, nr: 'FV/12/2026/K'}]);
+    expect(backend.requests('PUT', INVOICE).length).toBe(1);
+    expect(savedBodies(backend, 'PUT', '/supply/invoice/?nr=FV/12/2026/K')).toEqual([{...SAVED_INVOICE, nr: 'FV/12/2026/K'}]);
   });
 });

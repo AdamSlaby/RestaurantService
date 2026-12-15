@@ -20,7 +20,7 @@
       <div class="col-xl-9 mt-4">
         <h5 class="fw-light">Informacje wstępne</h5>
         <form [formGroup]="invoiceForm" #form="ngForm"
-              (ngSubmit)="getInvalidControl() && !invoiceForm.invalid && onInvoiceFormSubmit()">
+              (ngSubmit)="!invoiceForm.invalid && onInvoiceFormSubmit()">
           <div class="row m-0">
             <div class="col-md-4 mb-2 mb-md-4">
               <div class="form-group">
@@ -108,7 +108,7 @@
                     (errors.has('price') && f['price'].pristine)  }"/>
                 <div *ngIf="form.submitted && f['price'].errors" class="invalid-feedback">
                   <div *ngIf="f['price'].errors['required']">
-                    Cena brutto faktury jest wymagany
+                    Cena brutto faktury jest wymagana
                   </div>
                   <div *ngIf="f['price'].errors['min']">
                     Cena brutto faktury nie może być liczbą ujemną
@@ -157,7 +157,7 @@
                     (errors.has('sellerNip') && f['sellerNip'].pristine)  }"/>
                 <div *ngIf="form.submitted && f['sellerNip'].errors" class="invalid-feedback">
                   <div *ngIf="f['sellerNip'].errors['required']">
-                    Numer NIP sprzedawcy jest wymagana
+                    Numer NIP sprzedawcy jest wymagany
                   </div>
                   <div *ngIf="f['sellerNip'].errors['pattern']">
                     Numer NIP sprzedawcy jest nieprawidłowy
@@ -277,9 +277,9 @@
                     Kod pocztowy jest nieprawidłowy
                   </div>
                 </div>
-                <div *ngIf="errors.has('sellerAddress.flatNr') && f['sellerPostcode'].valid && f['sellerPostcode'].pristine"
+                <div *ngIf="errors.has('sellerAddress.postcode') && f['sellerPostcode'].valid && f['sellerPostcode'].pristine"
                      class="invalid-feedback d-block">
-                  {{errors.get('sellerAddress.flatNr')}}
+                  {{errors.get('sellerAddress.postcode')}}
                 </div>
               </div>
             </div>
@@ -464,16 +464,16 @@
                            [ngModelOptions]="{standalone: true}"
                            class="form-control" [id]="'ingredient-' + i" [attr.list]="'ingredients-' + i"
                            [attr.aria-label]="'Nazwa towaru ' + (i + 1)"
-                           [ngClass]="{ 'is-invalid': errors.has('goods[' + i + '].ingredient')}"/>
+                           [ngClass]="{ 'is-invalid': errors.has('goods[' + i + '].ingredientId')}"/>
                     <datalist [id]="'ingredients-' + i">
                           <option *ngFor="let ingredientInfo of ingredients | keyvalue" [value]="ingredientInfo.value">
                             {{ingredientInfo.value}}
                           </option>
                     </datalist>
                   </div>
-                  <div *ngIf="errors.has('goods[' + i + '].ingredient')"
+                  <div *ngIf="errors.has('goods[' + i + '].ingredientId')"
                        class="invalid-feedback d-block">
-                    {{errors.get('goods[' + i + '].ingredient')}}
+                    {{errors.get('goods[' + i + '].ingredientId')}}
                   </div>
                 </div>
               </div>
@@ -507,7 +507,7 @@
                 <div class="form-group">
                   <label class="fw-bolder" [for]="'unitNetPrice-' + i">Cena jednostkowa towaru netto</label>
                   <div class="input-group">
-                    <input type="number" placeholder="Wpisz cene jednostkową towaru netto"
+                    <input type="number" placeholder="Wpisz cenę jednostkową towaru netto"
                            [(ngModel)]="good.unitNetPrice"
                            [ngModelOptions]="{standalone: true}"
                            class="form-control" [id]="'unitNetPrice-' + i"
@@ -544,7 +544,8 @@
                 <div class="form-group">
                   <label class="fw-bolder" [for]="'netPrice-' + i">Cena netto</label>
                   <div class="input-group">
-                    <input type="number" placeholder="Wpisz cennę netto za towar" [(ngModel)]="good.netPrice"
+                    <input type="number" placeholder="Wpisz cenę netto za towar" [(ngModel)]="good.netPrice"
+                           (ngModelChange)="calculateTaxPrice(i)"
                            [ngModelOptions]="{standalone: true}"
                            class="form-control" [id]="'netPrice-' + i"
                            [attr.aria-label]="'Cena netto towaru ' + (i + 1)"
@@ -612,7 +613,7 @@
 
           <div class="form-group">
             <div class="d-flex justify-content-center align-items-center">
-              <button class="btn btn-outline-grey">
+              <button class="btn btn-outline-grey" [disabled]="loading">
                 Zapisz
               </button>
             </div>
@@ -623,6 +624,12 @@
               Dane zostały zaktualizowane
             </div>
           </div>
+
+          <ng-container *ngFor="let key of generalErrorKeys">
+            <div *ngIf="errors.has(key)" class="invalid-feedback d-block text-center">
+              {{errors.get(key)}}
+            </div>
+          </ng-container>
 
           <div *ngIf="(form.submitted && form.invalid) || errors.size > 0" class="invalid-feedback d-block">
             <div class="d-flex justify-content-center align-items-center">

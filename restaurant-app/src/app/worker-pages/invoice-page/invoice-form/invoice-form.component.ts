@@ -7,7 +7,6 @@ import {InvoiceView} from "../../../model/invoice/invoice-view";
 import {NgbDateAdapter} from "@ng-bootstrap/ng-bootstrap";
 import {NgbDateToDateAdapter} from "../../../adapter/datepicker-date-adapter";
 import {Unit} from "../../../model/meal/unit";
-import {TaxType} from "../../../model/invoice/tax-type";
 import {GoodView} from "../../../model/invoice/good-view";
 import { Invoice } from 'src/app/model/invoice/invoice';
 import { IngredientInfo } from 'src/app/model/meal/ingredient-info';
@@ -15,6 +14,8 @@ import { InvoiceService } from 'src/app/service/invoice.service';
 import { Good } from 'src/app/model/invoice/good';
 import { IngredientService } from 'src/app/service/ingredient.service';
 import { UnitService } from 'src/app/service/unit.service';
+
+const TAX_RATES: Record<string, number> = {A: 0.23, B: 0.08, C: 0.05, D: 0, E: 0};
 
 @Component({
   selector: 'app-invoice-form',
@@ -25,9 +26,13 @@ import { UnitService } from 'src/app/service/unit.service';
 export class InvoiceFormComponent implements OnInit {
   @ViewChild('form') form!: NgForm;
   @Output() closeInvoiceDetails = new EventEmitter<void>();
+  @Output() saved = new EventEmitter<void>();
 
   @Input() set invoiceNr(value: string) {
     this._invoiceNr = value;
+    this.errors = new Map<string, string>();
+    this.isSuccessful = false;
+    this.form?.resetForm();
     if (value === '') {
       this.ingredientService.getAllIngredientsMap().subscribe(data => {
         this.ingredients = new Map<number, string>();
@@ -35,12 +40,12 @@ export class InvoiceFormComponent implements OnInit {
       }, error => {
         console.error(error);
       });
-      setTimeout(() => {
-        this.form.resetForm();
-        this.invoiceForm.patchValue({goods: []});
-      }, 100);
+      this.invoiceForm.reset({goods: []});
     } else {
-      this.invoiceService.getInvoice(this._invoiceNr).subscribe(data => {
+      this.invoiceService.getInvoice(value).subscribe(data => {
+        if (this._invoiceNr !== value) {
+          return;
+        }
         this.invoiceInfo = data;
         this.invoiceInfo.date = new Date(this.invoiceInfo.date);
         this.invoiceInfo.completionDate = new Date(this.invoiceInfo.completionDate);
@@ -88,9 +93,9 @@ export class InvoiceFormComponent implements OnInit {
   isSuccessful: boolean = false;
   units!: Unit[];
   ingredients!: Map<number, string>;
-  taxType = TaxType;
-  taxTypes = this.keys();
+  taxTypes = Object.keys(TAX_RATES);
   errors: Map<string, string> = new Map<string, string>();
+  generalErrorKeys = ['invoiceNr', 'restaurantId', 'ingredientId'];
   invoiceForm = this.fb.group({
     nr: [null, [Validators.required, Validators.maxLength(20)]],
     date: [null, [Validators.required]],
@@ -129,21 +134,21 @@ export class InvoiceFormComponent implements OnInit {
     return this.invoiceForm.controls;
   }
 
-  keys() : Array<string> {
-    var keys = Object.keys(this.taxType);
-    return keys.slice(keys.length / 2);
-  }
-
   closeComponent() {
     this.closeInvoiceDetails.emit();
   }
 
   onInvoiceFormSubmit() {
     this.errors.clear();
+    const goods = this.mapGoodViewToGood();
+    if (this.errors.size > 0) {
+      return;
+    }
 
+    const newInvoice = this._invoiceNr === '';
     let invoice: Invoice = {
       nr: this.invoiceForm.get('nr')?.value,
-      restaurantId: chosenRestaurantId(),
+      restaurantId: newInvoice ? chosenRestaurantId() : this.invoiceInfo.restaurantId,
       date: this.invoiceForm.get('date')?.value,
       buyerName: this.invoiceForm.get('buyerName')?.value,
       sellerName: this.invoiceForm.get('sellerName')?.value,
@@ -165,13 +170,15 @@ export class InvoiceFormComponent implements OnInit {
       sellerNip: this.invoiceForm.get('sellerNip')?.value,
       completionDate: this.invoiceForm.get('completionDate')?.value,
       price: this.invoiceForm.get('price')?.value,
-      goods: this.mapGoodViewToGood()
+      goods: goods
     };
     this.loading = true;
-    if (this._invoiceNr !== '') {
+    if (!newInvoice) {
       this.invoiceService.updateInvoice(invoice, this._invoiceNr).subscribe(data => {
+        this._invoiceNr = invoice.nr;
         this.loading = false;
         this.isSuccessful = true;
+        this.saved.emit();
       }, error => {
         this.errors = new Map(Object.entries(error.error));
         this.invoiceForm.markAsPristine();
@@ -182,7 +189,10 @@ export class InvoiceFormComponent implements OnInit {
     } else {
       this.invoiceService.addInvoice(invoice).subscribe(data => {
         this.loading = false;
+        this.form.resetForm();
+        this.invoiceForm.reset({goods: []});
         this.isSuccessful = true;
+        this.saved.emit();
       }, error => {
         this.errors = new Map(Object.entries(error.error));
         this.invoiceForm.markAsPristine();
@@ -193,16 +203,16 @@ export class InvoiceFormComponent implements OnInit {
     }
   }
 
-  mapGoodViewToGood() {
+  mapGoodViewToGood(): Good[] {
     let goods = this.invoiceForm.get('goods')?.value as Array<GoodView>;
-    return goods.map(el => {
-      for (let entry of this.ingredients) {
-        if (entry[1] === el.ingredient) {
-          el.ingredientId = entry[0];
-        }
+    return goods.map((el, index) => {
+      const name = (el.ingredient ?? '').toString().trim();
+      const ingredient = [...this.ingredients ?? []].find(entry => entry[1] === name);
+      if (!ingredient) {
+        this.errors.set(`goods[${index}].ingredientId`, 'Nie znaleziono składnika o podanej nazwie.');
       }
       return {
-        ingredientId: el.ingredientId,
+        ingredientId: ingredient ? ingredient[0] : el.ingredientId,
         quantity: el.quantity,
         unitId: el.unitId,
         unitNetPrice: el.unitNetPrice,
@@ -212,15 +222,6 @@ export class InvoiceFormComponent implements OnInit {
         taxPrice: el.taxPrice
       } as Good
     });
-  }
-
-  getInvalidControl() {
-    let controls = this.f;
-    for (let name in controls) {
-      if (controls[name].invalid)
-        console.log(controls[name]);
-    }
-    return true;
   }
 
   removeGoodFromInvoice(index: number) {
@@ -251,25 +252,9 @@ export class InvoiceFormComponent implements OnInit {
     let goods = this.invoiceForm.get('goods')?.value;
     if (goods) {
       let good = goods[index] as GoodView;
-      if (good && good.netPrice > 0) {
-        let value = Object.entries(this.taxType).filter((v, k) => v[0] === good.taxType)[0][1];
-        switch (value) {
-          case TaxType.A:
-            good.taxPrice = good.netPrice * 0.23;
-            break;
-          case TaxType.B:
-            good.taxPrice = good.netPrice * 0.08;
-            break;
-          case TaxType.C:
-            good.taxPrice = good.netPrice * 0.05;
-            break;
-          case TaxType.D:
-            good.taxPrice = 0;
-            break;
-          case TaxType.E:
-            good.taxPrice = 0;
-            break;
-        }
+      const rate = good ? TAX_RATES[good.taxType] : undefined;
+      if (rate !== undefined && typeof good.netPrice === 'number') {
+        good.taxPrice = Math.round(good.netPrice * rate * 100) / 100;
       }
     }
   }
