@@ -15,9 +15,6 @@ spring:
     hibernate:
       ddl-auto: update
 
-hibernate:
-  dialect: org.hibernate.dialect.MySQLDialect
-
 
 app:
   file:

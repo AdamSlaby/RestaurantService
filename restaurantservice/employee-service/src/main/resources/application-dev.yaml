@@ -15,9 +15,6 @@ spring:
     hibernate:
       ddl-auto: update
 
-hibernate:
-  dialect: org.hibernate.dialect.MySQLDialect
-
 app:
   keycloak:
     server-url: ${KEYCLOAK_URL:http://localhost:8080/}
