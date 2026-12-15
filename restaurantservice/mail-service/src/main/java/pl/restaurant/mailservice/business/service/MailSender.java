@@ -1,6 +1,6 @@
 package pl.restaurant.mailservice.business.service;
 
-import javax.mail.MessagingException;
+import jakarta.mail.MessagingException;
 import java.time.format.DateTimeFormatter;
 
 public interface MailSender {

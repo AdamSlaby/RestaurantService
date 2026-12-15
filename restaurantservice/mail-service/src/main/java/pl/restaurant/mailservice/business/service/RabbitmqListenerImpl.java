@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import pl.restaurant.mailservice.api.request.OrderEmailInfo;
 import pl.restaurant.mailservice.api.request.ReservationEmailInfo;
 
-import javax.mail.MessagingException;
+import jakarta.mail.MessagingException;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;

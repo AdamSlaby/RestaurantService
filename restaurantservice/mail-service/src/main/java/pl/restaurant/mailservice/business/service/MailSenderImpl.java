@@ -9,8 +9,8 @@ import pl.restaurant.mailservice.api.request.OrderEmailInfo;
 import pl.restaurant.mailservice.api.request.OrderInfo;
 import pl.restaurant.mailservice.api.request.ReservationEmailInfo;
 
-import javax.mail.MessagingException;
-import javax.mail.internet.MimeMessage;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
 import java.util.List;
 
 @Service
