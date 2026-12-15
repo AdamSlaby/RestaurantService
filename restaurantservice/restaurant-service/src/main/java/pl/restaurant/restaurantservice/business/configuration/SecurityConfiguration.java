@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -34,24 +35,26 @@ public class SecurityConfiguration {
                 .logout(logout -> logout.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> requests
-                        .requestMatchers(antMatcher("/v3/api-docs"), antMatcher("/configuration/ui"), antMatcher("/swagger-resources/**"),
+                        .requestMatchers(antMatcher("/v3/api-docs/**"), antMatcher("/v3/api-docs.yaml"), antMatcher("/configuration/ui"), antMatcher("/swagger-resources/**"),
                                 antMatcher("/configuration/security"), antMatcher("/swagger-ui.html"), antMatcher("/webjars/**")).permitAll()
+                        .requestMatchers(antMatcher("/error")).permitAll()
                         .requestMatchers(antMatcher("/info/{id}")).permitAll()
                         .requestMatchers(antMatcher("/exist/{id}")).permitAll()
+                        .requestMatchers(antMatcher("/fee/{id}")).permitAll()
+                        .requestMatchers(antMatcher("/exist/table/{id}")).permitAll()
                         .requestMatchers(antMatcher("/table")).hasAnyRole(Role.ADMIN.toString())
                         .requestMatchers(antMatcher("/tables/{id}")).hasAnyRole(Role.ADMIN.toString(), Role.MANAGER.toString(), Role.WAITER.toString())
                         .requestMatchers(antMatcher("/details/{id}")).hasAnyRole(Role.ADMIN.toString())
                         .requestMatchers(antMatcher("/short/{id}")).permitAll()
                         .requestMatchers(antMatcher("/")).permitAll()
                         .requestMatchers(antMatcher("/new")).hasAnyRole(Role.ADMIN.toString())
-                        .requestMatchers(antMatcher("/{id}")).hasAnyRole(Role.ADMIN.toString())
-                        .requestMatchers(antMatcher("/{id}")).hasAnyRole(Role.ADMIN.toString())
+                        .requestMatchers(antMatcher(HttpMethod.PUT, "/{id}")).hasAnyRole(Role.ADMIN.toString())
                         .requestMatchers(antMatcher("/reservation/info/{id}")).hasAnyRole(Role.MANAGER.toString(), Role.ADMIN.toString())
                         .requestMatchers(antMatcher("/reservation/list")).hasAnyRole(Role.MANAGER.toString(), Role.ADMIN.toString())
                         .requestMatchers(antMatcher("/reservation/hours")).permitAll()
                         .requestMatchers(antMatcher("/reservation/")).permitAll()
                         .requestMatchers(antMatcher("/reservation/{id}")).hasAnyRole(Role.MANAGER.toString(), Role.ADMIN.toString())
-                        .anyRequest().permitAll())
+                        .anyRequest().denyAll())
                 .oauth2ResourceServer(resourceServer -> resourceServer
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtConverter))
                         .authenticationEntryPoint(authenticationEntryPoint))
