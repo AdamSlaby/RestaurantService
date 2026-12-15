@@ -21,8 +21,9 @@
         <div class="input-group">
           <input placeholder="Wybierz datę" [(ngModel)]="chartOptionsValues.period" ngbDatepicker
                  #d="ngbDatepicker" type="text"
-                 class="form-control">
-          <button class="btn btn-outline-grey calendar" type="button" (click)="d.toggle()"></button>
+                 class="form-control" aria-label="Dzień">
+          <button class="btn btn-outline-grey calendar" type="button" (click)="d.toggle()"
+                  aria-label="Wybierz dzień"></button>
         </div>
       </div>
       <div *ngIf="errors.has('period')" class="invalid-feedback d-block">
@@ -33,7 +34,7 @@
     <div *ngIf="chartOptionsValues.periodType === periodType.MONTH"
          class="d-grid mb-3">
       <div class="form-group">
-        <select class="form-select" [(ngModel)]="chartOptionsValues.period">
+        <select class="form-select" [(ngModel)]="chartOptionsValues.period" aria-label="Miesiąc">
           <option hidden disabled selected [ngValue]="null">Wybierz miesiąc</option>
           <option *ngFor="let monthNr of monthArr" [ngValue]="monthNr">{{monthNr | month}}</option>
         </select>
@@ -46,7 +47,7 @@
     <div *ngIf="chartOptionsValues.periodType === periodType.YEAR"
          class="d-grid mb-3">
       <div class="form-group">
-        <select class="form-select" [(ngModel)]="chartOptionsValues.period">
+        <select class="form-select" [(ngModel)]="chartOptionsValues.period" aria-label="Rok">
           <option hidden disabled [ngValue]="null">Wybierz rok</option>
           <option *ngFor="let year of yearArr" [ngValue]="year">{{year}}</option>
         </select>
