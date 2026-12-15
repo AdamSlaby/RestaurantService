@@ -6,7 +6,6 @@ import com.paypal.base.rest.PayPalRESTException;
 import lombok.AllArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import pl.restaurant.orderservice.OrderServiceApplication;
-import pl.restaurant.orderservice.api.request.payu.Notification;
 import pl.restaurant.orderservice.business.exception.PaypalErrorException;
 import pl.restaurant.orderservice.business.service.order.OnlineOrderService;
 import pl.restaurant.orderservice.business.service.payment.PaypalService;
@@ -76,14 +75,10 @@ public class PaymentController {
         return payUService.createPayment(orderId);
     }
 
-    @CrossOrigin(origins = {"185.68.14.10", "185.68.14.11", "185.68.14.12", "185.68.14.26", "185.68.14.27", "185.68.14.28"})
     @PostMapping(value = "/pay/payu/notify")
-    public void notify(@RequestBody Notification notification,
+    public void notify(@RequestBody byte[] body,
+                       @RequestHeader(value = "OpenPayu-Signature", required = false) String signature,
                        @RequestParam("id") Long orderId) {
-        if (notification.getOrder().getStatus().equals("COMPLETED"))
-            orderService.changePaymentStatus(orderId);
-        else if (notification.getOrder().getStatus().equals("CANCELED")) {
-            orderService.rollbackOrder(orderId);
-        }
+        payUService.handleNotification(body, signature, orderId);
     }
 }

@@ -18,6 +18,24 @@ import java.util.Map;
 public class IncorrectDataAdvice {
 
     @ResponseBody
+    @ExceptionHandler(InvalidPayuNotificationException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, String> invalidPayuNotificationHandler(InvalidPayuNotificationException ex) {
+        Map<String, String> errors = new HashMap<>();
+        errors.put("notification", ex.getMessage());
+        return errors;
+    }
+
+    @ResponseBody
+    @ExceptionHandler(InvalidPayuSignatureException.class)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public Map<String, String> invalidPayuSignatureHandler(InvalidPayuSignatureException ex) {
+        Map<String, String> errors = new HashMap<>();
+        errors.put("signature", ex.getMessage());
+        return errors;
+    }
+
+    @ResponseBody
     @ExceptionHandler(InvalidOrderException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> invalidOrderHandler(InvalidOrderException ex) {

@@ -5,4 +5,6 @@ import java.io.IOException;
 
 public interface PayuService {
     String createPayment(Long orderId);
+
+    void handleNotification(byte[] body, String signatureHeader, Long orderId);
 }
