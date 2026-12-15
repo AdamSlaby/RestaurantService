@@ -2,8 +2,10 @@ package pl.restaurant.restaurantservice.data.entity;
 
 import lombok.*;
 
-import javax.persistence.Column;
-import javax.persistence.Embeddable;
+import jakarta.persistence.Column;
+import jakarta.persistence.Embeddable;
+
+import java.io.Serial;
 import java.io.Serializable;
 
 @Getter
@@ -13,6 +15,7 @@ import java.io.Serializable;
 @EqualsAndHashCode
 @Embeddable
 public class RestaurantTableId implements Serializable {
+    @Serial
     private static final long serialVersionUID = 6671518821589251147L;
     @Column(name = "restaurant_id")
     Long restaurantId;

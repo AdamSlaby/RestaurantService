@@ -11,7 +11,7 @@ import pl.restaurant.restaurantservice.api.response.ReservationInfo;
 import pl.restaurant.restaurantservice.api.response.ReservationShortInfo;
 import pl.restaurant.restaurantservice.business.service.ReservationService;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.time.LocalDateTime;
 import java.util.List;
 

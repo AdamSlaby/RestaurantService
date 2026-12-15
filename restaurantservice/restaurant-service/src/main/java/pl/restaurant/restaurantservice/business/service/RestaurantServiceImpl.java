@@ -16,7 +16,7 @@ import pl.restaurant.restaurantservice.business.exception.TableNotFoundException
 import pl.restaurant.restaurantservice.data.entity.*;
 import pl.restaurant.restaurantservice.data.repository.*;
 
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;

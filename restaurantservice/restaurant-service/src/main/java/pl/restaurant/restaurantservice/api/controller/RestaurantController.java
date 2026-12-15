@@ -11,7 +11,7 @@ import pl.restaurant.restaurantservice.api.response.RestaurantShortInfo;
 import pl.restaurant.restaurantservice.api.response.Table;
 import pl.restaurant.restaurantservice.business.service.RestaurantService;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.math.BigDecimal;
 import java.util.List;
 

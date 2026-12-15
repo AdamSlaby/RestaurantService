@@ -33,7 +33,7 @@ import pl.restaurant.restaurantservice.data.entity.RestaurantEntity;
 import pl.restaurant.restaurantservice.data.repository.AddressRepo;
 import pl.restaurant.restaurantservice.data.repository.RestaurantRepo;
 
-import javax.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.MediaType;
 import java.math.BigDecimal;
 import java.net.URI;
 import java.net.URL;
