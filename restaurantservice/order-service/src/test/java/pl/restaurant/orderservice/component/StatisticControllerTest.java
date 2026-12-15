@@ -2,6 +2,8 @@ package pl.restaurant.orderservice.component;
 
 import org.jeasy.random.EasyRandom;
 import org.jeasy.random.EasyRandomParameters;
+import org.jeasy.random.FieldPredicates;
+import jakarta.persistence.GeneratedValue;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -360,6 +362,7 @@ public class StatisticControllerTest extends MysqlTest {
         EasyRandomParameters parameters = new EasyRandomParameters();
         parameters.stringLengthRange(3, 3);
         parameters.collectionSizeRange(1, 1);
+        parameters.excludeField(FieldPredicates.isAnnotatedWith(GeneratedValue.class));
         return parameters;
     }
 }

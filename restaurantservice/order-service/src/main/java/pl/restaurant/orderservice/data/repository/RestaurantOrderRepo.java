@@ -102,17 +102,17 @@ public interface RestaurantOrderRepo extends JpaRepository<RestaurantOrderEntity
                                           @Param("from") LocalDateTime from,
                                           @Param("to") LocalDateTime to);
 
-    @Query("select new pl.restaurant.orderservice.api.response.chart.ChartData(concat(o.meals.size, '') , count(o)) " +
+    @Query("select new pl.restaurant.orderservice.api.response.chart.ChartData(size(o.meals) , count(o)) " +
             "from RestaurantOrderEntity o where o.orderDate > :from and " +
             "o.orderDate <= :to and o.deliveryDate is not null and " +
             "(:rId is null or o.restaurantId = :rId) " +
-            "group by o.meals.size")
+            "group by size(o.meals)")
     List<ChartData> getOrdersAmountWithDishesAmountChart(@Param("rId") Long placeId,
                                                          @Param("from") LocalDateTime from,
                                                          @Param("to") LocalDateTime to);
 
     @Query("select new pl.restaurant.orderservice.api.response.chart" +
-            ".ChartData(size(o.meals) , avg(function('TIME_TO_SEC', function('TIMEDIFF', o.deliveryDate, o.orderDate)))) " +
+            ".ChartData(size(o.meals) , avg(cast(function('TIME_TO_SEC', function('TIMEDIFF', o.deliveryDate, o.orderDate)) as Long))) " +
             "from RestaurantOrderEntity o where o.orderDate > :from and " +
             "o.orderDate <= :to and o.deliveryDate is not null and " +
             "(:rId is null or o.restaurantId = :rId) " +

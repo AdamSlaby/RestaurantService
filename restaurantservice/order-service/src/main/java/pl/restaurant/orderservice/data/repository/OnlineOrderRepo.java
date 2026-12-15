@@ -128,7 +128,7 @@ public interface OnlineOrderRepo extends JpaRepository<OnlineOrderEntity, Long> 
                                                          @Param("to") LocalDateTime to);
 
     @Query("select new pl.restaurant.orderservice.api.response.chart" +
-            ".ChartData(size(o.meals), avg(function('TIME_TO_SEC', function('TIMEDIFF', o.deliveryDate, o.orderDate)))) " +
+            ".ChartData(size(o.meals), avg(cast(function('TIME_TO_SEC', function('TIMEDIFF', o.deliveryDate, o.orderDate)) as Long))) " +
             "from OnlineOrderEntity o where o.orderDate > :from and " +
             "o.orderDate <= :to and o.isPaid = true and o.deliveryDate is not null and " +
             "(:rId is null or o.restaurantId = :rId) " +
