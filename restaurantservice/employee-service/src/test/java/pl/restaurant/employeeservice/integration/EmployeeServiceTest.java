@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.web.client.RestTemplate;
@@ -63,16 +63,16 @@ public class EmployeeServiceTest {
     @Autowired
     private WorkstationRepo workstationRepo;
 
-    @MockBean
+    @MockitoBean
     private KeycloakService keycloakService;
 
-    @MockBean
+    @MockitoBean
     private LoginService loginService;
 
-    @MockBean
+    @MockitoBean
     private RestaurantServiceClient client;
 
-    @MockBean
+    @MockitoBean
     private RestTemplate restTemplate;
 
     @AfterEach

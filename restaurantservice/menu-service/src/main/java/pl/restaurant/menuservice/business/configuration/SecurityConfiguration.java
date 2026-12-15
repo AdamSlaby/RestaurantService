@@ -11,15 +11,15 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import pl.restaurant.menuservice.business.exception.RestAccessDeniedHandler;
 import pl.restaurant.menuservice.business.exception.RestAuthenticationEntryPoint;
-
-import static org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher;
 
 @Profile("!test")
 @Configuration
 @EnableWebSecurity
 public class SecurityConfiguration {
+    private static final PathPatternRequestMatcher.Builder paths = PathPatternRequestMatcher.withDefaults();
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
@@ -35,31 +35,31 @@ public class SecurityConfiguration {
                 .logout(logout -> logout.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> requests
-                        .requestMatchers(antMatcher("/v3/api-docs/**"), antMatcher("/v3/api-docs.yaml"), antMatcher("/configuration/ui"), antMatcher("/swagger-resources/**"),
-                                antMatcher("/configuration/security"), antMatcher("/swagger-ui.html"), antMatcher("/webjars/**")).permitAll()
-                        .requestMatchers(antMatcher("/error")).permitAll()
-                        .requestMatchers(antMatcher("/image/**")).permitAll()
-                        .requestMatchers(antMatcher("/ingredient/")).hasAnyRole(Role.MANAGER.toString(), Role.ADMIN.toString())
-                        .requestMatchers(antMatcher("/ingredient/map")).hasAnyRole(Role.MANAGER.toString(), Role.ADMIN.toString())
-                        .requestMatchers(antMatcher("/ingredient/name")).hasAnyRole(Role.MANAGER.toString(), Role.ADMIN.toString())
-                        .requestMatchers(antMatcher("/ingredient/exists")).hasAnyRole(Role.MANAGER.toString(), Role.ADMIN.toString())
-                        .requestMatchers(antMatcher("/meal/info/{id}")).hasAnyRole(Role.ADMIN.toString())
-                        .requestMatchers(antMatcher("/meal/list")).hasAnyRole(Role.ADMIN.toString())
-                        .requestMatchers(antMatcher("/meal/all")).hasAnyRole(Role.MANAGER.toString(), Role.ADMIN.toString(), Role.WAITER.toString())
-                        .requestMatchers(antMatcher("/meal/best")).permitAll()
-                        .requestMatchers(antMatcher("/meal/valid/{id}")).permitAll()
-                        .requestMatchers(antMatcher("/meal/meals/{id}")).hasAnyRole(Role.COMPUTER.toString())
-                        .requestMatchers(antMatcher("/meal/")).hasAnyRole(Role.ADMIN.toString())
-                        .requestMatchers(antMatcher("/meal/{id}")).hasAnyRole(Role.ADMIN.toString())
-                        .requestMatchers(antMatcher("/meal/rollback/{id}")).hasAnyRole(Role.COMPUTER.toString())
-                        .requestMatchers(antMatcher("/type/")).hasAnyRole(Role.ADMIN.toString())
-                        .requestMatchers(antMatcher("/type/{id}")).hasAnyRole(Role.ADMIN.toString())
-                        .requestMatchers(antMatcher("/unit/")).hasAnyRole(Role.ADMIN.toString())
-                        .requestMatchers(antMatcher("/dishes")).permitAll()
-                        .requestMatchers(antMatcher("/dishes/list")).permitAll()
-                        .requestMatchers(antMatcher("/all")).hasAnyRole(Role.ADMIN.toString())
-                        .requestMatchers(antMatcher("/")).hasAnyRole(Role.ADMIN.toString())
-                        .requestMatchers(antMatcher(HttpMethod.DELETE, "/{id}")).hasAnyRole(Role.ADMIN.toString())
+                        .requestMatchers(paths.matcher("/v3/api-docs/**"), paths.matcher("/v3/api-docs.yaml"), paths.matcher("/configuration/ui"), paths.matcher("/swagger-resources/**"),
+                                paths.matcher("/configuration/security"), paths.matcher("/swagger-ui.html"), paths.matcher("/webjars/**")).permitAll()
+                        .requestMatchers(paths.matcher("/error")).permitAll()
+                        .requestMatchers(paths.matcher("/image/**")).permitAll()
+                        .requestMatchers(paths.matcher("/ingredient/")).hasAnyRole(Role.MANAGER.toString(), Role.ADMIN.toString())
+                        .requestMatchers(paths.matcher("/ingredient/map")).hasAnyRole(Role.MANAGER.toString(), Role.ADMIN.toString())
+                        .requestMatchers(paths.matcher("/ingredient/name")).hasAnyRole(Role.MANAGER.toString(), Role.ADMIN.toString())
+                        .requestMatchers(paths.matcher("/ingredient/exists")).hasAnyRole(Role.MANAGER.toString(), Role.ADMIN.toString())
+                        .requestMatchers(paths.matcher("/meal/info/{id}")).hasAnyRole(Role.ADMIN.toString())
+                        .requestMatchers(paths.matcher("/meal/list")).hasAnyRole(Role.ADMIN.toString())
+                        .requestMatchers(paths.matcher("/meal/all")).hasAnyRole(Role.MANAGER.toString(), Role.ADMIN.toString(), Role.WAITER.toString())
+                        .requestMatchers(paths.matcher("/meal/best")).permitAll()
+                        .requestMatchers(paths.matcher("/meal/valid/{id}")).permitAll()
+                        .requestMatchers(paths.matcher("/meal/meals/{id}")).hasAnyRole(Role.COMPUTER.toString())
+                        .requestMatchers(paths.matcher("/meal/")).hasAnyRole(Role.ADMIN.toString())
+                        .requestMatchers(paths.matcher("/meal/{id}")).hasAnyRole(Role.ADMIN.toString())
+                        .requestMatchers(paths.matcher("/meal/rollback/{id}")).hasAnyRole(Role.COMPUTER.toString())
+                        .requestMatchers(paths.matcher("/type/")).hasAnyRole(Role.ADMIN.toString())
+                        .requestMatchers(paths.matcher("/type/{id}")).hasAnyRole(Role.ADMIN.toString())
+                        .requestMatchers(paths.matcher("/unit/")).hasAnyRole(Role.ADMIN.toString())
+                        .requestMatchers(paths.matcher("/dishes")).permitAll()
+                        .requestMatchers(paths.matcher("/dishes/list")).permitAll()
+                        .requestMatchers(paths.matcher("/all")).hasAnyRole(Role.ADMIN.toString())
+                        .requestMatchers(paths.matcher("/")).hasAnyRole(Role.ADMIN.toString())
+                        .requestMatchers(paths.matcher(HttpMethod.DELETE, "/{id}")).hasAnyRole(Role.ADMIN.toString())
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(resourceServer -> resourceServer
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtConverter))

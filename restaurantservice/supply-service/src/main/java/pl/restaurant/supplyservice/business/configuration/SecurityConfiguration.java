@@ -11,15 +11,15 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import pl.restaurant.supplyservice.business.exception.RestAccessDeniedHandler;
 import pl.restaurant.supplyservice.business.exception.RestAuthenticationEntryPoint;
-
-import static org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher;
 
 @Profile("!test")
 @Configuration
 @EnableWebSecurity
 public class SecurityConfiguration {
+    private static final PathPatternRequestMatcher.Builder paths = PathPatternRequestMatcher.withDefaults();
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
@@ -35,17 +35,17 @@ public class SecurityConfiguration {
                 .logout(logout -> logout.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> requests
-                        .requestMatchers(antMatcher("/v3/api-docs/**"), antMatcher("/v3/api-docs.yaml"), antMatcher("/configuration/ui"), antMatcher("/swagger-resources/**"),
-                                antMatcher("/configuration/security"), antMatcher("/swagger-ui.html"), antMatcher("/webjars/**")).permitAll()
-                        .requestMatchers(antMatcher("/error")).permitAll()
-                        .requestMatchers(antMatcher("/invoice/list")).hasAnyRole(Role.ADMIN.toString(), Role.MANAGER.toString())
-                        .requestMatchers(antMatcher("/invoice/")).hasAnyRole(Role.ADMIN.toString(), Role.MANAGER.toString())
-                        .requestMatchers(antMatcher("/list/{id}")).hasAnyRole(Role.ADMIN.toString(), Role.MANAGER.toString())
-                        .requestMatchers(antMatcher("/")).hasAnyRole(Role.ADMIN.toString(), Role.MANAGER.toString())
-                        .requestMatchers(antMatcher(HttpMethod.POST, "/{id}")).permitAll()
-                        .requestMatchers(antMatcher("/rollback/{id}")).hasAnyRole(Role.COMPUTER.toString())
-                        .requestMatchers(antMatcher("/update/{id}")).hasAnyRole(Role.COMPUTER.toString())
-                        .requestMatchers(antMatcher("/unit/")).hasAnyRole(Role.ADMIN.toString(), Role.MANAGER.toString())
+                        .requestMatchers(paths.matcher("/v3/api-docs/**"), paths.matcher("/v3/api-docs.yaml"), paths.matcher("/configuration/ui"), paths.matcher("/swagger-resources/**"),
+                                paths.matcher("/configuration/security"), paths.matcher("/swagger-ui.html"), paths.matcher("/webjars/**")).permitAll()
+                        .requestMatchers(paths.matcher("/error")).permitAll()
+                        .requestMatchers(paths.matcher("/invoice/list")).hasAnyRole(Role.ADMIN.toString(), Role.MANAGER.toString())
+                        .requestMatchers(paths.matcher("/invoice/")).hasAnyRole(Role.ADMIN.toString(), Role.MANAGER.toString())
+                        .requestMatchers(paths.matcher("/list/{id}")).hasAnyRole(Role.ADMIN.toString(), Role.MANAGER.toString())
+                        .requestMatchers(paths.matcher("/")).hasAnyRole(Role.ADMIN.toString(), Role.MANAGER.toString())
+                        .requestMatchers(paths.matcher(HttpMethod.POST, "/{id}")).permitAll()
+                        .requestMatchers(paths.matcher("/rollback/{id}")).hasAnyRole(Role.COMPUTER.toString())
+                        .requestMatchers(paths.matcher("/update/{id}")).hasAnyRole(Role.COMPUTER.toString())
+                        .requestMatchers(paths.matcher("/unit/")).hasAnyRole(Role.ADMIN.toString(), Role.MANAGER.toString())
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(resourceServer -> resourceServer
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtConverter))

@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.web.client.RestTemplate;
 import pl.restaurant.orderservice.api.mapper.RestaurantOrderMapper;
@@ -50,16 +50,16 @@ public class RestaurantOrderServiceTest extends MysqlTest {
     @Autowired
     private RestaurantOrderMealRepo restaurantOrderMealRepo;
 
-    @MockBean
+    @MockitoBean
     private RestTemplate restTemplate;
 
-    @MockBean
+    @MockitoBean
     private RestaurantServiceClient restaurantService;
 
-    @MockBean
+    @MockitoBean
     private LoginService loginService;
 
-    @MockBean
+    @MockitoBean
     private MenuServiceClient menuService;
 
     @BeforeEach

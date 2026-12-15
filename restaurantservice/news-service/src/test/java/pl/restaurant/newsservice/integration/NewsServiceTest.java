@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import pl.restaurant.newsservice.api.request.NewsRequest;
@@ -39,7 +39,7 @@ public class NewsServiceTest {
     @Autowired
     private NewsRepo newsRepo;
 
-    @MockBean
+    @MockitoBean
     private EmployeeServiceClient client;
 
     @AfterEach

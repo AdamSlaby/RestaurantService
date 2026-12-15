@@ -8,7 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.HttpMethod;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
@@ -53,13 +53,13 @@ class AuthorizationRulesTest {
     @Qualifier("requestMappingHandlerMapping")
     private RequestMappingHandlerMapping handlerMapping;
 
-    @MockBean
+    @MockitoBean
     private SupplyService supplyService;
 
-    @MockBean
+    @MockitoBean
     private InvoiceService invoiceService;
 
-    @MockBean
+    @MockitoBean
     private UnitService unitService;
 
     static Stream<Arguments> securedEndpoints() {
