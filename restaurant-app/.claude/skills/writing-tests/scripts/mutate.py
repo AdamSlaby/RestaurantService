@@ -12,8 +12,9 @@ mutations.json is a list of entries:
      "file": "src/app/validators/pesel-validator.ts",   # relative to restaurant-app/
      "old": "exact text, must occur once", "new": "replacement"}
 
-Each mutation is applied alone, the whole suite runs, and the file is restored
-byte for byte, also on errors or Ctrl-C. A suite that does not compile proves
+Each mutation is applied alone, the tests run (the whole suite, or only the specs
+--cmd includes), and the file is restored byte for byte, also on errors or Ctrl-C
+(not when the process is killed). A suite that does not compile proves
 nothing, so such a mutation is reported as invalid, not as a kill.
 
 Prints a markdown table (test | mutation | failed as expected) and exits non-zero

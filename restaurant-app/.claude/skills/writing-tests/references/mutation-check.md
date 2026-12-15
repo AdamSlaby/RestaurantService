@@ -6,10 +6,11 @@ test fails, and restore the code.
 
 ## 0. When to run it
 
-Each mutation costs a full rebuild and run of the suite (about 20 seconds at step 0.6,
-about 80 seconds by step 0.7 with some 600 tests); running only the affected spec
-(`ng test --include`) was no faster when measured at 0.6, and Karma's watch mode saves
-only about a quarter. So the owner limits how often it runs:
+Each mutation costs a rebuild and a test run. The whole suite took about 20 seconds at
+step 0.6 and 2½–5 minutes by the end of 0.7 (some 740 tests); running only the spec
+under check (`ng test --include`, section 3) takes about 16 seconds a run at 0.7, where
+at 0.6 it was no faster than the whole suite. Karma's watch mode saves only about a
+quarter. So the owner limits how often it runs:
 
 | Commit | Check |
 |---|---|
@@ -82,15 +83,23 @@ From `restaurant-app/`, with the plan's Node version active and `CHROME_BIN` set
 
 ```bash
 . ~/.nvm/nvm.sh && nvm use 16      # the Node version of the current plan phase
-python3 -I .claude/skills/writing-tests/scripts/mutate.py /path/to/mutations.json --out /path/to/results.json
+python3 -I .claude/skills/writing-tests/scripts/mutate.py /path/to/mutations.json --out /path/to/results.json \
+  --cmd "npx ng test --watch=false --browsers=ChromeHeadless --include=src/app/<path>/<page>.component.spec.ts"
 ```
 
-The script first checks that the suite is green, then applies each mutation alone,
-runs the whole suite (about 20 seconds per mutation), and restores the file byte for
-byte. It prints the report table and exits non-zero if any test survived or any
+Run only the spec(s) whose tests the mutations name (owner's decision at 0.7: the whole
+suite made a check of a dozen mutations take some 40 minutes, the spec alone under 4).
+Several specs: one `--include` per spec, or a glob such as
+`--include='src/app/worker-pages/invoice-page/**/*.spec.ts'`. The whole suite still runs,
+green, before the commit (the timezone runs), so the check needs only the named tests.
+
+The script first checks that those tests are green, then applies each mutation alone,
+runs them, and restores the file byte for byte. It prints the report table and exits non-zero if any test survived or any
 mutation was invalid. Do not edit production files while it runs.
 
-For more than a few mutations, run it in the background.
+For more than a few mutations, run it in the background. If it is stopped before it
+ends (a stopped task, a killed shell), the mutation it was running stays in the file:
+check `git diff` on production code and restore that file before anything else.
 
 Set `MUTATION_TEST_CMD` or `--cmd` to change the test command (needed after the
 Vitest migration, together with the failed-test pattern in the script).
