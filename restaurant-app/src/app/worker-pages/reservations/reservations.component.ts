@@ -37,8 +37,8 @@ export class ReservationsComponent implements OnInit {
     this.getReservationsFromDate();
   }
 
-  open(content: any) {
-    this.modalService.open(content, {}).result.then(() => {}).catch(() => {});
+  open(content: any, titleId: string) {
+    this.modalService.open(content, {ariaLabelledBy: titleId}).result.then(() => {}).catch(() => {});
   }
 
   getReservationsFromDate() {
@@ -60,7 +60,7 @@ export class ReservationsComponent implements OnInit {
       this.reservation = data;
       this.reservation.fromHour = new Date(this.reservation.fromHour);
       this.reservation.toHour = new Date(this.reservation.toHour);
-      this.open(reservationView);
+      this.open(reservationView, 'reservation-details-title');
     }, error => {
       console.error(error);
     });
@@ -69,7 +69,7 @@ export class ReservationsComponent implements OnInit {
   openRemoveReservationModal(id: number, i: number, modal: any) {
     this.reservationIndex = i;
     this.selectedReservationId = id;
-    this.open(modal);
+    this.open(modal, 'modal-basic-title');
   }
 
   removeReservation(modal: any) {

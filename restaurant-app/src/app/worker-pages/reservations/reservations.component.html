@@ -9,8 +9,9 @@
           <input type="text" class="form-control" ngbDatepicker #d="ngbDatepicker"
                  [(ngModel)]="selectedDate"
                  (ngModelChange)="getReservationsFromDate()"
-                 placeholder="yyyy-mm-dd"/>
-          <button type="button" class="btn btn-outline-grey calendar" (click)="d.toggle()"></button>
+                 placeholder="yyyy-mm-dd" aria-label="Dzień rezerwacji"/>
+          <button type="button" class="btn btn-outline-grey calendar" (click)="d.toggle()"
+                  aria-label="Wybierz dzień rezerwacji"></button>
         </div>
       </div>
       <br>
@@ -60,12 +61,12 @@
               {{reservation.toHour | date:'HH:mm'}}
             </td>
             <td>
-              <fa-icon style="cursor: pointer" class="text-info me-2" ngbTooltip="Zobacz detale"
-                       (click)="viewReservation(reservation.id, reservationViewModal)"
-                       [icon]="faEye"></fa-icon>
-              <fa-icon *ngIf="reservation.fromHour > now" style="cursor: pointer;" class="text-danger" ngbTooltip="Usuń"
-                       (click)="openRemoveReservationModal(reservation.id, i, removeReservationModal)"
-                       [icon]="faXmark"></fa-icon>
+              <button type="button" class="icon-button icon-button-row text-info me-2" ngbTooltip="Zobacz detale"
+                      [attr.aria-label]="'Zobacz detale rezerwacji ' + reservation.id"
+                      (click)="viewReservation(reservation.id, reservationViewModal)"><fa-icon [icon]="faEye"></fa-icon></button>
+              <button *ngIf="reservation.fromHour > now" type="button" class="icon-button icon-button-row text-danger" ngbTooltip="Usuń"
+                      [attr.aria-label]="'Usuń rezerwację ' + reservation.id"
+                      (click)="openRemoveReservationModal(reservation.id, i, removeReservationModal)"><fa-icon [icon]="faXmark"></fa-icon></button>
             </td>
           </tr>
           </tbody>
@@ -77,51 +78,51 @@
 
 <ng-template #reservationViewModal let-modal>
   <div class="modal-header">
-    <h4 class="modal-title">Detale rezerwacji</h4>
+    <h4 class="modal-title" id="reservation-details-title">Detale rezerwacji</h4>
     <button type="button" class="btn-close" aria-label="Zamknij" (click)="modal.dismiss('Cross click')"></button>
   </div>
   <div class="modal-body">
     <div class="form-group">
-      <label for="reservationId">Identyfikator zamówienia</label>
-      <span id="reservationId" class="form-control">{{reservation.id}}</span>
+      <span class="d-inline-block">Identyfikator zamówienia</span>
+      <span class="form-control">{{reservation.id}}</span>
     </div>
 
     <div class="form-group">
-      <label for="tableId">Numer stolika</label>
-      <span id="tableId" class="form-control">{{reservation.tableIds}}</span>
+      <span class="d-inline-block">Numer stolika</span>
+      <span class="form-control">{{reservation.tableIds}}</span>
     </div>
 
     <div class="form-group">
-      <label for="fromHour">Rezerwacja od godziny:</label>
-      <span id="fromHour" class="form-control">
+      <span class="d-inline-block">Rezerwacja od godziny:</span>
+      <span class="form-control">
         {{reservation.fromHour | date:'HH:mm'}}
       </span>
     </div>
 
     <div class="form-group">
-      <label for="toHour">Rezerwacja do godziny:</label>
-      <span id="toHour" class="form-control">
+      <span class="d-inline-block">Rezerwacja do godziny:</span>
+      <span class="form-control">
         {{reservation.toHour | date:'HH:mm'}}
       </span>
     </div>
 
     <div class="form-group">
-      <label for="name">Imię i nazwisko klienta:</label>
-      <span id="name" class="form-control">
+      <span class="d-inline-block">Imię i nazwisko klienta:</span>
+      <span class="form-control">
         {{reservation.name}} {{reservation.surname}}
       </span>
     </div>
 
     <div class="form-group">
-      <label for="phoneNr">Numer telefonu:</label>
-      <span id="phoneNr" class="form-control">
+      <span class="d-inline-block">Numer telefonu:</span>
+      <span class="form-control">
         {{reservation.phoneNr| phone: 'PL'}}
       </span>
     </div>
 
     <div class="form-group">
-      <label for="email">Adres email:</label>
-      <span id="email" class="form-control">
+      <span class="d-inline-block">Adres email:</span>
+      <span class="form-control">
         {{reservation.email}}
       </span>
     </div>
