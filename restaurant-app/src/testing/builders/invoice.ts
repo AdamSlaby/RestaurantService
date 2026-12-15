@@ -57,7 +57,7 @@ export function anInvoice(overrides: Partial<InvoiceViewReply> = {}): InvoiceVie
     date: '2026-12-14',
     sellerName: 'Hurtownia Smak',
     buyerName: 'Restauracja Floriańska',
-    sellerAddress: {city: 'Kraków', street: 'Długa', houseNr: '5', flatNr: '2', postcode: '31-147'},
+    sellerAddress: {city: 'Wieliczka', street: 'Długa', houseNr: '5', flatNr: '2', postcode: '32-020'},
     buyerAddress: {city: 'Kraków', street: 'Floriańska', houseNr: '10', flatNr: '1', postcode: '31-019'},
     sellerNip: '1234563218',
     buyerNip: '5260250274',
