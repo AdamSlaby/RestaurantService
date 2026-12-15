@@ -14,7 +14,7 @@ import pl.restaurant.menuservice.data.entity.UnitEntity;
 import pl.restaurant.menuservice.data.repository.IngredientRepo;
 import pl.restaurant.menuservice.data.repository.MealIngredientRepo;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;

@@ -2,8 +2,10 @@ package pl.restaurant.menuservice.data.entity;
 
 import lombok.*;
 
-import javax.persistence.Column;
-import javax.persistence.Embeddable;
+import jakarta.persistence.Column;
+import jakarta.persistence.Embeddable;
+
+import java.io.Serial;
 import java.io.Serializable;
 
 @Embeddable
@@ -13,6 +15,7 @@ import java.io.Serializable;
 @NoArgsConstructor
 @EqualsAndHashCode
 public class MealIngredientId implements Serializable {
+    @Serial
     private static final long serialVersionUID = -805187485654613666L;
 
     @Column(name = "meal_id")
