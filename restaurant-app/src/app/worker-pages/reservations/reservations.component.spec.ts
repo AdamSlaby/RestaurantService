@@ -180,8 +180,7 @@ describe('Worker reservations page', () => {
     expect(shownIds()).toEqual(['7', '8', '9']);
   });
 
-  // BUG? A refused removal keeps the dialog open without the backend's message.
-  it('shows nothing when the backend refuses a removal', async () => {
+  it('shows the backend\'s message in the dialog when it refuses a removal', async () => {
     const user = userEvent.setup();
     const backend = await openReservationsPage();
     backend.on('DELETE', '/restaurant/reservation/8').reply(400, {reservationId: 'Rezerwacja nie może zostać usunięta.'});
@@ -190,12 +189,10 @@ describe('Worker reservations page', () => {
     await user.click(screen.getByRole('button', {name: 'Tak'}));
     await backend.settled();
 
-    expect(screen.queryByRole('dialog')).not.toBeNull();
-    expect(screen.queryByText('Rezerwacja nie może zostać usunięta.')).toBeNull();
+    expect(within(screen.getByRole('dialog')).queryByText('Rezerwacja nie może zostać usunięta.')).not.toBeNull();
   });
 
-  // BUG? Removal uses the row's position in the filtered list for the full list too, so another reservation goes from it.
-  it('takes another reservation out of the full list when one is removed while filtered', async () => {
+  it('takes only the removed reservation out of the full list when it is removed while filtered', async () => {
     const user = userEvent.setup();
     const backend = await openReservationsPage();
     backend.on('DELETE', '/restaurant/reservation/9').reply(200, null);
@@ -206,23 +203,21 @@ describe('Worker reservations page', () => {
     await backend.settled();
     await user.clear(screen.getByPlaceholderText('Wpisz numer stolika'));
 
-    expect(shownIds()).toEqual(['8', '9']);
+    expect(shownIds()).toEqual(['7', '8']);
   });
 
-  // BUG? The removal dialog and the reservation-id filter share one variable, so opening the dialog fills in the filter.
-  it('writes the reservation\'s id into the id filter when its removal is cancelled', async () => {
+  it('leaves the id filter empty when a removal is cancelled', async () => {
     const user = userEvent.setup();
     await openReservationsPage();
 
     await user.click(screen.getByRole('button', {name: 'Usuń rezerwację 8'}));
     await user.click(screen.getByRole('button', {name: 'Anuluj'}));
 
-    expect((screen.getByPlaceholderText('Wpisz identyfikator rezerwacji') as HTMLInputElement).value).toBe('8');
+    expect((screen.getByPlaceholderText('Wpisz identyfikator rezerwacji') as HTMLInputElement).value).toBe('');
     expect(shownIds()).toEqual(['7', '8', '9']);
   });
 
-  // BUG? A newly loaded day keeps the typed table number but shows all of its reservations.
-  it('shows the picked day unfiltered while the table filter keeps its number', async () => {
+  it('applies the table filter to a newly picked day', async () => {
     const user = userEvent.setup();
     const backend = await openReservationsPage();
     backend.on('GET', PICKED_DAYS_RESERVATIONS).reply(200, [EVENING, LATE]);
@@ -230,33 +225,35 @@ describe('Worker reservations page', () => {
 
     await pickDay(user, backend, '2026-12-20');
 
-    expect((screen.getByPlaceholderText('Wpisz numer stolika') as HTMLInputElement).value).toBe('3');
-    expect(shownIds()).toEqual(['8', '9']);
+    expect(shownIds()).toEqual(['8']);
   });
 
-  // BUG? An emptied day field reaches the service as null, which throws instead of waiting for a day.
-  it('throws an error when the day field is emptied', async () => {
+  it('keeps the shown day, asks for nothing and throws nothing when the day field is emptied', async () => {
     const user = userEvent.setup();
-    await openReservationsPage();
+    const backend = await openReservationsPage();
+    backend.on('GET', PICKED_DAYS_RESERVATIONS).reply(200, [EVENING]);
+    await pickDay(user, backend, '2026-12-20');
     const errors = spyOn(console, 'error');
 
     await user.clear(screen.getByRole('textbox', {name: 'Dzień rezerwacji'}));
+    await backend.settled();
 
-    expect(errors.calls.allArgs().some(args => args.some(arg => arg instanceof TypeError))).toBe(true);
+    expect(errors).not.toHaveBeenCalled();
+    expect(screen.queryByRole('heading', {name: 'Lista rezerwacji z: 20 grudnia 2026'})).not.toBeNull();
+    expect(backend.requests('GET', PICKED_DAYS_RESERVATIONS).length).toBe(1);
+    expect(shownIds()).toEqual(['8']);
   });
 
-  // BUG? The details call the reservation's id "Identyfikator zamówienia" (order id).
-  it('labels the reservation\'s id in its details as an order id', async () => {
+  it('labels the reservation\'s id in its details as the reservation\'s', async () => {
     const user = userEvent.setup();
     const backend = await openReservationsPage();
 
     await viewDetails(user, backend, 8);
 
-    expect(detail('Identyfikator zamówienia')).toBe('8');
+    expect(detail('Identyfikator rezerwacji')).toBe('8');
   });
 
-  // BUG? With "Wszystkie" the list mixes every restaurant's reservations without saying which restaurant each is in.
-  it('asks for every restaurant\'s reservations when an admin sees all restaurants', async () => {
+  it('asks for nothing and asks to choose a restaurant when an admin sees all restaurants', async () => {
     const {backend} = await renderApp('/admin/reservations', {
       session: aSession({role: 'admin', restaurantId: 'null'}),
       replies: replies => {
@@ -265,12 +262,12 @@ describe('Worker reservations page', () => {
       },
     });
 
-    expect(backend.requests('GET', `/restaurant/reservation/list?date=${todayAsSent()}`).length).toBe(1);
-    expect(shownIds()).toEqual(['8']);
+    expect(backend.requests('GET', `/restaurant/reservation/list?date=${todayAsSent()}`)).toEqual([]);
+    expect(screen.queryByText('Wybierz restaurację z listy u góry, aby zobaczyć rezerwacje.')).not.toBeNull();
+    expect(shownIds()).toEqual([]);
   });
 
-  // BUG? Details that cannot be loaded show nothing at all.
-  it('shows nothing when a reservation\'s details cannot be loaded', async () => {
+  it('shows the backend\'s message above the list when a reservation\'s details cannot be loaded', async () => {
     const user = userEvent.setup();
     const backend = await openReservationsPage();
     backend.on('GET', '/restaurant/reservation/info/8').reply(404, {reservationId: 'Rezerwacja o podanym identyfikatorze nie istnieje'});
@@ -278,13 +275,12 @@ describe('Worker reservations page', () => {
     await viewDetails(user, backend, 8);
 
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(screen.queryByText('Rezerwacja o podanym identyfikatorze nie istnieje')).toBeNull();
+    expect(screen.queryByText('Rezerwacja o podanym identyfikatorze nie istnieje')).not.toBeNull();
   });
 
-  // BUG? Several tables are shown without a space after the comma.
-  it('shows several tables without a space after the comma', async () => {
+  it('separates several tables with a comma and a space', async () => {
     await openReservationsPage([aReservationShortInfo({tableIds: [1, 2]})]);
 
-    expect(within(screen.getByRole('rowheader', {name: '8'}).closest('tr')!).getAllByRole('cell')[0].textContent?.trim()).toBe('1,2');
+    expect(within(screen.getByRole('rowheader', {name: '8'}).closest('tr')!).getAllByRole('cell')[0].textContent?.trim()).toBe('1, 2');
   });
 });

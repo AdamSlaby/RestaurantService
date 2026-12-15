@@ -16,14 +16,17 @@ import { ReservationService } from 'src/app/service/reservation.service';
 })
 export class ReservationsComponent implements OnInit {
   selectedDate!: Date;
+  restaurantChosen = chosenRestaurantId() !== null;
   faXmark = faXmark;
   faEye = faEye;
   faPenToSquare = faPenToSquare;
   faSearch = faSearch;
   now = new Date();
-  reservationIndex!: number;
-  selectedTableId!: any;
-  selectedReservationId!: any;
+  selectedTableId: number | null = null;
+  selectedReservationId: number | null = null;
+  reservationToRemove: number | null = null;
+  removalError: string | null = null;
+  detailsError: string | null = null;
   reservation!: ReservationInfo;
   reservationsCopy!: ReservationShortInfo[];
   reservations!: ReservationShortInfo[];
@@ -41,61 +44,84 @@ export class ReservationsComponent implements OnInit {
     this.modalService.open(content, {ariaLabelledBy: titleId}).result.then(() => {}).catch(() => {});
   }
 
+  dayChanged(day: unknown) {
+    if (day instanceof Date) {
+      this.selectedDate = day;
+      this.getReservationsFromDate();
+    }
+  }
+
   getReservationsFromDate() {
     let restaurantId = chosenRestaurantId();
+    if (restaurantId === null) {
+      return;
+    }
     this.reservationService.getReservations(this.selectedDate, restaurantId).subscribe(data => {
       this.reservations = data;
       this.reservations.forEach(el => {
         el.fromHour = new Date(el.fromHour);
         el.toHour = new Date(el.toHour);
       });
-      this.reservationsCopy = [...this.reservations];
+      this.applyFilters();
     }, error => {
       console.error(error);
     });
   }
 
   viewReservation(id: number, reservationView: any) {
+    this.detailsError = null;
     this.reservationService.getReservationInfo(id).subscribe(data => {
       this.reservation = data;
       this.reservation.fromHour = new Date(this.reservation.fromHour);
       this.reservation.toHour = new Date(this.reservation.toHour);
       this.open(reservationView, 'reservation-details-title');
     }, error => {
+      this.detailsError = this.messageOf(error, 'Nie udało się wczytać detali rezerwacji.');
       console.error(error);
     });
   }
 
-  openRemoveReservationModal(id: number, i: number, modal: any) {
-    this.reservationIndex = i;
-    this.selectedReservationId = id;
+  openRemoveReservationModal(id: number, modal: any) {
+    this.reservationToRemove = id;
+    this.removalError = null;
     this.open(modal, 'modal-basic-title');
   }
 
   removeReservation(modal: any) {
-    this.reservationService.deleteReservation(this.selectedReservationId).subscribe(data => {
-      this.reservations.splice(this.reservationIndex, 1);
-      this.reservationsCopy.splice(this.reservationIndex, 1);
-      this.selectedReservationId = null;
+    const id = this.reservationToRemove;
+    if (id === null) {
+      return;
+    }
+    this.reservationService.deleteReservation(id).subscribe(data => {
+      this.reservations = this.reservations.filter(el => el.id !== id);
+      this.applyFilters();
+      this.reservationToRemove = null;
       modal.close();
     }, error => {
+      this.removalError = this.messageOf(error, 'Nie udało się usunąć rezerwacji.');
       console.error(error);
     });
   }
 
   filterByTableId() {
     this.selectedReservationId = null;
-    this.reservationsCopy = [...this.reservations];
-    if (this.selectedTableId) {
-      this.reservationsCopy = this.reservationsCopy.filter(el => el.tableIds.includes(this.selectedTableId));
-    }
+    this.applyFilters();
   }
 
   filterByReservationId() {
     this.selectedTableId = null;
-    this.reservationsCopy = [...this.reservations];
-    if (this.selectedReservationId) {
-      this.reservationsCopy = this.reservationsCopy.filter(el => el.id === this.selectedReservationId);
-    }
+    this.applyFilters();
+  }
+
+  private applyFilters() {
+    const tableId = this.selectedTableId;
+    const reservationId = this.selectedReservationId;
+    this.reservationsCopy = this.reservations.filter(el =>
+      (!tableId || el.tableIds.includes(tableId)) && (!reservationId || el.id === reservationId));
+  }
+
+  private messageOf(error: {error?: unknown}, fallback: string): string {
+    const message = error.error && typeof error.error === 'object' ? Object.values(error.error)[0] : undefined;
+    return typeof message === 'string' ? message : fallback;
   }
 }
