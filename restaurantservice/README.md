@@ -36,7 +36,7 @@ The restore script replaces `keycloakdb` with the one from a full `mysqldump` of
 Once after the restore, in the Keycloak admin console (http://localhost:8080):
 
 1. Clients → `employee-service` → Client scopes → Add client scope → `kc-admin-api`, as Default. Since Keycloak 26 the admin API accepts only tokens with this scope's audience, and `employee-service` reads users and roles through it.
-2. Copy the client secrets of `employee-service` and `order-service` into `.env`.
+2. Copy the client secret of `employee-service` into `EMPLOYEE_KEYCLOAK_CLIENT_SECRET`. `order-service` is a public client and has no secret: Keycloak ignores the value it sends, but `ORDER_KEYCLOAK_CLIENT_SECRET` must not be empty, so put any placeholder there (for example `none`).
 3. If the passwords of the realm users `admin` and `computer` (the ones in `EMPLOYEE_KEYCLOAK_USERNAME` and `ORDER_KEYCLOAK_USERNAME`) are unknown, set new ones and put them into `.env`.
 
 If the admin console password is lost, create a temporary admin with a password from an environment variable:
