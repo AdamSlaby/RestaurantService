@@ -1,9 +1,5 @@
 server:
   port: 9000
-  tomcat:
-    threads:
-      max: 50
-    max-connections: 20
 
 eureka:
   client:
