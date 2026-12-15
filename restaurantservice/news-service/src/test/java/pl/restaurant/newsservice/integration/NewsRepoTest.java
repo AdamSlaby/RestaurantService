@@ -128,6 +128,7 @@ public class NewsRepoTest {
     private NewsEntity getNews(Long employeeId, String title, LocalDate date) {
         EasyRandom random = new EasyRandom(getParameters());
         NewsEntity news = random.nextObject(NewsEntity.class);
+        news.setNewsId(null);
         news.setEmployeeId(employeeId);
         news.setTitle(title);
         news.setPublishedDate(date);
