@@ -3,6 +3,7 @@ package pl.restaurant.restaurantservice.integration;
 import org.jeasy.random.EasyRandom;
 import org.jeasy.random.EasyRandomParameters;
 import org.jeasy.random.FieldPredicates;
+import jakarta.persistence.GeneratedValue;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
@@ -30,9 +31,8 @@ public class OpeningHourRepoTest {
     public void getOpeningHoursByRestaurantIdInAscOrder() {
         //given
         EasyRandom generator = new EasyRandom(getParameters());
-        RestaurantEntity restaurantEntity = generator.nextObject(RestaurantEntity.class);
-        RestaurantEntity restaurant = restaurantRepo.save(restaurantEntity);
-        RestaurantEntity restaurant2 = restaurantRepo.save(restaurantEntity);
+        RestaurantEntity restaurant = restaurantRepo.save(generator.nextObject(RestaurantEntity.class));
+        RestaurantEntity restaurant2 = restaurantRepo.save(generator.nextObject(RestaurantEntity.class));
         repo.saveAll(getOpeningHours(restaurant));
         repo.saveAll(getOpeningHours(restaurant2));
         //when
@@ -73,6 +73,7 @@ public class OpeningHourRepoTest {
         EasyRandomParameters parameters = new EasyRandomParameters();
         parameters.stringLengthRange(3, 3);
         parameters.collectionSizeRange(1, 3);
+        parameters.excludeField(FieldPredicates.isAnnotatedWith(GeneratedValue.class));
         return parameters;
     }
 }
