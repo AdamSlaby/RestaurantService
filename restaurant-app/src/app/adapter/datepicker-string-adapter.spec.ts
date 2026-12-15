@@ -4,20 +4,28 @@ describe('NgbDateToStringAdapter', () => {
   const adapter = new NgbDateToStringAdapter();
 
   describe('fromModel', () => {
-    it('shows a local date-time string as its calendar day', () => {
-      const localNoon = '2026-12-08T12:00:00';
+    it('shows a day stored as a UTC date string at midnight as that day in every timezone', () => {
+      const utcMidnight = 'Tue, 08 Dec 2026 00:00:00 GMT';
 
-      const result = adapter.fromModel(localNoon);
+      const result = adapter.fromModel(utcMidnight);
 
       expect(result).toEqual({year: 2026, month: 12, day: 8});
     });
 
     it('numbers January as month 1', () => {
-      const newYear = '2026-01-01T12:00:00';
+      const newYear = 'Thu, 01 Jan 2026 00:00:00 GMT';
 
       const result = adapter.fromModel(newYear);
 
       expect(result).toEqual({year: 2026, month: 1, day: 1});
+    });
+
+    it('shows the picked day again after storing it', () => {
+      const picked = {year: 2026, month: 12, day: 8};
+
+      const result = adapter.fromModel(adapter.toModel(picked));
+
+      expect(result).toEqual(picked);
     });
 
     [null, ''].forEach(value => {

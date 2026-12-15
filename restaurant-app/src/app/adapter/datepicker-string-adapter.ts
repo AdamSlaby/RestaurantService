@@ -11,9 +11,9 @@ export class NgbDateToStringAdapter extends NgbDateAdapter<String> {
     }
     let date = new Date(value);
     return {
-      year: date.getFullYear(),
-      month: date.getMonth() + 1,
-      day: date.getDate(),
+      year: date.getUTCFullYear(),
+      month: date.getUTCMonth() + 1,
+      day: date.getUTCDate(),
     } as NgbDateStruct;
   }
 

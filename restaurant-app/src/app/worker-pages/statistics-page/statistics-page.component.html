@@ -4,12 +4,11 @@
       <div class="form-group d-inline-block">
         <label for="chartName">Wybierz wykres</label>
         <select id="chartName" class="form-select" [(ngModel)]="chartId">
-          <option *ngFor="let chart of charts; index as i" [ngValue]="i">{{chart}}</option>
+          <option *ngFor="let chart of charts; index as i" [ngValue]="i">{{chartLabels[chart] ?? chart}}</option>
         </select>
       </div>
       <hr>
       <app-statistic  [periodOption]="chartOptions[chartId].periodOption"
-                      [restaurantIdOption]="chartOptions[chartId].restaurantIdOption"
                       [chartTypeOption]="chartOptions[chartId].chartTypeOption"
                       [orderTypeOption]="chartOptions[chartId].orderTypeOption"
                       [defaultChartType]="chartOptions[chartId].defaultChartType"

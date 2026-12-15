@@ -24,9 +24,13 @@ const INCOME_COMPARED = 'Przychód z zamówień online w stosunku do liczby zam�
 const PAYMENT_METHODS = 'Liczba zamówień z użyciem różnych metod płatności';
 const ORDERS_BY_HOUR = 'Liczba zamówień w zależności od godziny';
 const DISHES_SOLD = 'Liczba sprzedanych poszczególnych potraw';
-const DISH_INCOME = 'Zrobek ze sprzedanych poszczególnych potraw';
+const DISH_INCOME = 'Zarobek ze sprzedanych poszczególnych potraw';
 const COMPLETION_TIME = 'Średni czas realizacji zamówienia w zależności od ilości dań';
-const ORDER_SIZES = 'Ilość zamówień pod względem potraw w zamówienia';
+const ORDER_SIZES = 'Liczba zamówień pod względem liczby potraw w zamówieniu';
+// The backend still names these two charts with the old wording.
+const DISH_INCOME_SENT = 'Zrobek ze sprzedanych poszczególnych potraw';
+const ORDER_SIZES_SENT = 'Ilość zamówień pod względem potraw w zamówienia';
+const TODAY = {year: 2026, month: 12, day: 10};
 
 const CHART = {
   Xlabel: 'Typ zamówienia',
@@ -38,6 +42,7 @@ const CHART = {
 async function openStatisticsPage(session: StoredSession = MANAGER): Promise<FakeBackend> {
   const {backend} = await renderApp('/admin/statistics', {
     session,
+    today: TODAY,
     replies: replies => {
       replies.on('GET', '/restaurant/').reply(200, [aRestaurantShortInfo()]);
       replies.on('POST', STATISTICS).reply(200, CHART);
@@ -78,12 +83,14 @@ function chosenIn(name: string): string | undefined {
   return within(screen.getByRole('combobox', {name})).getByRole('option', {selected: true}).textContent?.trim();
 }
 
-/** Each chart without a known problem, the chart type its list starts on (null when it has none) and whether it offers the order type. */
+/** Each chart, the chart type its list starts on (null when it has none) and whether it offers the order type. */
 const CHART_FILTERS: [string, string | null, boolean][] = [
   [ORDERS_COMPARED, 'Wykres kołowy', false],
   [INCOME_COMPARED, 'Wykres kołowy', false],
+  [PAYMENT_METHODS, 'Wykres kolumnowy', false],
   [ORDERS_BY_HOUR, null, true],
   [DISHES_SOLD, 'Wykres kolumnowy', true],
+  [DISH_INCOME, 'Wykres kolumnowy', true],
   [COMPLETION_TIME, null, true],
   [ORDER_SIZES, 'Wykres kolumnowy', true],
 ];
@@ -118,12 +125,32 @@ describe('Statistics page', () => {
     expect(request).toEqual({periodType: 'Dzień', placeId: '1', chartName: ORDERS_COMPARED, orderType: 'Wszystkie'});
   });
 
-  // BUG? The day asked for is the current moment as a UTC string, which the backend reads as its UTC day: in Warsaw yesterday's until 01:00 (02:00 in summer).
-  it('asks for the current moment instead of today\'s date when it opens', async () => {
+  it('asks for today\'s date as a calendar day when it opens', async () => {
     const backend = await openStatisticsPage();
 
-    const period = String(requests(backend)[0].period);
-    expect(Math.abs(Date.parse(period) - Date.now())).toBeLessThan(60_000);
+    expect(requests(backend).map(request => request.period)).toEqual(['Thu, 10 Dec 2026 00:00:00 GMT']);
+  });
+
+  it('shows today\'s date in the day field when it opens, in every timezone', async () => {
+    await openStatisticsPage();
+
+    expect((screen.getByRole('textbox', {name: 'Dzień'}) as HTMLInputElement).value).toBe('2026-12-10');
+  });
+
+  it('draws the first chart as a pie chart when it opens', async () => {
+    await openStatisticsPage();
+
+    expect(screen.queryByRole('figure', {name: `Wykres kołowy: ${CHART.name}`})).not.toBeNull();
+  });
+
+  it('draws the chart in the chosen chart type', async () => {
+    const user = userEvent.setup();
+    const backend = await openStatisticsPage();
+
+    await choose(user, 'Typ wykresu', 'Wykres kolumnowy');
+    await generate(user, backend);
+
+    expect(screen.queryByRole('figure', {name: `Wykres kolumnowy: ${CHART.name}`})).not.toBeNull();
   });
 
   it('asks for the statistics of all restaurants when an admin sees all restaurants', async () => {
@@ -177,6 +204,16 @@ describe('Statistics page', () => {
     });
   });
 
+  it('shows the day picked in the calendar in every timezone', async () => {
+    const user = userEvent.setup();
+    await openStatisticsPage();
+
+    await user.click(screen.getByRole('button', {name: 'Wybierz dzień'}));
+    await user.click(screen.getByRole('gridcell', {name: 'poniedziałek, 14 grudnia 2026'}));
+
+    expect((screen.getByRole('textbox', {name: 'Dzień'}) as HTMLInputElement).value).toBe('2026-12-14');
+  });
+
   it('asks for the chosen month', async () => {
     const user = userEvent.setup();
     const backend = await openStatisticsPage();
@@ -222,43 +259,38 @@ describe('Statistics page', () => {
     expect(screen.queryByText('Okres nie może być pusty')).not.toBeNull();
   });
 
-  // BUG? "Zrobek…" hides the order type, but the backend filters by it, so a type chosen on another chart still applies.
-  it('applies the order type chosen on another chart to the dish income chart, which hides it', async () => {
+  it('asks for all order types for a chart that hides the order type', async () => {
     const user = userEvent.setup();
     const backend = await openStatisticsPage();
     await chooseChart(user, backend, DISHES_SOLD);
     await choose(user, 'Typ zamówienia', 'Online');
 
-    await chooseChart(user, backend, DISH_INCOME);
-
-    expect(screen.queryByRole('combobox', {name: 'Typ zamówienia'})).toBeNull();
-    expect([lastRequest(backend).chartName, lastRequest(backend).orderType]).toEqual([DISH_INCOME, 'Online']);
-  });
-
-  // BUG? The payment-methods chart offers the order type, which the backend ignores (it counts online orders only).
-  it('offers the order type for the payment-methods chart', async () => {
-    const user = userEvent.setup();
-    const backend = await openStatisticsPage();
-
     await chooseChart(user, backend, PAYMENT_METHODS);
 
-    expect(screen.queryByRole('combobox', {name: 'Typ zamówienia'})).not.toBeNull();
+    expect([lastRequest(backend).chartName, lastRequest(backend).orderType]).toEqual([PAYMENT_METHODS, 'Wszystkie']);
   });
 
-  // BUG? The restaurant is a free-text id, so a manager can ask for another restaurant's statistics.
-  it('lets a manager ask for another restaurant\'s statistics', async () => {
+  it('shows corrected chart names and sends the names the backend knows', async () => {
     const user = userEvent.setup();
     const backend = await openStatisticsPage();
 
-    await user.clear(screen.getByLabelText('Identyfikator restauracji'));
-    await user.type(screen.getByLabelText('Identyfikator restauracji'), '2');
-    await generate(user, backend);
+    await chooseChart(user, backend, DISH_INCOME);
+    await chooseChart(user, backend, ORDER_SIZES);
 
-    expect(lastRequest(backend).placeId).toBe('2');
+    expect(requests(backend).slice(1).map(request => request.chartName)).toEqual([DISH_INCOME_SENT, ORDER_SIZES_SENT]);
   });
 
-  // BUG? A failed request leaves the chart shown before, next to the backend's message.
-  it('keeps the previous chart when a request fails', async () => {
+  it('asks for the restaurant chosen in the top bar, without a restaurant field of its own', async () => {
+    const user = userEvent.setup();
+    const backend = await openStatisticsPage();
+
+    await generate(user, backend);
+
+    expect(screen.queryByLabelText('Identyfikator restauracji')).toBeNull();
+    expect(requests(backend).map(request => request.placeId)).toEqual(['1', '1']);
+  });
+
+  it('clears the previous chart when a request fails', async () => {
     const user = userEvent.setup();
     const backend = await openStatisticsPage();
     backend.on('POST', STATISTICS).reply(400, {period: 'Okres nie może być pusty'});
@@ -267,6 +299,7 @@ describe('Statistics page', () => {
     await generate(user, backend);
 
     expect(screen.queryByText('Okres nie może być pusty')).not.toBeNull();
-    expect(screen.queryByRole('heading', {name: CHART.name})).not.toBeNull();
+    expect(screen.queryByRole('heading', {name: CHART.name})).toBeNull();
+    expect(screen.queryByRole('figure')).toBeNull();
   });
 });

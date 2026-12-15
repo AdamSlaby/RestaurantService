@@ -57,21 +57,6 @@
       </div>
     </div>
 
-    <div *ngIf="restaurantIdOption" class="d-grid mb-3">
-      <div class="form-group">
-        <label for="restaurantId">Identyfikator restauracji</label>
-        <input id="restaurantId" [(ngModel)]="chartOptionsValues.placeId" class="form-control" list="restaurants">
-        <datalist id="restaurants">
-          <option *ngFor="let restaurant of restaurants" [value]="restaurant.restaurantId">
-            {{restaurant.city}}, ul {{restaurant.street}}
-          </option>
-        </datalist>
-      </div>
-      <div *ngIf="errors.has('placeId')" class="invalid-feedback d-block">
-        {{errors.get('placeId')}}
-      </div>
-    </div>
-
     <div *ngIf="chartTypeOption && chartOptionsValues.periodType" class="d-grid mb-3">
       <div class="form-group">
         <label for="chartType">Typ wykresu</label>
@@ -105,59 +90,61 @@
 
   <div id="chart" class="col-md-9">
     <h4 class="text-center">{{this.chartData?.name}}</h4>
-    <ng-container *ngIf="selectedChartType === chartType.VERTICAL_BAR_CHART && chartData">
-      <ngx-charts-bar-vertical
-        [view]="view"
-        [results]="mapDataToBarOrPieChartData(chartData)"
-        [xAxis]="true"
-        [yAxis]="true"
-        [legend]="true"
-        [showXAxisLabel]="true"
-        [showYAxisLabel]="true"
-        [xAxisLabel]="chartData.Xlabel"
-        [yAxisLabel]="chartData.Ylabel">
-      </ngx-charts-bar-vertical>
-    </ng-container>
+    <div *ngIf="chartData" role="figure" [attr.aria-label]="selectedChartType + ': ' + chartData.name">
+      <ng-container *ngIf="selectedChartType === chartType.VERTICAL_BAR_CHART && chartData">
+        <ngx-charts-bar-vertical
+          [view]="view"
+          [results]="mapDataToBarOrPieChartData(chartData)"
+          [xAxis]="true"
+          [yAxis]="true"
+          [legend]="true"
+          [showXAxisLabel]="true"
+          [showYAxisLabel]="true"
+          [xAxisLabel]="chartData.Xlabel"
+          [yAxisLabel]="chartData.Ylabel">
+        </ngx-charts-bar-vertical>
+      </ng-container>
 
-    <ng-container *ngIf="selectedChartType === chartType.GROUPED_VERTICAL_BAR_CHART && chartData">
-      <ngx-charts-bar-vertical-2d
-        [view]="view"
-        [results]="chartData"
-        [xAxis]="true"
-        [yAxis]="true"
-        [legend]="true"
-        [showXAxisLabel]="true"
-        [showYAxisLabel]="true"
-        [xAxisLabel]="chartData.Xlabel"
-        [yAxisLabel]="chartData.Ylabel">
-      </ngx-charts-bar-vertical-2d>
-    </ng-container>
+      <ng-container *ngIf="selectedChartType === chartType.GROUPED_VERTICAL_BAR_CHART && chartData">
+        <ngx-charts-bar-vertical-2d
+          [view]="view"
+          [results]="chartData"
+          [xAxis]="true"
+          [yAxis]="true"
+          [legend]="true"
+          [showXAxisLabel]="true"
+          [showYAxisLabel]="true"
+          [xAxisLabel]="chartData.Xlabel"
+          [yAxisLabel]="chartData.Ylabel">
+        </ngx-charts-bar-vertical-2d>
+      </ng-container>
 
-    <ng-container *ngIf="selectedChartType === chartType.AREA_CHART && chartData">
-      <ngx-charts-line-chart
-        [scheme]="'forest'"
-        [view]="view"
-        [legend]="true"
-        [showXAxisLabel]="true"
-        [showYAxisLabel]="true"
-        [xAxis]="true"
-        [yAxis]="true"
-        [xAxisLabel]="chartData.Xlabel"
-        [yAxisLabel]="chartData.Ylabel"
-        [timeline]="true"
-        [results]="[chartData]">
-      </ngx-charts-line-chart>
-    </ng-container>
+      <ng-container *ngIf="selectedChartType === chartType.AREA_CHART && chartData">
+        <ngx-charts-line-chart
+          [scheme]="'forest'"
+          [view]="view"
+          [legend]="true"
+          [showXAxisLabel]="true"
+          [showYAxisLabel]="true"
+          [xAxis]="true"
+          [yAxis]="true"
+          [xAxisLabel]="chartData.Xlabel"
+          [yAxisLabel]="chartData.Ylabel"
+          [timeline]="true"
+          [results]="[chartData]">
+        </ngx-charts-line-chart>
+      </ng-container>
 
-    <ng-container *ngIf="selectedChartType === chartType.PIE_CHART && chartData">
-      <ngx-charts-pie-chart
-        [view]="view"
-        [results]="mapDataToBarOrPieChartData(chartData)"
-        [legend]="true"
-        [legendPosition]="position.Right"
-        [labels]="true"
-        [doughnut]="true">
-      </ngx-charts-pie-chart>
-    </ng-container>
+      <ng-container *ngIf="selectedChartType === chartType.PIE_CHART && chartData">
+        <ngx-charts-pie-chart
+          [view]="view"
+          [results]="mapDataToBarOrPieChartData(chartData)"
+          [legend]="true"
+          [legendPosition]="position.Right"
+          [labels]="true"
+          [doughnut]="true">
+        </ngx-charts-pie-chart>
+      </ng-container>
+    </div>
   </div>
 </div>

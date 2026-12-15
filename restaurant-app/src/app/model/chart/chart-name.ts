@@ -8,3 +8,9 @@ export enum ChartName {
   AVERAGE_COMPLETION_ORDER_TIME_DEPENDS_ON_DISHES_AMOUNT = 'Średni czas realizacji zamówienia w zależności od ilości dań',
   ORDERS_AMOUNT_CONSIDERING_DISHES_AMOUNT_IN_EACH = 'Ilość zamówień pod względem potraw w zamówienia',
 }
+
+/** Corrected names to show where the backend still expects the old wording as the chart's value. */
+export const CHART_LABELS: Partial<Record<ChartName, string>> = {
+  [ChartName.SOLD_DISH_INCOME]: 'Zarobek ze sprzedanych poszczególnych potraw',
+  [ChartName.ORDERS_AMOUNT_CONSIDERING_DISHES_AMOUNT_IN_EACH]: 'Liczba zamówień pod względem liczby potraw w zamówieniu',
+};

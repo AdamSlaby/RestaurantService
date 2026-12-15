@@ -1,6 +1,6 @@
 import {Component, OnInit} from '@angular/core';
 import {ChartType} from "../../model/chart/chart-type";
-import {ChartName} from "../../model/chart/chart-name";
+import {CHART_LABELS, ChartName} from "../../model/chart/chart-name";
 import {ChartOptions} from "../../model/chart/chart-options";
 
 @Component({
@@ -12,6 +12,7 @@ export class StatisticsPageComponent implements OnInit {
   chartOptions!: ChartOptions[];
   chartId: number = 0;
   charts = Object.values(ChartName);
+  chartLabels = CHART_LABELS;
 
   constructor() {
   }
@@ -21,56 +22,48 @@ export class StatisticsPageComponent implements OnInit {
       {
         defaultChartType: ChartType.PIE_CHART,
         periodOption: true,
-        restaurantIdOption: true,
         orderTypeOption: false,
         chartTypeOption: true,
       },
       {
         defaultChartType: ChartType.PIE_CHART,
         periodOption: true,
-        restaurantIdOption: true,
         orderTypeOption: false,
         chartTypeOption: true,
       },
       {
         defaultChartType: ChartType.VERTICAL_BAR_CHART,
         periodOption: true,
-        restaurantIdOption: true,
-        orderTypeOption: true,
+        orderTypeOption: false,
         chartTypeOption: true,
       },
       {
         defaultChartType: ChartType.AREA_CHART,
         periodOption: true,
-        restaurantIdOption: true,
         orderTypeOption: true,
         chartTypeOption: false,
       },
       {
         defaultChartType: ChartType.VERTICAL_BAR_CHART,
         periodOption: true,
-        restaurantIdOption: true,
         orderTypeOption: true,
         chartTypeOption: true,
       },
       {
         defaultChartType: ChartType.VERTICAL_BAR_CHART,
         periodOption: true,
-        restaurantIdOption: true,
-        orderTypeOption: false,
+        orderTypeOption: true,
         chartTypeOption: true,
       },
       {
         defaultChartType: ChartType.VERTICAL_BAR_CHART,
         periodOption: true,
-        restaurantIdOption: true,
         orderTypeOption: true,
         chartTypeOption: false,
       },
       {
         defaultChartType: ChartType.VERTICAL_BAR_CHART,
         periodOption: true,
-        restaurantIdOption: true,
         orderTypeOption: true,
         chartTypeOption: true,
       },

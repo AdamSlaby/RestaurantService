@@ -1,16 +1,15 @@
-import {AfterViewInit, ChangeDetectorRef, Component, Input, NgZone, OnInit} from '@angular/core';
+import {AfterViewInit, ChangeDetectorRef, Component, Input, NgZone, OnDestroy, OnInit} from '@angular/core';
 import {chosenRestaurantId} from '../../utility/chosen-restaurant';
 import {ChartGenerateDataOptions} from "../../model/chart/chart-generate-data-options";
 import {Chart} from "../../model/chart/chart";
-import {RestaurantShortInfo} from "../../model/restaurant/restaurant-short-info";
 import {PeriodType} from "../../model/period-type";
 import {ChartType} from "../../model/chart/chart-type";
 import {OrderType} from "../../model/order-type";
 import {LegendPosition} from "@swimlane/ngx-charts";
-import {NgbDateAdapter} from "@ng-bootstrap/ng-bootstrap";
+import {NgbCalendar, NgbDateAdapter} from "@ng-bootstrap/ng-bootstrap";
 import {NgbDateToStringAdapter} from "../../adapter/datepicker-string-adapter";
 import {ChartName} from "../../model/chart/chart-name";
-import {RestaurantService} from "../../service/restaurant.service";
+import {DateUtility} from "../../utility/date-utility";
 import { GenerateChartOptions } from 'src/app/model/chart/generate-chart-options';
 import { StatisticService } from 'src/app/service/statistic.service';
 
@@ -20,14 +19,13 @@ import { StatisticService } from 'src/app/service/statistic.service';
   styleUrls: ['./statistic.component.scss'],
   providers: [{provide: NgbDateAdapter, useClass: NgbDateToStringAdapter}],
 })
-export class StatisticComponent implements OnInit, AfterViewInit {
+export class StatisticComponent implements OnInit, AfterViewInit, OnDestroy {
   @Input() set chartName(value: ChartName) {
     this._chartName = value;
     this.generateChart(this._chartName);
   }
 
   @Input() periodOption!: boolean;
-  @Input() restaurantIdOption!: boolean;
   @Input() chartTypeOption!: boolean;
   @Input() orderTypeOption!: boolean;
 
@@ -40,8 +38,7 @@ export class StatisticComponent implements OnInit, AfterViewInit {
 
   chartOptionsValues: ChartGenerateDataOptions = {
     periodType: PeriodType.DAY,
-    period: new Date().toUTCString(),
-    placeId: chosenRestaurantId(),
+    period: null,
     chartType: ChartType.VERTICAL_BAR_CHART,
     orderType: OrderType.ALL,
   };
@@ -53,16 +50,15 @@ export class StatisticComponent implements OnInit, AfterViewInit {
   _chartName!: ChartName;
   position = LegendPosition;
   errors: Map<string, string> = new Map<string, string>();
-  observer!: any;
+  observer?: ResizeObserver;
   selectedChartType!: ChartType;
   chartTypes!: ChartType[];
   orderTypes = Object.values(OrderType);
-  chartData!: Chart;
-  restaurants!: RestaurantShortInfo[]
+  chartData: Chart | null = null;
 
-  constructor(private zone: NgZone, private cd: ChangeDetectorRef,
-              private restaurantService: RestaurantService, 
+  constructor(private zone: NgZone, private cd: ChangeDetectorRef, calendar: NgbCalendar,
               private statisticService: StatisticService) {
+    this.chartOptionsValues.period = DateUtility.mapNgbDateStructToDateString(calendar.getToday());
   }
 
   ngOnInit(): void {
@@ -70,11 +66,6 @@ export class StatisticComponent implements OnInit, AfterViewInit {
     let index = types.length - 1;
     types.splice(index, 1);
     this.chartTypes = types;
-    this.restaurantService.getAllRestaurants().subscribe(data => {
-      this.restaurants = data;
-    }, error => {
-      console.error(error);
-    });
   }
 
   ngAfterViewInit() {
@@ -86,7 +77,14 @@ export class StatisticComponent implements OnInit, AfterViewInit {
         this.cd.detectChanges();
       });
     });
-    this.observer.observe(document.getElementById('chart'));
+    const chart = document.getElementById('chart');
+    if (chart) {
+      this.observer.observe(chart);
+    }
+  }
+
+  ngOnDestroy() {
+    this.observer?.disconnect();
   }
 
   getElementWidth(id: string) {
@@ -107,13 +105,14 @@ export class StatisticComponent implements OnInit, AfterViewInit {
     let options: GenerateChartOptions = {
       periodType: this.chartOptionsValues.periodType,
       period: this.chartOptionsValues.period,
-      placeId: this.chartOptionsValues.placeId,
+      placeId: chosenRestaurantId(),
       chartName: chartName,
-      orderType: this.chartOptionsValues.orderType
+      orderType: this.orderTypeOption ? this.chartOptionsValues.orderType : OrderType.ALL
     };
     this.statisticService.getStatistics(options).subscribe(data => {
       this.chartData = data;
     }, error => {
+      this.chartData = null;
       this.errors = new Map(Object.entries(error.error));
       console.error(error);
     })
