@@ -6,7 +6,7 @@ import pl.restaurant.newsservice.api.response.News;
 import pl.restaurant.newsservice.api.response.NewsInfo;
 import pl.restaurant.newsservice.api.response.NewsListView;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 
 public interface NewsService {

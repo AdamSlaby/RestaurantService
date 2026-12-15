@@ -2,7 +2,13 @@ package pl.restaurant.newsservice.data.entity;
 
 import lombok.*;
 
-import javax.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+
+import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDate;
 
@@ -13,6 +19,7 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @NoArgsConstructor
 public class NewsEntity implements Serializable {
+    @Serial
     private static final long serialVersionUID = -5052918316498433676L;
 
     @Id
