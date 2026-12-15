@@ -8,7 +8,7 @@ import pl.restaurant.orderservice.api.response.chart.ChartName;
 import pl.restaurant.orderservice.api.response.chart.OrderType;
 import pl.restaurant.orderservice.api.response.chart.PeriodType;
 
-import javax.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotEmpty;
 
 @Getter
 @Setter

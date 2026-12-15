@@ -12,7 +12,7 @@ import pl.restaurant.orderservice.business.service.order.OnlineOrderService;
 import pl.restaurant.orderservice.business.service.payment.PaypalService;
 import pl.restaurant.orderservice.business.service.payment.PayuService;
 
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 
 @RestController
 @CrossOrigin

@@ -7,7 +7,7 @@ import pl.restaurant.orderservice.api.response.chart.Chart;
 import pl.restaurant.orderservice.api.response.chart.OrderType;
 import pl.restaurant.orderservice.business.service.statistic.StatisticService;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDateTime;
