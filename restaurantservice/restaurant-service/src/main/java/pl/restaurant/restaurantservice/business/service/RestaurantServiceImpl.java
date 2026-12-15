@@ -16,7 +16,7 @@ import pl.restaurant.restaurantservice.business.exception.TableNotFoundException
 import pl.restaurant.restaurantservice.data.entity.*;
 import pl.restaurant.restaurantservice.data.repository.*;
 
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
