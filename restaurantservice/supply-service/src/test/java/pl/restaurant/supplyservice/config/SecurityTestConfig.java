@@ -15,7 +15,7 @@ public class SecurityTestConfig {
     @Bean
     public SecurityFilterChain testSecurityFilterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(requests -> requests.anyRequest().permitAll())
-                .headers(headers -> headers.frameOptions().disable())
+                .headers(headers -> headers.frameOptions(options -> options.disable()))
                 .csrf(csrf -> csrf.disable());
         return http.build();
     }

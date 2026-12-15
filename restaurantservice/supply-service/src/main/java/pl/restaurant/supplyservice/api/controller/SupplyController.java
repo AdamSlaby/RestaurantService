@@ -7,8 +7,8 @@ import pl.restaurant.supplyservice.api.request.OrderValidation;
 import pl.restaurant.supplyservice.api.request.SupplyInfo;
 import pl.restaurant.supplyservice.business.service.SupplyService;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import java.util.List;
 
 @RestController

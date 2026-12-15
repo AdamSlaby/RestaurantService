@@ -8,8 +8,8 @@ import pl.restaurant.supplyservice.api.response.InvoiceListView;
 import pl.restaurant.supplyservice.api.response.InvoiceView;
 import pl.restaurant.supplyservice.business.service.InvoiceService;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 
 @RestController
 @CrossOrigin
