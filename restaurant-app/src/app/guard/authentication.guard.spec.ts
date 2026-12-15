@@ -91,13 +91,9 @@ describe('Login page access', () => {
     expect(navigation.pageLoads).toEqual([{method: 'replace', url: '/admin'}]);
   });
 
-  // BUG? The login page also needs a restaurant chosen on the public site, so an employee in a fresh tab gets the restaurant choice.
-  it('shows the restaurant choice instead of the login form when no restaurant was chosen', async () => {
-    await renderApp('/login', {restaurantId: null, replies: replies => {
-      replies.on('GET', '/restaurant/').reply(200, [aRestaurantShortInfo(), aRestaurantShortInfo({restaurantId: 2, city: 'Gdańsk'})]);
-    }});
+  it('shows the login form even when no restaurant was chosen on the public site', async () => {
+    await renderApp('/login', {restaurantId: null});
 
-    expect(screen.queryByRole('button', {name: 'Zaloguj się'})).toBeNull();
-    expect(screen.queryByRole('button', {name: 'Kraków'})).not.toBeNull();
+    expect(screen.queryByRole('button', {name: 'Zaloguj się'})).not.toBeNull();
   });
 });

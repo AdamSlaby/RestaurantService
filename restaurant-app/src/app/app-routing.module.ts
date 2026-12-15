@@ -101,7 +101,7 @@ export const routes: Routes = [
   {
     path: "login",
     component: LoginPageComponent,
-    canActivate: [UnauthenticatedGuard, RestaurantGuard]
+    canActivate: [UnauthenticatedGuard]
   },
   {
     path: "admin",
