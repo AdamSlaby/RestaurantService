@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -34,17 +35,18 @@ public class SecurityConfiguration {
                 .logout(logout -> logout.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> requests
-                        .requestMatchers(antMatcher("/v3/api-docs"), antMatcher("/configuration/ui"), antMatcher("/swagger-resources/**"),
+                        .requestMatchers(antMatcher("/v3/api-docs/**"), antMatcher("/v3/api-docs.yaml"), antMatcher("/configuration/ui"), antMatcher("/swagger-resources/**"),
                                 antMatcher("/configuration/security"), antMatcher("/swagger-ui.html"), antMatcher("/webjars/**")).permitAll()
-                        .requestMatchers(antMatcher("/invoice/{nr}")).hasAnyRole(Role.ADMIN.toString(), Role.MANAGER.toString())
+                        .requestMatchers(antMatcher("/error")).permitAll()
                         .requestMatchers(antMatcher("/invoice/list")).hasAnyRole(Role.ADMIN.toString(), Role.MANAGER.toString())
                         .requestMatchers(antMatcher("/invoice/")).hasAnyRole(Role.ADMIN.toString(), Role.MANAGER.toString())
                         .requestMatchers(antMatcher("/list/{id}")).hasAnyRole(Role.ADMIN.toString(), Role.MANAGER.toString())
                         .requestMatchers(antMatcher("/")).hasAnyRole(Role.ADMIN.toString(), Role.MANAGER.toString())
-                        .requestMatchers(antMatcher("/{id}")).permitAll()
+                        .requestMatchers(antMatcher(HttpMethod.POST, "/{id}")).permitAll()
                         .requestMatchers(antMatcher("/rollback/{id}")).hasAnyRole(Role.COMPUTER.toString())
                         .requestMatchers(antMatcher("/update/{id}")).hasAnyRole(Role.COMPUTER.toString())
-                        .anyRequest().permitAll())
+                        .requestMatchers(antMatcher("/unit/")).hasAnyRole(Role.ADMIN.toString(), Role.MANAGER.toString())
+                        .anyRequest().denyAll())
                 .oauth2ResourceServer(resourceServer -> resourceServer
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtConverter))
                         .authenticationEntryPoint(authenticationEntryPoint))

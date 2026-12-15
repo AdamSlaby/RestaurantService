@@ -94,7 +94,7 @@ public class InvoiceControllerTest {
         Invoice invoice = getInvoice();
         //when
         when(restaurantClient.isRestaurantExist(any(Long.class))).thenReturn(true);
-        when(menuClient.isIngredientsExists(any())).thenReturn(true);
+        when(menuClient.isIngredientsExists(any(), any())).thenReturn(true);
         HttpEntity<Invoice> entity = new HttpEntity<>(invoice);
         ResponseEntity<String> response = restTemplate
                 .postForEntity(URI.create(this.url + "invoice/"), entity, String.class);
@@ -113,7 +113,7 @@ public class InvoiceControllerTest {
         Invoice invoice = getInvoice();
         //when
         when(restaurantClient.isRestaurantExist(any(Long.class))).thenReturn(false);
-        when(menuClient.isIngredientsExists(any())).thenReturn(true);
+        when(menuClient.isIngredientsExists(any(), any())).thenReturn(true);
         HttpEntity<Invoice> entity = new HttpEntity<>(invoice);
         ResponseEntity<String> response = restTemplate
                 .postForEntity(URI.create(this.url + "invoice/"), entity, String.class);
@@ -129,7 +129,7 @@ public class InvoiceControllerTest {
         Invoice invoice = getInvoice();
         //when
         when(restaurantClient.isRestaurantExist(any(Long.class))).thenReturn(true);
-        when(menuClient.isIngredientsExists(any())).thenReturn(false);
+        when(menuClient.isIngredientsExists(any(), any())).thenReturn(false);
         HttpEntity<Invoice> entity = new HttpEntity<>(invoice);
         ResponseEntity<String> response = restTemplate
                 .postForEntity(URI.create(this.url + "invoice/"), entity, String.class);
@@ -146,7 +146,7 @@ public class InvoiceControllerTest {
         invoice.getGoods().get(0).setIngredientId(0);
         //when
         when(restaurantClient.isRestaurantExist(any(Long.class))).thenReturn(true);
-        when(menuClient.isIngredientsExists(any())).thenReturn(true);
+        when(menuClient.isIngredientsExists(any(), any())).thenReturn(true);
         HttpEntity<Invoice> entity = new HttpEntity<>(invoice);
         ResponseEntity<String> response = restTemplate
                 .postForEntity(URI.create(this.url + "invoice/"), entity, String.class);
@@ -196,7 +196,7 @@ public class InvoiceControllerTest {
         invoice.setNr(updatedInvoiceNr);
         //when
         when(restaurantClient.isRestaurantExist(any(Long.class))).thenReturn(true);
-        when(menuClient.isIngredientsExists(any())).thenReturn(true);
+        when(menuClient.isIngredientsExists(any(), any())).thenReturn(true);
         HttpEntity<Invoice> entity = new HttpEntity<>(invoice);
         ResponseEntity<String> response = restTemplate
                 .exchange(this.url + "invoice/?nr=" + invoiceNr, HttpMethod.PUT, entity, String.class);
@@ -218,7 +218,7 @@ public class InvoiceControllerTest {
         invoice.setNr(updatedInvoiceNr);
         //when
         when(restaurantClient.isRestaurantExist(any(Long.class))).thenReturn(true);
-        when(menuClient.isIngredientsExists(any())).thenReturn(true);
+        when(menuClient.isIngredientsExists(any(), any())).thenReturn(true);
         HttpEntity<Invoice> entity = new HttpEntity<>(invoice);
         ResponseEntity<String> response = restTemplate
                 .exchange(this.url + "invoice/?nr=" + invoiceNr, HttpMethod.PUT, entity, String.class);

@@ -8,6 +8,7 @@ import pl.restaurant.supplyservice.api.response.InvoiceListView;
 import pl.restaurant.supplyservice.api.response.InvoiceView;
 import pl.restaurant.supplyservice.business.service.InvoiceService;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
 @RestController
@@ -28,12 +29,13 @@ public class InvoiceController {
     }
 
     @PostMapping("/")
-    public void addInvoice(@RequestBody @Valid Invoice invoice) {
-        invoiceService.addInvoice(invoice);
+    public void addInvoice(@RequestBody @Valid Invoice invoice, HttpServletRequest request) {
+        invoiceService.addInvoice(invoice, request.getHeader("Authorization"));
     }
 
     @PutMapping("/")
-    public void updateInvoice(@RequestBody @Valid Invoice invoice, @RequestParam("nr") String invoiceNr) {
-        invoiceService.updateInvoice(invoiceNr, invoice);
+    public void updateInvoice(@RequestBody @Valid Invoice invoice, @RequestParam("nr") String invoiceNr,
+                              HttpServletRequest request) {
+        invoiceService.updateInvoice(invoiceNr, invoice, request.getHeader("Authorization"));
     }
 }
