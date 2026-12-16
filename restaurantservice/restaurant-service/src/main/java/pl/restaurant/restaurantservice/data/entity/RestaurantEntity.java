@@ -52,8 +52,10 @@ public class RestaurantEntity implements Serializable {
     private AddressEntity address;
 
     @OneToMany(mappedBy = "restaurant", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @Builder.Default
     private Set<OpeningHourEntity> openingHourEntities = new HashSet<>();
 
     @OneToMany(mappedBy = "restaurant", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @Builder.Default
     private Set<RestaurantTableEntity> restaurantTables = new HashSet<>();
 }

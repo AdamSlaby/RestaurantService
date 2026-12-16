@@ -36,6 +36,7 @@ public class FoodTableEntity implements Serializable {
     private int seatsNr;
 
     @OneToMany(mappedBy = "table", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @Builder.Default
     private Set<RestaurantTableEntity> restaurantTables = new HashSet<>();
 
     @Override
