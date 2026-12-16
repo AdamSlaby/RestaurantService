@@ -26,6 +26,7 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.multipart.MultipartFile;
 import pl.restaurant.menuservice.api.request.Ingredient;
 import pl.restaurant.menuservice.api.request.Meal;
+import pl.restaurant.menuservice.api.request.Order;
 import pl.restaurant.menuservice.business.service.MealServiceImpl;
 import pl.restaurant.menuservice.data.entity.IngredientEntity;
 import pl.restaurant.menuservice.data.entity.MealEntity;
@@ -38,6 +39,7 @@ import java.io.*;
 import java.math.BigDecimal;
 import java.net.URI;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.*;
 
@@ -287,6 +289,22 @@ public class MealControllerTest {
                 .exchange(this.url + "meal/" + mealId, HttpMethod.DELETE, null, String.class);
         //then
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    public void validateOrdersAnswersPolishTextInUtf8() {
+        //given
+        List<Order> orders = List.of(new Order(0, 1, BigDecimal.TEN));
+        HttpEntity<List<Order>> request = new HttpEntity<>(orders);
+        //when
+        ResponseEntity<byte[]> response = restTemplate
+                .exchange(this.url + "meal/meals/1", HttpMethod.POST, request, byte[].class);
+        //then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getHeaders().getContentType())
+                .isEqualTo(MediaType.parseMediaType("text/plain;charset=UTF-8"));
+        assertThat(response.getBody())
+                .isEqualTo("Posiłek o podanym identyfikatorze nie istnieje".getBytes(StandardCharsets.UTF_8));
     }
 
     private void mapObjectToMap(MultiValueMap<String, Object> body, Meal meal) {
