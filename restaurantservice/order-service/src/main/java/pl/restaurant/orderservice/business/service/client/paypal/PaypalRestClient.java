@@ -64,7 +64,10 @@ public class PaypalRestClient implements PaypalClient {
         String token = accessToken();
         JsonNode response = call(() -> restClient.post()
                 .uri(policy.capturePath(), paypalOrderId)
-                .headers(headers -> headers.setBearerAuth(token))
+                .headers(headers -> {
+                    headers.setBearerAuth(token);
+                    headers.set("PayPal-Request-Id", "capture-" + paypalOrderId);
+                })
                 .contentType(MediaType.APPLICATION_JSON)
                 .retrieve()
                 .body(JsonNode.class));

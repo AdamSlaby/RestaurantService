@@ -15,23 +15,23 @@ public record PaymentCallbackProperties(@NotBlank String paypalSuccessPath, @Not
         implements PaymentCallbackPolicy {
 
     @Override
-    public String paypalSuccessUrl(String serviceUrl, Long orderId) {
-        return expand(serviceUrl, paypalSuccessPath, orderId);
+    public String paypalSuccessUrl(String serviceUrl, Long orderId, String key) {
+        return expand(serviceUrl, paypalSuccessPath, Map.of("orderId", orderId, "key", key));
     }
 
     @Override
-    public String paypalCancelUrl(String serviceUrl, Long orderId) {
-        return expand(serviceUrl, paypalCancelPath, orderId);
+    public String paypalCancelUrl(String serviceUrl, Long orderId, String key) {
+        return expand(serviceUrl, paypalCancelPath, Map.of("orderId", orderId, "key", key));
     }
 
     @Override
     public String payuNotifyUrl(String serviceUrl, Long orderId) {
-        return expand(serviceUrl, payuNotifyPath, orderId);
+        return expand(serviceUrl, payuNotifyPath, Map.of("orderId", orderId));
     }
 
-    private static String expand(String serviceUrl, String path, Long orderId) {
+    private static String expand(String serviceUrl, String path, Map<String, Object> variables) {
         return UriComponentsBuilder.fromUriString(serviceUrl + path)
-                .buildAndExpand(Map.of("orderId", orderId))
+                .buildAndExpand(variables)
                 .toUriString();
     }
 }

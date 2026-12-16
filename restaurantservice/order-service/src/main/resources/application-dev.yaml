@@ -40,8 +40,8 @@ payu:
 app:
   payment:
     callback:
-      paypal-success-path: /pay/success?id={orderId}
-      paypal-cancel-path: /pay/cancel?id={orderId}
+      paypal-success-path: /pay/success?id={orderId}&key={key}
+      paypal-cancel-path: /pay/cancel?id={orderId}&key={key}
       payu-notify-path: /pay/payu/notify?id={orderId}
   site:
     order-service-url: ${ORDER_SERVICE_PUBLIC_URL:http://localhost:9992}

@@ -111,6 +111,7 @@ class PaypalRestClientTest {
         server.expect(requestTo(SANDBOX + "/v2/checkout/orders/5O190127TN364715T/capture"))
                 .andExpect(method(HttpMethod.POST))
                 .andExpect(header("Authorization", "Bearer access-token"))
+                .andExpect(header("PayPal-Request-Id", "capture-5O190127TN364715T"))
                 .andRespond(withSuccess(capture("COMPLETED"), MediaType.APPLICATION_JSON));
 
         assertThat(client.captureOrder("5O190127TN364715T")).isTrue();

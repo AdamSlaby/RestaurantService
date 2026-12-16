@@ -17,15 +17,15 @@ class PaymentCallbackPropertiesTest {
 
     @Test
     void buildsTheCallbackUrlsFromServiceUrlAndOrderId() {
-        runner.withPropertyValues("app.payment.callback.paypal-success-path=/pay/success?id={orderId}",
-                        "app.payment.callback.paypal-cancel-path=/pay/cancel?id={orderId}",
+        runner.withPropertyValues("app.payment.callback.paypal-success-path=/pay/success?id={orderId}&key={key}",
+                        "app.payment.callback.paypal-cancel-path=/pay/cancel?id={orderId}&key={key}",
                         "app.payment.callback.payu-notify-path=/pay/payu/notify?id={orderId}")
                 .run(context -> {
                     PaymentCallbackPolicy callbacks = context.getBean(PaymentCallbackPolicy.class);
-                    assertThat(callbacks.paypalSuccessUrl("https://shop.example.test/order", 5L))
-                            .isEqualTo("https://shop.example.test/order/pay/success?id=5");
-                    assertThat(callbacks.paypalCancelUrl("https://shop.example.test/order", 5L))
-                            .isEqualTo("https://shop.example.test/order/pay/cancel?id=5");
+                    assertThat(callbacks.paypalSuccessUrl("https://shop.example.test/order", 5L, "k-1"))
+                            .isEqualTo("https://shop.example.test/order/pay/success?id=5&key=k-1");
+                    assertThat(callbacks.paypalCancelUrl("https://shop.example.test/order", 5L, "k-1"))
+                            .isEqualTo("https://shop.example.test/order/pay/cancel?id=5&key=k-1");
                     assertThat(callbacks.payuNotifyUrl("https://shop.example.test/order", 5L))
                             .isEqualTo("https://shop.example.test/order/pay/payu/notify?id=5");
                 });

@@ -32,7 +32,7 @@ public interface OnlineOrderService {
 
     void changePaymentStatus(Long orderId);
 
-    void savePaypalOrderId(Long orderId, String paypalOrderId);
+    void savePaypalPayment(Long orderId, String paypalOrderId, String paymentKey);
 
     void completeOrder(Long orderId);
 

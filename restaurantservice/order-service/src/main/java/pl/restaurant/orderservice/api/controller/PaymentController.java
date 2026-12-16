@@ -6,7 +6,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import pl.restaurant.orderservice.business.exception.PaypalErrorException;
 import pl.restaurant.orderservice.business.service.SitePolicy;
-import pl.restaurant.orderservice.business.service.order.OnlineOrderService;
 import pl.restaurant.orderservice.business.service.payment.PaypalService;
 import pl.restaurant.orderservice.business.service.payment.PayuService;
 
@@ -18,7 +17,6 @@ import java.net.URI;
 public class PaymentController {
     private PaypalService paypalService;
     private PayuService payUService;
-    private OnlineOrderService orderService;
     private SitePolicy sitePolicy;
 
     @GetMapping("/pay/paypal/{id}")
@@ -26,22 +24,18 @@ public class PaymentController {
         return paypalService.createPayment(orderId);
     }
 
-    @CrossOrigin(origins = "https://www.sandbox.paypal.com/**")
     @GetMapping("/pay/cancel")
-    public ResponseEntity<Void> cancelPay(@RequestParam("id") Long orderId) {
-        orderService.rollbackOrder(orderId);
+    public ResponseEntity<Void> cancelPay(@RequestParam("id") Long orderId,
+                                          @RequestParam(value = "key", required = false) String key) {
+        paypalService.cancelPayment(orderId, key);
         return redirectToFrontend();
     }
 
-    @CrossOrigin(origins = "https://www.sandbox.paypal.com/**")
     @GetMapping("/pay/success")
-    public ResponseEntity<Void> successPay(@RequestParam("id") Long orderId) {
+    public ResponseEntity<Void> successPay(@RequestParam("id") Long orderId,
+                                           @RequestParam(value = "key", required = false) String key) {
         try {
-            if (paypalService.capturePayment(orderId)) {
-                orderService.changePaymentStatus(orderId);
-            } else {
-                orderService.rollbackOrder(orderId);
-            }
+            paypalService.completePayment(orderId, key);
         } catch (PaypalErrorException ignored) {
         }
         return redirectToFrontend();
