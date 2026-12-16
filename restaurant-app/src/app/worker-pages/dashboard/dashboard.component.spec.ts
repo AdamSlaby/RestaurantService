@@ -1,8 +1,32 @@
 import { screen, within } from '@testing-library/angular';
+import userEvent from '@testing-library/user-event';
 
 import { aSession } from '../../../testing/builders/session';
 import { answerDashboard } from '../../../testing/dashboard';
+import { FakeBackend } from '../../../testing/fake-backend';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
+
+const ACTIVE_ORDERS = [
+	{ id: 12, orderType: 'Online', orderDate: '2026-07-14T17:30:00', dishesInfo: [{ name: 'Żurek', amount: 2 }] },
+	{
+		id: 13,
+		orderType: 'W restauracji',
+		orderDate: '2026-07-14T17:45:00',
+		dishesInfo: [{ name: 'Rosół', amount: 1 }],
+	},
+];
+
+async function openManagerDashboard(): Promise<FakeBackend> {
+	const { backend } = await renderApp('/admin/dashboard', {
+		session: aSession({ role: 'manager', restaurantId: '1' }),
+		replies: (replies) => {
+			answerDashboard(replies, '1');
+			replies.on('GET', '/order/active?rId=1').reply(200, ACTIVE_ORDERS);
+		},
+	});
+
+	return backend;
+}
 
 describe('Dashboard', () => {
 	afterEach(() => expectNoUnansweredRequests());
@@ -39,5 +63,57 @@ describe('Dashboard', () => {
 		const row = within(screen.getByRole('row', { name: /Żurek/ }));
 
 		expect(row.getAllByRole('cell').map((cell) => cell.textContent?.trim())).toContain('19:30');
+	});
+
+	it('names each refresh button after the figure it updates', async () => {
+		await openManagerDashboard();
+
+		const buttons = [
+			'Zaktualizuj: Dzisiejszy dochód',
+			'Zaktualizuj: Obsłużone zamówienia',
+			'Zaktualizuj: Wydane potrawy',
+			'Zaktualizuj: Aktywne zamówienia',
+		].map((name) => screen.queryByRole('button', { name }));
+
+		expect(buttons).not.toContain(null);
+	});
+
+	const REFRESHED_FIGURES: [string, string][] = [
+		['Zaktualizuj: Dzisiejszy dochód', '/order/statistic/income?rId=1'],
+		['Zaktualizuj: Obsłużone zamówienia', '/order/statistic/orders?rId=1'],
+		['Zaktualizuj: Wydane potrawy', '/order/statistic/meals?rId=1'],
+		['Zaktualizuj: Aktywne zamówienia', '/order/statistic/active?rId=1'],
+	];
+
+	REFRESHED_FIGURES.forEach(([button, path]) => {
+		it(`asks for the figure again with "${button}"`, async () => {
+			const user = userEvent.setup();
+			const backend = await openManagerDashboard();
+
+			await user.click(screen.getByRole('button', { name: button }));
+			await backend.settled();
+
+			expect(backend.requests('GET', path).length).toBe(2);
+		});
+	});
+
+	it("names each active order's completion button with the order's id", async () => {
+		await openManagerDashboard();
+
+		const buttons = ['Zrealizuj zamówienie 12', 'Zrealizuj zamówienie 13'].map((name) =>
+			screen.queryByRole('button', { name }),
+		);
+
+		expect(buttons).not.toContain(null);
+	});
+
+	it('asks whether to complete the chosen order', async () => {
+		const user = userEvent.setup();
+
+		await openManagerDashboard();
+
+		await user.click(screen.getByRole('button', { name: 'Zrealizuj zamówienie 13' }));
+
+		expect(await screen.findByRole('dialog', { name: 'Czy zrealizować zamówienie 13?' })).not.toBeNull();
 	});
 });

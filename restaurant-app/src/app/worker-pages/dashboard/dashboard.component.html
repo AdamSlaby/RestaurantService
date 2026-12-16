@@ -22,10 +22,15 @@
 			</div>
 			<hr class="my-2" />
 			<div>
-				<div (click)="getDailyIncome()" class="d-inline-block" style="cursor: pointer">
+				<button
+					type="button"
+					class="icon-button"
+					aria-label="Zaktualizuj: Dzisiejszy dochód"
+					(click)="getDailyIncome()"
+				>
 					<fa-icon class="me-2" [icon]="faArrowsRotate" />
 					<span>Zaktualizuj</span>
-				</div>
+				</button>
 			</div>
 		</div>
 	</div>
@@ -53,10 +58,15 @@
 			</div>
 			<hr class="my-2" />
 			<div>
-				<div (click)="getDailyOrdersAmount()" class="d-inline-block" style="cursor: pointer">
+				<button
+					type="button"
+					class="icon-button"
+					aria-label="Zaktualizuj: Obsłużone zamówienia"
+					(click)="getDailyOrdersAmount()"
+				>
 					<fa-icon class="me-2" [icon]="faArrowsRotate" />
 					<span>Zaktualizuj</span>
-				</div>
+				</button>
 			</div>
 		</div>
 	</div>
@@ -84,10 +94,15 @@
 			</div>
 			<hr class="my-2" />
 			<div>
-				<div (click)="getDailyMealsAmount()" class="d-inline-block" style="cursor: pointer">
+				<button
+					type="button"
+					class="icon-button"
+					aria-label="Zaktualizuj: Wydane potrawy"
+					(click)="getDailyMealsAmount()"
+				>
 					<fa-icon class="me-2" [icon]="faArrowsRotate" />
 					<span>Zaktualizuj</span>
-				</div>
+				</button>
 			</div>
 		</div>
 	</div>
@@ -115,10 +130,15 @@
 			</div>
 			<hr class="my-2" />
 			<div>
-				<div (click)="getDailyActiveOrdersAmount()" class="d-inline-block" style="cursor: pointer">
+				<button
+					type="button"
+					class="icon-button"
+					aria-label="Zaktualizuj: Aktywne zamówienia"
+					(click)="getDailyActiveOrdersAmount()"
+				>
 					<fa-icon class="me-2" [icon]="faArrowsRotate" />
 					<span>Zaktualizuj</span>
-				</div>
+				</button>
 			</div>
 		</div>
 	</div>
@@ -160,13 +180,16 @@
 									{{ dish.orderDate | zonedTime: 'time' }}
 								</td>
 								<td *ngIf="i === 0" style="vertical-align: middle" [rowSpan]="dish.dishesInfo.length">
-									<fa-icon
+									<button
+										type="button"
+										class="icon-button icon-button-row"
 										placement="top"
 										ngbTooltip="Zrealizuj"
+										[attr.aria-label]="'Zrealizuj zamówienie ' + dish.id"
 										(click)="open(content, dish, j)"
-										style="color: green; cursor: pointer"
-										[icon]="faCheck"
-									/>
+									>
+										<fa-icon style="color: green" [icon]="faCheck" />
+									</button>
 								</td>
 							</tr>
 						</ng-container>
