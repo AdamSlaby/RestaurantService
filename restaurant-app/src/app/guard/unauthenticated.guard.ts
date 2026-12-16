@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, CanActivate, RouterStateSnapshot, UrlTree } from '@angular/router';
+import { ActivatedRouteSnapshot, RouterStateSnapshot, UrlTree } from '@angular/router';
 import { Observable } from 'rxjs';
 import {EmployeeService} from "../service/employee.service";
 import {PageNavigation} from "../service/page-navigation";
@@ -7,7 +7,7 @@ import {PageNavigation} from "../service/page-navigation";
 @Injectable({
   providedIn: 'root'
 })
-export class UnauthenticatedGuard implements CanActivate {
+export class UnauthenticatedGuard {
   constructor(private employeeService: EmployeeService, private pageNavigation: PageNavigation) {
   }
 
