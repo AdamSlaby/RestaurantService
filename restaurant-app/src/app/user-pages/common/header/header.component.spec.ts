@@ -26,6 +26,7 @@ describe('Public page header', () => {
 
 	it('keeps the menu categories hidden until the menu button is used', async () => {
 		const user = userEvent.setup();
+
 		await openAPublicPage();
 
 		await expandTheNavigation(user);
@@ -36,6 +37,7 @@ describe('Public page header', () => {
 
 	it('shows the menu categories when the menu button is clicked', async () => {
 		const user = userEvent.setup();
+
 		await openAPublicPage();
 
 		await expandTheNavigation(user);
@@ -47,6 +49,7 @@ describe('Public page header', () => {
 	// focus() rather than user.tab(): in Karma, Tab starts in the test reporter's links.
 	it('lets a keyboard user open the menu categories with Enter', async () => {
 		const user = userEvent.setup();
+
 		await openAPublicPage();
 
 		await expandTheNavigation(user);

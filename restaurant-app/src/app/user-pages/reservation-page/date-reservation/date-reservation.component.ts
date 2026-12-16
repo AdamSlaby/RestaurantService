@@ -2,9 +2,8 @@ import { AfterViewInit, Component, OnInit, ChangeDetectionStrategy } from '@angu
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { faUserGroup, faCalendar, faClock } from '@fortawesome/free-solid-svg-icons';
-import { NgbCalendar, NgbDate, NgbDateAdapter, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
+import { NgbCalendar, NgbDate, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 
-import { NgbDateToDateAdapter } from 'src/app/adapter/datepicker-date-adapter';
 import { AvailableHour } from 'src/app/model/reservation/available-hours';
 import { ReservationService } from 'src/app/service/reservation.service';
 
@@ -37,13 +36,20 @@ export class DateReservationComponent implements OnInit, AfterViewInit {
 	) {}
 
 	ngOnInit(): void {
-		let peopleNr = sessionStorage.getItem('peopleNr');
+		const peopleNr = sessionStorage.getItem('peopleNr');
+
 		if (peopleNr) {
-			let number = parseInt(peopleNr);
-			if (number > 10) this.selectedGroupGuests = number;
-			else this.selectedGuestsNumber = number;
+			const number = parseInt(peopleNr);
+
+			if (number > 10) {
+				this.selectedGroupGuests = number;
+			} else {
+				this.selectedGuestsNumber = number;
+			}
 		}
-		let date = sessionStorage.getItem('date');
+
+		const date = sessionStorage.getItem('date');
+
 		if (date) {
 			this.selectedDate = new Date(date);
 			this.selectedDay = new NgbDate(
@@ -56,8 +62,11 @@ export class DateReservationComponent implements OnInit, AfterViewInit {
 
 	ngAfterViewInit() {
 		this.route.fragment.subscribe((fragment) => {
-			let element = document.querySelector('#' + fragment);
-			if (element) element.scrollIntoView();
+			const element = document.querySelector('#' + fragment);
+
+			if (element) {
+				element.scrollIntoView();
+			}
 		});
 	}
 
@@ -86,8 +95,11 @@ export class DateReservationComponent implements OnInit, AfterViewInit {
 	}
 
 	getPeopleNr() {
-		if (this.selectedGuestsNumber) return this.selectedGuestsNumber;
-		else return this.selectedGroupGuests;
+		if (this.selectedGuestsNumber) {
+			return this.selectedGuestsNumber;
+		} else {
+			return this.selectedGroupGuests;
+		}
 	}
 
 	hourClick(hour: AvailableHour) {

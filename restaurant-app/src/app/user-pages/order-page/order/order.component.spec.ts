@@ -23,7 +23,9 @@ function dishesToOrder(...dishes: DishOrderView[]): (backend: FakeBackend) => vo
 
 async function openOrderPage(windowWidth?: number): Promise<FakeBackend> {
 	const { backend } = await renderApp('/order', { windowWidth, replies: dishesToOrder(ZUREK, ROSOL, DORSZ) });
+
 	backend.on('POST', VALIDATE_ORDER).reply(200, null);
+
 	return backend;
 }
 
@@ -40,6 +42,7 @@ async function orderDish(user: User, backend: FakeBackend, name: string): Promis
 /** Karma's window is narrower than 1200 px, so the basket opens in a dialog. */
 async function openBasket(user: User): Promise<ReturnType<typeof within>> {
 	await user.click(screen.getByRole('button', { name: 'Koszyk' }));
+
 	return within(screen.getByRole('dialog'));
 }
 
@@ -62,6 +65,7 @@ describe('Order page', () => {
 			'Zwiększ ilość: Rosół',
 			'Zamów: Rosół',
 		];
+
 		expect(expected.filter((name) => screen.queryByRole('button', { name }) !== null)).toEqual(expected);
 	});
 
@@ -70,6 +74,7 @@ describe('Order page', () => {
 		const { backend } = await renderApp('/order', {
 			replies: dishesToOrder(aDishOrderView({ id: 1, name: 'Żurek', type: 'Zupy' })),
 		});
+
 		backend.on('POST', VALIDATE_ORDER).reply(200, null);
 
 		await user.click(screen.getByRole('button', { name: 'Zamów: Żurek' }));
@@ -77,11 +82,13 @@ describe('Order page', () => {
 		await user.click(screen.getByRole('button', { name: 'Koszyk' }));
 
 		const expected = ['Zmniejsz ilość w koszyku: Żurek', 'Zwiększ ilość w koszyku: Żurek'];
+
 		expect(expected.filter((name) => screen.queryByRole('button', { name }) !== null)).toEqual(expected);
 	});
 
 	it('opens the dish search with the search button', async () => {
 		const user = userEvent.setup();
+
 		await renderApp('/order', { replies: dishesToOrder(aDishOrderView({ type: 'Zupy' })) });
 
 		await user.click(screen.getByRole('button', { name: 'Szukaj' }));
@@ -91,6 +98,7 @@ describe('Order page', () => {
 
 	it('closes the dish search with the close button', async () => {
 		const user = userEvent.setup();
+
 		await renderApp('/order', { replies: dishesToOrder(aDishOrderView({ type: 'Zupy' })) });
 
 		await user.click(screen.getByRole('button', { name: 'Szukaj' }));
@@ -108,6 +116,7 @@ describe('Order page', () => {
 
 	it('shows the dishes of the category whose tab is chosen', async () => {
 		const user = userEvent.setup();
+
 		await openOrderPage();
 
 		await user.click(screen.getByRole('tab', { name: 'Ryby' }));
@@ -117,6 +126,7 @@ describe('Order page', () => {
 
 	it('finds dishes of every category by three or more letters of their name', async () => {
 		const user = userEvent.setup();
+
 		await openOrderPage();
 
 		await user.click(screen.getByRole('button', { name: 'Szukaj' }));
@@ -127,6 +137,7 @@ describe('Order page', () => {
 
 	it('keeps the soups listed while the search phrase is shorter than three letters', async () => {
 		const user = userEvent.setup();
+
 		await openOrderPage();
 
 		await user.click(screen.getByRole('button', { name: 'Szukaj' }));
@@ -137,6 +148,7 @@ describe('Order page', () => {
 
 	it('raises the price shown for a dish with each portion added', async () => {
 		const user = userEvent.setup();
+
 		await openOrderPage();
 
 		await user.click(screen.getByRole('button', { name: 'Zwiększ ilość: Żurek' }));
@@ -146,6 +158,7 @@ describe('Order page', () => {
 
 	it('lowers the price shown for a dish when a portion is taken away', async () => {
 		const user = userEvent.setup();
+
 		await openOrderPage();
 
 		await user.click(screen.getByRole('button', { name: 'Zwiększ ilość: Żurek' }));
@@ -169,6 +182,7 @@ describe('Order page', () => {
 		await orderDish(user, backend, 'Żurek');
 
 		const bodies = backend.requests('POST', VALIDATE_ORDER).map((request) => request.body);
+
 		expect(bodies).toEqual([{ dishId: 1, name: 'Żurek', amount: 2, price: 18.5 }]);
 	});
 
@@ -178,6 +192,7 @@ describe('Order page', () => {
 
 		await user.click(screen.getByRole('button', { name: 'Zwiększ ilość: Żurek' }));
 		await orderDish(user, backend, 'Żurek');
+
 		const basket = await openBasket(user);
 
 		expect(basket.queryByText('2x')).not.toBeNull();
@@ -188,9 +203,11 @@ describe('Order page', () => {
 	it('shows why the backend refuses the dish and leaves the basket empty', async () => {
 		const user = userEvent.setup();
 		const backend = await openOrderPage();
+
 		backend.on('POST', VALIDATE_ORDER).reply(400, { message: 'Brak składników do przygotowania dania' });
 
 		await orderDish(user, backend, 'Żurek');
+
 		const basket = await openBasket(user);
 
 		expect(screen.queryByText('Brak składników do przygotowania dania')).not.toBeNull();
@@ -203,6 +220,7 @@ describe('Order page', () => {
 
 		await orderDish(user, backend, 'Żurek');
 		await orderDish(user, backend, 'Żurek');
+
 		const basket = await openBasket(user);
 
 		expect(basket.queryByText('2x')).not.toBeNull();
@@ -214,6 +232,7 @@ describe('Order page', () => {
 
 		await orderDish(user, backend, 'Żurek');
 		await orderDish(user, backend, 'Rosół');
+
 		const basket = await openBasket(user);
 
 		expect(basket.queryByText('5,00 zł')).not.toBeNull();
@@ -225,6 +244,7 @@ describe('Order page', () => {
 		const backend = await openOrderPage();
 
 		await orderDish(user, backend, 'Rosół');
+
 		const basket = await openBasket(user);
 
 		expect(
@@ -238,6 +258,7 @@ describe('Order page', () => {
 	it('opens the order form from the basket once the minimum order is reached', async () => {
 		const user = userEvent.setup();
 		const backend = await openOrderPage(1201);
+
 		backend.on('GET', '/restaurant/short/1').reply(200, aRestaurantShortInfo());
 		await orderDish(user, backend, 'Żurek');
 		await orderDish(user, backend, 'Rosół');
@@ -251,9 +272,11 @@ describe('Order page', () => {
 	it('closes the basket dialog when checkout is chosen in it', async () => {
 		const user = userEvent.setup();
 		const backend = await openOrderPage();
+
 		backend.on('GET', '/restaurant/short/1').reply(200, aRestaurantShortInfo());
 		await orderDish(user, backend, 'Żurek');
 		await orderDish(user, backend, 'Rosół');
+
 		const basket = await openBasket(user);
 
 		await user.click(basket.getByRole('button', { name: 'Przejdź do kasy' }));
@@ -266,7 +289,9 @@ describe('Order page', () => {
 	it('adds a portion from the basket', async () => {
 		const user = userEvent.setup();
 		const backend = await openOrderPage();
+
 		await orderDish(user, backend, 'Żurek');
+
 		const basket = await openBasket(user);
 
 		await user.click(basket.getByRole('button', { name: 'Zwiększ ilość w koszyku: Żurek' }));
@@ -278,8 +303,10 @@ describe('Order page', () => {
 	it('takes a portion away from the basket', async () => {
 		const user = userEvent.setup();
 		const backend = await openOrderPage();
+
 		await user.click(screen.getByRole('button', { name: 'Zwiększ ilość: Żurek' }));
 		await orderDish(user, backend, 'Żurek');
+
 		const basket = await openBasket(user);
 
 		await user.click(basket.getByRole('button', { name: 'Zmniejsz ilość w koszyku: Żurek' }));
@@ -291,7 +318,9 @@ describe('Order page', () => {
 	it('removes the dish from the basket when its last portion is taken away', async () => {
 		const user = userEvent.setup();
 		const backend = await openOrderPage();
+
 		await orderDish(user, backend, 'Żurek');
+
 		const basket = await openBasket(user);
 
 		await user.click(basket.getByRole('button', { name: 'Zmniejsz ilość w koszyku: Żurek' }));
@@ -317,10 +346,12 @@ describe('Order page', () => {
 	it('puts a dish ordered from the search results into the basket', async () => {
 		const user = userEvent.setup();
 		const backend = await openOrderPage();
+
 		await user.click(screen.getByRole('button', { name: 'Szukaj' }));
 		await user.type(screen.getByRole('textbox', { name: 'Szukaj' }), 'żur');
 
 		await orderDish(user, backend, 'Żurek');
+
 		const basket = await openBasket(user);
 
 		expect(basket.queryByText('1x')).not.toBeNull();

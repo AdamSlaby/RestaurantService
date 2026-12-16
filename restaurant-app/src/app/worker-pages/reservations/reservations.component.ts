@@ -44,6 +44,7 @@ export class ReservationsComponent implements OnInit {
 
 	ngOnInit(): void {
 		const today = new Date();
+
 		this.selectedDate = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()));
 		this.getReservationsFromDate();
 	}
@@ -63,10 +64,12 @@ export class ReservationsComponent implements OnInit {
 	}
 
 	getReservationsFromDate() {
-		let restaurantId = chosenRestaurantId();
+		const restaurantId = chosenRestaurantId();
+
 		if (restaurantId === null) {
 			return;
 		}
+
 		this.reservationService.getReservations(this.selectedDate, restaurantId).subscribe(
 			(data) => {
 				this.reservations = data;
@@ -106,9 +109,11 @@ export class ReservationsComponent implements OnInit {
 
 	removeReservation(modal: any) {
 		const id = this.reservationToRemove;
+
 		if (id === null) {
 			return;
 		}
+
 		this.reservationService.deleteReservation(id).subscribe(
 			(data) => {
 				this.reservations = this.reservations.filter((el) => el.id !== id);
@@ -136,6 +141,7 @@ export class ReservationsComponent implements OnInit {
 	private applyFilters() {
 		const tableId = this.selectedTableId;
 		const reservationId = this.selectedReservationId;
+
 		this.reservationsCopy = this.reservations.filter(
 			(el) => (!tableId || el.tableIds.includes(tableId)) && (!reservationId || el.id === reservationId),
 		);
@@ -143,6 +149,7 @@ export class ReservationsComponent implements OnInit {
 
 	private messageOf(error: { error?: unknown }, fallback: string): string {
 		const message = error.error && typeof error.error === 'object' ? Object.values(error.error)[0] : undefined;
+
 		return typeof message === 'string' ? message : fallback;
 	}
 }

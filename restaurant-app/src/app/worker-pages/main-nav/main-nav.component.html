@@ -30,7 +30,7 @@
 							routerLink="/admin/dashboard"
 							routerLinkActive="active"
 						>
-							<fa-icon class="me-1" [icon]="faHouseChimney"></fa-icon>
+							<fa-icon class="me-1" [icon]="faHouseChimney" />
 							<span [style.width.px]="navItemWidth" class="text-uppercase" *ngIf="!isCollapsed"
 								>Panel główny</span
 							>
@@ -44,7 +44,7 @@
 							routerLink="/admin/restaurant"
 							routerLinkActive="active"
 						>
-							<fa-icon class="me-1" [icon]="faInfo"></fa-icon>
+							<fa-icon class="me-1" [icon]="faInfo" />
 							<span [style.width.px]="navItemWidth" class="text-uppercase" *ngIf="!isCollapsed"
 								>Restauracja</span
 							>
@@ -58,7 +58,7 @@
 							routerLink="/admin/orders"
 							routerLinkActive="active"
 						>
-							<fa-icon class="me-1" [icon]="faCartShopping"></fa-icon>
+							<fa-icon class="me-1" [icon]="faCartShopping" />
 							<span [style.width.px]="navItemWidth" class="text-uppercase" *ngIf="!isCollapsed"
 								>Zamówienia</span
 							>
@@ -72,7 +72,7 @@
 							routerLink="/admin/reservations"
 							routerLinkActive="active"
 						>
-							<fa-icon class="me-1" [icon]="faCalendarDays"></fa-icon>
+							<fa-icon class="me-1" [icon]="faCalendarDays" />
 							<span [style.width.px]="navItemWidth" class="text-uppercase" *ngIf="!isCollapsed"
 								>Rezerwacje</span
 							>
@@ -86,7 +86,7 @@
 							routerLink="/admin/employees"
 							routerLinkActive="active"
 						>
-							<fa-icon class="me-1" [icon]="faPeopleGroup"></fa-icon>
+							<fa-icon class="me-1" [icon]="faPeopleGroup" />
 							<span [style.width.px]="navItemWidth" class="text-uppercase" *ngIf="!isCollapsed"
 								>Pracownicy</span
 							>
@@ -100,7 +100,7 @@
 							routerLink="/admin/invoices"
 							routerLinkActive="active"
 						>
-							<fa-icon class="me-1" [icon]="faFileInvoice"></fa-icon>
+							<fa-icon class="me-1" [icon]="faFileInvoice" />
 							<span [style.width.px]="navItemWidth" class="text-uppercase" *ngIf="!isCollapsed"
 								>Faktury</span
 							>
@@ -114,7 +114,7 @@
 							routerLink="/admin/supply"
 							routerLinkActive="active"
 						>
-							<fa-icon class="me-1" [icon]="faBoxesStacked"></fa-icon>
+							<fa-icon class="me-1" [icon]="faBoxesStacked" />
 							<span [style.width.px]="navItemWidth" class="text-uppercase" *ngIf="!isCollapsed"
 								>Zaopatrzenie</span
 							>
@@ -128,7 +128,7 @@
 							routerLink="/admin/news"
 							routerLinkActive="active"
 						>
-							<fa-icon class="me-1" [icon]="faNewspaper"></fa-icon>
+							<fa-icon class="me-1" [icon]="faNewspaper" />
 							<span [style.width.px]="navItemWidth" class="text-uppercase" *ngIf="!isCollapsed"
 								>Aktualności</span
 							>
@@ -142,7 +142,7 @@
 							routerLink="/admin/menu"
 							routerLinkActive="active"
 						>
-							<fa-icon class="me-1" [icon]="faUtensils"></fa-icon>
+							<fa-icon class="me-1" [icon]="faUtensils" />
 							<span [style.width.px]="navItemWidth" class="text-uppercase" *ngIf="!isCollapsed"
 								>Menu</span
 							>
@@ -156,7 +156,7 @@
 							routerLink="/admin/statistics"
 							routerLinkActive="active"
 						>
-							<fa-icon class="me-1" [icon]="faChartLine"></fa-icon>
+							<fa-icon class="me-1" [icon]="faChartLine" />
 							<span [style.width.px]="navItemWidth" class="text-uppercase" *ngIf="!isCollapsed"
 								>Statystyki</span
 							>
@@ -173,12 +173,12 @@
 							ngbDropdownToggle
 							[attr.aria-label]="'Konto: ' + getFullName()"
 						>
-							<fa-icon class="me-2" [icon]="faUser"></fa-icon>
+							<fa-icon class="me-2" [icon]="faUser" />
 							<span *ngIf="!isCollapsed">{{ getFullName() }}</span>
 						</button>
 						<div class="text-start w-auto" ngbDropdownMenu aria-labelledby="userDropdown">
 							<button (click)="logout()" ngbDropdownItem>
-								<fa-icon class="me-1" [icon]="faArrowRightFromBracket"></fa-icon>
+								<fa-icon class="me-1" [icon]="faArrowRightFromBracket" />
 								<span>Wyloguj się</span>
 							</button>
 						</div>
@@ -208,7 +208,7 @@
 						[attr.aria-label]="isNavCollapsed ? 'Pokaż menu' : 'Ukryj menu'"
 						[attr.aria-expanded]="!isNavCollapsed"
 					>
-						<fa-icon [icon]="isNavCollapsed ? faBars : faXmark"></fa-icon>
+						<fa-icon [icon]="isNavCollapsed ? faBars : faXmark" />
 					</button>
 					<span class="ps-3 mb-0 fw-bold" style="font-size: 26px">{{ contentHeader }}</span>
 				</div>
@@ -231,7 +231,7 @@
 			</div>
 			<hr class="my-0" />
 			<div class="overflow-auto" [style.height.px]="contentHeight">
-				<ng-container *ngFor="let key of [outletKey]"><router-outlet></router-outlet></ng-container>
+				<ng-container *ngFor="let key of [outletKey]"><router-outlet /></ng-container>
 			</div>
 		</div>
 	</div>

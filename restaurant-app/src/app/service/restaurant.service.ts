@@ -38,6 +38,7 @@ export class RestaurantService {
 
 	getTable(seatsNr: number, restaurantId: any): Observable<Table> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.get<Table>(this.GET_TABLE + '?seats=' + seatsNr + '&restaurantId=' + restaurantId, {
 			headers,
 		});
@@ -45,11 +46,13 @@ export class RestaurantService {
 
 	getAllTables(restaurantId: any): Observable<number[]> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.get<number[]>(this.GET_ALL_TABLES + restaurantId, { headers });
 	}
 
 	getRestaurant(restaurantId: any): Observable<Restaurant> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.get<Restaurant>(this.GET_RESTAURANT + restaurantId, { headers });
 	}
 
@@ -59,16 +62,19 @@ export class RestaurantService {
 
 	addRestaurant(restaurant: Restaurant): Observable<any> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.post<any>(this.ADD_RESTAURANT, restaurant, { headers });
 	}
 
 	updateRestaurant(restaurant: Restaurant, restaurantId: any): Observable<any> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.put<any>(this.UPDATE_RESTAURANT + restaurantId, restaurant, { headers });
 	}
 
 	removeRestaurantTable(restaurantId: any, tableId: number): Observable<any> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.delete<any>(
 			this.REMOVE_RESTAURANT_TABLE + '?tableId=' + tableId + '&restaurantId=' + restaurantId,
 			{ headers },

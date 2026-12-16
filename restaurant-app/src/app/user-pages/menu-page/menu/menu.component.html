@@ -1,57 +1,57 @@
-<app-header></app-header>
+<app-header />
 <section class="container-fluid">
-	<app-topic-image id="soup" [urlImage]="soupImg" [minHeight]="600" content="Zupy"></app-topic-image>
+	<app-topic-image id="soup" [urlImage]="soupImg" [minHeight]="600" content="Zupy" />
 	<div id="soupContent" class="row">
 		<div class="col-xl-4 offset-xl-2 px-2 px-lg-4">
-			<app-dish-list [dishes]="getDishes('Zupy', 0)" [showBest]="true"></app-dish-list>
+			<app-dish-list [dishes]="getDishes('Zupy', 0)" [showBest]="true" />
 		</div>
 		<div class="col-xl-4 px-2 px-lg-4">
-			<app-dish-list [dishes]="getDishes('Zupy', 1)" [showBest]="true"></app-dish-list>
+			<app-dish-list [dishes]="getDishes('Zupy', 1)" [showBest]="true" />
 		</div>
 	</div>
-	<app-topic-image id="main-dish" [urlImage]="mainDishImg" [minHeight]="500" content="Dania główne"></app-topic-image>
+	<app-topic-image id="main-dish" [urlImage]="mainDishImg" [minHeight]="500" content="Dania główne" />
 	<div id="main-dishContent" class="row">
 		<div class="col-xl-4 offset-xl-2 px-2 px-lg-4">
-			<app-dish-list [dishes]="getDishes('Dania główne', 0)" [showBest]="true"></app-dish-list>
+			<app-dish-list [dishes]="getDishes('Dania główne', 0)" [showBest]="true" />
 		</div>
 		<div class="col-xl-4 px-2 px-lg-4">
-			<app-dish-list [dishes]="getDishes('Dania główne', 1)" [showBest]="true"></app-dish-list>
+			<app-dish-list [dishes]="getDishes('Dania główne', 1)" [showBest]="true" />
 		</div>
 	</div>
-	<app-topic-image id="fish" [urlImage]="fishImg" [minHeight]="500" content="Ryby"></app-topic-image>
+	<app-topic-image id="fish" [urlImage]="fishImg" [minHeight]="500" content="Ryby" />
 	<div id="fishContent" class="row">
 		<div class="col-xl-4 offset-xl-2 px-2 px-lg-4">
-			<app-dish-list [dishes]="getDishes('Ryby', 0)" [showBest]="true"></app-dish-list>
+			<app-dish-list [dishes]="getDishes('Ryby', 0)" [showBest]="true" />
 		</div>
 		<div class="col-xl-4 px-2 px-lg-4">
-			<app-dish-list [dishes]="getDishes('Ryby', 1)" [showBest]="true"></app-dish-list>
+			<app-dish-list [dishes]="getDishes('Ryby', 1)" [showBest]="true" />
 		</div>
 	</div>
-	<app-topic-image id="salad" [urlImage]="saladImg" [minHeight]="500" content="Sałatki"></app-topic-image>
+	<app-topic-image id="salad" [urlImage]="saladImg" [minHeight]="500" content="Sałatki" />
 	<div id="saladContent" class="row">
 		<div class="col-xl-4 offset-xl-2 px-2 px-lg-4">
-			<app-dish-list [dishes]="getDishes('Sałatki', 0)" [showBest]="true"></app-dish-list>
+			<app-dish-list [dishes]="getDishes('Sałatki', 0)" [showBest]="true" />
 		</div>
 		<div class="col-xl-4 px-2 px-lg-4">
-			<app-dish-list [dishes]="getDishes('Sałatki', 1)" [showBest]="true"></app-dish-list>
+			<app-dish-list [dishes]="getDishes('Sałatki', 1)" [showBest]="true" />
 		</div>
 	</div>
-	<app-topic-image id="dessert" [urlImage]="dessertImg" [minHeight]="500" content="Desery"></app-topic-image>
+	<app-topic-image id="dessert" [urlImage]="dessertImg" [minHeight]="500" content="Desery" />
 	<div id="dessertContent" class="row">
 		<div class="col-xl-4 offset-xl-2 px-2 px-lg-4">
-			<app-dish-list [dishes]="getDishes('Desery', 0)" [showBest]="true"></app-dish-list>
+			<app-dish-list [dishes]="getDishes('Desery', 0)" [showBest]="true" />
 		</div>
 		<div class="col-xl-4 px-2 px-lg-4">
-			<app-dish-list [dishes]="getDishes('Desery', 1)" [showBest]="true"></app-dish-list>
+			<app-dish-list [dishes]="getDishes('Desery', 1)" [showBest]="true" />
 		</div>
 	</div>
-	<app-topic-image id="beverage" [urlImage]="beverageImg" [minHeight]="500" content="Napoje"></app-topic-image>
+	<app-topic-image id="beverage" [urlImage]="beverageImg" [minHeight]="500" content="Napoje" />
 	<div id="beverageContent" class="row">
 		<div class="col-xl-4 offset-xl-2 px-2 px-lg-4">
-			<app-dish-list [dishes]="getDishes('Napoje', 0)" [showBest]="true"></app-dish-list>
+			<app-dish-list [dishes]="getDishes('Napoje', 0)" [showBest]="true" />
 		</div>
 		<div class="col-xl-4 px-2 px-lg-4">
-			<app-dish-list [dishes]="getDishes('Napoje', 1)" [showBest]="true"></app-dish-list>
+			<app-dish-list [dishes]="getDishes('Napoje', 1)" [showBest]="true" />
 		</div>
 	</div>
 	<nav *ngIf="innerWidth >= 800" aria-label="Sekcje menu">
@@ -118,4 +118,4 @@
 		></button>
 	</nav>
 </section>
-<app-footer></app-footer>
+<app-footer />

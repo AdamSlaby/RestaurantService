@@ -9,7 +9,6 @@ import timeGridPlugin from '@fullcalendar/timegrid';
 import { NgbCalendar, NgbDate, NgbDateStruct, NgbModal, NgbTimeStruct } from '@ng-bootstrap/ng-bootstrap';
 
 import { ScheduleInfo } from 'src/app/model/schedule/schedule-info';
-import { DateUtility } from 'src/app/utility/date-utility';
 
 import { Credentials } from '../../model/credentials';
 import { Employee } from '../../model/employee/employee';
@@ -37,6 +36,7 @@ export class EmployeeInfoComponent implements OnInit {
 	@Input() workstations!: WorkstationListView[];
 	@Input() set employeeId(value: any) {
 		this._employeeId = value;
+
 		if (value !== -1) {
 			this.employeeService.getEmployeeInfo(this._employeeId).subscribe(
 				(data) => {
@@ -46,7 +46,8 @@ export class EmployeeInfoComponent implements OnInit {
 					this.isSuccessful = false;
 					this.calendarOptions.events = [];
 					console.log(this.employeeInfo.schedulesInfo);
-					for (let schedule of this.employeeInfo.schedulesInfo) {
+
+					for (const schedule of this.employeeInfo.schedulesInfo) {
 						this.addScheduleTocalendar(schedule, schedule.id);
 					}
 				},
@@ -113,15 +114,18 @@ export class EmployeeInfoComponent implements OnInit {
 			};
 		},
 		eventDidMount: (event) => {
-			let editBtn = event.el.children[0].children[0].children[1];
+			const editBtn = event.el.children[0].children[0].children[1];
+
 			editBtn.addEventListener('click', this.editEvent.bind(this, editBtn));
-			let removeBtn = event.el.children[0].children[0].children[2];
+
+			const removeBtn = event.el.children[0].children[0].children[2];
+
 			removeBtn.addEventListener('click', this.removeEvent.bind(this, removeBtn));
 		},
 	};
 	schedule!: Schedule;
 	employeeInfo!: EmployeeInfo;
-	isSuccessful: boolean = false;
+	isSuccessful = false;
 	credentials!: Credentials;
 
 	scheduleForm = this.fb.group({
@@ -182,8 +186,9 @@ export class EmployeeInfoComponent implements OnInit {
 
 	onScheduleFormSubmit(modal: any, scheduleId?: number) {
 		this.scheduleErrors.clear();
+
 		if (this.editScheduleId && scheduleId) {
-			let schedule: ScheduleInfo = {
+			const schedule: ScheduleInfo = {
 				id: scheduleId,
 				startShift: this.convertNgbDateTimeToDate(
 					this.scheduleForm.get('startShiftDate')?.value,
@@ -194,9 +199,10 @@ export class EmployeeInfoComponent implements OnInit {
 					this.scheduleForm.get('endShiftTime')?.value,
 				),
 			};
+
 			this.editScheduleFromCalendar(schedule, this.editScheduleId, modal);
 		} else {
-			let schedule: Schedule = {
+			const schedule: Schedule = {
 				employeeId: this.employeeInfo.shortInfo.id,
 				startShift: this.convertNgbDateTimeToDate(
 					this.scheduleForm.get('startShiftDate')?.value,
@@ -207,6 +213,7 @@ export class EmployeeInfoComponent implements OnInit {
 					this.scheduleForm.get('endShiftTime')?.value,
 				),
 			};
+
 			this.addSchedule(schedule, modal);
 		}
 	}
@@ -216,8 +223,11 @@ export class EmployeeInfoComponent implements OnInit {
 	}
 
 	convertNgbDateToDate(date: NgbDate): Date | null {
-		if (date !== undefined) return new Date(Date.UTC(date.year, date.month - 1, date.day));
-		else return null;
+		if (date !== undefined) {
+			return new Date(Date.UTC(date.year, date.month - 1, date.day));
+		} else {
+			return null;
+		}
 	}
 
 	editScheduleFromCalendar(schedule: any, id: string, modal: any) {
@@ -226,7 +236,9 @@ export class EmployeeInfoComponent implements OnInit {
 		this.employeeService.updateEmployeeSchedule(schedule).subscribe(
 			(data) => {
 				this.loading = false;
-				let events = this.calendarOptions.events as Array<any>;
+
+				const events = this.calendarOptions.events as any[];
+
 				events.splice(events.indexOf(events.filter((el) => el.id === id)[0]), 1);
 				events.push({
 					id: id,
@@ -247,7 +259,8 @@ export class EmployeeInfoComponent implements OnInit {
 	}
 
 	addScheduleTocalendar(schedule: any, id: number) {
-		let events = this.calendarOptions.events as Array<Object>;
+		const events = this.calendarOptions.events as object[];
+
 		events.push({
 			id: id.toString(),
 			start: schedule.startShift,
@@ -277,12 +290,15 @@ export class EmployeeInfoComponent implements OnInit {
 	}
 
 	removeEvent(htmlElement: any) {
-		let id = htmlElement.id.split('-')[1];
+		const id = htmlElement.id.split('-')[1];
+
 		this.employeeService.removeEmployeeSchedule(id).subscribe(
 			(data) => {
 				this.calendarComponent.getApi().getEventById(id)?.remove();
-				let events = this.calendarOptions.events as Array<any>;
-				let index = events.indexOf(events.filter((el) => el.id === id)[0], 0);
+
+				const events = this.calendarOptions.events as any[];
+				const index = events.indexOf(events.filter((el) => el.id === id)[0], 0);
+
 				events.splice(index, 1);
 				this.calendarOptions.events = events;
 			},
@@ -293,37 +309,45 @@ export class EmployeeInfoComponent implements OnInit {
 	}
 
 	editEvent(htmlElement: any) {
-		let id = htmlElement.id.split('-')[1];
-		let event = this.calendarComponent.getApi().getEventById(id);
+		const id = htmlElement.id.split('-')[1];
+		const event = this.calendarComponent.getApi().getEventById(id);
+
 		if (event?.start) {
-			let startDate: NgbDateStruct = {
+			const startDate: NgbDateStruct = {
 				year: event.start.getFullYear(),
 				month: event?.start?.getMonth() + 1,
 				day: event?.start?.getDate(),
 			};
+
 			this.scheduleForm.get('startShiftDate')?.setValue(startDate);
 		}
+
 		if (event?.start && event?.end) {
-			let startTime: NgbTimeStruct = {
+			const startTime: NgbTimeStruct = {
 				hour: event?.start?.getHours(),
 				minute: event?.start?.getMinutes(),
 				second: event?.start?.getSeconds(),
 			};
+
 			this.scheduleForm.get('startShiftTime')?.setValue(startTime);
-			let endTime: NgbTimeStruct = {
+
+			const endTime: NgbTimeStruct = {
 				hour: event?.end?.getHours(),
 				minute: event?.end?.getMinutes(),
 				second: event?.end?.getSeconds(),
 			};
+
 			this.scheduleForm.get('endShiftTime')?.setValue(endTime);
 		}
+
 		this.editScheduleId = id;
 		this.openShiftDialog();
 	}
 
 	onEmployeeFormSubmit() {
 		this.errors.clear();
-		let employeeInfo: Employee = {
+
+		const employeeInfo: Employee = {
 			name: this.employeeForm.get('firstName')?.value,
 			surname: this.employeeForm.get('surname')?.value,
 			workstationId: this.employeeForm.get('workstation')?.value,
@@ -345,7 +369,9 @@ export class EmployeeInfoComponent implements OnInit {
 			},
 			restaurantId: this.employeeForm.get('restaurant')?.value,
 		};
+
 		this.loading = true;
+
 		if (this.isNewEmployee()) {
 			this.employeeService.addEmployee(employeeInfo).subscribe(
 				(data) => {
@@ -379,10 +405,14 @@ export class EmployeeInfoComponent implements OnInit {
 	}
 
 	getInvalidControl() {
-		let controls = this.fe;
-		for (let name in controls) {
-			if (controls[name].invalid) console.log(controls[name]);
+		const controls = this.fe;
+
+		for (const name in controls) {
+			if (controls[name].invalid) {
+				console.log(controls[name]);
+			}
 		}
+
 		return true;
 	}
 
@@ -425,8 +455,11 @@ export class EmployeeInfoComponent implements OnInit {
 
 	private mapDatesToJsDate() {
 		this.employeeInfo.employmentDate = new Date(this.employeeInfo.employmentDate);
-		if (this.employeeInfo.dismissalDate !== null)
+
+		if (this.employeeInfo.dismissalDate !== null) {
 			this.employeeInfo.dismissalDate = new Date(this.employeeInfo.dismissalDate);
+		}
+
 		this.employeeInfo.schedulesInfo.forEach((el) => {
 			el.startShift = new Date(el.startShift);
 			el.endShift = new Date(el.endShift);

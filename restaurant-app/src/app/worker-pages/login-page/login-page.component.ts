@@ -65,10 +65,12 @@ export class LoginPageComponent implements OnInit, AfterViewInit {
 
 	onSubmit() {
 		this.errors.clear();
-		let credentials: Credentials = {
+
+		const credentials: Credentials = {
 			username: this.loginForm.get('username')?.value,
 			password: this.loginForm.get('password')?.value,
 		};
+
 		this.loading = true;
 		this.employeeService.login(credentials).subscribe(
 			(data) => {
@@ -96,8 +98,9 @@ export class LoginPageComponent implements OnInit, AfterViewInit {
 
 	setSectionHeight() {
 		if (this.innerHeight > 841 && this.innerWidth > 1500) {
-			let header = document.getElementById('header');
-			let footer = document.getElementById('footer');
+			const header = document.getElementById('header');
+			const footer = document.getElementById('footer');
+
 			if (header && footer) {
 				this.sectionHeight =
 					Math.ceil(
@@ -110,6 +113,7 @@ export class LoginPageComponent implements OnInit, AfterViewInit {
 		} else {
 			this.sectionHeight = 'auto';
 		}
+
 		this.cd.detectChanges();
 	}
 }

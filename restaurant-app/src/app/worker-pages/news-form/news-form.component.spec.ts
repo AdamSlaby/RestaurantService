@@ -24,11 +24,13 @@ async function openNewsPage(): Promise<FakeBackend> {
 				.reply(200, { totalElements: 1, news: [aNewsShortInfo({ id: 1, title: 'Nowe menu zimowe' })] });
 		},
 	});
+
 	return backend;
 }
 
 async function openNewsDetails(user: User): Promise<FakeBackend> {
 	const backend = await openNewsPage();
+
 	backend.on('GET', '/news/details/1').reply(
 		200,
 		aNews({
@@ -38,12 +40,15 @@ async function openNewsDetails(user: User): Promise<FakeBackend> {
 	);
 	await user.click(screen.getByRole('button', { name: 'Edytuj: Nowe menu zimowe' }));
 	await backend.settled();
+
 	return backend;
 }
 
 async function openNewNewsForm(user: User): Promise<FakeBackend> {
 	const backend = await openNewsPage();
+
 	await user.click(screen.getByRole('button', { name: 'Stwórz nową wiadomość' }));
+
 	return backend;
 }
 
@@ -51,6 +56,7 @@ async function fillNewNews(user: User, values: { title: string; content: string 
 	if (values.title !== '') {
 		await user.type(screen.getByLabelText('Tytuł'), values.title);
 	}
+
 	if (values.content !== '') {
 		await user.type(screen.getByLabelText('Treść wiadomości'), values.content);
 	}
@@ -73,7 +79,9 @@ async function save(user: User, backend: FakeBackend): Promise<void> {
 /** The multipart fields a request carried; a file shows as `file <name>`. */
 function fieldsOf(body: unknown): Record<string, string> {
 	const fields: Record<string, string> = {};
+
 	(body as FormData).forEach((value, name) => (fields[name] = value instanceof File ? `file ${value.name}` : value));
+
 	return fields;
 }
 
@@ -123,6 +131,7 @@ describe('News form', () => {
 	it('cuts the title at 200 characters', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewNewsForm(user);
+
 		backend.on('POST', ADD_NEWS).reply(200, null);
 
 		await user.click(screen.getByLabelText('Tytuł'));
@@ -136,6 +145,7 @@ describe('News form', () => {
 	it('cuts the content at 2500 characters', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewNewsForm(user);
+
 		backend.on('POST', ADD_NEWS).reply(200, null);
 
 		await fillNewNews(user, { title: 'Nowe menu zimowe', content: '' });
@@ -149,6 +159,7 @@ describe('News form', () => {
 	it('sends a new news item with its picture and the logged-in employee as author', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewNewsForm(user);
+
 		backend.on('POST', ADD_NEWS).reply(200, null);
 
 		await choosePicture(user, [PICTURE]);
@@ -163,6 +174,7 @@ describe('News form', () => {
 	it('confirms that a new news item was saved', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewNewsForm(user);
+
 		backend.on('POST', ADD_NEWS).reply(200, null);
 
 		await choosePicture(user, [PICTURE]);
@@ -175,6 +187,7 @@ describe('News form', () => {
 	it('sends the changed news item without a picture when none was chosen', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewsDetails(user);
+
 		backend.on('PATCH', UPDATE_NEWS).reply(200, null);
 
 		await retype(user, 'Tytuł', 'Nowe menu na zimę');
@@ -188,6 +201,7 @@ describe('News form', () => {
 	it('sends a newly chosen picture with the changed news item', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewsDetails(user);
+
 		backend.on('PATCH', UPDATE_NEWS).reply(200, null);
 
 		await choosePicture(user, [PICTURE]);
@@ -206,6 +220,7 @@ describe('News form', () => {
 	it("shows the backend's message under the picture when the backend rejects it", async () => {
 		const user = userEvent.setup();
 		const backend = await openNewNewsForm(user);
+
 		backend.on('POST', ADD_NEWS).reply(400, { image: 'Obraz dla wiadomości jest wymagany' });
 
 		await fillNewNews(user, { title: 'Koncert w sobotę', content: 'Zapraszamy o 20:00.' });
@@ -217,6 +232,7 @@ describe('News form', () => {
 	it('shows the form error and no confirmation when the backend rejects the news item', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewsDetails(user);
+
 		backend.on('PATCH', UPDATE_NEWS).reply(404, { newsId: 'Wiadomość o podanym iddentyfikatorze nie istnieje' });
 
 		await save(user, backend);
@@ -227,6 +243,7 @@ describe('News form', () => {
 
 	it('closes the details and keeps the news list', async () => {
 		const user = userEvent.setup();
+
 		await openNewsDetails(user);
 
 		await user.click(screen.getByRole('button', { name: 'Zamknij detale wiadomości' }));
@@ -238,6 +255,7 @@ describe('News form', () => {
 	it('loads the list again after a news item is created', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewNewsForm(user);
+
 		backend.on('POST', ADD_NEWS).reply(200, null);
 
 		await choosePicture(user, [PICTURE]);
@@ -250,6 +268,7 @@ describe('News form', () => {
 	it('loads the list again after a news item is changed', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewsDetails(user);
+
 		backend.on('PATCH', UPDATE_NEWS).reply(200, null);
 
 		await retype(user, 'Tytuł', 'Nowe menu na zimę');
@@ -261,6 +280,7 @@ describe('News form', () => {
 	it('empties the form and keeps the confirmation after a news item is created', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewNewsForm(user);
+
 		backend.on('POST', ADD_NEWS).reply(200, null);
 
 		await choosePicture(user, [PICTURE]);
@@ -278,6 +298,7 @@ describe('News form', () => {
 	it('creates nothing more when the emptied form is saved again', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewNewsForm(user);
+
 		backend.on('POST', ADD_NEWS).reply(200, null);
 
 		await choosePicture(user, [PICTURE]);
@@ -291,6 +312,7 @@ describe('News form', () => {
 	it('sends a news item once when Zapisz is clicked twice in quick succession', async () => {
 		const user = userEvent.setup({ delay: null });
 		const backend = await openNewNewsForm(user);
+
 		backend.on('POST', ADD_NEWS).reply(200, null);
 		await choosePicture(user, [PICTURE]);
 		await fillNewNews(user, { title: 'Koncert w sobotę', content: 'Zapraszamy o 20:00.' });
@@ -304,6 +326,7 @@ describe('News form', () => {
 	it('sends no picture after the choice was cleared', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewsDetails(user);
+
 		backend.on('PATCH', UPDATE_NEWS).reply(200, null);
 		await choosePicture(user, [PICTURE]);
 		await save(user, backend);

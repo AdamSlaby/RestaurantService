@@ -12,6 +12,7 @@ describe('DayPipe', () => {
 		[6, 'Sobota'],
 		[7, 'Niedziela'],
 	];
+
 	days.forEach(([dayNr, name]) => {
 		it(`shows day ${dayNr} as "${name}" (the week starts on Monday)`, () => {
 			const result = pipe.transform(dayNr);

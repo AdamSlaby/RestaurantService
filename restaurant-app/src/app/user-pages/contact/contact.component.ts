@@ -6,7 +6,6 @@ import { faPhone, faEnvelope, faLocationDot, faCity } from '@fortawesome/free-so
 import { MailService } from 'src/app/service/mail.service';
 
 import { MailInfo } from '../../model/mail-info';
-import { OpeningHour } from '../../model/opening-hour';
 import { RegexPattern } from '../../model/regex-pattern';
 import { RestaurantInfo } from '../../model/restaurant/restaurant-info';
 import { RestaurantService } from '../../service/restaurant.service';
@@ -19,13 +18,13 @@ import { RestaurantService } from '../../service/restaurant.service';
 	standalone: false,
 })
 export class ContactComponent implements OnInit {
-	contactImg: string = 'assets/contact_image.jpg';
+	contactImg = 'assets/contact_image.jpg';
 	faPhone = faPhone;
 	faEnvelope = faEnvelope;
 	faLocationDot = faLocationDot;
 	faCity = faCity;
 	loading = false;
-	isSuccessful: boolean = false;
+	isSuccessful = false;
 	errors: Map<string, string> = new Map<string, string>();
 	restaurantInfo!: RestaurantInfo;
 	@ViewChild(FormGroupDirective) formDirective!: FormGroupDirective;
@@ -44,7 +43,8 @@ export class ContactComponent implements OnInit {
 	) {}
 
 	ngOnInit(): void {
-		let restaurantId = sessionStorage.getItem('restaurantId');
+		const restaurantId = sessionStorage.getItem('restaurantId');
+
 		this.restaurantService.getRestaurantInfo(restaurantId).subscribe(
 			(data) => {
 				this.restaurantInfo = data;
@@ -66,13 +66,15 @@ export class ContactComponent implements OnInit {
 	onSubmit() {
 		this.errors.clear();
 		this.loading = true;
-		let mailInfo: MailInfo = {
+
+		const mailInfo: MailInfo = {
 			name: this.contactForm.get('firstName')?.value,
 			email: this.contactForm.get('email')?.value,
 			phoneNumber: this.contactForm.get('phoneNumber')?.value,
 			subject: this.contactForm.get('subject')?.value,
 			content: this.contactForm.get('content')?.value,
 		};
+
 		this.loading = true;
 		this.mailService.sendMail(mailInfo).subscribe(
 			(data) => {

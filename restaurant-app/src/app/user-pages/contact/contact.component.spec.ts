@@ -53,6 +53,7 @@ async function openContactPage(info: RestaurantInfoReply = aRestaurantInfo()): P
 	const { backend } = await renderApp('/contact', {
 		replies: (replies) => replies.on('GET', '/restaurant/info/1').reply(200, info),
 	});
+
 	return backend;
 }
 
@@ -64,9 +65,11 @@ function restaurantDetails(): ReturnType<typeof within> {
 /** Fills every field with `values` (an empty value leaves the field empty) and sends. */
 async function sendMessage(user: User, backend: FakeBackend, values: MessageValues): Promise<void> {
 	const fields = Object.keys(values) as (keyof MessageValues)[];
+
 	for (const field of fields.filter((name) => values[name] !== '')) {
 		await user.type(screen.getByLabelText(LABELS[field]), values[field]);
 	}
+
 	await user.click(screen.getByRole('button', { name: 'Wyślij' }));
 	await backend.settled();
 }
@@ -102,6 +105,7 @@ describe('Contact page', () => {
 		);
 
 		const details = restaurantDetails();
+
 		expect(details.queryByText(byWholeText('ul. Floriańska 12'))).not.toBeNull();
 		expect(details.queryByText(byWholeText('31-019 Kraków'))).not.toBeNull();
 		expect(details.queryByText(byWholeText('12 345 67 89'))).not.toBeNull();
@@ -139,6 +143,7 @@ describe('Contact page', () => {
 	it('cuts the subject at 100 characters', async () => {
 		const user = userEvent.setup();
 		const backend = await openContactPage();
+
 		backend.on('POST', SEND_MAIL).reply(200, null);
 
 		await sendMessage(user, backend, { ...VALID, subject: 'x'.repeat(101) });
@@ -146,12 +151,14 @@ describe('Contact page', () => {
 		const subjects = backend
 			.requests('POST', SEND_MAIL)
 			.map((request) => (request.body as { subject: string }).subject);
+
 		expect(subjects).toEqual(['x'.repeat(100)]);
 	});
 
 	it("sends the visitor's name, email, phone number, subject and message to the backend", async () => {
 		const user = userEvent.setup();
 		const backend = await openContactPage();
+
 		backend.on('POST', SEND_MAIL).reply(200, null);
 
 		await sendMessage(user, backend, VALID);
@@ -170,6 +177,7 @@ describe('Contact page', () => {
 	it('confirms that the message was sent', async () => {
 		const user = userEvent.setup();
 		const backend = await openContactPage();
+
 		backend.on('POST', SEND_MAIL).reply(200, null);
 
 		await sendMessage(user, backend, VALID);
@@ -180,11 +188,13 @@ describe('Contact page', () => {
 	it('clears the form without error messages once the message is sent', async () => {
 		const user = userEvent.setup();
 		const backend = await openContactPage();
+
 		backend.on('POST', SEND_MAIL).reply(200, null);
 
 		await sendMessage(user, backend, VALID);
 
 		const values = Object.values(LABELS).map((label) => (screen.getByLabelText(label) as HTMLInputElement).value);
+
 		expect(values).toEqual(['', '', '', '', '']);
 		expect(screen.queryByText('Imię jest wymagane')).toBeNull();
 	});
@@ -192,6 +202,7 @@ describe('Contact page', () => {
 	it("shows the backend's message next to the field it rejects", async () => {
 		const user = userEvent.setup();
 		const backend = await openContactPage();
+
 		backend.on('POST', SEND_MAIL).reply(400, { email: 'Podany email jest za długi' });
 
 		await sendMessage(user, backend, VALID);

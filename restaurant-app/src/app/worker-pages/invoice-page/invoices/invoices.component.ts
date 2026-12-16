@@ -1,7 +1,7 @@
 import { Component, OnInit, QueryList, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
 
 import { faPlus, faEye, faPenToSquare } from '@fortawesome/free-solid-svg-icons';
-import { NgbDateAdapter, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
+import { NgbDateAdapter } from '@ng-bootstrap/ng-bootstrap';
 
 import { NgbDateToDateAdapter } from 'src/app/adapter/datepicker-date-adapter';
 import { NgbdSortableHeaderDirective } from 'src/app/directive/ngbd-sortable-header.directive';
@@ -31,7 +31,7 @@ export class InvoicesComponent implements OnInit {
 	chosenInvoiceDate!: any;
 	chosenSellerName: any = '';
 	pageNr!: number;
-	showInvoiceDetails: boolean = false;
+	showInvoiceDetails = false;
 	previousPage!: number;
 	selectedInvoiceNr!: string;
 	invoiceList!: InvoiceListView;
@@ -61,7 +61,9 @@ export class InvoicesComponent implements OnInit {
 	filterInvoices() {
 		this.pageNr = 1;
 		this.previousPage = 1;
-		let filters = this.filters;
+
+		const filters = this.filters;
+
 		filters.pageNr = 0;
 		this.getInvoiceList(filters);
 	}
@@ -102,8 +104,10 @@ export class InvoicesComponent implements OnInit {
 	}
 
 	loadPage(page: number) {
-		let filters = this.filters;
+		const filters = this.filters;
+
 		filters.pageNr = page - 1;
+
 		if (this.previousPage !== this.pageNr) {
 			this.invoiceService.getInvoiceList(filters).subscribe(
 				(data) => {

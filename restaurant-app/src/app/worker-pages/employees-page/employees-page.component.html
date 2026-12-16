@@ -40,7 +40,7 @@
 			<h4 class="text-center mb-4">Opcje</h4>
 			<div class="d-grid">
 				<button class="btn btn-outline-grey" (click)="addNewEmployee()">
-					<fa-icon class="me-2" [icon]="faUserPlus"></fa-icon>
+					<fa-icon class="me-2" [icon]="faUserPlus" />
 					<span>Dodaj nowego pracownika</span>
 				</button>
 			</div>
@@ -80,7 +80,7 @@
 									"
 									(click)="editEmployee(employee.id)"
 								>
-									<fa-icon [icon]="faEye"></fa-icon>
+									<fa-icon [icon]="faEye" />
 								</button>
 								<button
 									type="button"
@@ -90,7 +90,7 @@
 									[attr.aria-label]="'Edytuj: ' + employee.name + ' ' + employee.surname"
 									(click)="editEmployee(employee.id)"
 								>
-									<fa-icon [icon]="faPenToSquare"></fa-icon>
+									<fa-icon [icon]="faPenToSquare" />
 								</button>
 								<button
 									type="button"
@@ -100,7 +100,7 @@
 									[attr.aria-label]="'Zwolnij: ' + employee.name + ' ' + employee.surname"
 									(click)="openDismissModal(employee.id, dismissEmployeeForm)"
 								>
-									<fa-icon [icon]="faXmark"></fa-icon>
+									<fa-icon [icon]="faXmark" />
 								</button>
 							</td>
 						</tr>
@@ -114,7 +114,7 @@
 						[rotate]="true"
 						[boundaryLinks]="true"
 						(pageChange)="loadPage($event)"
-					></ngb-pagination>
+					/>
 				</div>
 			</div>
 		</div>
@@ -127,7 +127,7 @@
 		[employeeId]="selectedEmployeeId"
 		[restaurants]="restaurants"
 		[workstations]="workstations"
-	></app-employee-info>
+	/>
 </div>
 
 <ng-template #dismissEmployeeForm let-modal>

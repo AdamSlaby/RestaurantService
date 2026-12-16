@@ -21,7 +21,8 @@ export class FooterComponent implements OnInit {
 	constructor(private restaurantService: RestaurantService) {}
 
 	ngOnInit(): void {
-		let restaurantId = sessionStorage.getItem('restaurantId');
+		const restaurantId = sessionStorage.getItem('restaurantId');
+
 		this.restaurantService.getRestaurantInfo(restaurantId).subscribe(
 			(data) => {
 				this.restaurantInfo = data;

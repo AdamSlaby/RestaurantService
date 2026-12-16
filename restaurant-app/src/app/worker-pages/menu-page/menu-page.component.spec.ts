@@ -52,11 +52,13 @@ async function openMenuPage(totalElements = 2): Promise<FakeBackend> {
 			]);
 		},
 	});
+
 	return backend;
 }
 
 async function openMealDialog(user: User): Promise<FakeBackend> {
 	const backend = await openMenuPage();
+
 	backend.on('GET', '/menu/meal/info/1').reply(
 		200,
 		aMealInfo({
@@ -68,6 +70,7 @@ async function openMealDialog(user: User): Promise<FakeBackend> {
 	);
 	await user.click(screen.getByRole('button', { name: 'Edytuj: Żurek' }));
 	await backend.settled();
+
 	return backend;
 }
 
@@ -82,6 +85,7 @@ function bodies(backend: FakeBackend): unknown[] {
 
 function lastBody(backend: FakeBackend): unknown {
 	const all = bodies(backend);
+
 	return all[all.length - 1];
 }
 
@@ -111,7 +115,9 @@ function dialog(): ReturnType<typeof within> {
 
 async function openNewMealDialog(user: User): Promise<FakeBackend> {
 	const backend = await openMenuPage();
+
 	await user.click(screen.getByRole('button', { name: 'Dodaj nowy posiłek' }));
+
 	return backend;
 }
 
@@ -125,11 +131,14 @@ interface MealValues {
 async function fillMeal(user: User, values: MealValues): Promise<void> {
 	if (values.type !== '') {
 		const types = dialog().getByRole('combobox', { name: 'Typ posiłku' });
+
 		await user.selectOptions(types, within(types).getByRole('option', { name: values.type }));
 	}
+
 	if (values.name !== '') {
 		await user.type(dialog().getByLabelText('Nazwa posiłku'), values.name);
 	}
+
 	if (values.price !== '') {
 		await user.type(dialog().getByLabelText('Cena posiłku'), values.price);
 	}
@@ -138,8 +147,10 @@ async function fillMeal(user: User, values: MealValues): Promise<void> {
 /** Adds an ingredient row and fills it; the unit stays the first one, g. */
 async function addIngredient(user: User, name: string, amount: string): Promise<void> {
 	await user.click(dialog().getByRole('button', { name: 'Dodaj składnik' }));
+
 	const nameField = dialog().getAllByPlaceholderText('Wpisz nazwę składnika').pop()!;
 	const amountField = dialog().getAllByPlaceholderText('Wpisz ilość składnika').pop()!;
+
 	await user.type(nameField, name);
 	await user.clear(amountField);
 	await user.type(amountField, amount);
@@ -159,7 +170,9 @@ function valuesOf(placeholder: string): string[] {
 /** The multipart fields a request carried; a file shows as `file <name>`. */
 function fieldsOf(body: unknown): Record<string, string> {
 	const fields: Record<string, string> = {};
+
 	(body as FormData).forEach((value, name) => (fields[name] = value instanceof File ? `file ${value.name}` : value));
+
 	return fields;
 }
 
@@ -192,7 +205,9 @@ const TAKEN = 'Posiłek już został dodany do danego menu.';
 
 async function openTypesDialog(user: User): Promise<FakeBackend> {
 	const backend = await openMenuPage();
+
 	await user.click(screen.getByRole('button', { name: 'Dodaj nowy typ dań' }));
+
 	return backend;
 }
 
@@ -211,6 +226,7 @@ async function addToMenu(user: User, backend: FakeBackend, heading: string, type
 /** Opens a type's panel in a season menu unless it is open already. */
 async function openPanel(user: User, heading: string, type: string): Promise<void> {
 	const header = seasonMenu(heading).getByRole('button', { name: type });
+
 	if (header.getAttribute('aria-expanded') !== 'true') {
 		await user.click(header);
 	}
@@ -225,6 +241,7 @@ describe('Menu management page', () => {
 		const actions = ['Zobacz pełne informacje: Żurek', 'Edytuj: Żurek', 'Usuń: Żurek'].filter(
 			(name) => screen.queryByRole('button', { name }) !== null,
 		);
+
 		expect(actions).toEqual(['Zobacz pełne informacje: Żurek', 'Edytuj: Żurek', 'Usuń: Żurek']);
 	});
 
@@ -236,22 +253,26 @@ describe('Menu management page', () => {
 
 	it("names a season menu's remove and add buttons after the meal and the type", async () => {
 		const user = userEvent.setup();
+
 		await openMenuPage();
 
 		await openPanel(user, 'Menu zimowe', 'Zupy');
 
 		const winter = seasonMenu('Menu zimowe');
+
 		expect(winter.queryByRole('button', { name: 'Usuń z menu: Żurek' })).not.toBeNull();
 		expect(winter.queryByRole('button', { name: 'Dodaj do menu: Zupy' })).not.toBeNull();
 	});
 
 	it("names the meal types dialog's buttons", async () => {
 		const user = userEvent.setup();
+
 		await openMenuPage();
 
 		await user.click(screen.getByRole('button', { name: 'Dodaj nowy typ dań' }));
 
 		const dialog = within(screen.getByRole('dialog'));
+
 		expect(dialog.queryByRole('button', { name: 'Zmień nazwę typu: Zupy' })).not.toBeNull();
 		expect(dialog.queryByRole('button', { name: 'Dodaj typ' })).not.toBeNull();
 	});
@@ -262,6 +283,7 @@ describe('Menu management page', () => {
 		await openMealDialog(user);
 
 		const dialog = within(screen.getByRole('dialog'));
+
 		expect(dialog.queryByRole('combobox', { name: 'Typ posiłku' })).not.toBeNull();
 		expect(dialog.queryByRole('img', { name: 'Aktualne zdjęcie posiłku' })).not.toBeNull();
 	});
@@ -272,6 +294,7 @@ describe('Menu management page', () => {
 		await openMealDialog(user);
 
 		const dialog = within(screen.getByRole('dialog'));
+
 		expect(dialog.getAllByRole('combobox', { name: 'Jednostka' }).length).toBe(2);
 		expect(dialog.queryByRole('button', { name: 'Usuń składnik 1' })).not.toBeNull();
 		expect(dialog.queryByRole('button', { name: 'Usuń składnik 2' })).not.toBeNull();
@@ -279,6 +302,7 @@ describe('Menu management page', () => {
 
 	it("numbers a new ingredient's remove button after the meal's ingredients", async () => {
 		const user = userEvent.setup();
+
 		await openMealDialog(user);
 
 		await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Dodaj składnik' }));
@@ -288,6 +312,7 @@ describe('Menu management page', () => {
 
 	it('describes the preview of a chosen picture', async () => {
 		const user = userEvent.setup();
+
 		await openMealDialog(user);
 
 		await user.upload(
@@ -303,10 +328,12 @@ describe('Menu management page', () => {
 
 		const rows = ['Żurek', 'Pierogi ruskie'].map((name) => {
 			const row = within(screen.getByRole('row', { name: new RegExp(name) }));
+
 			return [row.getByRole('rowheader'), ...row.getAllByRole('cell').slice(0, 3)].map((cell) =>
 				cell.textContent?.replace(/\s+/g, ' ').trim(),
 			);
 		});
+
 		expect(rows).toEqual([
 			['1', 'Zupy', 'Żurek', '18,50 zł'],
 			['2', 'Dania główne', 'Pierogi ruskie', '24,00 zł'],
@@ -324,7 +351,9 @@ describe('Menu management page', () => {
 		const backend = await openMenuPage();
 
 		await user.type(screen.getByPlaceholderText('Nazwa dania bądź napoju'), 'Żur');
+
 		const typeFilter = screen.getByRole('combobox', { name: 'Typ' });
+
 		await user.selectOptions(typeFilter, within(typeFilter).getByRole('option', { name: 'Zupy' }));
 		await user.click(screen.getByRole('button', { name: 'Szukaj' }));
 		await backend.settled();
@@ -371,6 +400,7 @@ describe('Menu management page', () => {
 	it('keeps the sort when another page is loaded', async () => {
 		const user = userEvent.setup();
 		const backend = await openMenuPage(25);
+
 		await sortByPrice(user, backend);
 
 		await goToPage(user, backend, '2');
@@ -381,6 +411,7 @@ describe('Menu management page', () => {
 	it('keeps the sort when searching', async () => {
 		const user = userEvent.setup();
 		const backend = await openMenuPage();
+
 		await sortByPrice(user, backend);
 
 		await user.type(screen.getByPlaceholderText('Nazwa dania bądź napoju'), 'Żur');
@@ -393,6 +424,7 @@ describe('Menu management page', () => {
 	it('goes back to the first page of the pagination after a search', async () => {
 		const user = userEvent.setup();
 		const backend = await openMenuPage(25);
+
 		await goToPage(user, backend, '2');
 
 		await user.click(screen.getByRole('button', { name: 'Szukaj' }));
@@ -405,6 +437,7 @@ describe('Menu management page', () => {
 	it('goes back to the first page on Reset', async () => {
 		const user = userEvent.setup();
 		const backend = await openMenuPage(25);
+
 		await user.type(screen.getByPlaceholderText('Nazwa dania bądź napoju'), 'Żur');
 		await goToPage(user, backend, '2');
 
@@ -418,6 +451,7 @@ describe('Menu management page', () => {
 	it('stops sorting and clears the sort arrow on Reset', async () => {
 		const user = userEvent.setup();
 		const backend = await openMenuPage();
+
 		await sortByPrice(user, backend);
 
 		await user.click(screen.getByRole('button', { name: 'Reset' }));
@@ -430,6 +464,7 @@ describe('Menu management page', () => {
 	it('opens the meal dialog from a row', async () => {
 		const user = userEvent.setup();
 		const backend = await openMenuPage();
+
 		backend.on('GET', '/menu/meal/info/1').reply(200, aMealInfo());
 
 		await user.click(screen.getByRole('button', { name: 'Zobacz pełne informacje: Żurek' }));
@@ -442,6 +477,7 @@ describe('Menu management page', () => {
 
 	it('asks for confirmation before removing a meal', async () => {
 		const user = userEvent.setup();
+
 		await openMenuPage();
 
 		await user.click(screen.getByRole('button', { name: 'Usuń: Żurek' }));
@@ -456,6 +492,7 @@ describe('Menu management page', () => {
 	it('removes the meal after confirmation and takes it off the list', async () => {
 		const user = userEvent.setup();
 		const backend = await openMenuPage();
+
 		backend.on('DELETE', '/menu/meal/1').reply(200, null);
 
 		await confirmRemoval(user, backend);
@@ -481,6 +518,7 @@ describe('Menu management page', () => {
 	it('shows why the backend refused the removal', async () => {
 		const user = userEvent.setup();
 		const backend = await openMenuPage();
+
 		backend.on('DELETE', '/menu/meal/1').reply(404, { meal: 'POsiłek o podanym identyfikatorze nie istnieje' });
 
 		await confirmRemoval(user, backend);
@@ -491,6 +529,7 @@ describe('Menu management page', () => {
 	it('shows a general message when the removal fails without a reason', async () => {
 		const user = userEvent.setup();
 		const backend = await openMenuPage();
+
 		backend.on('DELETE', '/menu/meal/1').reply(500, null);
 
 		await confirmRemoval(user, backend);
@@ -501,6 +540,7 @@ describe('Menu management page', () => {
 	it('opens the removal dialog without the message of an earlier refusal', async () => {
 		const user = userEvent.setup();
 		const backend = await openMenuPage();
+
 		backend.on('DELETE', '/menu/meal/1').reply(500, null);
 		await confirmRemoval(user, backend);
 		await user.click(dialog().getByRole('button', { name: 'Anuluj' }));
@@ -516,6 +556,7 @@ describe('Menu management page', () => {
 		await openMealDialog(user);
 
 		const types = dialog().getByRole('combobox', { name: 'Typ posiłku' });
+
 		expect([
 			within(types).getByRole('option', { selected: true }).textContent?.trim(),
 			(dialog().getByLabelText('Nazwa posiłku') as HTMLInputElement).value,
@@ -531,6 +572,7 @@ describe('Menu management page', () => {
 		const units = dialog()
 			.getAllByRole('combobox', { name: 'Jednostka' })
 			.map((list: HTMLElement) => within(list).getByRole('option', { selected: true }).textContent?.trim());
+
 		expect([valuesOf('Wpisz nazwę składnika'), valuesOf('Wpisz ilość składnika'), units]).toEqual([
 			['Mąka', 'Ziemniaki'],
 			['50', '200'],
@@ -554,6 +596,7 @@ describe('Menu management page', () => {
 	it('cuts the meal name at 30 characters', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewMealDialog(user);
+
 		backend.on('POST', ADD_MEAL).reply(200, null);
 
 		await fillMeal(user, { ...NEW_MEAL, name: '' });
@@ -567,6 +610,7 @@ describe('Menu management page', () => {
 	it('sends a new meal with its picture and ingredients, known ingredients by their id', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewMealDialog(user);
+
 		backend.on('POST', ADD_MEAL).reply(200, null);
 
 		await fillMeal(user, NEW_MEAL);
@@ -592,6 +636,7 @@ describe('Menu management page', () => {
 	it('closes the meal dialog once a new meal is saved', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewMealDialog(user);
+
 		backend.on('POST', ADD_MEAL).reply(200, null);
 
 		await fillMeal(user, NEW_MEAL);
@@ -604,6 +649,7 @@ describe('Menu management page', () => {
 	it('sends the changed meal with the ingredients it keeps', async () => {
 		const user = userEvent.setup();
 		const backend = await openMealDialog(user);
+
 		backend.on('PATCH', UPDATE_MEAL).reply(200, null);
 
 		await user.clear(dialog().getByLabelText('Cena posiłku'));
@@ -624,6 +670,7 @@ describe('Menu management page', () => {
 	it("shows the backend's message under the meal name when the backend rejects it", async () => {
 		const user = userEvent.setup();
 		const backend = await openMealDialog(user);
+
 		backend.on('PATCH', UPDATE_MEAL).reply(400, { name: 'Posiłek o podanej nazwie już istnieje' });
 
 		await saveMeal(user, backend);
@@ -634,6 +681,7 @@ describe('Menu management page', () => {
 	it('shows the form error and keeps the dialog open when the backend rejects the meal', async () => {
 		const user = userEvent.setup();
 		const backend = await openMealDialog(user);
+
 		backend.on('PATCH', UPDATE_MEAL).reply(404, { typeId: 'Typ o podanym identyfikatorze nie istnieje' });
 
 		await saveMeal(user, backend);
@@ -653,6 +701,7 @@ describe('Menu management page', () => {
 
 	it("starts a new ingredient's amount empty", async () => {
 		const user = userEvent.setup();
+
 		await openNewMealDialog(user);
 
 		await user.click(dialog().getByRole('button', { name: 'Dodaj składnik' }));
@@ -663,6 +712,7 @@ describe('Menu management page', () => {
 	it("shows the backend's message under the ingredient it rejects", async () => {
 		const user = userEvent.setup();
 		const backend = await openMealDialog(user);
+
 		backend.on('PATCH', UPDATE_MEAL).reply(400, { 'ingredient[0].name': 'Składnik o podanej nazwie już istnieje' });
 
 		await saveMeal(user, backend);
@@ -673,6 +723,7 @@ describe('Menu management page', () => {
 	it("shows the backend's message under the unit it rejects", async () => {
 		const user = userEvent.setup();
 		const backend = await openMealDialog(user);
+
 		backend
 			.on('PATCH', UPDATE_MEAL)
 			.reply(404, { 'ingredient[1].unit': '1 Jednostka o podanym identyfikatorze nie istnieje' });
@@ -685,6 +736,7 @@ describe('Menu management page', () => {
 	it('loads the meal list again after a new meal is saved', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewMealDialog(user);
+
 		backend.on('POST', ADD_MEAL).reply(200, null);
 
 		await fillMeal(user, NEW_MEAL);
@@ -696,6 +748,7 @@ describe('Menu management page', () => {
 	it('loads the meal list again after a meal is changed', async () => {
 		const user = userEvent.setup();
 		const backend = await openMealDialog(user);
+
 		backend.on('PATCH', UPDATE_MEAL).reply(200, null);
 
 		await saveMeal(user, backend);
@@ -706,6 +759,7 @@ describe('Menu management page', () => {
 	it('sends no picture with a new meal saved without one after another meal was saved with one', async () => {
 		const user = userEvent.setup();
 		const backend = await openMealDialog(user);
+
 		backend.on('PATCH', UPDATE_MEAL).reply(200, null);
 		backend.on('POST', ADD_MEAL).reply(200, null);
 		await user.upload(
@@ -726,6 +780,7 @@ describe('Menu management page', () => {
 	it('sends a new meal once when Zapisz is clicked twice in quick succession', async () => {
 		const user = userEvent.setup({ delay: null });
 		const backend = await openNewMealDialog(user);
+
 		backend.on('POST', ADD_MEAL).reply(200, null);
 		await fillMeal(user, NEW_MEAL);
 
@@ -750,6 +805,7 @@ describe('Menu management page', () => {
 	it('sends a renamed meal type to the backend', async () => {
 		const user = userEvent.setup();
 		const backend = await openTypesDialog(user);
+
 		backend.on('PUT', '/menu/type/1').reply(200, null);
 
 		await user.type(dialog().getAllByPlaceholderText('Wpisz nazwę typu')[0], ' i kremy');
@@ -762,6 +818,7 @@ describe('Menu management page', () => {
 	it("shows the backend's message under a type it refuses to rename", async () => {
 		const user = userEvent.setup();
 		const backend = await openTypesDialog(user);
+
 		backend.on('PUT', '/menu/type/1').reply(400, { type: 'Typ posiłku o podanej nazwie już istnieje' });
 
 		await user.click(dialog().getByRole('button', { name: 'Zmień nazwę typu: Zupy' }));
@@ -773,6 +830,7 @@ describe('Menu management page', () => {
 	it('sends a new meal type to the backend', async () => {
 		const user = userEvent.setup();
 		const backend = await openTypesDialog(user);
+
 		backend.on('POST', TYPES).reply(200, { id: 3, name: 'Napoje' });
 
 		await user.type(dialog().getByPlaceholderText('Wpisz nazwę nowego typu'), 'Napoje');
@@ -785,6 +843,7 @@ describe('Menu management page', () => {
 	it('lists the new meal type the backend returns', async () => {
 		const user = userEvent.setup();
 		const backend = await openTypesDialog(user);
+
 		backend.on('POST', TYPES).reply(200, { id: 3, name: 'Napoje' });
 
 		await user.type(dialog().getByPlaceholderText('Wpisz nazwę nowego typu'), 'Napoje');
@@ -797,6 +856,7 @@ describe('Menu management page', () => {
 	it("shows the backend's message when it refuses a new meal type", async () => {
 		const user = userEvent.setup();
 		const backend = await openTypesDialog(user);
+
 		backend.on('POST', TYPES).reply(400, { type: 'Typ posiłku o podanej nazwie już istnieje' });
 
 		await user.type(dialog().getByPlaceholderText('Wpisz nazwę nowego typu'), 'Zupy');
@@ -808,6 +868,7 @@ describe('Menu management page', () => {
 
 	it("lists each season's meals under their types", async () => {
 		const user = userEvent.setup();
+
 		await openMenuPage();
 
 		await openPanel(user, 'Menu zimowe', 'Zupy');
@@ -818,6 +879,7 @@ describe('Menu management page', () => {
 	it("removes a meal from a season's menu", async () => {
 		const user = userEvent.setup();
 		const backend = await openMenuPage();
+
 		backend.on('DELETE', '/menu/1?meal=1').reply(200, null);
 		await openPanel(user, 'Menu zimowe', 'Zupy');
 
@@ -831,6 +893,7 @@ describe('Menu management page', () => {
 	it("sends a meal added to a season's menu by its name", async () => {
 		const user = userEvent.setup();
 		const backend = await openMenuPage();
+
 		backend.on('POST', MENU).reply(200, { id: 2, name: 'Pierogi ruskie' });
 
 		await addToMenu(user, backend, 'Menu zimowe', 'Dania główne', 'Pierogi ruskie');
@@ -843,6 +906,7 @@ describe('Menu management page', () => {
 	it('lists the meal the backend added to the menu', async () => {
 		const user = userEvent.setup();
 		const backend = await openMenuPage();
+
 		backend.on('POST', MENU).reply(200, { id: 2, name: 'Pierogi ruskie' });
 		backend.on('GET', '/menu/all').reply(200, [WINTER_WITH_PIEROGI, ...MENUS.slice(1)]);
 
@@ -853,6 +917,7 @@ describe('Menu management page', () => {
 
 	it("keeps each panel's add field to itself", async () => {
 		const user = userEvent.setup();
+
 		await openMenuPage();
 		await openPanel(user, 'Menu zimowe', 'Zupy');
 		await openPanel(user, 'Menu wiosenne', 'Zupy');
@@ -867,6 +932,7 @@ describe('Menu management page', () => {
 	it("shows a refused addition's message only in its own panel", async () => {
 		const user = userEvent.setup();
 		const backend = await openMenuPage();
+
 		backend.on('POST', MENU).reply(400, { meal: TAKEN });
 		await openPanel(user, 'Menu wiosenne', 'Zupy');
 
@@ -881,6 +947,7 @@ describe('Menu management page', () => {
 	it('shows a general message when an addition fails without a reason', async () => {
 		const user = userEvent.setup();
 		const backend = await openMenuPage();
+
 		backend.on('POST', MENU).reply(500, null);
 
 		await addToMenu(user, backend, 'Menu zimowe', 'Zupy', 'Barszcz');
@@ -891,6 +958,7 @@ describe('Menu management page', () => {
 	it("lists a meal added from another type's panel under its own type", async () => {
 		const user = userEvent.setup();
 		const backend = await openMenuPage();
+
 		backend.on('POST', MENU).reply(200, { id: 2, name: 'Pierogi ruskie' });
 		backend.on('GET', '/menu/all').reply(200, [WINTER_WITH_PIEROGI, ...MENUS.slice(1)]);
 
@@ -906,6 +974,7 @@ describe('Menu management page', () => {
 	it("shows the backend's message in the panel when it refuses to remove a meal from a menu", async () => {
 		const user = userEvent.setup();
 		const backend = await openMenuPage();
+
 		backend.on('DELETE', '/menu/1?meal=1').reply(404, { meal: 'POsiłek o podanym identyfikatorze nie istnieje' });
 		await openPanel(user, 'Menu zimowe', 'Zupy');
 
@@ -920,6 +989,7 @@ describe('Menu management page', () => {
 	it('shows a general message in the panel when a removal from a menu fails without a reason', async () => {
 		const user = userEvent.setup();
 		const backend = await openMenuPage();
+
 		backend.on('DELETE', '/menu/1?meal=1').reply(500, null);
 		await openPanel(user, 'Menu zimowe', 'Zupy');
 
@@ -932,6 +1002,7 @@ describe('Menu management page', () => {
 	it("opens the winter menu's first panel on every visit", async () => {
 		const user = userEvent.setup();
 		const backend = await openMenuPage();
+
 		answerDashboard(backend, 'null');
 		await user.click(screen.getAllByRole('link', { name: 'Panel główny' })[0]);
 		await backend.settled();

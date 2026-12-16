@@ -37,6 +37,7 @@ describe('Dashboard', () => {
 		});
 
 		const row = within(screen.getByRole('row', { name: /Żurek/ }));
+
 		expect(row.getAllByRole('cell').map((cell) => cell.textContent?.trim())).toContain('19:30');
 	});
 });

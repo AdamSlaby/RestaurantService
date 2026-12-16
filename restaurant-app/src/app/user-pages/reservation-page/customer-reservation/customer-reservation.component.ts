@@ -8,7 +8,6 @@ import { ReservationService } from 'src/app/service/reservation.service';
 
 import { RegexPattern } from '../../../model/regex-pattern';
 import { Reservation } from '../../../model/reservation/reservation';
-import { DateUtility } from '../../../utility/date-utility';
 
 @Component({
 	selector: 'app-customer-reservation',
@@ -22,7 +21,7 @@ export class CustomerReservationComponent implements OnInit, AfterViewInit {
 	faUserGroup = faUserGroup;
 	faCalendar = faCalendar;
 	faClock = faClock;
-	isSuccessful: boolean = false;
+	isSuccessful = false;
 	errors: Map<string, string> = new Map<string, string>();
 	@ViewChild(FormGroupDirective) formDirective!: FormGroupDirective;
 	customerForm = this.fb.group({
@@ -44,8 +43,11 @@ export class CustomerReservationComponent implements OnInit, AfterViewInit {
 
 	ngAfterViewInit() {
 		this.route.fragment.subscribe((fragment) => {
-			let element = document.querySelector('#' + fragment);
-			if (element) element.scrollIntoView();
+			const element = document.querySelector('#' + fragment);
+
+			if (element) {
+				element.scrollIntoView();
+			}
 		});
 	}
 
@@ -54,24 +56,31 @@ export class CustomerReservationComponent implements OnInit, AfterViewInit {
 	}
 
 	getPeopleNr() {
-		let peopleNr = sessionStorage.getItem('peopleNr');
+		const peopleNr = sessionStorage.getItem('peopleNr');
+
 		return peopleNr ? peopleNr : '0';
 	}
 
 	getDate(): string {
-		let date = sessionStorage.getItem('date');
+		const date = sessionStorage.getItem('date');
+
 		return date ? date : new Date().toUTCString();
 	}
 
 	getTables(): number[] {
-		let tables = sessionStorage.getItem('tables');
-		if (tables) return JSON.parse(tables);
+		const tables = sessionStorage.getItem('tables');
+
+		if (tables) {
+			return JSON.parse(tables);
+		}
+
 		return [];
 	}
 
 	onSubmit() {
 		this.errors.clear();
-		let reservation: Reservation = {
+
+		const reservation: Reservation = {
 			restaurantId: sessionStorage.getItem('restaurantId'),
 			name: this.customerForm.get('firstName')?.value,
 			surname: this.customerForm.get('surname')?.value,
@@ -81,6 +90,7 @@ export class CustomerReservationComponent implements OnInit, AfterViewInit {
 			peopleNr: Number.parseInt(this.getPeopleNr()),
 			tableIds: this.getTables(),
 		};
+
 		this.loading = true;
 		this.reservationService.addReservation(reservation).subscribe(
 			(data) => {

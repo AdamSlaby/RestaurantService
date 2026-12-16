@@ -32,7 +32,7 @@ export class EmployeesPageComponent implements OnInit {
 	restaurants!: RestaurantShortInfo[];
 	pageNr!: number;
 	selectedEmployeeId: any;
-	showEmployeeDetails: boolean = false;
+	showEmployeeDetails = false;
 	chosenWorkstation: any = null;
 	chosenEmployeeId!: any;
 	chosenSurname!: any;
@@ -100,8 +100,10 @@ export class EmployeesPageComponent implements OnInit {
 	}
 
 	loadPage(page: number) {
-		let filters = this.filters;
+		const filters = this.filters;
+
 		filters.pageNr = page - 1;
+
 		if (this.previousPage !== this.pageNr) {
 			this.employeeService.getEmployees(filters).subscribe(
 				(data) => {
@@ -125,7 +127,9 @@ export class EmployeesPageComponent implements OnInit {
 			.filter((header) => header.sortable !== event.column)
 			.forEach((header) => (header.direction = SortDirection.EMPTY));
 		this.sortEvent = event;
-		let filters = this.filters;
+
+		const filters = this.filters;
+
 		this.employeeService.getEmployees(filters).subscribe(
 			(data) => {
 				this.employeesList = data;
@@ -139,7 +143,9 @@ export class EmployeesPageComponent implements OnInit {
 	filterEmployees() {
 		this.pageNr = 1;
 		this.previousPage = 1;
-		let filters = this.filters;
+
+		const filters = this.filters;
+
 		filters.pageNr = 0;
 		this.employeeService.getEmployees(filters).subscribe(
 			(data) => {
@@ -160,7 +166,9 @@ export class EmployeesPageComponent implements OnInit {
 		this.previousPage = 1;
 		this.sortEvent = null;
 		this.headers.forEach((header) => (header.direction = SortDirection.EMPTY));
-		let filters = this.filters;
+
+		const filters = this.filters;
+
 		this.employeeService.getEmployees(filters).subscribe(
 			(data) => {
 				this.employeesList = data;
@@ -175,6 +183,7 @@ export class EmployeesPageComponent implements OnInit {
 		if (this.workstations) {
 			return this.workstations.filter((el) => el.id === id)[0].name.toString();
 		}
+
 		return '';
 	}
 
@@ -194,6 +203,7 @@ export class EmployeesPageComponent implements OnInit {
 			},
 			(error) => {
 				const message = error.error ? Object.values(error.error)[0] : undefined;
+
 				this.dismissError = typeof message === 'string' ? message : 'Nie udało się zwolnić pracownika.';
 				console.error(error);
 			},

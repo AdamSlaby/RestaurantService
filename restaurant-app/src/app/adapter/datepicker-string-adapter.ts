@@ -5,12 +5,14 @@ import { NgbDateAdapter, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 import { DateUtility } from '../utility/date-utility';
 
 @Injectable()
-export class NgbDateToStringAdapter extends NgbDateAdapter<String> {
+export class NgbDateToStringAdapter extends NgbDateAdapter<string> {
 	fromModel(value: string | null): NgbDateStruct | null {
 		if (!value) {
 			return null;
 		}
-		let date = new Date(value);
+
+		const date = new Date(value);
+
 		return {
 			year: date.getUTCFullYear(),
 			month: date.getUTCMonth() + 1,

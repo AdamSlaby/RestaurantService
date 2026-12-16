@@ -19,16 +19,19 @@ export class TypeService {
 
 	getAllTypes(): Observable<Type[]> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.get<Type[]>(this.GET_ALL_TYPES, { headers });
 	}
 
 	addType(type: string): Observable<Type> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.post<Type>(this.ADD_TYPE, type, { headers });
 	}
 
 	updateType(type: string, typeId: number): Observable<Type> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.put<Type>(this.UPDATE_TYPE + typeId, type, { headers });
 	}
 }

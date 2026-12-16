@@ -8,6 +8,7 @@ describe('PhonePipe', () => {
 		['formats a Polish landline number with its area code', '221234567', '22 123 45 67'],
 		['drops the +48 country code from a Polish number', '+48512345678', '512 345 678'],
 	];
+
 	formatted.forEach(([behaviour, input, expected]) => {
 		it(`${behaviour}: "${input}" → "${expected}"`, () => {
 			const result = pipe.transform(input, 'PL');
@@ -21,6 +22,7 @@ describe('PhonePipe', () => {
 		['an empty value', '', 'PL'],
 		['a number with an unknown country code', '512345678', 'XX'],
 	];
+
 	unchanged.forEach(([description, input, country]) => {
 		it(`shows ${description} unchanged: "${input}"`, () => {
 			const result = pipe.transform(input, country);

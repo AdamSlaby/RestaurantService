@@ -19,15 +19,18 @@ function headingAbove(element: HTMLElement): string | undefined {
 	const above = screen
 		.getAllByRole('heading', { level: 1 })
 		.filter((heading) => heading.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING);
+
 	return above[above.length - 1]?.textContent?.trim();
 }
 
 /** The menu entry (list item) of the dish named `name`. */
 function entryOf(name: string): HTMLElement {
 	const entry = screen.getAllByRole('listitem').find((item) => within(item).queryByText(name) !== null);
+
 	if (!entry) {
 		throw new Error(`No menu entry for ${name}`);
 	}
+
 	return entry;
 }
 
@@ -49,6 +52,7 @@ describe('Menu page', () => {
 		const headings = ['Żurek', 'Schabowy', 'Dorsz', 'Grecka', 'Sernik', 'Kompot'].map((name) =>
 			headingAbove(screen.getByText(name)),
 		);
+
 		expect(headings).toEqual(['Zupy', 'Dania główne', 'Ryby', 'Sałatki', 'Desery', 'Napoje']);
 	});
 
@@ -62,6 +66,7 @@ describe('Menu page', () => {
 		});
 
 		const headings = ['Żurek', 'Rosół', 'Pomidorowa'].map((name) => headingAbove(screen.getByText(name)));
+
 		expect(headings).toEqual(['Zupy', 'Zupy', 'Zupy']);
 	});
 
@@ -71,6 +76,7 @@ describe('Menu page', () => {
 		});
 
 		const entry = within(entryOf('Żurek'));
+
 		expect(entry.queryByText('18,50 zł')).not.toBeNull();
 		expect(entry.queryByText('żur, kiełbasa, jajko')).not.toBeNull();
 	});
@@ -97,6 +103,7 @@ describe('Menu page', () => {
 
 		const navigation = within(screen.getByRole('navigation', { name: 'Sekcje menu' }));
 		const sectionsWithButton = SECTIONS.filter((name) => navigation.queryByRole('button', { name }) !== null);
+
 		expect(sectionsWithButton).toEqual(SECTIONS);
 	});
 

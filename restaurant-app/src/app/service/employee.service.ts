@@ -36,16 +36,19 @@ export class EmployeeService {
 
 	getEmployees(filter: EmployeeFilters): Observable<EmployeeListView> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.post<EmployeeListView>(this.GET_EMPLOYEES, filter, { headers });
 	}
 
 	getEmployeeInfo(employeeId: any): Observable<EmployeeInfo> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.get<EmployeeInfo>(this.GET_EMPLOYEE_INFO + employeeId, { headers });
 	}
 
 	addScheduleForEmployee(schedule: Schedule): Observable<ScheduleInfo> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.post<ScheduleInfo>(this.ADD_SCHEDULE_FOR_EMPLOYEE, schedule, { headers });
 	}
 
@@ -54,40 +57,47 @@ export class EmployeeService {
 	}
 
 	logout(): Observable<any> {
-		let logoutRequest: LogoutRequest = {
+		const logoutRequest: LogoutRequest = {
 			refreshToken: localStorage.getItem('refreshToken'),
 		};
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.post<any>(this.LOGOUT, logoutRequest, { headers });
 	}
 
 	addEmployee(employee: Employee): Observable<Credentials> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.post<Credentials>(this.ADD_EMPLOYEE, employee, { headers });
 	}
 
 	updateEmployeeSchedule(schedule: ScheduleInfo): Observable<ScheduleInfo> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.put<ScheduleInfo>(this.UPDATE_EMPLOYEE_SCHEDULE, schedule, { headers });
 	}
 
 	updateEmployee(employee: Employee, employeeId: number): Observable<any> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.put<any>(this.UPDATE_EMPLOYEE + employeeId, employee, { headers });
 	}
 
 	dismissEmployee(employeeId: number): Observable<any> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.delete<any>(this.DISMISS_EMPLOYEE + employeeId, { headers });
 	}
 
 	removeEmployeeSchedule(scheduleId: number): Observable<any> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.delete<any>(this.REMOVE_EMPLOYEE_SCHEDULE + scheduleId, { headers });
 	}
 
 	getWorkstations(): Observable<WorkstationListView[]> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.get<WorkstationListView[]>(this.GET_WORKSTATIONS, { headers });
 	}
 

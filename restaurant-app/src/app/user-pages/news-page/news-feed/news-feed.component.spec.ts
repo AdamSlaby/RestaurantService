@@ -12,6 +12,7 @@ async function openNewsList(...news: ReturnType<typeof aNewsInfo>[]): Promise<Fa
 	const { backend } = await renderApp('/news', {
 		replies: (replies) => replies.on('GET', FIRST_PAGE).reply(200, news),
 	});
+
 	return backend;
 }
 
@@ -73,6 +74,7 @@ describe('News list', () => {
 	it('opens a news item from its title', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewsList(aNewsInfo({ newsId: 4, title: 'Nowe menu zimowe' }));
+
 		backend.on('GET', '/news/info/4').reply(200, aNewsInfo({ newsId: 4, title: 'Nowe menu zimowe' }));
 
 		await user.click(screen.getByRole('link', { name: 'Nowe menu zimowe' }));
@@ -84,6 +86,7 @@ describe('News list', () => {
 	it('opens a news item from its read-more link', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewsList(aNewsInfo({ newsId: 4, title: 'Nowe menu zimowe' }));
+
 		backend.on('GET', '/news/info/4').reply(200, aNewsInfo({ newsId: 4, title: 'Nowe menu zimowe' }));
 
 		await user.click(screen.getByRole('link', { name: 'Czytaj więcej: Nowe menu zimowe' }));
@@ -95,6 +98,7 @@ describe('News list', () => {
 	it('adds the next page of news below a full first page when more are asked for', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewsList(...aFullPage(1));
+
 		backend.on('GET', SECOND_PAGE).reply(200, [aNewsInfo({ newsId: 6, title: 'Wigilia w restauracji' })]);
 
 		await user.click(screen.getByRole('button', { name: 'Wczytaj więcej' }));
@@ -103,6 +107,7 @@ describe('News list', () => {
 		const titles = ['Aktualność 1', 'Wigilia w restauracji'].filter(
 			(name) => screen.queryByRole('link', { name }) !== null,
 		);
+
 		expect(titles).toEqual(['Aktualność 1', 'Wigilia w restauracji']);
 	});
 
@@ -116,6 +121,7 @@ describe('News list', () => {
 	it('stops offering more news when the page after a full one comes back empty', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewsList(...aFullPage(1));
+
 		backend.on('GET', SECOND_PAGE).reply(200, []);
 
 		await user.click(screen.getByRole('button', { name: 'Wczytaj więcej' }));

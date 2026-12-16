@@ -51,12 +51,12 @@
 			<h4 class="text-center mb-4">Opcje</h4>
 			<div class="d-grid">
 				<button class="btn btn-outline-grey mb-3" (click)="addOnlineOrder()" [disabled]="!restaurantChosen">
-					<fa-icon class="me-2" [icon]="faPlus"></fa-icon>
+					<fa-icon class="me-2" [icon]="faPlus" />
 					<span>Dodaj nowe zamówienie online</span>
 				</button>
 
 				<button class="btn btn-outline-grey mb-3" (click)="addRestaurantOrder()" [disabled]="!restaurantChosen">
-					<fa-icon class="me-2" [icon]="faPlus"></fa-icon>
+					<fa-icon class="me-2" [icon]="faPlus" />
 					<span>Dodaj nowe zamówienie na miejscu</span>
 				</button>
 				<p *ngIf="!restaurantChosen" class="text-center">
@@ -101,7 +101,7 @@
 									[attr.aria-label]="'Zobacz detale zamówienia ' + order.id"
 									(click)="editOrder(order)"
 								>
-									<fa-icon [icon]="faEye"></fa-icon>
+									<fa-icon [icon]="faEye" />
 								</button>
 								<button
 									*ngIf="!order.completed"
@@ -112,7 +112,7 @@
 									[attr.aria-label]="'Edytuj zamówienie ' + order.id"
 									(click)="editOrder(order)"
 								>
-									<fa-icon [icon]="faPenToSquare"></fa-icon>
+									<fa-icon [icon]="faPenToSquare" />
 								</button>
 							</td>
 						</tr>
@@ -126,7 +126,7 @@
 						[rotate]="true"
 						[boundaryLinks]="true"
 						(pageChange)="loadPage($event)"
-					></ngb-pagination>
+					/>
 				</div>
 			</div>
 		</div>
@@ -138,5 +138,5 @@
 		(closeOrderDetails)="closeOrderDetails()"
 		(saved)="getOrderList(filters)"
 		[orderInfo]="selectedOrder"
-	></app-order-info>
+	/>
 </div>

@@ -18,7 +18,7 @@ import { SortEvent } from '../model/sort-event';
 })
 export class NgbdSortableHeaderDirective {
 	sortDirection = SortDirection;
-	@Input() sortable: string = '';
+	@Input() sortable = '';
 	@Input() direction: SortDirection = SortDirection.EMPTY;
 	@Output() sort = new EventEmitter<SortEvent>();
 
@@ -39,8 +39,12 @@ export class NgbdSortableHeaderDirective {
 	}
 
 	changeDirection(): SortDirection {
-		if (this.direction === SortDirection.ASC) return SortDirection.DESC;
-		else if (this.direction === SortDirection.DESC) return SortDirection.EMPTY;
-		else return SortDirection.ASC;
+		if (this.direction === SortDirection.ASC) {
+			return SortDirection.DESC;
+		} else if (this.direction === SortDirection.DESC) {
+			return SortDirection.EMPTY;
+		} else {
+			return SortDirection.ASC;
+		}
 	}
 }

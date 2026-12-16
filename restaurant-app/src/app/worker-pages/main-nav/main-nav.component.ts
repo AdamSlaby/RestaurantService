@@ -80,7 +80,8 @@ export class MainNavComponent implements OnInit, AfterViewInit, OnDestroy {
 	) {
 		this.subscriptions.add(
 			this.router.events.subscribe((val) => {
-				let url = this.router.url;
+				const url = this.router.url;
+
 				this.contentHeader = MainNavComponent.getHeader(url);
 			}),
 		);
@@ -99,6 +100,7 @@ export class MainNavComponent implements OnInit, AfterViewInit, OnDestroy {
 						this.restaurantService.getAllRestaurants().pipe(
 							catchError((error) => {
 								console.error(error);
+
 								return of(this.restaurants ?? []);
 							}),
 						),
@@ -127,7 +129,8 @@ export class MainNavComponent implements OnInit, AfterViewInit, OnDestroy {
 	}
 
 	private setContentHeight() {
-		let header = document.getElementById('header');
+		const header = document.getElementById('header');
+
 		if (header) {
 			this.contentHeight = Math.floor(this.innerHeight - header.getBoundingClientRect().height - 1);
 			this.cd.detectChanges();
@@ -136,12 +139,17 @@ export class MainNavComponent implements OnInit, AfterViewInit, OnDestroy {
 
 	showMenu() {
 		this.isNavCollapsed = !this.isNavCollapsed;
+
 		if (this.innerWidth > 1200) {
 			this.isCollapsed = this.isNavCollapsed;
 		} else {
-			if (this.isNavCollapsed) this.isCollapsed = true;
-			else this.isCollapsed = true;
+			if (this.isNavCollapsed) {
+				this.isCollapsed = true;
+			} else {
+				this.isCollapsed = true;
+			}
 		}
+
 		this.cd.detectChanges();
 	}
 
@@ -152,18 +160,23 @@ export class MainNavComponent implements OnInit, AfterViewInit, OnDestroy {
 
 	private setMaxNavWidth() {
 		setTimeout(() => {
-			let ul = this.menu?.nativeElement;
+			const ul = this.menu?.nativeElement;
 			let maxWidth = 0;
+
 			if (ul) {
-				let children = ul.children;
+				const children = ul.children;
+
 				for (let i = 0; i < children.length; i++) {
-					let span = children[i].children[0].children[1];
+					const span = children[i].children[0].children[1];
+
 					if (span) {
-						if (maxWidth < span.getBoundingClientRect().width)
+						if (maxWidth < span.getBoundingClientRect().width) {
 							maxWidth = span.getBoundingClientRect().width;
+						}
 					}
 				}
 			}
+
 			this.navItemWidth = Math.ceil(maxWidth);
 			this.cd.detectChanges();
 		}, 500);
@@ -228,6 +241,7 @@ export class MainNavComponent implements OnInit, AfterViewInit, OnDestroy {
 		if (localStorage.getItem('accessToken') === null) {
 			return;
 		}
+
 		localStorage.clear();
 		this.pageNavigation.replace('/login');
 	}

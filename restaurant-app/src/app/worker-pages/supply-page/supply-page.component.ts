@@ -26,11 +26,11 @@ export class SupplyPageComponent implements OnInit {
 	chosenIngredient!: string;
 	supplies!: SupplyInfo[];
 	suppliesCopy!: SupplyInfo[];
-	loading: boolean = false;
+	loading = false;
 	restaurantChosen = chosenRestaurantId() !== null;
 	savedSupplyId: number | null = null;
 	saveStatus = '';
-	ingredients!: Map<number, String>;
+	ingredients!: Map<number, string>;
 	errors: Map<string, string> = new Map<string, string>();
 	units!: Unit[];
 	supplyForm = this.fb.group({
@@ -48,16 +48,19 @@ export class SupplyPageComponent implements OnInit {
 	) {}
 
 	ngOnInit(): void {
-		let restaurantId = chosenRestaurantId();
+		const restaurantId = chosenRestaurantId();
+
 		if (restaurantId === null) {
 			return;
 		}
+
 		this.supplyService.getAllSupplies(restaurantId).subscribe(
 			(data) => {
 				this.supplies = data;
 				this.ingredientService.getAllIngredientsMap().subscribe(
 					(data) => {
-						let map = Object.entries(data);
+						const map = Object.entries(data);
+
 						this.ingredients = new Map<number, string>();
 						map.forEach((value) => this.ingredients.set(Number.parseInt(value[0]), value[1]));
 						this.supplies.forEach((el) => (el.ingredientName = this.ingredients.get(el.ingredientId)));
@@ -98,7 +101,9 @@ export class SupplyPageComponent implements OnInit {
 
 	filterIngredientList() {
 		this.clearSaveMark();
+
 		const typed = (this.chosenIngredient ?? '').toLowerCase();
+
 		this.suppliesCopy = this.supplies.filter((el) => el.ingredientName.toLocaleLowerCase().includes(typed));
 	}
 
@@ -109,6 +114,7 @@ export class SupplyPageComponent implements OnInit {
 
 	saveSupplyState(index: number) {
 		const supply = this.suppliesCopy[index];
+
 		this.clearSaveMark();
 		this.errors.clear();
 		this.supplyService.updateSupply(supply).subscribe(
@@ -127,12 +133,14 @@ export class SupplyPageComponent implements OnInit {
 
 	onIngredientFormSubmit(modal: any) {
 		this.errors.clear();
-		let supply: NewSupply = {
+
+		const supply: NewSupply = {
 			restaurantId: chosenRestaurantId(),
 			ingredientName: this.supplyForm.get('ingredientName')?.value,
 			quantity: this.supplyForm.get('quantity')?.value,
 			unitId: this.supplyForm.get('unit')?.value,
 		};
+
 		this.loading = true;
 		this.supplyService.addSupply(supply).subscribe(
 			(data) => {

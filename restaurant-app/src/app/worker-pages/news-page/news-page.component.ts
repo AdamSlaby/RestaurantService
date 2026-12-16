@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component, OnInit, QueryList, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
 
 import { faEye, faPenToSquare, faPlus, faXmark } from '@fortawesome/free-solid-svg-icons';
-import { NgbCalendar, NgbDateAdapter, NgbDateStruct, NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { NgbDateAdapter, NgbDateStruct, NgbModal } from '@ng-bootstrap/ng-bootstrap';
 
 import { NgbDateToDateAdapter } from 'src/app/adapter/datepicker-date-adapter';
 import { NewsFilters } from 'src/app/model/news/news-filters';
@@ -34,7 +34,7 @@ export class NewsPageComponent implements OnInit {
 	selectedNewsId!: number;
 	previousPage!: number;
 	pageNr!: number;
-	showNewsDetails: boolean = false;
+	showNewsDetails = false;
 	newsList: NewsListView | null = null;
 	sortEvent: SortEvent | null = null;
 	removeError: string | null = null;
@@ -61,7 +61,9 @@ export class NewsPageComponent implements OnInit {
 	filterNews() {
 		this.pageNr = 1;
 		this.previousPage = 1;
-		let filters = this.filters;
+
+		const filters = this.filters;
+
 		filters.pageNr = 0;
 		this.getNewsList(filters);
 	}
@@ -87,8 +89,10 @@ export class NewsPageComponent implements OnInit {
 	}
 
 	loadPage(page: number) {
-		let filters = this.filters;
+		const filters = this.filters;
+
 		filters.pageNr = page - 1;
+
 		if (this.previousPage !== this.pageNr) {
 			this.newsService.getNewsList(filters).subscribe(
 				(data) => {
@@ -120,6 +124,7 @@ export class NewsPageComponent implements OnInit {
 			},
 			(error) => {
 				const message = error.error ? Object.values(error.error)[0] : undefined;
+
 				this.removeError = typeof message === 'string' ? message : 'Nie udało się usunąć wiadomości.';
 				console.error(error);
 			},

@@ -43,18 +43,21 @@ describe('Login page', () => {
 	it('sends the entered username and password to the backend', async () => {
 		const user = userEvent.setup();
 		const { backend } = await renderApp('/login');
+
 		backend.on('POST', LOGIN).reply(200, aLoginResponse());
 
 		await submitLoginForm(user, 'jkowalski', 'tajne-haslo');
 		await backend.settled();
 
 		const bodies = backend.requests('POST', LOGIN).map((request) => request.body);
+
 		expect(bodies).toEqual([{ username: 'jkowalski', password: 'tajne-haslo' }]);
 	});
 
 	it('stores the session the backend returns after a successful login', async () => {
 		const user = userEvent.setup();
 		const { backend } = await renderApp('/login');
+
 		backend.on('POST', LOGIN).reply(
 			200,
 			aLoginResponse({
@@ -83,6 +86,7 @@ describe('Login page', () => {
 	it('opens the dashboard with a full page load after a successful login', async () => {
 		const user = userEvent.setup();
 		const { backend, navigation } = await renderApp('/login');
+
 		backend.on('POST', LOGIN).reply(200, aLoginResponse());
 
 		await submitLoginForm(user, 'jkowalski', 'tajne-haslo');
@@ -94,6 +98,7 @@ describe('Login page', () => {
 	it('shows its own invalid-credentials message when the backend rejects the credentials, whatever the backend says', async () => {
 		const user = userEvent.setup();
 		const { backend } = await renderApp('/login');
+
 		backend.on('POST', LOGIN).reply(401, { password: 'Invalid user credentials' });
 
 		await submitLoginForm(user, 'jkowalski', 'zle-haslo');
@@ -105,6 +110,7 @@ describe('Login page', () => {
 	it('stays on the login page when the backend rejects the credentials', async () => {
 		const user = userEvent.setup();
 		const { backend, navigation } = await renderApp('/login');
+
 		backend.on('POST', LOGIN).reply(401, { password: 'Hasło lub nazwa użytkownika są nieprawidłowe' });
 
 		await submitLoginForm(user, 'jkowalski', 'zle-haslo');

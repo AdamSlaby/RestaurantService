@@ -84,6 +84,7 @@ async function openInvoicesPage(
 			});
 		},
 	});
+
 	backend.on('GET', '/supply/unit/').reply(200, [
 		{ id: 1, name: 'kg' },
 		{ id: 2, name: 'szt' },
@@ -100,6 +101,7 @@ async function openInvoicesPage(
 			goods: [aGood()],
 		}),
 	);
+
 	return backend;
 }
 
@@ -143,6 +145,7 @@ async function replace(user: User, field: HTMLElement, value: string): Promise<v
 
 async function choose(user: User, listName: string, option: string): Promise<void> {
 	const list = screen.getByRole('combobox', { name: listName });
+
 	await user.selectOptions(list, within(list).getByRole('option', { name: option }));
 }
 
@@ -179,6 +182,7 @@ async function addGood(user: User, n: number, values: GoodValues): Promise<void>
 	);
 	await replace(user, screen.getByRole('spinbutton', { name: `Rabat towaru ${n}` }), values.discount);
 	await replace(user, screen.getByRole('spinbutton', { name: `Cena netto towaru ${n}` }), values.netPrice);
+
 	if (values.taxType !== '') {
 		await choose(user, `Typ opodatkowania towaru ${n}`, values.taxType);
 	}
@@ -250,12 +254,14 @@ const FIELDS: Record<keyof InvoiceValues, [string, number]> = {
 
 function field(name: keyof InvoiceValues): HTMLInputElement {
 	const [label, index] = FIELDS[name];
+
 	return screen.getAllByLabelText(label)[index] as HTMLInputElement;
 }
 
 /** Fills the invoice's own fields; an empty value leaves the field empty. */
 async function fillInvoice(user: User, values: InvoiceValues): Promise<void> {
 	const names = (Object.keys(values) as (keyof InvoiceValues)[]).filter((name) => values[name] !== '');
+
 	for (const name of names) {
 		await user.type(field(name), values[name]);
 	}
@@ -281,6 +287,7 @@ function partyRules(party: 'seller' | 'buyer', nipRequired: string, nipInvalid: 
 		values: { ...NEW_INVOICE, [name]: value },
 		message,
 	});
+
 	return [
 		rule('name', 'missing', `${party}Name`, '', nameRequired),
 		rule('NIP', 'missing', `${party}Nip`, '', nipRequired),
@@ -438,6 +445,7 @@ describe('Invoice form', () => {
 				(part) => field(`${party}${part}`).value,
 			),
 		);
+
 		expect(parties).toEqual([
 			['Hurtownia Smak', '1234563218', 'Wieliczka', 'Długa', '5', '2', '32-020'],
 			['Restauracja Floriańska', '5260250274', 'Kraków', 'Floriańska', '10', '1', '31-019'],
@@ -447,6 +455,7 @@ describe('Invoice form', () => {
 	it('sends the whole invoice with its days unchanged when it is saved', async () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
+
 		backend.on('PUT', INVOICE).reply(200, null);
 		await openInvoice(user, backend);
 
@@ -458,6 +467,7 @@ describe('Invoice form', () => {
 	it('confirms that the invoice was saved', async () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
+
 		backend.on('PUT', INVOICE).reply(200, null);
 		await openInvoice(user, backend);
 
@@ -469,6 +479,7 @@ describe('Invoice form', () => {
 	it('leaves a removed good out of the saved invoice', async () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
+
 		backend.on('PUT', INVOICE).reply(200, null);
 		await openInvoice(user, backend);
 
@@ -481,6 +492,7 @@ describe('Invoice form', () => {
 	it('sends the id of the ingredient whose name is typed for a good', async () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
+
 		backend.on('PUT', INVOICE).reply(200, null);
 		await openInvoice(user, backend);
 
@@ -493,6 +505,7 @@ describe('Invoice form', () => {
 	it('sends a good added to the invoice', async () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
+
 		backend.on('PUT', INVOICE).reply(200, null);
 		await openInvoice(user, backend);
 
@@ -506,6 +519,7 @@ describe('Invoice form', () => {
 		it(`fills in a VAT of ${tax} for tax type ${taxType} on a net price of 100`, async () => {
 			const user = userEvent.setup();
 			const backend = await openInvoicesPage();
+
 			await openInvoice(user, backend);
 			await addGood(user, 3, { ...NEW_FLOUR, netPrice: '100', taxType: '' });
 			await replace(user, screen.getByRole('spinbutton', { name: 'Kwota podatku Vat towaru 3' }), '7');
@@ -519,6 +533,7 @@ describe('Invoice form', () => {
 	it("shows the backend's message under the field it rejects", async () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
+
 		backend.on('PUT', INVOICE).reply(400, { sellerNip: 'Podany nip jest nieprawidłowy' });
 		await openInvoice(user, backend);
 
@@ -530,6 +545,7 @@ describe('Invoice form', () => {
 	it("shows the backend's message under the good's field it rejects", async () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
+
 		backend
 			.on('PUT', INVOICE)
 			.reply(400, { 'goods[1].unitId': 'Jednostka o podanym identyfikatorze nie istnieje' });
@@ -543,6 +559,7 @@ describe('Invoice form', () => {
 	it('shows the form error when the backend rejects the invoice', async () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
+
 		backend.on('PUT', INVOICE).reply(400, { sellerNip: 'Podany nip jest nieprawidłowy' });
 		await openInvoice(user, backend);
 
@@ -555,6 +572,7 @@ describe('Invoice form', () => {
 		it(`shows a message and sends nothing when a new invoice's ${rule.field} is ${rule.problem}`, async () => {
 			const user = userEvent.setup();
 			const backend = await openInvoicesPage();
+
 			await openNewInvoice(user, backend);
 
 			await fillInvoice(user, rule.values);
@@ -569,6 +587,7 @@ describe('Invoice form', () => {
 	it('shows a message and sends nothing when a new invoice has no goods', async () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
+
 		await openNewInvoice(user, backend);
 
 		await fillInvoice(user, NEW_INVOICE);
@@ -581,6 +600,7 @@ describe('Invoice form', () => {
 	it('sends a new invoice with its days, seller, buyer and goods', async () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
+
 		backend.on('POST', ADD_INVOICE).reply(200, null);
 
 		await fillNewInvoice(user, backend);
@@ -594,6 +614,7 @@ describe('Invoice form', () => {
 	it('confirms that a new invoice was saved', async () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
+
 		backend.on('POST', ADD_INVOICE).reply(200, null);
 
 		await fillNewInvoice(user, backend);
@@ -605,6 +626,7 @@ describe('Invoice form', () => {
 	it("shows the backend's message when a new invoice's number is taken", async () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
+
 		backend.on('POST', ADD_INVOICE).reply(400, { nr: 'Faktura o podanym numerze już istnieje' });
 
 		await fillNewInvoice(user, backend);
@@ -616,6 +638,7 @@ describe('Invoice form', () => {
 	it('loads the invoice list again after an invoice is saved', async () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
+
 		backend.on('PUT', INVOICE).reply(200, null);
 		await openInvoice(user, backend);
 
@@ -627,6 +650,7 @@ describe('Invoice form', () => {
 	it('loads the invoice list again after a new invoice is saved', async () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
+
 		backend.on('POST', ADD_INVOICE).reply(200, null);
 		await fillNewInvoice(user, backend);
 
@@ -638,6 +662,7 @@ describe('Invoice form', () => {
 	it('empties the form and keeps the confirmation after a new invoice is saved', async () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
+
 		backend.on('POST', ADD_INVOICE).reply(200, null);
 		await fillNewInvoice(user, backend);
 
@@ -652,6 +677,7 @@ describe('Invoice form', () => {
 	it('sends nothing more when the emptied form is saved again', async () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
+
 		backend.on('POST', ADD_INVOICE).reply(200, null);
 		await fillNewInvoice(user, backend);
 		await save(user, backend);
@@ -664,6 +690,7 @@ describe('Invoice form', () => {
 	it('sends a new invoice once when Zapisz is clicked twice in quick succession', async () => {
 		const user = userEvent.setup({ delay: null });
 		const backend = await openInvoicesPage();
+
 		backend.on('POST', ADD_INVOICE).reply(200, null);
 		await fillNewInvoice(user, backend);
 
@@ -676,6 +703,7 @@ describe('Invoice form', () => {
 	it('empties the form at once when a new invoice is started after viewing one', async () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
+
 		await openInvoice(user, backend);
 
 		await user.click(screen.getByRole('button', { name: 'Dodaj nową fakturę' }));
@@ -700,6 +728,7 @@ describe('Invoice form', () => {
 	it('drops the confirmation when another invoice is opened', async () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
+
 		backend.on('PUT', INVOICE).reply(200, null);
 		await openInvoice(user, backend);
 		await save(user, backend);
@@ -713,6 +742,7 @@ describe('Invoice form', () => {
 	it("drops the backend's message when another invoice is opened", async () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
+
 		backend.on('PUT', INVOICE).reply(400, { sellerNip: 'Podany nip jest nieprawidłowy' });
 		await openInvoice(user, backend);
 		await save(user, backend);
@@ -736,6 +766,7 @@ describe('Invoice form', () => {
 		it(`shows the backend's message for ${what}`, async () => {
 			const user = userEvent.setup();
 			const backend = await openInvoicesPage();
+
 			backend.on('PUT', INVOICE).reply(status, reply);
 			await openInvoice(user, backend);
 
@@ -755,6 +786,7 @@ describe('Invoice form', () => {
 	it('saves an edited invoice under its own restaurant when an admin sees all restaurants', async () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage(aSession({ role: 'admin', restaurantId: 'null' }));
+
 		backend.on('PUT', INVOICE).reply(200, null);
 		await openInvoice(user, backend);
 
@@ -766,6 +798,7 @@ describe('Invoice form', () => {
 	it('saves an edited invoice under its own restaurant, not the chosen one', async () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage(MANAGER, anInvoiceWithTwoGoods({ restaurantId: 2 }));
+
 		backend.on('PUT', INVOICE).reply(200, null);
 		await openInvoice(user, backend);
 
@@ -777,6 +810,7 @@ describe('Invoice form', () => {
 	it('fills in the VAT rounded to two decimal places', async () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
+
 		await openInvoice(user, backend);
 
 		await addGood(user, 3, { ...NEW_FLOUR, netPrice: '12.34', taxType: 'A' });
@@ -787,6 +821,7 @@ describe('Invoice form', () => {
 	it('fills in the VAT again when the net price changes after the tax type is chosen', async () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
+
 		await openInvoice(user, backend);
 		await addGood(user, 3, { ...NEW_FLOUR, netPrice: '100', taxType: 'A' });
 
@@ -798,6 +833,7 @@ describe('Invoice form', () => {
 	it('sends the VAT typed over the filled-in one', async () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
+
 		backend.on('PUT', INVOICE).reply(200, null);
 		await openInvoice(user, backend);
 		await addGood(user, 3, { ...NEW_FLOUR, netPrice: '100', taxType: 'A' });
@@ -813,6 +849,7 @@ describe('Invoice form', () => {
 	it('shows a message and sends nothing when a good is renamed to an ingredient not in the list', async () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
+
 		await openInvoice(user, backend);
 
 		await replace(user, screen.getByRole('combobox', { name: 'Nazwa towaru 1' }), 'Cukier');
@@ -825,6 +862,7 @@ describe('Invoice form', () => {
 	it("shows a message and sends nothing when a new good's name is not in the list", async () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
+
 		await openInvoice(user, backend);
 
 		await addGood(user, 3, { ...NEW_FLOUR, ingredient: 'Cukier' });
@@ -837,6 +875,7 @@ describe('Invoice form', () => {
 	it('saves a renumbered invoice again under its new number', async () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
+
 		backend.on('PUT', INVOICE).reply(200, null);
 		backend.on('PUT', '/supply/invoice/?nr=FV/12/2026/K').reply(200, null);
 		await openInvoice(user, backend);

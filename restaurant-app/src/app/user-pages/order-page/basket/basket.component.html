@@ -20,7 +20,7 @@
 				style="font-size: 10px"
 				[attr.aria-label]="'Zmniejsz ilość w koszyku: ' + getDishById(order.value.dishId).name"
 			>
-				<fa-icon [icon]="faMinus"></fa-icon>
+				<fa-icon [icon]="faMinus" />
 			</button>
 			<button
 				type="button"
@@ -29,7 +29,7 @@
 				style="font-size: 10px"
 				[attr.aria-label]="'Zwiększ ilość w koszyku: ' + getDishById(order.value.dishId).name"
 			>
-				<fa-icon [icon]="faPlus"></fa-icon>
+				<fa-icon [icon]="faPlus" />
 			</button>
 		</div>
 		<div style="clear: both"></div>
@@ -37,7 +37,7 @@
 </div>
 <div *ngIf="basket.size === 0" class="py-5 my-5">
 	<div class="d-flex justify-content-center align-items-center">
-		<fa-icon class="fa-4x" [icon]="faBasketShopping"></fa-icon>
+		<fa-icon class="fa-4x" [icon]="faBasketShopping" />
 	</div>
 	<div class="pt-3 text-center fw-bolder">Koszyk jest pusty</div>
 </div>

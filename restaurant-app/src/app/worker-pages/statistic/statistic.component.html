@@ -113,8 +113,7 @@
 					[showYAxisLabel]="true"
 					[xAxisLabel]="chartData.Xlabel"
 					[yAxisLabel]="chartData.Ylabel"
-				>
-				</ngx-charts-bar-vertical>
+				/>
 			</ng-container>
 
 			<ng-container *ngIf="selectedChartType === chartType.GROUPED_VERTICAL_BAR_CHART && chartData">
@@ -128,8 +127,7 @@
 					[showYAxisLabel]="true"
 					[xAxisLabel]="chartData.Xlabel"
 					[yAxisLabel]="chartData.Ylabel"
-				>
-				</ngx-charts-bar-vertical-2d>
+				/>
 			</ng-container>
 
 			<ng-container *ngIf="selectedChartType === chartType.AREA_CHART && chartData">
@@ -145,8 +143,7 @@
 					[yAxisLabel]="chartData.Ylabel"
 					[timeline]="true"
 					[results]="[chartData]"
-				>
-				</ngx-charts-line-chart>
+				/>
 			</ng-container>
 
 			<ng-container *ngIf="selectedChartType === chartType.PIE_CHART && chartData">
@@ -157,8 +154,7 @@
 					[legendPosition]="position.Right"
 					[labels]="true"
 					[doughnut]="true"
-				>
-				</ngx-charts-pie-chart>
+				/>
 			</ng-container>
 		</div>
 	</div>

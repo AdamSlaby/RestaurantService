@@ -6,7 +6,8 @@ export class DateUtility {
 	}
 
 	public static mapNgbTimeStructToDate(time: NgbTimeStruct): Date {
-		let now = new Date();
+		const now = new Date();
+
 		return new Date(
 			Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), time.hour, time.minute, time.second),
 		);
@@ -17,6 +18,7 @@ export class DateUtility {
 		if (value instanceof Date) {
 			return value;
 		}
+
 		return new Date(/(Z|[+-]\d\d:?\d\d)$/.test(value) ? value : `${value}Z`);
 	}
 

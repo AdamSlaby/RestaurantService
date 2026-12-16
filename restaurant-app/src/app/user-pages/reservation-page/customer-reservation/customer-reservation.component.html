@@ -3,15 +3,15 @@
 		<h2 class="text-center mb-4">Podaj swoje dane</h2>
 		<div class="text-center">
 			<span class="pe-2">
-				<fa-icon class="me-2" [icon]="faCalendar"></fa-icon>
+				<fa-icon class="me-2" [icon]="faCalendar" />
 				{{ getDate() | date: 'fullDate' : 'UTC' : 'pl-PL' }}
 			</span>
 			<span class="pe-2">
-				<fa-icon class="me-2" [icon]="faClock"></fa-icon>
+				<fa-icon class="me-2" [icon]="faClock" />
 				{{ getDate() | date: 'HH:mm' : 'UTC' : 'pl' }}
 			</span>
 			<span class="pe-2">
-				<fa-icon class="me-2" [icon]="faUserGroup"></fa-icon>
+				<fa-icon class="me-2" [icon]="faUserGroup" />
 				{{ getPeopleNr() }}
 			</span>
 		</div>

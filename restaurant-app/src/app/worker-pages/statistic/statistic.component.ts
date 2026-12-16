@@ -80,8 +80,9 @@ export class StatisticComponent implements OnInit, AfterViewInit, OnDestroy {
 	}
 
 	ngOnInit(): void {
-		let types = Object.values(ChartType);
-		let index = types.length - 1;
+		const types = Object.values(ChartType);
+		const index = types.length - 1;
+
 		types.splice(index, 1);
 		this.chartTypes = types;
 	}
@@ -95,7 +96,9 @@ export class StatisticComponent implements OnInit, AfterViewInit, OnDestroy {
 				this.cd.detectChanges();
 			});
 		});
+
 		const chart = document.getElementById('chart');
+
 		if (chart) {
 			this.observer.observe(chart);
 		}
@@ -106,10 +109,13 @@ export class StatisticComponent implements OnInit, AfterViewInit, OnDestroy {
 	}
 
 	getElementWidth(id: string) {
-		let element = document.getElementById(id);
+		const element = document.getElementById(id);
+
 		if (element) {
 			return element.getBoundingClientRect().width;
-		} else return 0;
+		} else {
+			return 0;
+		}
 	}
 
 	periodChanged() {
@@ -119,13 +125,15 @@ export class StatisticComponent implements OnInit, AfterViewInit, OnDestroy {
 	generateChart(chartName: ChartName) {
 		this.errors.clear();
 		this.selectedChartType = this.chartOptionsValues.chartType;
-		let options: GenerateChartOptions = {
+
+		const options: GenerateChartOptions = {
 			periodType: this.chartOptionsValues.periodType,
 			period: this.chartOptionsValues.period,
 			placeId: chosenRestaurantId(),
 			chartName: chartName,
 			orderType: this.orderTypeOption ? this.chartOptionsValues.orderType : OrderType.ALL,
 		};
+
 		this.statisticService.getStatistics(options).subscribe(
 			(data) => {
 				this.chartData = data;

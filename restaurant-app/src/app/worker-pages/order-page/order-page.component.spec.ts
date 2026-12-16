@@ -34,6 +34,7 @@ async function openOrdersPage(totalElements = 3): Promise<FakeBackend> {
 				.reply(200, { totalElements, orders: [ONLINE_ORDER, RESTAURANT_ORDER, COMPLETED_ORDER] });
 		},
 	});
+
 	backend.on('GET', '/menu/meal/all').reply(200, [
 		{ id: 1, name: 'Żurek', price: 18.5 },
 		{ id: 2, name: 'Pierogi ruskie', price: 24 },
@@ -42,6 +43,7 @@ async function openOrdersPage(totalElements = 3): Promise<FakeBackend> {
 	backend.on('GET', '/restaurant/tables/1').reply(200, [1, 2, 3, 4]);
 	backend.on('GET', '/order/info/1?type=Online').reply(200, anOnlineOrderInfo());
 	backend.on('GET', '/order/info/2?type=Restaurant').reply(200, aRestaurantOrderInfo());
+
 	return backend;
 }
 
@@ -61,6 +63,7 @@ function bodies(backend: FakeBackend): unknown[] {
 
 function lastBody(backend: FakeBackend): unknown {
 	const all = bodies(backend);
+
 	return all[all.length - 1];
 }
 
@@ -81,6 +84,7 @@ async function search(user: User, backend: FakeBackend): Promise<void> {
 
 async function choose(user: User, listName: string, option: string): Promise<void> {
 	const list = screen.getByRole('combobox', { name: listName });
+
 	await user.selectOptions(list, within(list).getByRole('option', { name: option }));
 }
 
@@ -98,6 +102,7 @@ async function openOrdersPageForAllRestaurants(): Promise<FakeBackend> {
 			replies.on('POST', ORDER_LIST).reply(200, { totalElements: 0, orders: [] });
 		},
 	});
+
 	return backend;
 }
 
@@ -178,6 +183,7 @@ describe('Worker orders page', () => {
 	it("names a new order's dish remove button after the dish", async () => {
 		const user = userEvent.setup();
 		const backend = await openOrdersPage();
+
 		backend.on('POST', '/menu/meal/valid/1').reply(200, null);
 		await openNewRestaurantOrder(user, backend);
 
@@ -192,6 +198,7 @@ describe('Worker orders page', () => {
 	it('empties the new-order form at once when a new order is started after viewing one', async () => {
 		const user = userEvent.setup();
 		const backend = await openOrdersPage();
+
 		await openOrder(user, backend, 2);
 
 		await user.click(screen.getByRole('button', { name: 'Dodaj nowe zamówienie na miejscu' }));
@@ -205,11 +212,13 @@ describe('Worker orders page', () => {
 
 		const rows = ['1', '3'].map((id) => {
 			const row = within(screen.getByRole('rowheader', { name: id }).closest('tr')!);
+
 			return row
 				.getAllByRole('cell')
 				.slice(0, 4)
 				.map((cell) => cell.textContent?.replace(/\s+/g, ' ').trim());
 		});
+
 		expect(rows).toEqual([
 			['Online', '37,00 zł', '14 gru 2026, 18:30', 'NIE'],
 			['Restaurant', '50,00 zł', '13 lip 2026, 12:00', 'TAK'],
@@ -279,6 +288,7 @@ describe('Worker orders page', () => {
 	it('keeps the sort when another page is loaded', async () => {
 		const user = userEvent.setup();
 		const backend = await openOrdersPage(25);
+
 		await sortByDate(user, backend);
 
 		await goToPage(user, backend, '2');
@@ -289,6 +299,7 @@ describe('Worker orders page', () => {
 	it('keeps the sort when searching', async () => {
 		const user = userEvent.setup();
 		const backend = await openOrdersPage();
+
 		await sortByDate(user, backend);
 
 		await search(user, backend);
@@ -299,6 +310,7 @@ describe('Worker orders page', () => {
 	it('goes back to the first page of the pagination after a search', async () => {
 		const user = userEvent.setup();
 		const backend = await openOrdersPage(25);
+
 		await goToPage(user, backend, '2');
 
 		await search(user, backend);
@@ -310,6 +322,7 @@ describe('Worker orders page', () => {
 	it('goes back to the first page on Reset', async () => {
 		const user = userEvent.setup();
 		const backend = await openOrdersPage(25);
+
 		await user.type(screen.getByPlaceholderText('Identyfikator zamówienia'), '12');
 		await goToPage(user, backend, '2');
 
@@ -323,6 +336,7 @@ describe('Worker orders page', () => {
 	it('stops sorting and clears the sort arrow on Reset', async () => {
 		const user = userEvent.setup();
 		const backend = await openOrdersPage();
+
 		await sortByDate(user, backend);
 
 		await user.click(screen.getByRole('button', { name: 'Reset' }));
@@ -344,6 +358,7 @@ describe('Worker orders page', () => {
 	it('closes the order details and keeps the list', async () => {
 		const user = userEvent.setup();
 		const backend = await openOrdersPage();
+
 		await openOrder(user, backend, 1);
 
 		await user.click(screen.getByRole('button', { name: 'Zamknij detale zamówienia' }));

@@ -15,6 +15,7 @@ describe('minDateValidator', () => {
 		[new NgbDate(2026, 12, 9), 'tomorrow'],
 		[new NgbDate(2027, 1, 1), 'a date in the next year'],
 	];
+
 	accepted.forEach(([date, description]) => {
 		it(`accepts ${description} (${date.year}-${date.month}-${date.day}; today is 2026-12-8)`, () => {
 			const result = validate(date);
@@ -29,6 +30,7 @@ describe('minDateValidator', () => {
 		[new NgbDate(2025, 12, 31), 'a date in the previous year'],
 		[null, 'a missing date'],
 	];
+
 	rejected.forEach(([date, description]) => {
 		it(`rejects ${description}`, () => {
 			const result = validate(date);

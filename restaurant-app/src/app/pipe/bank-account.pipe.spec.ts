@@ -23,6 +23,7 @@ describe('BankAccountPipe', () => {
 		['leaves a two-digit number without spaces', '12', '12'],
 		['returns an empty string for an empty account number', '', ''],
 	];
+
 	cases.forEach(([behaviour, input, expected]) => {
 		it(`${behaviour}: "${input}" → "${expected}"`, () => {
 			const result = pipe.transform(input);

@@ -17,8 +17,11 @@ export class TokenExpirationInterceptor implements HttpInterceptor {
 				if (err.status === 401 && request.headers.has('Authorization')) {
 					localStorage.clear();
 					this.pageNavigation.replace('/login');
+
 					return throwError(err);
-				} else return throwError(err);
+				} else {
+					return throwError(err);
+				}
 			}),
 		);
 	}

@@ -47,7 +47,7 @@
 			<h4 class="text-center mb-4">Opcje</h4>
 			<div class="d-grid">
 				<button class="btn btn-outline-grey" (click)="createNews()">
-					<fa-icon class="me-2" [icon]="faPlus"></fa-icon>
+					<fa-icon class="me-2" [icon]="faPlus" />
 					<span>Stwórz nową wiadomość</span>
 				</button>
 			</div>
@@ -85,7 +85,7 @@
 									[attr.aria-label]="'Zobacz pełne informacje: ' + news.title"
 									(click)="editNews(news.id)"
 								>
-									<fa-icon [icon]="faEye"></fa-icon>
+									<fa-icon [icon]="faEye" />
 								</button>
 								<button
 									type="button"
@@ -95,7 +95,7 @@
 									[attr.aria-label]="'Edytuj: ' + news.title"
 									(click)="editNews(news.id)"
 								>
-									<fa-icon [icon]="faPenToSquare"></fa-icon>
+									<fa-icon [icon]="faPenToSquare" />
 								</button>
 								<button
 									type="button"
@@ -105,7 +105,7 @@
 									[attr.aria-label]="'Usuń: ' + news.title"
 									(click)="openRemoveModal(news.id, removeNewsForm)"
 								>
-									<fa-icon [icon]="faXmark"></fa-icon>
+									<fa-icon [icon]="faXmark" />
 								</button>
 							</td>
 						</tr>
@@ -119,7 +119,7 @@
 						[rotate]="true"
 						[boundaryLinks]="true"
 						(pageChange)="loadPage($event)"
-					></ngb-pagination>
+					/>
 				</div>
 			</div>
 		</div>
@@ -131,7 +131,7 @@
 		(closeNewsDetails)="closeNewsDetails()"
 		(saved)="getNewsList(filters)"
 		[newsId]="selectedNewsId"
-	></app-news-form>
+	/>
 </div>
 
 <ng-template #removeNewsForm let-modal>

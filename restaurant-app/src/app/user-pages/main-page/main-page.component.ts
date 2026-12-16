@@ -12,9 +12,9 @@ import { Dish } from '../../model/dish/dish';
 	standalone: false,
 })
 export class MainPageComponent implements OnInit {
-	welcomeImg: string = 'assets/restaurant.jpg';
-	menuImg: string = 'assets/menu.jpg';
-	tableImg: string = 'assets/table.jpg';
+	welcomeImg = 'assets/restaurant.jpg';
+	menuImg = 'assets/menu.jpg';
+	tableImg = 'assets/table.jpg';
 	bestDishes!: Dish[];
 	constructor(private mealService: MealService) {}
 

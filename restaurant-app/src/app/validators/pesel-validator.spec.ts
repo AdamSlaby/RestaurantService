@@ -11,6 +11,7 @@ describe('personIdValidator (PESEL)', () => {
 		['02070803628', 'a valid PESEL with a leading zero'],
 		['85031210020', 'a valid PESEL whose check digit is 0'],
 	];
+
 	accepted.forEach(([pesel, description]) => {
 		it(`accepts ${pesel}, ${description}`, () => {
 			const result = validate(pesel);
@@ -27,6 +28,7 @@ describe('personIdValidator (PESEL)', () => {
 		['', 'an empty value'],
 		[null, 'a missing value'],
 	];
+
 	rejected.forEach(([pesel, description]) => {
 		it(`rejects ${JSON.stringify(pesel)}, ${description}`, () => {
 			const result = validate(pesel);

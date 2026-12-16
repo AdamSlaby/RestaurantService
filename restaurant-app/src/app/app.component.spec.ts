@@ -17,6 +17,7 @@ describe('AppComponent', () => {
 		fixture.detectChanges();
 
 		const outlets = (fixture.nativeElement as HTMLElement).querySelectorAll('router-outlet');
+
 		expect(outlets.length).toBe(1);
 	});
 });

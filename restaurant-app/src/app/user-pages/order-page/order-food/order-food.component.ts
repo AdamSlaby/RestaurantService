@@ -3,10 +3,6 @@ import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { faMagnifyingGlass, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 
-import { Order } from 'src/app/model/order/order';
-import { MealService } from 'src/app/service/meal.service';
-import { OrderService } from 'src/app/service/order.service';
-
 import { DishOrderView } from '../../../model/dish/dish-order-view';
 import { BasketService } from '../../../service/basket.service';
 
@@ -18,8 +14,8 @@ import { BasketService } from '../../../service/basket.service';
 	standalone: false,
 })
 export class OrderFoodComponent implements OnInit {
-	showSearchInput: boolean = false;
-	searchPhrase: string = '';
+	showSearchInput = false;
+	searchPhrase = '';
 	faMagnifyingGlass = faMagnifyingGlass;
 	faXmark = faXmark;
 	activeId: any = 0;

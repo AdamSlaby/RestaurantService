@@ -21,6 +21,7 @@ export class UnauthenticatedGuard {
 	): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
 		if (this.employeeService.isLoggedIn()) {
 			this.pageNavigation.replace('/admin');
+
 			return false;
 		} else {
 			return true;

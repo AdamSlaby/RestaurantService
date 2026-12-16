@@ -20,16 +20,19 @@ export class SupplyService {
 
 	getAllSupplies(restaurantId: any): Observable<SupplyInfo[]> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.get<SupplyInfo[]>(this.GET_ALL_SUPPLIES + restaurantId, { headers });
 	}
 
 	addSupply(supply: NewSupply): Observable<SupplyInfo> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.post<SupplyInfo>(this.ADD_SUPPLY, supply, { headers });
 	}
 
 	updateSupply(supply: SupplyInfo): Observable<any> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.put<any>(this.UPDATE_SUPPLY, supply, { headers });
 	}
 }

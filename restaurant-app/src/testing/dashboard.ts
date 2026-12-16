@@ -8,6 +8,7 @@ import { FakeBackend } from './fake-backend';
  */
 export function answerDashboard(backend: FakeBackend, restaurantId: string): void {
 	const query = restaurantId === 'null' ? '' : `?rId=${restaurantId}`;
+
 	backend
 		.on('GET', '/restaurant/')
 		.reply(200, [

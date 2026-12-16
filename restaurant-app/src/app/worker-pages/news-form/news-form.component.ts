@@ -29,6 +29,7 @@ export class NewsFormComponent implements OnInit {
 	@ViewChild('imageInput') imageInput?: ElementRef<HTMLInputElement>;
 	@Input() set newsId(value: any) {
 		this._newsId = value;
+
 		if (value !== -1) {
 			this.newsService.getNews(this._newsId).subscribe(
 				(data) => {
@@ -57,7 +58,7 @@ export class NewsFormComponent implements OnInit {
 	loading = false;
 	minDate = this.calendar.getToday();
 	newsInfo!: News;
-	isSuccessful: boolean = false;
+	isSuccessful = false;
 	imageUrl: any;
 	news: FormData = new FormData();
 	newsForm = this.fb.group({
@@ -81,22 +82,34 @@ export class NewsFormComponent implements OnInit {
 	onNewsFormSubmit() {
 		this.news = new FormData();
 		this.errors.clear();
+
 		let employeeId = '';
-		if (localStorage.getItem('employeeId')) employeeId = localStorage.getItem('employeeId') as string;
+
+		if (localStorage.getItem('employeeId')) {
+			employeeId = localStorage.getItem('employeeId') as string;
+		}
+
 		this.news.set('employeeId', employeeId);
-		if (this.newsForm.get('image')?.value) this.news.set('image', this.newsForm.get('image')?.value);
+
+		if (this.newsForm.get('image')?.value) {
+			this.news.set('image', this.newsForm.get('image')?.value);
+		}
+
 		this.news.set('title', this.newsForm.get('title')?.value);
 		this.news.set('content', this.newsForm.get('content')?.value);
 		this.loading = true;
+
 		if (this._newsId === -1) {
 			this.newsService.addNews(this.news).subscribe(
 				(data) => {
 					this.loading = false;
 					this.form.resetForm();
 					this.imageUrl = null;
+
 					if (this.imageInput) {
 						this.imageInput.nativeElement.value = '';
 					}
+
 					this.isSuccessful = true;
 					this.saved.emit();
 				},
@@ -131,10 +144,14 @@ export class NewsFormComponent implements OnInit {
 	}
 
 	getInvalidControl() {
-		let controls = this.f;
-		for (let name in controls) {
-			if (controls[name].invalid) console.log(controls[name]);
+		const controls = this.f;
+
+		for (const name in controls) {
+			if (controls[name].invalid) {
+				console.log(controls[name]);
+			}
 		}
+
 		return true;
 	}
 
@@ -143,7 +160,9 @@ export class NewsFormComponent implements OnInit {
 			this.newsForm.patchValue({
 				image: $event.target.files[0],
 			});
+
 			const reader = new FileReader();
+
 			reader.onload = () => {
 				this.imageUrl = reader.result as string;
 			};
@@ -153,6 +172,7 @@ export class NewsFormComponent implements OnInit {
 				image: null,
 			});
 		}
+
 		console.log(this.newsForm.get('image')?.value);
 	}
 }

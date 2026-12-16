@@ -60,7 +60,7 @@ export class MenuPageComponent implements OnInit {
 	chosenMealId!: number;
 	mealData: FormData = new FormData();
 	units!: Unit[];
-	loading: boolean = false;
+	loading = false;
 	ingredients!: IngredientInfo[];
 	types!: Type[];
 	mealList!: MealListView;
@@ -150,7 +150,9 @@ export class MenuPageComponent implements OnInit {
 	filterMeals() {
 		this.pageNr = 1;
 		this.previousPage = 1;
-		let filters = this.filters;
+
+		const filters = this.filters;
+
 		filters.pageNr = 0;
 		this.getMealList(filters);
 	}
@@ -196,8 +198,10 @@ export class MenuPageComponent implements OnInit {
 	}
 
 	loadPage(page: number) {
-		let filters = this.filters;
+		const filters = this.filters;
+
 		filters.pageNr = page - 1;
+
 		if (this.previousPage !== this.pageNr) {
 			this.mealService.getMeals(filters).subscribe(
 				(data) => {
@@ -234,8 +238,9 @@ export class MenuPageComponent implements OnInit {
 	removeMeal(modal: any) {
 		this.mealService.deleteMeal(this.selectedMealId).subscribe(
 			(data) => {
-				let meals = this.mealList.meals;
-				let index = meals.findIndex((el) => el.id === this.selectedMealId);
+				const meals = this.mealList.meals;
+				const index = meals.findIndex((el) => el.id === this.selectedMealId);
+
 				meals.splice(index, 1);
 				modal.close();
 			},
@@ -257,13 +262,16 @@ export class MenuPageComponent implements OnInit {
 	}
 
 	removeMealFromMenu(season: string, type: string, id: number) {
-		let menu = this.menus.filter((el) => el.season === season)[0];
+		const menu = this.menus.filter((el) => el.season === season)[0];
+
 		delete this.menuErrors[season + type];
 		this.menuService.removeMealFromMenu(menu.id, id).subscribe(
 			(data) => {
-				let mealArr = menu.mealMap.get(type);
+				const mealArr = menu.mealMap.get(type);
+
 				if (mealArr) {
-					let index = mealArr.findIndex((el) => el.id === id);
+					const index = mealArr.findIndex((el) => el.id === id);
+
 					mealArr.splice(index, 1);
 				}
 			},
@@ -278,12 +286,15 @@ export class MenuPageComponent implements OnInit {
 	}
 
 	addMealToMenu(season: string, type: string) {
-		let menu = this.menus.filter((el) => el.season === season)[0];
+		const menu = this.menus.filter((el) => el.season === season)[0];
+
 		delete this.menuErrors[season + type];
-		let mealMenu: MealMenu = {
+
+		const mealMenu: MealMenu = {
 			meal: this.dishes[season + type],
 			menuId: menu.id,
 		};
+
 		this.menuService.addMealToMenu(mealMenu).subscribe(
 			(data) => {
 				this.loadMenus();
@@ -321,7 +332,9 @@ export class MenuPageComponent implements OnInit {
 			(error) => {
 				this.errors = new Map(Object.entries(error.error));
 				console.error(error);
-				let copy = new Map<string, string>(this.errors);
+
+				const copy = new Map<string, string>(this.errors);
+
 				copy.forEach((v, k) => {
 					this.errors.set(k + index, v);
 					this.errors.delete(k);
@@ -331,30 +344,48 @@ export class MenuPageComponent implements OnInit {
 	}
 
 	getInvalidControl() {
-		let controls = this.f;
-		for (let name in controls) {
-			if (controls[name].invalid) console.log(controls[name]);
+		const controls = this.f;
+
+		for (const name in controls) {
+			if (controls[name].invalid) {
+				console.log(controls[name]);
+			}
 		}
+
 		return true;
 	}
 
 	onMealFormSubmit(modal: any) {
 		this.mealData = new FormData();
 		this.errors.clear();
+
 		let resultArr: IngredientView[];
+
 		this.mealData.set('name', this.mealForm.get('name')?.value);
 		this.mealData.set('typeId', this.mealForm.get('type')?.value);
 		this.mealData.set('price', this.mealForm.get('price')?.value);
-		if (this.mealForm.get('image')?.value) this.mealData.set('image', this.mealForm.get('image')?.value);
-		let value = this.mealForm.get('ingredients')?.value;
-		for (let ingredient of this.newIngredients) {
-			let ingredientInfo = this.ingredients.filter((el) => el.name === ingredient.name);
-			if (ingredientInfo.length > 0) ingredient.id = ingredientInfo[0].id;
+
+		if (this.mealForm.get('image')?.value) {
+			this.mealData.set('image', this.mealForm.get('image')?.value);
 		}
+
+		const value = this.mealForm.get('ingredients')?.value;
+
+		for (const ingredient of this.newIngredients) {
+			const ingredientInfo = this.ingredients.filter((el) => el.name === ingredient.name);
+
+			if (ingredientInfo.length > 0) {
+				ingredient.id = ingredientInfo[0].id;
+			}
+		}
+
 		if (value instanceof Array) {
 			resultArr = value.concat(this.newIngredients);
-		} else resultArr = this.newIngredients;
-		let ingredients = resultArr.map((el) => {
+		} else {
+			resultArr = this.newIngredients;
+		}
+
+		const ingredients = resultArr.map((el) => {
 			return {
 				id: el.id,
 				name: el.name,
@@ -362,8 +393,10 @@ export class MenuPageComponent implements OnInit {
 				unitId: el.unit.id,
 			} as Ingredient;
 		});
+
 		this.mealData.set('ingredients', JSON.stringify(ingredients));
 		this.loading = true;
+
 		if (this.chosenMealId === -1) {
 			this.mealService.addMeal(this.mealData).subscribe(
 				(data) => {
@@ -408,7 +441,9 @@ export class MenuPageComponent implements OnInit {
 			this.mealForm.patchValue({
 				image: $event.target.files[0],
 			});
+
 			const reader = new FileReader();
+
 			reader.onload = () => {
 				this.imageUrl = reader.result as string;
 			};
@@ -430,7 +465,8 @@ export class MenuPageComponent implements OnInit {
 	}
 
 	removeIngredient(ingredient: IngredientView) {
-		let index = this.newIngredients.findIndex((el) => el === ingredient);
+		const index = this.newIngredients.findIndex((el) => el === ingredient);
+
 		this.newIngredients.splice(index, 1);
 	}
 
@@ -438,8 +474,10 @@ export class MenuPageComponent implements OnInit {
 		if (!this.meal) {
 			return;
 		}
-		let ingredients = this.meal.ingredients;
-		let index = ingredients.findIndex((el) => el === ingredient);
+
+		const ingredients = this.meal.ingredients;
+		const index = ingredients.findIndex((el) => el === ingredient);
+
 		ingredients.splice(index, 1);
 	}
 
@@ -454,6 +492,7 @@ export class MenuPageComponent implements OnInit {
 
 	private static firstMessage(error: any, fallback: string): string {
 		const message = error.error ? Object.values(error.error)[0] : undefined;
+
 		return typeof message === 'string' ? message : fallback;
 	}
 

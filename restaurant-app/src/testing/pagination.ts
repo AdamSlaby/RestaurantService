@@ -3,9 +3,11 @@ import { screen, within } from '@testing-library/angular';
 /** The list's pagination: the navigation landmark with ng-bootstrap's "Previous" control. */
 export function pagination(): HTMLElement {
 	const found = screen.getAllByRole('navigation').find((nav) => within(nav).queryByLabelText('Previous'));
+
 	if (!found) {
 		throw new Error('No pagination on the screen');
 	}
+
 	return found;
 }
 
@@ -22,5 +24,6 @@ export function currentPage(): string | undefined {
 	const current = within(pagination())
 		.getAllByText(/^\s*\d+\s*$/)
 		.find((entry) => entry.getAttribute('aria-current') === 'page');
+
 	return current?.textContent?.trim();
 }

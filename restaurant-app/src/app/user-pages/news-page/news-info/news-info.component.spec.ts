@@ -9,6 +9,7 @@ async function openNews(news: NewsInfoReply): Promise<FakeBackend> {
 	const { backend } = await renderApp(`/news/${news.newsId}`, {
 		replies: (replies) => replies.on('GET', `/news/info/${news.newsId}`).reply(200, news),
 	});
+
 	return backend;
 }
 
@@ -40,6 +41,7 @@ describe('News detail', () => {
 	it('takes the visitor back to the news list', async () => {
 		const user = userEvent.setup();
 		const backend = await openNews(aNewsInfo({ newsId: 7, title: 'Wigilia w restauracji' }));
+
 		backend.on('GET', '/news/list/info?pageNr=0').reply(200, [aNewsInfo({ newsId: 1, title: 'Nowe menu zimowe' })]);
 
 		await user.click(screen.getByRole('link', { name: 'Powrót do aktualności >' }));

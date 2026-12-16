@@ -26,6 +26,7 @@ describe('DateUtility', () => {
 			[0, 0, 0],
 			[23, 59, 59],
 		];
+
 		times.forEach(([hour, minute, second]) => {
 			it(`returns ${hour}:${minute}:${second} as that time of day in UTC`, () => {
 				const result = DateUtility.mapNgbTimeStructToDate({ hour, minute, second });
@@ -67,6 +68,7 @@ describe('DateUtility', () => {
 			[{ year: 2026, month: 1, day: 1 }, 'Thu, 01 Jan 2026 00:00:00 GMT', 'the first day of the year'],
 			[{ year: 2024, month: 2, day: 29 }, 'Thu, 29 Feb 2024 00:00:00 GMT', 'a leap day'],
 		];
+
 		dates.forEach(([date, expected, description]) => {
 			it(`returns midnight UTC of ${description} as a UTC string`, () => {
 				const result = DateUtility.mapNgbDateStructToDateString(date);

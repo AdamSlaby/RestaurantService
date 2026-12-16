@@ -12,6 +12,7 @@ describe('ZonedTimePipe', () => {
 		['2026-10-25T00:30:00', '25 paź 2026, 02:30'],
 		['2026-10-25T01:30:00', '25 paź 2026, 02:30'],
 	];
+
 	inWarsaw.forEach(([sent, shown]) => {
 		it(`shows the backend's UTC time ${sent} as ${shown} in Warsaw`, () => {
 			const result = pipe.transform(sent);
@@ -43,6 +44,7 @@ describe('ZonedTimePipe', () => {
 		['America/New_York', '12:30'],
 		['Pacific/Auckland', '06:30'],
 	];
+
 	otherZones.forEach(([timeZone, shown]) => {
 		it(`shows the time in ${timeZone} as ${shown} when that zone is passed`, () => {
 			const result = pipe.transform('2026-12-14T17:30:00', 'time', timeZone);
@@ -57,6 +59,7 @@ describe('ZonedTimePipe', () => {
 		['an empty text', ''],
 		['a text that is no time', 'wczoraj'],
 	];
+
 	nothing.forEach(([name, value]) => {
 		it(`shows nothing for ${name}`, () => {
 			const result = pipe.transform(value as string);

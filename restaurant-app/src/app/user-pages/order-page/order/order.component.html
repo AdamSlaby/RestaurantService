@@ -1,10 +1,10 @@
-<app-header></app-header>
+<app-header />
 <section class="container-fluid">
-	<app-topic-image [urlImage]="orderImgUrl" [minHeight]="600" content="Zamówienia"></app-topic-image>
+	<app-topic-image [urlImage]="orderImgUrl" [minHeight]="600" content="Zamówienia" />
 	<div class="row my-5 position-relative">
 		<div class="col-xl-9">
 			<div class="col-xl-8 offset-xl-2 py-3 bg-white">
-				<router-outlet></router-outlet>
+				<router-outlet />
 			</div>
 		</div>
 		<ng-container *ngIf="innerWidth < 1200">
@@ -18,7 +18,7 @@
 					></button>
 				</div>
 				<div class="modal-body">
-					<app-basket [dishes]="dishes"></app-basket>
+					<app-basket [dishes]="dishes" />
 				</div>
 			</ng-template>
 
@@ -27,7 +27,7 @@
 				style="right: 20px; bottom: 20px; font-size: 20px"
 				(click)="open(content)"
 			>
-				<fa-icon class="me-2" [icon]="faBasketShopping"></fa-icon>Koszyk
+				<fa-icon class="me-2" [icon]="faBasketShopping" />Koszyk
 			</button>
 		</ng-container>
 		<ng-container *ngIf="innerWidth >= 1200">
@@ -37,9 +37,9 @@
 				class="col-xl-3 bg-white py-3 overflow-auto sticky-top"
 				style="border-radius: 10px; height: 100vh"
 			>
-				<app-basket [dishes]="dishes"></app-basket>
+				<app-basket [dishes]="dishes" />
 			</div>
 		</ng-container>
 	</div>
 </section>
-<app-footer></app-footer>
+<app-footer />

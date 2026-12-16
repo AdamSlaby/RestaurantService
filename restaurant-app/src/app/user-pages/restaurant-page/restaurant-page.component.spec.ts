@@ -39,12 +39,14 @@ describe('Restaurant selection page', () => {
 		await renderApp('/', { restaurantId: null, replies: twoRestaurants });
 
 		const choices = screen.getAllByRole('button').map((button) => button.textContent?.trim());
+
 		expect(choices).toEqual(['Kraków', 'Gdańsk']);
 	});
 
 	it('remembers the picked restaurant for the visit', async () => {
 		const user = userEvent.setup();
 		const { backend } = await renderApp('/', { restaurantId: null, replies: twoRestaurants });
+
 		mainPageOf(2)(backend);
 
 		await user.click(screen.getByRole('button', { name: 'Gdańsk' }));
@@ -56,6 +58,7 @@ describe('Restaurant selection page', () => {
 	it('opens the main page when a restaurant is picked', async () => {
 		const user = userEvent.setup();
 		const { backend } = await renderApp('/', { restaurantId: null, replies: twoRestaurants });
+
 		mainPageOf(2)(backend);
 
 		await user.click(screen.getByRole('button', { name: 'Gdańsk' }));
@@ -68,6 +71,7 @@ describe('Restaurant selection page', () => {
 	it('lets a keyboard user pick a restaurant with Enter', async () => {
 		const user = userEvent.setup();
 		const { backend } = await renderApp('/', { restaurantId: null, replies: twoRestaurants });
+
 		mainPageOf(2)(backend);
 
 		screen.getByRole('button', { name: 'Gdańsk' }).focus();

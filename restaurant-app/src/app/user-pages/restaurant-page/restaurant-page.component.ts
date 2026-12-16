@@ -23,6 +23,7 @@ export class RestaurantPageComponent implements OnInit {
 		this.restaurantService.getAllRestaurants().subscribe(
 			(data) => {
 				this.restaurants = data;
+
 				if (this.restaurants.length === 1) {
 					sessionStorage.setItem('restaurantId', this.restaurants[0].restaurantId + '');
 					this.router.navigateByUrl('/main-site');

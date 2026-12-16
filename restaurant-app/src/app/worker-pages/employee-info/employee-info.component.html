@@ -13,14 +13,14 @@
 					(click)="closeComponent()"
 					style="font-size: 1.5rem"
 				>
-					<fa-icon [icon]="faXmark"></fa-icon>
+					<fa-icon [icon]="faXmark" />
 				</button>
 			</div>
 		</div>
 		<div class="row m-0">
 			<div class="col-xl-3">
 				<div class="d-flex justify-content-center align-items-center">
-					<fa-icon class="fa-9x" [icon]="faUserCircle"></fa-icon>
+					<fa-icon class="fa-9x" [icon]="faUserCircle" />
 				</div>
 			</div>
 			<div class="col-xl-9 mt-4">
@@ -543,7 +543,7 @@
 					<hr />
 					<h5 class="fw-light">Harmonogram</h5>
 					<div class="row m-0">
-						<full-calendar #calendar [options]="calendarOptions"></full-calendar>
+						<full-calendar #calendar [options]="calendarOptions" />
 					</div>
 				</ng-container>
 			</div>
@@ -611,7 +611,7 @@
 					aria-labelledby="startHourLabel"
 					class="d-flex justify-content-center align-items-center position-relative"
 				>
-					<ngb-timepicker formControlName="startShiftTime"></ngb-timepicker>
+					<ngb-timepicker formControlName="startShiftTime" />
 				</div>
 				<div *ngIf="form.submitted && fs['startShiftTime'].errors" class="invalid-feedback d-block">
 					<div *ngIf="fs['startShiftTime'].errors['required']">Godzina rozpoczęcia pracy jest wymagana</div>
@@ -632,7 +632,7 @@
 					aria-labelledby="endHourLabel"
 					class="d-flex justify-content-center align-items-center position-relative"
 				>
-					<ngb-timepicker formControlName="endShiftTime"></ngb-timepicker>
+					<ngb-timepicker formControlName="endShiftTime" />
 				</div>
 				<div *ngIf="form.submitted && fs['endShiftTime'].errors" class="invalid-feedback d-block">
 					<div *ngIf="fs['endShiftTime'].errors['required']">Godzina zakończenia pracy jest wymagana</div>

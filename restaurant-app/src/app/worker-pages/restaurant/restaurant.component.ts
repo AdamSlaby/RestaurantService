@@ -27,10 +27,10 @@ export class RestaurantComponent implements OnInit {
 	faPlus = faPlus;
 	faPenToSquare = faPenToSquare;
 	restaurantInfo!: Restaurant;
-	isSuccessful: boolean = false;
+	isSuccessful = false;
 	loading!: boolean;
 	seatsAmount!: any;
-	newRestaurant: boolean = false;
+	newRestaurant = false;
 	tables!: Table[];
 	openingHours!: RestaurantOpeningHour[];
 	restaurantChosen = chosenRestaurantId() !== null;
@@ -54,10 +54,12 @@ export class RestaurantComponent implements OnInit {
 	) {}
 
 	ngOnInit(): void {
-		let restaurantId = chosenRestaurantId();
+		const restaurantId = chosenRestaurantId();
+
 		if (restaurantId === null) {
 			return;
 		}
+
 		this.loading = true;
 		this.restaurantService.getRestaurant(restaurantId).subscribe(
 			(data) => {
@@ -81,10 +83,14 @@ export class RestaurantComponent implements OnInit {
 	}
 
 	getInvalidControl() {
-		let controls = this.f;
-		for (let name in controls) {
-			if (controls[name].invalid) console.log(controls[name]);
+		const controls = this.f;
+
+		for (const name in controls) {
+			if (controls[name].invalid) {
+				console.log(controls[name]);
+			}
 		}
+
 		return true;
 	}
 
@@ -106,7 +112,8 @@ export class RestaurantComponent implements OnInit {
 
 	onRestaurantFormSubmit() {
 		this.errors.clear();
-		let restaurant: Restaurant = {
+
+		const restaurant: Restaurant = {
 			restaurantId: this.newRestaurant ? null : this.restaurantInfo.restaurantId,
 			email: this.restaurantForm.get('email')?.value,
 			phoneNr: this.restaurantForm.get('phoneNr')?.value,
@@ -122,7 +129,9 @@ export class RestaurantComponent implements OnInit {
 			openingHours: this.openingHours,
 			tables: this.tables,
 		};
+
 		this.loading = true;
+
 		if (this.newRestaurant) {
 			this.restaurantService.addRestaurant(restaurant).subscribe(
 				(response) => {
@@ -157,7 +166,8 @@ export class RestaurantComponent implements OnInit {
 	}
 
 	removeTable(index: number) {
-		let restaurantId = this.getRestaurantId();
+		const restaurantId = this.getRestaurantId();
+
 		this.restaurantService.removeRestaurantTable(restaurantId, this.tables[index].id).subscribe(
 			(data) => {
 				this.tables.splice(index, 1);
@@ -211,6 +221,8 @@ export class RestaurantComponent implements OnInit {
 	getRestaurantId(): any {
 		if (!this.newRestaurant) {
 			return chosenRestaurantId();
-		} else return -1;
+		} else {
+			return -1;
+		}
 	}
 }

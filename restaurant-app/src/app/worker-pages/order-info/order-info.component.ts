@@ -5,17 +5,14 @@ import { faCartShopping, faXmark } from '@fortawesome/free-solid-svg-icons';
 
 import { MealService } from 'src/app/service/meal.service';
 import { OrderService } from 'src/app/service/order.service';
-import { PaymentService } from 'src/app/service/payment.service';
 import { RestaurantService } from 'src/app/service/restaurant.service';
 
 import { DishListView } from '../../model/dish/dish-list-view';
 import { OnlineOrder } from '../../model/order/online-order';
-import { OnlineOrderInfo } from '../../model/order/online-order-info';
 import { Order } from '../../model/order/order';
 import { OrderInfo } from '../../model/order/order-info';
 import { OrderShortInfo } from '../../model/order/order-short-info';
 import { RestaurantOrder } from '../../model/order/restaurant-order';
-import { RestaurantOrderInfo } from '../../model/order/restaurant-order-info';
 import { PaymentMethod } from '../../model/payment-method';
 import { RegexPattern } from '../../model/regex-pattern';
 import { chosenRestaurantId } from '../../utility/chosen-restaurant';
@@ -39,9 +36,11 @@ export class OrderInfoComponent implements OnInit {
 		this.newOrder = false;
 		this.onlineOrderForm.enable();
 		this.restaurantOrderForm.enable();
+
 		if (typeof value === 'string') {
 			this.newOrder = true;
 			this.showOnlineForm = value === 'Online';
+
 			if (this.showOnlineForm) {
 				this.onlineForm?.resetForm();
 				this.onlineOrderForm.reset({ paymentMethod: PaymentMethod.CASH, orders: [] });
@@ -51,21 +50,32 @@ export class OrderInfoComponent implements OnInit {
 			}
 		} else {
 			this.showOnlineForm = value.type === 'Online';
-			if (value.type === 'Online') this.disabled = true;
+
+			if (value.type === 'Online') {
+				this.disabled = true;
+			}
+
 			if (value.completed) {
 				this.disabled = true;
-				if (value.type === 'Online') this.onlineOrderForm.disable();
-				if (value.type === 'Restaurant') this.restaurantOrderForm.disable();
+
+				if (value.type === 'Online') {
+					this.onlineOrderForm.disable();
+				}
+
+				if (value.type === 'Restaurant') {
+					this.restaurantOrderForm.disable();
+				}
 			}
+
 			this.getOrderInfo(value);
 		}
 	}
-	disabled: boolean = false;
+	disabled = false;
 	_orderInfo!: any;
-	showOnlineForm: boolean = false;
-	newOrder: boolean = false;
-	loading: boolean = false;
-	isSuccessful: boolean = false;
+	showOnlineForm = false;
+	newOrder = false;
+	loading = false;
+	isSuccessful = false;
 	faXmark = faXmark;
 	faCartShopping = faCartShopping;
 	selectedDishId!: string;
@@ -109,7 +119,9 @@ export class OrderInfoComponent implements OnInit {
 				console.error(error);
 			},
 		);
-		let restaurantId = chosenRestaurantId();
+
+		const restaurantId = chosenRestaurantId();
+
 		this.restaurantService.getRestaurantShortInfo(restaurantId).subscribe(
 			(data) => {
 				this.availableCities = [];
@@ -142,20 +154,27 @@ export class OrderInfoComponent implements OnInit {
 	}
 
 	getInvalidControl() {
-		let controls = this.fo;
-		for (let name in controls) {
-			if (controls[name].invalid) console.log(controls[name]);
+		const controls = this.fo;
+
+		for (const name in controls) {
+			if (controls[name].invalid) {
+				console.log(controls[name]);
+			}
 		}
+
 		return true;
 	}
 
 	onOnlineOrderFormSubmit() {
 		this.errors.clear();
-		let orderArr: Order[] = [];
+
+		const orderArr: Order[] = [];
+
 		this.onlineOrderForm
 			.get('orders')
 			?.value.forEach((el: OrderInfo) => orderArr.push(MapperUtility.mapOrderInfoToOrder(el)));
-		let order: OnlineOrder = {
+
+		const order: OnlineOrder = {
 			name: this.onlineOrderForm.get('firstName')?.value,
 			surname: this.onlineOrderForm.get('surname')?.value,
 			phoneNr: this.onlineOrderForm.get('phoneNumber')?.value,
@@ -172,7 +191,9 @@ export class OrderInfoComponent implements OnInit {
 			},
 			paymentMethod: this.onlineOrderForm.get('paymentMethod')?.value,
 		};
+
 		this.loading = true;
+
 		if (this.newOrder) {
 			this.orderService.reserveOrder(order).subscribe(
 				(data) => {
@@ -240,14 +261,19 @@ export class OrderInfoComponent implements OnInit {
 
 	addDish(controls: any) {
 		this.errors.clear();
-		let typed = (this.selectedDishId ?? '').toString().trim();
-		let dish = this.dishes.find((el) => el.id.toString() === typed || el.name === typed);
+
+		const typed = (this.selectedDishId ?? '').toString().trim();
+		const dish = this.dishes.find((el) => el.id.toString() === typed || el.name === typed);
+
 		if (!dish) {
 			this.errors.set('order', 'Nie znaleziono dania o podanej nazwie lub identyfikatorze.');
 		} else {
-			let restaurantId = chosenRestaurantId();
+			const restaurantId = chosenRestaurantId();
+
 			this.loading = true;
-			let order = this.mapDishToOrder(dish);
+
+			const order = this.mapDishToOrder(dish);
+
 			this.mealService.validateOrder(restaurantId, order).subscribe(
 				(data) => {
 					this.loading = false;
@@ -265,6 +291,7 @@ export class OrderInfoComponent implements OnInit {
 				},
 				(error) => {
 					const message = error.error ? Object.values(error.error)[0] : undefined;
+
 					this.errors = new Map([
 						['order', typeof message === 'string' ? message : 'Nie udało się dodać dania.'],
 					]);
@@ -286,19 +313,26 @@ export class OrderInfoComponent implements OnInit {
 
 	onRestaurantOrderFormSubmit() {
 		this.errors.clear();
-		let price: number = 0;
-		let orderArr: Order[] = [];
+
+		let price = 0;
+		const orderArr: Order[] = [];
+
 		this.restaurantOrderForm.get('orders')?.value.forEach((el: OrderInfo) => {
-			if (el.isNew && el.isNew === true) orderArr.push(MapperUtility.mapOrderInfoToOrder(el));
+			if (el.isNew && el.isNew === true) {
+				orderArr.push(MapperUtility.mapOrderInfoToOrder(el));
+			}
 		});
 		orderArr.forEach((el) => (price += el.price));
-		let order: RestaurantOrder = {
+
+		const order: RestaurantOrder = {
 			tableId: this.restaurantOrderForm.get('tableId')?.value,
 			restaurantId: chosenRestaurantId(),
 			orders: orderArr,
 			price: price,
 		};
+
 		this.loading = true;
+
 		if (this.newOrder) {
 			this.orderService.addRestaurantOrder(order).subscribe(
 				(data) => {

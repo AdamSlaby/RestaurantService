@@ -1,7 +1,7 @@
 import { Component, OnInit, QueryList, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
 
 import { faPlus, faEye, faPenToSquare } from '@fortawesome/free-solid-svg-icons';
-import { NgbCalendar, NgbDateAdapter, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
+import { NgbDateAdapter } from '@ng-bootstrap/ng-bootstrap';
 
 import { NgbDateToDateAdapter } from 'src/app/adapter/datepicker-date-adapter';
 import { NgbdSortableHeaderDirective } from 'src/app/directive/ngbd-sortable-header.directive';
@@ -31,12 +31,12 @@ export class OrderPageComponent implements OnInit {
 	pageNr!: number;
 	previousPage!: number;
 	now!: Date;
-	chosenType: string = 'Online';
+	chosenType = 'Online';
 	chosenOrder!: any;
 	chosenDate!: any;
 	isCompleted: any = null;
 	selectedOrder!: OrderShortInfo | any;
-	showOrderDetails: boolean = false;
+	showOrderDetails = false;
 	orderList!: OrderListView;
 	restaurantChosen = chosenRestaurantId() !== null;
 	sortEvent: SortEvent | null = null;
@@ -64,7 +64,9 @@ export class OrderPageComponent implements OnInit {
 	filterOrders() {
 		this.pageNr = 1;
 		this.previousPage = 1;
-		let filters = this.filters;
+
+		const filters = this.filters;
+
 		filters.pageNr = 0;
 		this.getOrderList(filters);
 	}
@@ -113,8 +115,10 @@ export class OrderPageComponent implements OnInit {
 	}
 
 	loadPage(page: number) {
-		let filters = this.filters;
+		const filters = this.filters;
+
 		filters.pageNr = page - 1;
+
 		if (this.previousPage !== this.pageNr) {
 			this.orderService.getOrderList(filters).subscribe(
 				(data) => {

@@ -29,16 +29,19 @@ export class MealService {
 
 	getMealInfo(mealId: number): Observable<MealInfo> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.get<MealInfo>(this.GET_MEAL_INFO + mealId, { headers });
 	}
 
 	getMeals(filters: MealFilters): Observable<MealListView> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.post<MealListView>(this.GET_MEALS, filters, { headers });
 	}
 
 	getAllMeals(): Observable<DishListView[]> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.get<DishListView[]>(this.GET_ALL_MEALS, { headers });
 	}
 
@@ -48,16 +51,19 @@ export class MealService {
 
 	addMeal(meal: FormData): Observable<any> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.post<any>(this.ADD_MEAL, meal, { headers });
 	}
 
 	updateMeal(meal: FormData, mealId: number): Observable<any> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.patch<any>(this.UPDATE_MEAL + mealId, meal, { headers });
 	}
 
 	deleteMeal(mealId: number): Observable<any> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.delete<any>(this.DELETE_MEAL + mealId, { headers });
 	}
 

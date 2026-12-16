@@ -17,6 +17,7 @@ describe('Reservation date step', () => {
 	it('lets the customer pick days from tomorrow on', async () => {
 		const user = userEvent.setup({ pointerEventsCheck: 0 });
 		const { backend } = await renderApp('/reservation', { today: TODAY });
+
 		backend.on('GET', hoursPath(11, 2)).reply(200, []);
 
 		await user.click(screen.getByRole('button', { name: '2' }));
@@ -31,6 +32,7 @@ describe('Reservation date step', () => {
 	it('asks for the hours available to the chosen number of people', async () => {
 		const user = userEvent.setup();
 		const { backend } = await renderApp('/reservation', { today: TODAY });
+
 		backend.on('GET', hoursPath(15, 4)).reply(200, []);
 
 		await user.click(screen.getByRole('button', { name: '4' }));
@@ -43,6 +45,7 @@ describe('Reservation date step', () => {
 	it('asks for the hours available to a group chosen from the group-size list', async () => {
 		const user = userEvent.setup();
 		const { backend } = await renderApp('/reservation', { today: TODAY });
+
 		backend.on('GET', hoursPath(15, 12)).reply(200, []);
 
 		await user.selectOptions(
@@ -58,6 +61,7 @@ describe('Reservation date step', () => {
 	it("shows each available hour as the restaurant's time the backend sends", async () => {
 		const user = userEvent.setup();
 		const { backend } = await renderApp('/reservation', { today: TODAY });
+
 		backend.on('GET', hoursPath(15, 2)).reply(200, [{ hour: '2026-12-15T17:00:00', tables: [3] }]);
 
 		await user.click(screen.getByRole('button', { name: '2' }));
@@ -87,11 +91,13 @@ describe('Reservation date step', () => {
 
 	it('marks only the chosen number of people as pressed', async () => {
 		const user = userEvent.setup();
+
 		await renderApp('/reservation', { today: TODAY });
 
 		await user.click(screen.getByRole('button', { name: '2' }));
 
 		const pressed = screen.getAllByRole('button', { pressed: true }).map((button) => button.textContent?.trim());
+
 		expect(pressed).toEqual(['2']);
 	});
 });

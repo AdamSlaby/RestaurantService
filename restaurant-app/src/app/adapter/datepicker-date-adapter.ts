@@ -10,7 +10,11 @@ export class NgbDateToDateAdapter extends NgbDateAdapter<Date> {
 		if (!value) {
 			return null;
 		}
-		if (!(value instanceof Date)) return value;
+
+		if (!(value instanceof Date)) {
+			return value;
+		}
+
 		return {
 			year: value.getUTCFullYear(),
 			month: value.getUTCMonth() + 1,

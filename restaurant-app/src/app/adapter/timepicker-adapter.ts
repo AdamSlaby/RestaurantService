@@ -10,6 +10,7 @@ export class NgbTimeDateAdapter extends NgbTimeAdapter<Date> {
 		if (!value) {
 			return null;
 		}
+
 		return {
 			hour: value.getUTCHours(),
 			minute: value.getUTCMinutes(),

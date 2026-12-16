@@ -51,6 +51,7 @@ async function openStatisticsPage(session: StoredSession = MANAGER): Promise<Fak
 			replies.on('POST', STATISTICS).reply(200, CHART);
 		},
 	});
+
 	return backend;
 }
 
@@ -60,11 +61,13 @@ function requests(backend: FakeBackend): StatisticsRequest[] {
 
 function lastRequest(backend: FakeBackend): StatisticsRequest {
 	const all = requests(backend);
+
 	return all[all.length - 1];
 }
 
 async function choose(user: User, listName: string, option: string): Promise<void> {
 	const list = screen.getByRole('combobox', { name: listName });
+
 	await user.selectOptions(list, within(list).getByRole('option', { name: option }));
 }
 
@@ -110,11 +113,15 @@ describe('Statistics page', () => {
 
 	it('names the month and year lists', async () => {
 		const user = userEvent.setup();
+
 		await openStatisticsPage();
 
 		await choosePeriod(user, 'Miesiąc');
+
 		const month = screen.queryByRole('combobox', { name: 'Miesiąc' });
+
 		await choosePeriod(user, 'Rok');
+
 		const year = screen.queryByRole('combobox', { name: 'Rok' });
 
 		expect([month, year]).not.toContain(null);
@@ -124,6 +131,7 @@ describe('Statistics page', () => {
 		const backend = await openStatisticsPage();
 
 		const [{ period, ...request }] = requests(backend);
+
 		expect(requests(backend).length).toBe(1);
 		expect(request).toEqual({
 			periodType: 'Dzień',
@@ -170,6 +178,7 @@ describe('Statistics page', () => {
 	it('shows the name the backend gives the chart above it', async () => {
 		const user = userEvent.setup();
 		const backend = await openStatisticsPage();
+
 		backend
 			.on('POST', STATISTICS)
 			.reply(200, { ...CHART, name: 'Średni czas dostaw zamówień w zależności od liczby posiłków' });
@@ -201,6 +210,7 @@ describe('Statistics page', () => {
 			const shownChartType = screen.queryByRole('combobox', { name: 'Typ wykresu' })
 				? chosenIn('Typ wykresu')
 				: null;
+
 			expect([shownChartType, screen.queryByRole('combobox', { name: 'Typ zamówienia' }) !== null]).toEqual([
 				chartType,
 				orderType,
@@ -227,6 +237,7 @@ describe('Statistics page', () => {
 
 	it('shows the day picked in the calendar in every timezone', async () => {
 		const user = userEvent.setup();
+
 		await openStatisticsPage();
 
 		await user.click(screen.getByRole('button', { name: 'Wybierz dzień' }));
@@ -260,6 +271,7 @@ describe('Statistics page', () => {
 	it('asks for the chosen order type', async () => {
 		const user = userEvent.setup();
 		const backend = await openStatisticsPage();
+
 		await chooseChart(user, backend, DISHES_SOLD);
 
 		await choose(user, 'Typ zamówienia', 'Online');
@@ -271,6 +283,7 @@ describe('Statistics page', () => {
 	it("shows the backend's message under the period", async () => {
 		const user = userEvent.setup();
 		const backend = await openStatisticsPage();
+
 		backend.on('POST', STATISTICS).reply(400, { period: 'Okres nie może być pusty' });
 
 		await choosePeriod(user, 'Miesiąc');
@@ -283,6 +296,7 @@ describe('Statistics page', () => {
 	it('asks for all order types for a chart that hides the order type', async () => {
 		const user = userEvent.setup();
 		const backend = await openStatisticsPage();
+
 		await chooseChart(user, backend, DISHES_SOLD);
 		await choose(user, 'Typ zamówienia', 'Online');
 
@@ -321,6 +335,7 @@ describe('Statistics page', () => {
 	it('clears the previous chart when a request fails', async () => {
 		const user = userEvent.setup();
 		const backend = await openStatisticsPage();
+
 		backend.on('POST', STATISTICS).reply(400, { period: 'Okres nie może być pusty' });
 
 		await choosePeriod(user, 'Miesiąc');

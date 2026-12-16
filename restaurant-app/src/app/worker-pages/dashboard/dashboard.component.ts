@@ -1,4 +1,12 @@
-import { AfterViewInit, ChangeDetectorRef, Component, NgZone, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import {
+	AfterViewInit,
+	ChangeDetectorRef,
+	Component,
+	NgZone,
+	OnInit,
+	ChangeDetectionStrategy,
+	OnDestroy,
+} from '@angular/core';
 
 import {
 	faArrowsRotate,
@@ -25,7 +33,7 @@ import { chosenRestaurantId } from '../../utility/chosen-restaurant';
 	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
-export class DashboardComponent implements OnInit, AfterViewInit {
+export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 	faClock = faClock;
 	faCoins = faCoins;
 	faArrowsRotate = faArrowsRotate;
@@ -55,7 +63,9 @@ export class DashboardComponent implements OnInit, AfterViewInit {
 
 	ngOnInit(): void {
 		this.lastUpdateTime = new Date();
-		let restaurantId = chosenRestaurantId();
+
+		const restaurantId = chosenRestaurantId();
+
 		this.statisticService.getOrderAmountFromHours(restaurantId).subscribe(
 			(data) => {
 				this.chartData = [];
@@ -80,7 +90,8 @@ export class DashboardComponent implements OnInit, AfterViewInit {
 	}
 
 	ngAfterViewInit() {
-		let orderChart = document.getElementById('orderChart');
+		const orderChart = document.getElementById('orderChart');
+
 		this.view = [this.getElementWidth(orderChart), 400];
 		this.cd.detectChanges();
 		this.observer = new ResizeObserver((entries) => {
@@ -89,13 +100,18 @@ export class DashboardComponent implements OnInit, AfterViewInit {
 				this.cd.detectChanges();
 			});
 		});
-		if (orderChart) this.observer.observe(orderChart);
+
+		if (orderChart) {
+			this.observer.observe(orderChart);
+		}
 	}
 
 	getElementWidth(element: any) {
 		if (element) {
 			return element.getBoundingClientRect().width;
-		} else return 0;
+		} else {
+			return 0;
+		}
 	}
 
 	open(content: any, dish: ActiveOrder, index: number) {
@@ -105,7 +121,8 @@ export class DashboardComponent implements OnInit, AfterViewInit {
 	}
 
 	getDailyIncome() {
-		let restaurantId = chosenRestaurantId();
+		const restaurantId = chosenRestaurantId();
+
 		this.statisticService.getTodayIncome(restaurantId).subscribe(
 			(data) => {
 				this.income = data;
@@ -118,7 +135,8 @@ export class DashboardComponent implements OnInit, AfterViewInit {
 	}
 
 	getDailyOrdersAmount() {
-		let restaurantId = chosenRestaurantId();
+		const restaurantId = chosenRestaurantId();
+
 		this.statisticService.getTodayDeliveredOrdersAmount(restaurantId).subscribe(
 			(data) => {
 				this.ordersAmount = data;
@@ -130,7 +148,8 @@ export class DashboardComponent implements OnInit, AfterViewInit {
 	}
 
 	getDailyMealsAmount() {
-		let restaurantId = chosenRestaurantId();
+		const restaurantId = chosenRestaurantId();
+
 		this.statisticService.getTodayDeliveredMealsAmount(restaurantId).subscribe(
 			(data) => {
 				this.mealsAmount = data;
@@ -142,7 +161,8 @@ export class DashboardComponent implements OnInit, AfterViewInit {
 	}
 
 	getDailyActiveOrdersAmount() {
-		let restaurantId = chosenRestaurantId();
+		const restaurantId = chosenRestaurantId();
+
 		this.statisticService.getActiveOrdersAmount(restaurantId).subscribe(
 			(data) => {
 				this.activeOrdersAmount = data;
@@ -178,7 +198,10 @@ export class DashboardComponent implements OnInit, AfterViewInit {
 	}
 
 	ngOnDestroy() {
-		let orderChart = document.getElementById('orderChart');
-		if (orderChart) this.observer.unobserve(orderChart);
+		const orderChart = document.getElementById('orderChart');
+
+		if (orderChart) {
+			this.observer.unobserve(orderChart);
+		}
 	}
 }

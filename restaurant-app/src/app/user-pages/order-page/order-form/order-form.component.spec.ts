@@ -54,6 +54,7 @@ async function openOrderFormWithABasket(user: User): Promise<{ backend: FakeBack
 		windowWidth: 1200,
 		replies: (replies) => replies.on('GET', '/menu/dishes/list').reply(200, [ZUREK]),
 	});
+
 	backend.on('POST', '/menu/meal/valid/1').reply(200, null);
 	backend.on('GET', '/restaurant/short/1').reply(200, aRestaurantShortInfo({ restaurantId: 1, city: 'Kraków' }));
 	await user.click(screen.getByRole('button', { name: 'Zwiększ ilość: Żurek' }));
@@ -61,15 +62,18 @@ async function openOrderFormWithABasket(user: User): Promise<{ backend: FakeBack
 	await backend.settled();
 	await user.click(screen.getByRole('button', { name: 'Przejdź do kasy' }));
 	await backend.settled();
+
 	return { backend, navigation };
 }
 
 /** Fills every field with `values` (an empty value leaves the field empty). */
 async function fillOrderForm(user: User, values: FormValues): Promise<void> {
 	const fields = Object.keys(values) as (keyof FormValues)[];
+
 	for (const field of fields.filter((name) => name !== 'city' && values[name] !== '')) {
 		await user.type(screen.getByLabelText(LABELS[field]), values[field]);
 	}
+
 	if (values.city !== '') {
 		await user.selectOptions(screen.getByLabelText(LABELS.city), values.city);
 	}
@@ -137,16 +141,19 @@ describe('Order form', () => {
 
 	it("offers only the restaurant's own city for delivery", async () => {
 		const user = userEvent.setup();
+
 		await openOrderFormWithABasket(user);
 
 		const options = within(screen.getByLabelText(LABELS.city))
 			.getAllByRole('option')
 			.map((option) => option.textContent?.trim());
+
 		expect(options).toEqual(['Wybierz miasto', 'Kraków']);
 	});
 
 	it('names the city list after its label', async () => {
 		const user = userEvent.setup();
+
 		await openOrderFormWithABasket(user);
 
 		expect(screen.queryByRole('combobox', { name: 'Miasto:' })).not.toBeNull();
@@ -154,15 +161,18 @@ describe('Order form', () => {
 
 	it('chooses PayPal as the payment method until the customer picks another', async () => {
 		const user = userEvent.setup();
+
 		await openOrderFormWithABasket(user);
 
 		const checked = screen.getAllByRole('radio').filter((radio) => (radio as HTMLInputElement).checked);
+
 		expect(checked.map((radio) => radio.getAttribute('id'))).toEqual(['paypal']);
 	});
 
 	it('sends the customer, the delivery address, the payment method and the basket to the backend', async () => {
 		const user = userEvent.setup();
 		const { backend } = await openOrderFormWithABasket(user);
+
 		backend.on('POST', RESERVE).reply(200, 42);
 
 		await fillOrderForm(user, VALID);
@@ -187,6 +197,7 @@ describe('Order form', () => {
 	it('sends the floor as a number when the customer gives one', async () => {
 		const user = userEvent.setup();
 		const { backend } = await openOrderFormWithABasket(user);
+
 		backend.on('POST', RESERVE).reply(200, 42);
 
 		await fillOrderForm(user, VALID);
@@ -195,12 +206,14 @@ describe('Order form', () => {
 		await submitOrder(user, backend);
 
 		const floors = backend.requests('POST', RESERVE).map((request) => (request.body as { floor: unknown }).floor);
+
 		expect(floors).toEqual([2]);
 	});
 
 	it('opens the PayPal page the backend links to for the reserved order', async () => {
 		const user = userEvent.setup();
 		const { backend, navigation } = await openOrderFormWithABasket(user);
+
 		backend.on('POST', RESERVE).reply(200, 42);
 		backend.on('GET', '/order/pay/paypal/42').reply(200, 'https://www.sandbox.paypal.com/checkoutnow?token=EC-42');
 
@@ -215,6 +228,7 @@ describe('Order form', () => {
 	it('opens the PayU page the backend links to for the reserved order', async () => {
 		const user = userEvent.setup();
 		const { backend, navigation } = await openOrderFormWithABasket(user);
+
 		backend.on('POST', RESERVE).reply(200, 42);
 		backend.on('GET', '/order/pay/payu/42').reply(200, 'https://secure.snd.payu.com/pay/?orderId=42');
 
@@ -230,6 +244,7 @@ describe('Order form', () => {
 	it('thanks the customer with the order number after an order paid in cash is accepted', async () => {
 		const user = userEvent.setup();
 		const { backend, navigation } = await openOrderFormWithABasket(user);
+
 		backend.on('POST', RESERVE).reply(200, 42);
 
 		await fillOrderForm(user, VALID);
@@ -243,6 +258,7 @@ describe('Order form', () => {
 	it('empties the basket and clears the form without error messages after an order paid by card is accepted', async () => {
 		const user = userEvent.setup();
 		const { backend } = await openOrderFormWithABasket(user);
+
 		backend.on('POST', RESERVE).reply(200, 42);
 
 		await fillOrderForm(user, VALID);
@@ -257,6 +273,7 @@ describe('Order form', () => {
 	it("shows the backend's message next to the field it rejects", async () => {
 		const user = userEvent.setup();
 		const { backend } = await openOrderFormWithABasket(user);
+
 		backend.on('POST', RESERVE).reply(400, { email: 'Podany email jest za długi' });
 
 		await fillOrderForm(user, VALID);
@@ -269,6 +286,7 @@ describe('Order form', () => {
 	it("shows the backend's messages next to the phone number and the address fields", async () => {
 		const user = userEvent.setup();
 		const { backend } = await openOrderFormWithABasket(user);
+
 		backend.on('POST', RESERVE).reply(400, {
 			phoneNr: 'Podany numer telefonu jest nieprawidłowy',
 			'address.city': 'Nazwa miasta jest nieprawidłowa',
@@ -286,6 +304,7 @@ describe('Order form', () => {
 	it("shows the backend's message about the order as a whole", async () => {
 		const user = userEvent.setup();
 		const { backend } = await openOrderFormWithABasket(user);
+
 		backend.on('POST', RESERVE).reply(400, { order: 'Restauracja nie przyjmuje teraz zamówień' });
 
 		await fillOrderForm(user, VALID);
@@ -297,6 +316,7 @@ describe('Order form', () => {
 	it("shows the payment provider's message when the payment page cannot be obtained", async () => {
 		const user = userEvent.setup();
 		const { backend, navigation } = await openOrderFormWithABasket(user);
+
 		backend.on('POST', RESERVE).reply(200, 42);
 		backend.on('GET', '/order/pay/paypal/42').reply(400, { paypal: 'Nie udało się połączyć z PayPal' });
 
@@ -310,6 +330,7 @@ describe('Order form', () => {
 	it('shows a general message when the payment page cannot be obtained and the backend gives no reason', async () => {
 		const user = userEvent.setup();
 		const { backend } = await openOrderFormWithABasket(user);
+
 		backend.on('POST', RESERVE).reply(200, 42);
 		backend.on('GET', '/order/pay/payu/42').reply(500, null);
 

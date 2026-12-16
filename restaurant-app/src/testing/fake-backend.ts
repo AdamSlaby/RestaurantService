@@ -76,22 +76,29 @@ export class FakeBackend implements HttpBackend {
 		return new Observable((observer) => {
 			const requestKey = key(request.method as Method, request.url.replace(API, ''));
 			const earlier = this.received.get(requestKey) ?? [];
+
 			this.received.set(requestKey, [...earlier, { body: parsedBody(request), headers: headersOf(request) }]);
+
 			const reply = this.replies.get(requestKey);
+
 			if (!reply) {
 				// Like a server that never answers; verify() reports it after the test.
 				this.unanswered.push(requestKey);
+
 				return;
 			}
 
 			this.repliesInFlight++;
+
 			let delivered = false;
 			// A macrotask in the caller's zone, as a real response would arrive.
 			const timer = setTimeout(() => {
 				delivered = true;
 				this.repliesInFlight--;
+
 				const body = request.responseType === 'text' ? asText(reply.body) : throughJson(reply.body);
 				const statusText = STATUS_TEXT[reply.status] ?? 'Unknown';
+
 				if (reply.status < 400) {
 					observer.next(new HttpResponse({ body, status: reply.status, statusText, url: request.url }));
 					observer.complete();
@@ -101,6 +108,7 @@ export class FakeBackend implements HttpBackend {
 					);
 				}
 			});
+
 			return () => {
 				// The app cancelled the request (unsubscribed) before the reply arrived.
 				if (!delivered) {
@@ -118,6 +126,7 @@ function key(method: Method, path: string): string {
 
 function parsedBody(request: HttpRequest<unknown>): unknown {
 	const serialized = request.serializeBody();
+
 	return typeof serialized === 'string' && request.detectContentTypeHeader() === 'application/json'
 		? JSON.parse(serialized)
 		: serialized;
@@ -136,5 +145,6 @@ function asText(body: unknown): string | null {
 	if (body === null || body === undefined) {
 		return null;
 	}
+
 	return typeof body === 'string' ? body : JSON.stringify(body);
 }

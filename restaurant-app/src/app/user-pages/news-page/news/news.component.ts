@@ -8,7 +8,7 @@ import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 	standalone: false,
 })
 export class NewsComponent implements OnInit {
-	newsImg: string = 'assets/news_image.jpg';
+	newsImg = 'assets/news_image.jpg';
 	constructor() {}
 
 	ngOnInit(): void {}

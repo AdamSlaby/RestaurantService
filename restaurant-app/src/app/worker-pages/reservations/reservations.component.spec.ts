@@ -16,6 +16,7 @@ type User = ReturnType<typeof userEvent.setup>;
 /** Today's local calendar day as the page sends it: UTC midnight of that day. */
 function todayAsSent(): string {
 	const now = new Date();
+
 	return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())).toISOString();
 }
 
@@ -48,7 +49,9 @@ async function openReservationsPage(
 			replies.on('GET', TODAYS_RESERVATIONS).reply(200, reservations);
 		},
 	});
+
 	backend.on('GET', '/restaurant/reservation/info/8').reply(200, aReservationInfo());
+
 	return backend;
 }
 
@@ -108,6 +111,7 @@ describe('Worker reservations page', () => {
 
 	it('names the removal dialog after its question', async () => {
 		const user = userEvent.setup();
+
 		await openReservationsPage();
 
 		await user.click(screen.getByRole('button', { name: 'Usuń rezerwację 8' }));
@@ -122,6 +126,7 @@ describe('Worker reservations page', () => {
 
 		const rows = shownIds().map((id) => {
 			const row = within(screen.getByRole('rowheader', { name: id }).closest('tr')!);
+
 			return [
 				id,
 				...row
@@ -130,6 +135,7 @@ describe('Worker reservations page', () => {
 					.map((cell) => cell.textContent?.trim()),
 			];
 		});
+
 		expect(rows).toEqual([
 			['7', '1', '12:00', '14:00'],
 			['8', '3', '19:00', '21:00'],
@@ -140,6 +146,7 @@ describe('Worker reservations page', () => {
 	it("asks for the picked day's reservations as a calendar day and names it in the heading, in every timezone", async () => {
 		const user = userEvent.setup();
 		const backend = await openReservationsPage();
+
 		backend.on('GET', PICKED_DAYS_RESERVATIONS).reply(200, [EVENING]);
 
 		await pickDay(user, backend, '2026-12-20');
@@ -151,6 +158,7 @@ describe('Worker reservations page', () => {
 
 	it('shows only the reservations of the typed table', async () => {
 		const user = userEvent.setup();
+
 		await openReservationsPage();
 
 		await user.type(screen.getByPlaceholderText('Wpisz numer stolika'), '3');
@@ -160,6 +168,7 @@ describe('Worker reservations page', () => {
 
 	it('shows only the reservation with the typed id', async () => {
 		const user = userEvent.setup();
+
 		await openReservationsPage();
 
 		await user.type(screen.getByPlaceholderText('Wpisz identyfikator rezerwacji'), '9');
@@ -195,6 +204,7 @@ describe('Worker reservations page', () => {
 	it('removes a reservation after confirmation', async () => {
 		const user = userEvent.setup();
 		const backend = await openReservationsPage();
+
 		backend.on('DELETE', '/restaurant/reservation/8').reply(200, null);
 
 		await user.click(screen.getByRole('button', { name: 'Usuń rezerwację 8' }));
@@ -221,6 +231,7 @@ describe('Worker reservations page', () => {
 	it("shows the backend's message in the dialog when it refuses a removal", async () => {
 		const user = userEvent.setup();
 		const backend = await openReservationsPage();
+
 		backend
 			.on('DELETE', '/restaurant/reservation/8')
 			.reply(400, { reservationId: 'Rezerwacja nie może zostać usunięta.' });
@@ -235,6 +246,7 @@ describe('Worker reservations page', () => {
 	it('takes only the removed reservation out of the full list when it is removed while filtered', async () => {
 		const user = userEvent.setup();
 		const backend = await openReservationsPage();
+
 		backend.on('DELETE', '/restaurant/reservation/9').reply(200, null);
 		await user.type(screen.getByPlaceholderText('Wpisz numer stolika'), '4');
 
@@ -248,6 +260,7 @@ describe('Worker reservations page', () => {
 
 	it('leaves the id filter empty when a removal is cancelled', async () => {
 		const user = userEvent.setup();
+
 		await openReservationsPage();
 
 		await user.click(screen.getByRole('button', { name: 'Usuń rezerwację 8' }));
@@ -260,6 +273,7 @@ describe('Worker reservations page', () => {
 	it('applies the table filter to a newly picked day', async () => {
 		const user = userEvent.setup();
 		const backend = await openReservationsPage();
+
 		backend.on('GET', PICKED_DAYS_RESERVATIONS).reply(200, [EVENING, LATE]);
 		await user.type(screen.getByPlaceholderText('Wpisz numer stolika'), '3');
 
@@ -271,8 +285,10 @@ describe('Worker reservations page', () => {
 	it('keeps the shown day, asks for nothing and throws nothing when the day field is emptied', async () => {
 		const user = userEvent.setup();
 		const backend = await openReservationsPage();
+
 		backend.on('GET', PICKED_DAYS_RESERVATIONS).reply(200, [EVENING]);
 		await pickDay(user, backend, '2026-12-20');
+
 		const errors = spyOn(console, 'error');
 
 		await user.clear(screen.getByRole('textbox', { name: 'Dzień rezerwacji' }));
@@ -310,6 +326,7 @@ describe('Worker reservations page', () => {
 	it("shows the backend's message above the list when a reservation's details cannot be loaded", async () => {
 		const user = userEvent.setup();
 		const backend = await openReservationsPage();
+
 		backend
 			.on('GET', '/restaurant/reservation/info/8')
 			.reply(404, { reservationId: 'Rezerwacja o podanym identyfikatorze nie istnieje' });

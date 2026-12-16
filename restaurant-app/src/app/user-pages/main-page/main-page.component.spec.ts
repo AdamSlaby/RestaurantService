@@ -13,6 +13,7 @@ async function openMainPage(...bestDishes: Dish[]): Promise<FakeBackend> {
 	const { backend } = await renderApp('/main-site', {
 		replies: (replies) => replies.on('GET', BEST_DISHES).reply(200, bestDishes),
 	});
+
 	return backend;
 }
 
@@ -23,6 +24,7 @@ describe('Main page', () => {
 		await openMainPage(aDish({ id: 1, name: 'Żurek' }), aDish({ id: 2, name: 'Sernik' }));
 
 		const listed = ['Żurek', 'Sernik'].filter((name) => screen.queryByText(name) !== null);
+
 		expect(listed).toEqual(['Żurek', 'Sernik']);
 	});
 
@@ -30,6 +32,7 @@ describe('Main page', () => {
 		await openMainPage(aDish({ id: 1, name: 'Żurek', best: true }));
 
 		const entry = screen.getAllByRole('listitem').find((item) => within(item).queryByText('Żurek') !== null)!;
+
 		expect(within(entry).queryByText('polecane')).toBeNull();
 	});
 
@@ -39,12 +42,14 @@ describe('Main page', () => {
 		const targets = ['Zobacz menu', 'Zarezerwuj stolik', 'Zamów online'].map((name) =>
 			screen.getByRole('link', { name }).getAttribute('href'),
 		);
+
 		expect(targets).toEqual(['/menu#soup', '/reservation', '/order']);
 	});
 
 	it('opens the news from the see-more link', async () => {
 		const user = userEvent.setup();
 		const backend = await openMainPage();
+
 		backend.on('GET', '/news/list/info?pageNr=0').reply(200, [aNewsInfo({ title: 'Nowe menu zimowe' })]);
 
 		await user.click(screen.getByRole('link', { name: 'Zobacz więcej' }));

@@ -20,10 +20,13 @@ export class ZonedTimePipe implements PipeTransform {
 		if (value === null || value === undefined || value === '') {
 			return '';
 		}
+
 		const moment = value instanceof Date ? value : new Date(ZonedTimePipe.asUtc(value));
+
 		if (Number.isNaN(moment.getTime())) {
 			return '';
 		}
+
 		return new Intl.DateTimeFormat('pl-PL', { ...OPTIONS[format], timeZone }).format(moment);
 	}
 

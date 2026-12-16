@@ -33,16 +33,19 @@ export class MenuService {
 
 	getAllMenus(): Observable<MenuView[]> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.get<MenuView[]>(this.GET_ALL_MENUS, { headers });
 	}
 
 	addMealToMenu(mealMenu: MealMenu): Observable<MealShortView> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.post<MealShortView>(this.ADD_MEAL_TO_MENU, mealMenu, { headers });
 	}
 
 	removeMealFromMenu(menuId: number, mealId: number): Observable<any> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.delete<any>(this.REMOVE_MEAL_FROM_MENU + menuId + '?meal=' + mealId, { headers });
 	}
 }

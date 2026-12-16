@@ -13,7 +13,9 @@ describe('BasketService', () => {
 	// its contents at the moment of each emission.
 	function recordBasketEmissions(): Order[][] {
 		const emissions: Order[][] = [];
+
 		basket.basket$.subscribe((map) => emissions.push([...map.values()].map((order) => ({ ...order }))));
+
 		return emissions;
 	}
 
@@ -76,6 +78,7 @@ describe('BasketService', () => {
 	describe('addOrders', () => {
 		it('replaces the whole basket and notifies basket$ subscribers', () => {
 			basket.addOrder(aDishOrderView({ id: 1 }));
+
 			const emissions = recordBasketEmissions();
 			const replacement = new Map<number, Order>([[2, { dishId: 2, name: 'Żurek', amount: 1, price: 18 }]]);
 
@@ -90,7 +93,9 @@ describe('BasketService', () => {
 	describe('addDishes', () => {
 		it('replaces the dish list and notifies dishes$ subscribers', () => {
 			const emissions: string[][] = [];
+
 			basket.dishes$.subscribe((dishes) => emissions.push(dishes.map((dish) => dish.name)));
+
 			const dishes = [
 				aDishOrderView({ id: 1, name: 'Pierogi ruskie' }),
 				aDishOrderView({ id: 2, name: 'Żurek' }),

@@ -21,12 +21,12 @@ import { Dish } from '../../../model/dish/dish';
 })
 export class MenuComponent implements OnInit, AfterViewInit {
 	innerWidth!: number;
-	soupImg: string = 'assets/soup-image.jpg';
-	mainDishImg: string = 'assets/main_dish_image.jpg';
-	fishImg: string = 'assets/fish_image.jpg';
-	saladImg: string = 'assets/salad-image.jpg';
-	dessertImg: string = 'assets/dessert_image.jpg';
-	beverageImg: string = 'assets/beverage-picture.jpg';
+	soupImg = 'assets/soup-image.jpg';
+	mainDishImg = 'assets/main_dish_image.jpg';
+	fishImg = 'assets/fish_image.jpg';
+	saladImg = 'assets/salad-image.jpg';
+	dessertImg = 'assets/dessert_image.jpg';
+	beverageImg = 'assets/beverage-picture.jpg';
 	menu!: Dish[];
 	activeFragment!: string;
 
@@ -49,7 +49,8 @@ export class MenuComponent implements OnInit, AfterViewInit {
 
 	ngAfterViewInit() {
 		this.route.fragment.subscribe((fragment) => {
-			let element = document.querySelector('#' + fragment);
+			const element = document.querySelector('#' + fragment);
+
 			setTimeout(() => {
 				if (element && fragment) {
 					element.scrollIntoView();
@@ -69,19 +70,22 @@ export class MenuComponent implements OnInit, AfterViewInit {
 
 	getDishes(type: string, colNr: number) {
 		if (this.menu) {
-			let dishes = this.menu.filter((el) => el.type === type);
-			let amountInCol = Math.ceil(dishes.length / 2.0);
-			let firstIndex = colNr * amountInCol;
-			let secondIndex = firstIndex + amountInCol;
+			const dishes = this.menu.filter((el) => el.type === type);
+			const amountInCol = Math.ceil(dishes.length / 2.0);
+			const firstIndex = colNr * amountInCol;
+			const secondIndex = firstIndex + amountInCol;
+
 			return dishes.slice(firstIndex, secondIndex);
 		}
+
 		return [];
 	}
 
 	isSectionActive(fragment: string) {
-		let image = document.getElementById(fragment);
-		let content = document.getElementById(fragment + 'Content');
-		if (image && content)
+		const image = document.getElementById(fragment);
+		const content = document.getElementById(fragment + 'Content');
+
+		if (image && content) {
 			if (
 				window.scrollY >= window.scrollY + image.getBoundingClientRect().top &&
 				window.scrollY < window.scrollY + content.getBoundingClientRect().bottom
@@ -89,47 +93,67 @@ export class MenuComponent implements OnInit, AfterViewInit {
 				this.activeFragment = fragment;
 				this.cd.detectChanges();
 			}
+		}
 	}
 
 	onScroll() {
-		let images: HTMLElement[] = [];
-		let links: HTMLElement[] = [];
-		let imagesDivIds = ['soup', 'main-dish', 'fish', 'salad', 'dessert', 'beverage'];
-		let linkIds = ['soupLink', 'mainDishLink', 'fishLink', 'saladLink', 'dessertLink', 'beverageLink'];
+		const images: HTMLElement[] = [];
+		const links: HTMLElement[] = [];
+		const imagesDivIds = ['soup', 'main-dish', 'fish', 'salad', 'dessert', 'beverage'];
+		const linkIds = ['soupLink', 'mainDishLink', 'fishLink', 'saladLink', 'dessertLink', 'beverageLink'];
+
 		for (let i = 0; i < imagesDivIds.length; i++) {
 			this.isSectionActive(imagesDivIds[i]);
-			let image = document.getElementById(imagesDivIds[i]);
-			let link = document.getElementById(linkIds[i]);
-			if (image) images.push(image);
-			if (link) links.push(link);
+
+			const image = document.getElementById(imagesDivIds[i]);
+			const link = document.getElementById(linkIds[i]);
+
+			if (image) {
+				images.push(image);
+			}
+
+			if (link) {
+				links.push(link);
+			}
 		}
-		for (let image of images) {
+
+		for (const image of images) {
 			if (this.checkSideNavOverlapImage(image, links[0], links[links.length - 1])) {
-				for (let link of links) {
+				for (const link of links) {
 					link.classList.remove('btn-outline-grey');
-					if (!link.classList.contains('btn-outline-light')) link.classList.add('btn-outline-light');
+
+					if (!link.classList.contains('btn-outline-light')) {
+						link.classList.add('btn-outline-light');
+					}
 				}
+
 				break;
 			} else {
-				for (let link of links) {
+				for (const link of links) {
 					link.classList.remove('btn-outline-light');
-					if (!link.classList.contains('btn-outline-grey')) link.classList.add('btn-outline-grey');
+
+					if (!link.classList.contains('btn-outline-grey')) {
+						link.classList.add('btn-outline-grey');
+					}
 				}
 			}
 		}
 	}
 
 	checkSideNavOverlapImage(imageDiv: HTMLElement, linkTop: HTMLElement, linkBottom: HTMLElement): boolean {
-		let topImageBorder = imageDiv.getBoundingClientRect().top;
-		let bottomImageBorder = imageDiv.getBoundingClientRect().bottom;
-		let topLinkBorder = linkTop.getBoundingClientRect().top;
-		let bottomLinkBorder = linkBottom.getBoundingClientRect().bottom;
+		const topImageBorder = imageDiv.getBoundingClientRect().top;
+		const bottomImageBorder = imageDiv.getBoundingClientRect().bottom;
+		const topLinkBorder = linkTop.getBoundingClientRect().top;
+		const bottomLinkBorder = linkBottom.getBoundingClientRect().bottom;
 
 		return topImageBorder < topLinkBorder && bottomImageBorder > bottomLinkBorder;
 	}
 
 	scrollToSection(section: string) {
-		let element = document.getElementById(section);
-		if (element) element.scrollIntoView();
+		const element = document.getElementById(section);
+
+		if (element) {
+			element.scrollIntoView();
+		}
 	}
 }

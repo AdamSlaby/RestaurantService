@@ -23,24 +23,24 @@
 			<span class="d-flex text-uppercase text-light pt-4 mb-3" style="font-size: 18px">kontakt</span>
 			<div class="text-black text-capitalize mb-1">adres</div>
 			<div class="text-white text-capitalize mb-1">
-				<fa-icon class="pe-1" [icon]="faLocationDot"></fa-icon>
+				<fa-icon class="pe-1" [icon]="faLocationDot" />
 				ul. {{ restaurantInfo.address.street }} {{ restaurantInfo.address.houseNr }}
 				<ng-container *ngIf="restaurantInfo.address.flatNr.length > 0">
 					/ {{ restaurantInfo.address.flatNr }}</ng-container
 				>
 			</div>
 			<div class="text-white text-capitalize mb-1">
-				<fa-icon class="pe-1" [icon]="faCity"></fa-icon>
+				<fa-icon class="pe-1" [icon]="faCity" />
 				{{ restaurantInfo.address.postcode }} {{ restaurantInfo.address.city }}
 			</div>
 			<div class="text-black text-capitalize mb-1">telefon</div>
 			<div class="text-white mb-1">
-				<fa-icon class="pe-1" [icon]="faPhone"></fa-icon>
+				<fa-icon class="pe-1" [icon]="faPhone" />
 				{{ restaurantInfo.phoneNr | phone: 'PL' }}
 			</div>
 			<div class="text-black text-capitalize mb-1">email</div>
 			<div class="text-white mb-1">
-				<fa-icon class="pe-1" [icon]="faEnvelope"></fa-icon>
+				<fa-icon class="pe-1" [icon]="faEnvelope" />
 				{{ restaurantInfo.email }}
 			</div>
 		</div>

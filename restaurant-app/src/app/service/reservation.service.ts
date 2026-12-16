@@ -24,20 +24,23 @@ export class ReservationService {
 
 	getReservationInfo(reservationId: number): Observable<ReservationInfo> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.get<ReservationInfo>(this.GET_RESERVATION_INFO + reservationId, { headers });
 	}
 
 	getReservations(date: Date, restaurantId: any): Observable<ReservationShortInfo[]> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-		if (!restaurantId)
+
+		if (!restaurantId) {
 			return this.http.get<ReservationShortInfo[]>(this.GET_RESERVATIONS + `?date=${date.toISOString()}`, {
 				headers,
 			});
-		else
+		} else {
 			return this.http.get<ReservationShortInfo[]>(
 				this.GET_RESERVATIONS + `?date=${date.toISOString()}&restaurant=${restaurantId}`,
 				{ headers },
 			);
+		}
 	}
 
 	getAvailableHours(date: Date, peopleNr: number, restaurantId: any): Observable<AvailableHour[]> {
@@ -52,6 +55,7 @@ export class ReservationService {
 
 	deleteReservation(reservationId: number): Observable<any> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.delete<any>(this.DELETE_RESERVATION + reservationId, { headers });
 	}
 }

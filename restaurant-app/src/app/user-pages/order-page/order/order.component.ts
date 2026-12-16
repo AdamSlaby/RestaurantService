@@ -19,7 +19,7 @@ import { BasketService } from '../../../service/basket.service';
 	standalone: false,
 })
 export class OrderComponent implements OnInit, OnDestroy {
-	orderImgUrl: string = 'assets/order_image.jpg';
+	orderImgUrl = 'assets/order_image.jpg';
 	innerWidth!: number;
 	innerHeight!: number;
 	heightDif!: string;

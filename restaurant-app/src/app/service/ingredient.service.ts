@@ -18,11 +18,13 @@ export class IngredientService {
 
 	getAllIngredients(): Observable<IngredientInfo[]> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.get<IngredientInfo[]>(this.GET_ALL_INGREDIENTS, { headers });
 	}
 
 	getAllIngredientsMap(): Observable<Map<number, string>> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.get<Map<number, string>>(this.GET_ALL_INGREDIENTS_MAP, { headers });
 	}
 }

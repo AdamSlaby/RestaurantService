@@ -24,6 +24,7 @@ async function openEmployeesPage(totalElements = 2): Promise<FakeBackend> {
 			replies.on('POST', EMPLOYEES).reply(200, { totalElements, employees: [KOWALSKI, NOWAK] });
 		},
 	});
+
 	return backend;
 }
 
@@ -37,6 +38,7 @@ function bodies(backend: FakeBackend): unknown[] {
 
 function lastBody(backend: FakeBackend): Record<string, unknown> {
 	const all = bodies(backend);
+
 	return all[all.length - 1] as Record<string, unknown>;
 }
 
@@ -57,6 +59,7 @@ describe('Employees page', () => {
 			'Edytuj: Jan Kowalski',
 			'Zwolnij: Jan Kowalski',
 		].filter((name) => row.queryByRole('button', { name }) !== null);
+
 		expect(actions).toEqual([
 			'Zobacz pełne informacje: Jan Kowalski',
 			'Edytuj: Jan Kowalski',
@@ -82,6 +85,7 @@ describe('Employees page', () => {
 		const sorts = backend
 			.requests('POST', EMPLOYEES)
 			.map((request) => (request.body as { sortEvent: unknown }).sortEvent);
+
 		expect(sorts).toEqual([null, { column: 'surname', direction: 0 }]);
 	});
 
@@ -97,6 +101,7 @@ describe('Employees page', () => {
 
 	it("names the dismissal dialog's close button in Polish", async () => {
 		const user = userEvent.setup();
+
 		await openEmployeesPage();
 
 		await user.click(screen.getByRole('button', { name: 'Zwolnij: Jan Kowalski' }));
@@ -109,10 +114,12 @@ describe('Employees page', () => {
 
 		const rows = ['Kowalski', 'Nowak'].map((surname) => {
 			const row = within(screen.getByRole('row', { name: new RegExp(surname) }));
+
 			return [row.getByRole('rowheader'), ...row.getAllByRole('cell').slice(0, 3)].map((cell) =>
 				cell.textContent?.trim(),
 			);
 		});
+
 		expect(rows).toEqual([
 			['1', 'Kowalski', 'Jan', 'Kelner'],
 			['2', 'Nowak', 'Anna', 'Kucharz'],
@@ -199,6 +206,7 @@ describe('Employees page', () => {
 	it('keeps the sort when another page is loaded', async () => {
 		const user = userEvent.setup();
 		const backend = await openEmployeesPage(25);
+
 		await user.click(screen.getByRole('columnheader', { name: 'Nazwisko' }));
 		await backend.settled();
 
@@ -222,12 +230,14 @@ describe('Employees page', () => {
 		const sorts = ['Nazwisko', 'Imię'].map((name) =>
 			screen.getByRole('columnheader', { name }).getAttribute('aria-sort'),
 		);
+
 		expect(sorts).toEqual(['none', 'ascending']);
 	});
 
 	it('goes back to the first page of the pagination after a search', async () => {
 		const user = userEvent.setup();
 		const backend = await openEmployeesPage(25);
+
 		await goToPage(user, backend, '2');
 
 		await user.click(screen.getByRole('button', { name: 'Szukaj' }));
@@ -240,6 +250,7 @@ describe('Employees page', () => {
 	it('goes back to the state the page opened in on Reset', async () => {
 		const user = userEvent.setup();
 		const backend = await openEmployeesPage(25);
+
 		await user.selectOptions(
 			screen.getByRole('combobox', { name: 'Status' }),
 			screen.getByRole('option', { name: 'Nieaktywny' }),
@@ -266,6 +277,7 @@ describe('Employees page', () => {
 
 	it('asks for confirmation before dismissing an employee', async () => {
 		const user = userEvent.setup();
+
 		await openEmployeesPage();
 
 		await user.click(screen.getByRole('button', { name: 'Zwolnij: Jan Kowalski' }));
@@ -280,6 +292,7 @@ describe('Employees page', () => {
 	it('dismisses the employee after confirmation and loads the list again', async () => {
 		const user = userEvent.setup();
 		const backend = await openEmployeesPage();
+
 		backend.on('DELETE', '/employee/dismiss/1').reply(200, null);
 
 		await user.click(screen.getByRole('button', { name: 'Zwolnij: Jan Kowalski' }));
@@ -306,6 +319,7 @@ describe('Employees page', () => {
 	it('shows why the backend refused the dismissal', async () => {
 		const user = userEvent.setup();
 		const backend = await openEmployeesPage();
+
 		backend.on('DELETE', '/employee/dismiss/1').reply(400, { employeeId: 'Pracownik nie może zostać zwolniony' });
 
 		await user.click(screen.getByRole('button', { name: 'Zwolnij: Jan Kowalski' }));
@@ -318,6 +332,7 @@ describe('Employees page', () => {
 	it('shows a general message when the dismissal fails without a reason', async () => {
 		const user = userEvent.setup();
 		const backend = await openEmployeesPage();
+
 		backend.on('DELETE', '/employee/dismiss/1').reply(500, null);
 
 		await user.click(screen.getByRole('button', { name: 'Zwolnij: Jan Kowalski' }));

@@ -20,7 +20,7 @@ export class BasketComponent implements OnInit {
 	basket: Map<number, Order> = new Map<number, Order>();
 	fullPrice!: number;
 	minimalPrice!: number;
-	deliveryFee: number = 5;
+	deliveryFee = 5;
 	faMinus = faMinus;
 	faPlus = faPlus;
 	faBasketShopping = faBasketShopping;
@@ -44,7 +44,8 @@ export class BasketComponent implements OnInit {
 	}
 
 	addDish(order: Order) {
-		let price = order.price / order.amount;
+		const price = order.price / order.amount;
+
 		order.amount++;
 		order.price += price;
 		this.setFullPrice();
@@ -55,10 +56,12 @@ export class BasketComponent implements OnInit {
 		if (order.amount == 1) {
 			this.basket.delete(order.dishId);
 		} else {
-			let price = order.price / order.amount;
+			const price = order.price / order.amount;
+
 			order.amount--;
 			order.price -= price;
 		}
+
 		this.setFullPrice();
 		this.basketService.addOrders(this.basket);
 	}
@@ -69,7 +72,11 @@ export class BasketComponent implements OnInit {
 
 	setFullPrice() {
 		let sum = 0;
-		for (let order of this.basket.values()) sum += order.price;
+
+		for (const order of this.basket.values()) {
+			sum += order.price;
+		}
+
 		this.fullPrice = sum + this.deliveryFee;
 	}
 }

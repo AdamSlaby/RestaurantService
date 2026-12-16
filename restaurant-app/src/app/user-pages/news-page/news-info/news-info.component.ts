@@ -38,9 +38,12 @@ export class NewsInfoComponent implements OnInit, AfterViewInit {
 	ngAfterViewInit() {
 		this.route.fragment.subscribe((fragment) => {
 			if (fragment) {
-				let element = document.getElementById(fragment);
+				const element = document.getElementById(fragment);
+
 				setTimeout(() => {
-					if (element) element.scrollIntoView({ behavior: 'smooth' });
+					if (element) {
+						element.scrollIntoView({ behavior: 'smooth' });
+					}
 				}, 100);
 			}
 		});

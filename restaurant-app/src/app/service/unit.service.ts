@@ -20,11 +20,13 @@ export class UnitService {
 
 	getAllUnits(): Observable<Unit[]> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.get<Unit[]>(this.GET_ALL_UNITS, { headers });
 	}
 
 	getAllInvoiceUnits(): Observable<Unit[]> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.get<Unit[]>(this.GET_ALL_INVOICE_UNITS, { headers });
 	}
 }

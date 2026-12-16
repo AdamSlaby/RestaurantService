@@ -34,26 +34,31 @@ export class NewsService {
 
 	getNews(newsId: number): Observable<News> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.get<News>(this.GET_NEWS + newsId, { headers });
 	}
 
 	getNewsList(filters: NewsFilters): Observable<NewsListView> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.post<NewsListView>(this.GET_NEWS_LIST, filters, { headers });
 	}
 
 	addNews(data: FormData): Observable<any> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.post<any>(this.ADD_NEWS, data, { headers });
 	}
 
 	patchNews(data: FormData, newsId: number): Observable<any> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.patch<any>(this.PATCH_NEWS + newsId, data, { headers });
 	}
 
 	deleteNews(newsId: number): Observable<any> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.delete<any>(this.DELETE_NEWS + newsId, { headers });
 	}
 }

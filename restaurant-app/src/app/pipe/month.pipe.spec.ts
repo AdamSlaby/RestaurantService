@@ -17,6 +17,7 @@ describe('MonthPipe', () => {
 		[11, 'Listopad'],
 		[12, 'Grudzień'],
 	];
+
 	months.forEach(([monthNr, name]) => {
 		it(`shows month ${monthNr} as "${name}" (January is 1)`, () => {
 			const result = pipe.transform(monthNr);

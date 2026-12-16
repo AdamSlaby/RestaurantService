@@ -26,19 +26,25 @@ export class OrderListComponent implements OnInit, AfterViewInit {
 	ngOnInit(): void {}
 
 	ngAfterViewInit() {
-		let element = document.getElementById('dish-' + (this.dishes.length - 1));
-		if (element) element.classList.remove('border-bottom');
+		const element = document.getElementById('dish-' + (this.dishes.length - 1));
+
+		if (element) {
+			element.classList.remove('border-bottom');
+		}
 	}
 
 	addToBasket(dish: DishOrderView, index: number) {
-		let restaurantId = sessionStorage.getItem('restaurantId');
+		const restaurantId = sessionStorage.getItem('restaurantId');
+
 		this.mealService.validateOrder(restaurantId, this.mapDishToOrder(dish)).subscribe(
 			(data) => {
 				this.addOrder.emit(dish);
 			},
 			(error) => {
 				this.errors = new Map(Object.entries(error.error));
-				let copy = new Map<string, string>(this.errors);
+
+				const copy = new Map<string, string>(this.errors);
+
 				copy.forEach((v, k) => {
 					this.errors.set(k + index, v);
 					this.errors.delete(k);

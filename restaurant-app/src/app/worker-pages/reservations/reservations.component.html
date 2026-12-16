@@ -40,7 +40,7 @@
 							placeholder="Wpisz numer stolika"
 						/>
 						<span class="input-group-text">
-							<fa-icon [icon]="faSearch"></fa-icon>
+							<fa-icon [icon]="faSearch" />
 						</span>
 					</div>
 				</div>
@@ -55,7 +55,7 @@
 							placeholder="Wpisz identyfikator rezerwacji"
 						/>
 						<span class="input-group-text">
-							<fa-icon [icon]="faSearch"></fa-icon>
+							<fa-icon [icon]="faSearch" />
 						</span>
 					</div>
 				</div>
@@ -91,7 +91,7 @@
 										[attr.aria-label]="'Zobacz detale rezerwacji ' + reservation.id"
 										(click)="viewReservation(reservation.id, reservationViewModal)"
 									>
-										<fa-icon [icon]="faEye"></fa-icon>
+										<fa-icon [icon]="faEye" />
 									</button>
 									<button
 										*ngIf="reservation.fromHour > now"
@@ -101,7 +101,7 @@
 										[attr.aria-label]="'Usuń rezerwację ' + reservation.id"
 										(click)="openRemoveReservationModal(reservation.id, removeReservationModal)"
 									>
-										<fa-icon [icon]="faXmark"></fa-icon>
+										<fa-icon [icon]="faXmark" />
 									</button>
 								</td>
 							</tr>

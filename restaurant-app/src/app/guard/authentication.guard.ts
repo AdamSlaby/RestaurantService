@@ -21,12 +21,17 @@ export class AuthenticationGuard {
 	): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
 		if (this.employeeService.isLoggedIn()) {
 			const role = localStorage.getItem('role');
+
 			if (route.data && !route.data['role'].includes(role)) {
 				this.pageNavigation.replace('/login');
+
 				return false;
-			} else return true;
+			} else {
+				return true;
+			}
 		} else {
 			this.pageNavigation.replace('/login');
+
 			return false;
 		}
 	}

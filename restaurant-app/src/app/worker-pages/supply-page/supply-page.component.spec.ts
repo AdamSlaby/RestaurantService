@@ -33,6 +33,7 @@ async function openSupplyPage(): Promise<FakeBackend> {
 			]);
 		},
 	});
+
 	return backend;
 }
 
@@ -43,11 +44,13 @@ function rowOf(name: string): ReturnType<typeof within> {
 
 function rows(): string[][] {
 	const table = within(screen.getByRole('table'));
+
 	return table
 		.getAllByRole('row')
 		.slice(1)
 		.map((row: HTMLElement) => {
 			const cells = within(row);
+
 			return [
 				cells.getByRole('rowheader').textContent?.trim() ?? '',
 				cells.getAllByRole('cell')[0].textContent?.trim() ?? '',
@@ -64,6 +67,7 @@ async function saveRow(user: User, backend: FakeBackend, name: string): Promise<
 
 async function openAddDialog(user: User): Promise<ReturnType<typeof within>> {
 	await user.click(screen.getByRole('button', { name: 'Dodaj nowy składnik' }));
+
 	return within(screen.getByRole('dialog'));
 }
 
@@ -76,14 +80,18 @@ interface NewIngredient {
 /** Fills the dialog; an empty value leaves the field as it is. */
 async function fillNewIngredient(user: User, values: NewIngredient): Promise<void> {
 	const dialog = within(screen.getByRole('dialog'));
+
 	if (values.name !== '') {
 		await user.type(dialog.getByLabelText('Nazwa składnika'), values.name);
 	}
+
 	if (values.quantity !== '') {
 		await user.type(dialog.getByLabelText('Ilość składnika'), values.quantity);
 	}
+
 	if (values.unit !== '') {
 		const units = dialog.getByRole('combobox', { name: 'Jednostka miary' });
+
 		await user.selectOptions(units, within(units).getByRole('option', { name: values.unit }));
 	}
 }
@@ -148,6 +156,7 @@ describe('Supply page', () => {
 
 	it("names the new ingredient dialog's unit list", async () => {
 		const user = userEvent.setup();
+
 		await openSupplyPage();
 
 		await user.click(screen.getByRole('button', { name: 'Dodaj nowy składnik' }));
@@ -166,6 +175,7 @@ describe('Supply page', () => {
 
 	it('shows only the ingredients whose name contains the typed text, in any letter case', async () => {
 		const user = userEvent.setup();
+
 		await openSupplyPage();
 
 		await user.type(screen.getByPlaceholderText('Wpisz nazwę składnika'), 'ZIEM');
@@ -176,11 +186,14 @@ describe('Supply page', () => {
 	it("sends an ingredient's changed quantity and unit when its row is saved", async () => {
 		const user = userEvent.setup();
 		const backend = await openSupplyPage();
+
 		backend.on('PUT', SUPPLY).reply(200, null);
 
 		await user.clear(rowOf('Mąka').getByRole('spinbutton'));
 		await user.type(rowOf('Mąka').getByRole('spinbutton'), '15');
+
 		const units = rowOf('Mąka').getByRole('combobox');
+
 		await user.selectOptions(units, within(units).getByRole('option', { name: 'szt' }));
 		await saveRow(user, backend, 'Mąka');
 
@@ -192,6 +205,7 @@ describe('Supply page', () => {
 	it("shows the backend's message in the row it rejects", async () => {
 		const user = userEvent.setup();
 		const backend = await openSupplyPage();
+
 		backend.on('PUT', SUPPLY).reply(400, { quantity: NEGATIVE });
 
 		await saveRow(user, backend, 'Ziemniaki');
@@ -205,12 +219,16 @@ describe('Supply page', () => {
 	it("keeps a row's error under its own ingredient while the list is filtered", async () => {
 		const user = userEvent.setup();
 		const backend = await openSupplyPage();
+
 		backend.on('PUT', SUPPLY).reply(400, { quantity: NEGATIVE });
 		await saveRow(user, backend, 'Mąka');
+
 		const filter = screen.getByPlaceholderText('Wpisz nazwę składnika');
 
 		await user.type(filter, 'Ziem');
+
 		const whileFiltered = rowOf('Ziemniaki').queryByText(NEGATIVE_SHOWN);
+
 		await user.clear(filter);
 
 		expect(whileFiltered).toBeNull();
@@ -220,6 +238,7 @@ describe('Supply page', () => {
 	it('announces a saved row to screen readers', async () => {
 		const user = userEvent.setup();
 		const backend = await openSupplyPage();
+
 		backend.on('PUT', SUPPLY).reply(200, null);
 
 		await saveRow(user, backend, 'Mąka');
@@ -230,6 +249,7 @@ describe('Supply page', () => {
 	it('clears the saved announcement when the row is changed again', async () => {
 		const user = userEvent.setup();
 		const backend = await openSupplyPage();
+
 		backend.on('PUT', SUPPLY).reply(200, null);
 		await saveRow(user, backend, 'Mąka');
 
@@ -242,6 +262,7 @@ describe('Supply page', () => {
 		it(`shows a message and sends nothing when ${rule.problem}`, async () => {
 			const user = userEvent.setup();
 			const backend = await openSupplyPage();
+
 			await openAddDialog(user);
 
 			await fillNewIngredient(user, rule.values);
@@ -255,6 +276,7 @@ describe('Supply page', () => {
 	it('sends a new ingredient with its quantity and unit, and closes the dialog', async () => {
 		const user = userEvent.setup();
 		const backend = await openSupplyPage();
+
 		backend.on('POST', ADD_SUPPLY).reply(200, aSupply({ ingredientId: 3, quantity: 5, unitId: 1 }));
 		await openAddDialog(user);
 
@@ -270,6 +292,7 @@ describe('Supply page', () => {
 	it("shows the backend's message under the ingredient name it rejects", async () => {
 		const user = userEvent.setup();
 		const backend = await openSupplyPage();
+
 		backend.on('POST', ADD_SUPPLY).reply(400, { ingredientName: 'Zaopatrzenie dla tego składnika już istnieje' });
 		await openAddDialog(user);
 
@@ -284,6 +307,7 @@ describe('Supply page', () => {
 	it('lists a new ingredient after it is saved', async () => {
 		const user = userEvent.setup();
 		const backend = await openSupplyPage();
+
 		backend.on('POST', ADD_SUPPLY).reply(200, aSupply({ ingredientId: 3, quantity: 5, unitId: 1 }));
 		await openAddDialog(user);
 
@@ -299,6 +323,7 @@ describe('Supply page', () => {
 
 	it('opens the new ingredient dialog empty every time', async () => {
 		const user = userEvent.setup();
+
 		await openSupplyPage();
 		await openAddDialog(user);
 		await fillNewIngredient(user, BURAKI);
@@ -312,6 +337,7 @@ describe('Supply page', () => {
 	it("opens the new ingredient dialog without an earlier row's error", async () => {
 		const user = userEvent.setup();
 		const backend = await openSupplyPage();
+
 		backend.on('PUT', SUPPLY).reply(400, { quantity: NEGATIVE });
 		await saveRow(user, backend, 'Mąka');
 
@@ -324,6 +350,7 @@ describe('Supply page', () => {
 	it("shows the backend's message under the unit it rejects", async () => {
 		const user = userEvent.setup();
 		const backend = await openSupplyPage();
+
 		backend.on('POST', ADD_SUPPLY).reply(404, { unitId: 'Jednostka o podanej nazwie nie istnieje' });
 		await openAddDialog(user);
 
@@ -338,6 +365,7 @@ describe('Supply page', () => {
 	it('sends a new ingredient once when Zapisz is clicked twice in quick succession', async () => {
 		const user = userEvent.setup({ delay: null });
 		const backend = await openSupplyPage();
+
 		backend.on('POST', ADD_SUPPLY).reply(400, { ingredientName: 'Zaopatrzenie dla tego składnika już istnieje' });
 		await openAddDialog(user);
 		await fillNewIngredient(user, BURAKI);

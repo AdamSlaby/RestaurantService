@@ -15,7 +15,10 @@ export class ReservationGuard {
 	): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
 		if (!(sessionStorage.getItem('peopleNr') && sessionStorage.getItem('date'))) {
 			this.router.navigateByUrl('/reservation');
+
 			return false;
-		} else return true;
+		} else {
+			return true;
+		}
 	}
 }

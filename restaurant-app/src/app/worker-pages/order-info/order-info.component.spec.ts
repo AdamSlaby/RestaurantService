@@ -32,35 +32,43 @@ async function openOrdersPage(): Promise<FakeBackend> {
 			});
 		},
 	});
+
 	backend.on('GET', '/menu/meal/all').reply(200, [
 		{ id: 1, name: 'Żurek', price: 18.5 },
 		{ id: 2, name: 'Pierogi ruskie', price: 24 },
 	]);
 	backend.on('GET', '/restaurant/short/1').reply(200, aRestaurantShortInfo({ city: 'Kraków' }));
 	backend.on('GET', '/restaurant/tables/1').reply(200, [1, 2, 3, 4]);
+
 	return backend;
 }
 
 async function openOnlineOrder(user: User, info = anOnlineOrderInfo()): Promise<FakeBackend> {
 	const backend = await openOrdersPage();
+
 	backend.on('GET', '/order/info/1?type=Online').reply(200, info);
 	await user.click(screen.getByRole('button', { name: 'Zobacz detale zamówienia 1' }));
 	await backend.settled();
+
 	return backend;
 }
 
 async function openRestaurantOrder(user: User, info = aRestaurantOrderInfo()): Promise<FakeBackend> {
 	const backend = await openOrdersPage();
+
 	backend.on('GET', '/order/info/2?type=Restaurant').reply(200, info);
 	await user.click(screen.getByRole('button', { name: 'Zobacz detale zamówienia 2' }));
 	await backend.settled();
+
 	return backend;
 }
 
 async function openNewOrder(user: User, type: 'online' | 'na miejscu'): Promise<FakeBackend> {
 	const backend = await openOrdersPage();
+
 	await user.click(screen.getByRole('button', { name: `Dodaj nowe zamówienie ${type}` }));
 	await backend.settled();
+
 	return backend;
 }
 
@@ -73,6 +81,7 @@ async function addDish(user: User, backend: FakeBackend, dish: string, amount: s
 
 async function chooseTable(user: User, table: string): Promise<void> {
 	const tables = screen.getByRole('combobox', { name: 'Numer stolika:' });
+
 	await user.selectOptions(tables, within(tables).getByRole('option', { name: table }));
 }
 
@@ -84,6 +93,7 @@ async function save(user: User, backend: FakeBackend): Promise<void> {
 /** The order's dish table: the second table on the page, after the order list. */
 function dishRows(): string[][] {
 	const dishTable = within(screen.getAllByRole('table')[1]);
+
 	return dishTable
 		.getAllByRole('row')
 		.slice(1)
@@ -142,9 +152,11 @@ const LABELS: Record<keyof CustomerValues, string> = {
 /** Fills the customer's fields; an empty value leaves the field empty. */
 async function fillCustomer(user: User, values: CustomerValues): Promise<void> {
 	const fields = (Object.keys(values) as (keyof CustomerValues)[]).filter((field) => values[field] !== '');
+
 	for (const field of fields) {
 		if (field === 'city') {
 			const cities = screen.getByRole('combobox', { name: LABELS.city });
+
 			await user.selectOptions(cities, within(cities).getByRole('option', { name: values.city }));
 		} else {
 			await user.type(screen.getByLabelText(LABELS[field]), values[field]);
@@ -248,6 +260,7 @@ describe('Order details', () => {
 		await openOnlineOrder(user);
 
 		const cities = screen.getByRole('combobox', { name: 'Miasto:' });
+
 		expect([
 			valueOf('Imię'),
 			valueOf('Nazwisko'),
@@ -329,6 +342,7 @@ describe('Order details', () => {
 		await openOnlineOrder(user);
 
 		const dishTable = within(screen.getAllByRole('table')[1]);
+
 		expect(dishTable.queryByRole('columnheader', { name: 'Cena' })).not.toBeNull();
 		expect(dishTable.queryByRole('columnheader', { name: 'Opcje' })).toBeNull();
 	});
@@ -347,6 +361,7 @@ describe('Order details', () => {
 		await openRestaurantOrder(user);
 
 		const tables = screen.getByRole('combobox', { name: 'Numer stolika:' });
+
 		expect(within(tables).getByRole('option', { selected: true }).textContent?.trim()).toBe('Stolik nr 4');
 		expect(dishRows()).toEqual([['Pierogi ruskie', '1', '24,00 zł']]);
 	});
@@ -354,6 +369,7 @@ describe('Order details', () => {
 	it('checks a dish added to a restaurant order against the stock', async () => {
 		const user = userEvent.setup();
 		const backend = await openRestaurantOrder(user);
+
 		backend.on('POST', VALIDATE).reply(200, null);
 
 		await addDish(user, backend, '1', '2');
@@ -368,6 +384,7 @@ describe('Order details', () => {
 	it('sends only the newly added dishes when a restaurant order is saved', async () => {
 		const user = userEvent.setup();
 		const backend = await openRestaurantOrder(user);
+
 		backend.on('POST', VALIDATE).reply(200, null);
 		backend.on('PATCH', UPDATE_RESTAURANT_ORDER).reply(200, null);
 
@@ -382,6 +399,7 @@ describe('Order details', () => {
 	it('confirms that a restaurant order was saved', async () => {
 		const user = userEvent.setup();
 		const backend = await openRestaurantOrder(user);
+
 		backend.on('PATCH', UPDATE_RESTAURANT_ORDER).reply(200, null);
 
 		await save(user, backend);
@@ -392,6 +410,7 @@ describe('Order details', () => {
 	it('offers no changes to a completed restaurant order', async () => {
 		const user = userEvent.setup();
 		const backend = await openOrdersPage();
+
 		backend
 			.on('GET', '/order/info/3?type=Restaurant')
 			.reply(200, aRestaurantOrderInfo({ id: 3, deliveryDate: '2026-12-14T19:00:00' }));
@@ -407,6 +426,7 @@ describe('Order details', () => {
 	it('shows why the stock check refuses a dish', async () => {
 		const user = userEvent.setup();
 		const backend = await openRestaurantOrder(user);
+
 		backend.on('POST', VALIDATE).reply(400, { message: NO_STOCK });
 
 		await addDish(user, backend, '1', '2');
@@ -417,6 +437,7 @@ describe('Order details', () => {
 	it('shows a general message when the stock check fails without a reason', async () => {
 		const user = userEvent.setup();
 		const backend = await openRestaurantOrder(user);
+
 		backend.on('POST', VALIDATE).reply(500, null);
 
 		await addDish(user, backend, '1', '2');
@@ -427,6 +448,7 @@ describe('Order details', () => {
 	it('adds a dish typed by its name', async () => {
 		const user = userEvent.setup();
 		const backend = await openRestaurantOrder(user);
+
 		backend.on('POST', VALIDATE).reply(200, null);
 
 		await addDish(user, backend, 'Żurek', '2');
@@ -447,6 +469,7 @@ describe('Order details', () => {
 	it('shows a message and sends nothing when a new restaurant order has no table', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewOrder(user, 'na miejscu');
+
 		backend.on('POST', VALIDATE).reply(200, null);
 
 		await addDish(user, backend, '1', '2');
@@ -470,6 +493,7 @@ describe('Order details', () => {
 	it('sends a new restaurant order with its table and dishes', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewOrder(user, 'na miejscu');
+
 		backend.on('POST', VALIDATE).reply(200, null);
 		backend.on('POST', ADD_RESTAURANT_ORDER).reply(200, null);
 
@@ -485,6 +509,7 @@ describe('Order details', () => {
 	it('removes a dish from a new order', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewOrder(user, 'na miejscu');
+
 		backend.on('POST', VALIDATE).reply(200, null);
 		await addDish(user, backend, '1', '2');
 
@@ -496,6 +521,7 @@ describe('Order details', () => {
 	it('shows the form error when the backend rejects a new restaurant order', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewOrder(user, 'na miejscu');
+
 		backend.on('POST', VALIDATE).reply(200, null);
 		backend
 			.on('POST', ADD_RESTAURANT_ORDER)
@@ -512,6 +538,7 @@ describe('Order details', () => {
 	it('empties the new restaurant order and keeps the confirmation once it is saved', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewOrder(user, 'na miejscu');
+
 		backend.on('POST', VALIDATE).reply(200, null);
 		backend.on('POST', ADD_RESTAURANT_ORDER).reply(200, null);
 		await chooseTable(user, 'Stolik nr 2');
@@ -526,6 +553,7 @@ describe('Order details', () => {
 	it('creates nothing more when the emptied restaurant order is saved again', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewOrder(user, 'na miejscu');
+
 		backend.on('POST', VALIDATE).reply(200, null);
 		backend.on('POST', ADD_RESTAURANT_ORDER).reply(200, null);
 		await chooseTable(user, 'Stolik nr 2');
@@ -540,6 +568,7 @@ describe('Order details', () => {
 	it('empties the new online order once it is saved', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewOrder(user, 'online');
+
 		backend.on('POST', VALIDATE).reply(200, null);
 		backend.on('POST', RESERVE).reply(200, 15);
 		await fillCustomer(user, CUSTOMER);
@@ -555,6 +584,7 @@ describe('Order details', () => {
 	it('sends the dishes added to an existing restaurant order only once when it is saved twice', async () => {
 		const user = userEvent.setup();
 		const backend = await openRestaurantOrder(user);
+
 		backend.on('POST', VALIDATE).reply(200, null);
 		backend.on('PATCH', UPDATE_RESTAURANT_ORDER).reply(200, null);
 		await addDish(user, backend, '1', '2');
@@ -572,6 +602,7 @@ describe('Order details', () => {
 	it('loads the order list again after a new order is saved', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewOrder(user, 'na miejscu');
+
 		backend.on('POST', VALIDATE).reply(200, null);
 		backend.on('POST', ADD_RESTAURANT_ORDER).reply(200, null);
 		await chooseTable(user, 'Stolik nr 2');
@@ -585,6 +616,7 @@ describe('Order details', () => {
 	it('loads the order list again after a restaurant order is updated', async () => {
 		const user = userEvent.setup();
 		const backend = await openRestaurantOrder(user);
+
 		backend.on('PATCH', UPDATE_RESTAURANT_ORDER).reply(200, null);
 
 		await save(user, backend);
@@ -595,6 +627,7 @@ describe('Order details', () => {
 	it('sends a restaurant order once when Zapisz is clicked twice in quick succession', async () => {
 		const user = userEvent.setup({ delay: null });
 		const backend = await openNewOrder(user, 'na miejscu');
+
 		backend.on('POST', VALIDATE).reply(200, null);
 		backend.on('POST', ADD_RESTAURANT_ORDER).reply(200, null);
 		await chooseTable(user, 'Stolik nr 2');
@@ -618,6 +651,7 @@ describe('Order details', () => {
 		it(`shows a message and sends nothing when a new online order's ${rule.field} is ${rule.problem}`, async () => {
 			const user = userEvent.setup();
 			const backend = await openNewOrder(user, 'online');
+
 			backend.on('POST', VALIDATE).reply(200, null);
 
 			await fillCustomer(user, rule.values);
@@ -643,6 +677,7 @@ describe('Order details', () => {
 	it('sends a new online order with the customer, address, floor, dishes and payment method', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewOrder(user, 'online');
+
 		backend.on('POST', VALIDATE).reply(200, null);
 		backend.on('POST', RESERVE).reply(200, 15);
 
@@ -669,6 +704,7 @@ describe('Order details', () => {
 	it("shows the backend's message under the field it rejects in a new online order", async () => {
 		const user = userEvent.setup();
 		const backend = await openNewOrder(user, 'online');
+
 		backend.on('POST', VALIDATE).reply(200, null);
 		backend.on('POST', RESERVE).reply(400, { email: 'Podany email jest za długi' });
 

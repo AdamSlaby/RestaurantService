@@ -29,22 +29,26 @@ export class OrderService {
 
 	getOrderList(filters: OrderFilters): Observable<OrderListView> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.post<OrderListView>(this.GET_ORDER_LIST, filters, { headers });
 	}
 
 	getOrderInfo(orderId: number, type: string): Observable<OrdersInfo> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.get<OrdersInfo>(this.GET_ORDER_INFO + orderId + '?type=' + type, { headers });
 	}
 
 	getActiveOrders(restaurantId: any): Observable<ActiveOrder[]> {
-		let path = restaurantId ? this.GET_ACTIVE_ORDERS + '?rId=' + restaurantId : this.GET_ACTIVE_ORDERS;
+		const path = restaurantId ? this.GET_ACTIVE_ORDERS + '?rId=' + restaurantId : this.GET_ACTIVE_ORDERS;
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.get<ActiveOrder[]>(path, { headers });
 	}
 
 	addRestaurantOrder(order: RestaurantOrder): Observable<any> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.post<any>(this.ADD_RESTAURANT_ORDER, order, { headers });
 	}
 
@@ -54,16 +58,19 @@ export class OrderService {
 
 	updateRestaurantOrder(orderId: number, order: RestaurantOrder): Observable<any> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.patch<any>(this.UPDATE_RESTAURANT_ORDER + orderId, order, { headers });
 	}
 
 	completeRestaurantOrder(orderId: number): Observable<any> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.patch<any>(this.COMPLETE_RESTAURANT_ORDER + orderId, orderId, { headers });
 	}
 
 	completeOnlineOrder(orderId: number): Observable<any> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+
 		return this.http.patch<any>(this.COMPLETE_ONLINE_ORDER + orderId, orderId, { headers });
 	}
 }

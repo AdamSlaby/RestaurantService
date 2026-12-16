@@ -39,16 +39,20 @@ const FIELD_NAMES: Record<keyof CustomerValues, string> = {
 
 async function openCustomerStep(user: User): Promise<FakeBackend> {
 	const { backend } = await renderApp('/reservation', { today: TODAY });
+
 	await chooseTwoPeopleOn15DecemberAt17(user, backend);
+
 	return backend;
 }
 
 /** Fills every field with `values` (an empty value leaves the field empty) and submits. */
 async function reserve(user: User, backend: FakeBackend, values: CustomerValues): Promise<void> {
 	const fields = Object.keys(values) as (keyof CustomerValues)[];
+
 	for (const field of fields.filter((name) => values[name] !== '')) {
 		await user.type(screen.getByLabelText(LABELS[field]), values[field]);
 	}
+
 	await user.click(screen.getByRole('button', { name: 'Zarezerwuj' }));
 	await backend.settled();
 }
@@ -89,6 +93,7 @@ describe('Reservation customer step', () => {
 	it('sends the customer, the chosen time, the number of people and the table to the backend', async () => {
 		const user = userEvent.setup();
 		const backend = await openCustomerStep(user);
+
 		backend.on('POST', RESERVE).reply(200, null);
 
 		await reserve(user, backend, VALID);
@@ -110,6 +115,7 @@ describe('Reservation customer step', () => {
 	it('sends the phone number without spaces', async () => {
 		const user = userEvent.setup();
 		const backend = await openCustomerStep(user);
+
 		backend.on('POST', RESERVE).reply(200, null);
 
 		await reserve(user, backend, { ...VALID, phone: '123 456 789' });
@@ -117,12 +123,14 @@ describe('Reservation customer step', () => {
 		const phones = backend
 			.requests('POST', RESERVE)
 			.map((request) => (request.body as { phoneNr: string }).phoneNr);
+
 		expect(phones).toEqual(['123456789']);
 	});
 
 	it('confirms the reservation once the backend accepts it', async () => {
 		const user = userEvent.setup();
 		const backend = await openCustomerStep(user);
+
 		backend.on('POST', RESERVE).reply(200, null);
 
 		await reserve(user, backend, VALID);
@@ -137,11 +145,13 @@ describe('Reservation customer step', () => {
 	it('clears the form without error messages once the reservation is confirmed', async () => {
 		const user = userEvent.setup();
 		const backend = await openCustomerStep(user);
+
 		backend.on('POST', RESERVE).reply(200, null);
 
 		await reserve(user, backend, VALID);
 
 		const values = Object.values(LABELS).map((label) => (screen.getByLabelText(label) as HTMLInputElement).value);
+
 		expect(values).toEqual(['', '', '', '']);
 		expect(screen.queryByText('Imię jest wymagane')).toBeNull();
 	});
@@ -149,6 +159,7 @@ describe('Reservation customer step', () => {
 	it("shows the backend's message when the term is already reserved", async () => {
 		const user = userEvent.setup();
 		const backend = await openCustomerStep(user);
+
 		backend.on('POST', RESERVE).reply(400, { email: 'W podanym terminie rezerwacja już istnieje' });
 
 		await reserve(user, backend, VALID);
@@ -160,6 +171,7 @@ describe('Reservation customer step', () => {
 	it("shows the backend's message next to the phone number", async () => {
 		const user = userEvent.setup();
 		const backend = await openCustomerStep(user);
+
 		backend.on('POST', RESERVE).reply(400, { phoneNr: 'Podany numer telefonu jest nieprawidłowy' });
 
 		await reserve(user, backend, VALID);
@@ -170,6 +182,7 @@ describe('Reservation customer step', () => {
 	it("shows the backend's messages about the time and the table", async () => {
 		const user = userEvent.setup();
 		const backend = await openCustomerStep(user);
+
 		backend.on('POST', RESERVE).reply(400, {
 			fromHour: 'Data i godzina rezerwacji muszą być z przyszłości',
 			tableId: 'Stolik o podanym identyfikatorze nie istnieje',

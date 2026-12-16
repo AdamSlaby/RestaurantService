@@ -26,6 +26,7 @@ describe('Worker page routes', () => {
 				page.canActivate?.includes(AuthenticationGuard) ? page.data?.['role'] : 'not guarded',
 			]),
 		);
+
 		expect(access).toEqual(WORKER_PAGES);
 	});
 });

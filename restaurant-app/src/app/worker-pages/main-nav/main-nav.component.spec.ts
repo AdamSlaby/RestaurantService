@@ -68,6 +68,7 @@ describe('Worker navigation', () => {
 		await openDashboardAsAdmin();
 
 		const named = ADMIN_MENU.filter((name) => screen.queryAllByRole('link', { name }).length > 0);
+
 		expect(named).toEqual(ADMIN_MENU);
 	});
 
@@ -79,6 +80,7 @@ describe('Worker navigation', () => {
 
 	it('names the menu toggle after what it does next', async () => {
 		const user = userEvent.setup();
+
 		await openDashboardAsAdmin();
 
 		await user.click(screen.getByRole('button', { name: 'Ukryj menu' }));
@@ -127,12 +129,14 @@ describe('Worker navigation', () => {
 		await openDashboardAs('admin', 'null');
 
 		const options = screen.getAllByRole('option').map((option) => option.textContent?.trim());
+
 		expect(options).toEqual(['Kraków, ul. Floriańska', 'Gdańsk, ul. Długa', 'Wszystkie']);
 	});
 
 	it('remembers the restaurant an admin chooses', async () => {
 		const user = userEvent.setup();
 		const { backend } = await openDashboardAs('admin', 'null');
+
 		answerDashboard(backend, '2');
 
 		await user.selectOptions(
@@ -147,6 +151,7 @@ describe('Worker navigation', () => {
 	it('loads the open page again for the restaurant an admin chooses', async () => {
 		const user = userEvent.setup();
 		const { backend } = await openDashboardAs('admin', 'null');
+
 		answerDashboard(backend, '2');
 
 		await user.selectOptions(
@@ -182,6 +187,7 @@ describe('Worker navigation', () => {
 	it('logs out with the refresh token and opens the login page', async () => {
 		const user = userEvent.setup();
 		const { backend, navigation } = await openDashboardAs('manager');
+
 		backend.on('POST', '/employee/logout').reply(200, null);
 
 		await user.click(screen.getByRole('button', { name: 'Konto: Jan Kowalski' }));
@@ -198,6 +204,7 @@ describe('Worker navigation', () => {
 	it('ends the session and opens the login page even when the backend cannot log out', async () => {
 		const user = userEvent.setup();
 		const { backend, navigation } = await openDashboardAs('manager');
+
 		backend.on('POST', '/employee/logout').reply(500, null);
 
 		await user.click(screen.getByRole('button', { name: 'Konto: Jan Kowalski' }));
@@ -211,6 +218,7 @@ describe('Worker navigation', () => {
 	it('opens the login page once when the logout is rejected as an expired session', async () => {
 		const user = userEvent.setup();
 		const { backend, navigation } = await openDashboardAs('manager');
+
 		backend.on('POST', '/employee/logout').reply(401, null);
 
 		await user.click(screen.getByRole('button', { name: 'Konto: Jan Kowalski' }));

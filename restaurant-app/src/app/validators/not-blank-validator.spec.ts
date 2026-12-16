@@ -12,6 +12,7 @@ describe('notBlankValidator', () => {
 		[' jkowalski ', 'text with spaces around it, which is left as it is'],
 		['Jan Kowalski', 'text with a space inside'],
 	];
+
 	accepted.forEach(([value, description]) => {
 		it(`accepts ${JSON.stringify(value)}, ${description}`, () => {
 			const result = validate(value);
@@ -29,6 +30,7 @@ describe('notBlankValidator', () => {
 		[null, 'a missing value'],
 		[undefined, 'an undefined value'],
 	];
+
 	rejected.forEach(([value, description]) => {
 		it(`rejects ${JSON.stringify(value)}, ${description}`, () => {
 			const result = validate(value);

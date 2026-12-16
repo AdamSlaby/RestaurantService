@@ -33,9 +33,11 @@ async function openInvoicesPage(totalElements = 2): Promise<FakeBackend> {
 			});
 		},
 	});
+
 	backend.on('GET', '/supply/unit/').reply(200, [{ id: 1, name: 'kg' }]);
 	backend.on('GET', '/menu/ingredient/map').reply(200, { 1: 'Mąka' });
 	backend.on('GET', '/supply/invoice/?nr=FV/11/2026').reply(200, anInvoice({ nr: 'FV/11/2026' }));
+
 	return backend;
 }
 
@@ -45,6 +47,7 @@ function bodies(backend: FakeBackend): unknown[] {
 
 function lastBody(backend: FakeBackend): unknown {
 	const all = bodies(backend);
+
 	return all[all.length - 1];
 }
 
@@ -97,6 +100,7 @@ describe('Invoices page', () => {
 
 		const rows = ['FV/12/2026', 'FV/11/2026'].map((nr) => {
 			const row = within(screen.getByRole('rowheader', { name: nr }).closest('tr')!);
+
 			return [
 				nr,
 				...row
@@ -105,6 +109,7 @@ describe('Invoices page', () => {
 					.map((cell) => cell.textContent?.replace(/\s+/g, ' ').trim()),
 			];
 		});
+
 		expect(rows).toEqual([
 			['FV/12/2026', '14 grudnia 2026', 'Hurtownia Smak', '61,50 zł'],
 			['FV/11/2026', '30 listopada 2026', 'Piekarnia Rogal', '120,00 zł'],
@@ -177,6 +182,7 @@ describe('Invoices page', () => {
 	it("clears the issue date's sort arrow when sorting by price", async () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
+
 		await sortBy(user, backend, 'Data wystawienia');
 
 		await sortBy(user, backend, 'Cena');
@@ -188,6 +194,7 @@ describe('Invoices page', () => {
 	it('keeps the sort when another page is loaded', async () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage(25);
+
 		await sortBy(user, backend, 'Data wystawienia');
 
 		await goToPage(user, backend, '2');
@@ -198,6 +205,7 @@ describe('Invoices page', () => {
 	it('keeps the sort when searching', async () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
+
 		await sortBy(user, backend, 'Data wystawienia');
 
 		await search(user, backend);
@@ -208,6 +216,7 @@ describe('Invoices page', () => {
 	it('goes back to the first page of the pagination after a search', async () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage(25);
+
 		await goToPage(user, backend, '2');
 
 		await search(user, backend);
@@ -219,6 +228,7 @@ describe('Invoices page', () => {
 	it('goes back to the first page on Reset', async () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage(25);
+
 		await user.type(screen.getByPlaceholderText('Numer faktury'), 'FV/12');
 		await goToPage(user, backend, '2');
 
@@ -231,6 +241,7 @@ describe('Invoices page', () => {
 	it('stops sorting and clears the sort arrow on Reset', async () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
+
 		await sortBy(user, backend, 'Data wystawienia');
 
 		await reset(user, backend);
@@ -262,6 +273,7 @@ describe('Invoices page', () => {
 	it('closes the invoice details and keeps the list', async () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
+
 		await user.click(screen.getByRole('button', { name: 'Edytuj fakturę FV/11/2026' }));
 		await backend.settled();
 

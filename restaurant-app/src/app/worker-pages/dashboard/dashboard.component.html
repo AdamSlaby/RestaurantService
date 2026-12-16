@@ -2,13 +2,13 @@
 	<div class="col-lg-6 col-xl-3 pb-3">
 		<div class="bg-white p-2" style="border-radius: 10px">
 			<div>
-				<fa-icon class="me-2" [icon]="faClock"></fa-icon>
+				<fa-icon class="me-2" [icon]="faClock" />
 				<span>Stan na godzinę {{ lastUpdateTime | zonedTime: 'time' }}</span>
 			</div>
 			<hr class="my-2" />
 			<div>
 				<div class="float-start">
-					<fa-icon style="font-size: 36px; color: #79e879" [icon]="faCoins"></fa-icon>
+					<fa-icon style="font-size: 36px; color: #79e879" [icon]="faCoins" />
 				</div>
 				<div class="float-end">
 					<div class="d-block">
@@ -23,7 +23,7 @@
 			<hr class="my-2" />
 			<div>
 				<div (click)="getDailyIncome()" class="d-inline-block" style="cursor: pointer">
-					<fa-icon class="me-2" [icon]="faArrowsRotate"></fa-icon>
+					<fa-icon class="me-2" [icon]="faArrowsRotate" />
 					<span>Zaktualizuj</span>
 				</div>
 			</div>
@@ -33,13 +33,13 @@
 	<div class="col-lg-6 col-xl-3 pb-3">
 		<div class="bg-white p-2" style="border-radius: 10px">
 			<div>
-				<fa-icon class="me-2" [icon]="faClock"></fa-icon>
+				<fa-icon class="me-2" [icon]="faClock" />
 				<span>Stan na godzinę {{ lastUpdateTime | zonedTime: 'time' }}</span>
 			</div>
 			<hr class="my-2" />
 			<div>
 				<div class="float-start">
-					<fa-icon style="font-size: 36px; color: silver" [icon]="faCartPlus"></fa-icon>
+					<fa-icon style="font-size: 36px; color: silver" [icon]="faCartPlus" />
 				</div>
 				<div class="float-end">
 					<div class="d-block">
@@ -54,7 +54,7 @@
 			<hr class="my-2" />
 			<div>
 				<div (click)="getDailyOrdersAmount()" class="d-inline-block" style="cursor: pointer">
-					<fa-icon class="me-2" [icon]="faArrowsRotate"></fa-icon>
+					<fa-icon class="me-2" [icon]="faArrowsRotate" />
 					<span>Zaktualizuj</span>
 				</div>
 			</div>
@@ -64,13 +64,13 @@
 	<div class="col-lg-6 col-xl-3 pb-3">
 		<div class="bg-white p-2" style="border-radius: 10px">
 			<div>
-				<fa-icon class="me-2" [icon]="faClock"></fa-icon>
+				<fa-icon class="me-2" [icon]="faClock" />
 				<span>Stan na godzinę {{ lastUpdateTime | zonedTime: 'time' }}</span>
 			</div>
 			<hr class="my-2" />
 			<div>
 				<div class="float-start">
-					<fa-icon style="font-size: 36px; color: #f6f679" [icon]="faBowlFood"></fa-icon>
+					<fa-icon style="font-size: 36px; color: #f6f679" [icon]="faBowlFood" />
 				</div>
 				<div class="float-end">
 					<div class="d-block">
@@ -85,7 +85,7 @@
 			<hr class="my-2" />
 			<div>
 				<div (click)="getDailyMealsAmount()" class="d-inline-block" style="cursor: pointer">
-					<fa-icon class="me-2" [icon]="faArrowsRotate"></fa-icon>
+					<fa-icon class="me-2" [icon]="faArrowsRotate" />
 					<span>Zaktualizuj</span>
 				</div>
 			</div>
@@ -95,13 +95,13 @@
 	<div class="col-lg-6 col-xl-3 pb-3">
 		<div class="bg-white p-2" style="border-radius: 10px">
 			<div>
-				<fa-icon class="me-2" [icon]="faClock"></fa-icon>
+				<fa-icon class="me-2" [icon]="faClock" />
 				<span>Stan na godzinę {{ lastUpdateTime | zonedTime: 'time' }}</span>
 			</div>
 			<hr class="my-2" />
 			<div>
 				<div class="float-start">
-					<fa-icon style="font-size: 36px; color: lightcoral" [icon]="faHourglassStart"></fa-icon>
+					<fa-icon style="font-size: 36px; color: lightcoral" [icon]="faHourglassStart" />
 				</div>
 				<div class="float-end">
 					<div class="d-block">
@@ -116,7 +116,7 @@
 			<hr class="my-2" />
 			<div>
 				<div (click)="getDailyActiveOrdersAmount()" class="d-inline-block" style="cursor: pointer">
-					<fa-icon class="me-2" [icon]="faArrowsRotate"></fa-icon>
+					<fa-icon class="me-2" [icon]="faArrowsRotate" />
 					<span>Zaktualizuj</span>
 				</div>
 			</div>
@@ -166,7 +166,7 @@
 										(click)="open(content, dish, j)"
 										style="color: green; cursor: pointer"
 										[icon]="faCheck"
-									></fa-icon>
+									/>
 								</td>
 							</tr>
 						</ng-container>
@@ -190,8 +190,7 @@
 				[yAxisLabel]="chartData[0].Ylabel"
 				[timeline]="true"
 				[results]="chartData"
-			>
-			</ngx-charts-line-chart>
+			/>
 		</div>
 	</div>
 

@@ -45,7 +45,7 @@ export class OrderFormComponent implements OnInit, AfterViewInit {
 	faCreditCard = faCreditCard;
 	faPaypal = faPaypal;
 	loading = false;
-	isSuccessful: boolean = true;
+	isSuccessful = true;
 	availableCities: string[] = [];
 	orderForm = this.fb.group({
 		firstName: ['', [Validators.required, Validators.pattern(RegexPattern.NAME)]],
@@ -72,7 +72,8 @@ export class OrderFormComponent implements OnInit, AfterViewInit {
 	) {}
 
 	ngOnInit(): void {
-		let restaurantId = sessionStorage.getItem('restaurantId');
+		const restaurantId = sessionStorage.getItem('restaurantId');
+
 		this.restaurantService.getRestaurantShortInfo(restaurantId).subscribe(
 			(data) => {
 				this.availableCities = [];
@@ -86,9 +87,12 @@ export class OrderFormComponent implements OnInit, AfterViewInit {
 
 	ngAfterViewInit() {
 		this.route.fragment.subscribe((fragment) => {
-			let orderForm = document.getElementById('orderForm');
+			const orderForm = document.getElementById('orderForm');
+
 			setTimeout(() => {
-				if (orderForm) orderForm.scrollIntoView();
+				if (orderForm) {
+					orderForm.scrollIntoView();
+				}
 			}, 1);
 		});
 	}
@@ -102,9 +106,12 @@ export class OrderFormComponent implements OnInit, AfterViewInit {
 		this.paymentError = null;
 		this.acceptedOrderId = null;
 		this.loading = true;
-		let orders: Order[] = [];
+
+		const orders: Order[] = [];
+
 		this.basketService.basket.forEach((el) => orders.push(el));
-		let onlineOrder: OnlineOrder = {
+
+		const onlineOrder: OnlineOrder = {
 			name: this.orderForm.get('firstName')?.value,
 			surname: this.orderForm.get('surname')?.value,
 			email: this.orderForm.get('email')?.value,
@@ -121,11 +128,13 @@ export class OrderFormComponent implements OnInit, AfterViewInit {
 			},
 			orders: orders,
 		};
+
 		this.loading = true;
 		this.orderService.reserveOrder(onlineOrder).subscribe(
 			(data) => {
 				this.loading = false;
 				this.isSuccessful = true;
+
 				if (onlineOrder.paymentMethod === PaymentMethod.PAYPAL) {
 					this.paymentService.payPayPal(data).subscribe(
 						(link) => {
@@ -183,6 +192,7 @@ export class OrderFormComponent implements OnInit, AfterViewInit {
 		try {
 			const body = typeof error.error === 'string' ? JSON.parse(error.error) : error.error;
 			const message = body ? Object.values(body)[0] : undefined;
+
 			return typeof message === 'string' ? message : PAYMENT_ERROR;
 		} catch {
 			return PAYMENT_ERROR;

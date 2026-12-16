@@ -17,7 +17,7 @@ export class NewsFeedComponent implements OnInit, AfterViewInit {
 	newsPage!: number;
 	pageNr!: number;
 	newsFeed!: NewsInfo[];
-	isLastPage: boolean = false;
+	isLastPage = false;
 
 	constructor(private newsService: NewsService) {}
 
@@ -27,7 +27,9 @@ export class NewsFeedComponent implements OnInit, AfterViewInit {
 	}
 
 	ngAfterViewInit(): void {
-		if (this.newsFeed) this.removeBorder();
+		if (this.newsFeed) {
+			this.removeBorder();
+		}
 	}
 
 	getNewsList() {
@@ -35,7 +37,10 @@ export class NewsFeedComponent implements OnInit, AfterViewInit {
 			(data) => {
 				if (this.newsFeed) {
 					this.newsFeed = this.newsFeed.concat(data);
-				} else this.newsFeed = data;
+				} else {
+					this.newsFeed = data;
+				}
+
 				this.newsFeed.forEach((el) => (el.date = new Date(el.date)));
 				this.isLastPage = data.length < NEWS_PAGE_SIZE;
 				console.log(data);
@@ -53,8 +58,11 @@ export class NewsFeedComponent implements OnInit, AfterViewInit {
 	}
 
 	removeBorder() {
-		let id = 'news-' + (this.newsFeed.length - 1).toString();
-		let newsDiv = document.getElementById(id);
-		if (newsDiv) newsDiv.classList.remove('border-bottom');
+		const id = 'news-' + (this.newsFeed.length - 1).toString();
+		const newsDiv = document.getElementById(id);
+
+		if (newsDiv) {
+			newsDiv.classList.remove('border-bottom');
+		}
 	}
 }

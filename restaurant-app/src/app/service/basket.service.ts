@@ -11,18 +11,18 @@ import { Order } from '../model/order/order';
 export class BasketService {
 	private _basket = new Map<number, Order>();
 	private _dishes: DishOrderView[] = [];
-	private _dishes$ = new BehaviorSubject<ReadonlyArray<DishOrderView>>(this.dishes);
+	private _dishes$ = new BehaviorSubject<readonly DishOrderView[]>(this.dishes);
 	private _basket$ = new BehaviorSubject<ReadonlyMap<number, Order>>(this.basket);
 
 	get basket(): ReadonlyMap<number, Order> {
 		return this._basket;
 	}
 
-	get dishes(): ReadonlyArray<DishOrderView> {
+	get dishes(): readonly DishOrderView[] {
 		return this._dishes;
 	}
 
-	get dishes$(): Observable<ReadonlyArray<DishOrderView>> {
+	get dishes$(): Observable<readonly DishOrderView[]> {
 		return this._dishes$.asObservable();
 	}
 
@@ -37,9 +37,11 @@ export class BasketService {
 
 	addOrder(dish: DishOrderView) {
 		if (this.basket.has(dish.id)) {
-			let order = this.basket.get(dish.id);
+			const order = this.basket.get(dish.id);
+
 			if (order) {
-				let price = order.price / order.amount;
+				const price = order.price / order.amount;
+
 				order.amount += dish.amount;
 				order.price += dish.amount * price;
 			}
@@ -51,6 +53,7 @@ export class BasketService {
 				price: dish.price * dish.amount,
 			});
 		}
+
 		this.notifyBasketChange();
 	}
 

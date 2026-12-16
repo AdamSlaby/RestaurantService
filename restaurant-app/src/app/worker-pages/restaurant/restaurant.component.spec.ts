@@ -15,6 +15,7 @@ async function openRestaurantPage(details = aRestaurantDetails()): Promise<FakeB
 			replies.on('GET', '/restaurant/details/1').reply(200, details);
 		},
 	});
+
 	return backend;
 }
 
@@ -23,6 +24,7 @@ const UPDATE = '/restaurant/1';
 /** Hours and minutes shown by a day's opening or closing time picker. */
 function timeShown(groupName: string): string {
 	const picker = within(screen.getByRole('group', { name: groupName }));
+
 	return [picker.getByRole('textbox', { name: 'Hours' }), picker.getByRole('textbox', { name: 'Minutes' })]
 		.map((field) => (field as HTMLInputElement).value)
 		.join(':');
@@ -82,6 +84,7 @@ function valueOf(label: string): string {
 /** Clears the field and types `value` into it, unless it is empty. */
 async function retype(user: User, label: string, value: string): Promise<void> {
 	await user.clear(screen.getByLabelText(label));
+
 	if (value !== '') {
 		await user.type(screen.getByLabelText(label), value);
 	}
@@ -191,6 +194,7 @@ describe('Restaurant page', () => {
 				],
 			}),
 		);
+
 		backend.on('PUT', UPDATE).reply(200, null);
 
 		await user.click(screen.getByRole('button', { name: 'Zapisz' }));
@@ -201,6 +205,7 @@ describe('Restaurant page', () => {
 			.map(
 				(request) => (request.body as { openingHours: { fromHour: string; toHour: string }[] }).openingHours[0],
 			);
+
 		expect(monday.map((day) => [day.fromHour, day.toHour])).toEqual([
 			['2026-12-15T08:30:00.000Z', '2026-12-15T23:15:00.000Z'],
 		]);
@@ -245,6 +250,7 @@ describe('Restaurant page', () => {
 	it('sends the changed restaurant with its opening hours and tables', async () => {
 		const user = userEvent.setup();
 		const backend = await openRestaurantPage();
+
 		backend.on('PUT', UPDATE).reply(200, null);
 
 		await retype(user, 'E-mail:', 'kontakt@restauracja.example');
@@ -271,6 +277,7 @@ describe('Restaurant page', () => {
 	it('confirms that the restaurant was saved', async () => {
 		const user = userEvent.setup();
 		const backend = await openRestaurantPage();
+
 		backend.on('PUT', UPDATE).reply(200, null);
 
 		await save(user, backend);
@@ -281,6 +288,7 @@ describe('Restaurant page', () => {
 	it("shows the backend's message under the address field it rejects", async () => {
 		const user = userEvent.setup();
 		const backend = await openRestaurantPage();
+
 		backend.on('PUT', UPDATE).reply(400, { 'address.houseNr': 'Numer domu jest zbyt długi' });
 
 		await save(user, backend);
@@ -291,6 +299,7 @@ describe('Restaurant page', () => {
 	it('shows the form error and no confirmation when the backend rejects the restaurant', async () => {
 		const user = userEvent.setup();
 		const backend = await openRestaurantPage();
+
 		backend.on('PUT', UPDATE).reply(400, { email: 'Podany email jest za długi' });
 
 		await save(user, backend);
@@ -302,6 +311,7 @@ describe('Restaurant page', () => {
 	it('adds a table with the seats the backend gives it', async () => {
 		const user = userEvent.setup();
 		const backend = await openRestaurantPage();
+
 		backend.on('GET', '/restaurant/table?seats=6&restaurantId=1').reply(200, { id: 3, seatsNr: 6 });
 
 		await user.type(screen.getByPlaceholderText('Wpisz liczbę miejsc'), '6');
@@ -314,6 +324,7 @@ describe('Restaurant page', () => {
 	it('removes a table at once through the backend', async () => {
 		const user = userEvent.setup();
 		const backend = await openRestaurantPage();
+
 		backend.on('DELETE', '/restaurant/table?tableId=1&restaurantId=1').reply(200, null);
 
 		await user.click(screen.getByRole('button', { name: 'Usuń stolik nr 1' }));
@@ -325,6 +336,7 @@ describe('Restaurant page', () => {
 
 	it('empties the form for a new restaurant', async () => {
 		const user = userEvent.setup();
+
 		await openRestaurantPage();
 
 		await startNewRestaurant(user);
@@ -336,6 +348,7 @@ describe('Restaurant page', () => {
 	it('sends a new restaurant to the backend', async () => {
 		const user = userEvent.setup();
 		const backend = await openRestaurantPage();
+
 		backend.on('POST', ADD).reply(200, null);
 		await startNewRestaurant(user);
 
@@ -357,6 +370,7 @@ describe('Restaurant page', () => {
 
 	it("goes back to the restaurant's own data from a new restaurant", async () => {
 		const user = userEvent.setup();
+
 		await openRestaurantPage();
 		await startNewRestaurant(user);
 
@@ -368,6 +382,7 @@ describe('Restaurant page', () => {
 	it("shows the backend's message under the opening hour it rejects", async () => {
 		const user = userEvent.setup();
 		const backend = await openRestaurantPage();
+
 		backend.on('PUT', UPDATE).reply(400, { 'openingHours[0].fromHour': 'Godzina otwrcia jest wymagana' });
 
 		await save(user, backend);
@@ -377,6 +392,7 @@ describe('Restaurant page', () => {
 
 	it('starts a new restaurant with its own empty opening hours', async () => {
 		const user = userEvent.setup();
+
 		await openRestaurantPage();
 
 		await startNewRestaurant(user);
@@ -387,6 +403,7 @@ describe('Restaurant page', () => {
 	it('sends a new restaurant without an id and with its own seven days of opening hours', async () => {
 		const user = userEvent.setup();
 		const backend = await openRestaurantPage();
+
 		backend.on('POST', ADD).reply(200, null);
 		await startNewRestaurant(user);
 
@@ -399,6 +416,7 @@ describe('Restaurant page', () => {
 				(request) =>
 					request.body as { restaurantId: unknown; openingHours: { weekDayNr: number; fromHour: unknown }[] },
 			);
+
 		expect(
 			sent.map((body) => [body.restaurantId, body.openingHours.map((day) => [day.weekDayNr, day.fromHour])]),
 		).toEqual([[null, [1, 2, 3, 4, 5, 6, 7].map((day) => [day, null])]]);
@@ -407,6 +425,7 @@ describe('Restaurant page', () => {
 	it('empties the form and keeps the confirmation after a new restaurant is saved', async () => {
 		const user = userEvent.setup();
 		const backend = await openRestaurantPage();
+
 		backend.on('POST', ADD).reply(200, null);
 		backend.on('GET', ALL_RESTAURANTS).reply(200, [aRestaurantShortInfo()]);
 		await startNewRestaurant(user);
@@ -421,6 +440,7 @@ describe('Restaurant page', () => {
 	it('creates nothing more when the emptied new-restaurant form is saved again', async () => {
 		const user = userEvent.setup();
 		const backend = await openRestaurantPage();
+
 		backend.on('POST', ADD).reply(200, null);
 		await startNewRestaurant(user);
 		await fill(user, GDANSK);
@@ -434,6 +454,7 @@ describe('Restaurant page', () => {
 	it("loads the worker menu's restaurant list again after a new restaurant is saved", async () => {
 		const user = userEvent.setup();
 		const backend = await openRestaurantPage();
+
 		backend.on('POST', ADD).reply(200, null);
 		await startNewRestaurant(user);
 		await fill(user, GDANSK);
@@ -446,6 +467,7 @@ describe('Restaurant page', () => {
 	it('sends the restaurant once when Zapisz is clicked twice in quick succession', async () => {
 		const user = userEvent.setup({ delay: null });
 		const backend = await openRestaurantPage();
+
 		backend.on('PUT', UPDATE).reply(200, null);
 
 		await user.dblClick(screen.getByRole('button', { name: 'Zapisz' }));
@@ -467,6 +489,7 @@ describe('Restaurant page', () => {
 
 	it('lets an admin seeing all restaurants add a new one but not edit', async () => {
 		const user = userEvent.setup();
+
 		await openRestaurantPageForAllRestaurants();
 
 		await startNewRestaurant(user);

@@ -15,7 +15,9 @@ const UPDATE_EMPLOYEE = '/employee/1';
 /** A local day as yyyy-mm-dd, `offset` days from today: FullCalendar always opens on the real current week, so shifts are placed today. */
 function dayIso(offset = 0): string {
 	const day = new Date();
+
 	day.setDate(day.getDate() + offset);
+
 	return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
 }
 
@@ -101,33 +103,40 @@ async function openEmployeesPage(): Promise<FakeBackend> {
 			});
 		},
 	});
+
 	return backend;
 }
 
 async function openEmployeeDetails(user: User, employee: EmployeeInfoReply = anEmployeeInfo()): Promise<FakeBackend> {
 	const backend = await openEmployeesPage();
+
 	backend.on('GET', '/employee/info/1').reply(200, employee);
 	await user.click(screen.getByRole('button', { name: 'Edytuj: Jan Kowalski' }));
 	await backend.settled();
+
 	return backend;
 }
 
 /** The empty form is ready once it has set the new employee to active. */
 async function openNewEmployeeForm(user: User): Promise<FakeBackend> {
 	const backend = await openEmployeesPage();
+
 	await user.click(screen.getByRole('button', { name: 'Dodaj nowego pracownika' }));
 	await waitFor(() => screen.getByRole('radio', { name: 'TAK', checked: true }));
+
 	return backend;
 }
 
 async function choose(user: User, listLabel: string, option: string): Promise<void> {
 	const list = screen.getByRole('combobox', { name: listLabel });
+
 	await user.selectOptions(list, within(list).getByRole('option', { name: option }));
 }
 
 /** Fills the text fields with `values`; an empty value leaves the field empty. */
 async function fillTextFields(user: User, values: TextValues): Promise<void> {
 	const fields = Object.keys(values) as (keyof TextValues)[];
+
 	for (const field of fields.filter((name) => values[name] !== '')) {
 		await user.type(screen.getByLabelText(LABELS[field]), values[field]);
 	}
@@ -136,7 +145,9 @@ async function fillTextFields(user: User, values: TextValues): Promise<void> {
 /** Clears the field and types `value` into it, unless it is empty. */
 async function retype(user: User, label: string, value: string): Promise<void> {
 	const field = screen.getByLabelText(label);
+
 	await user.clear(field);
+
 	if (value !== '') {
 		await user.type(field, value);
 	}
@@ -153,6 +164,7 @@ function valueOf(label: string): string {
 
 function chosenOption(listLabel: string): string | undefined {
 	const list = screen.getByRole('combobox', { name: listLabel });
+
 	return within(list).getByRole('option', { selected: true }).textContent?.trim();
 }
 
@@ -208,6 +220,7 @@ function shiftDialog(): ReturnType<typeof within> {
 async function setTime(user: User, groupName: string, time: string): Promise<void> {
 	const picker = within(shiftDialog().getByRole('group', { name: groupName }));
 	const [hours, minutes] = time.split(':');
+
 	await user.clear(picker.getByRole('textbox', { name: 'Hours' }));
 	await user.type(picker.getByRole('textbox', { name: 'Hours' }), hours);
 	await user.clear(picker.getByRole('textbox', { name: 'Minutes' }));
@@ -226,12 +239,15 @@ async function submitShift(user: User, backend: FakeBackend, values: ShiftValues
 		await user.clear(shiftDialog().getByLabelText('Data rozpoczęcia'));
 		await user.type(shiftDialog().getByLabelText('Data rozpoczęcia'), values.date);
 	}
+
 	if (values.start !== '') {
 		await setTime(user, 'Godzina rozpoczęcia pracy', values.start);
 	}
+
 	if (values.end !== '') {
 		await setTime(user, 'Godzina zakończenia pracy', values.end);
 	}
+
 	await user.click(shiftDialog().getByRole('button', { name: 'Dodaj' }));
 	await backend.settled();
 }
@@ -274,6 +290,7 @@ describe('Employee details', () => {
 
 	it('names the button that closes the details', async () => {
 		const user = userEvent.setup();
+
 		await openEmployeeDetails(user);
 
 		expect(screen.queryByRole('button', { name: 'Zamknij informacje o pracowniku' })).not.toBeNull();
@@ -281,6 +298,7 @@ describe('Employee details', () => {
 
 	it('names the date-picker buttons after their fields', async () => {
 		const user = userEvent.setup();
+
 		await openEmployeeDetails(user);
 
 		expect(screen.queryByRole('button', { name: 'Wybierz datę zatrudnienia' })).not.toBeNull();
@@ -289,15 +307,18 @@ describe('Employee details', () => {
 
 	it('names the active-employee choice, and the dismissal date only by its own label', async () => {
 		const user = userEvent.setup();
+
 		await openEmployeeDetails(user);
 
 		const choice = within(screen.getByRole('radiogroup', { name: 'Pracownik aktywny:' }));
+
 		expect(choice.getAllByRole('radio').length).toBe(2);
 		expect(screen.queryByRole('textbox', { name: 'Data zwolnienia:' })).not.toBeNull();
 	});
 
 	it('names the workstation and restaurant lists by their labels', async () => {
 		const user = userEvent.setup();
+
 		await openEmployeeDetails(user);
 
 		expect(screen.queryByRole('combobox', { name: 'Stanowisko pracy:' })).not.toBeNull();
@@ -306,6 +327,7 @@ describe('Employee details', () => {
 
 	it("names a shift's edit and remove buttons after its hours", async () => {
 		const user = userEvent.setup();
+
 		await openEmployeeDetails(
 			user,
 			anEmployeeInfo({
@@ -319,11 +341,13 @@ describe('Employee details', () => {
 
 	it("names the shift dialog's date button and time pickers", async () => {
 		const user = userEvent.setup();
+
 		await openEmployeeDetails(user);
 
 		await user.click(screen.getByRole('button', { name: 'Dodaj godziny pracy' }));
 
 		const dialog = within(screen.getByRole('dialog'));
+
 		expect(dialog.queryByRole('button', { name: 'Wybierz datę rozpoczęcia' })).not.toBeNull();
 		expect(dialog.queryByRole('group', { name: 'Godzina rozpoczęcia pracy' })).not.toBeNull();
 		expect(dialog.queryByRole('group', { name: 'Godzina zakończenia pracy' })).not.toBeNull();
@@ -392,6 +416,7 @@ describe('Employee details', () => {
 			user,
 			anEmployeeInfo({ employmentDate: '2024-03-01', dismissalDate: '2024-06-30' }),
 		);
+
 		backend.on('PUT', UPDATE_EMPLOYEE).reply(200, null);
 
 		await save(user, backend);
@@ -400,6 +425,7 @@ describe('Employee details', () => {
 			.requests('PUT', UPDATE_EMPLOYEE)
 			.map((request) => request.body as { employmentDate: string; dismissalDate: string })
 			.map((body) => [body.employmentDate, body.dismissalDate]);
+
 		expect(days).toEqual([['2024-03-01T00:00:00.000Z', '2024-06-30T00:00:00.000Z']]);
 	});
 
@@ -414,6 +440,7 @@ describe('Employee details', () => {
 	it('keeps an inactive employee inactive when other details are saved', async () => {
 		const user = userEvent.setup();
 		const backend = await openEmployeeDetails(user, anEmployeeInfo({ active: false }));
+
 		backend.on('PUT', UPDATE_EMPLOYEE).reply(200, null);
 
 		await retype(user, 'Numer telefonu', '987654321');
@@ -422,6 +449,7 @@ describe('Employee details', () => {
 		const sent = backend
 			.requests('PUT', UPDATE_EMPLOYEE)
 			.map((request) => (request.body as { active: boolean }).active);
+
 		expect(sent).toEqual([false]);
 	});
 
@@ -465,6 +493,7 @@ describe('Employee details', () => {
 	it('sends a new employee to the backend as active, with the dates as UTC midnight', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewEmployeeForm(user);
+
 		backend.on('POST', ADD_EMPLOYEE).reply(200, { username: 'anowak', password: 'Haslo-123' });
 
 		await fillTextFields(user, NEW_EMPLOYEE);
@@ -493,6 +522,7 @@ describe('Employee details', () => {
 	it("shows the new employee's username and password from the backend", async () => {
 		const user = userEvent.setup();
 		const backend = await openNewEmployeeForm(user);
+
 		backend.on('POST', ADD_EMPLOYEE).reply(200, { username: 'anowak', password: 'Haslo-123' });
 
 		await fillTextFields(user, NEW_EMPLOYEE);
@@ -506,6 +536,7 @@ describe('Employee details', () => {
 	it("sends an existing employee's changed details to the backend", async () => {
 		const user = userEvent.setup();
 		const backend = await openEmployeeDetails(user);
+
 		backend.on('PUT', UPDATE_EMPLOYEE).reply(200, null);
 
 		await retype(user, 'Nazwisko', 'Nowak-Kowalska');
@@ -536,6 +567,7 @@ describe('Employee details', () => {
 	it("confirms that an existing employee's details were saved", async () => {
 		const user = userEvent.setup();
 		const backend = await openEmployeeDetails(user);
+
 		backend.on('PUT', UPDATE_EMPLOYEE).reply(200, null);
 
 		await retype(user, 'Nazwisko', 'Nowak');
@@ -547,6 +579,7 @@ describe('Employee details', () => {
 	it("shows the backend's message under the field it rejects", async () => {
 		const user = userEvent.setup();
 		const backend = await openEmployeeDetails(user);
+
 		backend.on('PUT', UPDATE_EMPLOYEE).reply(400, { accountNr: 'Podany numer konta bankowego jest nieprawidłowy' });
 
 		await save(user, backend);
@@ -557,6 +590,7 @@ describe('Employee details', () => {
 	it('shows the form error and no confirmation when the backend rejects the employee', async () => {
 		const user = userEvent.setup();
 		const backend = await openEmployeeDetails(user);
+
 		backend
 			.on('PUT', UPDATE_EMPLOYEE)
 			.reply(404, { restaurantId: 'Restauracja o podanym identyfikatorze nie istnieje' });
@@ -570,6 +604,7 @@ describe('Employee details', () => {
 	it("shows the backend's message under the PESEL when the backend rejects it", async () => {
 		const user = userEvent.setup();
 		const backend = await openEmployeeDetails(user);
+
 		backend.on('PUT', UPDATE_EMPLOYEE).reply(400, { pesel: 'Podany pesel jest nieprawidłowy' });
 
 		await save(user, backend);
@@ -580,6 +615,7 @@ describe('Employee details', () => {
 	it("shows the backend's message under the first name when the backend rejects it", async () => {
 		const user = userEvent.setup();
 		const backend = await openEmployeeDetails(user);
+
 		backend.on('PUT', UPDATE_EMPLOYEE).reply(400, { name: 'Podane imię jest nieprawidłowe' });
 
 		await save(user, backend);
@@ -589,6 +625,7 @@ describe('Employee details', () => {
 
 	it('closes the details and keeps the employees list', async () => {
 		const user = userEvent.setup();
+
 		await openEmployeeDetails(user);
 
 		await user.click(screen.getByRole('button', { name: 'Zamknij informacje o pracowniku' }));
@@ -604,6 +641,7 @@ describe('Employee schedule', () => {
 	it('sends a new shift with its wall-clock times written as UTC', async () => {
 		const user = userEvent.setup();
 		const backend = await openEmployeeDetails(user);
+
 		backend
 			.on('POST', ADD_SHIFT)
 			.reply(200, aShift({ id: 8, startShift: `${TODAY}T08:00:00`, endShift: `${TODAY}T12:30:00` }));
@@ -623,6 +661,7 @@ describe('Employee schedule', () => {
 	it('shows the added shift in the calendar', async () => {
 		const user = userEvent.setup();
 		const backend = await openEmployeeDetails(user);
+
 		backend
 			.on('POST', ADD_SHIFT)
 			.reply(200, aShift({ id: 8, startShift: `${TODAY}T08:00:00`, endShift: `${TODAY}T12:30:00` }));
@@ -636,6 +675,7 @@ describe('Employee schedule', () => {
 	it('closes the shift dialog once the shift is added', async () => {
 		const user = userEvent.setup();
 		const backend = await openEmployeeDetails(user);
+
 		backend
 			.on('POST', ADD_SHIFT)
 			.reply(200, aShift({ id: 8, startShift: `${TODAY}T08:00:00`, endShift: `${TODAY}T12:30:00` }));
@@ -663,6 +703,7 @@ describe('Employee schedule', () => {
 	it("shows the backend's message in the dialog when the shift overlaps another", async () => {
 		const user = userEvent.setup();
 		const backend = await openEmployeeDetails(user);
+
 		backend.on('POST', ADD_SHIFT).reply(400, { startShift: SHIFT_TAKEN });
 
 		await user.click(screen.getByRole('button', { name: 'Dodaj godziny pracy' }));
@@ -674,6 +715,7 @@ describe('Employee schedule', () => {
 	it("shows a rejected shift's form error only in the dialog", async () => {
 		const user = userEvent.setup();
 		const backend = await openEmployeeDetails(user);
+
 		backend.on('POST', ADD_SHIFT).reply(400, { startShift: SHIFT_TAKEN });
 
 		await user.click(screen.getByRole('button', { name: 'Dodaj godziny pracy' }));
@@ -686,6 +728,7 @@ describe('Employee schedule', () => {
 	it("opens the shift dialog without the employee form's errors", async () => {
 		const user = userEvent.setup();
 		const backend = await openEmployeeDetails(user);
+
 		backend.on('PUT', UPDATE_EMPLOYEE).reply(400, { accountNr: 'Podany numer konta bankowego jest nieprawidłowy' });
 
 		await save(user, backend);
@@ -697,12 +740,14 @@ describe('Employee schedule', () => {
 
 	it("opens the edit dialog with the shift's date and hours", async () => {
 		const user = userEvent.setup();
+
 		await openDetailsWithShiftToday(user);
 
 		await user.click(screen.getByRole('button', { name: 'Edytuj godziny pracy: 10:00 - 18:00' }));
 
 		const start = within(shiftDialog().getByRole('group', { name: 'Godzina rozpoczęcia pracy' }));
 		const end = within(shiftDialog().getByRole('group', { name: 'Godzina zakończenia pracy' }));
+
 		expect([
 			(shiftDialog().getByLabelText('Data rozpoczęcia') as HTMLInputElement).value,
 			(start.getByRole('textbox', { name: 'Hours' }) as HTMLInputElement).value,
@@ -715,6 +760,7 @@ describe('Employee schedule', () => {
 	it('sends the edited shift with its id and times', async () => {
 		const user = userEvent.setup();
 		const backend = await openDetailsWithShiftToday(user);
+
 		backend
 			.on('PUT', UPDATE_SHIFT)
 			.reply(200, aShift({ id: 7, startShift: `${TODAY}T10:00:00`, endShift: `${TODAY}T20:00:00` }));
@@ -734,6 +780,7 @@ describe('Employee schedule', () => {
 	it('shows the edited shift in the calendar instead of the old one', async () => {
 		const user = userEvent.setup();
 		const backend = await openDetailsWithShiftToday(user);
+
 		backend
 			.on('PUT', UPDATE_SHIFT)
 			.reply(200, aShift({ id: 7, startShift: `${TODAY}T10:00:00`, endShift: `${TODAY}T20:00:00` }));
@@ -748,6 +795,7 @@ describe('Employee schedule', () => {
 	it('asks the backend to remove the shift', async () => {
 		const user = userEvent.setup();
 		const backend = await openDetailsWithShiftToday(user);
+
 		backend.on('DELETE', '/employee/schedule/7').reply(200, null);
 
 		await user.click(screen.getByRole('button', { name: 'Usuń godziny pracy: 10:00 - 18:00' }));
@@ -759,6 +807,7 @@ describe('Employee schedule', () => {
 	it('takes the removed shift off the calendar', async () => {
 		const user = userEvent.setup();
 		const backend = await openDetailsWithShiftToday(user);
+
 		backend.on('DELETE', '/employee/schedule/7').reply(200, null);
 
 		await user.click(screen.getByRole('button', { name: 'Usuń godziny pracy: 10:00 - 18:00' }));
@@ -771,6 +820,7 @@ describe('Employee schedule', () => {
 	it('adds a new shift after the edit dialog was closed by a click outside it', async () => {
 		const user = userEvent.setup();
 		const backend = await openDetailsWithShiftToday(user);
+
 		backend
 			.on('POST', ADD_SHIFT)
 			.reply(200, aShift({ id: 8, startShift: `${TODAY}T19:00:00`, endShift: `${TODAY}T21:00:00` }));
@@ -793,6 +843,7 @@ describe('Employee schedule', () => {
 	it('opens the add dialog empty after a shift was edited', async () => {
 		const user = userEvent.setup();
 		const backend = await openDetailsWithShiftToday(user);
+
 		backend
 			.on('PUT', UPDATE_SHIFT)
 			.reply(200, aShift({ id: 7, startShift: `${TODAY}T10:00:00`, endShift: `${TODAY}T20:00:00` }));
@@ -803,6 +854,7 @@ describe('Employee schedule', () => {
 
 		const start = within(shiftDialog().getByRole('group', { name: 'Godzina rozpoczęcia pracy' }));
 		const end = within(shiftDialog().getByRole('group', { name: 'Godzina zakończenia pracy' }));
+
 		expect([
 			(shiftDialog().getByLabelText('Data rozpoczęcia') as HTMLInputElement).value,
 			(start.getByRole('textbox', { name: 'Hours' }) as HTMLInputElement).value,
@@ -813,6 +865,7 @@ describe('Employee schedule', () => {
 	it('edits the same shift again when a rejected edit is sent again', async () => {
 		const user = userEvent.setup();
 		const backend = await openDetailsWithShiftToday(user);
+
 		backend.on('PUT', UPDATE_SHIFT).reply(400, { startShift: SHIFT_TAKEN });
 
 		await user.click(screen.getByRole('button', { name: 'Edytuj godziny pracy: 10:00 - 18:00' }));
@@ -821,6 +874,7 @@ describe('Employee schedule', () => {
 		await backend.settled();
 
 		const edited = { id: '7', startShift: `${TODAY}T10:00:00.000Z`, endShift: `${TODAY}T20:00:00.000Z` };
+
 		expect(backend.requests('PUT', UPDATE_SHIFT).map((request) => request.body)).toEqual([edited, edited]);
 		expect(backend.requests('POST', ADD_SHIFT)).toEqual([]);
 	});

@@ -13,7 +13,7 @@
 					(click)="closeComponent()"
 					style="font-size: 1.5rem"
 				>
-					<fa-icon [icon]="faXmark"></fa-icon>
+					<fa-icon [icon]="faXmark" />
 				</button>
 			</div>
 		</div>
@@ -26,7 +26,7 @@
 						[src]="newsInfo.info.imageUrl"
 						alt="Aktualne zdjęcie wiadomości"
 					/>
-					<fa-icon *ngIf="this._newsId === -1" class="fa-9x" [icon]="faNewspaper"></fa-icon>
+					<fa-icon *ngIf="this._newsId === -1" class="fa-9x" [icon]="faNewspaper" />
 				</div>
 			</div>
 			<div class="col-xl-9">

@@ -66,16 +66,22 @@ export async function renderApp(
 ): Promise<RenderedApp> {
 	localStorage.clear();
 	sessionStorage.clear();
+
 	if (restaurantId !== null) {
 		sessionStorage.setItem('restaurantId', String(restaurantId));
 	}
+
 	Object.entries(session ?? {}).forEach(([key, value]) => localStorage.setItem(key, value));
+
 	if (windowWidth !== undefined) {
 		setWindowWidth(windowWidth);
 	}
+
 	const backend = new FakeBackend();
+
 	backend.on('GET', `/restaurant/info/${restaurantId}`).reply(200, aRestaurantInfo());
 	replies?.(backend);
+
 	const navigation = new FakePageNavigation();
 
 	const { fixture, navigate } = await render(AppComponent, {
@@ -90,14 +96,17 @@ export async function renderApp(
 			...(today ? [{ provide: NgbCalendar, useValue: new FixedCalendar(today) }] : []),
 		],
 	});
+
 	// Refresh the view whenever the Angular zone settles, as the running app does.
 	// Testing Library 11 does not switch this on itself.
 	fixture.autoDetectChanges();
 	// Dialogs and other ng-bootstrap widgets open and close at once, not after an animation.
 	TestBed.inject(NgbConfig).animation = false;
 	await navigate(url);
+
 	// A guard may start another navigation (a redirect) that the first one does not wait for.
 	const router = TestBed.inject(Router);
+
 	await waitFor(() => {
 		if (router.currentNavigation()) {
 			throw new Error('A navigation is still running');
@@ -117,7 +126,9 @@ export function expectNoUnansweredRequests(): void {
 function locationAt(path: string): () => SpyLocation {
 	return () => {
 		const location = new SpyLocation();
+
 		location.replaceState(path);
+
 		return location;
 	};
 }

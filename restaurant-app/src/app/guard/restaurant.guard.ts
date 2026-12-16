@@ -15,7 +15,10 @@ export class RestaurantGuard {
 	): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
 		if (!sessionStorage.getItem('restaurantId')) {
 			this.router.navigateByUrl('/');
+
 			return false;
-		} else return true;
+		} else {
+			return true;
+		}
 	}
 }

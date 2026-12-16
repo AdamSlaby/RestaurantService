@@ -26,11 +26,11 @@
 			<h4 class="text-center mb-4">Opcje</h4>
 			<div class="d-grid">
 				<button class="btn btn-outline-grey mb-3" (click)="addMeal(mealFormModal)">
-					<fa-icon class="me-2" [icon]="faPlus"></fa-icon>
+					<fa-icon class="me-2" [icon]="faPlus" />
 					<span>Dodaj nowy posiłek</span>
 				</button>
 				<button class="btn btn-outline-grey" (click)="addMealType(mealTypeForm)">
-					<fa-icon class="me-2" [icon]="faPlus"></fa-icon>
+					<fa-icon class="me-2" [icon]="faPlus" />
 					<span>Dodaj nowy typ dań</span>
 				</button>
 			</div>
@@ -68,7 +68,7 @@
 									[attr.aria-label]="'Zobacz pełne informacje: ' + meal.name"
 									(click)="editMeal(meal.id, mealFormModal)"
 								>
-									<fa-icon [icon]="faEye"></fa-icon>
+									<fa-icon [icon]="faEye" />
 								</button>
 								<button
 									type="button"
@@ -78,7 +78,7 @@
 									[attr.aria-label]="'Edytuj: ' + meal.name"
 									(click)="editMeal(meal.id, mealFormModal)"
 								>
-									<fa-icon [icon]="faPenToSquare"></fa-icon>
+									<fa-icon [icon]="faPenToSquare" />
 								</button>
 								<button
 									type="button"
@@ -88,7 +88,7 @@
 									[attr.aria-label]="'Usuń: ' + meal.name"
 									(click)="openRemoveModal(meal.id, removeMealForm)"
 								>
-									<fa-icon [icon]="faXmark"></fa-icon>
+									<fa-icon [icon]="faXmark" />
 								</button>
 							</td>
 						</tr>
@@ -102,7 +102,7 @@
 						[rotate]="true"
 						[boundaryLinks]="true"
 						(pageChange)="loadPage($event)"
-					></ngb-pagination>
+					/>
 				</div>
 			</div>
 		</div>
@@ -131,7 +131,7 @@
 										[attr.aria-label]="'Usuń z menu: ' + dish.name"
 										(click)="removeMealFromMenu(season.WINTER.toString(), type.name, dish.id)"
 									>
-										<fa-icon [icon]="faMinus"></fa-icon>
+										<fa-icon [icon]="faMinus" />
 									</button>
 									<span class="d-inline-block">{{ dish.name }}</span>
 								</div>
@@ -148,7 +148,7 @@
 										type="button"
 										[attr.aria-label]="'Dodaj do menu: ' + type.name"
 									>
-										<fa-icon [icon]="faPlus"></fa-icon>
+										<fa-icon [icon]="faPlus" />
 									</button>
 								</div>
 								<div
@@ -188,7 +188,7 @@
 										[attr.aria-label]="'Usuń z menu: ' + dish.name"
 										(click)="removeMealFromMenu(season.SPRING.toString(), type.name, dish.id)"
 									>
-										<fa-icon [icon]="faMinus"></fa-icon>
+										<fa-icon [icon]="faMinus" />
 									</button>
 									<span class="d-inline-block">{{ dish.name }}</span>
 								</div>
@@ -205,7 +205,7 @@
 										type="button"
 										[attr.aria-label]="'Dodaj do menu: ' + type.name"
 									>
-										<fa-icon [icon]="faPlus"></fa-icon>
+										<fa-icon [icon]="faPlus" />
 									</button>
 								</div>
 								<div
@@ -245,7 +245,7 @@
 										[attr.aria-label]="'Usuń z menu: ' + dish.name"
 										(click)="removeMealFromMenu(season.SUMMER.toString(), type.name, dish.id)"
 									>
-										<fa-icon [icon]="faMinus"></fa-icon>
+										<fa-icon [icon]="faMinus" />
 									</button>
 									<span class="d-inline-block">{{ dish.name }}</span>
 								</div>
@@ -262,7 +262,7 @@
 										type="button"
 										[attr.aria-label]="'Dodaj do menu: ' + type.name"
 									>
-										<fa-icon [icon]="faPlus"></fa-icon>
+										<fa-icon [icon]="faPlus" />
 									</button>
 								</div>
 								<div
@@ -302,7 +302,7 @@
 										[attr.aria-label]="'Usuń z menu: ' + dish.name"
 										(click)="removeMealFromMenu(season.AUTUMN.toString(), type.name, dish.id)"
 									>
-										<fa-icon [icon]="faMinus"></fa-icon>
+										<fa-icon [icon]="faMinus" />
 									</button>
 									<span class="d-inline-block">{{ dish.name }}</span>
 								</div>
@@ -319,7 +319,7 @@
 										type="button"
 										[attr.aria-label]="'Dodaj do menu: ' + type.name"
 									>
-										<fa-icon [icon]="faPlus"></fa-icon>
+										<fa-icon [icon]="faPlus" />
 									</button>
 								</div>
 								<div
@@ -372,7 +372,7 @@
 					type="button"
 					[attr.aria-label]="'Zmień nazwę typu: ' + type.name"
 				>
-					<fa-icon [icon]="faPenToSquare"></fa-icon>
+					<fa-icon [icon]="faPenToSquare" />
 				</button>
 			</div>
 			<div *ngIf="errors.has('type' + i)" class="invalid-feedback d-block">
@@ -384,7 +384,7 @@
 		<div class="input-group mb-2">
 			<input [(ngModel)]="typeName" type="text" class="form-control" placeholder="Wpisz nazwę nowego typu" />
 			<button (click)="addType()" class="btn btn-outline-grey" type="button" aria-label="Dodaj typ">
-				<fa-icon [icon]="faPlus"></fa-icon>
+				<fa-icon [icon]="faPlus" />
 			</button>
 		</div>
 		<div *ngIf="errors.has('type')" class="invalid-feedback d-block">
@@ -534,7 +534,7 @@
 							(click)="removeExistingIngredient(ingredient)"
 							[attr.aria-label]="'Usuń składnik ' + (i + 1)"
 						>
-							<fa-icon [icon]="faMinus"></fa-icon>
+							<fa-icon [icon]="faMinus" />
 						</button>
 						<input
 							class="form-control"
@@ -595,7 +595,7 @@
 							'Usuń składnik ' + (i + 1 + (chosenMealId !== -1 ? (meal?.ingredients?.length ?? 0) : 0))
 						"
 					>
-						<fa-icon [icon]="faMinus"></fa-icon>
+						<fa-icon [icon]="faMinus" />
 					</button>
 					<input
 						class="form-control"
@@ -673,7 +673,7 @@
 						class="btn btn-outline-success"
 						aria-label="Dodaj składnik"
 					>
-						<fa-icon [icon]="faPlus"></fa-icon>
+						<fa-icon [icon]="faPlus" />
 					</button>
 				</div>
 			</div>

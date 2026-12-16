@@ -16,6 +16,7 @@ describe('chosenRestaurantId', () => {
 		['an empty text', ''],
 		['nothing stored', null],
 	];
+
 	allRestaurants.forEach(([name, stored]) => {
 		it(`gives null for ${name}`, () => {
 			if (stored !== null) {

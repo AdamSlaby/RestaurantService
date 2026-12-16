@@ -13,7 +13,7 @@ import { ChartType } from '../../model/chart/chart-type';
 })
 export class StatisticsPageComponent implements OnInit {
 	chartOptions!: ChartOptions[];
-	chartId: number = 0;
+	chartId = 0;
 	charts = Object.values(ChartName);
 	chartLabels = CHART_LABELS;
 

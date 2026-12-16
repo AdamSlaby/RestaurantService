@@ -5,11 +5,11 @@
 			<div class="row m-0">
 				<div class="col-xl-3">
 					<div class="d-flex justify-content-center align-items-center">
-						<fa-icon class="fa-9x" [icon]="faInfo"></fa-icon>
+						<fa-icon class="fa-9x" [icon]="faInfo" />
 					</div>
 					<div class="d-flex justify-content-center align-items-center mt-5">
 						<button type="button" class="btn btn-outline-grey" (click)="addNewRestaurant()">
-							<fa-icon [icon]="faPlus"></fa-icon>
+							<fa-icon [icon]="faPlus" />
 							Dodaj nową restaurację
 						</button>
 					</div>
@@ -21,7 +21,7 @@
 							style="width: 214px"
 							[disabled]="!restaurantChosen"
 						>
-							<fa-icon [icon]="faPenToSquare"></fa-icon>
+							<fa-icon [icon]="faPenToSquare" />
 							Edytuj dane restauracji
 						</button>
 					</div>
@@ -382,7 +382,7 @@
 											<ngb-timepicker
 												[ngModelOptions]="{ standalone: true }"
 												[(ngModel)]="openingHours[i].fromHour"
-											></ngb-timepicker>
+											/>
 										</div>
 										<div class="mx-2 text-center" style="font-size: 2rem; height: 114px">
 											<div class="d-flex justify-content-center align-items-center h-100">-</div>
@@ -395,7 +395,7 @@
 											<ngb-timepicker
 												[ngModelOptions]="{ standalone: true }"
 												[(ngModel)]="openingHours[i].toHour"
-											></ngb-timepicker>
+											/>
 										</div>
 									</div>
 									<div *ngIf="isErrorsContainsOpeningHour(i)" class="invalid-feedback d-block">
@@ -427,7 +427,7 @@
 												[attr.aria-label]="'Usuń stolik nr ' + table.id"
 												style="border-bottom-left-radius: 0; border-top-left-radius: 0"
 											>
-												<fa-icon [icon]="faMinus"></fa-icon>
+												<fa-icon [icon]="faMinus" />
 											</button>
 										</div>
 									</div>
@@ -447,7 +447,7 @@
 											(click)="addTable()"
 											aria-label="Dodaj stolik"
 										>
-											<fa-icon [icon]="faPlus"></fa-icon>
+											<fa-icon [icon]="faPlus" />
 										</button>
 									</div>
 								</div>

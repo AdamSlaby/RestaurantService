@@ -26,6 +26,7 @@ async function openNewsPage(totalElements = 2): Promise<FakeBackend> {
 			replies.on('POST', NEWS_LIST).reply(200, { totalElements, news: [WINTER_MENU, CONCERT] });
 		},
 	});
+
 	return backend;
 }
 
@@ -35,6 +36,7 @@ function bodies(backend: FakeBackend): unknown[] {
 
 function lastBody(backend: FakeBackend): unknown {
 	const all = bodies(backend);
+
 	return all[all.length - 1];
 }
 
@@ -56,9 +58,11 @@ async function confirmRemoval(user: User, backend: FakeBackend): Promise<void> {
 
 async function openNewsDetails(user: User): Promise<FakeBackend> {
 	const backend = await openNewsPage();
+
 	backend.on('GET', '/news/details/1').reply(200, aNews({ info: { newsId: 1, title: 'Nowe menu zimowe' } }));
 	await user.click(screen.getByRole('button', { name: 'Edytuj: Nowe menu zimowe' }));
 	await backend.settled();
+
 	return backend;
 }
 
@@ -81,6 +85,7 @@ describe('Worker news page', () => {
 
 	it('names the button that closes the news details', async () => {
 		const user = userEvent.setup();
+
 		await openNewsDetails(user);
 
 		expect(screen.queryByRole('button', { name: 'Zamknij detale wiadomości' })).not.toBeNull();
@@ -88,6 +93,7 @@ describe('Worker news page', () => {
 
 	it('describes the news picture in Polish', async () => {
 		const user = userEvent.setup();
+
 		await openNewsDetails(user);
 
 		expect(screen.queryByRole('img', { name: 'Aktualne zdjęcie wiadomości' })).not.toBeNull();
@@ -95,6 +101,7 @@ describe('Worker news page', () => {
 
 	it('describes the preview of a chosen picture', async () => {
 		const user = userEvent.setup();
+
 		await openNewsDetails(user);
 
 		await user.upload(
@@ -107,6 +114,7 @@ describe('Worker news page', () => {
 
 	it('names the content field by its label', async () => {
 		const user = userEvent.setup();
+
 		await openNewsDetails(user);
 
 		expect(screen.queryByRole('textbox', { name: 'Treść wiadomości' })).not.toBeNull();
@@ -114,6 +122,7 @@ describe('Worker news page', () => {
 
 	it('empties the form at once when a new news item is started after editing one', async () => {
 		const user = userEvent.setup();
+
 		await openNewsDetails(user);
 
 		await user.click(screen.getByRole('button', { name: 'Stwórz nową wiadomość' }));
@@ -126,10 +135,12 @@ describe('Worker news page', () => {
 
 		const rows = ['Nowe menu zimowe', 'Koncert w sobotę'].map((title) => {
 			const row = within(screen.getByRole('row', { name: new RegExp(title) }));
+
 			return [row.getByRole('rowheader'), ...row.getAllByRole('cell').slice(0, 3)].map((cell) =>
 				cell.textContent?.trim(),
 			);
 		});
+
 		expect(rows).toEqual([
 			['1', '1', 'Nowe menu zimowe', '10 gru 2026'],
 			['3', '2', 'Koncert w sobotę', '28 lis 2026'],
@@ -201,6 +212,7 @@ describe('Worker news page', () => {
 	it('keeps the sort when another page is loaded', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewsPage(25);
+
 		await sortByDate(user, backend);
 
 		await goToPage(user, backend, '2');
@@ -211,6 +223,7 @@ describe('Worker news page', () => {
 	it('keeps the sort when searching', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewsPage();
+
 		await sortByDate(user, backend);
 
 		await user.type(screen.getByPlaceholderText('Tytuł wiadomości'), 'Koncert');
@@ -223,6 +236,7 @@ describe('Worker news page', () => {
 	it('goes back to the first page of the pagination after a search', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewsPage(25);
+
 		await goToPage(user, backend, '2');
 
 		await user.click(screen.getByRole('button', { name: 'Szukaj' }));
@@ -235,6 +249,7 @@ describe('Worker news page', () => {
 	it('goes back to the first page on Reset', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewsPage(25);
+
 		await user.type(screen.getByPlaceholderText('Tytuł wiadomości'), 'Koncert');
 		await goToPage(user, backend, '2');
 
@@ -255,6 +270,7 @@ describe('Worker news page', () => {
 	it('stops sorting and clears the sort arrow on Reset', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewsPage();
+
 		await sortByDate(user, backend);
 
 		await user.click(screen.getByRole('button', { name: 'Reset' }));
@@ -267,6 +283,7 @@ describe('Worker news page', () => {
 	it('opens the news details from a row', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewsPage();
+
 		backend.on('GET', '/news/details/1').reply(200, aNews({ info: { newsId: 1, title: 'Nowe menu zimowe' } }));
 
 		await user.click(screen.getByRole('button', { name: 'Zobacz pełne informacje: Nowe menu zimowe' }));
@@ -277,6 +294,7 @@ describe('Worker news page', () => {
 
 	it('asks for confirmation before removing a news item', async () => {
 		const user = userEvent.setup();
+
 		await openNewsPage();
 
 		await user.click(screen.getByRole('button', { name: 'Usuń: Nowe menu zimowe' }));
@@ -291,6 +309,7 @@ describe('Worker news page', () => {
 	it('removes the news item after confirmation and loads the list again', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewsPage();
+
 		backend.on('DELETE', '/news/1').reply(200, null);
 
 		await confirmRemoval(user, backend);
@@ -315,6 +334,7 @@ describe('Worker news page', () => {
 	it('shows why the backend refused the removal', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewsPage();
+
 		backend.on('DELETE', '/news/1').reply(404, { newsId: 'Wiadomość o podanym iddentyfikatorze nie istnieje' });
 
 		await confirmRemoval(user, backend);
@@ -327,6 +347,7 @@ describe('Worker news page', () => {
 	it('shows a general message when the removal fails without a reason', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewsPage();
+
 		backend.on('DELETE', '/news/1').reply(500, null);
 
 		await confirmRemoval(user, backend);
@@ -337,6 +358,7 @@ describe('Worker news page', () => {
 	it('opens the removal dialog without the message of an earlier refusal', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewsPage();
+
 		backend.on('DELETE', '/news/1').reply(500, null);
 		await confirmRemoval(user, backend);
 		await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Anuluj' }));

@@ -10,7 +10,7 @@ import { NgbCalendar } from '@ng-bootstrap/ng-bootstrap';
 	standalone: false,
 })
 export class ReservationComponent implements OnInit {
-	reservationImgUrl: string = 'assets/reservation_image.jpg';
+	reservationImgUrl = 'assets/reservation_image.jpg';
 
 	constructor(private calendar: NgbCalendar) {}
 
