@@ -19,6 +19,16 @@ Angular 22 frontend of RestaurantService.
 - `pnpm run knip`: unused files, exports and dependencies (`knip.json`).
 - `pnpm run check`: all of the above that CI runs, in order: format check, lint, knip, build, tests. CI runs `pnpm install --frozen-lockfile`, then this.
 
+## Git hooks
+
+`pnpm install` installs them (`prepare` runs `lefthook install`; the configuration is `lefthook.yml` at the repository root). They act only on frontend changes; backend-only commits and pushes skip every job.
+
+- pre-commit: `eslint --fix` and oxfmt on the staged files (fixes are staged again, unstaged changes stay out), then knip.
+- commit-msg: commitlint with the Conventional Commits rules (`commitlint.config.js`), for commits that touch `restaurant-app/` or the frontend's root files.
+- pre-push: `pnpm run typecheck` (templates included); the tests run in CI.
+
+The hooks load the Node version from `.nvmrc` through nvm when it is installed (`.lefthookrc`), so they work from any terminal or editor.
+
 ## Docker
 
 After `pnpm run build`, `docker build .` serves `dist/restaurant-app/browser` with nginx on port 4200 (`nginx.conf`, unknown paths fall back to `index.html`).

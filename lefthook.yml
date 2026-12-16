@@ -1,0 +1,38 @@
+# Hooks for restaurant-app only: every job is skipped unless frontend files are involved.
+lefthook: restaurant-app/node_modules/.bin/lefthook
+rc: restaurant-app/.lefthookrc
+
+pre-commit:
+  piped: true
+  jobs:
+    - name: lint
+      root: restaurant-app/
+      glob: 'restaurant-app/src/**/*.{ts,html}'
+      run: pnpm exec eslint --fix {staged_files}
+      stage_fixed: true
+    - name: format
+      root: restaurant-app/
+      glob: '*.{ts,js,mjs,html,scss,json,yaml,yml}'
+      run: pnpm exec oxfmt --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true
+    - name: knip
+      root: restaurant-app/
+      run: pnpm exec knip
+
+commit-msg:
+  jobs:
+    - name: commitlint
+      files: git diff --name-only --cached
+      glob:
+        - 'restaurant-app/**'
+        - '.github/workflows/frontend.yml'
+        - '.git-blame-ignore-revs'
+        - 'lefthook.yml'
+      run: restaurant-app/node_modules/.bin/commitlint --config restaurant-app/commitlint.config.js --edit {1}
+
+pre-push:
+  jobs:
+    - name: typecheck
+      root: restaurant-app/
+      glob: 'restaurant-app/**'
+      run: pnpm run typecheck

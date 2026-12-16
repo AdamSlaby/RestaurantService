@@ -4,6 +4,7 @@ allowBuilds:
   lmdb: false
   msgpackr-extract: false
   '@parcel/watcher': false
+  lefthook: false
 minimumReleaseAge: 10080
 strictPeerDependencies: true
 peerDependencyRules:
