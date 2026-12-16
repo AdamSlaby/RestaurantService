@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import {aRestaurantShortInfo} from '../../../testing/builders/restaurant-short-info';
 import {aSession} from '../../../testing/builders/session';
 import {FakeBackend} from '../../../testing/fake-backend';
-import {pageEntry} from '../../../testing/pagination';
+import {currentPage, pageEntry} from '../../../testing/pagination';
 import {expectNoUnansweredRequests, renderApp} from '../../../testing/render-app';
 
 const EMPLOYEES = '/employee/list';
@@ -35,10 +35,6 @@ function bodies(backend: FakeBackend): unknown[] {
 function lastBody(backend: FakeBackend): Record<string, unknown> {
   const all = bodies(backend);
   return all[all.length - 1] as Record<string, unknown>;
-}
-
-function currentPage(): string | undefined {
-  return screen.getByRole('listitem', {current: 'page'}).textContent?.replace(/\(current\)/, '').trim();
 }
 
 async function goToPage(user: User, backend: FakeBackend, page: string): Promise<void> {
