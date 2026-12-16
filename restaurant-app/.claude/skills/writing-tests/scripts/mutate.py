@@ -30,7 +30,7 @@ import sys
 from pathlib import Path
 
 APP = Path(__file__).resolve().parents[4]          # .../restaurant-app
-DEFAULT_CMD = 'npx ng test --watch=false --browsers=ChromeHeadless'
+DEFAULT_CMD = 'pnpm exec ng test --watch=false --browsers=ChromeHeadless'
 ANSI = re.compile(r'\x1b\[[0-9;]*[A-Za-z]')
 # Karma progress reporter: "Chrome Headless 158.0 (Linux x86_64) <full name> FAILED".
 # Runner-specific: update together with DEFAULT_CMD at the Vitest migration.

@@ -50,7 +50,7 @@
     "@types/d3-selection": "^3.0.2",
     "@types/d3-shape": "^3.2.0",
     "@types/jasmine": "^3.10.6",
-    "@types/node": "^12.20.48",
+    "@types/node": "~22.19.15",
     "jasmine-core": "~4.0.0",
     "karma": "^6.3.19",
     "karma-chrome-launcher": "^3.1.1",
@@ -58,5 +58,6 @@
     "karma-jasmine": "^4.0.2",
     "karma-jasmine-html-reporter": "~1.7.0",
     "typescript": "~5.4.5"
-  }
+  },
+  "packageManager": "pnpm@12.29.0+sha512.deae9ae2928a517c74b622f46829a861265c024d8a26f0900d551a894f026951b8c3a8bfa09cccda152d354adae29fdea33667f67ad6b19c079450a5239a2871"
 }

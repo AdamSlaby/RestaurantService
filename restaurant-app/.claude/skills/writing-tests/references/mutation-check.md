@@ -82,9 +82,9 @@ names Karma prints: every `describe` name and the `it` name joined by spaces.
 From `restaurant-app/`, with the plan's Node version active and `CHROME_BIN` set:
 
 ```bash
-. ~/.nvm/nvm.sh && nvm use 16      # the Node version of the current plan phase
+. ~/.nvm/nvm.sh && nvm use         # the Node version in .nvmrc
 python3 -I .claude/skills/writing-tests/scripts/mutate.py /path/to/mutations.json --out /path/to/results.json \
-  --cmd "npx ng test --watch=false --browsers=ChromeHeadless --include=src/app/<path>/<page>.component.spec.ts"
+  --cmd "pnpm exec ng test --watch=false --browsers=ChromeHeadless --include=src/app/<path>/<page>.component.spec.ts"
 ```
 
 Run only the spec(s) whose tests the mutations name (owner's decision at 0.7: the whole

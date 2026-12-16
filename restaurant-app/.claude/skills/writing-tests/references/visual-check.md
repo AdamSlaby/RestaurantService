@@ -23,7 +23,7 @@ in the repository):
 
    ```bash
    git stash                                   # only if the change is already in the tree
-   . ~/.nvm/nvm.sh && nvm use 16 && npx ng build
+   . ~/.nvm/nvm.sh && nvm use && pnpm exec ng build
    rm -rf $SCRATCH/site-before && cp -r dist/restaurant-app $SCRATCH/site-before
    python3 -I .claude/skills/writing-tests/scripts/visual/serve.py $SCRATCH/site-before $SCRATCH/replies.json &
    nvm use 22 && node $SCRATCH/scenario.mjs before    # one run per state, see the example

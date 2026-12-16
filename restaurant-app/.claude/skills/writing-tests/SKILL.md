@@ -54,10 +54,10 @@ Use the Node version the plan gives for the current phase (`nvm use`), and
 `CHROME_BIN` set to the headless Chrome (see `~/.bashrc`).
 
 ```bash
-npm run test:ci                                                    # what CI runs
-npx ng test --watch=false --browsers=ChromeHeadless                # same, local Chrome sandbox
-TZ=America/New_York npx ng test --watch=false --browsers=ChromeHeadless   # and east of UTC:
-TZ=Pacific/Auckland npx ng test --watch=false --browsers=ChromeHeadless
+pnpm run test:ci                                                   # what CI runs
+pnpm exec ng test --watch=false --browsers=ChromeHeadless          # same, local Chrome sandbox
+TZ=America/New_York pnpm exec ng test --watch=false --browsers=ChromeHeadless   # and east of UTC:
+TZ=Pacific/Auckland pnpm exec ng test --watch=false --browsers=ChromeHeadless
 ```
 
 Headless Chrome honours `TZ`. The local machine runs Europe/Warsaw; CI runs UTC.
