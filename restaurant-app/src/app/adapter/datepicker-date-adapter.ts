@@ -23,6 +23,6 @@ export class NgbDateToDateAdapter extends NgbDateAdapter<Date> {
 	}
 
 	toModel(date: NgbDateStruct | null): Date | null {
-		return date != null ? new Date(DateUtility.mapNgbDateStructToDateString(date)) : null;
+		return date ? new Date(DateUtility.mapNgbDateStructToDateString(date)) : null;
 	}
 }

@@ -19,6 +19,6 @@ export class NgbTimeDateAdapter extends NgbTimeAdapter<Date> {
 	}
 
 	toModel(time: NgbTimeStruct | null): Date | null {
-		return time != null ? DateUtility.mapNgbTimeStructToDate(time) : null;
+		return time ? DateUtility.mapNgbTimeStructToDate(time) : null;
 	}
 }

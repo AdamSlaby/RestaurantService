@@ -53,7 +53,7 @@ export class BasketComponent implements OnInit {
 	}
 
 	removeDish(order: Order) {
-		if (order.amount == 1) {
+		if (order.amount === 1) {
 			this.basket.delete(order.dishId);
 		} else {
 			const price = order.price / order.amount;

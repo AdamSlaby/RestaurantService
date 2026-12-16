@@ -462,6 +462,6 @@ export class EmployeeInfoComponent {
 	}
 
 	private isNewEmployee() {
-		return this._employeeId == -1;
+		return this._employeeId === -1;
 	}
 }
