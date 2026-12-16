@@ -49,18 +49,21 @@ conventions they approved.
 
 ## Running the tests
 
-The runner is Karma with Jasmine and headless Chrome until plan step C1 (Vitest).
-Use the Node version the plan gives for the current phase (`nvm use`), and
-`CHROME_BIN` set to the headless Chrome (see `~/.bashrc`).
+The runner is Vitest in browser mode through Angular's `unit-test` builder (plan step
+C1; before it Karma): the specs run in headless Chromium driven by Playwright, using the
+browser in `CHROME_BIN` (see `~/.bashrc`; CI sets it to the runner's Chrome), with a
+785 × 600 viewport. Use the Node version from `.nvmrc` (`nvm use`).
 
 ```bash
-pnpm run test:ci                                                   # what CI runs
-pnpm exec ng test --watch=false --browsers=ChromeHeadless          # same, local Chrome sandbox
-TZ=America/New_York pnpm exec ng test --watch=false --browsers=ChromeHeadless   # and east of UTC:
-TZ=Pacific/Auckland pnpm exec ng test --watch=false --browsers=ChromeHeadless
+pnpm run test:ci                                                   # what CI runs, once
+pnpm exec ng test                                                  # watch mode
+pnpm exec ng test --watch=false --include src/app/pipe             # one folder or spec
+TZ=America/New_York pnpm run test:ci                               # west of UTC
+TZ=Pacific/Auckland pnpm run test:ci                               # east of UTC
 ```
 
-Headless Chrome honours `TZ`. The local machine runs Europe/Warsaw; CI runs UTC.
+Chromium takes its timezone from `TZ` (checked at C1). The local machine runs
+Europe/Warsaw; CI runs UTC.
 
 Timezone runs (owner, A1): when a change touches dates, times or the framework, run the
 suite in Europe/Warsaw (the restaurant's zone), America/New_York (west of UTC: a UTC

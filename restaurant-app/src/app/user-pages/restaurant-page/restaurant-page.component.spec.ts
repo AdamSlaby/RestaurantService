@@ -90,7 +90,7 @@ describe('Restaurant selection page', () => {
 	it('opens the main page by itself when the backend has only one restaurant', async () => {
 		await renderApp('/', { restaurantId: null, replies: oneRestaurant });
 
-		expect(screen.queryByRole('heading', { name: MAIN_PAGE_HEADING })).not.toBeNull();
+		expect(await screen.findByRole('heading', { name: MAIN_PAGE_HEADING })).not.toBeNull();
 	});
 
 	it('opens the restaurant selection instead of a public page when no restaurant was picked', async () => {

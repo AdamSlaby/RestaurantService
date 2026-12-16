@@ -16,19 +16,19 @@ describe('HtmlUtility', () => {
 		});
 
 		it('smoothly scrolls the element with the given id into view', () => {
-			const scroll = spyOn(section, 'scrollIntoView');
+			const scroll = vi.spyOn(section, 'scrollIntoView').mockReturnValue(undefined);
 
 			HtmlUtility.scrollIntoView(SECTION_ID);
 
-			expect(scroll.calls.allArgs()).toEqual([[{ behavior: 'smooth' }]]);
+			expect(vi.mocked(scroll).mock.calls).toEqual([[{ behavior: 'smooth' }]]);
 		});
 
 		it('does nothing when no element has the given id', () => {
-			const scroll = spyOn(section, 'scrollIntoView');
+			const scroll = vi.spyOn(section, 'scrollIntoView').mockReturnValue(undefined);
 
 			HtmlUtility.scrollIntoView('missing');
 
-			expect(scroll.calls.count()).toBe(0);
+			expect(vi.mocked(scroll).mock.calls.length).toBe(0);
 		});
 	});
 });

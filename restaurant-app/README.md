@@ -12,7 +12,7 @@ Angular 22 frontend of RestaurantService.
 
 - `pnpm start`: dev server at `http://localhost:4200/`, reloads on change. The backend gateway is expected at `http://localhost:9000`.
 - `pnpm run build`: production build into `dist/restaurant-app/browser`.
-- `pnpm run test:ci`: the whole Karma suite in headless Chrome, once (`CHROME_BIN` must point to Chrome).
+- `pnpm run test:ci`: the whole suite once, with Vitest in headless Chromium (Angular's `unit-test` builder, Playwright); `CHROME_BIN` must point to a Chrome or Chromium executable.
 - `pnpm exec ng test`: the suite in watch mode.
 - `pnpm run format` / `format:check`: format with oxfmt (`.oxfmtrc.json`) or only check.
 - `pnpm run lint` / `lint:fix`: ESLint through `ng lint` (`eslint.config.js`); rules that cannot fix themselves are warnings for now.

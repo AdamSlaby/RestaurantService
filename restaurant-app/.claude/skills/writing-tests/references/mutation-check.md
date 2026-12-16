@@ -9,8 +9,10 @@ test fails, and restore the code.
 Each mutation costs a rebuild and a test run. The whole suite took about 20 seconds at
 step 0.6 and 2½–5 minutes by the end of 0.7 (some 740 tests); running only the spec
 under check (`ng test --include`, section 3) takes about 16 seconds a run at 0.7, where
-at 0.6 it was no faster than the whole suite. Karma's watch mode saves only about a
-quarter. So the owner limits how often it runs:
+at 0.6 it was no faster than the whole suite. Karma's watch mode saved only about a
+quarter. On Vitest (C1) the whole suite takes about a minute and one spec a few seconds,
+so the sampling below is to be reviewed (plan step C1). So far the owner limits how
+often it runs:
 
 | Commit | Check |
 |---|---|
@@ -63,8 +65,9 @@ Rules:
 
 ## 2. Write the mutations file
 
-Keep it outside the repository (the session scratchpad). Test names are the full
-names Karma prints: every `describe` name and the `it` name joined by spaces.
+Keep it outside the repository (the session scratchpad). Test names are full names:
+every `describe` name and the `it` name joined by spaces (the script turns Vitest's
+`Describe > it` into this form).
 
 ```json
 [

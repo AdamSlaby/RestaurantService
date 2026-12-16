@@ -1,6 +1,5 @@
 allowBuilds:
   esbuild: true
-  nice-napi: false
   lmdb: false
   msgpackr-extract: false
   '@parcel/watcher': false

@@ -62,7 +62,7 @@ Options:
 | `session` | nobody logged in | A logged-in employee, as the login page stores it: `aSession({role: 'admin'})` |
 | `today` | the real date | "Today" for ng-bootstrap's calendar (`NgbCalendar.getToday`, via `src/testing/fixed-calendar.ts`), for pages with a datepicker: `{year: 2026, month: 12, day: 10}` |
 | `replies` | none | `backend => { backend.on(...)... }` for requests the page sends **while it opens**; declared before navigation |
-| `windowWidth` | the runner's (785 px in Karma) | The `window.innerWidth` the page sees, for parts a page shows or hides by width in code (the menu's section navigation from 800 px). Only `innerWidth` changes, not layout or media queries; `src/test.ts` restores it after every test |
+| `windowWidth` | the test viewport's (785 px, `browserViewport` in `angular.json`) | The `window.innerWidth` the page sees, for parts a page shows or hides by width in code (the menu's section navigation from 800 px). Only `innerWidth` changes, not layout or media queries; `src/test.ts` restores it after every test |
 
 The footer of public pages loads the restaurant's details on every page; `renderApp`
 declares that reply, and `replies` can override it.
@@ -381,30 +381,35 @@ when Testing Library is bumped:
   needs a fragment yet. When one does, have `renderApp` call `router.navigateByUrl(url)`
   inside `NgZone.run` instead.
 
-Global state outside the app is reset after every test by `afterEach` in `src/test.ts`:
+Global state outside the app is reset after every test by `afterEach` in `src/test-setup.ts`:
 `window.innerWidth` (`windowWidth` option) and `<body>`'s classes and inline style, which
 ng-bootstrap dialogs (`NgbModal`, for example the order page's basket) change and leave
 behind when a test ends with a dialog open. Something new of this kind belongs there too.
 
-An unhandled promise rejection fails the suite, but zone.js reports it later, in the
-`afterAll` of whatever spec runs next, and Jasmine runs specs in random order, so it
-shows in some runs only ("An error was thrown in afterAll … Uncaught (in promise)").
-After a change that opens or closes dialogs or chains promises, run the suite at least
-three times.
+An unhandled promise rejection is reported late: zone.js hands it to its error handler
+after the test that caused it has ended. Under Karma and Jasmine (until C1) it failed the
+`afterAll` of whatever spec ran next, in random order, so it showed in some runs only
+("An error was thrown in afterAll … Uncaught (in promise)"). How Vitest shows it is not
+yet observed; note it here the first time it happens. After a change that opens or
+closes dialogs or chains promises, run the suite at least three times.
 
-Things a flow test cannot observe in Karma, so they stay untested (say so in the report):
+Things a flow test cannot observe in the test browser, so they stay untested (say so in the report):
 scrolling (`scrollIntoView`, scroll position) and anything the page computes from element
 positions while scrolling (`getBoundingClientRect`). Bootstrap scrolls smoothly, so the
 result depends on timing and on the runner's small window.
 
 ## Runner specifics and what changes later
 
-Karma + Jasmine until C1: only `describe`, `it`, `afterEach`, `expect` and standard
-matchers. Planned changes that touch these tests:
+Vitest from C1, in browser mode: the specs run in headless Chromium (Playwright, the
+executable from `CHROME_BIN`), with the app's CSS, real layout and media queries, as under
+Karma before. jsdom was tried first and rejected (owner, C1): no layout and no global CSS,
+so FullCalendar kept its events hidden and tests that expect something to appear after a
+click passed even when nothing happened. Use the Vitest globals (`describe`, `it`,
+`afterEach`, `expect`, `vi`) and standard matchers. Planned changes that touch these tests:
 
 | Step | Change |
 |---|---|
-| C1 | Fake backend reimplemented on msw 2 (`msw/node`); specs unchanged. Move the global `afterEach` (`restoreWindowWidth`, `restoreBody`) from `src/test.ts` to the Vitest setup file |
+| C1 | Done: Vitest in browser mode; the global `afterEach` moved to `src/test-setup.ts`. Next: fake backend reimplemented on msw (`msw/browser` in browser mode; version to choose), specs unchanged |
 | C3 | `not.toBeNull()` / `toBeNull()` on queries become `toBeInTheDocument()` / `not.toBeInTheDocument()` |
 | D1 | `render-app.ts` switches to standalone bootstrapping |
 | E1 | Base URL becomes `/api`: change `API` in `fake-backend.ts` |

@@ -211,9 +211,9 @@ commit, and it rewrites that test to the corrected behaviour, here:
 Comment only what a reader cannot see from the code: why an assertion is partial, why
 emissions are copied, why a `// BUG?` test asserts wrong-looking behaviour.
 
-## Runner specifics (Karma + Jasmine, until plan step C1)
+## Runner specifics (Vitest from plan step C1)
 
-Use only `describe`, `it`, `beforeEach`, `afterEach`, `expect`, `spyOn` and the
-standard matchers, so the Vitest migration stays mechanical. No `fakeAsync` unless
-unavoidable, no `jasmine.clock()`, no custom matchers, no `jasmine.objectContaining`
-when the whole value can be compared. Update this section at C1.
+Use the Vitest globals (`describe`, `it`, `beforeEach`, `afterEach`, `expect`,
+`vi.spyOn`) and the standard matchers. No `fakeAsync`, no custom matchers, no
+`expect.objectContaining` when the whole value can be compared. Fake timers come with
+the fake-timer step of phase C; until then no `vi.useFakeTimers()`.

@@ -289,7 +289,7 @@ describe('Worker reservations page', () => {
 		backend.on('GET', PICKED_DAYS_RESERVATIONS).reply(200, [EVENING]);
 		await pickDay(user, backend, '2026-12-20');
 
-		const errors = spyOn(console, 'error');
+		const errors = vi.spyOn(console, 'error').mockReturnValue(undefined);
 
 		await user.clear(screen.getByRole('textbox', { name: 'Dzień rezerwacji' }));
 		await backend.settled();

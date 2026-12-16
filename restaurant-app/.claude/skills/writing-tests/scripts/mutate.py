@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Mutation check: prove that each test fails when the behaviour it names is broken.
 
-Usage (from anywhere, with the plan's Node version active and CHROME_BIN set):
+Usage (from anywhere, with the plan's Node version active and CHROME_BIN set to the test browser):
 
     python3 -I .claude/skills/writing-tests/scripts/mutate.py mutations.json [--out results.json]
 
@@ -30,12 +30,12 @@ import sys
 from pathlib import Path
 
 APP = Path(__file__).resolve().parents[4]          # .../restaurant-app
-DEFAULT_CMD = 'pnpm exec ng test --watch=false --browsers=ChromeHeadless'
+DEFAULT_CMD = 'pnpm exec ng test --watch=false'
 ANSI = re.compile(r'\x1b\[[0-9;]*[A-Za-z]')
-# Karma progress reporter: "Chrome Headless 158.0 (Linux x86_64) <full name> FAILED".
-# Runner-specific: update together with DEFAULT_CMD at the Vitest migration.
-FAILED = re.compile(r'^.*?\) (.+?) FAILED$', re.M)
-TOTAL = re.compile(r'TOTAL: .*')
+# Vitest: " FAIL   restaurant-app (chromium)  src/app/x.spec.ts > Describe > it name"; the name is
+# reported as Karma did, every describe name and the it name joined by spaces.
+FAILED = re.compile(r'^ FAIL .*?\.spec\.ts > (.+?)\s*$', re.M)
+TOTAL = re.compile(r'^\s*Tests +(.+?)\s*$', re.M)
 
 
 def run_suite(cmd):
@@ -43,10 +43,10 @@ def run_suite(cmd):
     out = ANSI.sub('', run.stdout + run.stderr)
     totals = TOTAL.findall(out)
     return {
-        'failed': sorted(set(FAILED.findall(out))),
+        'failed': sorted({name.replace(' > ', ' ') for name in FAILED.findall(out)}),
         'total': totals[-1] if totals else None,
-        # No tests executed (build error, Karma crash) proves nothing either.
-        'compile_error': 'error TS' in out or not totals or totals[-1].strip() == 'TOTAL: 0 SUCCESS',
+        # No tests executed (build error, runner crash) proves nothing either.
+        'compile_error': '[ERROR]' in out or 'error TS' in out or not totals or 'passed' not in totals[-1] and 'failed' not in totals[-1],
     }
 
 
