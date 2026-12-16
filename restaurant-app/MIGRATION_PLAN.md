@@ -137,8 +137,8 @@ For each row: switch Node, run `npx ng update @angular/core@N @angular/cli@N`, t
 
 | Step | Angular | Node | TypeScript | ng-bootstrap | angular-fontawesome | ngx-charts | Things to expect | Commit |
 |---|---|---|---|---|---|---|---|---|
-| A1 | 14 | 16 | 4.6–4.8 | 13.1.1 | 0.11.1 | 20.5.0 | Typed-forms migration renames to `UntypedFormBuilder` etc. Accept it; phase G removes these | `build: upgrade to angular 14` |
-| A2 | 14 | 16 | | | | | FullCalendar 5 → 6.1.x. `FullCalendarModule.registerPlugins` is gone; pass `plugins` in the calendar options. Check the v6 upgrade guide for CSS changes | `build: upgrade fullcalendar to v6` |
+| A1 | 14 | 16 | 4.6–4.8 | 13.1.1 | 0.11.1 | 20.5.0 | Typed-forms migration renames to `UntypedFormBuilder` etc. Accept it; phase G removes these. ngx-charts 20.5 needs `@types/d3-shape` 3.x as a dev dependency | `build: upgrade to angular 14` |
+| A2 | 13 | 16 | | | | | **Done before A1** (owner, 2026-12-16): FullCalendar 5 imports its CSS from its JavaScript, which Angular 14's build rejects (`Module parse failed` in `@fullcalendar/common/main.css`), and 6.1.22 supports Angular 12–22. FullCalendar 5 → 6.1.22. `FullCalendarModule.registerPlugins` is gone; pass `plugins` in the calendar options. Check the v6 upgrade guide for CSS changes | `build: upgrade fullcalendar to v6` |
 | A3 | 15 | 18 | 4.8–4.9 | 14.2.0 | 0.12.1 | 20.5.0 | `test.ts` and polyfill handling simplify | `build: upgrade to angular 15` |
 | A4 | 16 | 18 | 4.9–5.1 | 15.1.2 | 0.13.0 | 20.5.0 | | `build: upgrade to angular 16` |
 | A5 | 17 | 18 | 5.2–5.4 | 16.0.0 | 0.14.1 | 21.1.3 | Decline the optional control-flow and application-builder migrations for now; they have their own steps | `build: upgrade to angular 17` |

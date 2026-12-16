@@ -42,7 +42,6 @@ import { EmployeesPageComponent } from './worker-pages/employees-page/employees-
 import { NgbdSortableHeaderDirective } from './directive/ngbd-sortable-header.directive';
 import { BankAccountPipe } from './pipe/bank-account.pipe';
 import {FullCalendarModule} from "@fullcalendar/angular";
-import timeGridPlugin from '@fullcalendar/timegrid';
 import { EmployeeInfoComponent } from './worker-pages/employee-info/employee-info.component';
 import { NewsPageComponent } from './worker-pages/news-page/news-page.component';
 import {NewsFormComponent} from "./worker-pages/news-form/news-form.component";
@@ -60,10 +59,6 @@ import { InvoiceFormComponent } from './worker-pages/invoice-page/invoice-form/i
 import { ReservationsComponent } from './worker-pages/reservations/reservations.component';
 import {HTTP_INTERCEPTORS, HttpClientModule} from "@angular/common/http";
 import {TokenExpirationInterceptor} from "./interceptor/token-expiration.interceptor";
-
-FullCalendarModule.registerPlugins([
-  timeGridPlugin,
-]);
 
 @NgModule({
   declarations: [

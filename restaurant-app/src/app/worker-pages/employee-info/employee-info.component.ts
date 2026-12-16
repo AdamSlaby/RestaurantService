@@ -1,6 +1,8 @@
 import {Component, EventEmitter, Input, OnInit, Output, ViewChild} from '@angular/core';
 import {faUserCircle, faXmark} from "@fortawesome/free-solid-svg-icons";
-import {CalendarOptions, FullCalendarComponent} from "@fullcalendar/angular";
+import {FullCalendarComponent} from "@fullcalendar/angular";
+import {CalendarOptions} from "@fullcalendar/core";
+import timeGridPlugin from "@fullcalendar/timegrid";
 import plLocale from "@fullcalendar/core/locales/pl";
 import {Schedule} from "../../model/schedule/schedule";
 import {EmployeeInfo} from "../../model/employee/employee-info";
@@ -61,6 +63,7 @@ export class EmployeeInfoComponent implements OnInit {
   loading = false;
   startDate = this.calendar.getToday();
   calendarOptions: CalendarOptions = {
+    plugins: [timeGridPlugin],
     locale: plLocale,
     initialView: 'timeGridWeek',
     slotMinTime: '07:00:00',
