@@ -118,7 +118,7 @@ export class SupplyPageComponent implements OnInit {
 		this.clearSaveMark();
 		this.errors.clear();
 		this.supplyService.updateSupply(supply).subscribe(
-			(data) => {
+			() => {
 				this.savedSupplyId = supply.ingredientId;
 				this.saveStatus = 'Zapisano: ' + supply.ingredientName;
 			},
@@ -160,7 +160,7 @@ export class SupplyPageComponent implements OnInit {
 		);
 	}
 
-	removeSupply(supply: SupplyInfo, index: number) {
+	removeSupply(index: number) {
 		this.suppliesCopy.splice(index, 1);
 		this.supplies.splice(index, 1);
 	}

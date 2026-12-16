@@ -115,7 +115,7 @@ export class ReservationsComponent implements OnInit {
 		}
 
 		this.reservationService.deleteReservation(id).subscribe(
-			(data) => {
+			() => {
 				this.reservations = this.reservations.filter((el) => el.id !== id);
 				this.applyFilters();
 				this.reservationToRemove = null;

@@ -173,6 +173,15 @@ From phase B on, `lint`, `format:check` and `knip` are part of the definition of
 | B6 | Add an aggregate script `check` = format:check + lint + knip + build + test, and make the CI workflow run it | `build: add check script and run it in ci` |
 | B7 | Git hooks with `lefthook` (owner, B7: pre-push runs only the type check, the tests stay in CI; the root `lefthook.yml` may only affect frontend commits, so commit message linting is limited to them). The git root is the parent folder: configure lefthook so the hooks install into the root `.git` and run inside `restaurant-app/` only when files under it are staged, so backend-only commits are not blocked by frontend checks (commit message linting still applies to all commits). `pre-commit`: oxfmt and `eslint --fix` on staged files only (re-stage fixes), then `knip`. `commit-msg`: `commitlint` with `@commitlint/config-conventional`. `pre-push`: type-check and the test suite. Install the hooks from a `prepare` script so a fresh clone or worktree gets them. The hook must fail the commit on any error; do not add a bypass | `build: add pre-commit, commit-msg and pre-push hooks` |
 
+Owner, after B7: lint warnings that no later step clears and that are cheap and independent are cleared now, one commit each (B8a–B8d); the rest go to F4.
+
+| Step | Work | Commit |
+|---|---|---|
+| B8a | Unused variables (`unused-imports/no-unused-vars`, 50): drop unused callback and method parameters, `catch` bindings, `$event` of `HostListener`s; `ignoreRestSiblings` for `{ omitted, ...rest }` | `refactor: remove unused variables and parameters` |
+| B8b | Empty functions and lifecycle methods (`no-empty-function`, `no-empty-lifecycle-method`, 43) | `refactor: remove empty functions and lifecycle methods` |
+| B8c | `eqeqeq` (5): strict comparisons, checking each operand's type so no comparison changes its result | `refactor: use strict equality` |
+| B8d | Template accessibility (`click-events-have-key-events`, `interactive-supports-focus`, `label-has-associated-control`, 23): keyboard access and labels, look unchanged, proven with the visual check | `fix(a11y): …` |
+
 ### Phase C: Vitest
 
 By now the suite from phase 0 exists and has been carried through every upgrade, so this phase only swaps the runner.
@@ -226,6 +235,7 @@ State management: no store library by default. The app has four pieces of shared
 | F1 | Convert component state to signals and data loading to `toSignal`, `rxResource`/`httpResource` or subscriptions with `takeUntilDestroyed`, feature by feature. Remove each `setTimeout` and `detectChanges` workaround by fixing its cause. Set `ChangeDetectionStrategy.OnPush` on each finished component. Worker pages that depend on the chosen restaurant derive their data from the session's `chosenRestaurant` signal (in the `rxResource`/`resource` params), so changing the restaurant refetches by itself; in the last worker commit remove the shell's stop-gap that re-creates its router outlet on a change (`*ngFor` over `[outletKey]` in `main-nav`); the test "loads the open page again for the restaurant an admin chooses" must keep passing unchanged. Order: public pages (menu, news, contact, order, reservation), then worker pages (login, main-nav, dashboard, employees, employee-info, news, menu, orders, supply, restaurant, invoices, statistics). One commit per feature folder | `refactor(orders): move state to signals and onpush` etc. |
 | F2 | Third-party check under `provideZonelessChangeDetection()` in a throwaway run: ng-bootstrap modals, datepicker and timepicker; ngx-charts including the `ResizeObserver` code in `statistic.component.ts` (drop `NgZone.run`, write to a signal); FullCalendar event callbacks. Fix what breaks | `refactor: make third-party integrations zoneless-safe` |
 | F3 | Remove `provideZoneChangeDetection()`, remove `zone.js` from `angular.json` polyfills and from `package.json`. Make tests zoneless too | `feat: run the application zoneless` |
+| F4 | Owner, after B7: clear the lint warnings no earlier step removed, one rule per commit (on 2026-12-16 about 1250: explicit member accessibility 750, return types 216, `id-length` 89, member ordering 24, and what phases D–F leave of the others), so J1 only raises severities | `refactor: add explicit member accessibility` etc. |
 
 ### Phase G: signal forms
 

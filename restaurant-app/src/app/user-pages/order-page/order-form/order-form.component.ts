@@ -86,7 +86,7 @@ export class OrderFormComponent implements OnInit, AfterViewInit {
 	}
 
 	ngAfterViewInit() {
-		this.route.fragment.subscribe((fragment) => {
+		this.route.fragment.subscribe(() => {
 			const orderForm = document.getElementById('orderForm');
 
 			setTimeout(() => {

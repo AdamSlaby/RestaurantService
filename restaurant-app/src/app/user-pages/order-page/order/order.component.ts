@@ -59,8 +59,8 @@ export class OrderComponent implements OnInit, OnDestroy {
 		this.modalService.open(content, { ariaLabelledBy: 'modal-basic-title' });
 	}
 
-	@HostListener('window:resize', ['$event'])
-	onResize($event: any) {
+	@HostListener('window:resize')
+	onResize() {
 		this.innerWidth = window.innerWidth;
 		this.innerHeight = window.innerHeight;
 		this.setBasketHeight();

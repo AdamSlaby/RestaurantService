@@ -33,7 +33,7 @@ export class BasketComponent implements OnInit {
 			this.basket = new Map<number, Order>(map);
 			this.setFullPrice();
 		});
-		router.events.subscribe((val) => {
+		router.events.subscribe(() => {
 			this.showFormBtn = !this.router.url.includes('order/customer');
 		});
 	}

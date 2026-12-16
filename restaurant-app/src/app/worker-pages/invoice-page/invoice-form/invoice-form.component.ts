@@ -204,7 +204,7 @@ export class InvoiceFormComponent implements OnInit {
 
 		if (!newInvoice) {
 			this.invoiceService.updateInvoice(invoice, this._invoiceNr).subscribe(
-				(data) => {
+				() => {
 					this._invoiceNr = invoice.nr;
 					this.loading = false;
 					this.isSuccessful = true;
@@ -220,7 +220,7 @@ export class InvoiceFormComponent implements OnInit {
 			);
 		} else {
 			this.invoiceService.addInvoice(invoice).subscribe(
-				(data) => {
+				() => {
 					this.loading = false;
 					this.form.resetForm();
 					this.invoiceForm.reset({ goods: [] });

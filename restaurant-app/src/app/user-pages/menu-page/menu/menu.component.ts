@@ -62,8 +62,8 @@ export class MenuComponent implements OnInit, AfterViewInit {
 		this.cd.detectChanges();
 	}
 
-	@HostListener('window:resize', ['$event'])
-	onResize($event: any) {
+	@HostListener('window:resize')
+	onResize() {
 		this.innerWidth = window.innerWidth;
 		this.cd.detectChanges();
 	}

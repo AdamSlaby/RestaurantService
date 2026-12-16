@@ -12,7 +12,7 @@ export class PhonePipe implements PipeTransform {
 			const phoneNumber = parsePhoneNumber(phoneNr, country as CountryCode);
 
 			return phoneNumber.formatNational();
-		} catch (error) {
+		} catch {
 			return phoneNr;
 		}
 	}

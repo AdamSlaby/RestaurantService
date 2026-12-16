@@ -117,7 +117,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 	open(content: any, dish: ActiveOrder, index: number) {
 		this.chosenDish = dish;
 		this.chosenDishIndex = index;
-		this.modalService.open(content, { ariaLabelledBy: 'modal-basic-title' }).result.then((result) => {});
+		this.modalService.open(content, { ariaLabelledBy: 'modal-basic-title' }).result.then(() => {});
 	}
 
 	getDailyIncome() {
@@ -176,7 +176,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 	completeOrder(modal: any) {
 		if (this.chosenDish.orderType === 'Online') {
 			this.orderService.completeOnlineOrder(this.chosenDish.id).subscribe(
-				(data) => {
+				() => {
 					this.dishes.splice(this.chosenDishIndex, 1);
 					modal.close();
 				},
@@ -186,7 +186,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 			);
 		} else {
 			this.orderService.completeRestaurantOrder(this.chosenDish.id).subscribe(
-				(data) => {
+				() => {
 					this.dishes.splice(this.chosenDishIndex, 1);
 					modal.close();
 				},

@@ -118,7 +118,7 @@ export class NewsPageComponent implements OnInit {
 
 	removeNews(modal: any) {
 		this.newsService.deleteNews(this.selectedNewsId).subscribe(
-			(data) => {
+			() => {
 				modal.close();
 				this.getNewsList(this.filters);
 			},

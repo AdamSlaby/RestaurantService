@@ -79,7 +79,7 @@ export class MainNavComponent implements OnInit, AfterViewInit, OnDestroy {
 		private pageNavigation: PageNavigation,
 	) {
 		this.subscriptions.add(
-			this.router.events.subscribe((val) => {
+			this.router.events.subscribe(() => {
 				const url = this.router.url;
 
 				this.contentHeader = MainNavComponent.getHeader(url);
@@ -120,8 +120,8 @@ export class MainNavComponent implements OnInit, AfterViewInit, OnDestroy {
 		this.setMaxNavWidth();
 	}
 
-	@HostListener('window:resize', ['$event'])
-	onResize($event: any) {
+	@HostListener('window:resize')
+	onResize() {
 		this.innerWidth = window.innerWidth;
 		this.innerHeight = window.innerHeight;
 		this.resizeMenu();

@@ -134,7 +134,7 @@ export class RestaurantComponent implements OnInit {
 
 		if (this.newRestaurant) {
 			this.restaurantService.addRestaurant(restaurant).subscribe(
-				(response) => {
+				() => {
 					this.loading = false;
 					this.startNewRestaurantForm();
 					this.isSuccessful = true;
@@ -150,7 +150,7 @@ export class RestaurantComponent implements OnInit {
 			);
 		} else {
 			this.restaurantService.updateRestaurant(restaurant, this.getRestaurantId()).subscribe(
-				(response) => {
+				() => {
 					this.loading = false;
 					this.isSuccessful = true;
 				},
@@ -169,7 +169,7 @@ export class RestaurantComponent implements OnInit {
 		const restaurantId = this.getRestaurantId();
 
 		this.restaurantService.removeRestaurantTable(restaurantId, this.tables[index].id).subscribe(
-			(data) => {
+			() => {
 				this.tables.splice(index, 1);
 			},
 			(error) => {

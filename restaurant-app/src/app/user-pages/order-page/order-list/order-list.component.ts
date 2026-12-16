@@ -37,7 +37,7 @@ export class OrderListComponent implements OnInit, AfterViewInit {
 		const restaurantId = sessionStorage.getItem('restaurantId');
 
 		this.mealService.validateOrder(restaurantId, this.mapDishToOrder(dish)).subscribe(
-			(data) => {
+			() => {
 				this.addOrder.emit(dish);
 			},
 			(error) => {

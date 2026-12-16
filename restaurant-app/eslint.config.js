@@ -42,6 +42,7 @@ module.exports = defineConfig([
 					varsIgnorePattern: '^_',
 					caughtErrorsIgnorePattern: '^_',
 					destructuredArrayIgnorePattern: '^_',
+					ignoreRestSiblings: true,
 				},
 			],
 

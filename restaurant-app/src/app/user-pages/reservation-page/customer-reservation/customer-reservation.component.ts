@@ -93,7 +93,7 @@ export class CustomerReservationComponent implements OnInit, AfterViewInit {
 
 		this.loading = true;
 		this.reservationService.addReservation(reservation).subscribe(
-			(data) => {
+			() => {
 				this.loading = false;
 				this.isSuccessful = true;
 				this.formDirective.resetForm({ firstName: '', surname: '', email: '', phoneNumber: '' });

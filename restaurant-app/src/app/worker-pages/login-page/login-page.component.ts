@@ -52,8 +52,8 @@ export class LoginPageComponent implements OnInit, AfterViewInit {
 		this.setSectionHeight();
 	}
 
-	@HostListener('window:resize', ['$event'])
-	onResize($event: any) {
+	@HostListener('window:resize')
+	onResize() {
 		this.innerHeight = window.innerHeight;
 		this.innerWidth = window.innerWidth;
 		this.setSectionHeight();

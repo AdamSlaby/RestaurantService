@@ -180,7 +180,7 @@ export class EmployeeInfoComponent implements OnInit {
 		this.scheduleErrors.clear();
 		this.modalService
 			.open(this.eventForm, {})
-			.result.then((result) => {})
+			.result.then(() => {})
 			.catch(() => {});
 	}
 
@@ -293,7 +293,7 @@ export class EmployeeInfoComponent implements OnInit {
 		const id = htmlElement.id.split('-')[1];
 
 		this.employeeService.removeEmployeeSchedule(id).subscribe(
-			(data) => {
+			() => {
 				this.calendarComponent.getApi().getEventById(id)?.remove();
 
 				const events = this.calendarOptions.events as any[];
@@ -389,7 +389,7 @@ export class EmployeeInfoComponent implements OnInit {
 			);
 		} else {
 			this.employeeService.updateEmployee(employeeInfo, this._employeeId).subscribe(
-				(data) => {
+				() => {
 					this.loading = false;
 					this.isSuccessful = true;
 				},

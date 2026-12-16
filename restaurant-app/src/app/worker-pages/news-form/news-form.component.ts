@@ -101,7 +101,7 @@ export class NewsFormComponent implements OnInit {
 
 		if (this._newsId === -1) {
 			this.newsService.addNews(this.news).subscribe(
-				(data) => {
+				() => {
 					this.loading = false;
 					this.form.resetForm();
 					this.imageUrl = null;
@@ -123,7 +123,7 @@ export class NewsFormComponent implements OnInit {
 			);
 		} else {
 			this.newsService.patchNews(this.news, this._newsId).subscribe(
-				(data) => {
+				() => {
 					this.loading = false;
 					this.isSuccessful = true;
 					this.saved.emit();

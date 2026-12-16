@@ -77,7 +77,7 @@ export class ContactComponent implements OnInit {
 
 		this.loading = true;
 		this.mailService.sendMail(mailInfo).subscribe(
-			(data) => {
+			() => {
 				this.loading = false;
 				this.isSuccessful = true;
 				this.formDirective.resetForm({ firstName: '', email: '', phoneNumber: '', subject: '', content: '' });

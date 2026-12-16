@@ -196,7 +196,7 @@ export class OrderInfoComponent implements OnInit {
 
 		if (this.newOrder) {
 			this.orderService.reserveOrder(order).subscribe(
-				(data) => {
+				() => {
 					this.loading = false;
 					this.onlineForm.resetForm();
 					this.onlineOrderForm.reset({ paymentMethod: PaymentMethod.CASH, orders: [] });
@@ -275,7 +275,7 @@ export class OrderInfoComponent implements OnInit {
 			const order = this.mapDishToOrder(dish);
 
 			this.mealService.validateOrder(restaurantId, order).subscribe(
-				(data) => {
+				() => {
 					this.loading = false;
 					controls['orders'].value.push({
 						dishId: order.dishId,
@@ -335,7 +335,7 @@ export class OrderInfoComponent implements OnInit {
 
 		if (this.newOrder) {
 			this.orderService.addRestaurantOrder(order).subscribe(
-				(data) => {
+				() => {
 					this.loading = false;
 					this.restaurantForm.resetForm();
 					this.restaurantOrderForm.reset({ orders: [], tableId: '' });
@@ -352,7 +352,7 @@ export class OrderInfoComponent implements OnInit {
 			);
 		} else {
 			this.orderService.updateRestaurantOrder(this._orderInfo.id, order).subscribe(
-				(data) => {
+				() => {
 					this.loading = false;
 					this.restaurantOrderForm.get('orders')?.value.forEach((el: OrderInfo) => (el.isNew = false));
 					this.isSuccessful = true;

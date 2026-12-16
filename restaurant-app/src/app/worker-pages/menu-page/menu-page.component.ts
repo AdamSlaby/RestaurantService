@@ -237,7 +237,7 @@ export class MenuPageComponent implements OnInit {
 
 	removeMeal(modal: any) {
 		this.mealService.deleteMeal(this.selectedMealId).subscribe(
-			(data) => {
+			() => {
 				const meals = this.mealList.meals;
 				const index = meals.findIndex((el) => el.id === this.selectedMealId);
 
@@ -266,7 +266,7 @@ export class MenuPageComponent implements OnInit {
 
 		delete this.menuErrors[season + type];
 		this.menuService.removeMealFromMenu(menu.id, id).subscribe(
-			(data) => {
+			() => {
 				const mealArr = menu.mealMap.get(type);
 
 				if (mealArr) {
@@ -296,7 +296,7 @@ export class MenuPageComponent implements OnInit {
 		};
 
 		this.menuService.addMealToMenu(mealMenu).subscribe(
-			(data) => {
+			() => {
 				this.loadMenus();
 			},
 			(error) => {
@@ -326,7 +326,7 @@ export class MenuPageComponent implements OnInit {
 		this.errors.clear();
 		this.correctType = -1;
 		this.typeService.updateType(type.name, type.id).subscribe(
-			(data) => {
+			() => {
 				this.correctType = index;
 			},
 			(error) => {
@@ -399,7 +399,7 @@ export class MenuPageComponent implements OnInit {
 
 		if (this.chosenMealId === -1) {
 			this.mealService.addMeal(this.mealData).subscribe(
-				(data) => {
+				() => {
 					this.loading = false;
 					this.imageUrl = null;
 					this.mealForm.reset();
@@ -417,7 +417,7 @@ export class MenuPageComponent implements OnInit {
 			);
 		} else {
 			this.mealService.updateMeal(this.mealData, this.chosenMealId).subscribe(
-				(data) => {
+				() => {
 					this.loading = false;
 					this.imageUrl = null;
 					this.getAllIngredients();

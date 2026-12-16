@@ -81,7 +81,7 @@ export class EmployeesPageComponent implements OnInit {
 	open(content: any) {
 		this.modalService
 			.open(content, {})
-			.result.then((result) => {})
+			.result.then(() => {})
 			.catch(() => {});
 	}
 
@@ -197,7 +197,7 @@ export class EmployeesPageComponent implements OnInit {
 
 	dismissEmployee(dismissEmployeeForm: any) {
 		this.employeeService.dismissEmployee(this.selectedEmployeeId).subscribe(
-			(data) => {
+			() => {
 				dismissEmployeeForm.close();
 				this.filterEmployees();
 			},
