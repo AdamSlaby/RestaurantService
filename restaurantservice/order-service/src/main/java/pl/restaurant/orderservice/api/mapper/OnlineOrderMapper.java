@@ -84,9 +84,9 @@ public class OnlineOrderMapper {
     public static Order mapDataToOrder(OnlineOrderMealEntity order) {
         return Order.builder()
                 .dishId(order.getId().getMealId())
-                .name(null)
+                .name(order.getMealName())
                 .amount(order.getQuantity())
-                .price(null)
+                .price(order.getPrice())
                 .build();
     }
 
