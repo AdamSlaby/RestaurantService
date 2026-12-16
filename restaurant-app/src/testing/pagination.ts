@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/angular';
 
 /** The list's pagination: the navigation landmark with ng-bootstrap's "Previous" control. */
-export function pagination(): HTMLElement {
+function pagination(): HTMLElement {
 	const found = screen.getAllByRole('navigation').find((nav) => within(nav).queryByLabelText('Previous'));
 
 	if (!found) {
