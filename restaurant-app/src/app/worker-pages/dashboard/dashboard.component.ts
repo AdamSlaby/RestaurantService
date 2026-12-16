@@ -117,7 +117,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 	open(content: any, dish: ActiveOrder, index: number) {
 		this.chosenDish = dish;
 		this.chosenDishIndex = index;
-		this.modalService.open(content, { ariaLabelledBy: 'modal-basic-title' }).result.then(() => {});
+		this.modalService.open(content, { ariaLabelledBy: 'modal-basic-title' });
 	}
 
 	getDailyIncome() {
