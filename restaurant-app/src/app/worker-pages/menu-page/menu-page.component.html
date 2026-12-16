@@ -86,108 +86,136 @@
   <div class="col-xl-3 col-lg-6 pb-3">
     <div class="bg-white p-2" style="border-radius: 10px;">
       <h4 class="text-center">Menu zimowe</h4>
-      <ngb-accordion *ngIf="menus && types" #acc="ngbAccordion" activeIds="winter-0">
-        <ngb-panel *ngFor="let type of types; index as i" [title]="type.name" [id]="'winter-' + i">
-          <ng-template ngbPanelContent>
-            <div *ngFor="let dish of getMenuBySeason(season.WINTER.toString()).mealMap.get(type.name)" class="pb-2">
-              <button type="button" class="icon-button d-inline-block me-2" [attr.aria-label]="'Usuń z menu: ' + dish.name"
-                      (click)="removeMealFromMenu(season.WINTER.toString(), type.name, dish.id)"><fa-icon [icon]="faMinus"></fa-icon></button>
-              <span class="d-inline-block">{{dish.name}}</span>
+      <div ngbAccordion *ngIf="menus && types">
+        <div ngbAccordionItem *ngFor="let type of types; index as i" [collapsed]="i !== 0">
+          <div ngbAccordionHeader>
+            <button ngbAccordionButton>{{type.name}}</button>
+          </div>
+          <div ngbAccordionCollapse>
+            <div ngbAccordionBody>
+              <ng-template>
+                <div *ngFor="let dish of getMenuBySeason(season.WINTER.toString()).mealMap.get(type.name)" class="pb-2">
+                  <button type="button" class="icon-button d-inline-block me-2" [attr.aria-label]="'Usuń z menu: ' + dish.name"
+                          (click)="removeMealFromMenu(season.WINTER.toString(), type.name, dish.id)"><fa-icon [icon]="faMinus"></fa-icon></button>
+                  <span class="d-inline-block">{{dish.name}}</span>
+                </div>
+                <div class="input-group mb-2">
+                  <input [(ngModel)]="dishes[season.WINTER.toString() + type.name]" type="text" class="form-control" placeholder="Nazwa lub id potrawy">
+                  <button (click)="addMealToMenu(season.WINTER.toString(), type.name)" class="btn btn-outline-grey" type="button"
+                          [attr.aria-label]="'Dodaj do menu: ' + type.name">
+                    <fa-icon [icon]="faPlus"></fa-icon>
+                  </button>
+                </div>
+                <div *ngIf="menuErrors[season.WINTER.toString() + type.name]" class="invalid-feedback d-block">
+                  {{menuErrors[season.WINTER.toString() + type.name]}}
+                </div>
+              </ng-template>
             </div>
-            <div class="input-group mb-2">
-              <input [(ngModel)]="dishes[season.WINTER.toString() + type.name]" type="text" class="form-control" placeholder="Nazwa lub id potrawy">
-              <button (click)="addMealToMenu(season.WINTER.toString(), type.name)" class="btn btn-outline-grey" type="button"
-                      [attr.aria-label]="'Dodaj do menu: ' + type.name">
-                <fa-icon [icon]="faPlus"></fa-icon>
-              </button>
-            </div>
-            <div *ngIf="menuErrors[season.WINTER.toString() + type.name]" class="invalid-feedback d-block">
-              {{menuErrors[season.WINTER.toString() + type.name]}}
-            </div>
-          </ng-template>
-        </ngb-panel>
-      </ngb-accordion>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
   <div class="col-xl-3 col-lg-6 pb-3">
     <div class="bg-white p-2" style="border-radius: 10px;">
       <h4 class="text-center">Menu wiosenne</h4>
-      <ngb-accordion *ngIf="menus && types" #acc="ngbAccordion">
-        <ngb-panel *ngFor="let type of types; index as i" [title]="type.name" [id]="'spring-' + i">
-          <ng-template ngbPanelContent>
-            <div *ngFor="let dish of getMenuBySeason(season.SPRING.toString()).mealMap.get(type.name)" class="pb-2">
-              <button type="button" class="icon-button d-inline-block me-2" [attr.aria-label]="'Usuń z menu: ' + dish.name"
-                      (click)="removeMealFromMenu(season.SPRING.toString(), type.name, dish.id)"><fa-icon [icon]="faMinus"></fa-icon></button>
-              <span class="d-inline-block">{{dish.name}}</span>
+      <div ngbAccordion *ngIf="menus && types">
+        <div ngbAccordionItem *ngFor="let type of types; index as i">
+          <div ngbAccordionHeader>
+            <button ngbAccordionButton>{{type.name}}</button>
+          </div>
+          <div ngbAccordionCollapse>
+            <div ngbAccordionBody>
+              <ng-template>
+                <div *ngFor="let dish of getMenuBySeason(season.SPRING.toString()).mealMap.get(type.name)" class="pb-2">
+                  <button type="button" class="icon-button d-inline-block me-2" [attr.aria-label]="'Usuń z menu: ' + dish.name"
+                          (click)="removeMealFromMenu(season.SPRING.toString(), type.name, dish.id)"><fa-icon [icon]="faMinus"></fa-icon></button>
+                  <span class="d-inline-block">{{dish.name}}</span>
+                </div>
+                <div class="input-group mb-2">
+                  <input [(ngModel)]="dishes[season.SPRING.toString() + type.name]" type="text" class="form-control" placeholder="Nazwa lub id potrawy">
+                  <button (click)="addMealToMenu(season.SPRING.toString(), type.name)" class="btn btn-outline-grey" type="button"
+                          [attr.aria-label]="'Dodaj do menu: ' + type.name">
+                    <fa-icon [icon]="faPlus"></fa-icon>
+                  </button>
+                </div>
+                <div *ngIf="menuErrors[season.SPRING.toString() + type.name]" class="invalid-feedback d-block">
+                  {{menuErrors[season.SPRING.toString() + type.name]}}
+                </div>
+              </ng-template>
             </div>
-            <div class="input-group mb-2">
-              <input [(ngModel)]="dishes[season.SPRING.toString() + type.name]" type="text" class="form-control" placeholder="Nazwa lub id potrawy">
-              <button (click)="addMealToMenu(season.SPRING.toString(), type.name)" class="btn btn-outline-grey" type="button"
-                      [attr.aria-label]="'Dodaj do menu: ' + type.name">
-                <fa-icon [icon]="faPlus"></fa-icon>
-              </button>
-            </div>
-            <div *ngIf="menuErrors[season.SPRING.toString() + type.name]" class="invalid-feedback d-block">
-              {{menuErrors[season.SPRING.toString() + type.name]}}
-            </div>
-          </ng-template>
-        </ngb-panel>
-      </ngb-accordion>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
   <div class="col-xl-3 col-lg-6 pb-3">
     <div class="bg-white p-2" style="border-radius: 10px;">
       <h4 class="text-center">Menu letnie</h4>
-      <ngb-accordion *ngIf="menus && types" #acc="ngbAccordion">
-        <ngb-panel *ngFor="let type of types; index as i" [title]="type.name" [id]="'summer-' + i">
-          <ng-template ngbPanelContent>
-            <div *ngFor="let dish of getMenuBySeason(season.SUMMER.toString()).mealMap.get(type.name)" class="pb-2">
-              <button type="button" class="icon-button d-inline-block me-2" [attr.aria-label]="'Usuń z menu: ' + dish.name"
-                      (click)="removeMealFromMenu(season.SUMMER.toString(), type.name, dish.id)"><fa-icon [icon]="faMinus"></fa-icon></button>
-              <span class="d-inline-block">{{dish.name}}</span>
+      <div ngbAccordion *ngIf="menus && types">
+        <div ngbAccordionItem *ngFor="let type of types; index as i">
+          <div ngbAccordionHeader>
+            <button ngbAccordionButton>{{type.name}}</button>
+          </div>
+          <div ngbAccordionCollapse>
+            <div ngbAccordionBody>
+              <ng-template>
+                <div *ngFor="let dish of getMenuBySeason(season.SUMMER.toString()).mealMap.get(type.name)" class="pb-2">
+                  <button type="button" class="icon-button d-inline-block me-2" [attr.aria-label]="'Usuń z menu: ' + dish.name"
+                          (click)="removeMealFromMenu(season.SUMMER.toString(), type.name, dish.id)"><fa-icon [icon]="faMinus"></fa-icon></button>
+                  <span class="d-inline-block">{{dish.name}}</span>
+                </div>
+                <div class="input-group mb-2">
+                  <input [(ngModel)]="dishes[season.SUMMER.toString() + type.name]" type="text" class="form-control" placeholder="Nazwa lub id potrawy">
+                  <button (click)="addMealToMenu(season.SUMMER.toString(), type.name)" class="btn btn-outline-grey" type="button"
+                          [attr.aria-label]="'Dodaj do menu: ' + type.name">
+                    <fa-icon [icon]="faPlus"></fa-icon>
+                  </button>
+                </div>
+                <div *ngIf="menuErrors[season.SUMMER.toString() + type.name]" class="invalid-feedback d-block">
+                  {{menuErrors[season.SUMMER.toString() + type.name]}}
+                </div>
+              </ng-template>
             </div>
-            <div class="input-group mb-2">
-              <input [(ngModel)]="dishes[season.SUMMER.toString() + type.name]" type="text" class="form-control" placeholder="Nazwa lub id potrawy">
-              <button (click)="addMealToMenu(season.SUMMER.toString(), type.name)" class="btn btn-outline-grey" type="button"
-                      [attr.aria-label]="'Dodaj do menu: ' + type.name">
-                <fa-icon [icon]="faPlus"></fa-icon>
-              </button>
-            </div>
-            <div *ngIf="menuErrors[season.SUMMER.toString() + type.name]" class="invalid-feedback d-block">
-              {{menuErrors[season.SUMMER.toString() + type.name]}}
-            </div>
-          </ng-template>
-        </ngb-panel>
-      </ngb-accordion>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
   <div class="col-xl-3 col-lg-6 pb-3">
     <div class="bg-white p-2" style="border-radius: 10px;">
       <h4 class="text-center">Menu jesienne</h4>
-      <ngb-accordion *ngIf="menus && types" #acc="ngbAccordion">
-        <ngb-panel *ngFor="let type of types; index as i" [title]="type.name" [id]="'autumn-' + i">
-          <ng-template ngbPanelContent>
-            <div *ngFor="let dish of getMenuBySeason(season.AUTUMN.toString()).mealMap.get(type.name)" class="pb-2">
-              <button type="button" class="icon-button d-inline-block me-2" [attr.aria-label]="'Usuń z menu: ' + dish.name"
-                      (click)="removeMealFromMenu(season.AUTUMN.toString(), type.name, dish.id)"><fa-icon [icon]="faMinus"></fa-icon></button>
-              <span class="d-inline-block">{{dish.name}}</span>
+      <div ngbAccordion *ngIf="menus && types">
+        <div ngbAccordionItem *ngFor="let type of types; index as i">
+          <div ngbAccordionHeader>
+            <button ngbAccordionButton>{{type.name}}</button>
+          </div>
+          <div ngbAccordionCollapse>
+            <div ngbAccordionBody>
+              <ng-template>
+                <div *ngFor="let dish of getMenuBySeason(season.AUTUMN.toString()).mealMap.get(type.name)" class="pb-2">
+                  <button type="button" class="icon-button d-inline-block me-2" [attr.aria-label]="'Usuń z menu: ' + dish.name"
+                          (click)="removeMealFromMenu(season.AUTUMN.toString(), type.name, dish.id)"><fa-icon [icon]="faMinus"></fa-icon></button>
+                  <span class="d-inline-block">{{dish.name}}</span>
+                </div>
+                <div class="input-group mb-2">
+                  <input [(ngModel)]="dishes[season.AUTUMN.toString() + type.name]" type="text" class="form-control" placeholder="Nazwa lub id potrawy">
+                  <button (click)="addMealToMenu(season.AUTUMN.toString(), type.name)" class="btn btn-outline-grey" type="button"
+                          [attr.aria-label]="'Dodaj do menu: ' + type.name">
+                    <fa-icon [icon]="faPlus"></fa-icon>
+                  </button>
+                </div>
+                <div *ngIf="menuErrors[season.AUTUMN.toString() + type.name]" class="invalid-feedback d-block">
+                  {{menuErrors[season.AUTUMN.toString() + type.name]}}
+                </div>
+              </ng-template>
             </div>
-            <div class="input-group mb-2">
-              <input [(ngModel)]="dishes[season.AUTUMN.toString() + type.name]" type="text" class="form-control" placeholder="Nazwa lub id potrawy">
-              <button (click)="addMealToMenu(season.AUTUMN.toString(), type.name)" class="btn btn-outline-grey" type="button"
-                      [attr.aria-label]="'Dodaj do menu: ' + type.name">
-                <fa-icon [icon]="faPlus"></fa-icon>
-              </button>
-            </div>
-            <div *ngIf="menuErrors[season.AUTUMN.toString() + type.name]" class="invalid-feedback d-block">
-              {{menuErrors[season.AUTUMN.toString() + type.name]}}
-            </div>
-          </ng-template>
-        </ngb-panel>
-      </ngb-accordion>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>

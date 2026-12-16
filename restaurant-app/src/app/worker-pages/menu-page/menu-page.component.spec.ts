@@ -6,6 +6,7 @@ import {aMealInfo, aMealShortInfo, aMenuView, anIngredientView} from '../../../t
 import {aRestaurantShortInfo} from '../../../testing/builders/restaurant-short-info';
 import {aSession} from '../../../testing/builders/session';
 import {FakeBackend} from '../../../testing/fake-backend';
+import {pageEntry} from '../../../testing/pagination';
 import {expectNoUnansweredRequests, renderApp} from '../../../testing/render-app';
 
 type User = ReturnType<typeof userEvent.setup>;
@@ -70,7 +71,7 @@ function currentPage(): string | undefined {
 }
 
 async function goToPage(user: User, backend: FakeBackend, page: string): Promise<void> {
-  await user.click(screen.getByRole('link', {name: page}));
+  await user.click(pageEntry(page));
   await backend.settled();
 }
 
@@ -176,7 +177,7 @@ async function openTypesDialog(user: User): Promise<FakeBackend> {
 
 /** The open panel of a type in a season menu. */
 function panel(heading: string, type: string): ReturnType<typeof within> {
-  return within(seasonMenu(heading).getByRole('tabpanel', {name: type}));
+  return within(seasonMenu(heading).getByRole('region', {name: type}));
 }
 
 async function addToMenu(user: User, backend: FakeBackend, heading: string, type: string, meal: string): Promise<void> {

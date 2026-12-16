@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import {aRestaurantShortInfo} from '../../../testing/builders/restaurant-short-info';
 import {aSession} from '../../../testing/builders/session';
 import {FakeBackend} from '../../../testing/fake-backend';
+import {pageEntry} from '../../../testing/pagination';
 import {expectNoUnansweredRequests, renderApp} from '../../../testing/render-app';
 
 const EMPLOYEES = '/employee/list';
@@ -41,7 +42,7 @@ function currentPage(): string | undefined {
 }
 
 async function goToPage(user: User, backend: FakeBackend, page: string): Promise<void> {
-  await user.click(screen.getByRole('link', {name: page}));
+  await user.click(pageEntry(page));
   await backend.settled();
 }
 
