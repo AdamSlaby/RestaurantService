@@ -21,6 +21,7 @@ import pl.restaurant.menuservice.business.exception.ColumnNotFoundException;
 import pl.restaurant.menuservice.business.exception.meal.CannotDeserializeIngredientsException;
 import pl.restaurant.menuservice.business.exception.meal.MealAlreadyExistsException;
 import pl.restaurant.menuservice.business.exception.meal.MealNotFoundException;
+import pl.restaurant.menuservice.business.exception.meal.MealOnMenuException;
 import pl.restaurant.menuservice.business.exception.type.TypeNotFoundException;
 import pl.restaurant.menuservice.business.service.client.OrderServiceClient;
 import pl.restaurant.menuservice.business.service.client.SupplyServiceClient;
@@ -34,6 +35,8 @@ import pl.restaurant.menuservice.data.repository.MealRepo;
 import pl.restaurant.menuservice.data.repository.TypeRepo;
 
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -155,10 +158,19 @@ public class MealServiceImpl implements MealService {
     public void deleteMeal(Integer mealId) {
         MealEntity mealEntity = mealRepo.findById(mealId)
                 .orElseThrow(MealNotFoundException::new);
-        String[] parts = mealEntity.getImageUrl().split("/");
-        FileUtility.deleteFile(parts[parts.length - 1], path);
+        if (mealEntity.getMenus() != null && !mealEntity.getMenus().isEmpty()) {
+            throw new MealOnMenuException();
+        }
         mealIngredientRepo.deleteAllByMeal(mealEntity);
         mealRepo.delete(mealEntity);
+        String[] parts = mealEntity.getImageUrl().split("/");
+        String filename = parts[parts.length - 1];
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                FileUtility.deleteFile(filename, path);
+            }
+        });
     }
 
     @Override

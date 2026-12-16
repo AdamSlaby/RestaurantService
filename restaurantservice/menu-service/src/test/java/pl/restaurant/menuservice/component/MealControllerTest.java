@@ -19,6 +19,8 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.*;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.multipart.MultipartFile;
@@ -27,6 +29,7 @@ import pl.restaurant.menuservice.api.request.Meal;
 import pl.restaurant.menuservice.business.service.MealServiceImpl;
 import pl.restaurant.menuservice.data.entity.IngredientEntity;
 import pl.restaurant.menuservice.data.entity.MealEntity;
+import pl.restaurant.menuservice.data.entity.MenuEntity;
 import pl.restaurant.menuservice.data.entity.TypeEntity;
 import pl.restaurant.menuservice.data.entity.UnitEntity;
 import pl.restaurant.menuservice.data.repository.*;
@@ -62,6 +65,12 @@ public class MealControllerTest {
 
     @Autowired
     private MealIngredientRepo mealIngredientRepo;
+
+    @Autowired
+    private MenuRepo menuRepo;
+
+    @Autowired
+    private PlatformTransactionManager transactionManager;
 
     @LocalServerPort
     private int port;
@@ -220,6 +229,53 @@ public class MealControllerTest {
         //then
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertFalse(optMeal.isPresent());
+    }
+
+    @Test
+    public void deleteMealRemovesItsImage() throws IOException {
+        //given
+        MealEntity meal = getMealEntity("Omlet", "Dania główne");
+        String filename = "delete-test-" + System.nanoTime() + ".jpg";
+        meal.setImageUrl(MealServiceImpl.IMAGE_URL + filename);
+        File image = Files.createFile(new File(this.path + filename).toPath()).toFile();
+        Integer mealId = mealRepo.save(meal).getMealId();
+        //when
+        ResponseEntity<String> response = restTemplate
+                .exchange(this.url + "meal/" + mealId, HttpMethod.DELETE, null, String.class);
+        //then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertFalse(mealRepo.findById(mealId).isPresent());
+        assertFalse(image.exists());
+    }
+
+    @Test
+    public void deleteMealOnAMenuIsRefusedAndKeepsMealAndImage() throws IOException {
+        //given
+        MealEntity meal = getMealEntity("Omlet", "Dania główne");
+        String filename = "delete-test-" + System.nanoTime() + ".jpg";
+        meal.setImageUrl(MealServiceImpl.IMAGE_URL + filename);
+        File image = Files.createFile(new File(this.path + filename).toPath()).toFile();
+        Integer mealId = mealRepo.save(meal).getMealId();
+        TransactionTemplate transaction = new TransactionTemplate(transactionManager);
+        Integer menuId = transaction.execute(status -> menuRepo.save(MenuEntity.builder().season("Zima")
+                .meals(new HashSet<>(Set.of(mealRepo.findById(mealId).orElseThrow()))).build()).getMenuId());
+        try {
+            //when
+            ResponseEntity<String> response = restTemplate
+                    .exchange(this.url + "meal/" + mealId, HttpMethod.DELETE, null, String.class);
+            //then
+            assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+            assertThat(response.getBody()).contains("meal");
+            assertTrue(mealRepo.findById(mealId).isPresent());
+            assertTrue(image.exists());
+        } finally {
+            transaction.executeWithoutResult(status -> {
+                MenuEntity menu = menuRepo.findById(menuId).orElseThrow();
+                menu.getMeals().clear();
+                menuRepo.delete(menu);
+            });
+            image.delete();
+        }
     }
 
     @Test
