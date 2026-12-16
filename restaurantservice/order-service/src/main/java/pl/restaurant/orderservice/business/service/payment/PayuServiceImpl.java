@@ -17,6 +17,7 @@ import pl.restaurant.orderservice.api.response.payu.Payload;
 import pl.restaurant.orderservice.business.exception.InvalidPayuNotificationException;
 import pl.restaurant.orderservice.business.exception.InvalidPayuSignatureException;
 import pl.restaurant.orderservice.business.exception.OrderNotFoundException;
+import pl.restaurant.orderservice.business.service.SitePolicy;
 import pl.restaurant.orderservice.business.service.order.OnlineOrderService;
 import pl.restaurant.orderservice.data.entity.OnlineOrderEntity;
 
@@ -47,57 +48,67 @@ public class PayuServiceImpl implements PayuService {
 
     private OnlineOrderService orderService;
     private ObjectMapper objectMapper;
+    private SitePolicy sitePolicy;
 
-    public PayuServiceImpl(OnlineOrderService orderService, ObjectMapper objectMapper) {
+    public PayuServiceImpl(OnlineOrderService orderService, ObjectMapper objectMapper, SitePolicy sitePolicy) {
         this.orderService = orderService;
         this.objectMapper = objectMapper;
+        this.sitePolicy = sitePolicy;
     }
 
     @Override
     public void handleNotification(byte[] body, String signatureHeader, Long orderId) {
         verifySignature(body, signatureHeader);
         Notification notification = readNotification(body);
-        if (!orderId.toString().equals(notifiedOrderId(notification)))
+        if (!orderId.toString().equals(notifiedOrderId(notification))) {
             throw new InvalidPayuNotificationException("Powiadomienie dotyczy innego zamówienia");
+        }
         String status = notification.getOrder().getStatus();
         if (status.equals("COMPLETED")) {
-            if (!orderService.getOrder(orderId).isPaid())
+            if (!orderService.getOrder(orderId).isPaid()) {
                 orderService.changePaymentStatus(orderId);
+            }
         } else if (status.equals("CANCELED")) {
             try {
-                if (!orderService.getOrder(orderId).isPaid())
+                if (!orderService.getOrder(orderId).isPaid()) {
                     orderService.rollbackOrder(orderId);
+                }
             } catch (OrderNotFoundException ignored) {
             }
         }
     }
 
     private void verifySignature(byte[] body, String signatureHeader) {
-        if (signatureHeader == null)
+        if (signatureHeader == null) {
             throw new InvalidPayuSignatureException();
+        }
         Map<String, String> parts = new HashMap<>();
         for (String part : signatureHeader.split(";")) {
             String[] keyValue = part.split("=", 2);
-            if (keyValue.length == 2)
+            if (keyValue.length == 2) {
                 parts.put(keyValue[0].trim(), keyValue[1].trim());
+            }
         }
         String signature = parts.get("signature");
-        if (signature == null || !"MD5".equalsIgnoreCase(parts.get("algorithm")))
+        if (signature == null || !"MD5".equalsIgnoreCase(parts.get("algorithm"))) {
             throw new InvalidPayuSignatureException();
+        }
         byte[] key = secondKey.getBytes(StandardCharsets.UTF_8);
         byte[] signed = Arrays.copyOf(body, body.length + key.length);
         System.arraycopy(key, 0, signed, body.length, key.length);
         String expected = DigestUtils.md5DigestAsHex(signed);
         if (!MessageDigest.isEqual(expected.getBytes(StandardCharsets.US_ASCII),
-                signature.toLowerCase(Locale.ROOT).getBytes(StandardCharsets.US_ASCII)))
+                signature.toLowerCase(Locale.ROOT).getBytes(StandardCharsets.US_ASCII))) {
             throw new InvalidPayuSignatureException();
+        }
     }
 
     private Notification readNotification(byte[] body) {
         try {
             Notification notification = objectMapper.readValue(body, Notification.class);
-            if (notification.getOrder() == null || notification.getOrder().getStatus() == null)
+            if (notification.getOrder() == null || notification.getOrder().getStatus() == null) {
                 throw new InvalidPayuNotificationException("Powiadomienie nie zawiera statusu zamówienia");
+            }
             return notification;
         } catch (IOException ex) {
             throw new InvalidPayuNotificationException("Powiadomienie ma nieprawidłowy format");
@@ -106,8 +117,9 @@ public class PayuServiceImpl implements PayuService {
 
     private String notifiedOrderId(Notification notification) {
         String notifyUrl = notification.getOrder().getNotifyUrl();
-        if (notifyUrl == null)
+        if (notifyUrl == null) {
             return null;
+        }
         return UriComponentsBuilder.fromUriString(notifyUrl).build().getQueryParams().getFirst("id");
     }
 
@@ -115,7 +127,7 @@ public class PayuServiceImpl implements PayuService {
     public String createPayment(Long orderId) {
         OnlineOrderEntity order = orderService.getOrder(orderId);
         PayuAuthResponse payuResponse = getAccessToken();
-        Payload data = PayuMapper.mapOrderToPayload(order, posId, NOTIFY_URL + orderId,
+        Payload data = PayuMapper.mapOrderToPayload(order, posId, NOTIFY_URL + orderId, sitePolicy.frontendUrl(),
                 orderService.getOrderDescription(order));
         RestTemplate restTemplate = new RestTemplate();
         HttpHeaders headers = new HttpHeaders();

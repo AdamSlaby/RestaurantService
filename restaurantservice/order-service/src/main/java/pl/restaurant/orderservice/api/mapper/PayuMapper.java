@@ -1,7 +1,6 @@
 package pl.restaurant.orderservice.api.mapper;
 
 import lombok.experimental.UtilityClass;
-import pl.restaurant.orderservice.OrderServiceApplication;
 import pl.restaurant.orderservice.api.response.payu.Payload;
 import pl.restaurant.orderservice.data.entity.OnlineOrderEntity;
 
@@ -14,12 +13,12 @@ public class PayuMapper {
     private static final String CURRENCY_CODE = "PLN";
     private static final String CUSTOMER_IP = "127.0.0.1";
 
-    public static Payload mapOrderToPayload(OnlineOrderEntity order, String posId,
-                                            String notifyUrl, String orderDescription) {
+    public static Payload mapOrderToPayload(OnlineOrderEntity order, String posId, String notifyUrl,
+                                            String continueUrl, String orderDescription) {
         return new Payload().builder()
                 .notifyUrl(notifyUrl)
                 .customerIp(CUSTOMER_IP)
-                .continueUrl(OrderServiceApplication.FRONT_SITE)
+                .continueUrl(continueUrl)
                 .merchantPosId(posId)
                 .description(orderDescription)
                 .currencyCode(CURRENCY_CODE)

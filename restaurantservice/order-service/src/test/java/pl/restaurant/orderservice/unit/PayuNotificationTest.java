@@ -8,6 +8,7 @@ import org.springframework.util.DigestUtils;
 import pl.restaurant.orderservice.business.exception.InvalidPayuNotificationException;
 import pl.restaurant.orderservice.business.exception.InvalidPayuSignatureException;
 import pl.restaurant.orderservice.business.exception.OrderNotFoundException;
+import pl.restaurant.orderservice.business.service.SitePolicy;
 import pl.restaurant.orderservice.business.service.order.OnlineOrderService;
 import pl.restaurant.orderservice.business.service.payment.PayuServiceImpl;
 import pl.restaurant.orderservice.data.entity.OnlineOrderEntity;
@@ -31,7 +32,18 @@ class PayuNotificationTest {
     @BeforeEach
     void setUp() {
         orderService = mock(OnlineOrderService.class);
-        payuService = new PayuServiceImpl(orderService, new ObjectMapper());
+        SitePolicy site = new SitePolicy() {
+            @Override
+            public String orderServiceUrl() {
+                return "https://shop.example.test/order";
+            }
+
+            @Override
+            public String frontendUrl() {
+                return "https://shop.example.test";
+            }
+        };
+        payuService = new PayuServiceImpl(orderService, new ObjectMapper(), site);
         ReflectionTestUtils.setField(payuService, "secondKey", SECOND_KEY);
     }
 

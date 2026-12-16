@@ -181,6 +181,14 @@ public class OnlineOrderServiceImpl implements OnlineOrderService {
     }
 
     @Override
+    @Transactional
+    public void savePaypalOrderId(Long orderId, String paypalOrderId) {
+        OnlineOrderEntity order = orderRepo.getByOrderId(orderId).orElseThrow(OrderNotFoundException::new);
+        order.setPaypalOrderId(paypalOrderId);
+        orderRepo.save(order);
+    }
+
+    @Override
     public void completeOrder(Long orderId) {
         OnlineOrderEntity order = orderRepo.findById(orderId).orElseThrow(OrderNotFoundException::new);
         if (!order.isPaid() && (order.getPaymentMethod() == PaymentMethod.PAYPAL ||

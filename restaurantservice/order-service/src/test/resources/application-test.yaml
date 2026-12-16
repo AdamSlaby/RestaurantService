@@ -24,12 +24,23 @@ eureka:
       registerWithEureka: false
 
 paypal:
-  mode: sandbox
+  api-url: https://api-m.sandbox.paypal.com
+  paths:
+    token: /v1/oauth2/token
+    orders: /v2/checkout/orders
+    capture: /v2/checkout/orders/{id}/capture
   client:
     app: test
     secret: test
 
 app:
+  payment:
+    callback:
+      paypal-success-path: /pay/success?id={orderId}
+      paypal-cancel-path: /pay/cancel?id={orderId}
+  site:
+    order-service-url: http://localhost:9992
+    frontend-url: http://localhost:4200/order
   keycloak:
     login:
       url: http://localhost:8080/realms/restaurant/protocol/openid-connect/token

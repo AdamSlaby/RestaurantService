@@ -18,12 +18,23 @@ spring:
     addresses: ${RABBITMQ_ADDRESSES}
 
 paypal:
-  mode: ${PAYPAL_MODE:sandbox}
+  api-url: ${PAYPAL_API_URL:https://api-m.sandbox.paypal.com}
+  paths:
+    token: /v1/oauth2/token
+    orders: /v2/checkout/orders
+    capture: /v2/checkout/orders/{id}/capture
   client:
     app: ${PAYPAL_CLIENT_ID}
     secret: ${PAYPAL_CLIENT_SECRET}
 
 app:
+  payment:
+    callback:
+      paypal-success-path: /pay/success?id={orderId}
+      paypal-cancel-path: /pay/cancel?id={orderId}
+  site:
+    order-service-url: ${ORDER_SERVICE_PUBLIC_URL:http://localhost:9992}
+    frontend-url: ${FRONTEND_URL:http://localhost:4200/order}
   keycloak:
     login:
       url: ${KEYCLOAK_URL:http://localhost:8080/}realms/restaurant/protocol/openid-connect/token

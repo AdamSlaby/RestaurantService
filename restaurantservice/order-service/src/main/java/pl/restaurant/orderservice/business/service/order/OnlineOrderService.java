@@ -32,6 +32,8 @@ public interface OnlineOrderService {
 
     void changePaymentStatus(Long orderId);
 
+    void savePaypalOrderId(Long orderId, String paypalOrderId);
+
     void completeOrder(Long orderId);
 
     BigDecimal getTodayIncome(Long restaurantId, LocalDateTime from, LocalDateTime to);

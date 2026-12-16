@@ -1,59 +1,51 @@
 package pl.restaurant.orderservice.business.service.payment;
 
-import com.paypal.api.payments.*;
-import com.paypal.base.rest.APIContext;
-import com.paypal.base.rest.PayPalRESTException;
-import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
-import pl.restaurant.orderservice.OrderServiceApplication;
+import pl.restaurant.orderservice.business.exception.PaypalErrorException;
+import pl.restaurant.orderservice.business.service.SitePolicy;
+import pl.restaurant.orderservice.business.service.client.paypal.PaypalClient;
+import pl.restaurant.orderservice.business.service.client.paypal.PaypalOrder;
+import pl.restaurant.orderservice.business.service.client.paypal.PaypalOrderRequest;
 import pl.restaurant.orderservice.business.service.order.OnlineOrderService;
 import pl.restaurant.orderservice.data.entity.OnlineOrderEntity;
 
-import java.util.ArrayList;
-import java.util.List;
-
 @Service
-@AllArgsConstructor
 public class PaypalServiceImpl implements PaypalService {
-    private final String SUCCESS_PAYMENT_URL = OrderServiceApplication.MAIN_SITE + "/pay/success?id=";
-    private final String CANCEL_PAYMENT_URL = OrderServiceApplication.MAIN_SITE + "/pay/cancel?id=";
-    private OnlineOrderService orderService;
-    private APIContext apiContext;
-    @Override
-    public Payment createPayment(Long orderId) throws PayPalRESTException {
-        OnlineOrderEntity order = orderService.getOrder(orderId);
+    private static final String CURRENCY = "PLN";
 
-        Amount amount = new Amount();
-        amount.setCurrency("PLN");
-        amount.setTotal(order.getPrice().toString());
+    private final OnlineOrderService orderService;
+    private final PaypalClient paypalClient;
+    private final SitePolicy sitePolicy;
+    private final PaymentCallbackPolicy callbackPolicy;
 
-        Transaction transaction = new Transaction();
-        transaction.setDescription(orderService.getOrderDescription(order));
-        transaction.setAmount(amount);
-
-        List<Transaction> transactions = new ArrayList<>();
-        transactions.add(transaction);
-
-        Payer payer = new Payer();
-        payer.setPaymentMethod("paypal");
-
-        Payment payment = new Payment();
-        payment.setIntent("sale");
-        payment.setPayer(payer);
-        payment.setTransactions(transactions);
-        RedirectUrls redirectUrls = new RedirectUrls();
-        redirectUrls.setCancelUrl(CANCEL_PAYMENT_URL + orderId);
-        redirectUrls.setReturnUrl(SUCCESS_PAYMENT_URL + orderId);
-        payment.setRedirectUrls(redirectUrls);
-        return payment.create(apiContext);
+    public PaypalServiceImpl(OnlineOrderService orderService, PaypalClient paypalClient, SitePolicy sitePolicy,
+                             PaymentCallbackPolicy callbackPolicy) {
+        this.orderService = orderService;
+        this.paypalClient = paypalClient;
+        this.sitePolicy = sitePolicy;
+        this.callbackPolicy = callbackPolicy;
     }
 
     @Override
-    public Payment executePayment(String paymentId, String payerId) throws PayPalRESTException {
-        Payment payment = new Payment();
-        payment.setId(paymentId);
-        PaymentExecution paymentExecute = new PaymentExecution();
-        paymentExecute.setPayerId(payerId);
-        return payment.execute(apiContext, paymentExecute);
+    public String createPayment(Long orderId) {
+        OnlineOrderEntity order = orderService.getOrder(orderId);
+        PaypalOrder paypalOrder = paypalClient.createOrder(new PaypalOrderRequest(
+                orderId.toString(),
+                orderService.getOrderDescription(order),
+                order.getPrice(),
+                CURRENCY,
+                callbackPolicy.paypalSuccessUrl(sitePolicy.orderServiceUrl(), orderId),
+                callbackPolicy.paypalCancelUrl(sitePolicy.orderServiceUrl(), orderId)));
+        orderService.savePaypalOrderId(orderId, paypalOrder.id());
+        return paypalOrder.approvalLink();
+    }
+
+    @Override
+    public boolean capturePayment(Long orderId) {
+        String paypalOrderId = orderService.getOrder(orderId).getPaypalOrderId();
+        if (paypalOrderId == null) {
+            throw new PaypalErrorException("Zamówienie nie ma płatności PayPal");
+        }
+        return paypalClient.captureOrder(paypalOrderId);
     }
 }

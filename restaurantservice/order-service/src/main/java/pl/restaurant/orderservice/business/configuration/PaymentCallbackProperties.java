@@ -1,0 +1,31 @@
+package pl.restaurant.orderservice.business.configuration;
+
+import jakarta.validation.constraints.NotBlank;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.util.UriComponentsBuilder;
+import pl.restaurant.orderservice.business.service.payment.PaymentCallbackPolicy;
+
+import java.util.Map;
+
+@Validated
+@ConfigurationProperties(prefix = "app.payment.callback")
+public record PaymentCallbackProperties(@NotBlank String paypalSuccessPath, @NotBlank String paypalCancelPath)
+        implements PaymentCallbackPolicy {
+
+    @Override
+    public String paypalSuccessUrl(String serviceUrl, Long orderId) {
+        return expand(serviceUrl, paypalSuccessPath, orderId);
+    }
+
+    @Override
+    public String paypalCancelUrl(String serviceUrl, Long orderId) {
+        return expand(serviceUrl, paypalCancelPath, orderId);
+    }
+
+    private static String expand(String serviceUrl, String path, Long orderId) {
+        return UriComponentsBuilder.fromUriString(serviceUrl + path)
+                .buildAndExpand(Map.of("orderId", orderId))
+                .toUriString();
+    }
+}

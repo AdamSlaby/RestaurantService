@@ -63,6 +63,9 @@ public class OnlineOrderEntity implements Serializable {
     @Column(nullable = false)
     private boolean isPaid;
 
+    @Column(length = 36)
+    private String paypalOrderId;
+
     private LocalDateTime deliveryDate;
 
     @Enumerated(EnumType.STRING)

@@ -1,17 +1,16 @@
 package pl.restaurant.orderservice.api.controller;
 
-import com.paypal.api.payments.Links;
-import com.paypal.api.payments.Payment;
-import com.paypal.base.rest.PayPalRESTException;
 import lombok.AllArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import pl.restaurant.orderservice.OrderServiceApplication;
 import pl.restaurant.orderservice.business.exception.PaypalErrorException;
+import pl.restaurant.orderservice.business.service.SitePolicy;
 import pl.restaurant.orderservice.business.service.order.OnlineOrderService;
 import pl.restaurant.orderservice.business.service.payment.PaypalService;
 import pl.restaurant.orderservice.business.service.payment.PayuService;
 
-import jakarta.servlet.http.HttpServletResponse;
+import java.net.URI;
 
 @RestController
 @CrossOrigin
@@ -20,54 +19,32 @@ public class PaymentController {
     private PaypalService paypalService;
     private PayuService payUService;
     private OnlineOrderService orderService;
+    private SitePolicy sitePolicy;
 
     @GetMapping("/pay/paypal/{id}")
     public String payByPayPal(@PathVariable("id") Long orderId) {
-        try {
-            Payment payment = paypalService.createPayment(orderId);
-            for (Links link : payment.getLinks()) {
-                if (link.getRel().equals("approval_url")) {
-                    return link.getHref();
-                }
-            }
-            return "";
-        } catch (PayPalRESTException ex) {
-            throw new PaypalErrorException(ex.getMessage());
-        }
+        return paypalService.createPayment(orderId);
     }
 
     @CrossOrigin(origins = "https://www.sandbox.paypal.com/**")
     @GetMapping("/pay/cancel")
-    public String cancelPay(@RequestParam("id") Long orderId,
-                            HttpServletResponse httpServletResponse) {
+    public ResponseEntity<Void> cancelPay(@RequestParam("id") Long orderId) {
         orderService.rollbackOrder(orderId);
-        httpServletResponse.setHeader("Location", OrderServiceApplication.FRONT_SITE);
-        httpServletResponse.setStatus(302);
-        return "redirect:localhost:4200/";
+        return redirectToFrontend();
     }
 
     @CrossOrigin(origins = "https://www.sandbox.paypal.com/**")
     @GetMapping("/pay/success")
-    public String successPay(@RequestParam("paymentId") String paymentId,
-                             @RequestParam("token") String token,
-                             @RequestParam("PayerID") String payerId,
-                             @RequestParam("id") Long orderId,
-                             HttpServletResponse httpServletResponse) {
+    public ResponseEntity<Void> successPay(@RequestParam("id") Long orderId) {
         try {
-            Payment payment = paypalService.executePayment(paymentId, payerId);
-            if (payment.getState().equals("approved")) {
+            if (paypalService.capturePayment(orderId)) {
                 orderService.changePaymentStatus(orderId);
             } else {
                 orderService.rollbackOrder(orderId);
             }
-            httpServletResponse.setHeader("Location", OrderServiceApplication.FRONT_SITE);
-            httpServletResponse.setStatus(302);
-            return "redirect:localhost:4200/";
-        } catch (PayPalRESTException ex) {
-            httpServletResponse.setHeader("Location", OrderServiceApplication.FRONT_SITE);
-            httpServletResponse.setStatus(302);
+        } catch (PaypalErrorException ignored) {
         }
-        return "redirect:localhost:4200/";
+        return redirectToFrontend();
     }
 
     @GetMapping("/pay/payu/{id}")
@@ -80,5 +57,9 @@ public class PaymentController {
                        @RequestHeader(value = "OpenPayu-Signature", required = false) String signature,
                        @RequestParam("id") Long orderId) {
         payUService.handleNotification(body, signature, orderId);
+    }
+
+    private ResponseEntity<Void> redirectToFrontend() {
+        return ResponseEntity.status(HttpStatus.FOUND).location(URI.create(sitePolicy.frontendUrl())).build();
     }
 }

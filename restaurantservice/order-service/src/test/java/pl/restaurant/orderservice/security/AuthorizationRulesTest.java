@@ -1,6 +1,5 @@
 package pl.restaurant.orderservice.security;
 
-import com.paypal.api.payments.Payment;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -30,7 +29,6 @@ import pl.restaurant.orderservice.business.service.payment.PayuService;
 import pl.restaurant.orderservice.business.service.statistic.StatisticService;
 import pl.restaurant.orderservice.integration.MysqlTest;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
@@ -89,7 +87,7 @@ class AuthorizationRulesTest extends MysqlTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        when(paypalService.createPayment(anyLong())).thenReturn(new Payment().setLinks(new ArrayList<>()));
+        when(paypalService.createPayment(anyLong())).thenReturn("");
     }
 
     static Stream<Arguments> securedEndpoints() {
