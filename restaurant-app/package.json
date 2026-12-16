@@ -9,6 +9,8 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "test:ci": "ng test --watch=false --browsers=ChromeHeadlessNoSandbox",
+    "lint": "ng lint",
+    "lint:fix": "ng lint --fix",
     "format": "oxfmt",
     "format:check": "oxfmt --check"
   },
@@ -42,9 +44,12 @@
     "zone.js": "~0.15.1"
   },
   "devDependencies": {
+    "@angular-eslint/builder": "22.8.0",
     "@angular/build": "^22.3.0",
     "@angular/cli": "^22.3.0",
     "@angular/compiler-cli": "^22.3.0",
+    "@eslint/js": "10.0.1",
+    "@stylistic/eslint-plugin": "6.1.0",
     "@testing-library/angular": "19.6.0",
     "@testing-library/dom": "10.4.2",
     "@testing-library/user-event": "^14.6.14",
@@ -53,6 +58,9 @@
     "@types/d3-shape": "^3.2.0",
     "@types/jasmine": "^3.10.6",
     "@types/node": "^24.0.0",
+    "angular-eslint": "22.8.0",
+    "eslint": "10.16.0",
+    "eslint-plugin-unused-imports": "4.4.1",
     "istanbul-lib-instrument": "^6.0.3",
     "jasmine-core": "~4.0.0",
     "karma": "^6.4.4",
@@ -61,7 +69,8 @@
     "karma-jasmine": "^4.0.2",
     "karma-jasmine-html-reporter": "~1.7.0",
     "oxfmt": "0.82.0",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "typescript-eslint": "8.75.0"
   },
   "engines": {
     "node": ">=24.15.0 <25"
