@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, OnInit, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {ActivatedRoute} from "@angular/router";
 import {UntypedFormBuilder, FormGroupDirective, Validators} from "@angular/forms";
 import {faUserGroup, faCalendar, faClock} from "@fortawesome/free-solid-svg-icons";
@@ -11,6 +11,7 @@ import { ReservationService } from 'src/app/service/reservation.service';
     selector: 'app-customer-reservation',
     templateUrl: './customer-reservation.component.html',
     styleUrls: ['./customer-reservation.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class CustomerReservationComponent implements OnInit, AfterViewInit {

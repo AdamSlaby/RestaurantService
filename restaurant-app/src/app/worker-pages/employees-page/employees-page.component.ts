@@ -1,4 +1,4 @@
-import {ChangeDetectorRef, Component, OnInit, QueryList, ViewChildren} from '@angular/core';
+import {ChangeDetectorRef, Component, OnInit, QueryList, ViewChildren, ChangeDetectionStrategy} from '@angular/core';
 import {chosenRestaurantId} from '../../utility/chosen-restaurant';
 import {faEye, faPenToSquare, faUserPlus, faXmark} from "@fortawesome/free-solid-svg-icons";
 import {EmployeeListView} from "../../model/employee/employee-list-view";
@@ -17,6 +17,7 @@ import {EmployeeService} from "../../service/employee.service";
     selector: 'app-employees-page',
     templateUrl: './employees-page.component.html',
     styleUrls: ['./employees-page.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class EmployeesPageComponent implements OnInit {

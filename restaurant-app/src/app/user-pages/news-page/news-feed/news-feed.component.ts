@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, OnInit} from '@angular/core';
+import {AfterViewInit, Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import { NewsService } from 'src/app/service/news.service';
 import {NewsInfo} from "../../../model/news/news-info";
 
@@ -8,6 +8,7 @@ const NEWS_PAGE_SIZE = 5;
     selector: 'app-news-feed',
     templateUrl: './news-feed.component.html',
     styleUrls: ['./news-feed.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class NewsFeedComponent implements OnInit, AfterViewInit {

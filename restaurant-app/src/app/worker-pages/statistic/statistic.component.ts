@@ -1,4 +1,4 @@
-import {AfterViewInit, ChangeDetectorRef, Component, Input, NgZone, OnDestroy, OnInit} from '@angular/core';
+import {AfterViewInit, ChangeDetectorRef, Component, Input, NgZone, OnDestroy, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {chosenRestaurantId} from '../../utility/chosen-restaurant';
 import {ChartGenerateDataOptions} from "../../model/chart/chart-generate-data-options";
 import {Chart} from "../../model/chart/chart";
@@ -18,6 +18,7 @@ import { StatisticService } from 'src/app/service/statistic.service';
     templateUrl: './statistic.component.html',
     styleUrls: ['./statistic.component.scss'],
     providers: [{ provide: NgbDateAdapter, useClass: NgbDateToStringAdapter }],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class StatisticComponent implements OnInit, AfterViewInit, OnDestroy {

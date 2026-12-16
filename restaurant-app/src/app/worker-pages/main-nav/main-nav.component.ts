@@ -1,4 +1,4 @@
-import {AfterViewInit, ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {of, Subscription} from 'rxjs';
 import {catchError, startWith, switchMap} from 'rxjs/operators';
 import {chosenRestaurantId} from '../../utility/chosen-restaurant';
@@ -28,6 +28,7 @@ import {PageNavigation} from "../../service/page-navigation";
     selector: 'app-main-nav',
     templateUrl: './main-nav.component.html',
     styleUrls: ['./main-nav.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class MainNavComponent implements OnInit, AfterViewInit, OnDestroy {

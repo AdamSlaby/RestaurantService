@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import { MealService } from 'src/app/service/meal.service';
 import {Dish} from "../../model/dish/dish";
 
@@ -6,6 +6,7 @@ import {Dish} from "../../model/dish/dish";
     selector: 'app-dashboard',
     templateUrl: './main-page.component.html',
     styleUrls: ['./main-page.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class MainPageComponent implements OnInit {

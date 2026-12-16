@@ -57,7 +57,7 @@ import { StatisticComponent } from './worker-pages/statistic/statistic.component
 import { InvoicesComponent } from './worker-pages/invoice-page/invoices/invoices.component';
 import { InvoiceFormComponent } from './worker-pages/invoice-page/invoice-form/invoice-form.component';
 import { ReservationsComponent } from './worker-pages/reservations/reservations.component';
-import {HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi} from "@angular/common/http";
+import {HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi, withXhr} from "@angular/common/http";
 import {TokenExpirationInterceptor} from "./interceptor/token-expiration.interceptor";
 
 @NgModule({
@@ -121,7 +121,7 @@ import {TokenExpirationInterceptor} from "./interceptor/token-expiration.interce
   ],
   providers: [{ provide: LOCALE_ID, useValue: "pl-PL"}, BasketService,
     { provide: HTTP_INTERCEPTORS, useClass: TokenExpirationInterceptor, multi: true },
-    provideHttpClient(withInterceptorsFromDi())],
+    provideHttpClient(withXhr(), withInterceptorsFromDi())],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

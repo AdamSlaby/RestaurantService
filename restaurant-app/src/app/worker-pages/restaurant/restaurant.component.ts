@@ -1,4 +1,4 @@
-import {ChangeDetectorRef, Component, OnInit, ViewChild} from '@angular/core';
+import {ChangeDetectorRef, Component, OnInit, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {chosenRestaurantId} from '../../utility/chosen-restaurant';
 import {faInfo, faMinus, faPenToSquare, faPlus} from "@fortawesome/free-solid-svg-icons";
 import {UntypedFormBuilder, NgForm, Validators} from "@angular/forms";
@@ -15,6 +15,7 @@ import {DateUtility} from "../../utility/date-utility";
     templateUrl: './restaurant.component.html',
     styleUrls: ['./restaurant.component.scss'],
     providers: [{ provide: NgbTimeAdapter, useClass: NgbTimeDateAdapter }],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class RestaurantComponent implements OnInit {

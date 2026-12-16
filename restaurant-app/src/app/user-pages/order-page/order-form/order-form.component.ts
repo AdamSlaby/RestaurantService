@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, OnInit, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {HttpErrorResponse} from '@angular/common/http';
 import {UntypedFormBuilder, FormGroupDirective, Validators} from "@angular/forms";
 import {ActivatedRoute} from "@angular/router";
@@ -29,6 +29,7 @@ const PAYMENT_ERROR = 'Nie udało się przejść do płatności. Spróbuj ponown
     selector: 'app-order-form',
     templateUrl: './order-form.component.html',
     styleUrls: ['./order-form.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class OrderFormComponent implements OnInit, AfterViewInit {

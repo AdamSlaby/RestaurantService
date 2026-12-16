@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {ChartType} from "../../model/chart/chart-type";
 import {CHART_LABELS, ChartName} from "../../model/chart/chart-name";
 import {ChartOptions} from "../../model/chart/chart-options";
@@ -7,6 +7,7 @@ import {ChartOptions} from "../../model/chart/chart-options";
     selector: 'app-statistics-page',
     templateUrl: './statistics-page.component.html',
     styleUrls: ['./statistics-page.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class StatisticsPageComponent implements OnInit {

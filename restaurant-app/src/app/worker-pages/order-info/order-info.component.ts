@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, OnInit, Output, ViewChild} from '@angular/core';
+import {Component, EventEmitter, Input, OnInit, Output, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {chosenRestaurantId} from '../../utility/chosen-restaurant';
 import {OrderShortInfo} from "../../model/order/order-short-info";
 import {faCartShopping, faXmark} from "@fortawesome/free-solid-svg-icons";
@@ -22,6 +22,7 @@ import { RestaurantService } from 'src/app/service/restaurant.service';
     selector: 'app-order-info',
     templateUrl: './order-info.component.html',
     styleUrls: ['./order-info.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class OrderInfoComponent implements OnInit {

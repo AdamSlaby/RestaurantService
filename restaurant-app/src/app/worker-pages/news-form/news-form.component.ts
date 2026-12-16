@@ -1,4 +1,4 @@
-import {Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild} from '@angular/core';
+import {Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {faXmark, faNewspaper} from "@fortawesome/free-solid-svg-icons";
 import {NgbCalendar} from "@ng-bootstrap/ng-bootstrap";
 import {News} from "../../model/news/news";
@@ -9,6 +9,7 @@ import { NewsService } from 'src/app/service/news.service';
     selector: 'app-news-form',
     templateUrl: './news-form.component.html',
     styleUrls: ['./news-form.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class NewsFormComponent implements OnInit {

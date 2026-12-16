@@ -1,4 +1,4 @@
-import {AfterViewInit, ChangeDetectorRef, Component, NgZone, OnInit} from '@angular/core';
+import {AfterViewInit, ChangeDetectorRef, Component, NgZone, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {chosenRestaurantId} from '../../utility/chosen-restaurant';
 import {
   faArrowsRotate,
@@ -19,6 +19,7 @@ import { StatisticService } from 'src/app/service/statistic.service';
     selector: 'app-dashboard',
     templateUrl: './dashboard.component.html',
     styleUrls: ['./dashboard.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class DashboardComponent implements OnInit, AfterViewInit {

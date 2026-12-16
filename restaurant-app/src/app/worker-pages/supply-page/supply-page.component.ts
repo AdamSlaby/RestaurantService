@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {chosenRestaurantId} from '../../utility/chosen-restaurant';
 import {faSearch, faCheck} from "@fortawesome/free-solid-svg-icons";
 import {SupplyInfo} from "../../model/supply/supply-info";
@@ -14,6 +14,7 @@ import { UnitService } from 'src/app/service/unit.service';
     selector: 'app-supply-page',
     templateUrl: './supply-page.component.html',
     styleUrls: ['./supply-page.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class SupplyPageComponent implements OnInit {

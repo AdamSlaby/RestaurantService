@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {DishOrderView} from "../../../model/dish/dish-order-view";
 import {faMagnifyingGlass, faXmark} from "@fortawesome/free-solid-svg-icons";
 import {NgbModal} from "@ng-bootstrap/ng-bootstrap";
@@ -11,6 +11,7 @@ import { Order } from 'src/app/model/order/order';
     selector: 'app-order-food',
     templateUrl: './order-food.component.html',
     styleUrls: ['./order-food.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class OrderFoodComponent implements OnInit {

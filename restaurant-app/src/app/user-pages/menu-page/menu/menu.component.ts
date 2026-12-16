@@ -1,4 +1,4 @@
-import {AfterViewInit, ChangeDetectorRef, Component, HostListener, OnInit} from '@angular/core';
+import {AfterViewInit, ChangeDetectorRef, Component, HostListener, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {Dish} from "../../../model/dish/dish";
 import {ActivatedRoute} from "@angular/router";
 import { MenuService } from 'src/app/service/menu.service';
@@ -7,6 +7,7 @@ import { MenuService } from 'src/app/service/menu.service';
     selector: 'app-menu',
     templateUrl: './menu.component.html',
     styleUrls: ['./menu.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class MenuComponent implements OnInit, AfterViewInit {

@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, OnInit} from '@angular/core';
+import {AfterViewInit, Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {NgbCalendar, NgbDate, NgbDateAdapter, NgbDateStruct} from "@ng-bootstrap/ng-bootstrap";
 import {faUserGroup, faCalendar, faClock} from "@fortawesome/free-solid-svg-icons";
 import {ActivatedRoute, Router} from "@angular/router";
@@ -11,6 +11,7 @@ import { NgbDateToDateAdapter } from 'src/app/adapter/datepicker-date-adapter';
     selector: 'app-date-reservation',
     templateUrl: './date-reservation.component.html',
     styleUrls: ['./date-reservation.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class DateReservationComponent implements OnInit, AfterViewInit {

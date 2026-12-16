@@ -1,4 +1,4 @@
-import {Component, Input, OnInit} from '@angular/core';
+import {Component, Input, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {Order} from "../../../model/order/order";
 import {DishOrderView} from "../../../model/dish/dish-order-view";
 import {faMinus, faPlus, faBasketShopping} from "@fortawesome/free-solid-svg-icons";
@@ -9,6 +9,7 @@ import {Router} from "@angular/router";
     selector: 'app-basket',
     templateUrl: './basket.component.html',
     styleUrls: ['./basket.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class BasketComponent implements OnInit {

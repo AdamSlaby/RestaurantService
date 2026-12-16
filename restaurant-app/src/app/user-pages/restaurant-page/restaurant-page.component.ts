@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import {RestaurantShortInfo} from "../../model/restaurant/restaurant-short-info";
 import {Router} from "@angular/router";
 import {RestaurantService} from "../../service/restaurant.service";
@@ -7,6 +7,7 @@ import {RestaurantService} from "../../service/restaurant.service";
     selector: 'app-restaurant',
     templateUrl: './restaurant-page.component.html',
     styleUrls: ['./restaurant-page.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class RestaurantPageComponent implements OnInit {

@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, OnInit, Output, ViewChild} from '@angular/core';
+import {Component, EventEmitter, Input, OnInit, Output, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {chosenRestaurantId} from '../../../utility/chosen-restaurant';
 import {faFileInvoice, faXmark, faPlus} from "@fortawesome/free-solid-svg-icons";
 import {UntypedFormBuilder, NgForm, Validators} from "@angular/forms";
@@ -22,6 +22,7 @@ const TAX_RATES: Record<string, number> = {A: 0.23, B: 0.08, C: 0.05, D: 0, E: 0
     templateUrl: './invoice-form.component.html',
     styleUrls: ['./invoice-form.component.scss'],
     providers: [{provide: NgbDateAdapter, useClass: NgbDateToDateAdapter}],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class InvoiceFormComponent implements OnInit {

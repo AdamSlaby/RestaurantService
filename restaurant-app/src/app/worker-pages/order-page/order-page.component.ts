@@ -1,4 +1,4 @@
-import {Component, OnInit, QueryList, ViewChildren} from '@angular/core';
+import {Component, OnInit, QueryList, ViewChildren, ChangeDetectionStrategy} from '@angular/core';
 import {chosenRestaurantId} from '../../utility/chosen-restaurant';
 import {faPlus, faEye, faPenToSquare} from "@fortawesome/free-solid-svg-icons";
 import {NgbCalendar, NgbDateAdapter, NgbDateStruct} from "@ng-bootstrap/ng-bootstrap";
@@ -17,6 +17,7 @@ import { SortDirection } from 'src/app/model/sort-direction';
     templateUrl: './order-page.component.html',
     styleUrls: ['./order-page.component.scss'],
     providers: [{provide: NgbDateAdapter, useClass: NgbDateToDateAdapter}],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class OrderPageComponent implements OnInit {

@@ -6,3 +6,7 @@ allowBuilds:
   '@parcel/watcher': false
 minimumReleaseAge: 10080
 strictPeerDependencies: true
+peerDependencyRules:
+  allowedVersions:
+    '@napi-rs/wasm-runtime>@emnapi/core': 2.0.0-alpha.6
+    '@napi-rs/wasm-runtime>@emnapi/runtime': 2.0.0-alpha.6

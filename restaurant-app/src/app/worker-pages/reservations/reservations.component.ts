@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import {chosenRestaurantId} from '../../utility/chosen-restaurant';
 import {NgbDateAdapter, NgbModal} from "@ng-bootstrap/ng-bootstrap";
 import {NgbDateToDateAdapter} from "../../adapter/datepicker-date-adapter";
@@ -13,6 +13,7 @@ import { ReservationService } from 'src/app/service/reservation.service';
     templateUrl: './reservations.component.html',
     styleUrls: ['./reservations.component.scss'],
     providers: [{provide: NgbDateAdapter, useClass: NgbDateToDateAdapter}],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class ReservationsComponent implements OnInit {

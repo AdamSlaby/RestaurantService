@@ -1,4 +1,4 @@
-import {ChangeDetectorRef, Component, OnInit, QueryList, ViewChildren} from '@angular/core';
+import {ChangeDetectorRef, Component, OnInit, QueryList, ViewChildren, ChangeDetectionStrategy} from '@angular/core';
 import {NgbCalendar, NgbDateAdapter, NgbDateStruct, NgbModal} from "@ng-bootstrap/ng-bootstrap";
 import {faEye, faPenToSquare, faPlus, faXmark} from "@fortawesome/free-solid-svg-icons";
 import {NewsListView} from "../../model/news/news-list-view";
@@ -15,6 +15,7 @@ import { NgbDateToDateAdapter } from 'src/app/adapter/datepicker-date-adapter';
     templateUrl: './news-page.component.html',
     styleUrls: ['./news-page.component.scss'],
     providers: [{provide: NgbDateAdapter, useClass: NgbDateToDateAdapter}],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class NewsPageComponent implements OnInit {

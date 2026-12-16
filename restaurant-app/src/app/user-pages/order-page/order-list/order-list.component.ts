@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
+import {AfterViewInit, Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy} from '@angular/core';
 import {DishOrderView} from "../../../model/dish/dish-order-view";
 import {faMinus, faPlus} from "@fortawesome/free-solid-svg-icons";
 import { MealService } from 'src/app/service/meal.service';
@@ -8,6 +8,7 @@ import { Order } from 'src/app/model/order/order';
     selector: 'app-order-list',
     templateUrl: './order-list.component.html',
     styleUrls: ['./order-list.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class OrderListComponent implements OnInit, AfterViewInit {

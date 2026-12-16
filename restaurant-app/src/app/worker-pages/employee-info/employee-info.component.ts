@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, OnInit, Output, ViewChild} from '@angular/core';
+import {Component, EventEmitter, Input, OnInit, Output, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {faUserCircle, faXmark} from "@fortawesome/free-solid-svg-icons";
 import {FullCalendarComponent} from "@fullcalendar/angular";
 import {CalendarOptions} from "@fullcalendar/core";
@@ -23,6 +23,7 @@ import { DateUtility } from 'src/app/utility/date-utility';
     selector: 'app-employee-info',
     templateUrl: './employee-info.component.html',
     styleUrls: ['./employee-info.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class EmployeeInfoComponent implements OnInit {

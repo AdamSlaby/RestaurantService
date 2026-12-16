@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, OnInit} from '@angular/core';
+import {AfterViewInit, Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {ActivatedRoute} from "@angular/router";
 import { NewsService } from 'src/app/service/news.service';
 import {NewsInfo} from "../../../model/news/news-info";
@@ -7,6 +7,7 @@ import {NewsInfo} from "../../../model/news/news-info";
     selector: 'app-news-info',
     templateUrl: './news-info.component.html',
     styleUrls: ['./news-info.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class NewsInfoComponent implements OnInit, AfterViewInit {
