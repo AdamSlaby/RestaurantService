@@ -118,21 +118,25 @@ public interface OnlineOrderRepo extends JpaRepository<OnlineOrderEntity, Long> 
                                                 @Param("from") LocalDateTime from,
                                                 @Param("to") LocalDateTime to);
 
-    @Query("select new pl.restaurant.orderservice.api.response.chart.ChartData(size(o.meals) , count(o.orderId)) " +
-            "from OnlineOrderEntity o where o.orderDate > :from and " +
+    @Query("select new pl.restaurant.orderservice.api.response.chart.ChartData(cast(t.dishes as Integer), count(*)) " +
+            "from (select o.orderId as id, count(m) as dishes " +
+            "from OnlineOrderEntity o join o.meals m where o.orderDate > :from and " +
             "o.orderDate <= :to and o.isPaid = true and o.deliveryDate is not null and " +
             "(:rId is null or o.restaurantId = :rId) " +
-            "group by size(o.meals)")
+            "group by o.orderId) t " +
+            "group by t.dishes")
     List<ChartData> getOrdersAmountWithDishesAmountChart(@Param("rId") Long placeId,
                                                          @Param("from") LocalDateTime from,
                                                          @Param("to") LocalDateTime to);
 
-    @Query("select new pl.restaurant.orderservice.api.response.chart" +
-            ".ChartData(size(o.meals), avg(cast(function('TIME_TO_SEC', function('TIMEDIFF', o.deliveryDate, o.orderDate)) as Long))) " +
-            "from OnlineOrderEntity o where o.orderDate > :from and " +
+    @Query("select new pl.restaurant.orderservice.api.response.chart.ChartData(cast(t.dishes as Integer), avg(t.seconds)) " +
+            "from (select o.orderId as id, count(m) as dishes, " +
+            "((o.deliveryDate - o.orderDate) by second) as seconds " +
+            "from OnlineOrderEntity o join o.meals m where o.orderDate > :from and " +
             "o.orderDate <= :to and o.isPaid = true and o.deliveryDate is not null and " +
             "(:rId is null or o.restaurantId = :rId) " +
-            "group by size(o.meals)")
+            "group by o.orderId, o.orderDate, o.deliveryDate) t " +
+            "group by t.dishes")
     List<ChartData> getAvgCompletionTimeWithDishesAmountChart(@Param("rId") Long placeId,
                                                               @Param("from") LocalDateTime from,
                                                               @Param("to") LocalDateTime to);
