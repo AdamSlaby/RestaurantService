@@ -8,9 +8,10 @@ import { ReservationService } from 'src/app/service/reservation.service';
 import { NgbDateToDateAdapter } from 'src/app/adapter/datepicker-date-adapter';
 
 @Component({
-  selector: 'app-date-reservation',
-  templateUrl: './date-reservation.component.html',
-  styleUrls: ['./date-reservation.component.scss'],
+    selector: 'app-date-reservation',
+    templateUrl: './date-reservation.component.html',
+    styleUrls: ['./date-reservation.component.scss'],
+    standalone: false
 })
 export class DateReservationComponent implements OnInit, AfterViewInit {
   faUserGroup = faUserGroup;

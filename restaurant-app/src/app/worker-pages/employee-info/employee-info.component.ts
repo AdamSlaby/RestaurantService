@@ -20,9 +20,10 @@ import { ScheduleInfo } from 'src/app/model/schedule/schedule-info';
 import { DateUtility } from 'src/app/utility/date-utility';
 
 @Component({
-  selector: 'app-employee-info',
-  templateUrl: './employee-info.component.html',
-  styleUrls: ['./employee-info.component.scss']
+    selector: 'app-employee-info',
+    templateUrl: './employee-info.component.html',
+    styleUrls: ['./employee-info.component.scss'],
+    standalone: false
 })
 export class EmployeeInfoComponent implements OnInit {
   @ViewChild('eventForm', {static: false}) private eventForm: any;

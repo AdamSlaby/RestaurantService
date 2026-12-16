@@ -9,10 +9,11 @@ import {ReservationInfo} from "../../model/reservation/reservation-info";
 import { ReservationService } from 'src/app/service/reservation.service';
 
 @Component({
-  selector: 'app-reservations',
-  templateUrl: './reservations.component.html',
-  styleUrls: ['./reservations.component.scss'],
-  providers: [{provide: NgbDateAdapter, useClass: NgbDateToDateAdapter}]
+    selector: 'app-reservations',
+    templateUrl: './reservations.component.html',
+    styleUrls: ['./reservations.component.scss'],
+    providers: [{provide: NgbDateAdapter, useClass: NgbDateToDateAdapter}],
+    standalone: false
 })
 export class ReservationsComponent implements OnInit {
   selectedDate!: Date;

@@ -4,9 +4,10 @@ import {Router} from "@angular/router";
 import {RestaurantService} from "../../service/restaurant.service";
 
 @Component({
-  selector: 'app-restaurant',
-  templateUrl: './restaurant-page.component.html',
-  styleUrls: ['./restaurant-page.component.scss']
+    selector: 'app-restaurant',
+    templateUrl: './restaurant-page.component.html',
+    styleUrls: ['./restaurant-page.component.scss'],
+    standalone: false
 })
 export class RestaurantPageComponent implements OnInit {
   restaurants!: RestaurantShortInfo[];

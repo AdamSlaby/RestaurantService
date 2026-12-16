@@ -3,9 +3,10 @@ import { MealService } from 'src/app/service/meal.service';
 import {Dish} from "../../model/dish/dish";
 
 @Component({
-  selector: 'app-dashboard',
-  templateUrl: './main-page.component.html',
-  styleUrls: ['./main-page.component.scss']
+    selector: 'app-dashboard',
+    templateUrl: './main-page.component.html',
+    styleUrls: ['./main-page.component.scss'],
+    standalone: false
 })
 export class MainPageComponent implements OnInit {
   welcomeImg: string = 'assets/restaurant.jpg';

@@ -4,9 +4,10 @@ import {CHART_LABELS, ChartName} from "../../model/chart/chart-name";
 import {ChartOptions} from "../../model/chart/chart-options";
 
 @Component({
-  selector: 'app-statistics-page',
-  templateUrl: './statistics-page.component.html',
-  styleUrls: ['./statistics-page.component.scss'],
+    selector: 'app-statistics-page',
+    templateUrl: './statistics-page.component.html',
+    styleUrls: ['./statistics-page.component.scss'],
+    standalone: false
 })
 export class StatisticsPageComponent implements OnInit {
   chartOptions!: ChartOptions[];

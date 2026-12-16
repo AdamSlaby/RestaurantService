@@ -6,9 +6,10 @@ import {UntypedFormBuilder, NgForm, Validators} from "@angular/forms";
 import { NewsService } from 'src/app/service/news.service';
 
 @Component({
-  selector: 'app-news-form',
-  templateUrl: './news-form.component.html',
-  styleUrls: ['./news-form.component.scss']
+    selector: 'app-news-form',
+    templateUrl: './news-form.component.html',
+    styleUrls: ['./news-form.component.scss'],
+    standalone: false
 })
 export class NewsFormComponent implements OnInit {
   @ViewChild('form') form!: NgForm;

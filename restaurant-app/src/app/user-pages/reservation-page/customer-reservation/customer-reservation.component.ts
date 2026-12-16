@@ -8,9 +8,10 @@ import {DateUtility} from "../../../utility/date-utility";
 import { ReservationService } from 'src/app/service/reservation.service';
 
 @Component({
-  selector: 'app-customer-reservation',
-  templateUrl: './customer-reservation.component.html',
-  styleUrls: ['./customer-reservation.component.scss']
+    selector: 'app-customer-reservation',
+    templateUrl: './customer-reservation.component.html',
+    styleUrls: ['./customer-reservation.component.scss'],
+    standalone: false
 })
 export class CustomerReservationComponent implements OnInit, AfterViewInit {
   loading = false;

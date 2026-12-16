@@ -6,9 +6,10 @@ import {BasketService} from "../../../service/basket.service";
 import {Router} from "@angular/router";
 
 @Component({
-  selector: 'app-basket',
-  templateUrl: './basket.component.html',
-  styleUrls: ['./basket.component.scss']
+    selector: 'app-basket',
+    templateUrl: './basket.component.html',
+    styleUrls: ['./basket.component.scss'],
+    standalone: false
 })
 export class BasketComponent implements OnInit {
   @Input() dishes!: DishOrderView[];

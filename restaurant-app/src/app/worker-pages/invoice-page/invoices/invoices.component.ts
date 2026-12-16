@@ -12,10 +12,11 @@ import { NgbdSortableHeaderDirective } from 'src/app/directive/ngbd-sortable-hea
 import { SortDirection } from 'src/app/model/sort-direction';
 
 @Component({
-  selector: 'app-invoices',
-  templateUrl: './invoices.component.html',
-  styleUrls: ['./invoices.component.scss'],
-  providers: [{provide: NgbDateAdapter, useClass: NgbDateToDateAdapter}]
+    selector: 'app-invoices',
+    templateUrl: './invoices.component.html',
+    styleUrls: ['./invoices.component.scss'],
+    providers: [{provide: NgbDateAdapter, useClass: NgbDateToDateAdapter}],
+    standalone: false
 })
 export class InvoicesComponent implements OnInit {
   @ViewChildren(NgbdSortableHeaderDirective) headers!: QueryList<NgbdSortableHeaderDirective>;

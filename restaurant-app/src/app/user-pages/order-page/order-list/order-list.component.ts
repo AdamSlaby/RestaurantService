@@ -5,9 +5,10 @@ import { MealService } from 'src/app/service/meal.service';
 import { Order } from 'src/app/model/order/order';
 
 @Component({
-  selector: 'app-order-list',
-  templateUrl: './order-list.component.html',
-  styleUrls: ['./order-list.component.scss']
+    selector: 'app-order-list',
+    templateUrl: './order-list.component.html',
+    styleUrls: ['./order-list.component.scss'],
+    standalone: false
 })
 export class OrderListComponent implements OnInit, AfterViewInit {
   @Input() dishes!: DishOrderView[];

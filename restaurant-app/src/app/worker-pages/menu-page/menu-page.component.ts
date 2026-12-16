@@ -24,9 +24,10 @@ import { NgbdSortableHeaderDirective } from 'src/app/directive/ngbd-sortable-hea
 import { SortDirection } from 'src/app/model/sort-direction';
 
 @Component({
-  selector: 'app-menu-page',
-  templateUrl: './menu-page.component.html',
-  styleUrls: ['./menu-page.component.scss']
+    selector: 'app-menu-page',
+    templateUrl: './menu-page.component.html',
+    styleUrls: ['./menu-page.component.scss'],
+    standalone: false
 })
 export class MenuPageComponent implements OnInit {
   @ViewChildren(NgbdSortableHeaderDirective) headers!: QueryList<NgbdSortableHeaderDirective>;

@@ -4,9 +4,10 @@ import { NewsService } from 'src/app/service/news.service';
 import {NewsInfo} from "../../../model/news/news-info";
 
 @Component({
-  selector: 'app-news-info',
-  templateUrl: './news-info.component.html',
-  styleUrls: ['./news-info.component.scss']
+    selector: 'app-news-info',
+    templateUrl: './news-info.component.html',
+    styleUrls: ['./news-info.component.scss'],
+    standalone: false
 })
 export class NewsInfoComponent implements OnInit, AfterViewInit {
   newsId!: number;

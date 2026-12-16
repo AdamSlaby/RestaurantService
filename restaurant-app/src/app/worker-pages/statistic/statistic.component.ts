@@ -14,10 +14,11 @@ import { GenerateChartOptions } from 'src/app/model/chart/generate-chart-options
 import { StatisticService } from 'src/app/service/statistic.service';
 
 @Component({
-  selector: 'app-statistic',
-  templateUrl: './statistic.component.html',
-  styleUrls: ['./statistic.component.scss'],
-  providers: [{provide: NgbDateAdapter, useClass: NgbDateToStringAdapter}],
+    selector: 'app-statistic',
+    templateUrl: './statistic.component.html',
+    styleUrls: ['./statistic.component.scss'],
+    providers: [{ provide: NgbDateAdapter, useClass: NgbDateToStringAdapter }],
+    standalone: false
 })
 export class StatisticComponent implements OnInit, AfterViewInit, OnDestroy {
   @Input() set chartName(value: ChartName) {

@@ -3,16 +3,17 @@ import {SortDirection} from "../model/sort-direction";
 import {SortEvent} from "../model/sort-event";
 
 @Directive({
-  selector: 'th[sortable]',
-  host: {
-    'tabindex': '0',
-    '[class.asc]': 'direction === sortDirection.ASC',
-    '[class.desc]': 'direction === sortDirection.DESC',
-    '[attr.aria-sort]': 'ariaSort',
-    '(click)': 'rotate()',
-    '(keydown.enter)': 'rotate()',
-    '(keydown.space)': '$event.preventDefault(); rotate()'
-  }
+    selector: 'th[sortable]',
+    host: {
+        'tabindex': '0',
+        '[class.asc]': 'direction === sortDirection.ASC',
+        '[class.desc]': 'direction === sortDirection.DESC',
+        '[attr.aria-sort]': 'ariaSort',
+        '(click)': 'rotate()',
+        '(keydown.enter)': 'rotate()',
+        '(keydown.space)': '$event.preventDefault(); rotate()'
+    },
+    standalone: false
 })
 export class NgbdSortableHeaderDirective {
   sortDirection = SortDirection;

@@ -8,7 +8,8 @@ const OPTIONS: Record<ZonedTimeFormat, Intl.DateTimeFormatOptions> = {
 };
 
 @Pipe({
-  name: 'zonedTime'
+    name: 'zonedTime',
+    standalone: false
 })
 export class ZonedTimePipe implements PipeTransform {
 

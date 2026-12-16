@@ -11,10 +11,11 @@ import {RestaurantService} from "../../service/restaurant.service";
 import {DateUtility} from "../../utility/date-utility";
 
 @Component({
-  selector: 'app-restaurant',
-  templateUrl: './restaurant.component.html',
-  styleUrls: ['./restaurant.component.scss'],
-  providers: [{provide: NgbTimeAdapter, useClass: NgbTimeDateAdapter}]
+    selector: 'app-restaurant',
+    templateUrl: './restaurant.component.html',
+    styleUrls: ['./restaurant.component.scss'],
+    providers: [{ provide: NgbTimeAdapter, useClass: NgbTimeDateAdapter }],
+    standalone: false
 })
 export class RestaurantComponent implements OnInit {
   @ViewChild('form') form!: NgForm;

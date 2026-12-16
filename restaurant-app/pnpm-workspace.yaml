@@ -3,6 +3,7 @@ allowBuilds:
   nice-napi: false
   lmdb: false
   msgpackr-extract: false
+  '@parcel/watcher': false
   '@fortawesome/fontawesome-common-types': false
   '@fortawesome/fontawesome-svg-core': false
   '@fortawesome/free-brands-svg-icons': false

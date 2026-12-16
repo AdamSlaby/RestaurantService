@@ -11,10 +11,11 @@ import { NewsService } from 'src/app/service/news.service';
 import { NgbDateToDateAdapter } from 'src/app/adapter/datepicker-date-adapter';
 
 @Component({
-  selector: 'app-news-page',
-  templateUrl: './news-page.component.html',
-  styleUrls: ['./news-page.component.scss'],
-  providers: [{provide: NgbDateAdapter, useClass: NgbDateToDateAdapter}]
+    selector: 'app-news-page',
+    templateUrl: './news-page.component.html',
+    styleUrls: ['./news-page.component.scss'],
+    providers: [{provide: NgbDateAdapter, useClass: NgbDateToDateAdapter}],
+    standalone: false
 })
 export class NewsPageComponent implements OnInit {
   @ViewChildren(NgbdSortableHeaderDirective) headers!: QueryList<NgbdSortableHeaderDirective>;

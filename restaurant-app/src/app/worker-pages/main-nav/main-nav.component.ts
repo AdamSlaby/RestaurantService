@@ -25,9 +25,10 @@ import {EmployeeService} from "../../service/employee.service";
 import {PageNavigation} from "../../service/page-navigation";
 
 @Component({
-  selector: 'app-main-nav',
-  templateUrl: './main-nav.component.html',
-  styleUrls: ['./main-nav.component.scss']
+    selector: 'app-main-nav',
+    templateUrl: './main-nav.component.html',
+    styleUrls: ['./main-nav.component.scss'],
+    standalone: false
 })
 export class MainNavComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly subscriptions = new Subscription();

@@ -19,9 +19,10 @@ import { PaymentService } from 'src/app/service/payment.service';
 import { RestaurantService } from 'src/app/service/restaurant.service';
 
 @Component({
-  selector: 'app-order-info',
-  templateUrl: './order-info.component.html',
-  styleUrls: ['./order-info.component.scss']
+    selector: 'app-order-info',
+    templateUrl: './order-info.component.html',
+    styleUrls: ['./order-info.component.scss'],
+    standalone: false
 })
 export class OrderInfoComponent implements OnInit {
   @ViewChild('form') onlineForm!: NgForm;

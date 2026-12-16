@@ -11,9 +11,10 @@ import { IngredientService } from 'src/app/service/ingredient.service';
 import { UnitService } from 'src/app/service/unit.service';
 
 @Component({
-  selector: 'app-supply-page',
-  templateUrl: './supply-page.component.html',
-  styleUrls: ['./supply-page.component.scss']
+    selector: 'app-supply-page',
+    templateUrl: './supply-page.component.html',
+    styleUrls: ['./supply-page.component.scss'],
+    standalone: false
 })
 export class SupplyPageComponent implements OnInit {
   faSearch = faSearch;

@@ -5,9 +5,10 @@ import {NewsInfo} from "../../../model/news/news-info";
 const NEWS_PAGE_SIZE = 5;
 
 @Component({
-  selector: 'app-news-feed',
-  templateUrl: './news-feed.component.html',
-  styleUrls: ['./news-feed.component.scss']
+    selector: 'app-news-feed',
+    templateUrl: './news-feed.component.html',
+    styleUrls: ['./news-feed.component.scss'],
+    standalone: false
 })
 export class NewsFeedComponent implements OnInit, AfterViewInit {
   newsPage!: number

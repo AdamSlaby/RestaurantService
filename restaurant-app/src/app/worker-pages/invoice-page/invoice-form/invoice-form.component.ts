@@ -18,10 +18,11 @@ import { UnitService } from 'src/app/service/unit.service';
 const TAX_RATES: Record<string, number> = {A: 0.23, B: 0.08, C: 0.05, D: 0, E: 0};
 
 @Component({
-  selector: 'app-invoice-form',
-  templateUrl: './invoice-form.component.html',
-  styleUrls: ['./invoice-form.component.scss'],
-  providers: [{provide: NgbDateAdapter, useClass: NgbDateToDateAdapter}],
+    selector: 'app-invoice-form',
+    templateUrl: './invoice-form.component.html',
+    styleUrls: ['./invoice-form.component.scss'],
+    providers: [{provide: NgbDateAdapter, useClass: NgbDateToDateAdapter}],
+    standalone: false
 })
 export class InvoiceFormComponent implements OnInit {
   @ViewChild('form') form!: NgForm;

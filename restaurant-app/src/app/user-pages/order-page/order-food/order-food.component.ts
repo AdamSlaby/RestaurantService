@@ -8,9 +8,10 @@ import { MealService } from 'src/app/service/meal.service';
 import { Order } from 'src/app/model/order/order';
 
 @Component({
-  selector: 'app-order-food',
-  templateUrl: './order-food.component.html',
-  styleUrls: ['./order-food.component.scss']
+    selector: 'app-order-food',
+    templateUrl: './order-food.component.html',
+    styleUrls: ['./order-food.component.scss'],
+    standalone: false
 })
 export class OrderFoodComponent implements OnInit {
   showSearchInput: boolean = false;

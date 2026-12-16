@@ -9,9 +9,10 @@ import {RestaurantService} from "../../service/restaurant.service";
 import { MailService } from 'src/app/service/mail.service';
 
 @Component({
-  selector: 'app-contact',
-  templateUrl: './contact.component.html',
-  styleUrls: ['./contact.component.scss']
+    selector: 'app-contact',
+    templateUrl: './contact.component.html',
+    styleUrls: ['./contact.component.scss'],
+    standalone: false
 })
 export class ContactComponent implements OnInit {
   contactImg: string = 'assets/contact_image.jpg';

@@ -26,9 +26,10 @@ const FORM_FIELDS_BY_BACKEND_FIELD: Record<string, string> = {
 const PAYMENT_ERROR = 'Nie udało się przejść do płatności. Spróbuj ponownie.';
 
 @Component({
-  selector: 'app-order-form',
-  templateUrl: './order-form.component.html',
-  styleUrls: ['./order-form.component.scss']
+    selector: 'app-order-form',
+    templateUrl: './order-form.component.html',
+    styleUrls: ['./order-form.component.scss'],
+    standalone: false
 })
 export class OrderFormComponent implements OnInit, AfterViewInit {
   errors: Map<string, string> = new Map<string, string>();

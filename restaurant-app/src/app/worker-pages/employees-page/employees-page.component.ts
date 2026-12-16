@@ -14,9 +14,10 @@ import {EmployeeFilters} from "../../model/employee/employee-filters";
 import {EmployeeService} from "../../service/employee.service";
 
 @Component({
-  selector: 'app-employees-page',
-  templateUrl: './employees-page.component.html',
-  styleUrls: ['./employees-page.component.scss']
+    selector: 'app-employees-page',
+    templateUrl: './employees-page.component.html',
+    styleUrls: ['./employees-page.component.scss'],
+    standalone: false
 })
 export class EmployeesPageComponent implements OnInit {
   @ViewChildren(NgbdSortableHeaderDirective) headers!: QueryList<NgbdSortableHeaderDirective>;

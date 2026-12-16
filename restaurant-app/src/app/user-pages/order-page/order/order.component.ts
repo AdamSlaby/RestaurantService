@@ -9,9 +9,10 @@ import {DishOrderView} from "../../../model/dish/dish-order-view";
 import {BasketService} from "../../../service/basket.service";
 
 @Component({
-  selector: 'app-order',
-  templateUrl: './order.component.html',
-  styleUrls: ['./order.component.scss']
+    selector: 'app-order',
+    templateUrl: './order.component.html',
+    styleUrls: ['./order.component.scss'],
+    standalone: false
 })
 export class OrderComponent implements OnInit, OnDestroy {
   orderImgUrl: string = 'assets/order_image.jpg';

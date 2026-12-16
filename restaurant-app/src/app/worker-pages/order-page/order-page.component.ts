@@ -13,10 +13,11 @@ import { NgbdSortableHeaderDirective } from 'src/app/directive/ngbd-sortable-hea
 import { SortDirection } from 'src/app/model/sort-direction';
 
 @Component({
-  selector: 'app-order-page',
-  templateUrl: './order-page.component.html',
-  styleUrls: ['./order-page.component.scss'],
-  providers: [{provide: NgbDateAdapter, useClass: NgbDateToDateAdapter}]
+    selector: 'app-order-page',
+    templateUrl: './order-page.component.html',
+    styleUrls: ['./order-page.component.scss'],
+    providers: [{provide: NgbDateAdapter, useClass: NgbDateToDateAdapter}],
+    standalone: false
 })
 export class OrderPageComponent implements OnInit {
   @ViewChildren(NgbdSortableHeaderDirective) headers!: QueryList<NgbdSortableHeaderDirective>;
