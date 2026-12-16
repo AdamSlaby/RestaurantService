@@ -12,8 +12,12 @@ Angular 22 frontend of RestaurantService.
 
 - `pnpm start`: dev server at `http://localhost:4200/`, reloads on change. The backend gateway is expected at `http://localhost:9000`.
 - `pnpm run build`: production build into `dist/restaurant-app/browser`.
-- `pnpm run test:ci`: the whole Karma suite in headless Chrome, once (`CHROME_BIN` must point to Chrome). CI runs `pnpm install --frozen-lockfile`, the build and this.
+- `pnpm run test:ci`: the whole Karma suite in headless Chrome, once (`CHROME_BIN` must point to Chrome).
 - `pnpm exec ng test`: the suite in watch mode.
+- `pnpm run format` / `format:check`: format with oxfmt (`.oxfmtrc.json`) or only check.
+- `pnpm run lint` / `lint:fix`: ESLint through `ng lint` (`eslint.config.js`); rules that cannot fix themselves are warnings for now.
+- `pnpm run knip`: unused files, exports and dependencies (`knip.json`).
+- `pnpm run check`: all of the above that CI runs, in order: format check, lint, knip, build, tests. CI runs `pnpm install --frozen-lockfile`, then this.
 
 ## Docker
 

@@ -29,8 +29,4 @@ jobs:
           cache: pnpm
           cache-dependency-path: restaurant-app/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
-      - run: pnpm run format:check
-      - run: pnpm run lint
-      - run: pnpm run knip
-      - run: pnpm run build
-      - run: pnpm run test:ci
+      - run: pnpm run check
