@@ -3,12 +3,13 @@ package pl.restaurant.orderservice.unit;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.util.DigestUtils;
 import pl.restaurant.orderservice.business.exception.InvalidPayuNotificationException;
 import pl.restaurant.orderservice.business.exception.InvalidPayuSignatureException;
 import pl.restaurant.orderservice.business.exception.OrderNotFoundException;
 import pl.restaurant.orderservice.business.service.SitePolicy;
+import pl.restaurant.orderservice.business.service.client.payu.Md5PayuSignatureVerifier;
+import pl.restaurant.orderservice.business.service.client.payu.PayuClient;
 import pl.restaurant.orderservice.business.service.order.OnlineOrderService;
 import pl.restaurant.orderservice.business.service.payment.PayuServiceImpl;
 import pl.restaurant.orderservice.data.entity.OnlineOrderEntity;
@@ -43,8 +44,8 @@ class PayuNotificationTest {
                 return "https://shop.example.test";
             }
         };
-        payuService = new PayuServiceImpl(orderService, new ObjectMapper(), site);
-        ReflectionTestUtils.setField(payuService, "secondKey", SECOND_KEY);
+        payuService = new PayuServiceImpl(orderService, new ObjectMapper(), site, new TestCallbackPolicy(),
+                mock(PayuClient.class), new Md5PayuSignatureVerifier(TestPayuPolicy.withSecondKey(SECOND_KEY)));
     }
 
     @Test

@@ -27,11 +27,22 @@ paypal:
     app: ${PAYPAL_CLIENT_ID}
     secret: ${PAYPAL_CLIENT_SECRET}
 
+payu:
+  api-url: ${PAYU_API_URL:https://secure.snd.payu.com}
+  paths:
+    token: /pl/standard/user/oauth/authorize
+    orders: /api/v2_1/orders
+  pos-id: ${PAYU_POS_ID:435993}
+  client-id: ${PAYU_CLIENT_ID:435993}
+  client-secret: ${PAYU_CLIENT_SECRET}
+  second-key: ${PAYU_MD5_KEY}
+
 app:
   payment:
     callback:
       paypal-success-path: /pay/success?id={orderId}
       paypal-cancel-path: /pay/cancel?id={orderId}
+      payu-notify-path: /pay/payu/notify?id={orderId}
   site:
     order-service-url: ${ORDER_SERVICE_PUBLIC_URL:http://localhost:9992}
     frontend-url: ${FRONTEND_URL:http://localhost:4200/order}
@@ -44,8 +55,3 @@ app:
     client-secret: ${ORDER_KEYCLOAK_CLIENT_SECRET}
     username: ${ORDER_KEYCLOAK_USERNAME:computer}
     password: ${ORDER_KEYCLOAK_PASSWORD}
-  payu:
-    posId: ${PAYU_POS_ID:435993}
-    md5: ${PAYU_MD5_KEY}
-    clientId: ${PAYU_CLIENT_ID:435993}
-    secret: ${PAYU_CLIENT_SECRET}

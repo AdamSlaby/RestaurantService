@@ -51,8 +51,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
         "app.keycloak.password=test",
         "paypal.client.app=test",
         "paypal.client.secret=test",
-        "app.payu.md5=test",
-        "app.payu.secret=test",
+        "payu.second-key=test",
+        "payu.client-secret=test",
         "eureka.client.enabled=false",
         "spring.cloud.service-registry.auto-registration.enabled=false"
 })

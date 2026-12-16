@@ -33,11 +33,22 @@ paypal:
     app: test
     secret: test
 
+payu:
+  api-url: https://secure.snd.payu.com
+  paths:
+    token: /pl/standard/user/oauth/authorize
+    orders: /api/v2_1/orders
+  pos-id: 435993
+  client-id: 435993
+  client-secret: test
+  second-key: test
+
 app:
   payment:
     callback:
       paypal-success-path: /pay/success?id={orderId}
       paypal-cancel-path: /pay/cancel?id={orderId}
+      payu-notify-path: /pay/payu/notify?id={orderId}
   site:
     order-service-url: http://localhost:9992
     frontend-url: http://localhost:4200/order
@@ -51,8 +62,3 @@ app:
     client-secret: test
     username: computer
     password: test
-  payu:
-    posId: 435993
-    md5: test
-    clientId: 435993
-    secret: test

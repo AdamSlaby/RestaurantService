@@ -44,17 +44,7 @@ class PaypalServiceTest {
                 return "https://shop.example.test";
             }
         };
-        PaymentCallbackPolicy callbacks = new PaymentCallbackPolicy() {
-            @Override
-            public String paypalSuccessUrl(String serviceUrl, Long orderId) {
-                return serviceUrl + "/success/" + orderId;
-            }
-
-            @Override
-            public String paypalCancelUrl(String serviceUrl, Long orderId) {
-                return serviceUrl + "/cancel/" + orderId;
-            }
-        };
+        PaymentCallbackPolicy callbacks = new TestCallbackPolicy();
         paypalService = new PaypalServiceImpl(orderService, paypalClient, site, callbacks);
         order = new OnlineOrderEntity();
         order.setPrice(new BigDecimal("45.50"));

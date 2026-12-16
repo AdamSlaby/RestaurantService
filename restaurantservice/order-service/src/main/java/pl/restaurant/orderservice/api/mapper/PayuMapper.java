@@ -13,13 +13,12 @@ public class PayuMapper {
     private static final String CURRENCY_CODE = "PLN";
     private static final String CUSTOMER_IP = "127.0.0.1";
 
-    public static Payload mapOrderToPayload(OnlineOrderEntity order, String posId, String notifyUrl,
-                                            String continueUrl, String orderDescription) {
+    public static Payload mapOrderToPayload(OnlineOrderEntity order, String notifyUrl, String continueUrl,
+                                            String orderDescription) {
         return new Payload().builder()
                 .notifyUrl(notifyUrl)
                 .customerIp(CUSTOMER_IP)
                 .continueUrl(continueUrl)
-                .merchantPosId(posId)
                 .description(orderDescription)
                 .currencyCode(CURRENCY_CODE)
                 .totalAmount(order.getPrice().multiply(BigDecimal.valueOf(100)).setScale(0, RoundingMode.UNNECESSARY).toString())

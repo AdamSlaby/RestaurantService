@@ -10,7 +10,8 @@ import java.util.Map;
 
 @Validated
 @ConfigurationProperties(prefix = "app.payment.callback")
-public record PaymentCallbackProperties(@NotBlank String paypalSuccessPath, @NotBlank String paypalCancelPath)
+public record PaymentCallbackProperties(@NotBlank String paypalSuccessPath, @NotBlank String paypalCancelPath,
+                                        @NotBlank String payuNotifyPath)
         implements PaymentCallbackPolicy {
 
     @Override
@@ -21,6 +22,11 @@ public record PaymentCallbackProperties(@NotBlank String paypalSuccessPath, @Not
     @Override
     public String paypalCancelUrl(String serviceUrl, Long orderId) {
         return expand(serviceUrl, paypalCancelPath, orderId);
+    }
+
+    @Override
+    public String payuNotifyUrl(String serviceUrl, Long orderId) {
+        return expand(serviceUrl, payuNotifyPath, orderId);
     }
 
     private static String expand(String serviceUrl, String path, Long orderId) {

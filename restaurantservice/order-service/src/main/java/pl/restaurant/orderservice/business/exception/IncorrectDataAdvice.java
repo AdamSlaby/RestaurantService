@@ -117,6 +117,15 @@ public class IncorrectDataAdvice {
     }
 
     @ResponseBody
+    @ExceptionHandler(PayuErrorException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, String> payuErrorHandler(PayuErrorException ex) {
+        Map<String, String> errors = new HashMap<>();
+        errors.put("payu", ex.getMessage());
+        return errors;
+    }
+
+    @ResponseBody
     @ExceptionHandler(PaypalErrorException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> paypalErrorHandler(PaypalErrorException ex) {

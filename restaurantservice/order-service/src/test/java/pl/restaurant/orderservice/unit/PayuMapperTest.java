@@ -18,7 +18,7 @@ class PayuMapperTest {
         order.setPrice(new BigDecimal("45.50"));
         order.setMeals(Set.of());
 
-        Payload payload = PayuMapper.mapOrderToPayload(order, "pos", "https://shop.example.test/notify?id=5",
+        Payload payload = PayuMapper.mapOrderToPayload(order, "https://shop.example.test/notify?id=5",
                 "https://shop.example.test", "Zamówienie");
 
         assertThat(payload.getNotifyUrl()).isEqualTo("https://shop.example.test/notify?id=5");

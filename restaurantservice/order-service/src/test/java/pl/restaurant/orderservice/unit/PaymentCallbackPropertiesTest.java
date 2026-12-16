@@ -18,13 +18,16 @@ class PaymentCallbackPropertiesTest {
     @Test
     void buildsTheCallbackUrlsFromServiceUrlAndOrderId() {
         runner.withPropertyValues("app.payment.callback.paypal-success-path=/pay/success?id={orderId}",
-                        "app.payment.callback.paypal-cancel-path=/pay/cancel?id={orderId}")
+                        "app.payment.callback.paypal-cancel-path=/pay/cancel?id={orderId}",
+                        "app.payment.callback.payu-notify-path=/pay/payu/notify?id={orderId}")
                 .run(context -> {
                     PaymentCallbackPolicy callbacks = context.getBean(PaymentCallbackPolicy.class);
                     assertThat(callbacks.paypalSuccessUrl("https://shop.example.test/order", 5L))
                             .isEqualTo("https://shop.example.test/order/pay/success?id=5");
                     assertThat(callbacks.paypalCancelUrl("https://shop.example.test/order", 5L))
                             .isEqualTo("https://shop.example.test/order/pay/cancel?id=5");
+                    assertThat(callbacks.payuNotifyUrl("https://shop.example.test/order", 5L))
+                            .isEqualTo("https://shop.example.test/order/pay/payu/notify?id=5");
                 });
     }
 
