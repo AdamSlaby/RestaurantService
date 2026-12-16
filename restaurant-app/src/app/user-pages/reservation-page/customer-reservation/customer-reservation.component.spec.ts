@@ -1,177 +1,190 @@
-import {screen} from '@testing-library/angular';
+import { screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
-import {FakeBackend} from '../../../../testing/fake-backend';
-import {expectNoUnansweredRequests, renderApp} from '../../../../testing/render-app';
-import {chooseTwoPeopleOn15DecemberAt17, TODAY} from '../../../../testing/reservation-steps';
+import { FakeBackend } from '../../../../testing/fake-backend';
+import { expectNoUnansweredRequests, renderApp } from '../../../../testing/render-app';
+import { chooseTwoPeopleOn15DecemberAt17, TODAY } from '../../../../testing/reservation-steps';
 
 type User = ReturnType<typeof userEvent.setup>;
 
 const RESERVE = '/restaurant/reservation/';
 
 interface CustomerValues {
-  firstName: string;
-  surname: string;
-  email: string;
-  phone: string;
+	firstName: string;
+	surname: string;
+	email: string;
+	phone: string;
 }
 
-const VALID: CustomerValues = {firstName: 'Anna', surname: 'Nowak', email: 'anna.nowak@example.pl', phone: '123456789'};
+const VALID: CustomerValues = {
+	firstName: 'Anna',
+	surname: 'Nowak',
+	email: 'anna.nowak@example.pl',
+	phone: '123456789',
+};
 
 const LABELS: Record<keyof CustomerValues, string> = {
-  firstName: 'Imię',
-  surname: 'Nazwisko',
-  email: 'E-mail',
-  phone: 'Numer telefonu',
+	firstName: 'Imię',
+	surname: 'Nazwisko',
+	email: 'E-mail',
+	phone: 'Numer telefonu',
 };
 
 const FIELD_NAMES: Record<keyof CustomerValues, string> = {
-  firstName: 'first name',
-  surname: 'surname',
-  email: 'email',
-  phone: 'phone number',
+	firstName: 'first name',
+	surname: 'surname',
+	email: 'email',
+	phone: 'phone number',
 };
 
 async function openCustomerStep(user: User): Promise<FakeBackend> {
-  const {backend} = await renderApp('/reservation', {today: TODAY});
-  await chooseTwoPeopleOn15DecemberAt17(user, backend);
-  return backend;
+	const { backend } = await renderApp('/reservation', { today: TODAY });
+	await chooseTwoPeopleOn15DecemberAt17(user, backend);
+	return backend;
 }
 
 /** Fills every field with `values` (an empty value leaves the field empty) and submits. */
 async function reserve(user: User, backend: FakeBackend, values: CustomerValues): Promise<void> {
-  const fields = Object.keys(values) as (keyof CustomerValues)[];
-  for (const field of fields.filter(name => values[name] !== '')) {
-    await user.type(screen.getByLabelText(LABELS[field]), values[field]);
-  }
-  await user.click(screen.getByRole('button', {name: 'Zarezerwuj'}));
-  await backend.settled();
+	const fields = Object.keys(values) as (keyof CustomerValues)[];
+	for (const field of fields.filter((name) => values[name] !== '')) {
+		await user.type(screen.getByLabelText(LABELS[field]), values[field]);
+	}
+	await user.click(screen.getByRole('button', { name: 'Zarezerwuj' }));
+	await backend.settled();
 }
 
 interface Rule {
-  field: keyof CustomerValues;
-  problem: string;
-  value: string;
-  message: string;
+	field: keyof CustomerValues;
+	problem: string;
+	value: string;
+	message: string;
 }
 
 const RULES: Rule[] = [
-  {field: 'firstName', problem: 'missing', value: '', message: 'Imię jest wymagane'},
-  {field: 'firstName', problem: 'too short', value: 'An', message: 'Imię jest nieprawidłowe'},
-  {field: 'surname', problem: 'missing', value: '', message: 'Nazwisko jest wymagane'},
-  {field: 'surname', problem: 'too short', value: 'No', message: 'Nazwisko jest nieprawidłowe'},
-  {field: 'email', problem: 'missing', value: '', message: 'Email jest wymagany'},
-  {field: 'email', problem: 'without a domain', value: 'anna@', message: 'Email jest nieprawidłowy'},
-  {field: 'phone', problem: 'missing', value: '', message: 'Numer telefonu jest wymagany'},
-  {field: 'phone', problem: 'too short', value: '12345', message: 'Numer telefonu jest nieprawidłowy'},
+	{ field: 'firstName', problem: 'missing', value: '', message: 'Imię jest wymagane' },
+	{ field: 'firstName', problem: 'too short', value: 'An', message: 'Imię jest nieprawidłowe' },
+	{ field: 'surname', problem: 'missing', value: '', message: 'Nazwisko jest wymagane' },
+	{ field: 'surname', problem: 'too short', value: 'No', message: 'Nazwisko jest nieprawidłowe' },
+	{ field: 'email', problem: 'missing', value: '', message: 'Email jest wymagany' },
+	{ field: 'email', problem: 'without a domain', value: 'anna@', message: 'Email jest nieprawidłowy' },
+	{ field: 'phone', problem: 'missing', value: '', message: 'Numer telefonu jest wymagany' },
+	{ field: 'phone', problem: 'too short', value: '12345', message: 'Numer telefonu jest nieprawidłowy' },
 ];
 
 describe('Reservation customer step', () => {
-  afterEach(() => expectNoUnansweredRequests());
+	afterEach(() => expectNoUnansweredRequests());
 
-  RULES.forEach(rule => {
-    it(`shows a message and sends nothing when the ${FIELD_NAMES[rule.field]} is ${rule.problem}`, async () => {
-      const user = userEvent.setup();
-      const backend = await openCustomerStep(user);
+	RULES.forEach((rule) => {
+		it(`shows a message and sends nothing when the ${FIELD_NAMES[rule.field]} is ${rule.problem}`, async () => {
+			const user = userEvent.setup();
+			const backend = await openCustomerStep(user);
 
-      await reserve(user, backend, {...VALID, [rule.field]: rule.value});
+			await reserve(user, backend, { ...VALID, [rule.field]: rule.value });
 
-      expect(screen.queryByText(rule.message)).not.toBeNull();
-      expect(backend.requests('POST', RESERVE)).toEqual([]);
-    });
-  });
+			expect(screen.queryByText(rule.message)).not.toBeNull();
+			expect(backend.requests('POST', RESERVE)).toEqual([]);
+		});
+	});
 
-  it('sends the customer, the chosen time, the number of people and the table to the backend', async () => {
-    const user = userEvent.setup();
-    const backend = await openCustomerStep(user);
-    backend.on('POST', RESERVE).reply(200, null);
+	it('sends the customer, the chosen time, the number of people and the table to the backend', async () => {
+		const user = userEvent.setup();
+		const backend = await openCustomerStep(user);
+		backend.on('POST', RESERVE).reply(200, null);
 
-    await reserve(user, backend, VALID);
+		await reserve(user, backend, VALID);
 
-    expect(backend.requests('POST', RESERVE).map(request => request.body)).toEqual([{
-      restaurantId: '1',
-      name: 'Anna',
-      surname: 'Nowak',
-      email: 'anna.nowak@example.pl',
-      phoneNr: '123456789',
-      fromHour: '2026-12-15T17:00:00.000Z',
-      peopleNr: 2,
-      tableIds: [3],
-    }]);
-  });
+		expect(backend.requests('POST', RESERVE).map((request) => request.body)).toEqual([
+			{
+				restaurantId: '1',
+				name: 'Anna',
+				surname: 'Nowak',
+				email: 'anna.nowak@example.pl',
+				phoneNr: '123456789',
+				fromHour: '2026-12-15T17:00:00.000Z',
+				peopleNr: 2,
+				tableIds: [3],
+			},
+		]);
+	});
 
-  it('sends the phone number without spaces', async () => {
-    const user = userEvent.setup();
-    const backend = await openCustomerStep(user);
-    backend.on('POST', RESERVE).reply(200, null);
+	it('sends the phone number without spaces', async () => {
+		const user = userEvent.setup();
+		const backend = await openCustomerStep(user);
+		backend.on('POST', RESERVE).reply(200, null);
 
-    await reserve(user, backend, {...VALID, phone: '123 456 789'});
+		await reserve(user, backend, { ...VALID, phone: '123 456 789' });
 
-    const phones = backend.requests('POST', RESERVE).map(request => (request.body as {phoneNr: string}).phoneNr);
-    expect(phones).toEqual(['123456789']);
-  });
+		const phones = backend
+			.requests('POST', RESERVE)
+			.map((request) => (request.body as { phoneNr: string }).phoneNr);
+		expect(phones).toEqual(['123456789']);
+	});
 
-  it('confirms the reservation once the backend accepts it', async () => {
-    const user = userEvent.setup();
-    const backend = await openCustomerStep(user);
-    backend.on('POST', RESERVE).reply(200, null);
+	it('confirms the reservation once the backend accepts it', async () => {
+		const user = userEvent.setup();
+		const backend = await openCustomerStep(user);
+		backend.on('POST', RESERVE).reply(200, null);
 
-    await reserve(user, backend, VALID);
+		await reserve(user, backend, VALID);
 
-    expect(screen.queryByText('Termin został zarezerwowany. Potwierdzenie znajduje się na podanej skrzynce pocztowej.')).not.toBeNull();
-  });
+		expect(
+			screen.queryByText(
+				'Termin został zarezerwowany. Potwierdzenie znajduje się na podanej skrzynce pocztowej.',
+			),
+		).not.toBeNull();
+	});
 
-  it('clears the form without error messages once the reservation is confirmed', async () => {
-    const user = userEvent.setup();
-    const backend = await openCustomerStep(user);
-    backend.on('POST', RESERVE).reply(200, null);
+	it('clears the form without error messages once the reservation is confirmed', async () => {
+		const user = userEvent.setup();
+		const backend = await openCustomerStep(user);
+		backend.on('POST', RESERVE).reply(200, null);
 
-    await reserve(user, backend, VALID);
+		await reserve(user, backend, VALID);
 
-    const values = Object.values(LABELS).map(label => (screen.getByLabelText(label) as HTMLInputElement).value);
-    expect(values).toEqual(['', '', '', '']);
-    expect(screen.queryByText('Imię jest wymagane')).toBeNull();
-  });
+		const values = Object.values(LABELS).map((label) => (screen.getByLabelText(label) as HTMLInputElement).value);
+		expect(values).toEqual(['', '', '', '']);
+		expect(screen.queryByText('Imię jest wymagane')).toBeNull();
+	});
 
-  it('shows the backend\'s message when the term is already reserved', async () => {
-    const user = userEvent.setup();
-    const backend = await openCustomerStep(user);
-    backend.on('POST', RESERVE).reply(400, {email: 'W podanym terminie rezerwacja już istnieje'});
+	it("shows the backend's message when the term is already reserved", async () => {
+		const user = userEvent.setup();
+		const backend = await openCustomerStep(user);
+		backend.on('POST', RESERVE).reply(400, { email: 'W podanym terminie rezerwacja już istnieje' });
 
-    await reserve(user, backend, VALID);
+		await reserve(user, backend, VALID);
 
-    expect(screen.queryByText('W podanym terminie rezerwacja już istnieje')).not.toBeNull();
-    expect(screen.queryByText('Formularz zawiera błędy')).not.toBeNull();
-  });
+		expect(screen.queryByText('W podanym terminie rezerwacja już istnieje')).not.toBeNull();
+		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeNull();
+	});
 
-  it('shows the backend\'s message next to the phone number', async () => {
-    const user = userEvent.setup();
-    const backend = await openCustomerStep(user);
-    backend.on('POST', RESERVE).reply(400, {phoneNr: 'Podany numer telefonu jest nieprawidłowy'});
+	it("shows the backend's message next to the phone number", async () => {
+		const user = userEvent.setup();
+		const backend = await openCustomerStep(user);
+		backend.on('POST', RESERVE).reply(400, { phoneNr: 'Podany numer telefonu jest nieprawidłowy' });
 
-    await reserve(user, backend, VALID);
+		await reserve(user, backend, VALID);
 
-    expect(screen.queryByText('Podany numer telefonu jest nieprawidłowy')).not.toBeNull();
-  });
+		expect(screen.queryByText('Podany numer telefonu jest nieprawidłowy')).not.toBeNull();
+	});
 
-  it('shows the backend\'s messages about the time and the table', async () => {
-    const user = userEvent.setup();
-    const backend = await openCustomerStep(user);
-    backend.on('POST', RESERVE).reply(400, {
-      fromHour: 'Data i godzina rezerwacji muszą być z przyszłości',
-      tableId: 'Stolik o podanym identyfikatorze nie istnieje',
-    });
+	it("shows the backend's messages about the time and the table", async () => {
+		const user = userEvent.setup();
+		const backend = await openCustomerStep(user);
+		backend.on('POST', RESERVE).reply(400, {
+			fromHour: 'Data i godzina rezerwacji muszą być z przyszłości',
+			tableId: 'Stolik o podanym identyfikatorze nie istnieje',
+		});
 
-    await reserve(user, backend, VALID);
+		await reserve(user, backend, VALID);
 
-    expect(screen.queryByText('Data i godzina rezerwacji muszą być z przyszłości')).not.toBeNull();
-    expect(screen.queryByText('Stolik o podanym identyfikatorze nie istnieje')).not.toBeNull();
-  });
+		expect(screen.queryByText('Data i godzina rezerwacji muszą być z przyszłości')).not.toBeNull();
+		expect(screen.queryByText('Stolik o podanym identyfikatorze nie istnieje')).not.toBeNull();
+	});
 
-  it('sends the customer back to the date step when nothing was chosen yet', async () => {
-    await renderApp('/reservation/customer', {today: TODAY});
+	it('sends the customer back to the date step when nothing was chosen yet', async () => {
+		await renderApp('/reservation/customer', { today: TODAY });
 
-    expect(screen.queryByRole('heading', {name: 'Zarezerwuj stolik już dzisiaj'})).not.toBeNull();
-    expect(screen.queryByRole('heading', {name: 'Podaj swoje dane'})).toBeNull();
-  });
+		expect(screen.queryByRole('heading', { name: 'Zarezerwuj stolik już dzisiaj' })).not.toBeNull();
+		expect(screen.queryByRole('heading', { name: 'Podaj swoje dane' })).toBeNull();
+	});
 });

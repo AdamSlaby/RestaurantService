@@ -6,12 +6,12 @@ const ACTUAL = Object.getOwnPropertyDescriptor(window, 'innerWidth');
  * desktop browser. Only `innerWidth` changes, not the layout or CSS media queries.
  */
 export function setWindowWidth(width: number): void {
-  Object.defineProperty(window, 'innerWidth', {configurable: true, get: () => width});
+	Object.defineProperty(window, 'innerWidth', { configurable: true, get: () => width });
 }
 
 /** Gives back the real `window.innerWidth`. Runs after every test (`src/test.ts`). */
 export function restoreWindowWidth(): void {
-  if (ACTUAL) {
-    Object.defineProperty(window, 'innerWidth', ACTUAL);
-  }
+	if (ACTUAL) {
+		Object.defineProperty(window, 'innerWidth', ACTUAL);
+	}
 }

@@ -1,407 +1,468 @@
-import {Component, OnInit, QueryList, ViewChildren, ChangeDetectionStrategy} from '@angular/core';
-import {faEye, faMinus, faPenToSquare, faPlus, faXmark} from "@fortawesome/free-solid-svg-icons";
-import {Type} from "../../model/meal/type";
-import {MealListView} from "../../model/meal/meal-list-view";
-import {SortEvent} from "../../model/sort-event";
-import {NgbModal} from "@ng-bootstrap/ng-bootstrap";
-import {MenuView} from "../../model/menu-view";
-import {UntypedFormBuilder, Validators} from "@angular/forms";
-import {MealInfo} from "../../model/meal/meal-info";
-import {IngredientView} from "../../model/meal/ingredient-view";
-import {IngredientInfo} from "../../model/meal/ingredient-info";
-import {Unit} from "../../model/meal/unit";
-import { Season } from 'src/app/model/season';
+import { Component, OnInit, QueryList, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
+import { UntypedFormBuilder, Validators } from '@angular/forms';
+
+import { faEye, faMinus, faPenToSquare, faPlus, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+
+import { NgbdSortableHeaderDirective } from 'src/app/directive/ngbd-sortable-header.directive';
 import { Ingredient } from 'src/app/model/meal/ingredient';
+import { MealFilters } from 'src/app/model/meal/meal-filters';
 import { MealMenu } from 'src/app/model/meal/meal-menu';
+import { MealShortView } from 'src/app/model/meal/meal-short-view';
+import { Season } from 'src/app/model/season';
+import { SortDirection } from 'src/app/model/sort-direction';
 import { IngredientService } from 'src/app/service/ingredient.service';
 import { MealService } from 'src/app/service/meal.service';
-import { MealFilters } from 'src/app/model/meal/meal-filters';
 import { MenuService } from 'src/app/service/menu.service';
 import { TypeService } from 'src/app/service/type.service';
 import { UnitService } from 'src/app/service/unit.service';
-import { MealShortView } from 'src/app/model/meal/meal-short-view';
-import { NgbdSortableHeaderDirective } from 'src/app/directive/ngbd-sortable-header.directive';
-import { SortDirection } from 'src/app/model/sort-direction';
+
+import { IngredientInfo } from '../../model/meal/ingredient-info';
+import { IngredientView } from '../../model/meal/ingredient-view';
+import { MealInfo } from '../../model/meal/meal-info';
+import { MealListView } from '../../model/meal/meal-list-view';
+import { Type } from '../../model/meal/type';
+import { Unit } from '../../model/meal/unit';
+import { MenuView } from '../../model/menu-view';
+import { SortEvent } from '../../model/sort-event';
 
 @Component({
-    selector: 'app-menu-page',
-    templateUrl: './menu-page.component.html',
-    styleUrls: ['./menu-page.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+	selector: 'app-menu-page',
+	templateUrl: './menu-page.component.html',
+	styleUrls: ['./menu-page.component.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
+	standalone: false,
 })
 export class MenuPageComponent implements OnInit {
-  @ViewChildren(NgbdSortableHeaderDirective) headers!: QueryList<NgbdSortableHeaderDirective>;
-  faPlus = faPlus;
-  faEye = faEye;
-  faPenToSquare = faPenToSquare;
-  faXmark = faXmark;
-  faMinus = faMinus;
-  error!: any;
-  season = Season;
-  chosenMeal!: string | null;
-  chosenType: any = null;
-  previousPage!: number;
-  pageNr!: number;
-  selectedMealId!: number;
-  dishes: Record<string, string> = {};
-  menuErrors: Record<string, string> = {};
-  sortEvent: SortEvent | null = null;
-  removeError: string | null = null;
-  typeName!: string;
-  errors: Map<string, string> = new Map<string, string>();
-  imageUrl: any;
-  correctType!: number;
-  meal: MealInfo | null = null;
-  newIngredients: IngredientView[] = [];
-  chosenMealId!: number;
-  mealData: FormData = new FormData();
-  units!: Unit[];
-  loading: boolean = false;
-  ingredients!: IngredientInfo[];
-  types!: Type[];
-  mealList!: MealListView;
-  menus!: MenuView[];
-  mealForm = this.fb.group({
-    type: [null, [Validators.required]],
-    name: ['', [Validators.required, Validators.maxLength(30)]],
-    price: ['', [Validators.required, Validators.min(0)]],
-    image: [null],
-    ingredients: [''],
-  });
+	@ViewChildren(NgbdSortableHeaderDirective) headers!: QueryList<NgbdSortableHeaderDirective>;
+	faPlus = faPlus;
+	faEye = faEye;
+	faPenToSquare = faPenToSquare;
+	faXmark = faXmark;
+	faMinus = faMinus;
+	error!: any;
+	season = Season;
+	chosenMeal!: string | null;
+	chosenType: any = null;
+	previousPage!: number;
+	pageNr!: number;
+	selectedMealId!: number;
+	dishes: Record<string, string> = {};
+	menuErrors: Record<string, string> = {};
+	sortEvent: SortEvent | null = null;
+	removeError: string | null = null;
+	typeName!: string;
+	errors: Map<string, string> = new Map<string, string>();
+	imageUrl: any;
+	correctType!: number;
+	meal: MealInfo | null = null;
+	newIngredients: IngredientView[] = [];
+	chosenMealId!: number;
+	mealData: FormData = new FormData();
+	units!: Unit[];
+	loading: boolean = false;
+	ingredients!: IngredientInfo[];
+	types!: Type[];
+	mealList!: MealListView;
+	menus!: MenuView[];
+	mealForm = this.fb.group({
+		type: [null, [Validators.required]],
+		name: ['', [Validators.required, Validators.maxLength(30)]],
+		price: ['', [Validators.required, Validators.min(0)]],
+		image: [null],
+		ingredients: [''],
+	});
 
-  constructor(private modalService: NgbModal, private fb: UntypedFormBuilder,
-              private ingredientService: IngredientService, 
-              private mealService: MealService, private menuService: MenuService,
-              private typeService: TypeService, private unitService: UnitService) { }
+	constructor(
+		private modalService: NgbModal,
+		private fb: UntypedFormBuilder,
+		private ingredientService: IngredientService,
+		private mealService: MealService,
+		private menuService: MenuService,
+		private typeService: TypeService,
+		private unitService: UnitService,
+	) {}
 
-  ngOnInit(): void {
-    this.pageNr = 1;
-    this.previousPage = 1;
-    this.getAllIngredients();
+	ngOnInit(): void {
+		this.pageNr = 1;
+		this.previousPage = 1;
+		this.getAllIngredients();
 
-    this.getMealList(this.filters);
+		this.getMealList(this.filters);
 
-    this.loadMenus();
+		this.loadMenus();
 
-    this.typeService.getAllTypes().subscribe(data => {
-      this.types = data;
-    }, error => {
-      console.error(error);
-    })
+		this.typeService.getAllTypes().subscribe(
+			(data) => {
+				this.types = data;
+			},
+			(error) => {
+				console.error(error);
+			},
+		);
 
-    this.unitService.getAllUnits().subscribe(data => {
-      this.units = data;
-    }, error => {
-      console.error(error);
-    })
-  }
+		this.unitService.getAllUnits().subscribe(
+			(data) => {
+				this.units = data;
+			},
+			(error) => {
+				console.error(error);
+			},
+		);
+	}
 
-  loadMenus() {
-    this.menuService.getAllMenus().subscribe(data => {
-      this.menus = data;
-      this.menus.forEach(el => {
-        el.mealMap =  new Map<string, MealShortView[]>(Object.entries(el.mealMap))
-      });
-    }, error => {
-      console.error(error);
-    });
-  }
+	loadMenus() {
+		this.menuService.getAllMenus().subscribe(
+			(data) => {
+				this.menus = data;
+				this.menus.forEach((el) => {
+					el.mealMap = new Map<string, MealShortView[]>(Object.entries(el.mealMap));
+				});
+			},
+			(error) => {
+				console.error(error);
+			},
+		);
+	}
 
-  get f() {
-    return this.mealForm.controls;
-  }
+	get f() {
+		return this.mealForm.controls;
+	}
 
-  open(content: any) {
-    this.modalService.open(content, {}).result.then(() => {}).catch(() => {});
-  }
+	open(content: any) {
+		this.modalService
+			.open(content, {})
+			.result.then(() => {})
+			.catch(() => {});
+	}
 
-  getAllIngredients() {
-    this.ingredientService.getAllIngredients().subscribe(data => {
-      this.ingredients = data
-    }, error => {
-      console.error(error);
-    });
-  }
+	getAllIngredients() {
+		this.ingredientService.getAllIngredients().subscribe(
+			(data) => {
+				this.ingredients = data;
+			},
+			(error) => {
+				console.error(error);
+			},
+		);
+	}
 
-  filterMeals() {
-    this.pageNr = 1;
-    this.previousPage = 1;
-    let filters = this.filters;
-    filters.pageNr = 0;
-    this.getMealList(filters);
-  }
+	filterMeals() {
+		this.pageNr = 1;
+		this.previousPage = 1;
+		let filters = this.filters;
+		filters.pageNr = 0;
+		this.getMealList(filters);
+	}
 
-  resetFilters() {
-    this.chosenType = null;
-    this.chosenMeal = null;
-    this.pageNr = 1;
-    this.previousPage = 1;
-    this.sortEvent = null;
-    this.headers.forEach(header => header.direction = SortDirection.EMPTY);
-    this.getMealList(this.filters);
-  }
+	resetFilters() {
+		this.chosenType = null;
+		this.chosenMeal = null;
+		this.pageNr = 1;
+		this.previousPage = 1;
+		this.sortEvent = null;
+		this.headers.forEach((header) => (header.direction = SortDirection.EMPTY));
+		this.getMealList(this.filters);
+	}
 
-  getMealList(filters: MealFilters) {
-    this.mealService.getMeals(filters).subscribe(data => {
-      this.mealList = data;
-    }, error => {
-      console.error(error);
-    });
-  }
+	getMealList(filters: MealFilters) {
+		this.mealService.getMeals(filters).subscribe(
+			(data) => {
+				this.mealList = data;
+			},
+			(error) => {
+				console.error(error);
+			},
+		);
+	}
 
-  addMeal(modal: any) {
-    this.chosenMealId = -1;
-    this.mealForm.reset();
-    this.newIngredients = [];
-    this.open(modal);
-  }
+	addMeal(modal: any) {
+		this.chosenMealId = -1;
+		this.mealForm.reset();
+		this.newIngredients = [];
+		this.open(modal);
+	}
 
-  addMealType(modal: any) {
-    this.open(modal);
-  }
+	addMealType(modal: any) {
+		this.open(modal);
+	}
 
-  onSort($event: SortEvent) {
-    this.headers.filter(header => header.sortable !== $event.column).forEach(header => header.direction = SortDirection.EMPTY);
-    this.sortEvent = $event;
-    this.getMealList(this.filters);
-  }
+	onSort($event: SortEvent) {
+		this.headers
+			.filter((header) => header.sortable !== $event.column)
+			.forEach((header) => (header.direction = SortDirection.EMPTY));
+		this.sortEvent = $event;
+		this.getMealList(this.filters);
+	}
 
-  loadPage(page: number) {
-    let filters = this.filters;
-    filters.pageNr = page - 1;
-    if (this.previousPage !== this.pageNr) {
-      this.mealService.getMeals(filters).subscribe(data => {
-        this.previousPage = this.pageNr;
-        this.pageNr = page;
-        this.mealList = data;
-      }, error => {
-        console.error(error);
-      })
-    }
-  }
+	loadPage(page: number) {
+		let filters = this.filters;
+		filters.pageNr = page - 1;
+		if (this.previousPage !== this.pageNr) {
+			this.mealService.getMeals(filters).subscribe(
+				(data) => {
+					this.previousPage = this.pageNr;
+					this.pageNr = page;
+					this.mealList = data;
+				},
+				(error) => {
+					console.error(error);
+				},
+			);
+		}
+	}
 
-  editMeal(id: number, modal: any) {
-    this.chosenMealId = id;
-    this.mealService.getMealInfo(this.chosenMealId).subscribe(data => {
-      this.meal = data;
-      this.mealForm.patchValue({
-        type: data.typeId,
-        name: data.name,
-        price: data.price,
-        ingredients: data.ingredients as IngredientView[],
-      });
-      this.open(modal);
-    }, error => {
-      console.error(error);
-    });
-  }
+	editMeal(id: number, modal: any) {
+		this.chosenMealId = id;
+		this.mealService.getMealInfo(this.chosenMealId).subscribe(
+			(data) => {
+				this.meal = data;
+				this.mealForm.patchValue({
+					type: data.typeId,
+					name: data.name,
+					price: data.price,
+					ingredients: data.ingredients as IngredientView[],
+				});
+				this.open(modal);
+			},
+			(error) => {
+				console.error(error);
+			},
+		);
+	}
 
-  removeMeal(modal: any) {
-    this.mealService.deleteMeal(this.selectedMealId).subscribe(data => {
-      let meals = this.mealList.meals;
-      let index = meals.findIndex(el => el.id === this.selectedMealId);
-      meals.splice(index, 1);
-      modal.close();
-    }, error => {
-      this.removeError = MenuPageComponent.firstMessage(error, 'Nie udało się usunąć posiłku.');
-      console.error(error);
-    });
-  }
+	removeMeal(modal: any) {
+		this.mealService.deleteMeal(this.selectedMealId).subscribe(
+			(data) => {
+				let meals = this.mealList.meals;
+				let index = meals.findIndex((el) => el.id === this.selectedMealId);
+				meals.splice(index, 1);
+				modal.close();
+			},
+			(error) => {
+				this.removeError = MenuPageComponent.firstMessage(error, 'Nie udało się usunąć posiłku.');
+				console.error(error);
+			},
+		);
+	}
 
-  openRemoveModal(id: number, removeMealForm: any) {
-    this.selectedMealId = id;
-    this.removeError = null;
-    this.open(removeMealForm);
-  }
+	openRemoveModal(id: number, removeMealForm: any) {
+		this.selectedMealId = id;
+		this.removeError = null;
+		this.open(removeMealForm);
+	}
 
-  getMenuBySeason(season: string) {
-    return this.menus.filter(el => el.season === season)[0];
-  }
+	getMenuBySeason(season: string) {
+		return this.menus.filter((el) => el.season === season)[0];
+	}
 
-  removeMealFromMenu(season: string, type: string, id: number) {
-    let menu = this.menus.filter(el => el.season === season)[0];
-    delete this.menuErrors[season + type];
-    this.menuService.removeMealFromMenu(menu.id, id).subscribe(data => {
-      let mealArr = menu.mealMap.get(type);
-      if (mealArr) {
-        let index = mealArr.findIndex(el => el.id === id);
-        mealArr.splice(index, 1);
-      }
-    }, error => {
-      this.menuErrors[season + type] = MenuPageComponent.firstMessage(error, 'Nie udało się usunąć posiłku z menu.');
-      console.error(error);
-    });
-  }
+	removeMealFromMenu(season: string, type: string, id: number) {
+		let menu = this.menus.filter((el) => el.season === season)[0];
+		delete this.menuErrors[season + type];
+		this.menuService.removeMealFromMenu(menu.id, id).subscribe(
+			(data) => {
+				let mealArr = menu.mealMap.get(type);
+				if (mealArr) {
+					let index = mealArr.findIndex((el) => el.id === id);
+					mealArr.splice(index, 1);
+				}
+			},
+			(error) => {
+				this.menuErrors[season + type] = MenuPageComponent.firstMessage(
+					error,
+					'Nie udało się usunąć posiłku z menu.',
+				);
+				console.error(error);
+			},
+		);
+	}
 
-  addMealToMenu(season: string, type: string) {
-    let menu = this.menus.filter(el => el.season === season)[0];
-    delete this.menuErrors[season + type];
-    let mealMenu: MealMenu = {
-      meal: this.dishes[season + type],
-      menuId: menu.id,
-    }
-    this.menuService.addMealToMenu(mealMenu).subscribe(data => {
-      this.loadMenus();
-    }, error => {
-      this.menuErrors[season + type] = MenuPageComponent.firstMessage(error, 'Nie udało się dodać posiłku do menu.');
-      console.error(error);
-    })
-  }
+	addMealToMenu(season: string, type: string) {
+		let menu = this.menus.filter((el) => el.season === season)[0];
+		delete this.menuErrors[season + type];
+		let mealMenu: MealMenu = {
+			meal: this.dishes[season + type],
+			menuId: menu.id,
+		};
+		this.menuService.addMealToMenu(mealMenu).subscribe(
+			(data) => {
+				this.loadMenus();
+			},
+			(error) => {
+				this.menuErrors[season + type] = MenuPageComponent.firstMessage(
+					error,
+					'Nie udało się dodać posiłku do menu.',
+				);
+				console.error(error);
+			},
+		);
+	}
 
-  addType() {
-    this.errors.clear();
-    this.typeService.addType(this.typeName).subscribe(data => {
-      this.types.push(data);
-    }, error => {
-      this.errors = new Map(Object.entries(error.error));
-      console.error(error);
-    });
-  }
+	addType() {
+		this.errors.clear();
+		this.typeService.addType(this.typeName).subscribe(
+			(data) => {
+				this.types.push(data);
+			},
+			(error) => {
+				this.errors = new Map(Object.entries(error.error));
+				console.error(error);
+			},
+		);
+	}
 
-  editType(type: Type, index: number) {
-    this.errors.clear();
-    this.correctType = -1;
-    this.typeService.updateType(type.name, type.id).subscribe(data => {
-      this.correctType = index;
-    }, error => {
-      this.errors = new Map(Object.entries(error.error));
-      console.error(error);
-      let copy = new Map<string, string>(this.errors);
-      copy.forEach((v, k) => {
-        this.errors.set(k + index, v);
-        this.errors.delete(k);
-      });
-    });
-  }
+	editType(type: Type, index: number) {
+		this.errors.clear();
+		this.correctType = -1;
+		this.typeService.updateType(type.name, type.id).subscribe(
+			(data) => {
+				this.correctType = index;
+			},
+			(error) => {
+				this.errors = new Map(Object.entries(error.error));
+				console.error(error);
+				let copy = new Map<string, string>(this.errors);
+				copy.forEach((v, k) => {
+					this.errors.set(k + index, v);
+					this.errors.delete(k);
+				});
+			},
+		);
+	}
 
-  getInvalidControl() {
-    let controls = this.f;
-    for (let name in controls) {
-      if (controls[name].invalid)
-        console.log(controls[name]);
-    }
-    return true;
-  }
+	getInvalidControl() {
+		let controls = this.f;
+		for (let name in controls) {
+			if (controls[name].invalid) console.log(controls[name]);
+		}
+		return true;
+	}
 
-  onMealFormSubmit(modal: any) {
-    this.mealData = new FormData();
-    this.errors.clear();
-    let resultArr: IngredientView[];
-    this.mealData.set('name', this.mealForm.get('name')?.value);
-    this.mealData.set('typeId', this.mealForm.get('type')?.value);
-    this.mealData.set('price', this.mealForm.get('price')?.value);
-    if (this.mealForm.get('image')?.value) 
-      this.mealData.set('image', this.mealForm.get('image')?.value);
-    let value = this.mealForm.get('ingredients')?.value;
-    for (let ingredient of this.newIngredients) {
-      let ingredientInfo = this.ingredients.filter(el => el.name === ingredient.name);
-      if (ingredientInfo.length > 0)
-        ingredient.id = ingredientInfo[0].id;
-    }
-    if (value instanceof Array) {
-      resultArr = value.concat(this.newIngredients);
-    } else
-      resultArr = this.newIngredients;
-    let ingredients = resultArr.map(el => {
-      return {
-        id: el.id,
-        name: el.name,
-        amount: el.amount,
-        unitId: el.unit.id
-      } as Ingredient 
-    });
-    this.mealData.set('ingredients', JSON.stringify(ingredients));
-    this.loading = true;
-    if (this.chosenMealId === -1) {
-      this.mealService.addMeal(this.mealData).subscribe(data => {
-        this.loading = false;
-        this.imageUrl = null;
-        this.mealForm.reset();
-        this.newIngredients = [];
-        this.getAllIngredients();
-        this.getMealList(this.filters);
-        modal.close();
-      }, error => {
-        this.errors = MenuPageComponent.mealErrors(error);
-        this.mealForm.markAsPristine();
-        this.loading = false;
-        console.error(error);
-      });
-    } else {
-      this.mealService.updateMeal(this.mealData, this.chosenMealId).subscribe(data => {
-        this.loading = false;
-        this.imageUrl = null;
-        this.getAllIngredients();
-        this.mealForm.reset();
-        this.newIngredients = [];
-        this.getMealList(this.filters);
-        modal.close();
-      }, error => {
-        this.errors = MenuPageComponent.mealErrors(error);
-        this.mealForm.markAsPristine();
-        this.loading = false;
-        console.error(error);
-      });
-    }
-  }
+	onMealFormSubmit(modal: any) {
+		this.mealData = new FormData();
+		this.errors.clear();
+		let resultArr: IngredientView[];
+		this.mealData.set('name', this.mealForm.get('name')?.value);
+		this.mealData.set('typeId', this.mealForm.get('type')?.value);
+		this.mealData.set('price', this.mealForm.get('price')?.value);
+		if (this.mealForm.get('image')?.value) this.mealData.set('image', this.mealForm.get('image')?.value);
+		let value = this.mealForm.get('ingredients')?.value;
+		for (let ingredient of this.newIngredients) {
+			let ingredientInfo = this.ingredients.filter((el) => el.name === ingredient.name);
+			if (ingredientInfo.length > 0) ingredient.id = ingredientInfo[0].id;
+		}
+		if (value instanceof Array) {
+			resultArr = value.concat(this.newIngredients);
+		} else resultArr = this.newIngredients;
+		let ingredients = resultArr.map((el) => {
+			return {
+				id: el.id,
+				name: el.name,
+				amount: el.amount,
+				unitId: el.unit.id,
+			} as Ingredient;
+		});
+		this.mealData.set('ingredients', JSON.stringify(ingredients));
+		this.loading = true;
+		if (this.chosenMealId === -1) {
+			this.mealService.addMeal(this.mealData).subscribe(
+				(data) => {
+					this.loading = false;
+					this.imageUrl = null;
+					this.mealForm.reset();
+					this.newIngredients = [];
+					this.getAllIngredients();
+					this.getMealList(this.filters);
+					modal.close();
+				},
+				(error) => {
+					this.errors = MenuPageComponent.mealErrors(error);
+					this.mealForm.markAsPristine();
+					this.loading = false;
+					console.error(error);
+				},
+			);
+		} else {
+			this.mealService.updateMeal(this.mealData, this.chosenMealId).subscribe(
+				(data) => {
+					this.loading = false;
+					this.imageUrl = null;
+					this.getAllIngredients();
+					this.mealForm.reset();
+					this.newIngredients = [];
+					this.getMealList(this.filters);
+					modal.close();
+				},
+				(error) => {
+					this.errors = MenuPageComponent.mealErrors(error);
+					this.mealForm.markAsPristine();
+					this.loading = false;
+					console.error(error);
+				},
+			);
+		}
+	}
 
-  uploadPhoto($event: any) {
-    if ($event.target.files[0]) {
-      this.mealForm.patchValue({
-        image: $event.target.files[0],
-      });
-      const reader = new FileReader();
-      reader.onload = () => {
-        this.imageUrl = reader.result as string;
-      }
-      reader.readAsDataURL($event.target.files[0]);
-    } else {
-      this.mealForm.patchValue({
-        image: null,
-      });
-    }
-  }
+	uploadPhoto($event: any) {
+		if ($event.target.files[0]) {
+			this.mealForm.patchValue({
+				image: $event.target.files[0],
+			});
+			const reader = new FileReader();
+			reader.onload = () => {
+				this.imageUrl = reader.result as string;
+			};
+			reader.readAsDataURL($event.target.files[0]);
+		} else {
+			this.mealForm.patchValue({
+				image: null,
+			});
+		}
+	}
 
-  addMealIngredient() {
-    this.newIngredients.push({
-      id: -1,
-      name: '',
-      amount: null,
-      unit: this.units[0],
-    } as IngredientView);
-  }
+	addMealIngredient() {
+		this.newIngredients.push({
+			id: -1,
+			name: '',
+			amount: null,
+			unit: this.units[0],
+		} as IngredientView);
+	}
 
-  removeIngredient(ingredient: IngredientView) {
-    let index = this.newIngredients.findIndex(el => el === ingredient);
-    this.newIngredients.splice(index, 1);
-  }
+	removeIngredient(ingredient: IngredientView) {
+		let index = this.newIngredients.findIndex((el) => el === ingredient);
+		this.newIngredients.splice(index, 1);
+	}
 
-  removeExistingIngredient(ingredient: IngredientView) {
-    if (!this.meal) {
-      return;
-    }
-    let ingredients = this.meal.ingredients;
-    let index = ingredients.findIndex(el => el === ingredient);
-    ingredients.splice(index, 1);
-  }
+	removeExistingIngredient(ingredient: IngredientView) {
+		if (!this.meal) {
+			return;
+		}
+		let ingredients = this.meal.ingredients;
+		let index = ingredients.findIndex((el) => el === ingredient);
+		ingredients.splice(index, 1);
+	}
 
-  get filters() {
-    return {
-      mealName: this.chosenMeal,
-      typeId: this.chosenType,
-      sortEvent: this.sortEvent,
-      pageNr: this.pageNr - 1
-    } as MealFilters;
-  }
+	get filters() {
+		return {
+			mealName: this.chosenMeal,
+			typeId: this.chosenType,
+			sortEvent: this.sortEvent,
+			pageNr: this.pageNr - 1,
+		} as MealFilters;
+	}
 
-  private static firstMessage(error: any, fallback: string): string {
-    const message = error.error ? Object.values(error.error)[0] : undefined;
-    return typeof message === 'string' ? message : fallback;
-  }
+	private static firstMessage(error: any, fallback: string): string {
+		const message = error.error ? Object.values(error.error)[0] : undefined;
+		return typeof message === 'string' ? message : fallback;
+	}
 
-  private static mealErrors(error: any): Map<string, string> {
-    return new Map(Object.entries(error.error ?? {})
-      .map(([key, message]) => [key.replace(/^ingredient\[/, 'ingredients['), message as string]));
-  }
+	private static mealErrors(error: any): Map<string, string> {
+		return new Map(
+			Object.entries(error.error ?? {}).map(([key, message]) => [
+				key.replace(/^ingredient\[/, 'ingredients['),
+				message as string,
+			]),
+		);
+	}
 }

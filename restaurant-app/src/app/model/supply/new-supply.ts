@@ -1,8 +1,8 @@
-import {Unit} from "../meal/unit";
+import { Unit } from '../meal/unit';
 
 export interface NewSupply {
-  restaurantId: any;
-  ingredientName: string;
-  quantity: number;
-  unitId: number;
+	restaurantId: any;
+	ingredientName: string;
+	quantity: number;
+	unitId: number;
 }

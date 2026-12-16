@@ -1,13 +1,13 @@
-import {OrderInfo} from "../model/order/order-info";
-import {Order} from "../model/order/order";
+import { Order } from '../model/order/order';
+import { OrderInfo } from '../model/order/order-info';
 
 export class MapperUtility {
-  public static mapOrderInfoToOrder(info: OrderInfo) {
-    return {
-      dishId: info.dishId,
-      name: info.name,
-      amount: info.amount,
-      price: info.price,
-    } as Order;
-  }
+	public static mapOrderInfoToOrder(info: OrderInfo) {
+		return {
+			dishId: info.dishId,
+			name: info.name,
+			amount: info.amount,
+			price: info.price,
+		} as Order;
+	}
 }

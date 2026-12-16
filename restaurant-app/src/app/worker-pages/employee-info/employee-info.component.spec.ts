@@ -1,11 +1,11 @@
-import {screen, waitFor, within} from '@testing-library/angular';
+import { screen, waitFor, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
-import {anEmployeeInfo, aShift, EmployeeInfoReply} from '../../../testing/builders/employee-info';
-import {aRestaurantShortInfo} from '../../../testing/builders/restaurant-short-info';
-import {aSession} from '../../../testing/builders/session';
-import {FakeBackend} from '../../../testing/fake-backend';
-import {expectNoUnansweredRequests, renderApp} from '../../../testing/render-app';
+import { anEmployeeInfo, aShift, EmployeeInfoReply } from '../../../testing/builders/employee-info';
+import { aRestaurantShortInfo } from '../../../testing/builders/restaurant-short-info';
+import { aSession } from '../../../testing/builders/session';
+import { FakeBackend } from '../../../testing/fake-backend';
+import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -14,747 +14,814 @@ const UPDATE_EMPLOYEE = '/employee/1';
 
 /** A local day as yyyy-mm-dd, `offset` days from today: FullCalendar always opens on the real current week, so shifts are placed today. */
 function dayIso(offset = 0): string {
-  const day = new Date();
-  day.setDate(day.getDate() + offset);
-  return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
+	const day = new Date();
+	day.setDate(day.getDate() + offset);
+	return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
 }
 
 const TODAY = dayIso();
 
 interface TextValues {
-  pesel: string;
-  firstName: string;
-  surname: string;
-  phoneNr: string;
-  accountNr: string;
-  city: string;
-  street: string;
-  houseNr: string;
-  flatNr: string;
-  postcode: string;
-  employmentDate: string;
-  salary: string;
+	pesel: string;
+	firstName: string;
+	surname: string;
+	phoneNr: string;
+	accountNr: string;
+	city: string;
+	street: string;
+	houseNr: string;
+	flatNr: string;
+	postcode: string;
+	employmentDate: string;
+	salary: string;
 }
 
 const LABELS: Record<keyof TextValues, string> = {
-  pesel: 'Numer pesel',
-  firstName: 'Imię',
-  surname: 'Nazwisko',
-  phoneNr: 'Numer telefonu',
-  accountNr: 'Numer konta bankowego',
-  city: 'Miasto zamieszkania',
-  street: 'Ulica:',
-  houseNr: 'Numer domu:',
-  flatNr: 'Numer mieszkania:',
-  postcode: 'Kod pocztowy:',
-  employmentDate: 'Data zatrudnienia:',
-  salary: 'Pensja:',
+	pesel: 'Numer pesel',
+	firstName: 'Imię',
+	surname: 'Nazwisko',
+	phoneNr: 'Numer telefonu',
+	accountNr: 'Numer konta bankowego',
+	city: 'Miasto zamieszkania',
+	street: 'Ulica:',
+	houseNr: 'Numer domu:',
+	flatNr: 'Numer mieszkania:',
+	postcode: 'Kod pocztowy:',
+	employmentDate: 'Data zatrudnienia:',
+	salary: 'Pensja:',
 };
 
 const FIELD_NAMES: Record<keyof TextValues, string> = {
-  pesel: 'PESEL',
-  firstName: 'first name',
-  surname: 'surname',
-  phoneNr: 'phone number',
-  accountNr: 'bank account number',
-  city: 'city',
-  street: 'street',
-  houseNr: 'house number',
-  flatNr: 'flat number',
-  postcode: 'postcode',
-  employmentDate: 'employment date',
-  salary: 'salary',
+	pesel: 'PESEL',
+	firstName: 'first name',
+	surname: 'surname',
+	phoneNr: 'phone number',
+	accountNr: 'bank account number',
+	city: 'city',
+	street: 'street',
+	houseNr: 'house number',
+	flatNr: 'flat number',
+	postcode: 'postcode',
+	employmentDate: 'employment date',
+	salary: 'salary',
 };
 
 const NEW_EMPLOYEE: TextValues = {
-  pesel: '92051407318',
-  firstName: 'Anna',
-  surname: 'Nowak',
-  phoneNr: '987654321',
-  accountNr: '61109010140000071219812874',
-  city: 'Kraków',
-  street: 'Floriańska',
-  houseNr: '12',
-  flatNr: '3',
-  postcode: '31-019',
-  employmentDate: '2026-01-15',
-  salary: '5200',
+	pesel: '92051407318',
+	firstName: 'Anna',
+	surname: 'Nowak',
+	phoneNr: '987654321',
+	accountNr: '61109010140000071219812874',
+	city: 'Kraków',
+	street: 'Floriańska',
+	houseNr: '12',
+	flatNr: '3',
+	postcode: '31-019',
+	employmentDate: '2026-01-15',
+	salary: '5200',
 };
 
 async function openEmployeesPage(): Promise<FakeBackend> {
-  const {backend} = await renderApp('/admin/employees', {
-    session: aSession({role: 'manager', restaurantId: '1'}),
-    replies: replies => {
-      replies.on('GET', '/restaurant/').reply(200, [
-        aRestaurantShortInfo({restaurantId: 1, city: 'Kraków', street: 'Floriańska'}),
-        aRestaurantShortInfo({restaurantId: 2, city: 'Warszawa', street: 'Nowy Świat'}),
-      ]);
-      replies.on('GET', '/employee/workstation').reply(200, [{id: 1, name: 'Kelner'}, {id: 2, name: 'Kucharz'}]);
-      replies.on('POST', '/employee/list').reply(200, {totalElements: 1, employees: [{id: 1, name: 'Jan', surname: 'Kowalski', workstationId: 1}]});
-    },
-  });
-  return backend;
+	const { backend } = await renderApp('/admin/employees', {
+		session: aSession({ role: 'manager', restaurantId: '1' }),
+		replies: (replies) => {
+			replies
+				.on('GET', '/restaurant/')
+				.reply(200, [
+					aRestaurantShortInfo({ restaurantId: 1, city: 'Kraków', street: 'Floriańska' }),
+					aRestaurantShortInfo({ restaurantId: 2, city: 'Warszawa', street: 'Nowy Świat' }),
+				]);
+			replies.on('GET', '/employee/workstation').reply(200, [
+				{ id: 1, name: 'Kelner' },
+				{ id: 2, name: 'Kucharz' },
+			]);
+			replies.on('POST', '/employee/list').reply(200, {
+				totalElements: 1,
+				employees: [{ id: 1, name: 'Jan', surname: 'Kowalski', workstationId: 1 }],
+			});
+		},
+	});
+	return backend;
 }
 
 async function openEmployeeDetails(user: User, employee: EmployeeInfoReply = anEmployeeInfo()): Promise<FakeBackend> {
-  const backend = await openEmployeesPage();
-  backend.on('GET', '/employee/info/1').reply(200, employee);
-  await user.click(screen.getByRole('button', {name: 'Edytuj: Jan Kowalski'}));
-  await backend.settled();
-  return backend;
+	const backend = await openEmployeesPage();
+	backend.on('GET', '/employee/info/1').reply(200, employee);
+	await user.click(screen.getByRole('button', { name: 'Edytuj: Jan Kowalski' }));
+	await backend.settled();
+	return backend;
 }
 
 /** The empty form is ready once it has set the new employee to active. */
 async function openNewEmployeeForm(user: User): Promise<FakeBackend> {
-  const backend = await openEmployeesPage();
-  await user.click(screen.getByRole('button', {name: 'Dodaj nowego pracownika'}));
-  await waitFor(() => screen.getByRole('radio', {name: 'TAK', checked: true}));
-  return backend;
+	const backend = await openEmployeesPage();
+	await user.click(screen.getByRole('button', { name: 'Dodaj nowego pracownika' }));
+	await waitFor(() => screen.getByRole('radio', { name: 'TAK', checked: true }));
+	return backend;
 }
 
 async function choose(user: User, listLabel: string, option: string): Promise<void> {
-  const list = screen.getByRole('combobox', {name: listLabel});
-  await user.selectOptions(list, within(list).getByRole('option', {name: option}));
+	const list = screen.getByRole('combobox', { name: listLabel });
+	await user.selectOptions(list, within(list).getByRole('option', { name: option }));
 }
 
 /** Fills the text fields with `values`; an empty value leaves the field empty. */
 async function fillTextFields(user: User, values: TextValues): Promise<void> {
-  const fields = Object.keys(values) as (keyof TextValues)[];
-  for (const field of fields.filter(name => values[name] !== '')) {
-    await user.type(screen.getByLabelText(LABELS[field]), values[field]);
-  }
+	const fields = Object.keys(values) as (keyof TextValues)[];
+	for (const field of fields.filter((name) => values[name] !== '')) {
+		await user.type(screen.getByLabelText(LABELS[field]), values[field]);
+	}
 }
 
 /** Clears the field and types `value` into it, unless it is empty. */
 async function retype(user: User, label: string, value: string): Promise<void> {
-  const field = screen.getByLabelText(label);
-  await user.clear(field);
-  if (value !== '') {
-    await user.type(field, value);
-  }
+	const field = screen.getByLabelText(label);
+	await user.clear(field);
+	if (value !== '') {
+		await user.type(field, value);
+	}
 }
 
 async function save(user: User, backend: FakeBackend): Promise<void> {
-  await user.click(screen.getByRole('button', {name: 'Zapisz'}));
-  await backend.settled();
+	await user.click(screen.getByRole('button', { name: 'Zapisz' }));
+	await backend.settled();
 }
 
 function valueOf(label: string): string {
-  return (screen.getByLabelText(label) as HTMLInputElement).value;
+	return (screen.getByLabelText(label) as HTMLInputElement).value;
 }
 
 function chosenOption(listLabel: string): string | undefined {
-  const list = screen.getByRole('combobox', {name: listLabel});
-  return within(list).getByRole('option', {selected: true}).textContent?.trim();
+	const list = screen.getByRole('combobox', { name: listLabel });
+	return within(list).getByRole('option', { selected: true }).textContent?.trim();
 }
 
 interface Rule {
-  field: keyof TextValues;
-  problem: string;
-  value: string;
-  message: string;
+	field: keyof TextValues;
+	problem: string;
+	value: string;
+	message: string;
 }
 
 const RULES: Rule[] = [
-  {field: 'pesel', problem: 'missing', value: '', message: 'Pesel jest wymagany'},
-  {field: 'pesel', problem: '10 digits long', value: '8503121002', message: 'Pesel musi składać się z 11 liczb'},
-  {field: 'pesel', problem: 'one with a wrong check digit', value: '85031210021', message: 'Pesel jest nieprawidłowy'},
-  {field: 'firstName', problem: 'missing', value: '', message: 'Imię jest wymagane'},
-  {field: 'firstName', problem: 'one with a digit', value: 'J4n', message: 'Wpisane imię jest nieprawidłowe'},
-  {field: 'surname', problem: 'missing', value: '', message: 'Nazwisko jest wymagane'},
-  {field: 'surname', problem: 'one ending in a hyphen', value: 'Kowalski-', message: 'Nazwisko jest nieprawidłowe'},
-  {field: 'phoneNr', problem: 'missing', value: '', message: 'Numer telefonu jest wymagany'},
-  {field: 'phoneNr', problem: 'too short', value: '12345', message: 'Numer telefonu jest nieprawidłowy'},
-  {field: 'accountNr', problem: 'missing', value: '', message: 'Numer konta bankowego jest wymagany'},
-  {field: 'accountNr', problem: 'too short', value: '1234', message: 'Numer konta bankowego jest nieprawidłowy'},
-  {field: 'city', problem: 'missing', value: '', message: 'Miasto jest wymagane'},
-  {field: 'city', problem: 'one with a digit', value: 'Kr4ków', message: 'Miasto jest nieprawidłowe'},
-  {field: 'street', problem: 'missing', value: '', message: 'Nazwa ulicy jest wymagana'},
-  {field: 'street', problem: 'too short', value: 'Dł', message: 'Nazwa ulicy jest nieprawidłowa'},
-  {field: 'houseNr', problem: 'missing', value: '', message: 'Numer domu jest wymagany'},
-  {field: 'houseNr', problem: '0', value: '0', message: 'Numer domu jest nieprawidłowy'},
-  {field: 'flatNr', problem: 'missing', value: '', message: 'Numer mieszkania jest wymagany'},
-  {field: 'flatNr', problem: '0', value: '0', message: 'Numer mieszkania jest nieprawidłowy'},
-  {field: 'postcode', problem: 'missing', value: '', message: 'Kod pocztowy jest wymagany'},
-  {field: 'postcode', problem: 'without the hyphen', value: '31147', message: 'Kod pocztowy jest nieprawidłowy'},
-  {field: 'employmentDate', problem: 'missing', value: '', message: 'Data zatrudnienia jest wymagana'},
-  {field: 'salary', problem: 'missing', value: '', message: 'Pensja jest wymagana'},
-  {field: 'salary', problem: '0', value: '0', message: 'Pensja musi być liczbą dodatnią'},
+	{ field: 'pesel', problem: 'missing', value: '', message: 'Pesel jest wymagany' },
+	{ field: 'pesel', problem: '10 digits long', value: '8503121002', message: 'Pesel musi składać się z 11 liczb' },
+	{
+		field: 'pesel',
+		problem: 'one with a wrong check digit',
+		value: '85031210021',
+		message: 'Pesel jest nieprawidłowy',
+	},
+	{ field: 'firstName', problem: 'missing', value: '', message: 'Imię jest wymagane' },
+	{ field: 'firstName', problem: 'one with a digit', value: 'J4n', message: 'Wpisane imię jest nieprawidłowe' },
+	{ field: 'surname', problem: 'missing', value: '', message: 'Nazwisko jest wymagane' },
+	{ field: 'surname', problem: 'one ending in a hyphen', value: 'Kowalski-', message: 'Nazwisko jest nieprawidłowe' },
+	{ field: 'phoneNr', problem: 'missing', value: '', message: 'Numer telefonu jest wymagany' },
+	{ field: 'phoneNr', problem: 'too short', value: '12345', message: 'Numer telefonu jest nieprawidłowy' },
+	{ field: 'accountNr', problem: 'missing', value: '', message: 'Numer konta bankowego jest wymagany' },
+	{ field: 'accountNr', problem: 'too short', value: '1234', message: 'Numer konta bankowego jest nieprawidłowy' },
+	{ field: 'city', problem: 'missing', value: '', message: 'Miasto jest wymagane' },
+	{ field: 'city', problem: 'one with a digit', value: 'Kr4ków', message: 'Miasto jest nieprawidłowe' },
+	{ field: 'street', problem: 'missing', value: '', message: 'Nazwa ulicy jest wymagana' },
+	{ field: 'street', problem: 'too short', value: 'Dł', message: 'Nazwa ulicy jest nieprawidłowa' },
+	{ field: 'houseNr', problem: 'missing', value: '', message: 'Numer domu jest wymagany' },
+	{ field: 'houseNr', problem: '0', value: '0', message: 'Numer domu jest nieprawidłowy' },
+	{ field: 'flatNr', problem: 'missing', value: '', message: 'Numer mieszkania jest wymagany' },
+	{ field: 'flatNr', problem: '0', value: '0', message: 'Numer mieszkania jest nieprawidłowy' },
+	{ field: 'postcode', problem: 'missing', value: '', message: 'Kod pocztowy jest wymagany' },
+	{ field: 'postcode', problem: 'without the hyphen', value: '31147', message: 'Kod pocztowy jest nieprawidłowy' },
+	{ field: 'employmentDate', problem: 'missing', value: '', message: 'Data zatrudnienia jest wymagana' },
+	{ field: 'salary', problem: 'missing', value: '', message: 'Pensja jest wymagana' },
+	{ field: 'salary', problem: '0', value: '0', message: 'Pensja musi być liczbą dodatnią' },
 ];
 
 const ADD_SHIFT = '/employee/schedule/new';
 const UPDATE_SHIFT = '/employee/schedule';
-const SHIFT_TODAY = aShift({id: 7, startShift: `${TODAY}T10:00:00`, endShift: `${TODAY}T18:00:00`});
+const SHIFT_TODAY = aShift({ id: 7, startShift: `${TODAY}T10:00:00`, endShift: `${TODAY}T18:00:00` });
 const SHIFT_TAKEN = 'W wybranej dacie i godzinie już istnieje grafik dla danego pracownika';
 
 function shiftDialog(): ReturnType<typeof within> {
-  return within(screen.getByRole('dialog'));
+	return within(screen.getByRole('dialog'));
 }
 
 /** Types `time` (hh:mm) into the time picker named `groupName`, replacing what it shows. */
 async function setTime(user: User, groupName: string, time: string): Promise<void> {
-  const picker = within(shiftDialog().getByRole('group', {name: groupName}));
-  const [hours, minutes] = time.split(':');
-  await user.clear(picker.getByRole('textbox', {name: 'Hours'}));
-  await user.type(picker.getByRole('textbox', {name: 'Hours'}), hours);
-  await user.clear(picker.getByRole('textbox', {name: 'Minutes'}));
-  await user.type(picker.getByRole('textbox', {name: 'Minutes'}), minutes);
+	const picker = within(shiftDialog().getByRole('group', { name: groupName }));
+	const [hours, minutes] = time.split(':');
+	await user.clear(picker.getByRole('textbox', { name: 'Hours' }));
+	await user.type(picker.getByRole('textbox', { name: 'Hours' }), hours);
+	await user.clear(picker.getByRole('textbox', { name: 'Minutes' }));
+	await user.type(picker.getByRole('textbox', { name: 'Minutes' }), minutes);
 }
 
 interface ShiftValues {
-  date: string;
-  start: string;
-  end: string;
+	date: string;
+	start: string;
+	end: string;
 }
 
 /** Fills the open shift dialog (an empty value leaves that field as it is) and sends it. */
 async function submitShift(user: User, backend: FakeBackend, values: ShiftValues): Promise<void> {
-  if (values.date !== '') {
-    await user.clear(shiftDialog().getByLabelText('Data rozpoczęcia'));
-    await user.type(shiftDialog().getByLabelText('Data rozpoczęcia'), values.date);
-  }
-  if (values.start !== '') {
-    await setTime(user, 'Godzina rozpoczęcia pracy', values.start);
-  }
-  if (values.end !== '') {
-    await setTime(user, 'Godzina zakończenia pracy', values.end);
-  }
-  await user.click(shiftDialog().getByRole('button', {name: 'Dodaj'}));
-  await backend.settled();
+	if (values.date !== '') {
+		await user.clear(shiftDialog().getByLabelText('Data rozpoczęcia'));
+		await user.type(shiftDialog().getByLabelText('Data rozpoczęcia'), values.date);
+	}
+	if (values.start !== '') {
+		await setTime(user, 'Godzina rozpoczęcia pracy', values.start);
+	}
+	if (values.end !== '') {
+		await setTime(user, 'Godzina zakończenia pracy', values.end);
+	}
+	await user.click(shiftDialog().getByRole('button', { name: 'Dodaj' }));
+	await backend.settled();
 }
 
 async function openDetailsWithShiftToday(user: User): Promise<FakeBackend> {
-  return openEmployeeDetails(user, anEmployeeInfo({schedulesInfo: [SHIFT_TODAY]}));
+	return openEmployeeDetails(user, anEmployeeInfo({ schedulesInfo: [SHIFT_TODAY] }));
 }
 
 interface ShiftRule {
-  problem: string;
-  values: ShiftValues;
-  message: string;
+	problem: string;
+	values: ShiftValues;
+	message: string;
 }
 
 const SHIFT_RULES: ShiftRule[] = [
-  {problem: 'the date is missing', values: {date: '', start: '08:00', end: '12:00'}, message: 'Data rozpoczęcia pracy jest wymagana'},
-  {problem: 'the date is yesterday', values: {date: dayIso(-1), start: '08:00', end: '12:00'}, message: 'Data rozpoczęcia pracy nie może być z przeszłości.'},
-  {problem: 'the start time is missing', values: {date: TODAY, start: '', end: '12:00'}, message: 'Godzina rozpoczęcia pracy jest wymagana'},
-  {problem: 'the end time is missing', values: {date: TODAY, start: '08:00', end: ''}, message: 'Godzina zakończenia pracy jest wymagana'},
+	{
+		problem: 'the date is missing',
+		values: { date: '', start: '08:00', end: '12:00' },
+		message: 'Data rozpoczęcia pracy jest wymagana',
+	},
+	{
+		problem: 'the date is yesterday',
+		values: { date: dayIso(-1), start: '08:00', end: '12:00' },
+		message: 'Data rozpoczęcia pracy nie może być z przeszłości.',
+	},
+	{
+		problem: 'the start time is missing',
+		values: { date: TODAY, start: '', end: '12:00' },
+		message: 'Godzina rozpoczęcia pracy jest wymagana',
+	},
+	{
+		problem: 'the end time is missing',
+		values: { date: TODAY, start: '08:00', end: '' },
+		message: 'Godzina zakończenia pracy jest wymagana',
+	},
 ];
 
 describe('Employee details', () => {
-  afterEach(() => expectNoUnansweredRequests());
-
-  it('names the button that closes the details', async () => {
-    const user = userEvent.setup();
-    await openEmployeeDetails(user);
-
-    expect(screen.queryByRole('button', {name: 'Zamknij informacje o pracowniku'})).not.toBeNull();
-  });
-
-  it('names the date-picker buttons after their fields', async () => {
-    const user = userEvent.setup();
-    await openEmployeeDetails(user);
-
-    expect(screen.queryByRole('button', {name: 'Wybierz datę zatrudnienia'})).not.toBeNull();
-    expect(screen.queryByRole('button', {name: 'Wybierz datę zwolnienia'})).not.toBeNull();
-  });
-
-  it('names the active-employee choice, and the dismissal date only by its own label', async () => {
-    const user = userEvent.setup();
-    await openEmployeeDetails(user);
-
-    const choice = within(screen.getByRole('radiogroup', {name: 'Pracownik aktywny:'}));
-    expect(choice.getAllByRole('radio').length).toBe(2);
-    expect(screen.queryByRole('textbox', {name: 'Data zwolnienia:'})).not.toBeNull();
-  });
-
-  it('names the workstation and restaurant lists by their labels', async () => {
-    const user = userEvent.setup();
-    await openEmployeeDetails(user);
-
-    expect(screen.queryByRole('combobox', {name: 'Stanowisko pracy:'})).not.toBeNull();
-    expect(screen.queryByRole('combobox', {name: 'Miejsce pracy:'})).not.toBeNull();
-  });
-
-  it('names a shift\'s edit and remove buttons after its hours', async () => {
-    const user = userEvent.setup();
-    await openEmployeeDetails(user, anEmployeeInfo({
-      schedulesInfo: [aShift({startShift: `${TODAY}T10:00:00`, endShift: `${TODAY}T18:00:00`})],
-    }));
-
-    expect(screen.queryByRole('button', {name: 'Edytuj godziny pracy: 10:00 - 18:00'})).not.toBeNull();
-    expect(screen.queryByRole('button', {name: 'Usuń godziny pracy: 10:00 - 18:00'})).not.toBeNull();
-  });
-
-  it('names the shift dialog\'s date button and time pickers', async () => {
-    const user = userEvent.setup();
-    await openEmployeeDetails(user);
-
-    await user.click(screen.getByRole('button', {name: 'Dodaj godziny pracy'}));
-
-    const dialog = within(screen.getByRole('dialog'));
-    expect(dialog.queryByRole('button', {name: 'Wybierz datę rozpoczęcia'})).not.toBeNull();
-    expect(dialog.queryByRole('group', {name: 'Godzina rozpoczęcia pracy'})).not.toBeNull();
-    expect(dialog.queryByRole('group', {name: 'Godzina zakończenia pracy'})).not.toBeNull();
-  });
-
-  it('fills the form with the employee\'s details', async () => {
-    const user = userEvent.setup();
-
-    await openEmployeeDetails(user, anEmployeeInfo({
-      shortInfo: {id: 1, name: 'Jan', surname: 'Kowalski', workstationId: 2},
-      pesel: '85031210020',
-      phoneNr: '123456789',
-      accountNr: '12345678901234567890123456',
-      address: {city: 'Kraków', street: 'Długa', houseNr: '5', flatNr: '2', postcode: '31-147'},
-      salary: 4500,
-      restaurantInfo: {restaurantId: 2, city: 'Warszawa', street: 'Nowy Świat'},
-      active: true,
-    }));
-
-    expect({
-      pesel: valueOf('Numer pesel'),
-      firstName: valueOf('Imię'),
-      surname: valueOf('Nazwisko'),
-      phoneNr: valueOf('Numer telefonu'),
-      accountNr: valueOf('Numer konta bankowego'),
-      city: valueOf('Miasto zamieszkania'),
-      street: valueOf('Ulica:'),
-      houseNr: valueOf('Numer domu:'),
-      flatNr: valueOf('Numer mieszkania:'),
-      postcode: valueOf('Kod pocztowy:'),
-      salary: valueOf('Pensja:'),
-      workstation: chosenOption('Stanowisko pracy:'),
-      restaurant: chosenOption('Miejsce pracy:'),
-    }).toEqual({
-      pesel: '85031210020',
-      firstName: 'Jan',
-      surname: 'Kowalski',
-      phoneNr: '123456789',
-      accountNr: '12345678901234567890123456',
-      city: 'Kraków',
-      street: 'Długa',
-      houseNr: '5',
-      flatNr: '2',
-      postcode: '31-147',
-      salary: '4500',
-      workstation: 'Kucharz',
-      restaurant: 'Warszawa, ul Nowy Świat',
-    });
-    expect(screen.queryByRole('radio', {name: 'TAK', checked: true})).not.toBeNull();
-  });
-
-  it('shows the employment and dismissal days the backend sends', async () => {
-    const user = userEvent.setup();
-
-    await openEmployeeDetails(user, anEmployeeInfo({employmentDate: '2024-03-01', dismissalDate: '2024-06-30'}));
-
-    expect([valueOf('Data zatrudnienia:'), valueOf('Data zwolnienia:')]).toEqual(['2024-03-01', '2024-06-30']);
-  });
-
-  it('sends the employment and dismissal days unchanged when the employee is saved', async () => {
-    const user = userEvent.setup();
-    const backend = await openEmployeeDetails(user, anEmployeeInfo({employmentDate: '2024-03-01', dismissalDate: '2024-06-30'}));
-    backend.on('PUT', UPDATE_EMPLOYEE).reply(200, null);
-
-    await save(user, backend);
-
-    const days = backend.requests('PUT', UPDATE_EMPLOYEE)
-      .map(request => request.body as {employmentDate: string; dismissalDate: string})
-      .map(body => [body.employmentDate, body.dismissalDate]);
-    expect(days).toEqual([['2024-03-01T00:00:00.000Z', '2024-06-30T00:00:00.000Z']]);
-  });
-
-  it('shows an inactive employee as inactive', async () => {
-    const user = userEvent.setup();
-
-    await openEmployeeDetails(user, anEmployeeInfo({active: false, dismissalDate: '2025-06-30'}));
-
-    expect(screen.queryByRole('radio', {name: 'NIE', checked: true})).not.toBeNull();
-  });
-
-  it('keeps an inactive employee inactive when other details are saved', async () => {
-    const user = userEvent.setup();
-    const backend = await openEmployeeDetails(user, anEmployeeInfo({active: false}));
-    backend.on('PUT', UPDATE_EMPLOYEE).reply(200, null);
-
-    await retype(user, 'Numer telefonu', '987654321');
-    await save(user, backend);
-
-    const sent = backend.requests('PUT', UPDATE_EMPLOYEE).map(request => (request.body as {active: boolean}).active);
-    expect(sent).toEqual([false]);
-  });
-
-  RULES.forEach(rule => {
-    it(`shows a message and saves nothing when the ${FIELD_NAMES[rule.field]} is ${rule.problem}`, async () => {
-      const user = userEvent.setup();
-      const backend = await openEmployeeDetails(user);
-
-      await retype(user, LABELS[rule.field], rule.value);
-      await save(user, backend);
-
-      expect(screen.queryByText(rule.message)).not.toBeNull();
-      expect(backend.requests('PUT', UPDATE_EMPLOYEE)).toEqual([]);
-    });
-  });
-
-  it('shows a message and saves nothing when a new employee has no workstation', async () => {
-    const user = userEvent.setup();
-    const backend = await openNewEmployeeForm(user);
-
-    await fillTextFields(user, NEW_EMPLOYEE);
-    await choose(user, 'Miejsce pracy:', 'Kraków, ul Floriańska');
-    await save(user, backend);
-
-    expect(screen.queryByText('Stanowisko pracy jest wymagane')).not.toBeNull();
-    expect(backend.requests('POST', ADD_EMPLOYEE)).toEqual([]);
-  });
-
-  it('shows a message and saves nothing when a new employee has no workplace', async () => {
-    const user = userEvent.setup();
-    const backend = await openNewEmployeeForm(user);
-
-    await fillTextFields(user, NEW_EMPLOYEE);
-    await choose(user, 'Stanowisko pracy:', 'Kucharz');
-    await save(user, backend);
-
-    expect(screen.queryByText('Miejsce pracy jest wymagane')).not.toBeNull();
-    expect(backend.requests('POST', ADD_EMPLOYEE)).toEqual([]);
-  });
-
-  it('sends a new employee to the backend as active, with the dates as UTC midnight', async () => {
-    const user = userEvent.setup();
-    const backend = await openNewEmployeeForm(user);
-    backend.on('POST', ADD_EMPLOYEE).reply(200, {username: 'anowak', password: 'Haslo-123'});
-
-    await fillTextFields(user, NEW_EMPLOYEE);
-    await choose(user, 'Stanowisko pracy:', 'Kucharz');
-    await choose(user, 'Miejsce pracy:', 'Warszawa, ul Nowy Świat');
-    await save(user, backend);
-
-    expect(backend.requests('POST', ADD_EMPLOYEE).map(request => request.body)).toEqual([{
-      name: 'Anna',
-      surname: 'Nowak',
-      workstationId: 2,
-      pesel: '92051407318',
-      phoneNr: '987654321',
-      salary: 5200,
-      active: true,
-      accountNr: '61109010140000071219812874',
-      employmentDate: '2026-01-15T00:00:00.000Z',
-      dismissalDate: null,
-      address: {city: 'Kraków', street: 'Floriańska', houseNr: '12', flatNr: '3', postcode: '31-019'},
-      restaurantId: 2,
-    }]);
-  });
-
-  it('shows the new employee\'s username and password from the backend', async () => {
-    const user = userEvent.setup();
-    const backend = await openNewEmployeeForm(user);
-    backend.on('POST', ADD_EMPLOYEE).reply(200, {username: 'anowak', password: 'Haslo-123'});
-
-    await fillTextFields(user, NEW_EMPLOYEE);
-    await choose(user, 'Stanowisko pracy:', 'Kucharz');
-    await choose(user, 'Miejsce pracy:', 'Kraków, ul Floriańska');
-    await save(user, backend);
-
-    expect(screen.queryByText('Username: anowak Password: Haslo-123')).not.toBeNull();
-  });
-
-  it('sends an existing employee\'s changed details to the backend', async () => {
-    const user = userEvent.setup();
-    const backend = await openEmployeeDetails(user);
-    backend.on('PUT', UPDATE_EMPLOYEE).reply(200, null);
-
-    await retype(user, 'Nazwisko', 'Nowak-Kowalska');
-    await retype(user, 'Data zatrudnienia:', '2024-04-02');
-    await retype(user, 'Data zwolnienia:', '2026-12-31');
-    await user.click(screen.getByRole('radio', {name: 'NIE'}));
-    await choose(user, 'Stanowisko pracy:', 'Kucharz');
-    await save(user, backend);
-
-    expect(backend.requests('PUT', UPDATE_EMPLOYEE).map(request => request.body)).toEqual([{
-      name: 'Jan',
-      surname: 'Nowak-Kowalska',
-      workstationId: 2,
-      pesel: '85031210020',
-      phoneNr: '123456789',
-      salary: 4500,
-      active: false,
-      accountNr: '12345678901234567890123456',
-      employmentDate: '2024-04-02T00:00:00.000Z',
-      dismissalDate: '2026-12-31T00:00:00.000Z',
-      address: {city: 'Kraków', street: 'Długa', houseNr: '5', flatNr: '2', postcode: '31-147'},
-      restaurantId: 1,
-    }]);
-  });
-
-  it('confirms that an existing employee\'s details were saved', async () => {
-    const user = userEvent.setup();
-    const backend = await openEmployeeDetails(user);
-    backend.on('PUT', UPDATE_EMPLOYEE).reply(200, null);
-
-    await retype(user, 'Nazwisko', 'Nowak');
-    await save(user, backend);
-
-    expect(screen.queryByText('Dane zostały zaktualizowane')).not.toBeNull();
-  });
-
-  it('shows the backend\'s message under the field it rejects', async () => {
-    const user = userEvent.setup();
-    const backend = await openEmployeeDetails(user);
-    backend.on('PUT', UPDATE_EMPLOYEE).reply(400, {accountNr: 'Podany numer konta bankowego jest nieprawidłowy'});
-
-    await save(user, backend);
-
-    expect(screen.queryByText('Podany numer konta bankowego jest nieprawidłowy')).not.toBeNull();
-  });
-
-  it('shows the form error and no confirmation when the backend rejects the employee', async () => {
-    const user = userEvent.setup();
-    const backend = await openEmployeeDetails(user);
-    backend.on('PUT', UPDATE_EMPLOYEE).reply(404, {restaurantId: 'Restauracja o podanym identyfikatorze nie istnieje'});
-
-    await save(user, backend);
-
-    expect(screen.queryByText('Formularz zawiera błędy')).not.toBeNull();
-    expect(screen.queryByText('Dane zostały zaktualizowane')).toBeNull();
-  });
-
-  it('shows the backend\'s message under the PESEL when the backend rejects it', async () => {
-    const user = userEvent.setup();
-    const backend = await openEmployeeDetails(user);
-    backend.on('PUT', UPDATE_EMPLOYEE).reply(400, {pesel: 'Podany pesel jest nieprawidłowy'});
-
-    await save(user, backend);
-
-    expect(screen.queryByText('Podany pesel jest nieprawidłowy')).not.toBeNull();
-  });
-
-  it('shows the backend\'s message under the first name when the backend rejects it', async () => {
-    const user = userEvent.setup();
-    const backend = await openEmployeeDetails(user);
-    backend.on('PUT', UPDATE_EMPLOYEE).reply(400, {name: 'Podane imię jest nieprawidłowe'});
-
-    await save(user, backend);
-
-    expect(screen.queryByText('Podane imię jest nieprawidłowe')).not.toBeNull();
-  });
-
-  it('closes the details and keeps the employees list', async () => {
-    const user = userEvent.setup();
-    await openEmployeeDetails(user);
-
-    await user.click(screen.getByRole('button', {name: 'Zamknij informacje o pracowniku'}));
-
-    expect(screen.queryByRole('heading', {name: 'Informacje na temat pracownika'})).toBeNull();
-    expect(screen.queryByRole('heading', {name: 'Lista pracowników'})).not.toBeNull();
-  });
+	afterEach(() => expectNoUnansweredRequests());
+
+	it('names the button that closes the details', async () => {
+		const user = userEvent.setup();
+		await openEmployeeDetails(user);
+
+		expect(screen.queryByRole('button', { name: 'Zamknij informacje o pracowniku' })).not.toBeNull();
+	});
+
+	it('names the date-picker buttons after their fields', async () => {
+		const user = userEvent.setup();
+		await openEmployeeDetails(user);
+
+		expect(screen.queryByRole('button', { name: 'Wybierz datę zatrudnienia' })).not.toBeNull();
+		expect(screen.queryByRole('button', { name: 'Wybierz datę zwolnienia' })).not.toBeNull();
+	});
+
+	it('names the active-employee choice, and the dismissal date only by its own label', async () => {
+		const user = userEvent.setup();
+		await openEmployeeDetails(user);
+
+		const choice = within(screen.getByRole('radiogroup', { name: 'Pracownik aktywny:' }));
+		expect(choice.getAllByRole('radio').length).toBe(2);
+		expect(screen.queryByRole('textbox', { name: 'Data zwolnienia:' })).not.toBeNull();
+	});
+
+	it('names the workstation and restaurant lists by their labels', async () => {
+		const user = userEvent.setup();
+		await openEmployeeDetails(user);
+
+		expect(screen.queryByRole('combobox', { name: 'Stanowisko pracy:' })).not.toBeNull();
+		expect(screen.queryByRole('combobox', { name: 'Miejsce pracy:' })).not.toBeNull();
+	});
+
+	it("names a shift's edit and remove buttons after its hours", async () => {
+		const user = userEvent.setup();
+		await openEmployeeDetails(
+			user,
+			anEmployeeInfo({
+				schedulesInfo: [aShift({ startShift: `${TODAY}T10:00:00`, endShift: `${TODAY}T18:00:00` })],
+			}),
+		);
+
+		expect(screen.queryByRole('button', { name: 'Edytuj godziny pracy: 10:00 - 18:00' })).not.toBeNull();
+		expect(screen.queryByRole('button', { name: 'Usuń godziny pracy: 10:00 - 18:00' })).not.toBeNull();
+	});
+
+	it("names the shift dialog's date button and time pickers", async () => {
+		const user = userEvent.setup();
+		await openEmployeeDetails(user);
+
+		await user.click(screen.getByRole('button', { name: 'Dodaj godziny pracy' }));
+
+		const dialog = within(screen.getByRole('dialog'));
+		expect(dialog.queryByRole('button', { name: 'Wybierz datę rozpoczęcia' })).not.toBeNull();
+		expect(dialog.queryByRole('group', { name: 'Godzina rozpoczęcia pracy' })).not.toBeNull();
+		expect(dialog.queryByRole('group', { name: 'Godzina zakończenia pracy' })).not.toBeNull();
+	});
+
+	it("fills the form with the employee's details", async () => {
+		const user = userEvent.setup();
+
+		await openEmployeeDetails(
+			user,
+			anEmployeeInfo({
+				shortInfo: { id: 1, name: 'Jan', surname: 'Kowalski', workstationId: 2 },
+				pesel: '85031210020',
+				phoneNr: '123456789',
+				accountNr: '12345678901234567890123456',
+				address: { city: 'Kraków', street: 'Długa', houseNr: '5', flatNr: '2', postcode: '31-147' },
+				salary: 4500,
+				restaurantInfo: { restaurantId: 2, city: 'Warszawa', street: 'Nowy Świat' },
+				active: true,
+			}),
+		);
+
+		expect({
+			pesel: valueOf('Numer pesel'),
+			firstName: valueOf('Imię'),
+			surname: valueOf('Nazwisko'),
+			phoneNr: valueOf('Numer telefonu'),
+			accountNr: valueOf('Numer konta bankowego'),
+			city: valueOf('Miasto zamieszkania'),
+			street: valueOf('Ulica:'),
+			houseNr: valueOf('Numer domu:'),
+			flatNr: valueOf('Numer mieszkania:'),
+			postcode: valueOf('Kod pocztowy:'),
+			salary: valueOf('Pensja:'),
+			workstation: chosenOption('Stanowisko pracy:'),
+			restaurant: chosenOption('Miejsce pracy:'),
+		}).toEqual({
+			pesel: '85031210020',
+			firstName: 'Jan',
+			surname: 'Kowalski',
+			phoneNr: '123456789',
+			accountNr: '12345678901234567890123456',
+			city: 'Kraków',
+			street: 'Długa',
+			houseNr: '5',
+			flatNr: '2',
+			postcode: '31-147',
+			salary: '4500',
+			workstation: 'Kucharz',
+			restaurant: 'Warszawa, ul Nowy Świat',
+		});
+		expect(screen.queryByRole('radio', { name: 'TAK', checked: true })).not.toBeNull();
+	});
+
+	it('shows the employment and dismissal days the backend sends', async () => {
+		const user = userEvent.setup();
+
+		await openEmployeeDetails(user, anEmployeeInfo({ employmentDate: '2024-03-01', dismissalDate: '2024-06-30' }));
+
+		expect([valueOf('Data zatrudnienia:'), valueOf('Data zwolnienia:')]).toEqual(['2024-03-01', '2024-06-30']);
+	});
+
+	it('sends the employment and dismissal days unchanged when the employee is saved', async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeeDetails(
+			user,
+			anEmployeeInfo({ employmentDate: '2024-03-01', dismissalDate: '2024-06-30' }),
+		);
+		backend.on('PUT', UPDATE_EMPLOYEE).reply(200, null);
+
+		await save(user, backend);
+
+		const days = backend
+			.requests('PUT', UPDATE_EMPLOYEE)
+			.map((request) => request.body as { employmentDate: string; dismissalDate: string })
+			.map((body) => [body.employmentDate, body.dismissalDate]);
+		expect(days).toEqual([['2024-03-01T00:00:00.000Z', '2024-06-30T00:00:00.000Z']]);
+	});
+
+	it('shows an inactive employee as inactive', async () => {
+		const user = userEvent.setup();
+
+		await openEmployeeDetails(user, anEmployeeInfo({ active: false, dismissalDate: '2025-06-30' }));
+
+		expect(screen.queryByRole('radio', { name: 'NIE', checked: true })).not.toBeNull();
+	});
+
+	it('keeps an inactive employee inactive when other details are saved', async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeeDetails(user, anEmployeeInfo({ active: false }));
+		backend.on('PUT', UPDATE_EMPLOYEE).reply(200, null);
+
+		await retype(user, 'Numer telefonu', '987654321');
+		await save(user, backend);
+
+		const sent = backend
+			.requests('PUT', UPDATE_EMPLOYEE)
+			.map((request) => (request.body as { active: boolean }).active);
+		expect(sent).toEqual([false]);
+	});
+
+	RULES.forEach((rule) => {
+		it(`shows a message and saves nothing when the ${FIELD_NAMES[rule.field]} is ${rule.problem}`, async () => {
+			const user = userEvent.setup();
+			const backend = await openEmployeeDetails(user);
+
+			await retype(user, LABELS[rule.field], rule.value);
+			await save(user, backend);
+
+			expect(screen.queryByText(rule.message)).not.toBeNull();
+			expect(backend.requests('PUT', UPDATE_EMPLOYEE)).toEqual([]);
+		});
+	});
+
+	it('shows a message and saves nothing when a new employee has no workstation', async () => {
+		const user = userEvent.setup();
+		const backend = await openNewEmployeeForm(user);
+
+		await fillTextFields(user, NEW_EMPLOYEE);
+		await choose(user, 'Miejsce pracy:', 'Kraków, ul Floriańska');
+		await save(user, backend);
+
+		expect(screen.queryByText('Stanowisko pracy jest wymagane')).not.toBeNull();
+		expect(backend.requests('POST', ADD_EMPLOYEE)).toEqual([]);
+	});
+
+	it('shows a message and saves nothing when a new employee has no workplace', async () => {
+		const user = userEvent.setup();
+		const backend = await openNewEmployeeForm(user);
+
+		await fillTextFields(user, NEW_EMPLOYEE);
+		await choose(user, 'Stanowisko pracy:', 'Kucharz');
+		await save(user, backend);
+
+		expect(screen.queryByText('Miejsce pracy jest wymagane')).not.toBeNull();
+		expect(backend.requests('POST', ADD_EMPLOYEE)).toEqual([]);
+	});
+
+	it('sends a new employee to the backend as active, with the dates as UTC midnight', async () => {
+		const user = userEvent.setup();
+		const backend = await openNewEmployeeForm(user);
+		backend.on('POST', ADD_EMPLOYEE).reply(200, { username: 'anowak', password: 'Haslo-123' });
+
+		await fillTextFields(user, NEW_EMPLOYEE);
+		await choose(user, 'Stanowisko pracy:', 'Kucharz');
+		await choose(user, 'Miejsce pracy:', 'Warszawa, ul Nowy Świat');
+		await save(user, backend);
+
+		expect(backend.requests('POST', ADD_EMPLOYEE).map((request) => request.body)).toEqual([
+			{
+				name: 'Anna',
+				surname: 'Nowak',
+				workstationId: 2,
+				pesel: '92051407318',
+				phoneNr: '987654321',
+				salary: 5200,
+				active: true,
+				accountNr: '61109010140000071219812874',
+				employmentDate: '2026-01-15T00:00:00.000Z',
+				dismissalDate: null,
+				address: { city: 'Kraków', street: 'Floriańska', houseNr: '12', flatNr: '3', postcode: '31-019' },
+				restaurantId: 2,
+			},
+		]);
+	});
+
+	it("shows the new employee's username and password from the backend", async () => {
+		const user = userEvent.setup();
+		const backend = await openNewEmployeeForm(user);
+		backend.on('POST', ADD_EMPLOYEE).reply(200, { username: 'anowak', password: 'Haslo-123' });
+
+		await fillTextFields(user, NEW_EMPLOYEE);
+		await choose(user, 'Stanowisko pracy:', 'Kucharz');
+		await choose(user, 'Miejsce pracy:', 'Kraków, ul Floriańska');
+		await save(user, backend);
+
+		expect(screen.queryByText('Username: anowak Password: Haslo-123')).not.toBeNull();
+	});
+
+	it("sends an existing employee's changed details to the backend", async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeeDetails(user);
+		backend.on('PUT', UPDATE_EMPLOYEE).reply(200, null);
+
+		await retype(user, 'Nazwisko', 'Nowak-Kowalska');
+		await retype(user, 'Data zatrudnienia:', '2024-04-02');
+		await retype(user, 'Data zwolnienia:', '2026-12-31');
+		await user.click(screen.getByRole('radio', { name: 'NIE' }));
+		await choose(user, 'Stanowisko pracy:', 'Kucharz');
+		await save(user, backend);
+
+		expect(backend.requests('PUT', UPDATE_EMPLOYEE).map((request) => request.body)).toEqual([
+			{
+				name: 'Jan',
+				surname: 'Nowak-Kowalska',
+				workstationId: 2,
+				pesel: '85031210020',
+				phoneNr: '123456789',
+				salary: 4500,
+				active: false,
+				accountNr: '12345678901234567890123456',
+				employmentDate: '2024-04-02T00:00:00.000Z',
+				dismissalDate: '2026-12-31T00:00:00.000Z',
+				address: { city: 'Kraków', street: 'Długa', houseNr: '5', flatNr: '2', postcode: '31-147' },
+				restaurantId: 1,
+			},
+		]);
+	});
+
+	it("confirms that an existing employee's details were saved", async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeeDetails(user);
+		backend.on('PUT', UPDATE_EMPLOYEE).reply(200, null);
+
+		await retype(user, 'Nazwisko', 'Nowak');
+		await save(user, backend);
+
+		expect(screen.queryByText('Dane zostały zaktualizowane')).not.toBeNull();
+	});
+
+	it("shows the backend's message under the field it rejects", async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeeDetails(user);
+		backend.on('PUT', UPDATE_EMPLOYEE).reply(400, { accountNr: 'Podany numer konta bankowego jest nieprawidłowy' });
+
+		await save(user, backend);
+
+		expect(screen.queryByText('Podany numer konta bankowego jest nieprawidłowy')).not.toBeNull();
+	});
+
+	it('shows the form error and no confirmation when the backend rejects the employee', async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeeDetails(user);
+		backend
+			.on('PUT', UPDATE_EMPLOYEE)
+			.reply(404, { restaurantId: 'Restauracja o podanym identyfikatorze nie istnieje' });
+
+		await save(user, backend);
+
+		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeNull();
+		expect(screen.queryByText('Dane zostały zaktualizowane')).toBeNull();
+	});
+
+	it("shows the backend's message under the PESEL when the backend rejects it", async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeeDetails(user);
+		backend.on('PUT', UPDATE_EMPLOYEE).reply(400, { pesel: 'Podany pesel jest nieprawidłowy' });
+
+		await save(user, backend);
+
+		expect(screen.queryByText('Podany pesel jest nieprawidłowy')).not.toBeNull();
+	});
+
+	it("shows the backend's message under the first name when the backend rejects it", async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeeDetails(user);
+		backend.on('PUT', UPDATE_EMPLOYEE).reply(400, { name: 'Podane imię jest nieprawidłowe' });
+
+		await save(user, backend);
+
+		expect(screen.queryByText('Podane imię jest nieprawidłowe')).not.toBeNull();
+	});
+
+	it('closes the details and keeps the employees list', async () => {
+		const user = userEvent.setup();
+		await openEmployeeDetails(user);
+
+		await user.click(screen.getByRole('button', { name: 'Zamknij informacje o pracowniku' }));
+
+		expect(screen.queryByRole('heading', { name: 'Informacje na temat pracownika' })).toBeNull();
+		expect(screen.queryByRole('heading', { name: 'Lista pracowników' })).not.toBeNull();
+	});
 });
 
 describe('Employee schedule', () => {
-  afterEach(() => expectNoUnansweredRequests());
+	afterEach(() => expectNoUnansweredRequests());
 
-  it('sends a new shift with its wall-clock times written as UTC', async () => {
-    const user = userEvent.setup();
-    const backend = await openEmployeeDetails(user);
-    backend.on('POST', ADD_SHIFT).reply(200, aShift({id: 8, startShift: `${TODAY}T08:00:00`, endShift: `${TODAY}T12:30:00`}));
+	it('sends a new shift with its wall-clock times written as UTC', async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeeDetails(user);
+		backend
+			.on('POST', ADD_SHIFT)
+			.reply(200, aShift({ id: 8, startShift: `${TODAY}T08:00:00`, endShift: `${TODAY}T12:30:00` }));
 
-    await user.click(screen.getByRole('button', {name: 'Dodaj godziny pracy'}));
-    await submitShift(user, backend, {date: TODAY, start: '08:00', end: '12:30'});
+		await user.click(screen.getByRole('button', { name: 'Dodaj godziny pracy' }));
+		await submitShift(user, backend, { date: TODAY, start: '08:00', end: '12:30' });
 
-    expect(backend.requests('POST', ADD_SHIFT).map(request => request.body)).toEqual([{
-      employeeId: 1,
-      startShift: `${TODAY}T08:00:00.000Z`,
-      endShift: `${TODAY}T12:30:00.000Z`,
-    }]);
-  });
+		expect(backend.requests('POST', ADD_SHIFT).map((request) => request.body)).toEqual([
+			{
+				employeeId: 1,
+				startShift: `${TODAY}T08:00:00.000Z`,
+				endShift: `${TODAY}T12:30:00.000Z`,
+			},
+		]);
+	});
 
-  it('shows the added shift in the calendar', async () => {
-    const user = userEvent.setup();
-    const backend = await openEmployeeDetails(user);
-    backend.on('POST', ADD_SHIFT).reply(200, aShift({id: 8, startShift: `${TODAY}T08:00:00`, endShift: `${TODAY}T12:30:00`}));
+	it('shows the added shift in the calendar', async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeeDetails(user);
+		backend
+			.on('POST', ADD_SHIFT)
+			.reply(200, aShift({ id: 8, startShift: `${TODAY}T08:00:00`, endShift: `${TODAY}T12:30:00` }));
 
-    await user.click(screen.getByRole('button', {name: 'Dodaj godziny pracy'}));
-    await submitShift(user, backend, {date: TODAY, start: '08:00', end: '12:30'});
+		await user.click(screen.getByRole('button', { name: 'Dodaj godziny pracy' }));
+		await submitShift(user, backend, { date: TODAY, start: '08:00', end: '12:30' });
 
-    expect(screen.queryByRole('button', {name: 'Edytuj godziny pracy: 8:00 - 12:30'})).not.toBeNull();
-  });
+		expect(screen.queryByRole('button', { name: 'Edytuj godziny pracy: 8:00 - 12:30' })).not.toBeNull();
+	});
 
-  it('closes the shift dialog once the shift is added', async () => {
-    const user = userEvent.setup();
-    const backend = await openEmployeeDetails(user);
-    backend.on('POST', ADD_SHIFT).reply(200, aShift({id: 8, startShift: `${TODAY}T08:00:00`, endShift: `${TODAY}T12:30:00`}));
+	it('closes the shift dialog once the shift is added', async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeeDetails(user);
+		backend
+			.on('POST', ADD_SHIFT)
+			.reply(200, aShift({ id: 8, startShift: `${TODAY}T08:00:00`, endShift: `${TODAY}T12:30:00` }));
 
-    await user.click(screen.getByRole('button', {name: 'Dodaj godziny pracy'}));
-    await submitShift(user, backend, {date: TODAY, start: '08:00', end: '12:30'});
+		await user.click(screen.getByRole('button', { name: 'Dodaj godziny pracy' }));
+		await submitShift(user, backend, { date: TODAY, start: '08:00', end: '12:30' });
 
-    expect(screen.queryByRole('dialog')).toBeNull();
-    expect(screen.queryByRole('button', {name: 'Dodaj godziny pracy'})).not.toBeNull();
-  });
+		expect(screen.queryByRole('dialog')).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Dodaj godziny pracy' })).not.toBeNull();
+	});
 
-  SHIFT_RULES.forEach(rule => {
-    it(`shows a message and sends nothing when ${rule.problem}`, async () => {
-      const user = userEvent.setup();
-      const backend = await openEmployeeDetails(user);
+	SHIFT_RULES.forEach((rule) => {
+		it(`shows a message and sends nothing when ${rule.problem}`, async () => {
+			const user = userEvent.setup();
+			const backend = await openEmployeeDetails(user);
 
-      await user.click(screen.getByRole('button', {name: 'Dodaj godziny pracy'}));
-      await submitShift(user, backend, rule.values);
+			await user.click(screen.getByRole('button', { name: 'Dodaj godziny pracy' }));
+			await submitShift(user, backend, rule.values);
 
-      expect(shiftDialog().queryByText(rule.message)).not.toBeNull();
-      expect(backend.requests('POST', ADD_SHIFT)).toEqual([]);
-    });
-  });
+			expect(shiftDialog().queryByText(rule.message)).not.toBeNull();
+			expect(backend.requests('POST', ADD_SHIFT)).toEqual([]);
+		});
+	});
 
-  it('shows the backend\'s message in the dialog when the shift overlaps another', async () => {
-    const user = userEvent.setup();
-    const backend = await openEmployeeDetails(user);
-    backend.on('POST', ADD_SHIFT).reply(400, {startShift: SHIFT_TAKEN});
+	it("shows the backend's message in the dialog when the shift overlaps another", async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeeDetails(user);
+		backend.on('POST', ADD_SHIFT).reply(400, { startShift: SHIFT_TAKEN });
 
-    await user.click(screen.getByRole('button', {name: 'Dodaj godziny pracy'}));
-    await submitShift(user, backend, {date: TODAY, start: '08:00', end: '12:30'});
+		await user.click(screen.getByRole('button', { name: 'Dodaj godziny pracy' }));
+		await submitShift(user, backend, { date: TODAY, start: '08:00', end: '12:30' });
 
-    expect(shiftDialog().queryByText(SHIFT_TAKEN)).not.toBeNull();
-  });
+		expect(shiftDialog().queryByText(SHIFT_TAKEN)).not.toBeNull();
+	});
 
-  it('shows a rejected shift\'s form error only in the dialog', async () => {
-    const user = userEvent.setup();
-    const backend = await openEmployeeDetails(user);
-    backend.on('POST', ADD_SHIFT).reply(400, {startShift: SHIFT_TAKEN});
+	it("shows a rejected shift's form error only in the dialog", async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeeDetails(user);
+		backend.on('POST', ADD_SHIFT).reply(400, { startShift: SHIFT_TAKEN });
 
-    await user.click(screen.getByRole('button', {name: 'Dodaj godziny pracy'}));
-    await submitShift(user, backend, {date: TODAY, start: '08:00', end: '12:30'});
+		await user.click(screen.getByRole('button', { name: 'Dodaj godziny pracy' }));
+		await submitShift(user, backend, { date: TODAY, start: '08:00', end: '12:30' });
 
-    expect(shiftDialog().queryByText('Formularz zawiera błędy')).not.toBeNull();
-    expect(screen.getAllByText('Formularz zawiera błędy').length).toBe(1);
-  });
+		expect(shiftDialog().queryByText('Formularz zawiera błędy')).not.toBeNull();
+		expect(screen.getAllByText('Formularz zawiera błędy').length).toBe(1);
+	});
 
-  it('opens the shift dialog without the employee form\'s errors', async () => {
-    const user = userEvent.setup();
-    const backend = await openEmployeeDetails(user);
-    backend.on('PUT', UPDATE_EMPLOYEE).reply(400, {accountNr: 'Podany numer konta bankowego jest nieprawidłowy'});
+	it("opens the shift dialog without the employee form's errors", async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeeDetails(user);
+		backend.on('PUT', UPDATE_EMPLOYEE).reply(400, { accountNr: 'Podany numer konta bankowego jest nieprawidłowy' });
 
-    await save(user, backend);
-    await user.click(screen.getByRole('button', {name: 'Dodaj godziny pracy'}));
+		await save(user, backend);
+		await user.click(screen.getByRole('button', { name: 'Dodaj godziny pracy' }));
 
-    expect(shiftDialog().queryByRole('heading', {name: 'Dodaj/Zmień godziny pracy'})).not.toBeNull();
-    expect(shiftDialog().queryByText('Formularz zawiera błędy')).toBeNull();
-  });
+		expect(shiftDialog().queryByRole('heading', { name: 'Dodaj/Zmień godziny pracy' })).not.toBeNull();
+		expect(shiftDialog().queryByText('Formularz zawiera błędy')).toBeNull();
+	});
 
-  it('opens the edit dialog with the shift\'s date and hours', async () => {
-    const user = userEvent.setup();
-    await openDetailsWithShiftToday(user);
+	it("opens the edit dialog with the shift's date and hours", async () => {
+		const user = userEvent.setup();
+		await openDetailsWithShiftToday(user);
 
-    await user.click(screen.getByRole('button', {name: 'Edytuj godziny pracy: 10:00 - 18:00'}));
+		await user.click(screen.getByRole('button', { name: 'Edytuj godziny pracy: 10:00 - 18:00' }));
 
-    const start = within(shiftDialog().getByRole('group', {name: 'Godzina rozpoczęcia pracy'}));
-    const end = within(shiftDialog().getByRole('group', {name: 'Godzina zakończenia pracy'}));
-    expect([
-      (shiftDialog().getByLabelText('Data rozpoczęcia') as HTMLInputElement).value,
-      (start.getByRole('textbox', {name: 'Hours'}) as HTMLInputElement).value,
-      (start.getByRole('textbox', {name: 'Minutes'}) as HTMLInputElement).value,
-      (end.getByRole('textbox', {name: 'Hours'}) as HTMLInputElement).value,
-      (end.getByRole('textbox', {name: 'Minutes'}) as HTMLInputElement).value,
-    ]).toEqual([TODAY, '10', '00', '18', '00']);
-  });
+		const start = within(shiftDialog().getByRole('group', { name: 'Godzina rozpoczęcia pracy' }));
+		const end = within(shiftDialog().getByRole('group', { name: 'Godzina zakończenia pracy' }));
+		expect([
+			(shiftDialog().getByLabelText('Data rozpoczęcia') as HTMLInputElement).value,
+			(start.getByRole('textbox', { name: 'Hours' }) as HTMLInputElement).value,
+			(start.getByRole('textbox', { name: 'Minutes' }) as HTMLInputElement).value,
+			(end.getByRole('textbox', { name: 'Hours' }) as HTMLInputElement).value,
+			(end.getByRole('textbox', { name: 'Minutes' }) as HTMLInputElement).value,
+		]).toEqual([TODAY, '10', '00', '18', '00']);
+	});
 
-  it('sends the edited shift with its id and times', async () => {
-    const user = userEvent.setup();
-    const backend = await openDetailsWithShiftToday(user);
-    backend.on('PUT', UPDATE_SHIFT).reply(200, aShift({id: 7, startShift: `${TODAY}T10:00:00`, endShift: `${TODAY}T20:00:00`}));
+	it('sends the edited shift with its id and times', async () => {
+		const user = userEvent.setup();
+		const backend = await openDetailsWithShiftToday(user);
+		backend
+			.on('PUT', UPDATE_SHIFT)
+			.reply(200, aShift({ id: 7, startShift: `${TODAY}T10:00:00`, endShift: `${TODAY}T20:00:00` }));
 
-    await user.click(screen.getByRole('button', {name: 'Edytuj godziny pracy: 10:00 - 18:00'}));
-    await submitShift(user, backend, {date: '', start: '', end: '20:00'});
+		await user.click(screen.getByRole('button', { name: 'Edytuj godziny pracy: 10:00 - 18:00' }));
+		await submitShift(user, backend, { date: '', start: '', end: '20:00' });
 
-    expect(backend.requests('PUT', UPDATE_SHIFT).map(request => request.body)).toEqual([{
-      id: '7',
-      startShift: `${TODAY}T10:00:00.000Z`,
-      endShift: `${TODAY}T20:00:00.000Z`,
-    }]);
-  });
+		expect(backend.requests('PUT', UPDATE_SHIFT).map((request) => request.body)).toEqual([
+			{
+				id: '7',
+				startShift: `${TODAY}T10:00:00.000Z`,
+				endShift: `${TODAY}T20:00:00.000Z`,
+			},
+		]);
+	});
 
-  it('shows the edited shift in the calendar instead of the old one', async () => {
-    const user = userEvent.setup();
-    const backend = await openDetailsWithShiftToday(user);
-    backend.on('PUT', UPDATE_SHIFT).reply(200, aShift({id: 7, startShift: `${TODAY}T10:00:00`, endShift: `${TODAY}T20:00:00`}));
+	it('shows the edited shift in the calendar instead of the old one', async () => {
+		const user = userEvent.setup();
+		const backend = await openDetailsWithShiftToday(user);
+		backend
+			.on('PUT', UPDATE_SHIFT)
+			.reply(200, aShift({ id: 7, startShift: `${TODAY}T10:00:00`, endShift: `${TODAY}T20:00:00` }));
 
-    await user.click(screen.getByRole('button', {name: 'Edytuj godziny pracy: 10:00 - 18:00'}));
-    await submitShift(user, backend, {date: '', start: '', end: '20:00'});
+		await user.click(screen.getByRole('button', { name: 'Edytuj godziny pracy: 10:00 - 18:00' }));
+		await submitShift(user, backend, { date: '', start: '', end: '20:00' });
 
-    expect(screen.queryByRole('button', {name: 'Edytuj godziny pracy: 10:00 - 20:00'})).not.toBeNull();
-    expect(screen.queryByRole('button', {name: 'Edytuj godziny pracy: 10:00 - 18:00'})).toBeNull();
-  });
+		expect(screen.queryByRole('button', { name: 'Edytuj godziny pracy: 10:00 - 20:00' })).not.toBeNull();
+		expect(screen.queryByRole('button', { name: 'Edytuj godziny pracy: 10:00 - 18:00' })).toBeNull();
+	});
 
-  it('asks the backend to remove the shift', async () => {
-    const user = userEvent.setup();
-    const backend = await openDetailsWithShiftToday(user);
-    backend.on('DELETE', '/employee/schedule/7').reply(200, null);
+	it('asks the backend to remove the shift', async () => {
+		const user = userEvent.setup();
+		const backend = await openDetailsWithShiftToday(user);
+		backend.on('DELETE', '/employee/schedule/7').reply(200, null);
 
-    await user.click(screen.getByRole('button', {name: 'Usuń godziny pracy: 10:00 - 18:00'}));
-    await backend.settled();
+		await user.click(screen.getByRole('button', { name: 'Usuń godziny pracy: 10:00 - 18:00' }));
+		await backend.settled();
 
-    expect(backend.requests('DELETE', '/employee/schedule/7').length).toBe(1);
-  });
+		expect(backend.requests('DELETE', '/employee/schedule/7').length).toBe(1);
+	});
 
-  it('takes the removed shift off the calendar', async () => {
-    const user = userEvent.setup();
-    const backend = await openDetailsWithShiftToday(user);
-    backend.on('DELETE', '/employee/schedule/7').reply(200, null);
+	it('takes the removed shift off the calendar', async () => {
+		const user = userEvent.setup();
+		const backend = await openDetailsWithShiftToday(user);
+		backend.on('DELETE', '/employee/schedule/7').reply(200, null);
 
-    await user.click(screen.getByRole('button', {name: 'Usuń godziny pracy: 10:00 - 18:00'}));
-    await backend.settled();
+		await user.click(screen.getByRole('button', { name: 'Usuń godziny pracy: 10:00 - 18:00' }));
+		await backend.settled();
 
-    expect(screen.queryByRole('button', {name: 'Usuń godziny pracy: 10:00 - 18:00'})).toBeNull();
-    expect(screen.queryByRole('button', {name: 'Dodaj godziny pracy'})).not.toBeNull();
-  });
+		expect(screen.queryByRole('button', { name: 'Usuń godziny pracy: 10:00 - 18:00' })).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Dodaj godziny pracy' })).not.toBeNull();
+	});
 
-  it('adds a new shift after the edit dialog was closed by a click outside it', async () => {
-    const user = userEvent.setup();
-    const backend = await openDetailsWithShiftToday(user);
-    backend.on('POST', ADD_SHIFT).reply(200, aShift({id: 8, startShift: `${TODAY}T19:00:00`, endShift: `${TODAY}T21:00:00`}));
+	it('adds a new shift after the edit dialog was closed by a click outside it', async () => {
+		const user = userEvent.setup();
+		const backend = await openDetailsWithShiftToday(user);
+		backend
+			.on('POST', ADD_SHIFT)
+			.reply(200, aShift({ id: 8, startShift: `${TODAY}T19:00:00`, endShift: `${TODAY}T21:00:00` }));
 
-    await user.click(screen.getByRole('button', {name: 'Edytuj godziny pracy: 10:00 - 18:00'}));
-    await user.click(screen.getByRole('dialog'));
-    await user.click(screen.getByRole('button', {name: 'Dodaj godziny pracy'}));
-    await submitShift(user, backend, {date: TODAY, start: '19:00', end: '21:00'});
+		await user.click(screen.getByRole('button', { name: 'Edytuj godziny pracy: 10:00 - 18:00' }));
+		await user.click(screen.getByRole('dialog'));
+		await user.click(screen.getByRole('button', { name: 'Dodaj godziny pracy' }));
+		await submitShift(user, backend, { date: TODAY, start: '19:00', end: '21:00' });
 
-    expect(backend.requests('POST', ADD_SHIFT).map(request => request.body)).toEqual([{
-      employeeId: 1,
-      startShift: `${TODAY}T19:00:00.000Z`,
-      endShift: `${TODAY}T21:00:00.000Z`,
-    }]);
-    expect(backend.requests('PUT', UPDATE_SHIFT)).toEqual([]);
-  });
+		expect(backend.requests('POST', ADD_SHIFT).map((request) => request.body)).toEqual([
+			{
+				employeeId: 1,
+				startShift: `${TODAY}T19:00:00.000Z`,
+				endShift: `${TODAY}T21:00:00.000Z`,
+			},
+		]);
+		expect(backend.requests('PUT', UPDATE_SHIFT)).toEqual([]);
+	});
 
-  it('opens the add dialog empty after a shift was edited', async () => {
-    const user = userEvent.setup();
-    const backend = await openDetailsWithShiftToday(user);
-    backend.on('PUT', UPDATE_SHIFT).reply(200, aShift({id: 7, startShift: `${TODAY}T10:00:00`, endShift: `${TODAY}T20:00:00`}));
+	it('opens the add dialog empty after a shift was edited', async () => {
+		const user = userEvent.setup();
+		const backend = await openDetailsWithShiftToday(user);
+		backend
+			.on('PUT', UPDATE_SHIFT)
+			.reply(200, aShift({ id: 7, startShift: `${TODAY}T10:00:00`, endShift: `${TODAY}T20:00:00` }));
 
-    await user.click(screen.getByRole('button', {name: 'Edytuj godziny pracy: 10:00 - 18:00'}));
-    await submitShift(user, backend, {date: '', start: '', end: '20:00'});
-    await user.click(screen.getByRole('button', {name: 'Dodaj godziny pracy'}));
+		await user.click(screen.getByRole('button', { name: 'Edytuj godziny pracy: 10:00 - 18:00' }));
+		await submitShift(user, backend, { date: '', start: '', end: '20:00' });
+		await user.click(screen.getByRole('button', { name: 'Dodaj godziny pracy' }));
 
-    const start = within(shiftDialog().getByRole('group', {name: 'Godzina rozpoczęcia pracy'}));
-    const end = within(shiftDialog().getByRole('group', {name: 'Godzina zakończenia pracy'}));
-    expect([
-      (shiftDialog().getByLabelText('Data rozpoczęcia') as HTMLInputElement).value,
-      (start.getByRole('textbox', {name: 'Hours'}) as HTMLInputElement).value,
-      (end.getByRole('textbox', {name: 'Hours'}) as HTMLInputElement).value,
-    ]).toEqual(['', '', '']);
-  });
+		const start = within(shiftDialog().getByRole('group', { name: 'Godzina rozpoczęcia pracy' }));
+		const end = within(shiftDialog().getByRole('group', { name: 'Godzina zakończenia pracy' }));
+		expect([
+			(shiftDialog().getByLabelText('Data rozpoczęcia') as HTMLInputElement).value,
+			(start.getByRole('textbox', { name: 'Hours' }) as HTMLInputElement).value,
+			(end.getByRole('textbox', { name: 'Hours' }) as HTMLInputElement).value,
+		]).toEqual(['', '', '']);
+	});
 
-  it('edits the same shift again when a rejected edit is sent again', async () => {
-    const user = userEvent.setup();
-    const backend = await openDetailsWithShiftToday(user);
-    backend.on('PUT', UPDATE_SHIFT).reply(400, {startShift: SHIFT_TAKEN});
+	it('edits the same shift again when a rejected edit is sent again', async () => {
+		const user = userEvent.setup();
+		const backend = await openDetailsWithShiftToday(user);
+		backend.on('PUT', UPDATE_SHIFT).reply(400, { startShift: SHIFT_TAKEN });
 
-    await user.click(screen.getByRole('button', {name: 'Edytuj godziny pracy: 10:00 - 18:00'}));
-    await submitShift(user, backend, {date: '', start: '', end: '20:00'});
-    await user.click(shiftDialog().getByRole('button', {name: 'Dodaj'}));
-    await backend.settled();
+		await user.click(screen.getByRole('button', { name: 'Edytuj godziny pracy: 10:00 - 18:00' }));
+		await submitShift(user, backend, { date: '', start: '', end: '20:00' });
+		await user.click(shiftDialog().getByRole('button', { name: 'Dodaj' }));
+		await backend.settled();
 
-    const edited = {id: '7', startShift: `${TODAY}T10:00:00.000Z`, endShift: `${TODAY}T20:00:00.000Z`};
-    expect(backend.requests('PUT', UPDATE_SHIFT).map(request => request.body)).toEqual([edited, edited]);
-    expect(backend.requests('POST', ADD_SHIFT)).toEqual([]);
-  });
+		const edited = { id: '7', startShift: `${TODAY}T10:00:00.000Z`, endShift: `${TODAY}T20:00:00.000Z` };
+		expect(backend.requests('PUT', UPDATE_SHIFT).map((request) => request.body)).toEqual([edited, edited]);
+		expect(backend.requests('POST', ADD_SHIFT)).toEqual([]);
+	});
 });

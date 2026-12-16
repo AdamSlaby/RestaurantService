@@ -1,29 +1,29 @@
-.nav-pills .nav-link.active{
-  background-color: white;
-  color: black;
+.nav-pills .nav-link.active {
+	background-color: white;
+	color: black;
 }
 
-.nav-pills .nav-link{
-  color: white;
+.nav-pills .nav-link {
+	color: white;
 }
 
 .menu-toggle,
 .user-toggle {
-  border: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-  background-color: transparent;
-  color: inherit;
-  line-height: inherit;
-  cursor: pointer;
+	border: 0;
+	padding-top: 0;
+	padding-bottom: 0;
+	background-color: transparent;
+	color: inherit;
+	line-height: inherit;
+	cursor: pointer;
 }
 
 .menu-toggle {
-  padding-right: 0;
+	padding-right: 0;
 }
 
 .user-toggle {
-  padding-left: 0;
-  padding-right: 0;
-  line-height: 19px;
+	padding-left: 0;
+	padding-right: 0;
+	line-height: 19px;
 }

@@ -1,6 +1,6 @@
 export interface Chart {
-  Xlabel: string;
-  Ylabel: string;
-  name: string;
-  series: any[];
+	Xlabel: string;
+	Ylabel: string;
+	name: string;
+	series: any[];
 }

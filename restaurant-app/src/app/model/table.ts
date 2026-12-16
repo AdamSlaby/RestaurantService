@@ -1,4 +1,4 @@
 export interface Table {
-  id: number;
-  seatsNr: number;
+	id: number;
+	seatsNr: number;
 }

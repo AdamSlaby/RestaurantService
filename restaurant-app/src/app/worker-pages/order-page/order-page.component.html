@@ -1,103 +1,142 @@
 <div id="orderContent" class="row m-0 py-3 px-2">
-  <div class="col-xl-6 pb-3">
-    <div class="bg-white p-2" style="border-radius: 10px;">
-      <h4 class="text-center mb-4">Filtrowanie</h4>
-      <div class="form-group mb-3">
-        <input type="number" class="form-control" [(ngModel)]="chosenOrder" placeholder="Identyfikator zamówienia"/>
-      </div>
-      <div class="mb-3">
-        <select class="form-select" [(ngModel)]="chosenType" aria-label="Typ zamówienia">
-          <option [ngValue]="'Online'">Online</option>
-          <option [ngValue]="'Restaurant'">Na miejscu</option>
-        </select>
-      </div>
-      <div class="mb-3">
-        <select class="form-select" [(ngModel)]="isCompleted" aria-label="Stan realizacji">
-          <option disabled hidden [selected]="isCompleted === null" [ngValue]="null">
-            Wybierz zamówienia ze względu na ich stan realizacji
-          </option>
-          <option [ngValue]="true">Zrealizowane</option>
-          <option [ngValue]="false">Aktywne</option>
-        </select>
-      </div>
-      <div class="input-group mb-3">
-        <input type="text" class="form-control" [(ngModel)]="chosenDate" ngbDatepicker #d="ngbDatepicker"
-               placeholder="Data złożenia zamówienia"/>
-        <button class="btn btn-outline-grey calendar" type="button" (click)="d.toggle()"
-                aria-label="Wybierz datę złożenia zamówienia"></button>
-      </div>
-      <div class="d-grid">
-        <button class="btn btn-outline-grey mb-2" type="button" (click)="filterOrders()">Szukaj</button>
-        <button (click)="resetFilters()" class="btn btn-outline-grey">Reset</button>
-      </div>
-    </div>
+	<div class="col-xl-6 pb-3">
+		<div class="bg-white p-2" style="border-radius: 10px">
+			<h4 class="text-center mb-4">Filtrowanie</h4>
+			<div class="form-group mb-3">
+				<input
+					type="number"
+					class="form-control"
+					[(ngModel)]="chosenOrder"
+					placeholder="Identyfikator zamówienia"
+				/>
+			</div>
+			<div class="mb-3">
+				<select class="form-select" [(ngModel)]="chosenType" aria-label="Typ zamówienia">
+					<option [ngValue]="'Online'">Online</option>
+					<option [ngValue]="'Restaurant'">Na miejscu</option>
+				</select>
+			</div>
+			<div class="mb-3">
+				<select class="form-select" [(ngModel)]="isCompleted" aria-label="Stan realizacji">
+					<option disabled hidden [selected]="isCompleted === null" [ngValue]="null">
+						Wybierz zamówienia ze względu na ich stan realizacji
+					</option>
+					<option [ngValue]="true">Zrealizowane</option>
+					<option [ngValue]="false">Aktywne</option>
+				</select>
+			</div>
+			<div class="input-group mb-3">
+				<input
+					type="text"
+					class="form-control"
+					[(ngModel)]="chosenDate"
+					ngbDatepicker
+					#d="ngbDatepicker"
+					placeholder="Data złożenia zamówienia"
+				/>
+				<button
+					class="btn btn-outline-grey calendar"
+					type="button"
+					(click)="d.toggle()"
+					aria-label="Wybierz datę złożenia zamówienia"
+				></button>
+			</div>
+			<div class="d-grid">
+				<button class="btn btn-outline-grey mb-2" type="button" (click)="filterOrders()">Szukaj</button>
+				<button (click)="resetFilters()" class="btn btn-outline-grey">Reset</button>
+			</div>
+		</div>
 
-    <div class="bg-white p-2 mt-3" style="border-radius: 10px;">
-      <h4 class="text-center mb-4">Opcje</h4>
-      <div class="d-grid">
-        <button class="btn btn-outline-grey mb-3" (click)="addOnlineOrder()" [disabled]="!restaurantChosen">
-          <fa-icon class="me-2" [icon]="faPlus"></fa-icon>
-          <span>Dodaj nowe zamówienie online</span>
-        </button>
+		<div class="bg-white p-2 mt-3" style="border-radius: 10px">
+			<h4 class="text-center mb-4">Opcje</h4>
+			<div class="d-grid">
+				<button class="btn btn-outline-grey mb-3" (click)="addOnlineOrder()" [disabled]="!restaurantChosen">
+					<fa-icon class="me-2" [icon]="faPlus"></fa-icon>
+					<span>Dodaj nowe zamówienie online</span>
+				</button>
 
-        <button class="btn btn-outline-grey mb-3" (click)="addRestaurantOrder()" [disabled]="!restaurantChosen">
-          <fa-icon class="me-2" [icon]="faPlus"></fa-icon>
-          <span>Dodaj nowe zamówienie na miejscu</span>
-        </button>
-        <p *ngIf="!restaurantChosen" class="text-center">Wybierz restaurację z listy u góry, aby dodać zamówienie.</p>
-      </div>
-    </div>
-  </div>
+				<button class="btn btn-outline-grey mb-3" (click)="addRestaurantOrder()" [disabled]="!restaurantChosen">
+					<fa-icon class="me-2" [icon]="faPlus"></fa-icon>
+					<span>Dodaj nowe zamówienie na miejscu</span>
+				</button>
+				<p *ngIf="!restaurantChosen" class="text-center">
+					Wybierz restaurację z listy u góry, aby dodać zamówienie.
+				</p>
+			</div>
+		</div>
+	</div>
 
-  <div class="col-xl-6 pb-3">
-    <div class="bg-white p-2" style="border-radius: 10px;">
-      <h4 class="text-center">Lista dokonanych zamówień</h4>
-      <div>
-        <table class="table table-striped table-hover text-center overflow-auto">
-          <thead>
-          <tr>
-            <th scope="col">ID</th>
-            <th scope="col">Typ</th>
-            <th scope="col">Cena</th>
-            <th scope="col" sortable="orderDate" (sort)="onSort($event)">Data zamówienia</th>
-            <th scope="col">Zrealizowane</th>
-            <th scope="col">Opcje</th>
-          </tr>
-          </thead>
-          <tbody *ngIf="orderList">
-          <tr *ngFor="let order of orderList.orders">
-            <th scope="row">{{order.id}}</th>
-            <td>{{order.type}}</td>
-            <td>{{order.price | currency:'PLN':'symbol-narrow':'1.2-2':'pl-PL'}}</td>
-            <td>
-              {{order.orderDate | zonedTime}}
-            </td>
-            <td [ngClass]="order.completed ? 'text-success' : 'text-danger'">
-              {{order.completed ? 'TAK' : 'NIE'}}
-            </td>
-            <td>
-              <button type="button" class="icon-button icon-button-row me-2 text-info" placement="top" ngbTooltip="Zobacz detale"
-                      [attr.aria-label]="'Zobacz detale zamówienia ' + order.id"
-                      (click)="editOrder(order)"><fa-icon [icon]="faEye"></fa-icon></button>
-              <button *ngIf="!order.completed" type="button" class="icon-button icon-button-row me-2 text-warning" placement="top" ngbTooltip="Edytuj"
-                      [attr.aria-label]="'Edytuj zamówienie ' + order.id"
-                      (click)="editOrder(order)"><fa-icon [icon]="faPenToSquare"></fa-icon></button>
-            </td>
-          </tr>
-          </tbody>
-        </table>
-        <div *ngIf="orderList" class="d-flex justify-content-center align-items-center">
-          <ngb-pagination [collectionSize]="orderList.totalElements"
-                          [(page)]="pageNr"
-                          [maxSize]="5"
-                          [rotate]="true"
-                          [boundaryLinks]="true"
-                          (pageChange)="loadPage($event)"></ngb-pagination>
-        </div>
-      </div>
-    </div>
-  </div>
+	<div class="col-xl-6 pb-3">
+		<div class="bg-white p-2" style="border-radius: 10px">
+			<h4 class="text-center">Lista dokonanych zamówień</h4>
+			<div>
+				<table class="table table-striped table-hover text-center overflow-auto">
+					<thead>
+						<tr>
+							<th scope="col">ID</th>
+							<th scope="col">Typ</th>
+							<th scope="col">Cena</th>
+							<th scope="col" sortable="orderDate" (sort)="onSort($event)">Data zamówienia</th>
+							<th scope="col">Zrealizowane</th>
+							<th scope="col">Opcje</th>
+						</tr>
+					</thead>
+					<tbody *ngIf="orderList">
+						<tr *ngFor="let order of orderList.orders">
+							<th scope="row">{{ order.id }}</th>
+							<td>{{ order.type }}</td>
+							<td>{{ order.price | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}</td>
+							<td>
+								{{ order.orderDate | zonedTime }}
+							</td>
+							<td [ngClass]="order.completed ? 'text-success' : 'text-danger'">
+								{{ order.completed ? 'TAK' : 'NIE' }}
+							</td>
+							<td>
+								<button
+									type="button"
+									class="icon-button icon-button-row me-2 text-info"
+									placement="top"
+									ngbTooltip="Zobacz detale"
+									[attr.aria-label]="'Zobacz detale zamówienia ' + order.id"
+									(click)="editOrder(order)"
+								>
+									<fa-icon [icon]="faEye"></fa-icon>
+								</button>
+								<button
+									*ngIf="!order.completed"
+									type="button"
+									class="icon-button icon-button-row me-2 text-warning"
+									placement="top"
+									ngbTooltip="Edytuj"
+									[attr.aria-label]="'Edytuj zamówienie ' + order.id"
+									(click)="editOrder(order)"
+								>
+									<fa-icon [icon]="faPenToSquare"></fa-icon>
+								</button>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+				<div *ngIf="orderList" class="d-flex justify-content-center align-items-center">
+					<ngb-pagination
+						[collectionSize]="orderList.totalElements"
+						[(page)]="pageNr"
+						[maxSize]="5"
+						[rotate]="true"
+						[boundaryLinks]="true"
+						(pageChange)="loadPage($event)"
+					></ngb-pagination>
+				</div>
+			</div>
+		</div>
+	</div>
 
-  <app-order-info id="orderForm" *ngIf="showOrderDetails" (closeOrderDetails)="closeOrderDetails()" (saved)="getOrderList(filters)"
-                  [orderInfo]="selectedOrder"></app-order-info>
+	<app-order-info
+		id="orderForm"
+		*ngIf="showOrderDetails"
+		(closeOrderDetails)="closeOrderDetails()"
+		(saved)="getOrderList(filters)"
+		[orderInfo]="selectedOrder"
+	></app-order-info>
 </div>

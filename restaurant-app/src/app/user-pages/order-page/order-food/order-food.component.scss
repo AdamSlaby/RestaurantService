@@ -1,21 +1,21 @@
 ul > li > a {
-  padding: 5px 24px;
-  border-radius: 20px;
+	padding: 5px 24px;
+	border-radius: 20px;
 }
 
 .search-toggle {
-  padding: 0 24px;
-  border: 0;
-  background-color: transparent;
-  color: inherit;
-  cursor: pointer;
+	padding: 0 24px;
+	border: 0;
+	background-color: transparent;
+	color: inherit;
+	cursor: pointer;
 }
 
-.nav-pills .nav-link.active{
-  background-color: var(--grey);
-  color: white;
+.nav-pills .nav-link.active {
+	background-color: var(--grey);
+	color: white;
 }
 
-.nav-pills .nav-link{
-  color: black;
+.nav-pills .nav-link {
+	color: black;
 }

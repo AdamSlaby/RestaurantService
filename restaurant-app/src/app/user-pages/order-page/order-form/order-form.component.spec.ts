@@ -1,314 +1,322 @@
-import {screen, within} from '@testing-library/angular';
+import { screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
-import {aDishOrderView} from '../../../../testing/builders/dish-order-view';
-import {aRestaurantShortInfo} from '../../../../testing/builders/restaurant-short-info';
-import {FakeBackend} from '../../../../testing/fake-backend';
-import {FakePageNavigation} from '../../../../testing/fake-page-navigation';
-import {expectNoUnansweredRequests, renderApp} from '../../../../testing/render-app';
+import { aDishOrderView } from '../../../../testing/builders/dish-order-view';
+import { aRestaurantShortInfo } from '../../../../testing/builders/restaurant-short-info';
+import { FakeBackend } from '../../../../testing/fake-backend';
+import { FakePageNavigation } from '../../../../testing/fake-page-navigation';
+import { expectNoUnansweredRequests, renderApp } from '../../../../testing/render-app';
 
 type User = ReturnType<typeof userEvent.setup>;
 
 const RESERVE = '/order/reserve';
-const ZUREK = aDishOrderView({id: 1, name: 'Żurek', type: 'Zupy', price: 18.5});
+const ZUREK = aDishOrderView({ id: 1, name: 'Żurek', type: 'Zupy', price: 18.5 });
 
 interface FormValues {
-  firstName: string;
-  surname: string;
-  email: string;
-  phone: string;
-  city: string;
-  street: string;
-  houseNr: string;
-  flatNr: string;
-  postcode: string;
+	firstName: string;
+	surname: string;
+	email: string;
+	phone: string;
+	city: string;
+	street: string;
+	houseNr: string;
+	flatNr: string;
+	postcode: string;
 }
 
 const VALID: FormValues = {
-  firstName: 'Jan',
-  surname: 'Kowalski',
-  email: 'jan.kowalski@example.pl',
-  phone: '123456789',
-  city: 'Kraków',
-  street: 'Floriańska',
-  houseNr: '12',
-  flatNr: '3',
-  postcode: '31-019',
+	firstName: 'Jan',
+	surname: 'Kowalski',
+	email: 'jan.kowalski@example.pl',
+	phone: '123456789',
+	city: 'Kraków',
+	street: 'Floriańska',
+	houseNr: '12',
+	flatNr: '3',
+	postcode: '31-019',
 };
 
 const LABELS: Record<keyof FormValues, string> = {
-  firstName: 'Imię',
-  surname: 'Nazwisko',
-  email: 'E-mail',
-  phone: 'Numer telefonu',
-  city: 'Miasto:',
-  street: 'Ulica:',
-  houseNr: 'Numer domu:',
-  flatNr: 'Numer mieszkania:',
-  postcode: 'Kod pocztowy:',
+	firstName: 'Imię',
+	surname: 'Nazwisko',
+	email: 'E-mail',
+	phone: 'Numer telefonu',
+	city: 'Miasto:',
+	street: 'Ulica:',
+	houseNr: 'Numer domu:',
+	flatNr: 'Numer mieszkania:',
+	postcode: 'Kod pocztowy:',
 };
 
 /** Two portions of żurek in the basket (37 zł, over the minimum), then checkout to the form. */
-async function openOrderFormWithABasket(user: User): Promise<{backend: FakeBackend; navigation: FakePageNavigation}> {
-  const {backend, navigation} = await renderApp('/order', {
-    windowWidth: 1200,
-    replies: replies => replies.on('GET', '/menu/dishes/list').reply(200, [ZUREK]),
-  });
-  backend.on('POST', '/menu/meal/valid/1').reply(200, null);
-  backend.on('GET', '/restaurant/short/1').reply(200, aRestaurantShortInfo({restaurantId: 1, city: 'Kraków'}));
-  await user.click(screen.getByRole('button', {name: 'Zwiększ ilość: Żurek'}));
-  await user.click(screen.getByRole('button', {name: 'Zamów: Żurek'}));
-  await backend.settled();
-  await user.click(screen.getByRole('button', {name: 'Przejdź do kasy'}));
-  await backend.settled();
-  return {backend, navigation};
+async function openOrderFormWithABasket(user: User): Promise<{ backend: FakeBackend; navigation: FakePageNavigation }> {
+	const { backend, navigation } = await renderApp('/order', {
+		windowWidth: 1200,
+		replies: (replies) => replies.on('GET', '/menu/dishes/list').reply(200, [ZUREK]),
+	});
+	backend.on('POST', '/menu/meal/valid/1').reply(200, null);
+	backend.on('GET', '/restaurant/short/1').reply(200, aRestaurantShortInfo({ restaurantId: 1, city: 'Kraków' }));
+	await user.click(screen.getByRole('button', { name: 'Zwiększ ilość: Żurek' }));
+	await user.click(screen.getByRole('button', { name: 'Zamów: Żurek' }));
+	await backend.settled();
+	await user.click(screen.getByRole('button', { name: 'Przejdź do kasy' }));
+	await backend.settled();
+	return { backend, navigation };
 }
 
 /** Fills every field with `values` (an empty value leaves the field empty). */
 async function fillOrderForm(user: User, values: FormValues): Promise<void> {
-  const fields = Object.keys(values) as (keyof FormValues)[];
-  for (const field of fields.filter(name => name !== 'city' && values[name] !== '')) {
-    await user.type(screen.getByLabelText(LABELS[field]), values[field]);
-  }
-  if (values.city !== '') {
-    await user.selectOptions(screen.getByLabelText(LABELS.city), values.city);
-  }
+	const fields = Object.keys(values) as (keyof FormValues)[];
+	for (const field of fields.filter((name) => name !== 'city' && values[name] !== '')) {
+		await user.type(screen.getByLabelText(LABELS[field]), values[field]);
+	}
+	if (values.city !== '') {
+		await user.selectOptions(screen.getByLabelText(LABELS.city), values.city);
+	}
 }
 
 async function submitOrder(user: User, backend: FakeBackend): Promise<void> {
-  await user.click(screen.getByRole('button', {name: 'Zamów i zapłać'}));
-  await backend.settled();
+	await user.click(screen.getByRole('button', { name: 'Zamów i zapłać' }));
+	await backend.settled();
 }
 
 const FIELD_NAMES: Record<keyof FormValues, string> = {
-  firstName: 'first name',
-  surname: 'surname',
-  email: 'email',
-  phone: 'phone number',
-  city: 'city',
-  street: 'street',
-  houseNr: 'house number',
-  flatNr: 'flat number',
-  postcode: 'postcode',
+	firstName: 'first name',
+	surname: 'surname',
+	email: 'email',
+	phone: 'phone number',
+	city: 'city',
+	street: 'street',
+	houseNr: 'house number',
+	flatNr: 'flat number',
+	postcode: 'postcode',
 };
 
 interface Rule {
-  field: keyof FormValues;
-  problem: string;
-  value: string;
-  message: string;
+	field: keyof FormValues;
+	problem: string;
+	value: string;
+	message: string;
 }
 
 const RULES: Rule[] = [
-  {field: 'firstName', problem: 'missing', value: '', message: 'Imię jest wymagane'},
-  {field: 'firstName', problem: 'too short', value: 'Al', message: 'Imię jest nieprawidłowe'},
-  {field: 'surname', problem: 'missing', value: '', message: 'Nazwisko jest wymagane'},
-  {field: 'surname', problem: 'too short', value: 'Ko', message: 'Nazwisko jest nieprawidłowe'},
-  {field: 'email', problem: 'missing', value: '', message: 'Email jest wymagany'},
-  {field: 'email', problem: 'without a domain', value: 'jan@', message: 'Email jest nieprawidłowy'},
-  {field: 'phone', problem: 'missing', value: '', message: 'Numer telefonu jest wymagany'},
-  {field: 'phone', problem: 'too short', value: '12345', message: 'Numer telefonu jest nieprawidłowy'},
-  {field: 'city', problem: 'not chosen', value: '', message: 'Miasto jest wymagane'},
-  {field: 'street', problem: 'missing', value: '', message: 'Nazwa ulicy jest wymagana'},
-  {field: 'street', problem: 'too short', value: 'Fl', message: 'Nazwa ulicy jest nieprawidłowa'},
-  {field: 'houseNr', problem: 'missing', value: '', message: 'Numer domu jest wymagany'},
-  {field: 'houseNr', problem: '0', value: '0', message: 'Numer domu jest nieprawidłowy'},
-  {field: 'flatNr', problem: 'missing', value: '', message: 'Numer mieszkania jest wymagany'},
-  {field: 'flatNr', problem: '0', value: '0', message: 'Numer mieszkania jest nieprawidłowy'},
-  {field: 'postcode', problem: 'missing', value: '', message: 'Kod pocztowy jest wymagany'},
-  {field: 'postcode', problem: 'without the dash', value: '31019', message: 'Kod pocztowy jest nieprawidłowy'},
+	{ field: 'firstName', problem: 'missing', value: '', message: 'Imię jest wymagane' },
+	{ field: 'firstName', problem: 'too short', value: 'Al', message: 'Imię jest nieprawidłowe' },
+	{ field: 'surname', problem: 'missing', value: '', message: 'Nazwisko jest wymagane' },
+	{ field: 'surname', problem: 'too short', value: 'Ko', message: 'Nazwisko jest nieprawidłowe' },
+	{ field: 'email', problem: 'missing', value: '', message: 'Email jest wymagany' },
+	{ field: 'email', problem: 'without a domain', value: 'jan@', message: 'Email jest nieprawidłowy' },
+	{ field: 'phone', problem: 'missing', value: '', message: 'Numer telefonu jest wymagany' },
+	{ field: 'phone', problem: 'too short', value: '12345', message: 'Numer telefonu jest nieprawidłowy' },
+	{ field: 'city', problem: 'not chosen', value: '', message: 'Miasto jest wymagane' },
+	{ field: 'street', problem: 'missing', value: '', message: 'Nazwa ulicy jest wymagana' },
+	{ field: 'street', problem: 'too short', value: 'Fl', message: 'Nazwa ulicy jest nieprawidłowa' },
+	{ field: 'houseNr', problem: 'missing', value: '', message: 'Numer domu jest wymagany' },
+	{ field: 'houseNr', problem: '0', value: '0', message: 'Numer domu jest nieprawidłowy' },
+	{ field: 'flatNr', problem: 'missing', value: '', message: 'Numer mieszkania jest wymagany' },
+	{ field: 'flatNr', problem: '0', value: '0', message: 'Numer mieszkania jest nieprawidłowy' },
+	{ field: 'postcode', problem: 'missing', value: '', message: 'Kod pocztowy jest wymagany' },
+	{ field: 'postcode', problem: 'without the dash', value: '31019', message: 'Kod pocztowy jest nieprawidłowy' },
 ];
 
 describe('Order form', () => {
-  afterEach(() => expectNoUnansweredRequests());
+	afterEach(() => expectNoUnansweredRequests());
 
-  RULES.forEach(rule => {
-    it(`shows a message and sends nothing when the ${FIELD_NAMES[rule.field]} is ${rule.problem}`, async () => {
-      const user = userEvent.setup();
-      const {backend} = await openOrderFormWithABasket(user);
+	RULES.forEach((rule) => {
+		it(`shows a message and sends nothing when the ${FIELD_NAMES[rule.field]} is ${rule.problem}`, async () => {
+			const user = userEvent.setup();
+			const { backend } = await openOrderFormWithABasket(user);
 
-      await fillOrderForm(user, {...VALID, [rule.field]: rule.value});
-      await submitOrder(user, backend);
+			await fillOrderForm(user, { ...VALID, [rule.field]: rule.value });
+			await submitOrder(user, backend);
 
-      expect(screen.queryByText(rule.message)).not.toBeNull();
-      expect(backend.requests('POST', RESERVE)).toEqual([]);
-    });
-  });
+			expect(screen.queryByText(rule.message)).not.toBeNull();
+			expect(backend.requests('POST', RESERVE)).toEqual([]);
+		});
+	});
 
-  it('offers only the restaurant\'s own city for delivery', async () => {
-    const user = userEvent.setup();
-    await openOrderFormWithABasket(user);
+	it("offers only the restaurant's own city for delivery", async () => {
+		const user = userEvent.setup();
+		await openOrderFormWithABasket(user);
 
-    const options = within(screen.getByLabelText(LABELS.city)).getAllByRole('option').map(option => option.textContent?.trim());
-    expect(options).toEqual(['Wybierz miasto', 'Kraków']);
-  });
+		const options = within(screen.getByLabelText(LABELS.city))
+			.getAllByRole('option')
+			.map((option) => option.textContent?.trim());
+		expect(options).toEqual(['Wybierz miasto', 'Kraków']);
+	});
 
-  it('names the city list after its label', async () => {
-    const user = userEvent.setup();
-    await openOrderFormWithABasket(user);
+	it('names the city list after its label', async () => {
+		const user = userEvent.setup();
+		await openOrderFormWithABasket(user);
 
-    expect(screen.queryByRole('combobox', {name: 'Miasto:'})).not.toBeNull();
-  });
+		expect(screen.queryByRole('combobox', { name: 'Miasto:' })).not.toBeNull();
+	});
 
-  it('chooses PayPal as the payment method until the customer picks another', async () => {
-    const user = userEvent.setup();
-    await openOrderFormWithABasket(user);
+	it('chooses PayPal as the payment method until the customer picks another', async () => {
+		const user = userEvent.setup();
+		await openOrderFormWithABasket(user);
 
-    const checked = screen.getAllByRole('radio').filter(radio => (radio as HTMLInputElement).checked);
-    expect(checked.map(radio => radio.getAttribute('id'))).toEqual(['paypal']);
-  });
+		const checked = screen.getAllByRole('radio').filter((radio) => (radio as HTMLInputElement).checked);
+		expect(checked.map((radio) => radio.getAttribute('id'))).toEqual(['paypal']);
+	});
 
-  it('sends the customer, the delivery address, the payment method and the basket to the backend', async () => {
-    const user = userEvent.setup();
-    const {backend} = await openOrderFormWithABasket(user);
-    backend.on('POST', RESERVE).reply(200, 42);
+	it('sends the customer, the delivery address, the payment method and the basket to the backend', async () => {
+		const user = userEvent.setup();
+		const { backend } = await openOrderFormWithABasket(user);
+		backend.on('POST', RESERVE).reply(200, 42);
 
-    await fillOrderForm(user, VALID);
-    await user.click(screen.getByRole('radio', {name: 'Gotówka'}));
-    await submitOrder(user, backend);
+		await fillOrderForm(user, VALID);
+		await user.click(screen.getByRole('radio', { name: 'Gotówka' }));
+		await submitOrder(user, backend);
 
-    expect(backend.requests('POST', RESERVE).map(request => request.body)).toEqual([{
-      name: 'Jan',
-      surname: 'Kowalski',
-      email: 'jan.kowalski@example.pl',
-      phoneNr: '123456789',
-      floor: '',
-      paymentMethod: 'Gotówka',
-      restaurantId: '1',
-      address: {city: 'Kraków', street: 'Floriańska', houseNr: '12', flatNr: '3', postcode: '31-019'},
-      orders: [{dishId: 1, name: 'Żurek', amount: 2, price: 37}],
-    }]);
-  });
+		expect(backend.requests('POST', RESERVE).map((request) => request.body)).toEqual([
+			{
+				name: 'Jan',
+				surname: 'Kowalski',
+				email: 'jan.kowalski@example.pl',
+				phoneNr: '123456789',
+				floor: '',
+				paymentMethod: 'Gotówka',
+				restaurantId: '1',
+				address: { city: 'Kraków', street: 'Floriańska', houseNr: '12', flatNr: '3', postcode: '31-019' },
+				orders: [{ dishId: 1, name: 'Żurek', amount: 2, price: 37 }],
+			},
+		]);
+	});
 
-  it('sends the floor as a number when the customer gives one', async () => {
-    const user = userEvent.setup();
-    const {backend} = await openOrderFormWithABasket(user);
-    backend.on('POST', RESERVE).reply(200, 42);
+	it('sends the floor as a number when the customer gives one', async () => {
+		const user = userEvent.setup();
+		const { backend } = await openOrderFormWithABasket(user);
+		backend.on('POST', RESERVE).reply(200, 42);
 
-    await fillOrderForm(user, VALID);
-    await user.type(screen.getByLabelText('Piętro (opcjonalne):'), '2');
-    await user.click(screen.getByRole('radio', {name: 'Karta'}));
-    await submitOrder(user, backend);
+		await fillOrderForm(user, VALID);
+		await user.type(screen.getByLabelText('Piętro (opcjonalne):'), '2');
+		await user.click(screen.getByRole('radio', { name: 'Karta' }));
+		await submitOrder(user, backend);
 
-    const floors = backend.requests('POST', RESERVE).map(request => (request.body as {floor: unknown}).floor);
-    expect(floors).toEqual([2]);
-  });
+		const floors = backend.requests('POST', RESERVE).map((request) => (request.body as { floor: unknown }).floor);
+		expect(floors).toEqual([2]);
+	});
 
-  it('opens the PayPal page the backend links to for the reserved order', async () => {
-    const user = userEvent.setup();
-    const {backend, navigation} = await openOrderFormWithABasket(user);
-    backend.on('POST', RESERVE).reply(200, 42);
-    backend.on('GET', '/order/pay/paypal/42').reply(200, 'https://www.sandbox.paypal.com/checkoutnow?token=EC-42');
+	it('opens the PayPal page the backend links to for the reserved order', async () => {
+		const user = userEvent.setup();
+		const { backend, navigation } = await openOrderFormWithABasket(user);
+		backend.on('POST', RESERVE).reply(200, 42);
+		backend.on('GET', '/order/pay/paypal/42').reply(200, 'https://www.sandbox.paypal.com/checkoutnow?token=EC-42');
 
-    await fillOrderForm(user, VALID);
-    await submitOrder(user, backend);
+		await fillOrderForm(user, VALID);
+		await submitOrder(user, backend);
 
-    expect(navigation.pageLoads).toEqual([{method: 'assign', url: 'https://www.sandbox.paypal.com/checkoutnow?token=EC-42'}]);
-  });
+		expect(navigation.pageLoads).toEqual([
+			{ method: 'assign', url: 'https://www.sandbox.paypal.com/checkoutnow?token=EC-42' },
+		]);
+	});
 
-  it('opens the PayU page the backend links to for the reserved order', async () => {
-    const user = userEvent.setup();
-    const {backend, navigation} = await openOrderFormWithABasket(user);
-    backend.on('POST', RESERVE).reply(200, 42);
-    backend.on('GET', '/order/pay/payu/42').reply(200, 'https://secure.snd.payu.com/pay/?orderId=42');
+	it('opens the PayU page the backend links to for the reserved order', async () => {
+		const user = userEvent.setup();
+		const { backend, navigation } = await openOrderFormWithABasket(user);
+		backend.on('POST', RESERVE).reply(200, 42);
+		backend.on('GET', '/order/pay/payu/42').reply(200, 'https://secure.snd.payu.com/pay/?orderId=42');
 
-    await fillOrderForm(user, VALID);
-    await user.click(screen.getByRole('radio', {name: 'PayU'}));
-    await submitOrder(user, backend);
+		await fillOrderForm(user, VALID);
+		await user.click(screen.getByRole('radio', { name: 'PayU' }));
+		await submitOrder(user, backend);
 
-    expect(navigation.pageLoads).toEqual([{method: 'assign', url: 'https://secure.snd.payu.com/pay/?orderId=42'}]);
-  });
+		expect(navigation.pageLoads).toEqual([
+			{ method: 'assign', url: 'https://secure.snd.payu.com/pay/?orderId=42' },
+		]);
+	});
 
-  it('thanks the customer with the order number after an order paid in cash is accepted', async () => {
-    const user = userEvent.setup();
-    const {backend, navigation} = await openOrderFormWithABasket(user);
-    backend.on('POST', RESERVE).reply(200, 42);
+	it('thanks the customer with the order number after an order paid in cash is accepted', async () => {
+		const user = userEvent.setup();
+		const { backend, navigation } = await openOrderFormWithABasket(user);
+		backend.on('POST', RESERVE).reply(200, 42);
 
-    await fillOrderForm(user, VALID);
-    await user.click(screen.getByRole('radio', {name: 'Gotówka'}));
-    await submitOrder(user, backend);
+		await fillOrderForm(user, VALID);
+		await user.click(screen.getByRole('radio', { name: 'Gotówka' }));
+		await submitOrder(user, backend);
 
-    expect(screen.queryByText('Dziękujemy! Zamówienie nr 42 zostało przyjęte.')).not.toBeNull();
-    expect(navigation.pageLoads).toEqual([]);
-  });
+		expect(screen.queryByText('Dziękujemy! Zamówienie nr 42 zostało przyjęte.')).not.toBeNull();
+		expect(navigation.pageLoads).toEqual([]);
+	});
 
-  it('empties the basket and clears the form without error messages after an order paid by card is accepted', async () => {
-    const user = userEvent.setup();
-    const {backend} = await openOrderFormWithABasket(user);
-    backend.on('POST', RESERVE).reply(200, 42);
+	it('empties the basket and clears the form without error messages after an order paid by card is accepted', async () => {
+		const user = userEvent.setup();
+		const { backend } = await openOrderFormWithABasket(user);
+		backend.on('POST', RESERVE).reply(200, 42);
 
-    await fillOrderForm(user, VALID);
-    await user.click(screen.getByRole('radio', {name: 'Karta'}));
-    await submitOrder(user, backend);
+		await fillOrderForm(user, VALID);
+		await user.click(screen.getByRole('radio', { name: 'Karta' }));
+		await submitOrder(user, backend);
 
-    expect(screen.queryByText('Koszyk jest pusty')).not.toBeNull();
-    expect((screen.getByLabelText(LABELS.firstName) as HTMLInputElement).value).toBe('');
-    expect(screen.queryByText('Imię jest wymagane')).toBeNull();
-  });
+		expect(screen.queryByText('Koszyk jest pusty')).not.toBeNull();
+		expect((screen.getByLabelText(LABELS.firstName) as HTMLInputElement).value).toBe('');
+		expect(screen.queryByText('Imię jest wymagane')).toBeNull();
+	});
 
-  it('shows the backend\'s message next to the field it rejects', async () => {
-    const user = userEvent.setup();
-    const {backend} = await openOrderFormWithABasket(user);
-    backend.on('POST', RESERVE).reply(400, {email: 'Podany email jest za długi'});
+	it("shows the backend's message next to the field it rejects", async () => {
+		const user = userEvent.setup();
+		const { backend } = await openOrderFormWithABasket(user);
+		backend.on('POST', RESERVE).reply(400, { email: 'Podany email jest za długi' });
 
-    await fillOrderForm(user, VALID);
-    await submitOrder(user, backend);
+		await fillOrderForm(user, VALID);
+		await submitOrder(user, backend);
 
-    expect(screen.queryByText('Podany email jest za długi')).not.toBeNull();
-    expect(screen.queryByText('Formularz zawiera błędy')).not.toBeNull();
-  });
+		expect(screen.queryByText('Podany email jest za długi')).not.toBeNull();
+		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeNull();
+	});
 
-  it('shows the backend\'s messages next to the phone number and the address fields', async () => {
-    const user = userEvent.setup();
-    const {backend} = await openOrderFormWithABasket(user);
-    backend.on('POST', RESERVE).reply(400, {
-      'phoneNr': 'Podany numer telefonu jest nieprawidłowy',
-      'address.city': 'Nazwa miasta jest nieprawidłowa',
-      'address.street': 'Nazwa ulicy jest nieprawidłowa',
-    });
+	it("shows the backend's messages next to the phone number and the address fields", async () => {
+		const user = userEvent.setup();
+		const { backend } = await openOrderFormWithABasket(user);
+		backend.on('POST', RESERVE).reply(400, {
+			phoneNr: 'Podany numer telefonu jest nieprawidłowy',
+			'address.city': 'Nazwa miasta jest nieprawidłowa',
+			'address.street': 'Nazwa ulicy jest nieprawidłowa',
+		});
 
-    await fillOrderForm(user, VALID);
-    await submitOrder(user, backend);
+		await fillOrderForm(user, VALID);
+		await submitOrder(user, backend);
 
-    expect(screen.queryByText('Podany numer telefonu jest nieprawidłowy')).not.toBeNull();
-    expect(screen.queryByText('Nazwa miasta jest nieprawidłowa')).not.toBeNull();
-    expect(screen.queryByText('Nazwa ulicy jest nieprawidłowa')).not.toBeNull();
-  });
+		expect(screen.queryByText('Podany numer telefonu jest nieprawidłowy')).not.toBeNull();
+		expect(screen.queryByText('Nazwa miasta jest nieprawidłowa')).not.toBeNull();
+		expect(screen.queryByText('Nazwa ulicy jest nieprawidłowa')).not.toBeNull();
+	});
 
-  it('shows the backend\'s message about the order as a whole', async () => {
-    const user = userEvent.setup();
-    const {backend} = await openOrderFormWithABasket(user);
-    backend.on('POST', RESERVE).reply(400, {order: 'Restauracja nie przyjmuje teraz zamówień'});
+	it("shows the backend's message about the order as a whole", async () => {
+		const user = userEvent.setup();
+		const { backend } = await openOrderFormWithABasket(user);
+		backend.on('POST', RESERVE).reply(400, { order: 'Restauracja nie przyjmuje teraz zamówień' });
 
-    await fillOrderForm(user, VALID);
-    await submitOrder(user, backend);
+		await fillOrderForm(user, VALID);
+		await submitOrder(user, backend);
 
-    expect(screen.queryByText('Restauracja nie przyjmuje teraz zamówień')).not.toBeNull();
-  });
+		expect(screen.queryByText('Restauracja nie przyjmuje teraz zamówień')).not.toBeNull();
+	});
 
-  it('shows the payment provider\'s message when the payment page cannot be obtained', async () => {
-    const user = userEvent.setup();
-    const {backend, navigation} = await openOrderFormWithABasket(user);
-    backend.on('POST', RESERVE).reply(200, 42);
-    backend.on('GET', '/order/pay/paypal/42').reply(400, {paypal: 'Nie udało się połączyć z PayPal'});
+	it("shows the payment provider's message when the payment page cannot be obtained", async () => {
+		const user = userEvent.setup();
+		const { backend, navigation } = await openOrderFormWithABasket(user);
+		backend.on('POST', RESERVE).reply(200, 42);
+		backend.on('GET', '/order/pay/paypal/42').reply(400, { paypal: 'Nie udało się połączyć z PayPal' });
 
-    await fillOrderForm(user, VALID);
-    await submitOrder(user, backend);
+		await fillOrderForm(user, VALID);
+		await submitOrder(user, backend);
 
-    expect(screen.queryByText('Nie udało się połączyć z PayPal')).not.toBeNull();
-    expect(navigation.pageLoads).toEqual([]);
-  });
+		expect(screen.queryByText('Nie udało się połączyć z PayPal')).not.toBeNull();
+		expect(navigation.pageLoads).toEqual([]);
+	});
 
-  it('shows a general message when the payment page cannot be obtained and the backend gives no reason', async () => {
-    const user = userEvent.setup();
-    const {backend} = await openOrderFormWithABasket(user);
-    backend.on('POST', RESERVE).reply(200, 42);
-    backend.on('GET', '/order/pay/payu/42').reply(500, null);
+	it('shows a general message when the payment page cannot be obtained and the backend gives no reason', async () => {
+		const user = userEvent.setup();
+		const { backend } = await openOrderFormWithABasket(user);
+		backend.on('POST', RESERVE).reply(200, 42);
+		backend.on('GET', '/order/pay/payu/42').reply(500, null);
 
-    await fillOrderForm(user, VALID);
-    await user.click(screen.getByRole('radio', {name: 'PayU'}));
-    await submitOrder(user, backend);
+		await fillOrderForm(user, VALID);
+		await user.click(screen.getByRole('radio', { name: 'PayU' }));
+		await submitOrder(user, backend);
 
-    expect(screen.queryByText('Nie udało się przejść do płatności. Spróbuj ponownie.')).not.toBeNull();
-  });
+		expect(screen.queryByText('Nie udało się przejść do płatności. Spróbuj ponownie.')).not.toBeNull();
+	});
 });

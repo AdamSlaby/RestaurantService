@@ -1,3 +1,5 @@
 export enum PeriodType {
-  DAY = 'Dzień', MONTH = 'Miesiąc', YEAR = 'Rok',
+	DAY = 'Dzień',
+	MONTH = 'Miesiąc',
+	YEAR = 'Rok',
 }

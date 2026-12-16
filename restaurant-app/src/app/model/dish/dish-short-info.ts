@@ -1,4 +1,4 @@
 export interface DishShortInfo {
-  name: string;
-  amount: number;
+	name: string;
+	amount: number;
 }

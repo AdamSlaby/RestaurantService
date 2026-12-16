@@ -1,23 +1,25 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+
 import { Observable } from 'rxjs';
+
 import { GeneralService } from './general.service';
 
 @Injectable({
-  providedIn: 'root'
+	providedIn: 'root',
 })
 export class PaymentService {
-  private COMMON_URL = `${GeneralService.BASE_URL}/order/pay`;
-  private PAY_PAYPAL = `${this.COMMON_URL}/paypal/`;
-  private PAY_PAYU = `${this.COMMON_URL}/payu/`;
+	private COMMON_URL = `${GeneralService.BASE_URL}/order/pay`;
+	private PAY_PAYPAL = `${this.COMMON_URL}/paypal/`;
+	private PAY_PAYU = `${this.COMMON_URL}/payu/`;
 
-  constructor(private http: HttpClient) { }
+	constructor(private http: HttpClient) {}
 
-  payPayPal(orderId: number): Observable<any> {
-    return this.http.get(this.PAY_PAYPAL + orderId, {responseType: 'text'});
-  }
+	payPayPal(orderId: number): Observable<any> {
+		return this.http.get(this.PAY_PAYPAL + orderId, { responseType: 'text' });
+	}
 
-  payPayU(orderId: number): Observable<any> {
-    return this.http.get(this.PAY_PAYU + orderId, {responseType: 'text'});
-  }
+	payPayU(orderId: number): Observable<any> {
+		return this.http.get(this.PAY_PAYU + orderId, { responseType: 'text' });
+	}
 }

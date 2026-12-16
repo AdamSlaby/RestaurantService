@@ -1,137 +1,238 @@
 <section class="container-fluid p-0 d-inline-block h-100">
-  <div class="row m-0 h-100">
-    <div id="sideNav" class="px-0" [class.d-none]="isNavCollapsed && (innerWidth <= 1200)"
-         [class.col-1]="(!isNavCollapsed && (innerWidth <= 1200 && innerWidth > 760)) ||
-         (isNavCollapsed && (innerWidth > 1200 && innerWidth > 760))"
-         [class.col-2]="(!isNavCollapsed && (innerWidth > 1200)) || (innerWidth <= 760)"
-         style="transition: 0.5s">
-      <nav [class.p-4]="innerWidth > 1200" [class.p-1]="innerWidth < 1200"
-           class="d-flex flex-column flex-shrink-0 text-white bg-grey h-100">
-        <a class="d-flex justify-content-center align-items-center" routerLink="/admin/dashboard">
-          <img *ngIf="!isCollapsed" class="img-fluid" src="assets/restaurantIcon.jpg" alt="Panel główny">
-          <img *ngIf="isCollapsed" class="img-fluid" src="assets/icon.jpg" alt="Panel główny">
-        </a>
-        <hr>
-        <ul #menu class="nav nav-pills flex-column mb-auto active">
-          <li class="nav-item">
-            <a aria-label="Panel główny" class="nav-link d-flex justify-content-center align-items-center"
-               style="font-size: 18px" routerLink="/admin/dashboard" routerLinkActive="active">
-              <fa-icon class="me-1" [icon]="faHouseChimney"></fa-icon>
-              <span [style.width.px]="navItemWidth" class="text-uppercase" *ngIf="!isCollapsed">Panel główny</span>
-            </a>
-          </li>
-          <li *ngIf="isAdmin()" class="nav-item">
-            <a aria-label="Restauracja" class="nav-link d-flex justify-content-center align-items-center"
-               style="font-size: 18px" routerLink="/admin/restaurant" routerLinkActive="active">
-              <fa-icon class="me-1" [icon]="faInfo"></fa-icon>
-              <span [style.width.px]="navItemWidth" class="text-uppercase" *ngIf="!isCollapsed">Restauracja</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a aria-label="Zamówienia" class="nav-link d-flex justify-content-center align-items-center"
-               style="font-size: 18px" routerLink="/admin/orders" routerLinkActive="active">
-              <fa-icon class="me-1" [icon]="faCartShopping"></fa-icon>
-              <span [style.width.px]="navItemWidth" class="text-uppercase" *ngIf="!isCollapsed">Zamówienia</span>
-            </a>
-          </li>
-          <li *ngIf="isNotWaiter()" class="nav-item">
-            <a aria-label="Rezerwacje" class="nav-link d-flex justify-content-center align-items-center"
-               style="font-size: 18px" routerLink="/admin/reservations" routerLinkActive="active">
-              <fa-icon class="me-1" [icon]="faCalendarDays"></fa-icon>
-              <span [style.width.px]="navItemWidth" class="text-uppercase" *ngIf="!isCollapsed">Rezerwacje</span>
-            </a>
-          </li>
-          <li *ngIf="isNotWaiter()" class="nav-item">
-            <a aria-label="Pracownicy" class="nav-link d-flex justify-content-center align-items-center"
-               style="font-size: 18px" routerLink="/admin/employees" routerLinkActive="active">
-              <fa-icon class="me-1" [icon]="faPeopleGroup"></fa-icon>
-              <span [style.width.px]="navItemWidth" class="text-uppercase" *ngIf="!isCollapsed">Pracownicy</span>
-            </a>
-          </li>
-          <li *ngIf="isNotWaiter()" class="nav-item">
-            <a aria-label="Faktury" class="nav-link d-flex justify-content-center align-items-center"
-               style="font-size: 18px" routerLink="/admin/invoices" routerLinkActive="active">
-              <fa-icon class="me-1" [icon]="faFileInvoice"></fa-icon>
-              <span [style.width.px]="navItemWidth" class="text-uppercase" *ngIf="!isCollapsed">Faktury</span>
-            </a>
-          </li>
-          <li *ngIf="isNotWaiter()" class="nav-item">
-            <a aria-label="Zaopatrzenie" class="nav-link d-flex justify-content-center align-items-center"
-               style="font-size: 18px" routerLink="/admin/supply" routerLinkActive="active">
-              <fa-icon class="me-1" [icon]="faBoxesStacked"></fa-icon>
-              <span [style.width.px]="navItemWidth" class="text-uppercase" *ngIf="!isCollapsed">Zaopatrzenie</span>
-            </a>
-          </li>
-          <li *ngIf="isAdmin()" class="nav-item">
-            <a aria-label="Aktualności" class="nav-link d-flex justify-content-center align-items-center"
-               style="font-size: 18px" routerLink="/admin/news" routerLinkActive="active">
-              <fa-icon class="me-1" [icon]="faNewspaper"></fa-icon>
-              <span [style.width.px]="navItemWidth" class="text-uppercase" *ngIf="!isCollapsed">Aktualności</span>
-            </a>
-          </li>
-          <li *ngIf="isAdmin()" class="nav-item">
-            <a aria-label="Menu" class="nav-link d-flex justify-content-center align-items-center"
-               style="font-size: 18px" routerLink="/admin/menu" routerLinkActive="active">
-              <fa-icon class="me-1" [icon]="faUtensils"></fa-icon>
-              <span [style.width.px]="navItemWidth" class="text-uppercase" *ngIf="!isCollapsed">Menu</span>
-            </a>
-          </li>
-          <li *ngIf="isNotWaiter()" class="nav-item">
-            <a aria-label="Statystyki" class="nav-link d-flex justify-content-center align-items-center"
-               style="font-size: 18px" routerLink="/admin/statistics" routerLinkActive="active">
-              <fa-icon class="me-1" [icon]="faChartLine"></fa-icon>
-              <span [style.width.px]="navItemWidth" class="text-uppercase" *ngIf="!isCollapsed">Statystyki</span>
-            </a>
-          </li>
-        </ul>
-        <hr>
-        <div class="d-flex justify-content-center align-items-center">
-          <div ngbDropdown class="d-inline-block">
-            <button type="button" class="user-toggle text-white" id="userDropdown" ngbDropdownToggle
-                    [attr.aria-label]="'Konto: ' + getFullName()">
-              <fa-icon class="me-2" [icon]="faUser"></fa-icon>
-              <span *ngIf="!isCollapsed">{{getFullName()}}</span>
-            </button>
-            <div class="text-start w-auto" ngbDropdownMenu aria-labelledby="userDropdown">
-              <button (click)="logout()" ngbDropdownItem>
-                <fa-icon class="me-1" [icon]="faArrowRightFromBracket"></fa-icon>
-                <span>Wyloguj się</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </nav>
-    </div>
-    <div id="content" class="px-0" style="background-color: #f1f1f1"
-         [class.col-12]="isNavCollapsed && (innerWidth <= 1200)"
-         [class.col-11]="(!isNavCollapsed && (innerWidth <= 1200 && innerWidth > 760)) ||
-         (isNavCollapsed && (innerWidth > 1200 && innerWidth > 760))"
-         [class.col-10]="(!isNavCollapsed && (innerWidth > 1200)) || (innerWidth <= 760)"
-         [style.transition]="innerWidth > 1200 ? '0.5s' : '0s'">
-      <div id="header" class="py-3 m-0">
-        <div class="float-start px-2">
-          <button type="button" class="menu-toggle ps-3 me-2" (click)="showMenu()" style="font-size: 26px"
-                  [attr.aria-label]="isNavCollapsed ? 'Pokaż menu' : 'Ukryj menu'" [attr.aria-expanded]="!isNavCollapsed">
-            <fa-icon [icon]="isNavCollapsed ? faBars : faXmark"></fa-icon>
-          </button>
-          <span class="ps-3 mb-0 fw-bold" style="font-size: 26px">{{contentHeader}}</span>
-        </div>
+	<div class="row m-0 h-100">
+		<div
+			id="sideNav"
+			class="px-0"
+			[class.d-none]="isNavCollapsed && innerWidth <= 1200"
+			[class.col-1]="
+				(!isNavCollapsed && innerWidth <= 1200 && innerWidth > 760) ||
+				(isNavCollapsed && innerWidth > 1200 && innerWidth > 760)
+			"
+			[class.col-2]="(!isNavCollapsed && innerWidth > 1200) || innerWidth <= 760"
+			style="transition: 0.5s"
+		>
+			<nav
+				[class.p-4]="innerWidth > 1200"
+				[class.p-1]="innerWidth < 1200"
+				class="d-flex flex-column flex-shrink-0 text-white bg-grey h-100"
+			>
+				<a class="d-flex justify-content-center align-items-center" routerLink="/admin/dashboard">
+					<img *ngIf="!isCollapsed" class="img-fluid" src="assets/restaurantIcon.jpg" alt="Panel główny" />
+					<img *ngIf="isCollapsed" class="img-fluid" src="assets/icon.jpg" alt="Panel główny" />
+				</a>
+				<hr />
+				<ul #menu class="nav nav-pills flex-column mb-auto active">
+					<li class="nav-item">
+						<a
+							aria-label="Panel główny"
+							class="nav-link d-flex justify-content-center align-items-center"
+							style="font-size: 18px"
+							routerLink="/admin/dashboard"
+							routerLinkActive="active"
+						>
+							<fa-icon class="me-1" [icon]="faHouseChimney"></fa-icon>
+							<span [style.width.px]="navItemWidth" class="text-uppercase" *ngIf="!isCollapsed"
+								>Panel główny</span
+							>
+						</a>
+					</li>
+					<li *ngIf="isAdmin()" class="nav-item">
+						<a
+							aria-label="Restauracja"
+							class="nav-link d-flex justify-content-center align-items-center"
+							style="font-size: 18px"
+							routerLink="/admin/restaurant"
+							routerLinkActive="active"
+						>
+							<fa-icon class="me-1" [icon]="faInfo"></fa-icon>
+							<span [style.width.px]="navItemWidth" class="text-uppercase" *ngIf="!isCollapsed"
+								>Restauracja</span
+							>
+						</a>
+					</li>
+					<li class="nav-item">
+						<a
+							aria-label="Zamówienia"
+							class="nav-link d-flex justify-content-center align-items-center"
+							style="font-size: 18px"
+							routerLink="/admin/orders"
+							routerLinkActive="active"
+						>
+							<fa-icon class="me-1" [icon]="faCartShopping"></fa-icon>
+							<span [style.width.px]="navItemWidth" class="text-uppercase" *ngIf="!isCollapsed"
+								>Zamówienia</span
+							>
+						</a>
+					</li>
+					<li *ngIf="isNotWaiter()" class="nav-item">
+						<a
+							aria-label="Rezerwacje"
+							class="nav-link d-flex justify-content-center align-items-center"
+							style="font-size: 18px"
+							routerLink="/admin/reservations"
+							routerLinkActive="active"
+						>
+							<fa-icon class="me-1" [icon]="faCalendarDays"></fa-icon>
+							<span [style.width.px]="navItemWidth" class="text-uppercase" *ngIf="!isCollapsed"
+								>Rezerwacje</span
+							>
+						</a>
+					</li>
+					<li *ngIf="isNotWaiter()" class="nav-item">
+						<a
+							aria-label="Pracownicy"
+							class="nav-link d-flex justify-content-center align-items-center"
+							style="font-size: 18px"
+							routerLink="/admin/employees"
+							routerLinkActive="active"
+						>
+							<fa-icon class="me-1" [icon]="faPeopleGroup"></fa-icon>
+							<span [style.width.px]="navItemWidth" class="text-uppercase" *ngIf="!isCollapsed"
+								>Pracownicy</span
+							>
+						</a>
+					</li>
+					<li *ngIf="isNotWaiter()" class="nav-item">
+						<a
+							aria-label="Faktury"
+							class="nav-link d-flex justify-content-center align-items-center"
+							style="font-size: 18px"
+							routerLink="/admin/invoices"
+							routerLinkActive="active"
+						>
+							<fa-icon class="me-1" [icon]="faFileInvoice"></fa-icon>
+							<span [style.width.px]="navItemWidth" class="text-uppercase" *ngIf="!isCollapsed"
+								>Faktury</span
+							>
+						</a>
+					</li>
+					<li *ngIf="isNotWaiter()" class="nav-item">
+						<a
+							aria-label="Zaopatrzenie"
+							class="nav-link d-flex justify-content-center align-items-center"
+							style="font-size: 18px"
+							routerLink="/admin/supply"
+							routerLinkActive="active"
+						>
+							<fa-icon class="me-1" [icon]="faBoxesStacked"></fa-icon>
+							<span [style.width.px]="navItemWidth" class="text-uppercase" *ngIf="!isCollapsed"
+								>Zaopatrzenie</span
+							>
+						</a>
+					</li>
+					<li *ngIf="isAdmin()" class="nav-item">
+						<a
+							aria-label="Aktualności"
+							class="nav-link d-flex justify-content-center align-items-center"
+							style="font-size: 18px"
+							routerLink="/admin/news"
+							routerLinkActive="active"
+						>
+							<fa-icon class="me-1" [icon]="faNewspaper"></fa-icon>
+							<span [style.width.px]="navItemWidth" class="text-uppercase" *ngIf="!isCollapsed"
+								>Aktualności</span
+							>
+						</a>
+					</li>
+					<li *ngIf="isAdmin()" class="nav-item">
+						<a
+							aria-label="Menu"
+							class="nav-link d-flex justify-content-center align-items-center"
+							style="font-size: 18px"
+							routerLink="/admin/menu"
+							routerLinkActive="active"
+						>
+							<fa-icon class="me-1" [icon]="faUtensils"></fa-icon>
+							<span [style.width.px]="navItemWidth" class="text-uppercase" *ngIf="!isCollapsed"
+								>Menu</span
+							>
+						</a>
+					</li>
+					<li *ngIf="isNotWaiter()" class="nav-item">
+						<a
+							aria-label="Statystyki"
+							class="nav-link d-flex justify-content-center align-items-center"
+							style="font-size: 18px"
+							routerLink="/admin/statistics"
+							routerLinkActive="active"
+						>
+							<fa-icon class="me-1" [icon]="faChartLine"></fa-icon>
+							<span [style.width.px]="navItemWidth" class="text-uppercase" *ngIf="!isCollapsed"
+								>Statystyki</span
+							>
+						</a>
+					</li>
+				</ul>
+				<hr />
+				<div class="d-flex justify-content-center align-items-center">
+					<div ngbDropdown class="d-inline-block">
+						<button
+							type="button"
+							class="user-toggle text-white"
+							id="userDropdown"
+							ngbDropdownToggle
+							[attr.aria-label]="'Konto: ' + getFullName()"
+						>
+							<fa-icon class="me-2" [icon]="faUser"></fa-icon>
+							<span *ngIf="!isCollapsed">{{ getFullName() }}</span>
+						</button>
+						<div class="text-start w-auto" ngbDropdownMenu aria-labelledby="userDropdown">
+							<button (click)="logout()" ngbDropdownItem>
+								<fa-icon class="me-1" [icon]="faArrowRightFromBracket"></fa-icon>
+								<span>Wyloguj się</span>
+							</button>
+						</div>
+					</div>
+				</div>
+			</nav>
+		</div>
+		<div
+			id="content"
+			class="px-0"
+			style="background-color: #f1f1f1"
+			[class.col-12]="isNavCollapsed && innerWidth <= 1200"
+			[class.col-11]="
+				(!isNavCollapsed && innerWidth <= 1200 && innerWidth > 760) ||
+				(isNavCollapsed && innerWidth > 1200 && innerWidth > 760)
+			"
+			[class.col-10]="(!isNavCollapsed && innerWidth > 1200) || innerWidth <= 760"
+			[style.transition]="innerWidth > 1200 ? '0.5s' : '0s'"
+		>
+			<div id="header" class="py-3 m-0">
+				<div class="float-start px-2">
+					<button
+						type="button"
+						class="menu-toggle ps-3 me-2"
+						(click)="showMenu()"
+						style="font-size: 26px"
+						[attr.aria-label]="isNavCollapsed ? 'Pokaż menu' : 'Ukryj menu'"
+						[attr.aria-expanded]="!isNavCollapsed"
+					>
+						<fa-icon [icon]="isNavCollapsed ? faBars : faXmark"></fa-icon>
+					</button>
+					<span class="ps-3 mb-0 fw-bold" style="font-size: 26px">{{ contentHeader }}</span>
+				</div>
 
-        <div *ngIf="isAdmin()" class="float-end" style="padding-right: 36px">
-          <select class="form-select" aria-label="Restauracja" [(ngModel)]="restaurantId" (ngModelChange)="changeRestaurantId()">
-            <option *ngFor="let restaurant of restaurants" [ngValue]="restaurant.restaurantId.toString()">
-              {{restaurant.city}}, ul. {{restaurant.street}}
-            </option>
-            <option [ngValue]="null">Wszystkie</option>
-          </select>
-        </div>
+				<div *ngIf="isAdmin()" class="float-end" style="padding-right: 36px">
+					<select
+						class="form-select"
+						aria-label="Restauracja"
+						[(ngModel)]="restaurantId"
+						(ngModelChange)="changeRestaurantId()"
+					>
+						<option *ngFor="let restaurant of restaurants" [ngValue]="restaurant.restaurantId.toString()">
+							{{ restaurant.city }}, ul. {{ restaurant.street }}
+						</option>
+						<option [ngValue]="null">Wszystkie</option>
+					</select>
+				</div>
 
-        <div style="clear: both"></div>
-      </div>
-      <hr class="my-0">
-      <div class="overflow-auto" [style.height.px]="contentHeight">
-        <ng-container *ngFor="let key of [outletKey]"><router-outlet></router-outlet></ng-container>
-      </div>
-    </div>
-  </div>
+				<div style="clear: both"></div>
+			</div>
+			<hr class="my-0" />
+			<div class="overflow-auto" [style.height.px]="contentHeight">
+				<ng-container *ngFor="let key of [outletKey]"><router-outlet></router-outlet></ng-container>
+			</div>
+		</div>
+	</div>
 </section>

@@ -1,122 +1,125 @@
-import {screen} from '@testing-library/angular';
+import { screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
-import {aLoginResponse} from '../../../testing/builders/login-response';
-import {expectNoUnansweredRequests, renderApp} from '../../../testing/render-app';
-import {contentsOf} from '../../../testing/storage';
+import { aLoginResponse } from '../../../testing/builders/login-response';
+import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
+import { contentsOf } from '../../../testing/storage';
 
 type User = ReturnType<typeof userEvent.setup>;
 
 const LOGIN = '/employee/login';
 
 async function submitLoginForm(user: User, username: string, password: string): Promise<void> {
-  await user.type(screen.getByPlaceholderText('Nazwa użytkownika'), username);
-  await user.type(screen.getByPlaceholderText('Hasło'), password);
-  await user.click(screen.getByRole('button', {name: 'Zaloguj się'}));
+	await user.type(screen.getByPlaceholderText('Nazwa użytkownika'), username);
+	await user.type(screen.getByPlaceholderText('Hasło'), password);
+	await user.click(screen.getByRole('button', { name: 'Zaloguj się' }));
 }
 
 describe('Login page', () => {
-  afterEach(() => expectNoUnansweredRequests());
+	afterEach(() => expectNoUnansweredRequests());
 
-  it('shows the required-username message and sends nothing when the username is empty', async () => {
-    const user = userEvent.setup();
-    const {backend} = await renderApp('/login');
+	it('shows the required-username message and sends nothing when the username is empty', async () => {
+		const user = userEvent.setup();
+		const { backend } = await renderApp('/login');
 
-    await user.type(screen.getByPlaceholderText('Hasło'), 'tajne-haslo');
-    await user.click(screen.getByRole('button', {name: 'Zaloguj się'}));
+		await user.type(screen.getByPlaceholderText('Hasło'), 'tajne-haslo');
+		await user.click(screen.getByRole('button', { name: 'Zaloguj się' }));
 
-    expect(screen.queryByText('Nazwa użytkownika jest wymagana')).not.toBeNull();
-    expect(backend.requests('POST', LOGIN)).toEqual([]);
-  });
+		expect(screen.queryByText('Nazwa użytkownika jest wymagana')).not.toBeNull();
+		expect(backend.requests('POST', LOGIN)).toEqual([]);
+	});
 
-  it('shows the required-password message and sends nothing when the password is empty', async () => {
-    const user = userEvent.setup();
-    const {backend} = await renderApp('/login');
+	it('shows the required-password message and sends nothing when the password is empty', async () => {
+		const user = userEvent.setup();
+		const { backend } = await renderApp('/login');
 
-    await user.type(screen.getByPlaceholderText('Nazwa użytkownika'), 'jkowalski');
-    await user.click(screen.getByRole('button', {name: 'Zaloguj się'}));
+		await user.type(screen.getByPlaceholderText('Nazwa użytkownika'), 'jkowalski');
+		await user.click(screen.getByRole('button', { name: 'Zaloguj się' }));
 
-    expect(screen.queryByText('Hasło jest wymagane')).not.toBeNull();
-    expect(backend.requests('POST', LOGIN)).toEqual([]);
-  });
+		expect(screen.queryByText('Hasło jest wymagane')).not.toBeNull();
+		expect(backend.requests('POST', LOGIN)).toEqual([]);
+	});
 
-  it('sends the entered username and password to the backend', async () => {
-    const user = userEvent.setup();
-    const {backend} = await renderApp('/login');
-    backend.on('POST', LOGIN).reply(200, aLoginResponse());
+	it('sends the entered username and password to the backend', async () => {
+		const user = userEvent.setup();
+		const { backend } = await renderApp('/login');
+		backend.on('POST', LOGIN).reply(200, aLoginResponse());
 
-    await submitLoginForm(user, 'jkowalski', 'tajne-haslo');
-    await backend.settled();
+		await submitLoginForm(user, 'jkowalski', 'tajne-haslo');
+		await backend.settled();
 
-    const bodies = backend.requests('POST', LOGIN).map(request => request.body);
-    expect(bodies).toEqual([{username: 'jkowalski', password: 'tajne-haslo'}]);
-  });
+		const bodies = backend.requests('POST', LOGIN).map((request) => request.body);
+		expect(bodies).toEqual([{ username: 'jkowalski', password: 'tajne-haslo' }]);
+	});
 
-  it('stores the session the backend returns after a successful login', async () => {
-    const user = userEvent.setup();
-    const {backend} = await renderApp('/login');
-    backend.on('POST', LOGIN).reply(200, aLoginResponse({
-      accessToken: 'access-1',
-      refreshToken: 'refresh-1',
-      fullName: 'Jan Kowalski',
-      role: 'manager',
-      restaurantId: 3,
-      employeeId: 12,
-    }));
+	it('stores the session the backend returns after a successful login', async () => {
+		const user = userEvent.setup();
+		const { backend } = await renderApp('/login');
+		backend.on('POST', LOGIN).reply(
+			200,
+			aLoginResponse({
+				accessToken: 'access-1',
+				refreshToken: 'refresh-1',
+				fullName: 'Jan Kowalski',
+				role: 'manager',
+				restaurantId: 3,
+				employeeId: 12,
+			}),
+		);
 
-    await submitLoginForm(user, 'jkowalski', 'tajne-haslo');
-    await backend.settled();
+		await submitLoginForm(user, 'jkowalski', 'tajne-haslo');
+		await backend.settled();
 
-    expect(contentsOf(localStorage)).toEqual({
-      accessToken: 'access-1',
-      refreshToken: 'refresh-1',
-      fullName: 'Jan Kowalski',
-      role: 'manager',
-      restaurantId: '3',
-      employeeId: '12',
-    });
-  });
+		expect(contentsOf(localStorage)).toEqual({
+			accessToken: 'access-1',
+			refreshToken: 'refresh-1',
+			fullName: 'Jan Kowalski',
+			role: 'manager',
+			restaurantId: '3',
+			employeeId: '12',
+		});
+	});
 
-  it('opens the dashboard with a full page load after a successful login', async () => {
-    const user = userEvent.setup();
-    const {backend, navigation} = await renderApp('/login');
-    backend.on('POST', LOGIN).reply(200, aLoginResponse());
+	it('opens the dashboard with a full page load after a successful login', async () => {
+		const user = userEvent.setup();
+		const { backend, navigation } = await renderApp('/login');
+		backend.on('POST', LOGIN).reply(200, aLoginResponse());
 
-    await submitLoginForm(user, 'jkowalski', 'tajne-haslo');
-    await backend.settled();
+		await submitLoginForm(user, 'jkowalski', 'tajne-haslo');
+		await backend.settled();
 
-    expect(navigation.pageLoads).toEqual([{method: 'assign', url: '/admin'}]);
-  });
+		expect(navigation.pageLoads).toEqual([{ method: 'assign', url: '/admin' }]);
+	});
 
-  it('shows its own invalid-credentials message when the backend rejects the credentials, whatever the backend says', async () => {
-    const user = userEvent.setup();
-    const {backend} = await renderApp('/login');
-    backend.on('POST', LOGIN).reply(401, {password: 'Invalid user credentials'});
+	it('shows its own invalid-credentials message when the backend rejects the credentials, whatever the backend says', async () => {
+		const user = userEvent.setup();
+		const { backend } = await renderApp('/login');
+		backend.on('POST', LOGIN).reply(401, { password: 'Invalid user credentials' });
 
-    await submitLoginForm(user, 'jkowalski', 'zle-haslo');
-    await backend.settled();
+		await submitLoginForm(user, 'jkowalski', 'zle-haslo');
+		await backend.settled();
 
-    expect(screen.queryByText('Hasło lub nazwa użytkownika są nieprawidłowe')).not.toBeNull();
-  });
+		expect(screen.queryByText('Hasło lub nazwa użytkownika są nieprawidłowe')).not.toBeNull();
+	});
 
-  it('stays on the login page when the backend rejects the credentials', async () => {
-    const user = userEvent.setup();
-    const {backend, navigation} = await renderApp('/login');
-    backend.on('POST', LOGIN).reply(401, {password: 'Hasło lub nazwa użytkownika są nieprawidłowe'});
+	it('stays on the login page when the backend rejects the credentials', async () => {
+		const user = userEvent.setup();
+		const { backend, navigation } = await renderApp('/login');
+		backend.on('POST', LOGIN).reply(401, { password: 'Hasło lub nazwa użytkownika są nieprawidłowe' });
 
-    await submitLoginForm(user, 'jkowalski', 'zle-haslo');
-    await backend.settled();
+		await submitLoginForm(user, 'jkowalski', 'zle-haslo');
+		await backend.settled();
 
-    expect(navigation.pageLoads).toEqual([]);
-  });
+		expect(navigation.pageLoads).toEqual([]);
+	});
 
-  it('shows the required-username message and sends nothing when the username is only spaces', async () => {
-    const user = userEvent.setup();
-    const {backend} = await renderApp('/login');
+	it('shows the required-username message and sends nothing when the username is only spaces', async () => {
+		const user = userEvent.setup();
+		const { backend } = await renderApp('/login');
 
-    await submitLoginForm(user, '   ', 'tajne-haslo');
+		await submitLoginForm(user, '   ', 'tajne-haslo');
 
-    expect(screen.queryByText('Nazwa użytkownika jest wymagana')).not.toBeNull();
-    expect(backend.requests('POST', LOGIN)).toEqual([]);
-  });
+		expect(screen.queryByText('Nazwa użytkownika jest wymagana')).not.toBeNull();
+		expect(backend.requests('POST', LOGIN)).toEqual([]);
+	});
 });

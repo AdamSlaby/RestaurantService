@@ -1,150 +1,181 @@
 <div id="reservationContent" class="row m-0 py-3 px-2">
-  <div class="col-12 pb-3">
-    <div class="bg-white p-2" style="border-radius: 10px;">
-      <h4 class="text-center">Lista rezerwacji z: {{selectedDate | date:'longDate':'+0000':'pl-PL'}}</h4>
+	<div class="col-12 pb-3">
+		<div class="bg-white p-2" style="border-radius: 10px">
+			<h4 class="text-center">Lista rezerwacji z: {{ selectedDate | date: 'longDate' : '+0000' : 'pl-PL' }}</h4>
 
-      <p *ngIf="!restaurantChosen" class="text-center">Wybierz restaurację z listy u góry, aby zobaczyć rezerwacje.</p>
+			<p *ngIf="!restaurantChosen" class="text-center">
+				Wybierz restaurację z listy u góry, aby zobaczyć rezerwacje.
+			</p>
 
-      <ng-container *ngIf="restaurantChosen">
-        <h5 class="fw-light">Filtry:</h5>
-        <div class="mb-3 d-inline-block">
-          <div class="input-group">
-            <input type="text" class="form-control" ngbDatepicker #d="ngbDatepicker"
-                   [ngModel]="selectedDate"
-                   (ngModelChange)="dayChanged($event)"
-                   placeholder="yyyy-mm-dd" aria-label="Dzień rezerwacji"/>
-            <button type="button" class="btn btn-outline-grey calendar" (click)="d.toggle()"
-                    aria-label="Wybierz dzień rezerwacji"></button>
-          </div>
-        </div>
-        <br>
-        <div class="mb-3 d-inline-block">
-          <div class="input-group">
-            <input type="number" class="form-control"
-                   [(ngModel)]="selectedTableId"
-                   (ngModelChange)="filterByTableId()"
-                   placeholder="Wpisz numer stolika"/>
-            <span class="input-group-text">
-              <fa-icon [icon]="faSearch"></fa-icon>
-            </span>
-          </div>
-        </div>
-        <br>
-        <div class="mb-3 d-inline-block">
-          <div class="input-group">
-            <input type="number" class="form-control"
-                   [(ngModel)]="selectedReservationId"
-                   (ngModelChange)="filterByReservationId()"
-                   placeholder="Wpisz identyfikator rezerwacji"/>
-            <span class="input-group-text">
-              <fa-icon [icon]="faSearch"></fa-icon>
-            </span>
-          </div>
-        </div>
+			<ng-container *ngIf="restaurantChosen">
+				<h5 class="fw-light">Filtry:</h5>
+				<div class="mb-3 d-inline-block">
+					<div class="input-group">
+						<input
+							type="text"
+							class="form-control"
+							ngbDatepicker
+							#d="ngbDatepicker"
+							[ngModel]="selectedDate"
+							(ngModelChange)="dayChanged($event)"
+							placeholder="yyyy-mm-dd"
+							aria-label="Dzień rezerwacji"
+						/>
+						<button
+							type="button"
+							class="btn btn-outline-grey calendar"
+							(click)="d.toggle()"
+							aria-label="Wybierz dzień rezerwacji"
+						></button>
+					</div>
+				</div>
+				<br />
+				<div class="mb-3 d-inline-block">
+					<div class="input-group">
+						<input
+							type="number"
+							class="form-control"
+							[(ngModel)]="selectedTableId"
+							(ngModelChange)="filterByTableId()"
+							placeholder="Wpisz numer stolika"
+						/>
+						<span class="input-group-text">
+							<fa-icon [icon]="faSearch"></fa-icon>
+						</span>
+					</div>
+				</div>
+				<br />
+				<div class="mb-3 d-inline-block">
+					<div class="input-group">
+						<input
+							type="number"
+							class="form-control"
+							[(ngModel)]="selectedReservationId"
+							(ngModelChange)="filterByReservationId()"
+							placeholder="Wpisz identyfikator rezerwacji"
+						/>
+						<span class="input-group-text">
+							<fa-icon [icon]="faSearch"></fa-icon>
+						</span>
+					</div>
+				</div>
 
-        <div *ngIf="detailsError" class="invalid-feedback d-block text-center mb-2">{{detailsError}}</div>
+				<div *ngIf="detailsError" class="invalid-feedback d-block text-center mb-2">{{ detailsError }}</div>
 
-        <div>
-          <table class="table table-striped table-hover text-center overflow-auto">
-            <thead>
-            <tr>
-              <th scope="col">Id</th>
-              <th scope="col">Numer stolika</th>
-              <th scope="col">Od godziny</th>
-              <th scope="col">Do godziny</th>
-              <th scope="col">Opcje</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr *ngFor="let reservation of reservationsCopy">
-              <th scope="row">{{reservation.id}}</th>
-              <td>{{reservation.tableIds.join(', ')}}</td>
-              <td>
-                {{reservation.fromHour | date:'HH:mm'}}
-              </td>
-              <td>
-                {{reservation.toHour | date:'HH:mm'}}
-              </td>
-              <td>
-                <button type="button" class="icon-button icon-button-row text-info me-2" ngbTooltip="Zobacz detale"
-                        [attr.aria-label]="'Zobacz detale rezerwacji ' + reservation.id"
-                        (click)="viewReservation(reservation.id, reservationViewModal)"><fa-icon [icon]="faEye"></fa-icon></button>
-                <button *ngIf="reservation.fromHour > now" type="button" class="icon-button icon-button-row text-danger" ngbTooltip="Usuń"
-                        [attr.aria-label]="'Usuń rezerwację ' + reservation.id"
-                        (click)="openRemoveReservationModal(reservation.id, removeReservationModal)"><fa-icon [icon]="faXmark"></fa-icon></button>
-              </td>
-            </tr>
-            </tbody>
-          </table>
-        </div>
-      </ng-container>
-    </div>
-  </div>
+				<div>
+					<table class="table table-striped table-hover text-center overflow-auto">
+						<thead>
+							<tr>
+								<th scope="col">Id</th>
+								<th scope="col">Numer stolika</th>
+								<th scope="col">Od godziny</th>
+								<th scope="col">Do godziny</th>
+								<th scope="col">Opcje</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr *ngFor="let reservation of reservationsCopy">
+								<th scope="row">{{ reservation.id }}</th>
+								<td>{{ reservation.tableIds.join(', ') }}</td>
+								<td>
+									{{ reservation.fromHour | date: 'HH:mm' }}
+								</td>
+								<td>
+									{{ reservation.toHour | date: 'HH:mm' }}
+								</td>
+								<td>
+									<button
+										type="button"
+										class="icon-button icon-button-row text-info me-2"
+										ngbTooltip="Zobacz detale"
+										[attr.aria-label]="'Zobacz detale rezerwacji ' + reservation.id"
+										(click)="viewReservation(reservation.id, reservationViewModal)"
+									>
+										<fa-icon [icon]="faEye"></fa-icon>
+									</button>
+									<button
+										*ngIf="reservation.fromHour > now"
+										type="button"
+										class="icon-button icon-button-row text-danger"
+										ngbTooltip="Usuń"
+										[attr.aria-label]="'Usuń rezerwację ' + reservation.id"
+										(click)="openRemoveReservationModal(reservation.id, removeReservationModal)"
+									>
+										<fa-icon [icon]="faXmark"></fa-icon>
+									</button>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</ng-container>
+		</div>
+	</div>
 </div>
 
 <ng-template #reservationViewModal let-modal>
-  <div class="modal-header">
-    <h4 class="modal-title" id="reservation-details-title">Detale rezerwacji</h4>
-    <button type="button" class="btn-close" aria-label="Zamknij" (click)="modal.dismiss('Cross click')"></button>
-  </div>
-  <div class="modal-body">
-    <div class="form-group">
-      <span class="d-inline-block">Identyfikator rezerwacji</span>
-      <span class="form-control">{{reservation.id}}</span>
-    </div>
+	<div class="modal-header">
+		<h4 class="modal-title" id="reservation-details-title">Detale rezerwacji</h4>
+		<button type="button" class="btn-close" aria-label="Zamknij" (click)="modal.dismiss('Cross click')"></button>
+	</div>
+	<div class="modal-body">
+		<div class="form-group">
+			<span class="d-inline-block">Identyfikator rezerwacji</span>
+			<span class="form-control">{{ reservation.id }}</span>
+		</div>
 
-    <div class="form-group">
-      <span class="d-inline-block">Numer stolika</span>
-      <span class="form-control">{{reservation.tableIds.join(', ')}}</span>
-    </div>
+		<div class="form-group">
+			<span class="d-inline-block">Numer stolika</span>
+			<span class="form-control">{{ reservation.tableIds.join(', ') }}</span>
+		</div>
 
-    <div class="form-group">
-      <span class="d-inline-block">Rezerwacja od godziny:</span>
-      <span class="form-control">
-        {{reservation.fromHour | date:'HH:mm'}}
-      </span>
-    </div>
+		<div class="form-group">
+			<span class="d-inline-block">Rezerwacja od godziny:</span>
+			<span class="form-control">
+				{{ reservation.fromHour | date: 'HH:mm' }}
+			</span>
+		</div>
 
-    <div class="form-group">
-      <span class="d-inline-block">Rezerwacja do godziny:</span>
-      <span class="form-control">
-        {{reservation.toHour | date:'HH:mm'}}
-      </span>
-    </div>
+		<div class="form-group">
+			<span class="d-inline-block">Rezerwacja do godziny:</span>
+			<span class="form-control">
+				{{ reservation.toHour | date: 'HH:mm' }}
+			</span>
+		</div>
 
-    <div class="form-group">
-      <span class="d-inline-block">Imię i nazwisko klienta:</span>
-      <span class="form-control">
-        {{reservation.name}} {{reservation.surname}}
-      </span>
-    </div>
+		<div class="form-group">
+			<span class="d-inline-block">Imię i nazwisko klienta:</span>
+			<span class="form-control"> {{ reservation.name }} {{ reservation.surname }} </span>
+		</div>
 
-    <div class="form-group">
-      <span class="d-inline-block">Numer telefonu:</span>
-      <span class="form-control">
-        {{reservation.phoneNr| phone: 'PL'}}
-      </span>
-    </div>
+		<div class="form-group">
+			<span class="d-inline-block">Numer telefonu:</span>
+			<span class="form-control">
+				{{ reservation.phoneNr | phone: 'PL' }}
+			</span>
+		</div>
 
-    <div class="form-group">
-      <span class="d-inline-block">Adres email:</span>
-      <span class="form-control">
-        {{reservation.email}}
-      </span>
-    </div>
-  </div>
+		<div class="form-group">
+			<span class="d-inline-block">Adres email:</span>
+			<span class="form-control">
+				{{ reservation.email }}
+			</span>
+		</div>
+	</div>
 </ng-template>
 
 <ng-template #removeReservationModal let-modal>
-  <div class="modal-header">
-    <h4 class="modal-title" id="modal-basic-title">Czy chcesz usunąć rezerwację o identyfikatorze {{reservationToRemove}}?</h4>
-    <button type="button" class="btn-close" aria-label="Zamknij" (click)="modal.dismiss()"></button>
-  </div>
-  <div class="modal-body">
-    <div class="d-flex justify-content-center align-items-center">
-      <button type="button" class="btn btn-outline-success me-4" (click)="removeReservation(modal)">Tak</button>
-      <button type="button" class="btn btn-outline-danger" (click)="modal.close()">Anuluj</button>
-    </div>
-    <div *ngIf="removalError" class="invalid-feedback d-block text-center mt-3">{{removalError}}</div>
-  </div>
+	<div class="modal-header">
+		<h4 class="modal-title" id="modal-basic-title">
+			Czy chcesz usunąć rezerwację o identyfikatorze {{ reservationToRemove }}?
+		</h4>
+		<button type="button" class="btn-close" aria-label="Zamknij" (click)="modal.dismiss()"></button>
+	</div>
+	<div class="modal-body">
+		<div class="d-flex justify-content-center align-items-center">
+			<button type="button" class="btn btn-outline-success me-4" (click)="removeReservation(modal)">Tak</button>
+			<button type="button" class="btn btn-outline-danger" (click)="modal.close()">Anuluj</button>
+		</div>
+		<div *ngIf="removalError" class="invalid-feedback d-block text-center mt-3">{{ removalError }}</div>
+	</div>
 </ng-template>

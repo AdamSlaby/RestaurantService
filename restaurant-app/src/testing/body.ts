@@ -7,6 +7,6 @@ const INITIAL_STYLE = document.body.style.cssText;
  * when the test ends with the dialog open. Runs after every test (`src/test.ts`).
  */
 export function restoreBody(): void {
-  document.body.className = INITIAL_CLASS;
-  document.body.style.cssText = INITIAL_STYLE;
+	document.body.className = INITIAL_CLASS;
+	document.body.style.cssText = INITIAL_STYLE;
 }

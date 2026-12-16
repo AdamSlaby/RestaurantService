@@ -1,6 +1,6 @@
-import {SortDirection} from "./sort-direction";
+import { SortDirection } from './sort-direction';
 
 export interface SortEvent {
-  column: string,
-  direction: SortDirection
+	column: string;
+	direction: SortDirection;
 }

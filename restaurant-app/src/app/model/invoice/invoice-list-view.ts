@@ -1,6 +1,6 @@
-import {InvoiceShortInfo} from "./invoice-short-info";
+import { InvoiceShortInfo } from './invoice-short-info';
 
 export interface InvoiceListView {
-  totalElements: number;
-  invoices: InvoiceShortInfo[];
+	totalElements: number;
+	invoices: InvoiceShortInfo[];
 }

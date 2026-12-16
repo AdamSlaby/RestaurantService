@@ -1,60 +1,63 @@
-import {screen, within} from '@testing-library/angular';
+import { screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
-import {aDish} from '../../../testing/builders/dish';
-import {aNewsInfo} from '../../../testing/builders/news-info';
-import {FakeBackend} from '../../../testing/fake-backend';
-import {expectNoUnansweredRequests, renderApp} from '../../../testing/render-app';
-import {Dish} from '../../model/dish/dish';
+import { aDish } from '../../../testing/builders/dish';
+import { aNewsInfo } from '../../../testing/builders/news-info';
+import { FakeBackend } from '../../../testing/fake-backend';
+import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
+import { Dish } from '../../model/dish/dish';
 
 const BEST_DISHES = '/menu/meal/best';
 
 async function openMainPage(...bestDishes: Dish[]): Promise<FakeBackend> {
-  const {backend} = await renderApp('/main-site', {replies: replies => replies.on('GET', BEST_DISHES).reply(200, bestDishes)});
-  return backend;
+	const { backend } = await renderApp('/main-site', {
+		replies: (replies) => replies.on('GET', BEST_DISHES).reply(200, bestDishes),
+	});
+	return backend;
 }
 
 describe('Main page', () => {
-  afterEach(() => expectNoUnansweredRequests());
+	afterEach(() => expectNoUnansweredRequests());
 
-  it('shows the best dishes the backend sends', async () => {
-    await openMainPage(aDish({id: 1, name: 'Żurek'}), aDish({id: 2, name: 'Sernik'}));
+	it('shows the best dishes the backend sends', async () => {
+		await openMainPage(aDish({ id: 1, name: 'Żurek' }), aDish({ id: 2, name: 'Sernik' }));
 
-    const listed = ['Żurek', 'Sernik'].filter(name => screen.queryByText(name) !== null);
-    expect(listed).toEqual(['Żurek', 'Sernik']);
-  });
+		const listed = ['Żurek', 'Sernik'].filter((name) => screen.queryByText(name) !== null);
+		expect(listed).toEqual(['Żurek', 'Sernik']);
+	});
 
-  it('does not mark the best dishes as recommended', async () => {
-    await openMainPage(aDish({id: 1, name: 'Żurek', best: true}));
+	it('does not mark the best dishes as recommended', async () => {
+		await openMainPage(aDish({ id: 1, name: 'Żurek', best: true }));
 
-    const entry = screen.getAllByRole('listitem').find(item => within(item).queryByText('Żurek') !== null)!;
-    expect(within(entry).queryByText('polecane')).toBeNull();
-  });
+		const entry = screen.getAllByRole('listitem').find((item) => within(item).queryByText('Żurek') !== null)!;
+		expect(within(entry).queryByText('polecane')).toBeNull();
+	});
 
-  it('links to the menu, the reservation and the online order', async () => {
-    await openMainPage();
+	it('links to the menu, the reservation and the online order', async () => {
+		await openMainPage();
 
-    const targets = ['Zobacz menu', 'Zarezerwuj stolik', 'Zamów online']
-      .map(name => screen.getByRole('link', {name}).getAttribute('href'));
-    expect(targets).toEqual(['/menu#soup', '/reservation', '/order']);
-  });
+		const targets = ['Zobacz menu', 'Zarezerwuj stolik', 'Zamów online'].map((name) =>
+			screen.getByRole('link', { name }).getAttribute('href'),
+		);
+		expect(targets).toEqual(['/menu#soup', '/reservation', '/order']);
+	});
 
-  it('opens the news from the see-more link', async () => {
-    const user = userEvent.setup();
-    const backend = await openMainPage();
-    backend.on('GET', '/news/list/info?pageNr=0').reply(200, [aNewsInfo({title: 'Nowe menu zimowe'})]);
+	it('opens the news from the see-more link', async () => {
+		const user = userEvent.setup();
+		const backend = await openMainPage();
+		backend.on('GET', '/news/list/info?pageNr=0').reply(200, [aNewsInfo({ title: 'Nowe menu zimowe' })]);
 
-    await user.click(screen.getByRole('link', {name: 'Zobacz więcej'}));
-    await backend.settled();
+		await user.click(screen.getByRole('link', { name: 'Zobacz więcej' }));
+		await backend.settled();
 
-    expect(screen.queryByRole('link', {name: 'Czytaj więcej: Nowe menu zimowe'})).not.toBeNull();
-  });
+		expect(screen.queryByRole('link', { name: 'Czytaj więcej: Nowe menu zimowe' })).not.toBeNull();
+	});
 
-  it('leaves the decorative pictures out of what screen readers announce', async () => {
-    await openMainPage();
+	it('leaves the decorative pictures out of what screen readers announce', async () => {
+		await openMainPage();
 
-    expect(screen.queryByRole('heading', {name: 'Restaurant'})).not.toBeNull();
-    expect(screen.queryByRole('img', {name: 'food picture'})).toBeNull();
-    expect(screen.queryByRole('img', {name: 'Best Dishes image'})).toBeNull();
-  });
+		expect(screen.queryByRole('heading', { name: 'Restaurant' })).not.toBeNull();
+		expect(screen.queryByRole('img', { name: 'food picture' })).toBeNull();
+		expect(screen.queryByRole('img', { name: 'Best Dishes image' })).toBeNull();
+	});
 });

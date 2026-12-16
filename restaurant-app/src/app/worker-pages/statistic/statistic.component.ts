@@ -1,126 +1,144 @@
-import {AfterViewInit, ChangeDetectorRef, Component, Input, NgZone, OnDestroy, OnInit, ChangeDetectionStrategy} from '@angular/core';
-import {chosenRestaurantId} from '../../utility/chosen-restaurant';
-import {ChartGenerateDataOptions} from "../../model/chart/chart-generate-data-options";
-import {Chart} from "../../model/chart/chart";
-import {PeriodType} from "../../model/period-type";
-import {ChartType} from "../../model/chart/chart-type";
-import {OrderType} from "../../model/order-type";
-import {LegendPosition} from "@swimlane/ngx-charts";
-import {NgbCalendar, NgbDateAdapter} from "@ng-bootstrap/ng-bootstrap";
-import {NgbDateToStringAdapter} from "../../adapter/datepicker-string-adapter";
-import {ChartName} from "../../model/chart/chart-name";
-import {DateUtility} from "../../utility/date-utility";
+import {
+	AfterViewInit,
+	ChangeDetectorRef,
+	Component,
+	Input,
+	NgZone,
+	OnDestroy,
+	OnInit,
+	ChangeDetectionStrategy,
+} from '@angular/core';
+
+import { NgbCalendar, NgbDateAdapter } from '@ng-bootstrap/ng-bootstrap';
+import { LegendPosition } from '@swimlane/ngx-charts';
+
 import { GenerateChartOptions } from 'src/app/model/chart/generate-chart-options';
 import { StatisticService } from 'src/app/service/statistic.service';
 
+import { NgbDateToStringAdapter } from '../../adapter/datepicker-string-adapter';
+import { Chart } from '../../model/chart/chart';
+import { ChartGenerateDataOptions } from '../../model/chart/chart-generate-data-options';
+import { ChartName } from '../../model/chart/chart-name';
+import { ChartType } from '../../model/chart/chart-type';
+import { OrderType } from '../../model/order-type';
+import { PeriodType } from '../../model/period-type';
+import { chosenRestaurantId } from '../../utility/chosen-restaurant';
+import { DateUtility } from '../../utility/date-utility';
+
 @Component({
-    selector: 'app-statistic',
-    templateUrl: './statistic.component.html',
-    styleUrls: ['./statistic.component.scss'],
-    providers: [{ provide: NgbDateAdapter, useClass: NgbDateToStringAdapter }],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+	selector: 'app-statistic',
+	templateUrl: './statistic.component.html',
+	styleUrls: ['./statistic.component.scss'],
+	providers: [{ provide: NgbDateAdapter, useClass: NgbDateToStringAdapter }],
+	changeDetection: ChangeDetectionStrategy.Eager,
+	standalone: false,
 })
 export class StatisticComponent implements OnInit, AfterViewInit, OnDestroy {
-  @Input() set chartName(value: ChartName) {
-    this._chartName = value;
-    this.generateChart(this._chartName);
-  }
+	@Input() set chartName(value: ChartName) {
+		this._chartName = value;
+		this.generateChart(this._chartName);
+	}
 
-  @Input() periodOption!: boolean;
-  @Input() chartTypeOption!: boolean;
-  @Input() orderTypeOption!: boolean;
+	@Input() periodOption!: boolean;
+	@Input() chartTypeOption!: boolean;
+	@Input() orderTypeOption!: boolean;
 
-  @Input() set defaultChartType(value: ChartType) {
-    if (value !== null) {
-      this.chartOptionsValues.chartType = value;
-      this.selectedChartType = value;
-    }
-  }
+	@Input() set defaultChartType(value: ChartType) {
+		if (value !== null) {
+			this.chartOptionsValues.chartType = value;
+			this.selectedChartType = value;
+		}
+	}
 
-  chartOptionsValues: ChartGenerateDataOptions = {
-    periodType: PeriodType.DAY,
-    period: null,
-    chartType: ChartType.VERTICAL_BAR_CHART,
-    orderType: OrderType.ALL,
-  };
-  view!: [number, number];
-  monthArr = Array.from({length: 12}, (_, i) => i + 1);
-  yearArr = Array.from({length: 10}, (_, i) => new Date().getFullYear() - i);
-  periodType = PeriodType;
-  chartType = ChartType;
-  _chartName!: ChartName;
-  position = LegendPosition;
-  errors: Map<string, string> = new Map<string, string>();
-  observer?: ResizeObserver;
-  selectedChartType!: ChartType;
-  chartTypes!: ChartType[];
-  orderTypes = Object.values(OrderType);
-  chartData: Chart | null = null;
+	chartOptionsValues: ChartGenerateDataOptions = {
+		periodType: PeriodType.DAY,
+		period: null,
+		chartType: ChartType.VERTICAL_BAR_CHART,
+		orderType: OrderType.ALL,
+	};
+	view!: [number, number];
+	monthArr = Array.from({ length: 12 }, (_, i) => i + 1);
+	yearArr = Array.from({ length: 10 }, (_, i) => new Date().getFullYear() - i);
+	periodType = PeriodType;
+	chartType = ChartType;
+	_chartName!: ChartName;
+	position = LegendPosition;
+	errors: Map<string, string> = new Map<string, string>();
+	observer?: ResizeObserver;
+	selectedChartType!: ChartType;
+	chartTypes!: ChartType[];
+	orderTypes = Object.values(OrderType);
+	chartData: Chart | null = null;
 
-  constructor(private zone: NgZone, private cd: ChangeDetectorRef, calendar: NgbCalendar,
-              private statisticService: StatisticService) {
-    this.chartOptionsValues.period = DateUtility.mapNgbDateStructToDateString(calendar.getToday());
-  }
+	constructor(
+		private zone: NgZone,
+		private cd: ChangeDetectorRef,
+		calendar: NgbCalendar,
+		private statisticService: StatisticService,
+	) {
+		this.chartOptionsValues.period = DateUtility.mapNgbDateStructToDateString(calendar.getToday());
+	}
 
-  ngOnInit(): void {
-    let types = Object.values(ChartType);
-    let index = types.length - 1;
-    types.splice(index, 1);
-    this.chartTypes = types;
-  }
+	ngOnInit(): void {
+		let types = Object.values(ChartType);
+		let index = types.length - 1;
+		types.splice(index, 1);
+		this.chartTypes = types;
+	}
 
-  ngAfterViewInit() {
-    this.view = [this.getElementWidth('chart'), 400];
-    this.cd.detectChanges();
-    this.observer = new ResizeObserver(entries => {
-      this.zone.run(() => {
-        this.view = [entries[0].contentRect.width, 400];
-        this.cd.detectChanges();
-      });
-    });
-    const chart = document.getElementById('chart');
-    if (chart) {
-      this.observer.observe(chart);
-    }
-  }
+	ngAfterViewInit() {
+		this.view = [this.getElementWidth('chart'), 400];
+		this.cd.detectChanges();
+		this.observer = new ResizeObserver((entries) => {
+			this.zone.run(() => {
+				this.view = [entries[0].contentRect.width, 400];
+				this.cd.detectChanges();
+			});
+		});
+		const chart = document.getElementById('chart');
+		if (chart) {
+			this.observer.observe(chart);
+		}
+	}
 
-  ngOnDestroy() {
-    this.observer?.disconnect();
-  }
+	ngOnDestroy() {
+		this.observer?.disconnect();
+	}
 
-  getElementWidth(id: string) {
-    let element = document.getElementById(id);
-    if (element) {
-      return element.getBoundingClientRect().width;
-    } else
-      return 0;
-  }
+	getElementWidth(id: string) {
+		let element = document.getElementById(id);
+		if (element) {
+			return element.getBoundingClientRect().width;
+		} else return 0;
+	}
 
-  periodChanged() {
-    this.chartOptionsValues.period = null;
-  }
+	periodChanged() {
+		this.chartOptionsValues.period = null;
+	}
 
-  generateChart(chartName: ChartName) {
-    this.errors.clear();
-    this.selectedChartType = this.chartOptionsValues.chartType;
-    let options: GenerateChartOptions = {
-      periodType: this.chartOptionsValues.periodType,
-      period: this.chartOptionsValues.period,
-      placeId: chosenRestaurantId(),
-      chartName: chartName,
-      orderType: this.orderTypeOption ? this.chartOptionsValues.orderType : OrderType.ALL
-    };
-    this.statisticService.getStatistics(options).subscribe(data => {
-      this.chartData = data;
-    }, error => {
-      this.chartData = null;
-      this.errors = new Map(Object.entries(error.error));
-      console.error(error);
-    })
-  }
+	generateChart(chartName: ChartName) {
+		this.errors.clear();
+		this.selectedChartType = this.chartOptionsValues.chartType;
+		let options: GenerateChartOptions = {
+			periodType: this.chartOptionsValues.periodType,
+			period: this.chartOptionsValues.period,
+			placeId: chosenRestaurantId(),
+			chartName: chartName,
+			orderType: this.orderTypeOption ? this.chartOptionsValues.orderType : OrderType.ALL,
+		};
+		this.statisticService.getStatistics(options).subscribe(
+			(data) => {
+				this.chartData = data;
+			},
+			(error) => {
+				this.chartData = null;
+				this.errors = new Map(Object.entries(error.error));
+				console.error(error);
+			},
+		);
+	}
 
-  mapDataToBarOrPieChartData(data: Chart) {
-    return data.series;
-  }
+	mapDataToBarOrPieChartData(data: Chart) {
+		return data.series;
+	}
 }

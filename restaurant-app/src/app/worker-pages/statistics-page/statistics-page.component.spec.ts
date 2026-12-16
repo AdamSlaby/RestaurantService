@@ -1,23 +1,23 @@
-import {screen, within} from '@testing-library/angular';
+import { screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
-import {aRestaurantShortInfo} from '../../../testing/builders/restaurant-short-info';
-import {aSession, StoredSession} from '../../../testing/builders/session';
-import {FakeBackend} from '../../../testing/fake-backend';
-import {expectNoUnansweredRequests, renderApp} from '../../../testing/render-app';
+import { aRestaurantShortInfo } from '../../../testing/builders/restaurant-short-info';
+import { aSession, StoredSession } from '../../../testing/builders/session';
+import { FakeBackend } from '../../../testing/fake-backend';
+import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
 
 type User = ReturnType<typeof userEvent.setup>;
 
 interface StatisticsRequest {
-  periodType: string;
-  period: unknown;
-  placeId: unknown;
-  chartName: string;
-  orderType: string;
+	periodType: string;
+	period: unknown;
+	placeId: unknown;
+	chartName: string;
+	orderType: string;
 }
 
 const STATISTICS = '/order/statistic/';
-const MANAGER = aSession({role: 'manager', restaurantId: '1'});
+const MANAGER = aSession({ role: 'manager', restaurantId: '1' });
 
 const ORDERS_COMPARED = 'Liczba zamówień online w stosunku do liczby zamówień na miejscu';
 const INCOME_COMPARED = 'Przychód z zamówień online w stosunku do liczby zamówień na miejscu';
@@ -30,276 +30,304 @@ const ORDER_SIZES = 'Liczba zamówień pod względem liczby potraw w zamówieniu
 // The backend still names these two charts with the old wording.
 const DISH_INCOME_SENT = 'Zrobek ze sprzedanych poszczególnych potraw';
 const ORDER_SIZES_SENT = 'Ilość zamówień pod względem potraw w zamówienia';
-const TODAY = {year: 2026, month: 12, day: 10};
+const TODAY = { year: 2026, month: 12, day: 10 };
 
 const CHART = {
-  Xlabel: 'Typ zamówienia',
-  Ylabel: 'Liczba zamówień',
-  name: 'Liczba zamówień online w stosunku do liczby zamówień na miejscu',
-  series: [{name: 'Online', value: 12}, {name: 'W restauracji', value: 30}],
+	Xlabel: 'Typ zamówienia',
+	Ylabel: 'Liczba zamówień',
+	name: 'Liczba zamówień online w stosunku do liczby zamówień na miejscu',
+	series: [
+		{ name: 'Online', value: 12 },
+		{ name: 'W restauracji', value: 30 },
+	],
 };
 
 async function openStatisticsPage(session: StoredSession = MANAGER): Promise<FakeBackend> {
-  const {backend} = await renderApp('/admin/statistics', {
-    session,
-    today: TODAY,
-    replies: replies => {
-      replies.on('GET', '/restaurant/').reply(200, [aRestaurantShortInfo()]);
-      replies.on('POST', STATISTICS).reply(200, CHART);
-    },
-  });
-  return backend;
+	const { backend } = await renderApp('/admin/statistics', {
+		session,
+		today: TODAY,
+		replies: (replies) => {
+			replies.on('GET', '/restaurant/').reply(200, [aRestaurantShortInfo()]);
+			replies.on('POST', STATISTICS).reply(200, CHART);
+		},
+	});
+	return backend;
 }
 
 function requests(backend: FakeBackend): StatisticsRequest[] {
-  return backend.requests('POST', STATISTICS).map(request => request.body as StatisticsRequest);
+	return backend.requests('POST', STATISTICS).map((request) => request.body as StatisticsRequest);
 }
 
 function lastRequest(backend: FakeBackend): StatisticsRequest {
-  const all = requests(backend);
-  return all[all.length - 1];
+	const all = requests(backend);
+	return all[all.length - 1];
 }
 
 async function choose(user: User, listName: string, option: string): Promise<void> {
-  const list = screen.getByRole('combobox', {name: listName});
-  await user.selectOptions(list, within(list).getByRole('option', {name: option}));
+	const list = screen.getByRole('combobox', { name: listName });
+	await user.selectOptions(list, within(list).getByRole('option', { name: option }));
 }
 
 async function chooseChart(user: User, backend: FakeBackend, chart: string): Promise<void> {
-  await choose(user, 'Wybierz wykres', chart);
-  await backend.settled();
+	await choose(user, 'Wybierz wykres', chart);
+	await backend.settled();
 }
 
 async function choosePeriod(user: User, period: string): Promise<void> {
-  await choose(user, 'Okres:', period);
+	await choose(user, 'Okres:', period);
 }
 
 async function generate(user: User, backend: FakeBackend): Promise<void> {
-  await user.click(screen.getByRole('button', {name: 'Generuj wykres'}));
-  await backend.settled();
+	await user.click(screen.getByRole('button', { name: 'Generuj wykres' }));
+	await backend.settled();
 }
 
 function chosenIn(name: string): string | undefined {
-  return within(screen.getByRole('combobox', {name})).getByRole('option', {selected: true}).textContent?.trim();
+	return within(screen.getByRole('combobox', { name })).getByRole('option', { selected: true }).textContent?.trim();
 }
 
 /** Each chart, the chart type its list starts on (null when it has none) and whether it offers the order type. */
 const CHART_FILTERS: [string, string | null, boolean][] = [
-  [ORDERS_COMPARED, 'Wykres kołowy', false],
-  [INCOME_COMPARED, 'Wykres kołowy', false],
-  [PAYMENT_METHODS, 'Wykres kolumnowy', false],
-  [ORDERS_BY_HOUR, null, true],
-  [DISHES_SOLD, 'Wykres kolumnowy', true],
-  [DISH_INCOME, 'Wykres kolumnowy', true],
-  [COMPLETION_TIME, null, true],
-  [ORDER_SIZES, 'Wykres kolumnowy', true],
+	[ORDERS_COMPARED, 'Wykres kołowy', false],
+	[INCOME_COMPARED, 'Wykres kołowy', false],
+	[PAYMENT_METHODS, 'Wykres kolumnowy', false],
+	[ORDERS_BY_HOUR, null, true],
+	[DISHES_SOLD, 'Wykres kolumnowy', true],
+	[DISH_INCOME, 'Wykres kolumnowy', true],
+	[COMPLETION_TIME, null, true],
+	[ORDER_SIZES, 'Wykres kolumnowy', true],
 ];
 
 describe('Statistics page', () => {
-  afterEach(() => expectNoUnansweredRequests());
+	afterEach(() => expectNoUnansweredRequests());
 
-  it('names the day field and its calendar button', async () => {
-    await openStatisticsPage();
+	it('names the day field and its calendar button', async () => {
+		await openStatisticsPage();
 
-    expect(screen.queryByRole('textbox', {name: 'Dzień'})).not.toBeNull();
-    expect(screen.queryByRole('button', {name: 'Wybierz dzień'})).not.toBeNull();
-  });
+		expect(screen.queryByRole('textbox', { name: 'Dzień' })).not.toBeNull();
+		expect(screen.queryByRole('button', { name: 'Wybierz dzień' })).not.toBeNull();
+	});
 
-  it('names the month and year lists', async () => {
-    const user = userEvent.setup();
-    await openStatisticsPage();
+	it('names the month and year lists', async () => {
+		const user = userEvent.setup();
+		await openStatisticsPage();
 
-    await choosePeriod(user, 'Miesiąc');
-    const month = screen.queryByRole('combobox', {name: 'Miesiąc'});
-    await choosePeriod(user, 'Rok');
-    const year = screen.queryByRole('combobox', {name: 'Rok'});
+		await choosePeriod(user, 'Miesiąc');
+		const month = screen.queryByRole('combobox', { name: 'Miesiąc' });
+		await choosePeriod(user, 'Rok');
+		const year = screen.queryByRole('combobox', { name: 'Rok' });
 
-    expect([month, year]).not.toContain(null);
-  });
+		expect([month, year]).not.toContain(null);
+	});
 
-  it('asks for the first chart of the restaurant\'s orders of all types by day when it opens', async () => {
-    const backend = await openStatisticsPage();
+	it("asks for the first chart of the restaurant's orders of all types by day when it opens", async () => {
+		const backend = await openStatisticsPage();
 
-    const [{period, ...request}] = requests(backend);
-    expect(requests(backend).length).toBe(1);
-    expect(request).toEqual({periodType: 'Dzień', placeId: '1', chartName: ORDERS_COMPARED, orderType: 'Wszystkie'});
-  });
+		const [{ period, ...request }] = requests(backend);
+		expect(requests(backend).length).toBe(1);
+		expect(request).toEqual({
+			periodType: 'Dzień',
+			placeId: '1',
+			chartName: ORDERS_COMPARED,
+			orderType: 'Wszystkie',
+		});
+	});
 
-  it('asks for today\'s date as a calendar day when it opens', async () => {
-    const backend = await openStatisticsPage();
+	it("asks for today's date as a calendar day when it opens", async () => {
+		const backend = await openStatisticsPage();
 
-    expect(requests(backend).map(request => request.period)).toEqual(['Thu, 10 Dec 2026 00:00:00 GMT']);
-  });
+		expect(requests(backend).map((request) => request.period)).toEqual(['Thu, 10 Dec 2026 00:00:00 GMT']);
+	});
 
-  it('shows today\'s date in the day field when it opens, in every timezone', async () => {
-    await openStatisticsPage();
+	it("shows today's date in the day field when it opens, in every timezone", async () => {
+		await openStatisticsPage();
 
-    expect((screen.getByRole('textbox', {name: 'Dzień'}) as HTMLInputElement).value).toBe('2026-12-10');
-  });
+		expect((screen.getByRole('textbox', { name: 'Dzień' }) as HTMLInputElement).value).toBe('2026-12-10');
+	});
 
-  it('draws the first chart as a pie chart when it opens', async () => {
-    await openStatisticsPage();
+	it('draws the first chart as a pie chart when it opens', async () => {
+		await openStatisticsPage();
 
-    expect(screen.queryByRole('figure', {name: `Wykres kołowy: ${CHART.name}`})).not.toBeNull();
-  });
+		expect(screen.queryByRole('figure', { name: `Wykres kołowy: ${CHART.name}` })).not.toBeNull();
+	});
 
-  it('draws the chart in the chosen chart type', async () => {
-    const user = userEvent.setup();
-    const backend = await openStatisticsPage();
+	it('draws the chart in the chosen chart type', async () => {
+		const user = userEvent.setup();
+		const backend = await openStatisticsPage();
 
-    await choose(user, 'Typ wykresu', 'Wykres kolumnowy');
-    await generate(user, backend);
+		await choose(user, 'Typ wykresu', 'Wykres kolumnowy');
+		await generate(user, backend);
 
-    expect(screen.queryByRole('figure', {name: `Wykres kolumnowy: ${CHART.name}`})).not.toBeNull();
-  });
+		expect(screen.queryByRole('figure', { name: `Wykres kolumnowy: ${CHART.name}` })).not.toBeNull();
+	});
 
-  it('asks for the statistics of all restaurants when an admin sees all restaurants', async () => {
-    const backend = await openStatisticsPage(aSession({role: 'admin', restaurantId: 'null'}));
+	it('asks for the statistics of all restaurants when an admin sees all restaurants', async () => {
+		const backend = await openStatisticsPage(aSession({ role: 'admin', restaurantId: 'null' }));
 
-    expect(requests(backend).map(request => request.placeId)).toEqual([null]);
-  });
+		expect(requests(backend).map((request) => request.placeId)).toEqual([null]);
+	});
 
-  it('shows the name the backend gives the chart above it', async () => {
-    const user = userEvent.setup();
-    const backend = await openStatisticsPage();
-    backend.on('POST', STATISTICS).reply(200, {...CHART, name: 'Średni czas dostaw zamówień w zależności od liczby posiłków'});
+	it('shows the name the backend gives the chart above it', async () => {
+		const user = userEvent.setup();
+		const backend = await openStatisticsPage();
+		backend
+			.on('POST', STATISTICS)
+			.reply(200, { ...CHART, name: 'Średni czas dostaw zamówień w zależności od liczby posiłków' });
 
-    await chooseChart(user, backend, COMPLETION_TIME);
+		await chooseChart(user, backend, COMPLETION_TIME);
 
-    expect(screen.queryByRole('heading', {name: 'Średni czas dostaw zamówień w zależności od liczby posiłków'})).not.toBeNull();
-  });
+		expect(
+			screen.queryByRole('heading', { name: 'Średni czas dostaw zamówień w zależności od liczby posiłków' }),
+		).not.toBeNull();
+	});
 
-  it('asks for a chart when it is chosen', async () => {
-    const user = userEvent.setup();
-    const backend = await openStatisticsPage();
+	it('asks for a chart when it is chosen', async () => {
+		const user = userEvent.setup();
+		const backend = await openStatisticsPage();
 
-    await chooseChart(user, backend, ORDERS_BY_HOUR);
+		await chooseChart(user, backend, ORDERS_BY_HOUR);
 
-    expect(lastRequest(backend).chartName).toBe(ORDERS_BY_HOUR);
-  });
+		expect(lastRequest(backend).chartName).toBe(ORDERS_BY_HOUR);
+	});
 
-  CHART_FILTERS.forEach(([chart, chartType, orderType]) => {
-    it(`offers ${chartType ?? 'no chart type'} and ${orderType ? 'the' : 'no'} order type for "${chart}"`, async () => {
-      const user = userEvent.setup();
-      const backend = await openStatisticsPage();
+	CHART_FILTERS.forEach(([chart, chartType, orderType]) => {
+		it(`offers ${chartType ?? 'no chart type'} and ${orderType ? 'the' : 'no'} order type for "${chart}"`, async () => {
+			const user = userEvent.setup();
+			const backend = await openStatisticsPage();
 
-      await chooseChart(user, backend, ORDERS_BY_HOUR);
-      await chooseChart(user, backend, chart);
+			await chooseChart(user, backend, ORDERS_BY_HOUR);
+			await chooseChart(user, backend, chart);
 
-      const shownChartType = screen.queryByRole('combobox', {name: 'Typ wykresu'}) ? chosenIn('Typ wykresu') : null;
-      expect([shownChartType, screen.queryByRole('combobox', {name: 'Typ zamówienia'}) !== null]).toEqual([chartType, orderType]);
-    });
-  });
+			const shownChartType = screen.queryByRole('combobox', { name: 'Typ wykresu' })
+				? chosenIn('Typ wykresu')
+				: null;
+			expect([shownChartType, screen.queryByRole('combobox', { name: 'Typ zamówienia' }) !== null]).toEqual([
+				chartType,
+				orderType,
+			]);
+		});
+	});
 
-  it('asks for the picked day as a calendar day', async () => {
-    const user = userEvent.setup();
-    const backend = await openStatisticsPage();
+	it('asks for the picked day as a calendar day', async () => {
+		const user = userEvent.setup();
+		const backend = await openStatisticsPage();
 
-    await user.clear(screen.getByRole('textbox', {name: 'Dzień'}));
-    await user.type(screen.getByRole('textbox', {name: 'Dzień'}), '2026-12-14');
-    await generate(user, backend);
+		await user.clear(screen.getByRole('textbox', { name: 'Dzień' }));
+		await user.type(screen.getByRole('textbox', { name: 'Dzień' }), '2026-12-14');
+		await generate(user, backend);
 
-    expect(lastRequest(backend)).toEqual({
-      periodType: 'Dzień', period: 'Mon, 14 Dec 2026 00:00:00 GMT', placeId: '1', chartName: ORDERS_COMPARED, orderType: 'Wszystkie',
-    });
-  });
+		expect(lastRequest(backend)).toEqual({
+			periodType: 'Dzień',
+			period: 'Mon, 14 Dec 2026 00:00:00 GMT',
+			placeId: '1',
+			chartName: ORDERS_COMPARED,
+			orderType: 'Wszystkie',
+		});
+	});
 
-  it('shows the day picked in the calendar in every timezone', async () => {
-    const user = userEvent.setup();
-    await openStatisticsPage();
+	it('shows the day picked in the calendar in every timezone', async () => {
+		const user = userEvent.setup();
+		await openStatisticsPage();
 
-    await user.click(screen.getByRole('button', {name: 'Wybierz dzień'}));
-    await user.click(screen.getByRole('gridcell', {name: 'poniedziałek, 14 grudnia 2026'}));
+		await user.click(screen.getByRole('button', { name: 'Wybierz dzień' }));
+		await user.click(screen.getByRole('gridcell', { name: 'poniedziałek, 14 grudnia 2026' }));
 
-    expect((screen.getByRole('textbox', {name: 'Dzień'}) as HTMLInputElement).value).toBe('2026-12-14');
-  });
+		expect((screen.getByRole('textbox', { name: 'Dzień' }) as HTMLInputElement).value).toBe('2026-12-14');
+	});
 
-  it('asks for the chosen month', async () => {
-    const user = userEvent.setup();
-    const backend = await openStatisticsPage();
+	it('asks for the chosen month', async () => {
+		const user = userEvent.setup();
+		const backend = await openStatisticsPage();
 
-    await choosePeriod(user, 'Miesiąc');
-    await choose(user, 'Miesiąc', 'Marzec');
-    await generate(user, backend);
+		await choosePeriod(user, 'Miesiąc');
+		await choose(user, 'Miesiąc', 'Marzec');
+		await generate(user, backend);
 
-    expect([lastRequest(backend).periodType, lastRequest(backend).period]).toEqual(['Miesiąc', 3]);
-  });
+		expect([lastRequest(backend).periodType, lastRequest(backend).period]).toEqual(['Miesiąc', 3]);
+	});
 
-  it('asks for the chosen year', async () => {
-    const user = userEvent.setup();
-    const backend = await openStatisticsPage();
+	it('asks for the chosen year', async () => {
+		const user = userEvent.setup();
+		const backend = await openStatisticsPage();
 
-    await choosePeriod(user, 'Rok');
-    await choose(user, 'Rok', '2025');
-    await generate(user, backend);
+		await choosePeriod(user, 'Rok');
+		await choose(user, 'Rok', '2025');
+		await generate(user, backend);
 
-    expect([lastRequest(backend).periodType, lastRequest(backend).period]).toEqual(['Rok', 2025]);
-  });
+		expect([lastRequest(backend).periodType, lastRequest(backend).period]).toEqual(['Rok', 2025]);
+	});
 
-  it('asks for the chosen order type', async () => {
-    const user = userEvent.setup();
-    const backend = await openStatisticsPage();
-    await chooseChart(user, backend, DISHES_SOLD);
+	it('asks for the chosen order type', async () => {
+		const user = userEvent.setup();
+		const backend = await openStatisticsPage();
+		await chooseChart(user, backend, DISHES_SOLD);
 
-    await choose(user, 'Typ zamówienia', 'Online');
-    await generate(user, backend);
+		await choose(user, 'Typ zamówienia', 'Online');
+		await generate(user, backend);
 
-    expect([lastRequest(backend).chartName, lastRequest(backend).orderType]).toEqual([DISHES_SOLD, 'Online']);
-  });
+		expect([lastRequest(backend).chartName, lastRequest(backend).orderType]).toEqual([DISHES_SOLD, 'Online']);
+	});
 
-  it('shows the backend\'s message under the period', async () => {
-    const user = userEvent.setup();
-    const backend = await openStatisticsPage();
-    backend.on('POST', STATISTICS).reply(400, {period: 'Okres nie może być pusty'});
+	it("shows the backend's message under the period", async () => {
+		const user = userEvent.setup();
+		const backend = await openStatisticsPage();
+		backend.on('POST', STATISTICS).reply(400, { period: 'Okres nie może być pusty' });
 
-    await choosePeriod(user, 'Miesiąc');
-    await generate(user, backend);
+		await choosePeriod(user, 'Miesiąc');
+		await generate(user, backend);
 
-    expect(lastRequest(backend).period).toBeNull();
-    expect(screen.queryByText('Okres nie może być pusty')).not.toBeNull();
-  });
+		expect(lastRequest(backend).period).toBeNull();
+		expect(screen.queryByText('Okres nie może być pusty')).not.toBeNull();
+	});
 
-  it('asks for all order types for a chart that hides the order type', async () => {
-    const user = userEvent.setup();
-    const backend = await openStatisticsPage();
-    await chooseChart(user, backend, DISHES_SOLD);
-    await choose(user, 'Typ zamówienia', 'Online');
+	it('asks for all order types for a chart that hides the order type', async () => {
+		const user = userEvent.setup();
+		const backend = await openStatisticsPage();
+		await chooseChart(user, backend, DISHES_SOLD);
+		await choose(user, 'Typ zamówienia', 'Online');
 
-    await chooseChart(user, backend, PAYMENT_METHODS);
+		await chooseChart(user, backend, PAYMENT_METHODS);
 
-    expect([lastRequest(backend).chartName, lastRequest(backend).orderType]).toEqual([PAYMENT_METHODS, 'Wszystkie']);
-  });
+		expect([lastRequest(backend).chartName, lastRequest(backend).orderType]).toEqual([
+			PAYMENT_METHODS,
+			'Wszystkie',
+		]);
+	});
 
-  it('shows corrected chart names and sends the names the backend knows', async () => {
-    const user = userEvent.setup();
-    const backend = await openStatisticsPage();
+	it('shows corrected chart names and sends the names the backend knows', async () => {
+		const user = userEvent.setup();
+		const backend = await openStatisticsPage();
 
-    await chooseChart(user, backend, DISH_INCOME);
-    await chooseChart(user, backend, ORDER_SIZES);
+		await chooseChart(user, backend, DISH_INCOME);
+		await chooseChart(user, backend, ORDER_SIZES);
 
-    expect(requests(backend).slice(1).map(request => request.chartName)).toEqual([DISH_INCOME_SENT, ORDER_SIZES_SENT]);
-  });
+		expect(
+			requests(backend)
+				.slice(1)
+				.map((request) => request.chartName),
+		).toEqual([DISH_INCOME_SENT, ORDER_SIZES_SENT]);
+	});
 
-  it('asks for the restaurant chosen in the top bar, without a restaurant field of its own', async () => {
-    const user = userEvent.setup();
-    const backend = await openStatisticsPage();
+	it('asks for the restaurant chosen in the top bar, without a restaurant field of its own', async () => {
+		const user = userEvent.setup();
+		const backend = await openStatisticsPage();
 
-    await generate(user, backend);
+		await generate(user, backend);
 
-    expect(screen.queryByLabelText('Identyfikator restauracji')).toBeNull();
-    expect(requests(backend).map(request => request.placeId)).toEqual(['1', '1']);
-  });
+		expect(screen.queryByLabelText('Identyfikator restauracji')).toBeNull();
+		expect(requests(backend).map((request) => request.placeId)).toEqual(['1', '1']);
+	});
 
-  it('clears the previous chart when a request fails', async () => {
-    const user = userEvent.setup();
-    const backend = await openStatisticsPage();
-    backend.on('POST', STATISTICS).reply(400, {period: 'Okres nie może być pusty'});
+	it('clears the previous chart when a request fails', async () => {
+		const user = userEvent.setup();
+		const backend = await openStatisticsPage();
+		backend.on('POST', STATISTICS).reply(400, { period: 'Okres nie może być pusty' });
 
-    await choosePeriod(user, 'Miesiąc');
-    await generate(user, backend);
+		await choosePeriod(user, 'Miesiąc');
+		await generate(user, backend);
 
-    expect(screen.queryByText('Okres nie może być pusty')).not.toBeNull();
-    expect(screen.queryByRole('heading', {name: CHART.name})).toBeNull();
-    expect(screen.queryByRole('figure')).toBeNull();
-  });
+		expect(screen.queryByText('Okres nie może być pusty')).not.toBeNull();
+		expect(screen.queryByRole('heading', { name: CHART.name })).toBeNull();
+		expect(screen.queryByRole('figure')).toBeNull();
+	});
 });

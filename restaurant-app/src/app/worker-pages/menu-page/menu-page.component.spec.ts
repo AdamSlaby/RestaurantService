@@ -1,164 +1,189 @@
-import {screen, within} from '@testing-library/angular';
+import { screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
-import {answerDashboard} from '../../../testing/dashboard';
-import {aMealInfo, aMealShortInfo, aMenuView, anIngredientView} from '../../../testing/builders/meal';
-import {aRestaurantShortInfo} from '../../../testing/builders/restaurant-short-info';
-import {aSession} from '../../../testing/builders/session';
-import {FakeBackend} from '../../../testing/fake-backend';
-import {currentPage, pageEntry} from '../../../testing/pagination';
-import {expectNoUnansweredRequests, renderApp} from '../../../testing/render-app';
+import { aMealInfo, aMealShortInfo, aMenuView, anIngredientView } from '../../../testing/builders/meal';
+import { aRestaurantShortInfo } from '../../../testing/builders/restaurant-short-info';
+import { aSession } from '../../../testing/builders/session';
+import { answerDashboard } from '../../../testing/dashboard';
+import { FakeBackend } from '../../../testing/fake-backend';
+import { currentPage, pageEntry } from '../../../testing/pagination';
+import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
 
 type User = ReturnType<typeof userEvent.setup>;
 
 const MEAL_LIST = '/menu/meal/list';
-const ZUREK = aMealShortInfo({id: 1, type: 'Zupy', name: 'Żurek', price: 18.5});
-const PIEROGI = aMealShortInfo({id: 2, type: 'Dania główne', name: 'Pierogi ruskie', price: 24});
+const ZUREK = aMealShortInfo({ id: 1, type: 'Zupy', name: 'Żurek', price: 18.5 });
+const PIEROGI = aMealShortInfo({ id: 2, type: 'Dania główne', name: 'Pierogi ruskie', price: 24 });
 
-const FIRST_REQUEST = {typeId: null, sortEvent: null, pageNr: 0};
-const PRICE_SORT = {column: 'price', direction: 0};
+const FIRST_REQUEST = { typeId: null, sortEvent: null, pageNr: 0 };
+const PRICE_SORT = { column: 'price', direction: 0 };
 
-const WINTER_WITH_PIEROGI = aMenuView({id: 1, season: 'Zima', mealMap: {'Zupy': [{id: 1, name: 'Żurek'}], 'Dania główne': [{id: 2, name: 'Pierogi ruskie'}]}});
+const WINTER_WITH_PIEROGI = aMenuView({
+	id: 1,
+	season: 'Zima',
+	mealMap: { Zupy: [{ id: 1, name: 'Żurek' }], 'Dania główne': [{ id: 2, name: 'Pierogi ruskie' }] },
+});
 
 const MENUS = [
-  aMenuView({id: 1, season: 'Zima', mealMap: {Zupy: [{id: 1, name: 'Żurek'}]}}),
-  aMenuView({id: 2, season: 'Wiosna'}),
-  aMenuView({id: 3, season: 'Lato'}),
-  aMenuView({id: 4, season: 'Jesień'}),
+	aMenuView({ id: 1, season: 'Zima', mealMap: { Zupy: [{ id: 1, name: 'Żurek' }] } }),
+	aMenuView({ id: 2, season: 'Wiosna' }),
+	aMenuView({ id: 3, season: 'Lato' }),
+	aMenuView({ id: 4, season: 'Jesień' }),
 ];
 
 async function openMenuPage(totalElements = 2): Promise<FakeBackend> {
-  const {backend} = await renderApp('/admin/menu', {
-    session: aSession({role: 'admin', restaurantId: 'null'}),
-    replies: replies => {
-      replies.on('GET', '/restaurant/').reply(200, [aRestaurantShortInfo()]);
-      replies.on('GET', '/menu/ingredient/').reply(200, [{id: 1, name: 'Mąka'}, {id: 2, name: 'Ziemniaki'}]);
-      replies.on('POST', MEAL_LIST).reply(200, {totalElements, meals: [ZUREK, PIEROGI]});
-      replies.on('GET', '/menu/all').reply(200, MENUS);
-      replies.on('GET', '/menu/type/').reply(200, [{id: 1, name: 'Zupy'}, {id: 2, name: 'Dania główne'}]);
-      replies.on('GET', '/menu/unit/').reply(200, [{id: 1, name: 'g'}, {id: 2, name: 'ml'}]);
-    },
-  });
-  return backend;
+	const { backend } = await renderApp('/admin/menu', {
+		session: aSession({ role: 'admin', restaurantId: 'null' }),
+		replies: (replies) => {
+			replies.on('GET', '/restaurant/').reply(200, [aRestaurantShortInfo()]);
+			replies.on('GET', '/menu/ingredient/').reply(200, [
+				{ id: 1, name: 'Mąka' },
+				{ id: 2, name: 'Ziemniaki' },
+			]);
+			replies.on('POST', MEAL_LIST).reply(200, { totalElements, meals: [ZUREK, PIEROGI] });
+			replies.on('GET', '/menu/all').reply(200, MENUS);
+			replies.on('GET', '/menu/type/').reply(200, [
+				{ id: 1, name: 'Zupy' },
+				{ id: 2, name: 'Dania główne' },
+			]);
+			replies.on('GET', '/menu/unit/').reply(200, [
+				{ id: 1, name: 'g' },
+				{ id: 2, name: 'ml' },
+			]);
+		},
+	});
+	return backend;
 }
 
 async function openMealDialog(user: User): Promise<FakeBackend> {
-  const backend = await openMenuPage();
-  backend.on('GET', '/menu/meal/info/1').reply(200, aMealInfo({
-    ingredients: [anIngredientView({id: 1, name: 'Mąka'}), anIngredientView({id: 2, name: 'Ziemniaki', amount: 200})],
-  }));
-  await user.click(screen.getByRole('button', {name: 'Edytuj: Żurek'}));
-  await backend.settled();
-  return backend;
+	const backend = await openMenuPage();
+	backend.on('GET', '/menu/meal/info/1').reply(
+		200,
+		aMealInfo({
+			ingredients: [
+				anIngredientView({ id: 1, name: 'Mąka' }),
+				anIngredientView({ id: 2, name: 'Ziemniaki', amount: 200 }),
+			],
+		}),
+	);
+	await user.click(screen.getByRole('button', { name: 'Edytuj: Żurek' }));
+	await backend.settled();
+	return backend;
 }
 
 /** The part of the page under a season menu's heading. */
 function seasonMenu(heading: string): ReturnType<typeof within> {
-  return within(screen.getByRole('heading', {name: heading}).parentElement!);
+	return within(screen.getByRole('heading', { name: heading }).parentElement!);
 }
 
 function bodies(backend: FakeBackend): unknown[] {
-  return backend.requests('POST', MEAL_LIST).map(request => request.body);
+	return backend.requests('POST', MEAL_LIST).map((request) => request.body);
 }
 
 function lastBody(backend: FakeBackend): unknown {
-  const all = bodies(backend);
-  return all[all.length - 1];
+	const all = bodies(backend);
+	return all[all.length - 1];
 }
 
 async function goToPage(user: User, backend: FakeBackend, page: string): Promise<void> {
-  await user.click(pageEntry(page));
-  await backend.settled();
+	await user.click(pageEntry(page));
+	await backend.settled();
 }
 
 async function sortByPrice(user: User, backend: FakeBackend): Promise<void> {
-  await user.click(screen.getByRole('columnheader', {name: 'Cena'}));
-  await backend.settled();
+	await user.click(screen.getByRole('columnheader', { name: 'Cena' }));
+	await backend.settled();
 }
 
 async function confirmRemoval(user: User, backend: FakeBackend): Promise<void> {
-  await user.click(screen.getByRole('button', {name: 'Usuń: Żurek'}));
-  await user.click(screen.getByRole('button', {name: 'Tak'}));
-  await backend.settled();
+	await user.click(screen.getByRole('button', { name: 'Usuń: Żurek' }));
+	await user.click(screen.getByRole('button', { name: 'Tak' }));
+	await backend.settled();
 }
 
 const ADD_MEAL = '/menu/meal/';
 const UPDATE_MEAL = '/menu/meal/1';
-const PICTURE = new File(['jpg'], 'barszcz.jpg', {type: 'image/jpeg'});
+const PICTURE = new File(['jpg'], 'barszcz.jpg', { type: 'image/jpeg' });
 
 function dialog(): ReturnType<typeof within> {
-  return within(screen.getByRole('dialog'));
+	return within(screen.getByRole('dialog'));
 }
 
 async function openNewMealDialog(user: User): Promise<FakeBackend> {
-  const backend = await openMenuPage();
-  await user.click(screen.getByRole('button', {name: 'Dodaj nowy posiłek'}));
-  return backend;
+	const backend = await openMenuPage();
+	await user.click(screen.getByRole('button', { name: 'Dodaj nowy posiłek' }));
+	return backend;
 }
 
 interface MealValues {
-  type: string;
-  name: string;
-  price: string;
+	type: string;
+	name: string;
+	price: string;
 }
 
 /** Fills the meal's own fields; an empty value leaves the field as it is. */
 async function fillMeal(user: User, values: MealValues): Promise<void> {
-  if (values.type !== '') {
-    const types = dialog().getByRole('combobox', {name: 'Typ posiłku'});
-    await user.selectOptions(types, within(types).getByRole('option', {name: values.type}));
-  }
-  if (values.name !== '') {
-    await user.type(dialog().getByLabelText('Nazwa posiłku'), values.name);
-  }
-  if (values.price !== '') {
-    await user.type(dialog().getByLabelText('Cena posiłku'), values.price);
-  }
+	if (values.type !== '') {
+		const types = dialog().getByRole('combobox', { name: 'Typ posiłku' });
+		await user.selectOptions(types, within(types).getByRole('option', { name: values.type }));
+	}
+	if (values.name !== '') {
+		await user.type(dialog().getByLabelText('Nazwa posiłku'), values.name);
+	}
+	if (values.price !== '') {
+		await user.type(dialog().getByLabelText('Cena posiłku'), values.price);
+	}
 }
 
 /** Adds an ingredient row and fills it; the unit stays the first one, g. */
 async function addIngredient(user: User, name: string, amount: string): Promise<void> {
-  await user.click(dialog().getByRole('button', {name: 'Dodaj składnik'}));
-  const nameField = dialog().getAllByPlaceholderText('Wpisz nazwę składnika').pop()!;
-  const amountField = dialog().getAllByPlaceholderText('Wpisz ilość składnika').pop()!;
-  await user.type(nameField, name);
-  await user.clear(amountField);
-  await user.type(amountField, amount);
+	await user.click(dialog().getByRole('button', { name: 'Dodaj składnik' }));
+	const nameField = dialog().getAllByPlaceholderText('Wpisz nazwę składnika').pop()!;
+	const amountField = dialog().getAllByPlaceholderText('Wpisz ilość składnika').pop()!;
+	await user.type(nameField, name);
+	await user.clear(amountField);
+	await user.type(amountField, amount);
 }
 
 async function saveMeal(user: User, backend: FakeBackend): Promise<void> {
-  await user.click(dialog().getByRole('button', {name: 'Zapisz'}));
-  await backend.settled();
+	await user.click(dialog().getByRole('button', { name: 'Zapisz' }));
+	await backend.settled();
 }
 
 function valuesOf(placeholder: string): string[] {
-  return dialog().getAllByPlaceholderText(placeholder).map((field: HTMLElement) => (field as HTMLInputElement).value);
+	return dialog()
+		.getAllByPlaceholderText(placeholder)
+		.map((field: HTMLElement) => (field as HTMLInputElement).value);
 }
 
 /** The multipart fields a request carried; a file shows as `file <name>`. */
 function fieldsOf(body: unknown): Record<string, string> {
-  const fields: Record<string, string> = {};
-  (body as FormData).forEach((value, name) => fields[name] = value instanceof File ? `file ${value.name}` : value);
-  return fields;
+	const fields: Record<string, string> = {};
+	(body as FormData).forEach((value, name) => (fields[name] = value instanceof File ? `file ${value.name}` : value));
+	return fields;
 }
 
 function sent(backend: FakeBackend, method: 'POST' | 'PATCH', path: string): Record<string, string>[] {
-  return backend.requests(method, path).map(request => fieldsOf(request.body));
+	return backend.requests(method, path).map((request) => fieldsOf(request.body));
 }
 
-const NEW_MEAL: MealValues = {type: 'Zupy', name: 'Barszcz', price: '15'};
+const NEW_MEAL: MealValues = { type: 'Zupy', name: 'Barszcz', price: '15' };
 
 interface MealRule {
-  problem: string;
-  values: MealValues;
-  message: string;
+	problem: string;
+	values: MealValues;
+	message: string;
 }
 
 const MEAL_RULES: MealRule[] = [
-  {problem: 'the type is missing', values: {...NEW_MEAL, type: ''}, message: 'Typ posiłku jest wymagany'},
-  {problem: 'the name is missing', values: {...NEW_MEAL, name: ''}, message: 'Nazwa posiłku jest wymagana'},
-  {problem: 'the price is missing', values: {...NEW_MEAL, price: ''}, message: 'Cena posiłku jest wymagana'},
-  {problem: 'the price is negative', values: {...NEW_MEAL, price: '-1'}, message: 'Cena posiłku musi być liczbą dodatnią'},
+	{ problem: 'the type is missing', values: { ...NEW_MEAL, type: '' }, message: 'Typ posiłku jest wymagany' },
+	{ problem: 'the name is missing', values: { ...NEW_MEAL, name: '' }, message: 'Nazwa posiłku jest wymagana' },
+	{ problem: 'the price is missing', values: { ...NEW_MEAL, price: '' }, message: 'Cena posiłku jest wymagana' },
+	{
+		problem: 'the price is negative',
+		values: { ...NEW_MEAL, price: '-1' },
+		message: 'Cena posiłku musi być liczbą dodatnią',
+	},
 ];
 
 const TYPES = '/menu/type/';
@@ -166,704 +191,756 @@ const MENU = '/menu/';
 const TAKEN = 'Posiłek już został dodany do danego menu.';
 
 async function openTypesDialog(user: User): Promise<FakeBackend> {
-  const backend = await openMenuPage();
-  await user.click(screen.getByRole('button', {name: 'Dodaj nowy typ dań'}));
-  return backend;
+	const backend = await openMenuPage();
+	await user.click(screen.getByRole('button', { name: 'Dodaj nowy typ dań' }));
+	return backend;
 }
 
 /** The open panel of a type in a season menu. */
 function panel(heading: string, type: string): ReturnType<typeof within> {
-  return within(seasonMenu(heading).getByRole('region', {name: type}));
+	return within(seasonMenu(heading).getByRole('region', { name: type }));
 }
 
 async function addToMenu(user: User, backend: FakeBackend, heading: string, type: string, meal: string): Promise<void> {
-  await openPanel(user, heading, type);
-  await user.type(panel(heading, type).getByPlaceholderText('Nazwa lub id potrawy'), meal);
-  await user.click(panel(heading, type).getByRole('button', {name: `Dodaj do menu: ${type}`}));
-  await backend.settled();
+	await openPanel(user, heading, type);
+	await user.type(panel(heading, type).getByPlaceholderText('Nazwa lub id potrawy'), meal);
+	await user.click(panel(heading, type).getByRole('button', { name: `Dodaj do menu: ${type}` }));
+	await backend.settled();
 }
 
 /** Opens a type's panel in a season menu unless it is open already. */
 async function openPanel(user: User, heading: string, type: string): Promise<void> {
-  const header = seasonMenu(heading).getByRole('button', {name: type});
-  if (header.getAttribute('aria-expanded') !== 'true') {
-    await user.click(header);
-  }
+	const header = seasonMenu(heading).getByRole('button', { name: type });
+	if (header.getAttribute('aria-expanded') !== 'true') {
+		await user.click(header);
+	}
 }
 
 describe('Menu management page', () => {
-  afterEach(() => expectNoUnansweredRequests());
+	afterEach(() => expectNoUnansweredRequests());
 
-  it('names each meal\'s actions after the meal', async () => {
-    await openMenuPage();
+	it("names each meal's actions after the meal", async () => {
+		await openMenuPage();
 
-    const actions = ['Zobacz pełne informacje: Żurek', 'Edytuj: Żurek', 'Usuń: Żurek']
-      .filter(name => screen.queryByRole('button', {name}) !== null);
-    expect(actions).toEqual(['Zobacz pełne informacje: Żurek', 'Edytuj: Żurek', 'Usuń: Żurek']);
-  });
+		const actions = ['Zobacz pełne informacje: Żurek', 'Edytuj: Żurek', 'Usuń: Żurek'].filter(
+			(name) => screen.queryByRole('button', { name }) !== null,
+		);
+		expect(actions).toEqual(['Zobacz pełne informacje: Żurek', 'Edytuj: Żurek', 'Usuń: Żurek']);
+	});
 
-  it('names the type filter in Polish', async () => {
-    await openMenuPage();
+	it('names the type filter in Polish', async () => {
+		await openMenuPage();
 
-    expect(screen.queryByRole('combobox', {name: 'Typ'})).not.toBeNull();
-  });
+		expect(screen.queryByRole('combobox', { name: 'Typ' })).not.toBeNull();
+	});
 
-  it('names a season menu\'s remove and add buttons after the meal and the type', async () => {
-    const user = userEvent.setup();
-    await openMenuPage();
+	it("names a season menu's remove and add buttons after the meal and the type", async () => {
+		const user = userEvent.setup();
+		await openMenuPage();
 
-    await openPanel(user, 'Menu zimowe', 'Zupy');
+		await openPanel(user, 'Menu zimowe', 'Zupy');
 
-    const winter = seasonMenu('Menu zimowe');
-    expect(winter.queryByRole('button', {name: 'Usuń z menu: Żurek'})).not.toBeNull();
-    expect(winter.queryByRole('button', {name: 'Dodaj do menu: Zupy'})).not.toBeNull();
-  });
+		const winter = seasonMenu('Menu zimowe');
+		expect(winter.queryByRole('button', { name: 'Usuń z menu: Żurek' })).not.toBeNull();
+		expect(winter.queryByRole('button', { name: 'Dodaj do menu: Zupy' })).not.toBeNull();
+	});
 
-  it('names the meal types dialog\'s buttons', async () => {
-    const user = userEvent.setup();
-    await openMenuPage();
+	it("names the meal types dialog's buttons", async () => {
+		const user = userEvent.setup();
+		await openMenuPage();
 
-    await user.click(screen.getByRole('button', {name: 'Dodaj nowy typ dań'}));
+		await user.click(screen.getByRole('button', { name: 'Dodaj nowy typ dań' }));
 
-    const dialog = within(screen.getByRole('dialog'));
-    expect(dialog.queryByRole('button', {name: 'Zmień nazwę typu: Zupy'})).not.toBeNull();
-    expect(dialog.queryByRole('button', {name: 'Dodaj typ'})).not.toBeNull();
-  });
+		const dialog = within(screen.getByRole('dialog'));
+		expect(dialog.queryByRole('button', { name: 'Zmień nazwę typu: Zupy' })).not.toBeNull();
+		expect(dialog.queryByRole('button', { name: 'Dodaj typ' })).not.toBeNull();
+	});
 
-  it('names the meal dialog\'s type list by its label and describes the meal\'s picture', async () => {
-    const user = userEvent.setup();
+	it("names the meal dialog's type list by its label and describes the meal's picture", async () => {
+		const user = userEvent.setup();
 
-    await openMealDialog(user);
+		await openMealDialog(user);
 
-    const dialog = within(screen.getByRole('dialog'));
-    expect(dialog.queryByRole('combobox', {name: 'Typ posiłku'})).not.toBeNull();
-    expect(dialog.queryByRole('img', {name: 'Aktualne zdjęcie posiłku'})).not.toBeNull();
-  });
+		const dialog = within(screen.getByRole('dialog'));
+		expect(dialog.queryByRole('combobox', { name: 'Typ posiłku' })).not.toBeNull();
+		expect(dialog.queryByRole('img', { name: 'Aktualne zdjęcie posiłku' })).not.toBeNull();
+	});
 
-  it('names each ingredient\'s unit list and numbers its remove button', async () => {
-    const user = userEvent.setup();
+	it("names each ingredient's unit list and numbers its remove button", async () => {
+		const user = userEvent.setup();
 
-    await openMealDialog(user);
+		await openMealDialog(user);
 
-    const dialog = within(screen.getByRole('dialog'));
-    expect(dialog.getAllByRole('combobox', {name: 'Jednostka'}).length).toBe(2);
-    expect(dialog.queryByRole('button', {name: 'Usuń składnik 1'})).not.toBeNull();
-    expect(dialog.queryByRole('button', {name: 'Usuń składnik 2'})).not.toBeNull();
-  });
+		const dialog = within(screen.getByRole('dialog'));
+		expect(dialog.getAllByRole('combobox', { name: 'Jednostka' }).length).toBe(2);
+		expect(dialog.queryByRole('button', { name: 'Usuń składnik 1' })).not.toBeNull();
+		expect(dialog.queryByRole('button', { name: 'Usuń składnik 2' })).not.toBeNull();
+	});
 
-  it('numbers a new ingredient\'s remove button after the meal\'s ingredients', async () => {
-    const user = userEvent.setup();
-    await openMealDialog(user);
+	it("numbers a new ingredient's remove button after the meal's ingredients", async () => {
+		const user = userEvent.setup();
+		await openMealDialog(user);
 
-    await user.click(within(screen.getByRole('dialog')).getByRole('button', {name: 'Dodaj składnik'}));
+		await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Dodaj składnik' }));
 
-    expect(within(screen.getByRole('dialog')).queryByRole('button', {name: 'Usuń składnik 3'})).not.toBeNull();
-  });
+		expect(within(screen.getByRole('dialog')).queryByRole('button', { name: 'Usuń składnik 3' })).not.toBeNull();
+	});
 
-  it('describes the preview of a chosen picture', async () => {
-    const user = userEvent.setup();
-    await openMealDialog(user);
+	it('describes the preview of a chosen picture', async () => {
+		const user = userEvent.setup();
+		await openMealDialog(user);
 
-    await user.upload(within(screen.getByRole('dialog')).getByLabelText('Zdjęcie posiłku'), new File(['jpg'], 'zurek.jpg', {type: 'image/jpeg'}));
+		await user.upload(
+			within(screen.getByRole('dialog')).getByLabelText('Zdjęcie posiłku'),
+			new File(['jpg'], 'zurek.jpg', { type: 'image/jpeg' }),
+		);
 
-    expect(await screen.findByRole('img', {name: 'Podgląd wybranego zdjęcia'})).not.toBeNull();
-  });
+		expect(await screen.findByRole('img', { name: 'Podgląd wybranego zdjęcia' })).not.toBeNull();
+	});
 
-  it('lists the meals the backend sends with their types and prices', async () => {
-    await openMenuPage();
+	it('lists the meals the backend sends with their types and prices', async () => {
+		await openMenuPage();
 
-    const rows = ['Żurek', 'Pierogi ruskie'].map(name => {
-      const row = within(screen.getByRole('row', {name: new RegExp(name)}));
-      return [row.getByRole('rowheader'), ...row.getAllByRole('cell').slice(0, 3)].map(cell => cell.textContent?.replace(/\s+/g, ' ').trim());
-    });
-    expect(rows).toEqual([['1', 'Zupy', 'Żurek', '18,50 zł'], ['2', 'Dania główne', 'Pierogi ruskie', '24,00 zł']]);
-  });
+		const rows = ['Żurek', 'Pierogi ruskie'].map((name) => {
+			const row = within(screen.getByRole('row', { name: new RegExp(name) }));
+			return [row.getByRole('rowheader'), ...row.getAllByRole('cell').slice(0, 3)].map((cell) =>
+				cell.textContent?.replace(/\s+/g, ' ').trim(),
+			);
+		});
+		expect(rows).toEqual([
+			['1', 'Zupy', 'Żurek', '18,50 zł'],
+			['2', 'Dania główne', 'Pierogi ruskie', '24,00 zł'],
+		]);
+	});
 
-  it('asks for the first page of all meals, unsorted, when it opens', async () => {
-    const backend = await openMenuPage();
+	it('asks for the first page of all meals, unsorted, when it opens', async () => {
+		const backend = await openMenuPage();
 
-    expect(bodies(backend)).toEqual([FIRST_REQUEST]);
-  });
+		expect(bodies(backend)).toEqual([FIRST_REQUEST]);
+	});
+
+	it('searches by meal name and type', async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage();
+
+		await user.type(screen.getByPlaceholderText('Nazwa dania bądź napoju'), 'Żur');
+		const typeFilter = screen.getByRole('combobox', { name: 'Typ' });
+		await user.selectOptions(typeFilter, within(typeFilter).getByRole('option', { name: 'Zupy' }));
+		await user.click(screen.getByRole('button', { name: 'Szukaj' }));
+		await backend.settled();
 
-  it('searches by meal name and type', async () => {
-    const user = userEvent.setup();
-    const backend = await openMenuPage();
+		expect(lastBody(backend)).toEqual({ mealName: 'Żur', typeId: 1, sortEvent: null, pageNr: 0 });
+	});
+
+	it('loads the page chosen in the pagination', async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage(25);
 
-    await user.type(screen.getByPlaceholderText('Nazwa dania bądź napoju'), 'Żur');
-    const typeFilter = screen.getByRole('combobox', {name: 'Typ'});
-    await user.selectOptions(typeFilter, within(typeFilter).getByRole('option', {name: 'Zupy'}));
-    await user.click(screen.getByRole('button', {name: 'Szukaj'}));
-    await backend.settled();
+		await goToPage(user, backend, '2');
 
-    expect(lastBody(backend)).toEqual({mealName: 'Żur', typeId: 1, sortEvent: null, pageNr: 0});
-  });
+		expect(lastBody(backend)).toEqual({ ...FIRST_REQUEST, pageNr: 1 });
+		expect(currentPage()).toBe('2');
+	});
 
-  it('loads the page chosen in the pagination', async () => {
-    const user = userEvent.setup();
-    const backend = await openMenuPage(25);
+	it('sorts by price ascending, then descending, then not at all', async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage();
 
-    await goToPage(user, backend, '2');
+		await sortByPrice(user, backend);
+		await sortByPrice(user, backend);
+		await sortByPrice(user, backend);
 
-    expect(lastBody(backend)).toEqual({...FIRST_REQUEST, pageNr: 1});
-    expect(currentPage()).toBe('2');
-  });
+		expect(bodies(backend).map((body) => (body as { sortEvent: unknown }).sortEvent)).toEqual([
+			null,
+			PRICE_SORT,
+			{ column: 'price', direction: 1 },
+			{ column: 'price', direction: 2 },
+		]);
+	});
+
+	it('sorts by type', async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage();
 
-  it('sorts by price ascending, then descending, then not at all', async () => {
-    const user = userEvent.setup();
-    const backend = await openMenuPage();
+		await user.click(screen.getByRole('columnheader', { name: 'Typ' }));
+		await backend.settled();
+
+		expect((lastBody(backend) as { sortEvent: unknown }).sortEvent).toEqual({ column: 'type', direction: 0 });
+	});
+
+	it('keeps the sort when another page is loaded', async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage(25);
+		await sortByPrice(user, backend);
+
+		await goToPage(user, backend, '2');
+
+		expect(lastBody(backend)).toEqual({ ...FIRST_REQUEST, sortEvent: PRICE_SORT, pageNr: 1 });
+	});
+
+	it('keeps the sort when searching', async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage();
+		await sortByPrice(user, backend);
+
+		await user.type(screen.getByPlaceholderText('Nazwa dania bądź napoju'), 'Żur');
+		await user.click(screen.getByRole('button', { name: 'Szukaj' }));
+		await backend.settled();
+
+		expect(lastBody(backend)).toEqual({ mealName: 'Żur', typeId: null, sortEvent: PRICE_SORT, pageNr: 0 });
+	});
 
-    await sortByPrice(user, backend);
-    await sortByPrice(user, backend);
-    await sortByPrice(user, backend);
+	it('goes back to the first page of the pagination after a search', async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage(25);
+		await goToPage(user, backend, '2');
+
+		await user.click(screen.getByRole('button', { name: 'Szukaj' }));
+		await backend.settled();
 
-    expect(bodies(backend).map(body => (body as {sortEvent: unknown}).sortEvent))
-      .toEqual([null, PRICE_SORT, {column: 'price', direction: 1}, {column: 'price', direction: 2}]);
-  });
+		expect(lastBody(backend)).toEqual(FIRST_REQUEST);
+		expect(currentPage()).toBe('1');
+	});
 
-  it('sorts by type', async () => {
-    const user = userEvent.setup();
-    const backend = await openMenuPage();
+	it('goes back to the first page on Reset', async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage(25);
+		await user.type(screen.getByPlaceholderText('Nazwa dania bądź napoju'), 'Żur');
+		await goToPage(user, backend, '2');
 
-    await user.click(screen.getByRole('columnheader', {name: 'Typ'}));
-    await backend.settled();
+		await user.click(screen.getByRole('button', { name: 'Reset' }));
+		await backend.settled();
 
-    expect((lastBody(backend) as {sortEvent: unknown}).sortEvent).toEqual({column: 'type', direction: 0});
-  });
+		expect(lastBody(backend)).toEqual({ mealName: null, typeId: null, sortEvent: null, pageNr: 0 });
+		expect(currentPage()).toBe('1');
+	});
 
-  it('keeps the sort when another page is loaded', async () => {
-    const user = userEvent.setup();
-    const backend = await openMenuPage(25);
-    await sortByPrice(user, backend);
+	it('stops sorting and clears the sort arrow on Reset', async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage();
+		await sortByPrice(user, backend);
 
-    await goToPage(user, backend, '2');
+		await user.click(screen.getByRole('button', { name: 'Reset' }));
+		await backend.settled();
+
+		expect((lastBody(backend) as { sortEvent: unknown }).sortEvent).toBeNull();
+		expect(screen.getByRole('columnheader', { name: 'Cena' }).getAttribute('aria-sort')).toBe('none');
+	});
 
-    expect(lastBody(backend)).toEqual({...FIRST_REQUEST, sortEvent: PRICE_SORT, pageNr: 1});
-  });
+	it('opens the meal dialog from a row', async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage();
+		backend.on('GET', '/menu/meal/info/1').reply(200, aMealInfo());
 
-  it('keeps the sort when searching', async () => {
-    const user = userEvent.setup();
-    const backend = await openMenuPage();
-    await sortByPrice(user, backend);
-
-    await user.type(screen.getByPlaceholderText('Nazwa dania bądź napoju'), 'Żur');
-    await user.click(screen.getByRole('button', {name: 'Szukaj'}));
-    await backend.settled();
-
-    expect(lastBody(backend)).toEqual({mealName: 'Żur', typeId: null, sortEvent: PRICE_SORT, pageNr: 0});
-  });
-
-  it('goes back to the first page of the pagination after a search', async () => {
-    const user = userEvent.setup();
-    const backend = await openMenuPage(25);
-    await goToPage(user, backend, '2');
-
-    await user.click(screen.getByRole('button', {name: 'Szukaj'}));
-    await backend.settled();
-
-    expect(lastBody(backend)).toEqual(FIRST_REQUEST);
-    expect(currentPage()).toBe('1');
-  });
-
-  it('goes back to the first page on Reset', async () => {
-    const user = userEvent.setup();
-    const backend = await openMenuPage(25);
-    await user.type(screen.getByPlaceholderText('Nazwa dania bądź napoju'), 'Żur');
-    await goToPage(user, backend, '2');
-
-    await user.click(screen.getByRole('button', {name: 'Reset'}));
-    await backend.settled();
-
-    expect(lastBody(backend)).toEqual({mealName: null, typeId: null, sortEvent: null, pageNr: 0});
-    expect(currentPage()).toBe('1');
-  });
-
-  it('stops sorting and clears the sort arrow on Reset', async () => {
-    const user = userEvent.setup();
-    const backend = await openMenuPage();
-    await sortByPrice(user, backend);
-
-    await user.click(screen.getByRole('button', {name: 'Reset'}));
-    await backend.settled();
-
-    expect((lastBody(backend) as {sortEvent: unknown}).sortEvent).toBeNull();
-    expect(screen.getByRole('columnheader', {name: 'Cena'}).getAttribute('aria-sort')).toBe('none');
-  });
-
-  it('opens the meal dialog from a row', async () => {
-    const user = userEvent.setup();
-    const backend = await openMenuPage();
-    backend.on('GET', '/menu/meal/info/1').reply(200, aMealInfo());
-
-    await user.click(screen.getByRole('button', {name: 'Zobacz pełne informacje: Żurek'}));
-    await backend.settled();
-
-    expect(within(screen.getByRole('dialog')).queryByRole('heading', {name: 'Dodaj/Edytuj posiłek'})).not.toBeNull();
-  });
-
-  it('asks for confirmation before removing a meal', async () => {
-    const user = userEvent.setup();
-    await openMenuPage();
-
-    await user.click(screen.getByRole('button', {name: 'Usuń: Żurek'}));
-
-    expect(within(screen.getByRole('dialog')).queryByRole('heading', {name: 'Czy usunąć posiłek o identyfikatorze 1?'})).not.toBeNull();
-  });
-
-  it('removes the meal after confirmation and takes it off the list', async () => {
-    const user = userEvent.setup();
-    const backend = await openMenuPage();
-    backend.on('DELETE', '/menu/meal/1').reply(200, null);
-
-    await confirmRemoval(user, backend);
-
-    expect(backend.requests('DELETE', '/menu/meal/1').length).toBe(1);
-    expect(screen.queryByRole('row', {name: /Żurek/})).toBeNull();
-    expect(screen.queryByRole('row', {name: /Pierogi ruskie/})).not.toBeNull();
-    expect(screen.queryByRole('dialog')).toBeNull();
-  });
-
-  it('keeps the meal when the removal is cancelled', async () => {
-    const user = userEvent.setup();
-    const backend = await openMenuPage();
-
-    await user.click(screen.getByRole('button', {name: 'Usuń: Żurek'}));
-    await user.click(screen.getByRole('button', {name: 'Anuluj'}));
-    await backend.settled();
-
-    expect(backend.requests('DELETE', '/menu/meal/1')).toEqual([]);
-    expect(screen.queryByRole('dialog')).toBeNull();
-  });
-
-  it('shows why the backend refused the removal', async () => {
-    const user = userEvent.setup();
-    const backend = await openMenuPage();
-    backend.on('DELETE', '/menu/meal/1').reply(404, {meal: 'POsiłek o podanym identyfikatorze nie istnieje'});
-
-    await confirmRemoval(user, backend);
-
-    expect(dialog().queryByText('POsiłek o podanym identyfikatorze nie istnieje')).not.toBeNull();
-  });
-
-  it('shows a general message when the removal fails without a reason', async () => {
-    const user = userEvent.setup();
-    const backend = await openMenuPage();
-    backend.on('DELETE', '/menu/meal/1').reply(500, null);
-
-    await confirmRemoval(user, backend);
-
-    expect(dialog().queryByText('Nie udało się usunąć posiłku.')).not.toBeNull();
-  });
-
-  it('opens the removal dialog without the message of an earlier refusal', async () => {
-    const user = userEvent.setup();
-    const backend = await openMenuPage();
-    backend.on('DELETE', '/menu/meal/1').reply(500, null);
-    await confirmRemoval(user, backend);
-    await user.click(dialog().getByRole('button', {name: 'Anuluj'}));
-
-    await user.click(screen.getByRole('button', {name: 'Usuń: Żurek'}));
-
-    expect(dialog().queryByText('Nie udało się usunąć posiłku.')).toBeNull();
-  });
-
-  it('fills the meal dialog with the meal\'s type, name and price', async () => {
-    const user = userEvent.setup();
-
-    await openMealDialog(user);
-
-    const types = dialog().getByRole('combobox', {name: 'Typ posiłku'});
-    expect([
-      within(types).getByRole('option', {selected: true}).textContent?.trim(),
-      (dialog().getByLabelText('Nazwa posiłku') as HTMLInputElement).value,
-      (dialog().getByLabelText('Cena posiłku') as HTMLInputElement).value,
-    ]).toEqual(['Zupy', 'Żurek', '18.5']);
-  });
-
-  it('lists the meal\'s ingredients with their amounts and units', async () => {
-    const user = userEvent.setup();
-
-    await openMealDialog(user);
-
-    const units = dialog().getAllByRole('combobox', {name: 'Jednostka'})
-      .map((list: HTMLElement) => within(list).getByRole('option', {selected: true}).textContent?.trim());
-    expect([valuesOf('Wpisz nazwę składnika'), valuesOf('Wpisz ilość składnika'), units])
-      .toEqual([['Mąka', 'Ziemniaki'], ['50', '200'], ['g', 'g']]);
-  });
-
-  MEAL_RULES.forEach(rule => {
-    it(`shows a message and sends nothing when ${rule.problem}`, async () => {
-      const user = userEvent.setup();
-      const backend = await openNewMealDialog(user);
-
-      await fillMeal(user, rule.values);
-      await saveMeal(user, backend);
-
-      expect(dialog().queryByText(rule.message)).not.toBeNull();
-      expect(backend.requests('POST', ADD_MEAL)).toEqual([]);
-    });
-  });
-
-  it('cuts the meal name at 30 characters', async () => {
-    const user = userEvent.setup();
-    const backend = await openNewMealDialog(user);
-    backend.on('POST', ADD_MEAL).reply(200, null);
-
-    await fillMeal(user, {...NEW_MEAL, name: ''});
-    await user.click(dialog().getByLabelText('Nazwa posiłku'));
-    await user.paste('x'.repeat(31));
-    await saveMeal(user, backend);
-
-    expect(sent(backend, 'POST', ADD_MEAL).map(fields => fields['name'])).toEqual(['x'.repeat(30)]);
-  });
-
-  it('sends a new meal with its picture and ingredients, known ingredients by their id', async () => {
-    const user = userEvent.setup();
-    const backend = await openNewMealDialog(user);
-    backend.on('POST', ADD_MEAL).reply(200, null);
-
-    await fillMeal(user, NEW_MEAL);
-    await user.upload(dialog().getByLabelText('Zdjęcie posiłku'), PICTURE);
-    await addIngredient(user, 'Mąka', '20');
-    await addIngredient(user, 'Buraki', '300');
-    await saveMeal(user, backend);
-
-    expect(sent(backend, 'POST', ADD_MEAL)).toEqual([{
-      name: 'Barszcz',
-      typeId: '1',
-      price: '15',
-      image: 'file barszcz.jpg',
-      ingredients: JSON.stringify([{id: 1, name: 'Mąka', amount: 20, unitId: 1}, {id: -1, name: 'Buraki', amount: 300, unitId: 1}]),
-    }]);
-  });
-
-  it('closes the meal dialog once a new meal is saved', async () => {
-    const user = userEvent.setup();
-    const backend = await openNewMealDialog(user);
-    backend.on('POST', ADD_MEAL).reply(200, null);
-
-    await fillMeal(user, NEW_MEAL);
-    await saveMeal(user, backend);
-
-    expect(screen.queryByRole('dialog')).toBeNull();
-    expect(screen.queryByRole('button', {name: 'Dodaj nowy posiłek'})).not.toBeNull();
-  });
-
-  it('sends the changed meal with the ingredients it keeps', async () => {
-    const user = userEvent.setup();
-    const backend = await openMealDialog(user);
-    backend.on('PATCH', UPDATE_MEAL).reply(200, null);
-
-    await user.clear(dialog().getByLabelText('Cena posiłku'));
-    await user.type(dialog().getByLabelText('Cena posiłku'), '19.9');
-    await user.click(dialog().getByRole('button', {name: 'Usuń składnik 1'}));
-    await saveMeal(user, backend);
-
-    expect(sent(backend, 'PATCH', UPDATE_MEAL)).toEqual([{
-      name: 'Żurek',
-      typeId: '1',
-      price: '19.9',
-      ingredients: JSON.stringify([{id: 2, name: 'Ziemniaki', amount: 200, unitId: 1}]),
-    }]);
-  });
-
-  it('shows the backend\'s message under the meal name when the backend rejects it', async () => {
-    const user = userEvent.setup();
-    const backend = await openMealDialog(user);
-    backend.on('PATCH', UPDATE_MEAL).reply(400, {name: 'Posiłek o podanej nazwie już istnieje'});
-
-    await saveMeal(user, backend);
-
-    expect(dialog().queryByText('Posiłek o podanej nazwie już istnieje')).not.toBeNull();
-  });
-
-  it('shows the form error and keeps the dialog open when the backend rejects the meal', async () => {
-    const user = userEvent.setup();
-    const backend = await openMealDialog(user);
-    backend.on('PATCH', UPDATE_MEAL).reply(404, {typeId: 'Typ o podanym identyfikatorze nie istnieje'});
-
-    await saveMeal(user, backend);
-
-    expect(dialog().queryByText('Formularz zawiera błędy')).not.toBeNull();
-  });
-
-  it('closes the meal dialog with its close button and sends nothing', async () => {
-    const user = userEvent.setup();
-    const backend = await openMealDialog(user);
-
-    await user.click(dialog().getByRole('button', {name: 'Zamknij'}));
-
-    expect(screen.queryByRole('dialog')).toBeNull();
-    expect(backend.requests('PATCH', UPDATE_MEAL)).toEqual([]);
-  });
-
-  it('starts a new ingredient\'s amount empty', async () => {
-    const user = userEvent.setup();
-    await openNewMealDialog(user);
-
-    await user.click(dialog().getByRole('button', {name: 'Dodaj składnik'}));
-
-    expect(valuesOf('Wpisz ilość składnika')).toEqual(['']);
-  });
-
-  it('shows the backend\'s message under the ingredient it rejects', async () => {
-    const user = userEvent.setup();
-    const backend = await openMealDialog(user);
-    backend.on('PATCH', UPDATE_MEAL).reply(400, {'ingredient[0].name': 'Składnik o podanej nazwie już istnieje'});
-
-    await saveMeal(user, backend);
-
-    expect(dialog().queryByText('Składnik o podanej nazwie już istnieje')).not.toBeNull();
-  });
-
-  it('shows the backend\'s message under the unit it rejects', async () => {
-    const user = userEvent.setup();
-    const backend = await openMealDialog(user);
-    backend.on('PATCH', UPDATE_MEAL).reply(404, {'ingredient[1].unit': '1 Jednostka o podanym identyfikatorze nie istnieje'});
-
-    await saveMeal(user, backend);
-
-    expect(dialog().queryByText('1 Jednostka o podanym identyfikatorze nie istnieje')).not.toBeNull();
-  });
-
-  it('loads the meal list again after a new meal is saved', async () => {
-    const user = userEvent.setup();
-    const backend = await openNewMealDialog(user);
-    backend.on('POST', ADD_MEAL).reply(200, null);
-
-    await fillMeal(user, NEW_MEAL);
-    await saveMeal(user, backend);
-
-    expect(bodies(backend).length).toBe(2);
-  });
-
-  it('loads the meal list again after a meal is changed', async () => {
-    const user = userEvent.setup();
-    const backend = await openMealDialog(user);
-    backend.on('PATCH', UPDATE_MEAL).reply(200, null);
-
-    await saveMeal(user, backend);
-
-    expect(bodies(backend).length).toBe(2);
-  });
-
-  it('sends no picture with a new meal saved without one after another meal was saved with one', async () => {
-    const user = userEvent.setup();
-    const backend = await openMealDialog(user);
-    backend.on('PATCH', UPDATE_MEAL).reply(200, null);
-    backend.on('POST', ADD_MEAL).reply(200, null);
-    await user.upload(dialog().getByLabelText('Zdjęcie posiłku'), new File(['jpg'], 'zurek.jpg', {type: 'image/jpeg'}));
-    await saveMeal(user, backend);
-
-    await user.click(screen.getByRole('button', {name: 'Dodaj nowy posiłek'}));
-    await fillMeal(user, NEW_MEAL);
-    await saveMeal(user, backend);
-
-    expect(sent(backend, 'POST', ADD_MEAL)).toEqual([{name: 'Barszcz', typeId: '1', price: '15', ingredients: '[]'}]);
-  });
-
-  it('sends a new meal once when Zapisz is clicked twice in quick succession', async () => {
-    const user = userEvent.setup({delay: null});
-    const backend = await openNewMealDialog(user);
-    backend.on('POST', ADD_MEAL).reply(200, null);
-    await fillMeal(user, NEW_MEAL);
-
-    await user.dblClick(dialog().getByRole('button', {name: 'Zapisz'}));
-    await backend.settled();
-
-    expect(backend.requests('POST', ADD_MEAL).length).toBe(1);
-  });
-
-  it('lists the meal types as names to edit', async () => {
-    const user = userEvent.setup();
-
-    await openTypesDialog(user);
-
-    expect(dialog().getAllByPlaceholderText('Wpisz nazwę typu').map((field: HTMLElement) => (field as HTMLInputElement).value))
-      .toEqual(['Zupy', 'Dania główne']);
-  });
-
-  it('sends a renamed meal type to the backend', async () => {
-    const user = userEvent.setup();
-    const backend = await openTypesDialog(user);
-    backend.on('PUT', '/menu/type/1').reply(200, null);
-
-    await user.type(dialog().getAllByPlaceholderText('Wpisz nazwę typu')[0], ' i kremy');
-    await user.click(dialog().getByRole('button', {name: 'Zmień nazwę typu: Zupy i kremy'}));
-    await backend.settled();
-
-    expect(backend.requests('PUT', '/menu/type/1').map(request => request.body)).toEqual(['Zupy i kremy']);
-  });
-
-  it('shows the backend\'s message under a type it refuses to rename', async () => {
-    const user = userEvent.setup();
-    const backend = await openTypesDialog(user);
-    backend.on('PUT', '/menu/type/1').reply(400, {type: 'Typ posiłku o podanej nazwie już istnieje'});
-
-    await user.click(dialog().getByRole('button', {name: 'Zmień nazwę typu: Zupy'}));
-    await backend.settled();
-
-    expect(dialog().queryByText('Typ posiłku o podanej nazwie już istnieje')).not.toBeNull();
-  });
-
-  it('sends a new meal type to the backend', async () => {
-    const user = userEvent.setup();
-    const backend = await openTypesDialog(user);
-    backend.on('POST', TYPES).reply(200, {id: 3, name: 'Napoje'});
-
-    await user.type(dialog().getByPlaceholderText('Wpisz nazwę nowego typu'), 'Napoje');
-    await user.click(dialog().getByRole('button', {name: 'Dodaj typ'}));
-    await backend.settled();
-
-    expect(backend.requests('POST', TYPES).map(request => request.body)).toEqual(['Napoje']);
-  });
-
-  it('lists the new meal type the backend returns', async () => {
-    const user = userEvent.setup();
-    const backend = await openTypesDialog(user);
-    backend.on('POST', TYPES).reply(200, {id: 3, name: 'Napoje'});
-
-    await user.type(dialog().getByPlaceholderText('Wpisz nazwę nowego typu'), 'Napoje');
-    await user.click(dialog().getByRole('button', {name: 'Dodaj typ'}));
-    await backend.settled();
-
-    expect(dialog().queryByRole('button', {name: 'Zmień nazwę typu: Napoje'})).not.toBeNull();
-  });
-
-  it('shows the backend\'s message when it refuses a new meal type', async () => {
-    const user = userEvent.setup();
-    const backend = await openTypesDialog(user);
-    backend.on('POST', TYPES).reply(400, {type: 'Typ posiłku o podanej nazwie już istnieje'});
-
-    await user.type(dialog().getByPlaceholderText('Wpisz nazwę nowego typu'), 'Zupy');
-    await user.click(dialog().getByRole('button', {name: 'Dodaj typ'}));
-    await backend.settled();
-
-    expect(dialog().queryByText('Typ posiłku o podanej nazwie już istnieje')).not.toBeNull();
-  });
-
-  it('lists each season\'s meals under their types', async () => {
-    const user = userEvent.setup();
-    await openMenuPage();
-
-    await openPanel(user, 'Menu zimowe', 'Zupy');
-
-    expect(panel('Menu zimowe', 'Zupy').queryByText('Żurek')).not.toBeNull();
-  });
-
-  it('removes a meal from a season\'s menu', async () => {
-    const user = userEvent.setup();
-    const backend = await openMenuPage();
-    backend.on('DELETE', '/menu/1?meal=1').reply(200, null);
-    await openPanel(user, 'Menu zimowe', 'Zupy');
-
-    await user.click(panel('Menu zimowe', 'Zupy').getByRole('button', {name: 'Usuń z menu: Żurek'}));
-    await backend.settled();
-
-    expect(backend.requests('DELETE', '/menu/1?meal=1').length).toBe(1);
-    expect(panel('Menu zimowe', 'Zupy').queryByText('Żurek')).toBeNull();
-  });
-
-  it('sends a meal added to a season\'s menu by its name', async () => {
-    const user = userEvent.setup();
-    const backend = await openMenuPage();
-    backend.on('POST', MENU).reply(200, {id: 2, name: 'Pierogi ruskie'});
-
-    await addToMenu(user, backend, 'Menu zimowe', 'Dania główne', 'Pierogi ruskie');
-
-    expect(backend.requests('POST', MENU).map(request => request.body)).toEqual([{meal: 'Pierogi ruskie', menuId: 1}]);
-  });
-
-  it('lists the meal the backend added to the menu', async () => {
-    const user = userEvent.setup();
-    const backend = await openMenuPage();
-    backend.on('POST', MENU).reply(200, {id: 2, name: 'Pierogi ruskie'});
-    backend.on('GET', '/menu/all').reply(200, [WINTER_WITH_PIEROGI, ...MENUS.slice(1)]);
-
-    await addToMenu(user, backend, 'Menu zimowe', 'Dania główne', '2');
-
-    expect(panel('Menu zimowe', 'Dania główne').queryByText('Pierogi ruskie')).not.toBeNull();
-  });
-
-  it('keeps each panel\'s add field to itself', async () => {
-    const user = userEvent.setup();
-    await openMenuPage();
-    await openPanel(user, 'Menu zimowe', 'Zupy');
-    await openPanel(user, 'Menu wiosenne', 'Zupy');
-
-    await user.type(panel('Menu zimowe', 'Zupy').getByPlaceholderText('Nazwa lub id potrawy'), 'Barszcz');
-
-    expect((panel('Menu wiosenne', 'Zupy').getByPlaceholderText('Nazwa lub id potrawy') as HTMLInputElement).value).toBe('');
-  });
-
-  it('shows a refused addition\'s message only in its own panel', async () => {
-    const user = userEvent.setup();
-    const backend = await openMenuPage();
-    backend.on('POST', MENU).reply(400, {meal: TAKEN});
-    await openPanel(user, 'Menu wiosenne', 'Zupy');
-
-    await addToMenu(user, backend, 'Menu zimowe', 'Zupy', 'Żurek');
-
-    expect([panel('Menu zimowe', 'Zupy').queryByText(TAKEN) !== null, panel('Menu wiosenne', 'Zupy').queryByText(TAKEN) !== null])
-      .toEqual([true, false]);
-  });
-
-  it('shows a general message when an addition fails without a reason', async () => {
-    const user = userEvent.setup();
-    const backend = await openMenuPage();
-    backend.on('POST', MENU).reply(500, null);
-
-    await addToMenu(user, backend, 'Menu zimowe', 'Zupy', 'Barszcz');
-
-    expect(panel('Menu zimowe', 'Zupy').queryByText('Nie udało się dodać posiłku do menu.')).not.toBeNull();
-  });
-
-  it('lists a meal added from another type\'s panel under its own type', async () => {
-    const user = userEvent.setup();
-    const backend = await openMenuPage();
-    backend.on('POST', MENU).reply(200, {id: 2, name: 'Pierogi ruskie'});
-    backend.on('GET', '/menu/all').reply(200, [WINTER_WITH_PIEROGI, ...MENUS.slice(1)]);
-
-    await addToMenu(user, backend, 'Menu zimowe', 'Zupy', 'Pierogi ruskie');
-    await openPanel(user, 'Menu zimowe', 'Dania główne');
-
-    expect([panel('Menu zimowe', 'Zupy').queryByText('Pierogi ruskie') !== null, panel('Menu zimowe', 'Dania główne').queryByText('Pierogi ruskie') !== null])
-      .toEqual([false, true]);
-  });
-
-  it('shows the backend\'s message in the panel when it refuses to remove a meal from a menu', async () => {
-    const user = userEvent.setup();
-    const backend = await openMenuPage();
-    backend.on('DELETE', '/menu/1?meal=1').reply(404, {meal: 'POsiłek o podanym identyfikatorze nie istnieje'});
-    await openPanel(user, 'Menu zimowe', 'Zupy');
-
-    await user.click(panel('Menu zimowe', 'Zupy').getByRole('button', {name: 'Usuń z menu: Żurek'}));
-    await backend.settled();
-
-    expect(panel('Menu zimowe', 'Zupy').queryByText('POsiłek o podanym identyfikatorze nie istnieje')).not.toBeNull();
-  });
-
-  it('shows a general message in the panel when a removal from a menu fails without a reason', async () => {
-    const user = userEvent.setup();
-    const backend = await openMenuPage();
-    backend.on('DELETE', '/menu/1?meal=1').reply(500, null);
-    await openPanel(user, 'Menu zimowe', 'Zupy');
-
-    await user.click(panel('Menu zimowe', 'Zupy').getByRole('button', {name: 'Usuń z menu: Żurek'}));
-    await backend.settled();
-
-    expect(panel('Menu zimowe', 'Zupy').queryByText('Nie udało się usunąć posiłku z menu.')).not.toBeNull();
-  });
-
-  it('opens the winter menu\'s first panel on every visit', async () => {
-    const user = userEvent.setup();
-    const backend = await openMenuPage();
-    answerDashboard(backend, 'null');
-    await user.click(screen.getAllByRole('link', {name: 'Panel główny'})[0]);
-    await backend.settled();
-
-    await user.click(screen.getByRole('link', {name: 'Menu'}));
-    await backend.settled();
-
-    expect(seasonMenu('Menu zimowe').getByRole('button', {name: 'Zupy'}).getAttribute('aria-expanded')).toBe('true');
-  });
+		await user.click(screen.getByRole('button', { name: 'Zobacz pełne informacje: Żurek' }));
+		await backend.settled();
+
+		expect(
+			within(screen.getByRole('dialog')).queryByRole('heading', { name: 'Dodaj/Edytuj posiłek' }),
+		).not.toBeNull();
+	});
+
+	it('asks for confirmation before removing a meal', async () => {
+		const user = userEvent.setup();
+		await openMenuPage();
+
+		await user.click(screen.getByRole('button', { name: 'Usuń: Żurek' }));
+
+		expect(
+			within(screen.getByRole('dialog')).queryByRole('heading', {
+				name: 'Czy usunąć posiłek o identyfikatorze 1?',
+			}),
+		).not.toBeNull();
+	});
+
+	it('removes the meal after confirmation and takes it off the list', async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage();
+		backend.on('DELETE', '/menu/meal/1').reply(200, null);
+
+		await confirmRemoval(user, backend);
+
+		expect(backend.requests('DELETE', '/menu/meal/1').length).toBe(1);
+		expect(screen.queryByRole('row', { name: /Żurek/ })).toBeNull();
+		expect(screen.queryByRole('row', { name: /Pierogi ruskie/ })).not.toBeNull();
+		expect(screen.queryByRole('dialog')).toBeNull();
+	});
+
+	it('keeps the meal when the removal is cancelled', async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage();
+
+		await user.click(screen.getByRole('button', { name: 'Usuń: Żurek' }));
+		await user.click(screen.getByRole('button', { name: 'Anuluj' }));
+		await backend.settled();
+
+		expect(backend.requests('DELETE', '/menu/meal/1')).toEqual([]);
+		expect(screen.queryByRole('dialog')).toBeNull();
+	});
+
+	it('shows why the backend refused the removal', async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage();
+		backend.on('DELETE', '/menu/meal/1').reply(404, { meal: 'POsiłek o podanym identyfikatorze nie istnieje' });
+
+		await confirmRemoval(user, backend);
+
+		expect(dialog().queryByText('POsiłek o podanym identyfikatorze nie istnieje')).not.toBeNull();
+	});
+
+	it('shows a general message when the removal fails without a reason', async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage();
+		backend.on('DELETE', '/menu/meal/1').reply(500, null);
+
+		await confirmRemoval(user, backend);
+
+		expect(dialog().queryByText('Nie udało się usunąć posiłku.')).not.toBeNull();
+	});
+
+	it('opens the removal dialog without the message of an earlier refusal', async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage();
+		backend.on('DELETE', '/menu/meal/1').reply(500, null);
+		await confirmRemoval(user, backend);
+		await user.click(dialog().getByRole('button', { name: 'Anuluj' }));
+
+		await user.click(screen.getByRole('button', { name: 'Usuń: Żurek' }));
+
+		expect(dialog().queryByText('Nie udało się usunąć posiłku.')).toBeNull();
+	});
+
+	it("fills the meal dialog with the meal's type, name and price", async () => {
+		const user = userEvent.setup();
+
+		await openMealDialog(user);
+
+		const types = dialog().getByRole('combobox', { name: 'Typ posiłku' });
+		expect([
+			within(types).getByRole('option', { selected: true }).textContent?.trim(),
+			(dialog().getByLabelText('Nazwa posiłku') as HTMLInputElement).value,
+			(dialog().getByLabelText('Cena posiłku') as HTMLInputElement).value,
+		]).toEqual(['Zupy', 'Żurek', '18.5']);
+	});
+
+	it("lists the meal's ingredients with their amounts and units", async () => {
+		const user = userEvent.setup();
+
+		await openMealDialog(user);
+
+		const units = dialog()
+			.getAllByRole('combobox', { name: 'Jednostka' })
+			.map((list: HTMLElement) => within(list).getByRole('option', { selected: true }).textContent?.trim());
+		expect([valuesOf('Wpisz nazwę składnika'), valuesOf('Wpisz ilość składnika'), units]).toEqual([
+			['Mąka', 'Ziemniaki'],
+			['50', '200'],
+			['g', 'g'],
+		]);
+	});
+
+	MEAL_RULES.forEach((rule) => {
+		it(`shows a message and sends nothing when ${rule.problem}`, async () => {
+			const user = userEvent.setup();
+			const backend = await openNewMealDialog(user);
+
+			await fillMeal(user, rule.values);
+			await saveMeal(user, backend);
+
+			expect(dialog().queryByText(rule.message)).not.toBeNull();
+			expect(backend.requests('POST', ADD_MEAL)).toEqual([]);
+		});
+	});
+
+	it('cuts the meal name at 30 characters', async () => {
+		const user = userEvent.setup();
+		const backend = await openNewMealDialog(user);
+		backend.on('POST', ADD_MEAL).reply(200, null);
+
+		await fillMeal(user, { ...NEW_MEAL, name: '' });
+		await user.click(dialog().getByLabelText('Nazwa posiłku'));
+		await user.paste('x'.repeat(31));
+		await saveMeal(user, backend);
+
+		expect(sent(backend, 'POST', ADD_MEAL).map((fields) => fields['name'])).toEqual(['x'.repeat(30)]);
+	});
+
+	it('sends a new meal with its picture and ingredients, known ingredients by their id', async () => {
+		const user = userEvent.setup();
+		const backend = await openNewMealDialog(user);
+		backend.on('POST', ADD_MEAL).reply(200, null);
+
+		await fillMeal(user, NEW_MEAL);
+		await user.upload(dialog().getByLabelText('Zdjęcie posiłku'), PICTURE);
+		await addIngredient(user, 'Mąka', '20');
+		await addIngredient(user, 'Buraki', '300');
+		await saveMeal(user, backend);
+
+		expect(sent(backend, 'POST', ADD_MEAL)).toEqual([
+			{
+				name: 'Barszcz',
+				typeId: '1',
+				price: '15',
+				image: 'file barszcz.jpg',
+				ingredients: JSON.stringify([
+					{ id: 1, name: 'Mąka', amount: 20, unitId: 1 },
+					{ id: -1, name: 'Buraki', amount: 300, unitId: 1 },
+				]),
+			},
+		]);
+	});
+
+	it('closes the meal dialog once a new meal is saved', async () => {
+		const user = userEvent.setup();
+		const backend = await openNewMealDialog(user);
+		backend.on('POST', ADD_MEAL).reply(200, null);
+
+		await fillMeal(user, NEW_MEAL);
+		await saveMeal(user, backend);
+
+		expect(screen.queryByRole('dialog')).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Dodaj nowy posiłek' })).not.toBeNull();
+	});
+
+	it('sends the changed meal with the ingredients it keeps', async () => {
+		const user = userEvent.setup();
+		const backend = await openMealDialog(user);
+		backend.on('PATCH', UPDATE_MEAL).reply(200, null);
+
+		await user.clear(dialog().getByLabelText('Cena posiłku'));
+		await user.type(dialog().getByLabelText('Cena posiłku'), '19.9');
+		await user.click(dialog().getByRole('button', { name: 'Usuń składnik 1' }));
+		await saveMeal(user, backend);
+
+		expect(sent(backend, 'PATCH', UPDATE_MEAL)).toEqual([
+			{
+				name: 'Żurek',
+				typeId: '1',
+				price: '19.9',
+				ingredients: JSON.stringify([{ id: 2, name: 'Ziemniaki', amount: 200, unitId: 1 }]),
+			},
+		]);
+	});
+
+	it("shows the backend's message under the meal name when the backend rejects it", async () => {
+		const user = userEvent.setup();
+		const backend = await openMealDialog(user);
+		backend.on('PATCH', UPDATE_MEAL).reply(400, { name: 'Posiłek o podanej nazwie już istnieje' });
+
+		await saveMeal(user, backend);
+
+		expect(dialog().queryByText('Posiłek o podanej nazwie już istnieje')).not.toBeNull();
+	});
+
+	it('shows the form error and keeps the dialog open when the backend rejects the meal', async () => {
+		const user = userEvent.setup();
+		const backend = await openMealDialog(user);
+		backend.on('PATCH', UPDATE_MEAL).reply(404, { typeId: 'Typ o podanym identyfikatorze nie istnieje' });
+
+		await saveMeal(user, backend);
+
+		expect(dialog().queryByText('Formularz zawiera błędy')).not.toBeNull();
+	});
+
+	it('closes the meal dialog with its close button and sends nothing', async () => {
+		const user = userEvent.setup();
+		const backend = await openMealDialog(user);
+
+		await user.click(dialog().getByRole('button', { name: 'Zamknij' }));
+
+		expect(screen.queryByRole('dialog')).toBeNull();
+		expect(backend.requests('PATCH', UPDATE_MEAL)).toEqual([]);
+	});
+
+	it("starts a new ingredient's amount empty", async () => {
+		const user = userEvent.setup();
+		await openNewMealDialog(user);
+
+		await user.click(dialog().getByRole('button', { name: 'Dodaj składnik' }));
+
+		expect(valuesOf('Wpisz ilość składnika')).toEqual(['']);
+	});
+
+	it("shows the backend's message under the ingredient it rejects", async () => {
+		const user = userEvent.setup();
+		const backend = await openMealDialog(user);
+		backend.on('PATCH', UPDATE_MEAL).reply(400, { 'ingredient[0].name': 'Składnik o podanej nazwie już istnieje' });
+
+		await saveMeal(user, backend);
+
+		expect(dialog().queryByText('Składnik o podanej nazwie już istnieje')).not.toBeNull();
+	});
+
+	it("shows the backend's message under the unit it rejects", async () => {
+		const user = userEvent.setup();
+		const backend = await openMealDialog(user);
+		backend
+			.on('PATCH', UPDATE_MEAL)
+			.reply(404, { 'ingredient[1].unit': '1 Jednostka o podanym identyfikatorze nie istnieje' });
+
+		await saveMeal(user, backend);
+
+		expect(dialog().queryByText('1 Jednostka o podanym identyfikatorze nie istnieje')).not.toBeNull();
+	});
+
+	it('loads the meal list again after a new meal is saved', async () => {
+		const user = userEvent.setup();
+		const backend = await openNewMealDialog(user);
+		backend.on('POST', ADD_MEAL).reply(200, null);
+
+		await fillMeal(user, NEW_MEAL);
+		await saveMeal(user, backend);
+
+		expect(bodies(backend).length).toBe(2);
+	});
+
+	it('loads the meal list again after a meal is changed', async () => {
+		const user = userEvent.setup();
+		const backend = await openMealDialog(user);
+		backend.on('PATCH', UPDATE_MEAL).reply(200, null);
+
+		await saveMeal(user, backend);
+
+		expect(bodies(backend).length).toBe(2);
+	});
+
+	it('sends no picture with a new meal saved without one after another meal was saved with one', async () => {
+		const user = userEvent.setup();
+		const backend = await openMealDialog(user);
+		backend.on('PATCH', UPDATE_MEAL).reply(200, null);
+		backend.on('POST', ADD_MEAL).reply(200, null);
+		await user.upload(
+			dialog().getByLabelText('Zdjęcie posiłku'),
+			new File(['jpg'], 'zurek.jpg', { type: 'image/jpeg' }),
+		);
+		await saveMeal(user, backend);
+
+		await user.click(screen.getByRole('button', { name: 'Dodaj nowy posiłek' }));
+		await fillMeal(user, NEW_MEAL);
+		await saveMeal(user, backend);
+
+		expect(sent(backend, 'POST', ADD_MEAL)).toEqual([
+			{ name: 'Barszcz', typeId: '1', price: '15', ingredients: '[]' },
+		]);
+	});
+
+	it('sends a new meal once when Zapisz is clicked twice in quick succession', async () => {
+		const user = userEvent.setup({ delay: null });
+		const backend = await openNewMealDialog(user);
+		backend.on('POST', ADD_MEAL).reply(200, null);
+		await fillMeal(user, NEW_MEAL);
+
+		await user.dblClick(dialog().getByRole('button', { name: 'Zapisz' }));
+		await backend.settled();
+
+		expect(backend.requests('POST', ADD_MEAL).length).toBe(1);
+	});
+
+	it('lists the meal types as names to edit', async () => {
+		const user = userEvent.setup();
+
+		await openTypesDialog(user);
+
+		expect(
+			dialog()
+				.getAllByPlaceholderText('Wpisz nazwę typu')
+				.map((field: HTMLElement) => (field as HTMLInputElement).value),
+		).toEqual(['Zupy', 'Dania główne']);
+	});
+
+	it('sends a renamed meal type to the backend', async () => {
+		const user = userEvent.setup();
+		const backend = await openTypesDialog(user);
+		backend.on('PUT', '/menu/type/1').reply(200, null);
+
+		await user.type(dialog().getAllByPlaceholderText('Wpisz nazwę typu')[0], ' i kremy');
+		await user.click(dialog().getByRole('button', { name: 'Zmień nazwę typu: Zupy i kremy' }));
+		await backend.settled();
+
+		expect(backend.requests('PUT', '/menu/type/1').map((request) => request.body)).toEqual(['Zupy i kremy']);
+	});
+
+	it("shows the backend's message under a type it refuses to rename", async () => {
+		const user = userEvent.setup();
+		const backend = await openTypesDialog(user);
+		backend.on('PUT', '/menu/type/1').reply(400, { type: 'Typ posiłku o podanej nazwie już istnieje' });
+
+		await user.click(dialog().getByRole('button', { name: 'Zmień nazwę typu: Zupy' }));
+		await backend.settled();
+
+		expect(dialog().queryByText('Typ posiłku o podanej nazwie już istnieje')).not.toBeNull();
+	});
+
+	it('sends a new meal type to the backend', async () => {
+		const user = userEvent.setup();
+		const backend = await openTypesDialog(user);
+		backend.on('POST', TYPES).reply(200, { id: 3, name: 'Napoje' });
+
+		await user.type(dialog().getByPlaceholderText('Wpisz nazwę nowego typu'), 'Napoje');
+		await user.click(dialog().getByRole('button', { name: 'Dodaj typ' }));
+		await backend.settled();
+
+		expect(backend.requests('POST', TYPES).map((request) => request.body)).toEqual(['Napoje']);
+	});
+
+	it('lists the new meal type the backend returns', async () => {
+		const user = userEvent.setup();
+		const backend = await openTypesDialog(user);
+		backend.on('POST', TYPES).reply(200, { id: 3, name: 'Napoje' });
+
+		await user.type(dialog().getByPlaceholderText('Wpisz nazwę nowego typu'), 'Napoje');
+		await user.click(dialog().getByRole('button', { name: 'Dodaj typ' }));
+		await backend.settled();
+
+		expect(dialog().queryByRole('button', { name: 'Zmień nazwę typu: Napoje' })).not.toBeNull();
+	});
+
+	it("shows the backend's message when it refuses a new meal type", async () => {
+		const user = userEvent.setup();
+		const backend = await openTypesDialog(user);
+		backend.on('POST', TYPES).reply(400, { type: 'Typ posiłku o podanej nazwie już istnieje' });
+
+		await user.type(dialog().getByPlaceholderText('Wpisz nazwę nowego typu'), 'Zupy');
+		await user.click(dialog().getByRole('button', { name: 'Dodaj typ' }));
+		await backend.settled();
+
+		expect(dialog().queryByText('Typ posiłku o podanej nazwie już istnieje')).not.toBeNull();
+	});
+
+	it("lists each season's meals under their types", async () => {
+		const user = userEvent.setup();
+		await openMenuPage();
+
+		await openPanel(user, 'Menu zimowe', 'Zupy');
+
+		expect(panel('Menu zimowe', 'Zupy').queryByText('Żurek')).not.toBeNull();
+	});
+
+	it("removes a meal from a season's menu", async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage();
+		backend.on('DELETE', '/menu/1?meal=1').reply(200, null);
+		await openPanel(user, 'Menu zimowe', 'Zupy');
+
+		await user.click(panel('Menu zimowe', 'Zupy').getByRole('button', { name: 'Usuń z menu: Żurek' }));
+		await backend.settled();
+
+		expect(backend.requests('DELETE', '/menu/1?meal=1').length).toBe(1);
+		expect(panel('Menu zimowe', 'Zupy').queryByText('Żurek')).toBeNull();
+	});
+
+	it("sends a meal added to a season's menu by its name", async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage();
+		backend.on('POST', MENU).reply(200, { id: 2, name: 'Pierogi ruskie' });
+
+		await addToMenu(user, backend, 'Menu zimowe', 'Dania główne', 'Pierogi ruskie');
+
+		expect(backend.requests('POST', MENU).map((request) => request.body)).toEqual([
+			{ meal: 'Pierogi ruskie', menuId: 1 },
+		]);
+	});
+
+	it('lists the meal the backend added to the menu', async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage();
+		backend.on('POST', MENU).reply(200, { id: 2, name: 'Pierogi ruskie' });
+		backend.on('GET', '/menu/all').reply(200, [WINTER_WITH_PIEROGI, ...MENUS.slice(1)]);
+
+		await addToMenu(user, backend, 'Menu zimowe', 'Dania główne', '2');
+
+		expect(panel('Menu zimowe', 'Dania główne').queryByText('Pierogi ruskie')).not.toBeNull();
+	});
+
+	it("keeps each panel's add field to itself", async () => {
+		const user = userEvent.setup();
+		await openMenuPage();
+		await openPanel(user, 'Menu zimowe', 'Zupy');
+		await openPanel(user, 'Menu wiosenne', 'Zupy');
+
+		await user.type(panel('Menu zimowe', 'Zupy').getByPlaceholderText('Nazwa lub id potrawy'), 'Barszcz');
+
+		expect(
+			(panel('Menu wiosenne', 'Zupy').getByPlaceholderText('Nazwa lub id potrawy') as HTMLInputElement).value,
+		).toBe('');
+	});
+
+	it("shows a refused addition's message only in its own panel", async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage();
+		backend.on('POST', MENU).reply(400, { meal: TAKEN });
+		await openPanel(user, 'Menu wiosenne', 'Zupy');
+
+		await addToMenu(user, backend, 'Menu zimowe', 'Zupy', 'Żurek');
+
+		expect([
+			panel('Menu zimowe', 'Zupy').queryByText(TAKEN) !== null,
+			panel('Menu wiosenne', 'Zupy').queryByText(TAKEN) !== null,
+		]).toEqual([true, false]);
+	});
+
+	it('shows a general message when an addition fails without a reason', async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage();
+		backend.on('POST', MENU).reply(500, null);
+
+		await addToMenu(user, backend, 'Menu zimowe', 'Zupy', 'Barszcz');
+
+		expect(panel('Menu zimowe', 'Zupy').queryByText('Nie udało się dodać posiłku do menu.')).not.toBeNull();
+	});
+
+	it("lists a meal added from another type's panel under its own type", async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage();
+		backend.on('POST', MENU).reply(200, { id: 2, name: 'Pierogi ruskie' });
+		backend.on('GET', '/menu/all').reply(200, [WINTER_WITH_PIEROGI, ...MENUS.slice(1)]);
+
+		await addToMenu(user, backend, 'Menu zimowe', 'Zupy', 'Pierogi ruskie');
+		await openPanel(user, 'Menu zimowe', 'Dania główne');
+
+		expect([
+			panel('Menu zimowe', 'Zupy').queryByText('Pierogi ruskie') !== null,
+			panel('Menu zimowe', 'Dania główne').queryByText('Pierogi ruskie') !== null,
+		]).toEqual([false, true]);
+	});
+
+	it("shows the backend's message in the panel when it refuses to remove a meal from a menu", async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage();
+		backend.on('DELETE', '/menu/1?meal=1').reply(404, { meal: 'POsiłek o podanym identyfikatorze nie istnieje' });
+		await openPanel(user, 'Menu zimowe', 'Zupy');
+
+		await user.click(panel('Menu zimowe', 'Zupy').getByRole('button', { name: 'Usuń z menu: Żurek' }));
+		await backend.settled();
+
+		expect(
+			panel('Menu zimowe', 'Zupy').queryByText('POsiłek o podanym identyfikatorze nie istnieje'),
+		).not.toBeNull();
+	});
+
+	it('shows a general message in the panel when a removal from a menu fails without a reason', async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage();
+		backend.on('DELETE', '/menu/1?meal=1').reply(500, null);
+		await openPanel(user, 'Menu zimowe', 'Zupy');
+
+		await user.click(panel('Menu zimowe', 'Zupy').getByRole('button', { name: 'Usuń z menu: Żurek' }));
+		await backend.settled();
+
+		expect(panel('Menu zimowe', 'Zupy').queryByText('Nie udało się usunąć posiłku z menu.')).not.toBeNull();
+	});
+
+	it("opens the winter menu's first panel on every visit", async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage();
+		answerDashboard(backend, 'null');
+		await user.click(screen.getAllByRole('link', { name: 'Panel główny' })[0]);
+		await backend.settled();
+
+		await user.click(screen.getByRole('link', { name: 'Menu' }));
+		await backend.settled();
+
+		expect(seasonMenu('Menu zimowe').getByRole('button', { name: 'Zupy' }).getAttribute('aria-expanded')).toBe(
+			'true',
+		);
+	});
 });

@@ -1,6 +1,6 @@
 export interface ReservationShortInfo {
-  id: number;
-  tableIds: number[];
-  fromHour: Date;
-  toHour: Date;
+	id: number;
+	tableIds: number[];
+	fromHour: Date;
+	toHour: Date;
 }

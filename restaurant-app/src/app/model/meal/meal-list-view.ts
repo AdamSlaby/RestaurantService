@@ -1,6 +1,6 @@
-import {MealShortInfo} from "./meal-short-info";
+import { MealShortInfo } from './meal-short-info';
 
 export interface MealListView {
-  totalElements: number;
-  meals: MealShortInfo[];
+	totalElements: number;
+	meals: MealShortInfo[];
 }

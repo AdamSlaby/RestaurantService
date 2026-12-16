@@ -1,157 +1,196 @@
 <div id="supplyContent" class="row m-0 py-3 px-2">
-  <div class="col-12 pb-3">
-    <div class="bg-white p-2" style="border-radius: 10px;">
-      <h4 class="text-center">Stan składników</h4>
+	<div class="col-12 pb-3">
+		<div class="bg-white p-2" style="border-radius: 10px">
+			<h4 class="text-center">Stan składników</h4>
 
-      <ng-container *ngIf="restaurantChosen; else noRestaurant">
-      <div class="d-xl-flex d-block justify-content-xl-between mb-3">
-        <div class="mb-2">
-          <div class="input-group">
-            <input type="text" class="form-control"
-                   [(ngModel)]="chosenIngredient"
-                   (ngModelChange)="filterIngredientList()"
-                   placeholder="Wpisz nazwę składnika"/>
-            <span class="input-group-text">
-              <fa-icon [icon]="faSearch"></fa-icon>
-            </span>
-          </div>
-        </div>
+			<ng-container *ngIf="restaurantChosen; else noRestaurant">
+				<div class="d-xl-flex d-block justify-content-xl-between mb-3">
+					<div class="mb-2">
+						<div class="input-group">
+							<input
+								type="text"
+								class="form-control"
+								[(ngModel)]="chosenIngredient"
+								(ngModelChange)="filterIngredientList()"
+								placeholder="Wpisz nazwę składnika"
+							/>
+							<span class="input-group-text">
+								<fa-icon [icon]="faSearch"></fa-icon>
+							</span>
+						</div>
+					</div>
 
-        <div class="mb-2">
-          <button type="button" class="btn btn-outline-grey" (click)="open(supplyFormModal)">
-            Dodaj nowy składnik
-          </button>
-        </div>
+					<div class="mb-2">
+						<button type="button" class="btn btn-outline-grey" (click)="open(supplyFormModal)">
+							Dodaj nowy składnik
+						</button>
+					</div>
 
-        <div style="width: 315px">
-        </div>
-      </div>
-      <div class="visually-hidden" role="status">{{saveStatus}}</div>
-      <div>
-        <table class="table table-striped table-hover text-center overflow-auto">
-          <thead>
-          <tr>
-            <th scope="col">Id</th>
-            <th scope="col">Nazwa</th>
-            <th scope="col">Ilość</th>
-            <th scope="col">Jednostka miary</th>
-            <th scope="col">Opcje</th>
-          </tr>
-          </thead>
-          <tbody>
-          <tr *ngFor="let supply of suppliesCopy; index as i">
-            <th scope="row">{{supply.ingredientId}}</th>
-            <td>{{supply.ingredientName}}</td>
-            <td>
-              <input type="number" class="form-control" placeholder="Ilość składnika"
-                     [attr.aria-label]="'Ilość: ' + supply.ingredientName"
-                     [ngClass]="{'is-valid': savedSupplyId === supply.ingredientId}"
-                     [(ngModel)]="supply.quantity" (ngModelChange)="clearSaveMark()">
-              <div *ngIf="errors.has('quantity' + supply.ingredientId)" class="invalid-feedback d-block">
-                {{errors.get('quantity' + supply.ingredientId)}}
-              </div>
-            </td>
-            <td>
-              <select class="form-select" [(ngModel)]="supply.unitId" (ngModelChange)="clearSaveMark()" [attr.aria-label]="'Jednostka miary: ' + supply.ingredientName">
-                <option *ngFor="let unit of units" [ngValue]="unit.id">{{unit.name}}</option>
-              </select>
-              <div *ngIf="errors.has('unitId' + supply.ingredientId)" class="invalid-feedback d-block">
-                {{errors.get('unitId' + supply.ingredientId)}}
-              </div>
-            </td>
-            <td>
-              <button type="button" class="icon-button icon-button-row text-success" placement="top" ngbTooltip="Zapisz"
-                      [attr.aria-label]="'Zapisz: ' + supply.ingredientName"
-                      (click)="saveSupplyState(i)"><fa-icon [icon]="faCheck"></fa-icon></button>
-            </td>
-          </tr>
-          </tbody>
-        </table>
-      </div>
-      </ng-container>
-      <ng-template #noRestaurant>
-        <p class="text-center mt-3">Wybierz restaurację z listy u góry, aby zobaczyć stan składników.</p>
-      </ng-template>
-    </div>
-  </div>
+					<div style="width: 315px"></div>
+				</div>
+				<div class="visually-hidden" role="status">{{ saveStatus }}</div>
+				<div>
+					<table class="table table-striped table-hover text-center overflow-auto">
+						<thead>
+							<tr>
+								<th scope="col">Id</th>
+								<th scope="col">Nazwa</th>
+								<th scope="col">Ilość</th>
+								<th scope="col">Jednostka miary</th>
+								<th scope="col">Opcje</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr *ngFor="let supply of suppliesCopy; index as i">
+								<th scope="row">{{ supply.ingredientId }}</th>
+								<td>{{ supply.ingredientName }}</td>
+								<td>
+									<input
+										type="number"
+										class="form-control"
+										placeholder="Ilość składnika"
+										[attr.aria-label]="'Ilość: ' + supply.ingredientName"
+										[ngClass]="{ 'is-valid': savedSupplyId === supply.ingredientId }"
+										[(ngModel)]="supply.quantity"
+										(ngModelChange)="clearSaveMark()"
+									/>
+									<div
+										*ngIf="errors.has('quantity' + supply.ingredientId)"
+										class="invalid-feedback d-block"
+									>
+										{{ errors.get('quantity' + supply.ingredientId) }}
+									</div>
+								</td>
+								<td>
+									<select
+										class="form-select"
+										[(ngModel)]="supply.unitId"
+										(ngModelChange)="clearSaveMark()"
+										[attr.aria-label]="'Jednostka miary: ' + supply.ingredientName"
+									>
+										<option *ngFor="let unit of units" [ngValue]="unit.id">{{ unit.name }}</option>
+									</select>
+									<div
+										*ngIf="errors.has('unitId' + supply.ingredientId)"
+										class="invalid-feedback d-block"
+									>
+										{{ errors.get('unitId' + supply.ingredientId) }}
+									</div>
+								</td>
+								<td>
+									<button
+										type="button"
+										class="icon-button icon-button-row text-success"
+										placement="top"
+										ngbTooltip="Zapisz"
+										[attr.aria-label]="'Zapisz: ' + supply.ingredientName"
+										(click)="saveSupplyState(i)"
+									>
+										<fa-icon [icon]="faCheck"></fa-icon>
+									</button>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</ng-container>
+			<ng-template #noRestaurant>
+				<p class="text-center mt-3">Wybierz restaurację z listy u góry, aby zobaczyć stan składników.</p>
+			</ng-template>
+		</div>
+	</div>
 </div>
 
 <ng-template #supplyFormModal let-modal>
-  <div class="modal-header">
-    <h4 class="modal-title" id="modal-basic-title">Dodaj nowy składnik</h4>
-    <button type="button" class="btn-close" aria-label="Zamknij" (click)="modal.dismiss('Cross click')"></button>
-  </div>
-  <div class="modal-body">
-    <form [formGroup]="supplyForm" #form="ngForm"
-          (ngSubmit)="!supplyForm.invalid && onIngredientFormSubmit(modal)">
+	<div class="modal-header">
+		<h4 class="modal-title" id="modal-basic-title">Dodaj nowy składnik</h4>
+		<button type="button" class="btn-close" aria-label="Zamknij" (click)="modal.dismiss('Cross click')"></button>
+	</div>
+	<div class="modal-body">
+		<form [formGroup]="supplyForm" #form="ngForm" (ngSubmit)="!supplyForm.invalid && onIngredientFormSubmit(modal)">
+			<div class="form-group mb-3">
+				<label for="ingredientName">Nazwa składnika</label>
+				<input
+					class="form-control"
+					placeholder="Wpisz nazwę składnika"
+					type="text"
+					[ngClass]="{
+						'is-invalid':
+							(form.submitted && f['ingredientName'].errors) ||
+							(errors.has('ingredientName') && f['ingredientName'].pristine),
+					}"
+					id="ingredientName"
+					formControlName="ingredientName"
+				/>
+				<div *ngIf="form.submitted && f['ingredientName'].errors" class="invalid-feedback d-block">
+					<div *ngIf="f['ingredientName'].errors['required']">Nazwa składnika jest wymagana</div>
+				</div>
+				<div
+					*ngIf="errors.has('ingredientName') && f['ingredientName'].valid && f['ingredientName'].pristine"
+					class="invalid-feedback d-block"
+				>
+					{{ errors.get('ingredientName') }}
+				</div>
+			</div>
 
-      <div class="form-group mb-3">
-        <label for="ingredientName">Nazwa składnika</label>
-        <input class="form-control" placeholder="Wpisz nazwę składnika" type="text"
-               [ngClass]="{ 'is-invalid': form.submitted && f['ingredientName'].errors ||
-                    (errors.has('ingredientName') && f['ingredientName'].pristine)  }"
-               id="ingredientName" formControlName="ingredientName">
-        <div *ngIf="form.submitted && f['ingredientName'].errors" class="invalid-feedback d-block">
-          <div *ngIf="f['ingredientName'].errors['required']">
-            Nazwa składnika jest wymagana
-          </div>
-        </div>
-        <div *ngIf="errors.has('ingredientName') && f['ingredientName'].valid && f['ingredientName'].pristine"
-             class="invalid-feedback d-block">
-          {{errors.get('ingredientName')}}
-        </div>
-      </div>
+			<div class="form-group mb-3">
+				<label for="quantity">Ilość składnika</label>
+				<div class="input-group">
+					<input
+						class="form-control"
+						placeholder="Wpisz ilość składnika"
+						type="number"
+						[ngClass]="{
+							'is-invalid':
+								(form.submitted && f['quantity'].errors) ||
+								(errors.has('quantity') && f['quantity'].pristine),
+						}"
+						id="quantity"
+						formControlName="quantity"
+					/>
+					<select
+						class="form-select"
+						formControlName="unit"
+						aria-label="Jednostka miary"
+						[ngClass]="{
+							'is-invalid':
+								(form.submitted && f['unit'].errors) || (errors.has('unit') && f['unit'].pristine),
+						}"
+					>
+						<option hidden disabled [ngValue]="null">Wybierz jednostkę miary</option>
+						<option *ngFor="let unit of units" [ngValue]="unit.id">{{ unit.name }}</option>
+					</select>
+				</div>
+				<div *ngIf="form.submitted && f['quantity'].errors" class="invalid-feedback d-block">
+					<div *ngIf="f['quantity'].errors['required']">Ilość składnika jest wymagana</div>
+					<div *ngIf="f['quantity'].errors['min']">Ilość składnika nie może być liczbą ujemną</div>
+				</div>
+				<div
+					*ngIf="errors.has('quantity') && f['quantity'].valid && f['quantity'].pristine"
+					class="invalid-feedback d-block"
+				>
+					{{ errors.get('quantity') }}
+				</div>
+				<div *ngIf="form.submitted && f['unit'].errors" class="invalid-feedback d-block">
+					<div *ngIf="f['unit'].errors['required']">Jednostka miary jest wymagana</div>
+				</div>
+				<div
+					*ngIf="errors.has('unit') && f['unit'].valid && f['unit'].pristine"
+					class="invalid-feedback d-block"
+				>
+					{{ errors.get('unit') }}
+				</div>
+			</div>
 
-      <div class="form-group mb-3">
-        <label for="quantity">Ilość składnika</label>
-        <div class="input-group">
-          <input class="form-control" placeholder="Wpisz ilość składnika" type="number"
-                 [ngClass]="{ 'is-invalid': form.submitted && f['quantity'].errors ||
-                    (errors.has('quantity') && f['quantity'].pristine)  }"
-                 id="quantity" formControlName="quantity">
-          <select class="form-select" formControlName="unit" aria-label="Jednostka miary"
-                  [ngClass]="{ 'is-invalid': form.submitted && f['unit'].errors ||
-                    (errors.has('unit') && f['unit'].pristine)  }">
-            <option hidden disabled [ngValue]="null">Wybierz jednostkę miary</option>
-            <option *ngFor="let unit of units" [ngValue]="unit.id">{{unit.name}}</option>
-          </select>
-        </div>
-        <div *ngIf="form.submitted && f['quantity'].errors" class="invalid-feedback d-block">
-          <div *ngIf="f['quantity'].errors['required']">
-            Ilość składnika jest wymagana
-          </div>
-          <div *ngIf="f['quantity'].errors['min']">
-            Ilość składnika nie może być liczbą ujemną
-          </div>
-        </div>
-        <div *ngIf="errors.has('quantity') && f['quantity'].valid && f['quantity'].pristine"
-             class="invalid-feedback d-block">
-          {{errors.get('quantity')}}
-        </div>
-        <div *ngIf="form.submitted && f['unit'].errors" class="invalid-feedback d-block">
-          <div *ngIf="f['unit'].errors['required']">
-            Jednostka miary jest wymagana
-          </div>
-        </div>
-        <div *ngIf="errors.has('unit') && f['unit'].valid && f['unit'].pristine"
-             class="invalid-feedback d-block">
-          {{errors.get('unit')}}
-        </div>
-      </div>
+			<div class="form-group">
+				<div class="d-flex justify-content-center align-items-center">
+					<button class="btn btn-outline-grey" [disabled]="loading">Zapisz</button>
+				</div>
+			</div>
 
-      <div class="form-group">
-        <div class="d-flex justify-content-center align-items-center">
-          <button class="btn btn-outline-grey" [disabled]="loading">
-            Zapisz
-          </button>
-        </div>
-      </div>
-
-      <div *ngIf="(form.submitted && form.invalid) || errors.size > 0" class="invalid-feedback d-block">
-        <div class="d-flex justify-content-center align-items-center">
-          Formularz zawiera błędy
-        </div>
-      </div>
-    </form>
-  </div>
+			<div *ngIf="(form.submitted && form.invalid) || errors.size > 0" class="invalid-feedback d-block">
+				<div class="d-flex justify-content-center align-items-center">Formularz zawiera błędy</div>
+			</div>
+		</form>
+	</div>
 </ng-template>
