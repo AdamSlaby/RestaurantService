@@ -1,12 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import {
-	AfterViewInit,
-	ChangeDetectorRef,
-	Component,
-	HostListener,
-	OnInit,
-	ChangeDetectionStrategy,
-} from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, HostListener, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, Validators } from '@angular/forms';
 
 import { Credentials } from '../../model/credentials';
@@ -25,7 +18,7 @@ const INVALID_CREDENTIALS = 'Hasło lub nazwa użytkownika są nieprawidłowe';
 	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
-export class LoginPageComponent implements OnInit, AfterViewInit {
+export class LoginPageComponent implements AfterViewInit {
 	innerWidth!: number;
 	innerHeight!: number;
 	sectionHeight!: string;
@@ -43,8 +36,6 @@ export class LoginPageComponent implements OnInit, AfterViewInit {
 		private employeeService: EmployeeService,
 		private pageNavigation: PageNavigation,
 	) {}
-
-	ngOnInit(): void {}
 
 	ngAfterViewInit() {
 		this.innerHeight = window.innerHeight;

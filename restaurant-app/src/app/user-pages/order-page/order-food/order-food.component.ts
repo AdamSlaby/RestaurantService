@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 import { faMagnifyingGlass, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
@@ -13,7 +13,7 @@ import { BasketService } from '../../../service/basket.service';
 	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
-export class OrderFoodComponent implements OnInit {
+export class OrderFoodComponent {
 	showSearchInput = false;
 	searchPhrase = '';
 	faMagnifyingGlass = faMagnifyingGlass;
@@ -31,8 +31,6 @@ export class OrderFoodComponent implements OnInit {
 			this.getDishesByType('Zupy');
 		});
 	}
-
-	ngOnInit(): void {}
 
 	onSearchClick() {
 		this.showSearchInput = true;

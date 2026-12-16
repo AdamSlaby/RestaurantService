@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 import { Dish } from '../../../model/dish/dish';
 
@@ -9,10 +9,7 @@ import { Dish } from '../../../model/dish/dish';
 	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
-export class DishListComponent implements OnInit {
+export class DishListComponent {
 	@Input() dishes!: Dish[];
 	@Input() showBest!: boolean;
-	constructor() {}
-
-	ngOnInit(): void {}
 }

@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
 	selector: 'app-topic-image',
@@ -7,12 +7,8 @@ import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core
 	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
-export class TopicImageComponent implements OnInit {
+export class TopicImageComponent {
 	@Input() urlImage!: string;
 	@Input() minHeight!: number;
 	@Input() content!: string;
-
-	constructor() {}
-
-	ngOnInit(): void {}
 }

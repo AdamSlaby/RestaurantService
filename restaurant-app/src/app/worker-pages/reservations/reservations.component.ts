@@ -50,10 +50,7 @@ export class ReservationsComponent implements OnInit {
 	}
 
 	open(content: any, titleId: string) {
-		this.modalService
-			.open(content, { ariaLabelledBy: titleId })
-			.result.then(() => {})
-			.catch(() => {});
+		this.modalService.open(content, { ariaLabelledBy: titleId });
 	}
 
 	dayChanged(day: unknown) {

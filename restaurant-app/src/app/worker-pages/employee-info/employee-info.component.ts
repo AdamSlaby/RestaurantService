@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, NgForm, Validators } from '@angular/forms';
 
 import { faUserCircle, faXmark } from '@fortawesome/free-solid-svg-icons';
@@ -28,7 +28,7 @@ import { personIdValidator } from '../../validators/pesel-validator';
 	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
-export class EmployeeInfoComponent implements OnInit {
+export class EmployeeInfoComponent {
 	@ViewChild('eventForm', { static: false }) private eventForm: any;
 	@ViewChild('calendar') calendarComponent!: FullCalendarComponent;
 	@ViewChild('form') form!: NgForm;
@@ -160,8 +160,6 @@ export class EmployeeInfoComponent implements OnInit {
 		private employeeService: EmployeeService,
 	) {}
 
-	ngOnInit(): void {}
-
 	get fs() {
 		return this.scheduleForm.controls;
 	}
@@ -178,10 +176,7 @@ export class EmployeeInfoComponent implements OnInit {
 
 	private openShiftDialog() {
 		this.scheduleErrors.clear();
-		this.modalService
-			.open(this.eventForm, {})
-			.result.then(() => {})
-			.catch(() => {});
+		this.modalService.open(this.eventForm, {});
 	}
 
 	onScheduleFormSubmit(modal: any, scheduleId?: number) {

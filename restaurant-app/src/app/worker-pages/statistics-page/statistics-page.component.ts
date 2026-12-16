@@ -17,8 +17,6 @@ export class StatisticsPageComponent implements OnInit {
 	charts = Object.values(ChartName);
 	chartLabels = CHART_LABELS;
 
-	constructor() {}
-
 	ngOnInit(): void {
 		this.chartOptions = [
 			{

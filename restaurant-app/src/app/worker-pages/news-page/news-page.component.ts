@@ -52,10 +52,7 @@ export class NewsPageComponent implements OnInit {
 	}
 
 	open(content: any) {
-		this.modalService
-			.open(content, {})
-			.result.then(() => {})
-			.catch(() => {});
+		this.modalService.open(content, {});
 	}
 
 	filterNews() {

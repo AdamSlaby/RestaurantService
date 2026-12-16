@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
+import { AfterViewInit, Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 
 import { faMinus, faPlus } from '@fortawesome/free-solid-svg-icons';
 
@@ -14,7 +14,7 @@ import { DishOrderView } from '../../../model/dish/dish-order-view';
 	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
-export class OrderListComponent implements OnInit, AfterViewInit {
+export class OrderListComponent implements AfterViewInit {
 	@Input() dishes!: DishOrderView[];
 	@Output() addOrder = new EventEmitter<DishOrderView>();
 	errors: Map<string, string> = new Map<string, string>();
@@ -22,8 +22,6 @@ export class OrderListComponent implements OnInit, AfterViewInit {
 	faPlus = faPlus;
 
 	constructor(private mealService: MealService) {}
-
-	ngOnInit(): void {}
 
 	ngAfterViewInit() {
 		const element = document.getElementById('dish-' + (this.dishes.length - 1));

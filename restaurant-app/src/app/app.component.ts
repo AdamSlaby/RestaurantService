@@ -9,6 +9,4 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
 })
 export class AppComponent {
 	title = 'restaurant-app';
-
-	constructor() {}
 }

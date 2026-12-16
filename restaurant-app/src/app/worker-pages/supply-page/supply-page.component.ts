@@ -93,10 +93,7 @@ export class SupplyPageComponent implements OnInit {
 	open(content: any) {
 		this.supplyForm.reset();
 		this.errors.clear();
-		this.modalService
-			.open(content, {})
-			.result.then(() => {})
-			.catch(() => {});
+		this.modalService.open(content, {});
 	}
 
 	filterIngredientList() {

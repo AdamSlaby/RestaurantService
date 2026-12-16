@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 import { NgbCalendar } from '@ng-bootstrap/ng-bootstrap';
 
@@ -9,10 +9,8 @@ import { NgbCalendar } from '@ng-bootstrap/ng-bootstrap';
 	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
-export class ReservationComponent implements OnInit {
+export class ReservationComponent {
 	reservationImgUrl = 'assets/reservation_image.jpg';
 
 	constructor(private calendar: NgbCalendar) {}
-
-	ngOnInit(): void {}
 }

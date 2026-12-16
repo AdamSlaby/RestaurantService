@@ -1,13 +1,4 @@
-import {
-	Component,
-	ElementRef,
-	EventEmitter,
-	Input,
-	OnInit,
-	Output,
-	ViewChild,
-	ChangeDetectionStrategy,
-} from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, NgForm, Validators } from '@angular/forms';
 
 import { faXmark, faNewspaper } from '@fortawesome/free-solid-svg-icons';
@@ -24,7 +15,7 @@ import { News } from '../../model/news/news';
 	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
-export class NewsFormComponent implements OnInit {
+export class NewsFormComponent {
 	@ViewChild('form') form!: NgForm;
 	@ViewChild('imageInput') imageInput?: ElementRef<HTMLInputElement>;
 	@Input() set newsId(value: any) {
@@ -72,8 +63,6 @@ export class NewsFormComponent implements OnInit {
 		private fb: UntypedFormBuilder,
 		private newsService: NewsService,
 	) {}
-
-	ngOnInit(): void {}
 
 	get f() {
 		return this.newsForm.controls;

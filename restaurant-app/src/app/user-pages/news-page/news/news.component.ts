@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
 	selector: 'app-news',
@@ -7,9 +7,6 @@ import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
-export class NewsComponent implements OnInit {
+export class NewsComponent {
 	newsImg = 'assets/news_image.jpg';
-	constructor() {}
-
-	ngOnInit(): void {}
 }
