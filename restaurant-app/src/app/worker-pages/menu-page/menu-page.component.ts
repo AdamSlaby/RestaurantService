@@ -5,7 +5,7 @@ import {MealListView} from "../../model/meal/meal-list-view";
 import {SortEvent} from "../../model/sort-event";
 import {NgbModal} from "@ng-bootstrap/ng-bootstrap";
 import {MenuView} from "../../model/menu-view";
-import {FormBuilder, Validators} from "@angular/forms";
+import {UntypedFormBuilder, Validators} from "@angular/forms";
 import {MealInfo} from "../../model/meal/meal-info";
 import {IngredientView} from "../../model/meal/ingredient-view";
 import {IngredientInfo} from "../../model/meal/ingredient-info";
@@ -50,7 +50,7 @@ export class MenuPageComponent implements OnInit {
   errors: Map<string, string> = new Map<string, string>();
   imageUrl: any;
   correctType!: number;
-  meal!: MealInfo;
+  meal: MealInfo | null = null;
   newIngredients: IngredientView[] = [];
   chosenMealId!: number;
   mealData: FormData = new FormData();
@@ -68,7 +68,7 @@ export class MenuPageComponent implements OnInit {
     ingredients: [''],
   });
 
-  constructor(private modalService: NgbModal, private fb: FormBuilder,
+  constructor(private modalService: NgbModal, private fb: UntypedFormBuilder,
               private ingredientService: IngredientService, 
               private mealService: MealService, private menuService: MenuService,
               private typeService: TypeService, private unitService: UnitService) { }
@@ -184,10 +184,10 @@ export class MenuPageComponent implements OnInit {
     this.mealService.getMealInfo(this.chosenMealId).subscribe(data => {
       this.meal = data;
       this.mealForm.patchValue({
-        type: this.meal.typeId,
-        name: this.meal.name,
-        price: this.meal.price,
-        ingredients: this.meal.ingredients as IngredientView[],
+        type: data.typeId,
+        name: data.name,
+        price: data.price,
+        ingredients: data.ingredients as IngredientView[],
       });
       this.open(modal);
     }, error => {
@@ -376,6 +376,9 @@ export class MenuPageComponent implements OnInit {
   }
 
   removeExistingIngredient(ingredient: IngredientView) {
+    if (!this.meal) {
+      return;
+    }
     let ingredients = this.meal.ingredients;
     let index = ingredients.findIndex(el => el === ingredient);
     ingredients.splice(index, 1);

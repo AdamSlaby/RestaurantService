@@ -1,5 +1,5 @@
 import {AfterViewInit, ChangeDetectorRef, Component, HostListener, OnInit} from '@angular/core';
-import {FormBuilder, Validators} from "@angular/forms";
+import {UntypedFormBuilder, Validators} from "@angular/forms";
 import {Credentials} from "../../model/credentials";
 import {EmployeeService} from "../../service/employee.service";
 import {LoginResponse} from "../../model/login-response";
@@ -27,7 +27,7 @@ export class LoginPageComponent implements OnInit, AfterViewInit {
   loading = false;
   errors: Map<string, string> = new Map<string, string>();
 
-  constructor(private fb: FormBuilder, private cd: ChangeDetectorRef,
+  constructor(private fb: UntypedFormBuilder, private cd: ChangeDetectorRef,
               private employeeService: EmployeeService, private pageNavigation: PageNavigation) { }
 
   ngOnInit(): void {

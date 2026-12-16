@@ -1,7 +1,7 @@
 import {ChangeDetectorRef, Component, OnInit, ViewChild} from '@angular/core';
 import {chosenRestaurantId} from '../../utility/chosen-restaurant';
 import {faInfo, faMinus, faPenToSquare, faPlus} from "@fortawesome/free-solid-svg-icons";
-import {FormBuilder, NgForm, Validators} from "@angular/forms";
+import {UntypedFormBuilder, NgForm, Validators} from "@angular/forms";
 import {RegexPattern} from "../../model/regex-pattern";
 import {Restaurant, RestaurantOpeningHour} from "../../model/restaurant/restaurant";
 import {NgbTimeAdapter} from "@ng-bootstrap/ng-bootstrap";
@@ -43,7 +43,7 @@ export class RestaurantComponent implements OnInit {
     postcode: [null, [Validators.required, Validators.pattern(RegexPattern.POSTCODE)]],
   });
 
-  constructor(private fb: FormBuilder, private cd: ChangeDetectorRef,
+  constructor(private fb: UntypedFormBuilder, private cd: ChangeDetectorRef,
               private restaurantService: RestaurantService) { }
 
   ngOnInit(): void {

@@ -1,6 +1,6 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {HttpErrorResponse} from '@angular/common/http';
-import {FormBuilder, FormGroupDirective, Validators} from "@angular/forms";
+import {UntypedFormBuilder, FormGroupDirective, Validators} from "@angular/forms";
 import {ActivatedRoute} from "@angular/router";
 import {RegexPattern} from "../../../model/regex-pattern";
 import {faCreditCard, faMoneyBill1Wave} from "@fortawesome/free-solid-svg-icons";
@@ -56,7 +56,7 @@ export class OrderFormComponent implements OnInit, AfterViewInit {
     paymentMethod: [this.payment.PAYPAL, [Validators.required]],
   });
 
-  constructor(private fb: FormBuilder, private route: ActivatedRoute,
+  constructor(private fb: UntypedFormBuilder, private route: ActivatedRoute,
               private basketService: BasketService, private orderService: OrderService, 
               private restaurantService: RestaurantService, private paymentService: PaymentService,
               private pageNavigation: PageNavigation) { }

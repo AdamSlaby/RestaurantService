@@ -1,7 +1,7 @@
 import {Component, EventEmitter, Input, OnInit, Output, ViewChild} from '@angular/core';
 import {chosenRestaurantId} from '../../../utility/chosen-restaurant';
 import {faFileInvoice, faXmark, faPlus} from "@fortawesome/free-solid-svg-icons";
-import {FormBuilder, NgForm, Validators} from "@angular/forms";
+import {UntypedFormBuilder, NgForm, Validators} from "@angular/forms";
 import {RegexPattern} from "../../../model/regex-pattern";
 import {InvoiceView} from "../../../model/invoice/invoice-view";
 import {NgbDateAdapter} from "@ng-bootstrap/ng-bootstrap";
@@ -118,7 +118,7 @@ export class InvoiceFormComponent implements OnInit {
     goods: [null, [Validators.required]],
   });
 
-  constructor(private fb: FormBuilder, private invoiceService: InvoiceService,
+  constructor(private fb: UntypedFormBuilder, private invoiceService: InvoiceService,
               private ingredientService: IngredientService, private unitService: UnitService) {
   }
 

@@ -7,7 +7,7 @@ import plLocale from "@fullcalendar/core/locales/pl";
 import {Schedule} from "../../model/schedule/schedule";
 import {EmployeeInfo} from "../../model/employee/employee-info";
 import {NgbCalendar, NgbDate, NgbDateStruct, NgbModal, NgbTimeStruct} from "@ng-bootstrap/ng-bootstrap";
-import {FormBuilder, NgForm, Validators} from "@angular/forms";
+import {UntypedFormBuilder, NgForm, Validators} from "@angular/forms";
 import {minDateValidator} from "../../validators/min-date-validator";
 import {RegexPattern} from "../../model/regex-pattern";
 import {personIdValidator} from "../../validators/pesel-validator";
@@ -130,7 +130,7 @@ export class EmployeeInfoComponent implements OnInit {
     restaurant: [null, [Validators.required]],
   })
 
-  constructor(private modalService: NgbModal, private fb: FormBuilder,
+  constructor(private modalService: NgbModal, private fb: UntypedFormBuilder,
               private calendar: NgbCalendar, private employeeService: EmployeeService) {
   }
 

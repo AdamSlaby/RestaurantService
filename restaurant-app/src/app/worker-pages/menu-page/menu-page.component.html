@@ -251,7 +251,7 @@
     <form [formGroup]="mealForm" #form="ngForm"
           (ngSubmit)="getInvalidControl() && !mealForm.invalid && onMealFormSubmit(modal)">
       <div *ngIf="meal?.imageUrl && chosenMealId !== -1" class="form-group mb-3">
-        <img class="img-fluid" [src]="meal.imageUrl" alt="Aktualne zdjęcie posiłku"/>
+        <img class="img-fluid" [src]="meal?.imageUrl" alt="Aktualne zdjęcie posiłku"/>
       </div>
 
       <div class="form-group mb-3">
@@ -337,7 +337,7 @@
 
       <h5>Składniki:</h5>
       <ng-container *ngIf="this.chosenMealId !== -1">
-        <div *ngFor="let ingredient of meal.ingredients; index as i" class="form-group mb-3">
+        <div *ngFor="let ingredient of meal?.ingredients; index as i" class="form-group mb-3">
           <div class="input-group">
             <button class="btn btn-outline-danger" type="button" (click)="removeExistingIngredient(ingredient)"
                     [attr.aria-label]="'Usuń składnik ' + (i + 1)">
@@ -382,29 +382,29 @@
       <div *ngFor="let ingredient of newIngredients; index as i" class="form-group mb-3">
         <div class="input-group">
           <button class="btn btn-outline-danger" type="button" (click)="removeIngredient(ingredient)"
-                  [attr.aria-label]="'Usuń składnik ' + (i + 1 + (meal?.ingredients?.length && chosenMealId !== -1 ? meal.ingredients.length : 0))">
+                  [attr.aria-label]="'Usuń składnik ' + (i + 1 + (chosenMealId !== -1 ? meal?.ingredients?.length ?? 0 : 0))">
             <fa-icon [icon]="faMinus"></fa-icon>
           </button>
           <input class="form-control" type="text" [(ngModel)]="ingredient.name" [ngModelOptions]="{standalone: true}"
                  placeholder="Wpisz nazwę składnika" [size]="ingredients.length" autocomplete="off"
-                 [ngClass]="{ 'is-invalid': errors.has('ingredients[' + (i + (meal?.ingredients?.length ? meal.ingredients.length : 0)) + '].name')}"
+                 [ngClass]="{ 'is-invalid': errors.has('ingredients[' + (i + (meal?.ingredients?.length ?? 0)) + '].name')}"
                  list="newIngredients"/>
           <datalist id="newIngredients">
             <option *ngFor="let ingredientInfo of ingredients">{{ingredientInfo.name}}</option>
           </datalist>
-          <div *ngIf="errors.has('ingredients[' + (i + (meal?.ingredients?.length ? meal.ingredients.length : 0)) + '].name')"
+          <div *ngIf="errors.has('ingredients[' + (i + (meal?.ingredients?.length ?? 0)) + '].name')"
              class="invalid-feedback d-block">
-            {{errors.get('ingredients[' + (i + (meal?.ingredients?.length ? meal.ingredients.length : 0)) + '].name')}}
+            {{errors.get('ingredients[' + (i + (meal?.ingredients?.length ?? 0)) + '].name')}}
           </div>
         </div>
 
         <div class="input-group mt-2">
           <input class="form-control" type="number" [(ngModel)]="ingredient.amount"
                  [ngModelOptions]="{standalone: true}"
-                 [ngClass]="{ 'is-invalid': errors.has('ingredients[' + (i + (meal?.ingredients?.length ? meal.ingredients.length : 0)) + '].amount')}"
+                 [ngClass]="{ 'is-invalid': errors.has('ingredients[' + (i + (meal?.ingredients?.length ?? 0)) + '].amount')}"
                  placeholder="Wpisz ilość składnika"/>
           <select class="form-select" [(ngModel)]="ingredient.unit" [ngModelOptions]="{standalone: true}"
-                  [ngClass]="{ 'is-invalid': errors.has('ingredients[' + (i + (meal?.ingredients?.length ? meal.ingredients.length : 0)) + '].unit')}"
+                  [ngClass]="{ 'is-invalid': errors.has('ingredients[' + (i + (meal?.ingredients?.length ?? 0)) + '].unit')}"
                   aria-label="Jednostka">
             <option disabled hidden [selected]="ingredient.unit === null" [ngValue]="null">
               Wybierz miarę
@@ -413,11 +413,11 @@
                     [ngValue]="unit">{{unit.name}}</option>
           </select>
         </div>
-        <div *ngIf="errors.has('ingredients[' + (i + (meal?.ingredients?.length ? meal.ingredients.length : 0)) + '].amount') || 
-                    errors.has('ingredients[' + (i + (meal?.ingredients?.length ? meal.ingredients.length : 0)) + '].unit')"
+        <div *ngIf="errors.has('ingredients[' + (i + (meal?.ingredients?.length ?? 0)) + '].amount') || 
+                    errors.has('ingredients[' + (i + (meal?.ingredients?.length ?? 0)) + '].unit')"
              class="invalid-feedback d-block">
-          {{errors.get('ingredients[' + (i + (meal?.ingredients?.length ? meal.ingredients.length : 0)) + '].amount')}} <br>
-          {{errors.get('ingredients[' + (i + (meal?.ingredients?.length ? meal.ingredients.length : 0)) + '].unit')}}
+          {{errors.get('ingredients[' + (i + (meal?.ingredients?.length ?? 0)) + '].amount')}} <br>
+          {{errors.get('ingredients[' + (i + (meal?.ingredients?.length ?? 0)) + '].unit')}}
         </div>
       </div>
 

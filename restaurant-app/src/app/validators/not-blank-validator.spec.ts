@@ -1,8 +1,8 @@
-import {FormControl} from '@angular/forms';
+import {UntypedFormControl} from '@angular/forms';
 import {notBlankValidator} from './not-blank-validator';
 
 describe('notBlankValidator', () => {
-  const validate = (value: unknown) => notBlankValidator(new FormControl(value));
+  const validate = (value: unknown) => notBlankValidator(new UntypedFormControl(value));
   const REQUIRED = {required: true};
 
   const accepted: [string, string][] = [

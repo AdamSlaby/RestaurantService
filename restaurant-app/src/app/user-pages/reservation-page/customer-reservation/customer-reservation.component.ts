@@ -1,6 +1,6 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {ActivatedRoute} from "@angular/router";
-import {FormBuilder, FormGroupDirective, Validators} from "@angular/forms";
+import {UntypedFormBuilder, FormGroupDirective, Validators} from "@angular/forms";
 import {faUserGroup, faCalendar, faClock} from "@fortawesome/free-solid-svg-icons";
 import {RegexPattern} from "../../../model/regex-pattern";
 import {Reservation} from "../../../model/reservation/reservation";
@@ -27,7 +27,7 @@ export class CustomerReservationComponent implements OnInit, AfterViewInit {
     phoneNumber: ['', [Validators.required, Validators.pattern(RegexPattern.PHONE)]],
   });
 
-  constructor(private route: ActivatedRoute, private fb: FormBuilder,
+  constructor(private route: ActivatedRoute, private fb: UntypedFormBuilder,
               private reservationService: ReservationService) { }
 
   ngOnInit(): void {

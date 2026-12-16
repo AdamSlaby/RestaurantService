@@ -306,7 +306,7 @@
                 <select class="form-select" id="employeeWorkstation"
                         [ngClass]="{ 'is-invalid': form.submitted && fe['workstation'].errors}"
                         formControlName="workstation">
-                  <option disabled hidden [selected]="fe['workstation']?.value === null" [ngValue]="null">Wybierz
+                  <option disabled hidden [selected]="fe['workstation'].value === null" [ngValue]="null">Wybierz
                     stanowisko pracy
                   </option>
                   <option *ngFor="let workstation of workstations"
@@ -346,7 +346,7 @@
                 <select class="form-select" id="restaurant"
                         [ngClass]="{ 'is-invalid': form.submitted && fe['restaurant'].errors}"
                         formControlName="restaurant">
-                  <option disabled hidden [selected]="fe['restaurant']?.value === null" [ngValue]="null">
+                  <option disabled hidden [selected]="fe['restaurant'].value === null" [ngValue]="null">
                     Wybierz miejsce pracy
                   </option>
                   <option *ngFor="let restaurant of restaurants" [ngValue]="restaurant.restaurantId">

@@ -175,8 +175,8 @@ previous year, next year.
 - Every date assertion must hold in any timezone: either local values in and local
   fields out (`new Date(2026, 11, 8, 23, 59)` → `{year, month, day}`), or UTC in and
   UTC out (`toISOString()`, `getUTCHours()`). Never mix the two.
-- After writing date tests, run the suite under `TZ=UTC`, `TZ=America/New_York`
-  and `TZ=Pacific/Auckland` as well as the local zone.
+- After writing date tests, run the suite under `TZ=America/New_York` and
+  `TZ=Pacific/Auckland` as well as the local zone (Europe/Warsaw); CI runs UTC.
 - If the code reads the real clock and cannot take a fake without a production change,
   assert only the deterministic part and say so in one line:
   `// Only the time of day is asserted: the date part comes from the real clock.`

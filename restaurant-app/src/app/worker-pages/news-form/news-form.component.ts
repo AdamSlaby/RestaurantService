@@ -2,7 +2,7 @@ import {Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild} f
 import {faXmark, faNewspaper} from "@fortawesome/free-solid-svg-icons";
 import {NgbCalendar} from "@ng-bootstrap/ng-bootstrap";
 import {News} from "../../model/news/news";
-import {FormBuilder, NgForm, Validators} from "@angular/forms";
+import {UntypedFormBuilder, NgForm, Validators} from "@angular/forms";
 import { NewsService } from 'src/app/service/news.service';
 
 @Component({
@@ -49,7 +49,7 @@ export class NewsFormComponent implements OnInit {
     content: ['', [Validators.required, Validators.maxLength(2500)]],
   });
 
-  constructor(private calendar: NgbCalendar, private fb: FormBuilder, 
+  constructor(private calendar: NgbCalendar, private fb: UntypedFormBuilder, 
               private newsService: NewsService) { }
 
   ngOnInit(): void {

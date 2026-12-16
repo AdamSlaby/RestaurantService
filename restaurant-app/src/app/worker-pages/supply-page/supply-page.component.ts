@@ -4,7 +4,7 @@ import {faSearch, faCheck} from "@fortawesome/free-solid-svg-icons";
 import {SupplyInfo} from "../../model/supply/supply-info";
 import {Unit} from "../../model/meal/unit";
 import {NgbModal} from "@ng-bootstrap/ng-bootstrap";
-import {FormBuilder, Validators} from "@angular/forms";
+import {UntypedFormBuilder, Validators} from "@angular/forms";
 import {NewSupply} from "../../model/supply/new-supply";
 import { SupplyService } from 'src/app/service/supply.service';
 import { IngredientService } from 'src/app/service/ingredient.service';
@@ -34,7 +34,7 @@ export class SupplyPageComponent implements OnInit {
     unit: [null, [Validators.required]],
   });
 
-  constructor(private modalService: NgbModal, private fb: FormBuilder,
+  constructor(private modalService: NgbModal, private fb: UntypedFormBuilder,
               private supplyService: SupplyService, private ingredientService: IngredientService, 
               private unitService: UnitService) { }
 

@@ -2,7 +2,7 @@ import {Component, EventEmitter, Input, OnInit, Output, ViewChild} from '@angula
 import {chosenRestaurantId} from '../../utility/chosen-restaurant';
 import {OrderShortInfo} from "../../model/order/order-short-info";
 import {faCartShopping, faXmark} from "@fortawesome/free-solid-svg-icons";
-import {FormBuilder, NgForm, Validators} from "@angular/forms";
+import {UntypedFormBuilder, NgForm, Validators} from "@angular/forms";
 import {RegexPattern} from "../../model/regex-pattern";
 import {PaymentMethod} from "../../model/payment-method";
 import {OnlineOrderInfo} from "../../model/order/online-order-info";
@@ -91,7 +91,7 @@ export class OrderInfoComponent implements OnInit {
     tableId: ['', [Validators.required, Validators.min(1)]],
   });
 
-  constructor(private fb: FormBuilder, private mealService: MealService, 
+  constructor(private fb: UntypedFormBuilder, private mealService: MealService, 
               private orderService: OrderService, private restaurantService: RestaurantService) {
   }
 

@@ -1,6 +1,6 @@
 import {Component, OnInit, ViewChild} from '@angular/core';
 import {OpeningHour} from "../../model/opening-hour";
-import {FormBuilder, FormGroupDirective, Validators} from "@angular/forms";
+import {UntypedFormBuilder, FormGroupDirective, Validators} from "@angular/forms";
 import {faPhone, faEnvelope, faLocationDot, faCity} from "@fortawesome/free-solid-svg-icons";
 import {MailInfo} from "../../model/mail-info";
 import {RestaurantInfo} from "../../model/restaurant/restaurant-info";
@@ -32,7 +32,7 @@ export class ContactComponent implements OnInit {
     subject: ['', [Validators.required, Validators.maxLength(100)]],
     content: ['', [Validators.required, Validators.maxLength(1000)]],
   });
-  constructor(private fb: FormBuilder, private restaurantService: RestaurantService,
+  constructor(private fb: UntypedFormBuilder, private restaurantService: RestaurantService,
               private mailService: MailService) { }
 
   ngOnInit(): void {

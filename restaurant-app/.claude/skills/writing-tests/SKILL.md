@@ -20,7 +20,7 @@ conventions they approved.
    existing specs may have drifted.
 3. Write tests for today's behaviour. A suspected bug gets a `// BUG?` test, not a fix
    (see the unit test reference); the fix is a separate `fix:` commit.
-4. Run the suite, including the timezone runs if anything touches dates.
+4. Run the suite, including the timezone runs if anything touches dates, times or the framework.
 5. Run the mutation check where the rules in
    [references/mutation-check.md](references/mutation-check.md) ask for it: the full
    check for test commits, except `// BUG?` tests whose fix is already decided; for fixes
@@ -56,12 +56,19 @@ Use the Node version the plan gives for the current phase (`nvm use`), and
 ```bash
 npm run test:ci                                                    # what CI runs
 npx ng test --watch=false --browsers=ChromeHeadless                # same, local Chrome sandbox
-TZ=UTC npx ng test --watch=false --browsers=ChromeHeadless         # repeat date tests in other zones:
-TZ=America/New_York npx ng test --watch=false --browsers=ChromeHeadless
+TZ=America/New_York npx ng test --watch=false --browsers=ChromeHeadless   # and east of UTC:
 TZ=Pacific/Auckland npx ng test --watch=false --browsers=ChromeHeadless
 ```
 
 Headless Chrome honours `TZ`. The local machine runs Europe/Warsaw; CI runs UTC.
+
+Timezone runs (owner, A1): when a change touches dates, times or the framework, run the
+suite in Europe/Warsaw (the restaurant's zone), America/New_York (west of UTC: a UTC
+midnight is the previous local day) and Pacific/Auckland (UTC+13: local midnight is
+the previous day in UTC). UTC is left to CI: there local time and UTC coincide, so the
+bugs that mix them do not show. Other changes need Warsaw only. The three repeated runs
+after changes to dialogs or promise chains are a separate check for flaky tests and
+stay.
 
 The editor may underline `describe`/`it`/`expect` in spec files: VS Code checks them
 against `tsconfig.json`, which lacks the Jasmine types. The test build uses

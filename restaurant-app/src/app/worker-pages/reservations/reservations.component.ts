@@ -4,7 +4,7 @@ import {NgbDateAdapter, NgbModal} from "@ng-bootstrap/ng-bootstrap";
 import {NgbDateToDateAdapter} from "../../adapter/datepicker-date-adapter";
 import {ReservationShortInfo} from "../../model/reservation/reservation-short-info";
 import {faXmark, faEye, faPenToSquare, faSearch} from "@fortawesome/free-solid-svg-icons";
-import {FormBuilder} from "@angular/forms";
+import {UntypedFormBuilder} from "@angular/forms";
 import {ReservationInfo} from "../../model/reservation/reservation-info";
 import { ReservationService } from 'src/app/service/reservation.service';
 
@@ -31,7 +31,7 @@ export class ReservationsComponent implements OnInit {
   reservationsCopy!: ReservationShortInfo[];
   reservations!: ReservationShortInfo[];
 
-  constructor(private modalService: NgbModal, private fb: FormBuilder,
+  constructor(private modalService: NgbModal, private fb: UntypedFormBuilder,
               private reservationService: ReservationService) { }
 
   ngOnInit(): void {
