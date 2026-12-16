@@ -1,2 +1,4 @@
 # style: format codebase with oxfmt (restaurant-app)
 d877a761a460c33b813b6dd0bd7797acc02b5a3e
+# style: apply eslint autofixes (restaurant-app)
+f7c00cbe267a4b85e5c6b8b27fbef36a7e812039

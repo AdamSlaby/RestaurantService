@@ -105,6 +105,7 @@ module.exports = defineConfig([
 			'src/environments/environment.prod.ts',
 			'src/app/model/chart/chart-data.ts',
 			'src/app/model/supply/supply.ts',
+			'src/app/model/workstation/workstation.ts',
 		],
 		extends: [tseslint.configs.disableTypeChecked],
 		languageOptions: { parserOptions: { project: false } },
