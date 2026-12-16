@@ -84,6 +84,8 @@ Every dependency has a release that supports Angular 22. Nothing has to be repla
 
 Tooling versions (latest on 2026-12-08): `pnpm` 12.x (**verify** its Node requirement; 11.x needs Node 22.13+), `lefthook` 2.3, `@commitlint/cli` 21.3 (Node 22.12+), `eslint` 10.16, `angular-eslint` 22.8, `typescript-eslint` 8.75 (supports TypeScript `<6.1`), `@stylistic/eslint-plugin` 6.1, `eslint-plugin-unused-imports` 4.4, `eslint-plugin-simple-import-sort` 14.0, `oxfmt` 0.82 (pre-1.0, so pin the exact version), `knip` 6.53, `vitest` 5.1, `jsdom` 31.
 
+Rechecked on 2026-12-16 for phase B, newest versions past the 7-day release age, pinned exactly like the owner's reference project: `oxfmt` 0.82.0, `eslint` 10.16.0, `@eslint/js` 10.0.1, `angular-eslint` and `@angular-eslint/builder` 22.8.0, `typescript-eslint` 8.75.0, `@stylistic/eslint-plugin` 6.1.0, `eslint-plugin-unused-imports` 4.4.1, `knip` 6.55.0. `eslint-plugin-simple-import-sort` is not needed (oxfmt sorts imports).
+
 ## 4. Definition of done for every step
 
 Run what exists at that point in the plan and paste the results into the report:
@@ -156,7 +158,9 @@ For each row: switch Node, run `npx ng update @angular/core@N @angular/cli@N`, t
 
 Adding the tooling now means every later refactor is written in the final style. Rules that cannot be auto-fixed start as `warn` and are raised to `error` in step J1.
 
-The owner has an Angular 22 project already set up with this tooling (its location is in Claude's memory, "phase B reference project"): take `eslint.config.js`, `.oxfmtrc.json` and `.editorconfig` from it, compare them with section 6 and show the owner any differences before adopting them.
+The owner has an Angular 22 project already set up with this tooling (its location is in Claude's memory, "phase B reference project"): take `eslint.config.js`, `.oxfmtrc.json` and `.editorconfig` from it, compare them with section 6 and show the owner any differences before adopting them. Compared at B1; section 6 holds the result.
+
+From phase B on, `lint`, `format:check` and `knip` are part of the definition of done and of CI. Each check joins the CI workflow in the first commit in which it passes (owner, B1): `format:check` in the commit after B2, `lint` in the commit after B4, `knip` in B5. Before that the report states each check's result.
 
 | Step | Work | Commit |
 |---|---|---|
@@ -282,18 +286,21 @@ Out of scope for the frontend, to be listed for the owner: validation messages r
 
 ## 6. ESLint and formatting rules requested by the owner
 
+Compared with the owner's reference project at B1 and decided there (owner, 2026-12-16): the plan's rules and the reference project's are combined. Every rule that cannot be fixed automatically starts as `warn` (raised to `error` in J1, or earlier where a step says so).
+
 | Requirement | Rule | Notes |
 |---|---|---|
-| Import ordering | oxfmt import sorting if the pinned version has it, otherwise `simple-import-sort/imports` + `simple-import-sort/exports` | Use one mechanism, never both. Groups: Angular, third party, app, relative |
-| Blank lines around statements | `@stylistic/padding-line-between-statements` | Blank line before `return`; after a block of `const`/`let` declarations; before and after `if`, `for`, `while`, `switch`, `try`; none required between consecutive declarations |
+| Import ordering | oxfmt `sortImports` | Verified at B1: oxfmt 0.82 has it. Groups: builtin, Angular (custom group `@angular/**`), third party, app (`src/…` through `internalPattern`), relative. Side-effect imports are not moved. Names inside `{ }` are not sorted. No `simple-import-sort` |
+| Blank lines around statements | `@stylistic/padding-line-between-statements` | Blank line before `if`, `for`, `while`, `switch`, `try`, `return` and before `const`/`let`/`var` after another kind of statement; after `if`, `for`, `while`, `switch`, `try` and after a block of declarations; any between consecutive declarations |
 | Max nesting depth 3 | `max-depth: ['error', 3]` | Starts as `warn` |
-| Max 400 real lines per component | `max-lines: ['error', { max: 400, skipBlankLines: true, skipComments: true }]` on `*.ts` | **Verify** whether the rule also fires for `*.html` under the Angular template parser. If not, add a small script to `check` that fails on templates above 400 non-blank lines |
+| Max 400 real lines per file | `max-lines: ['error', { max: 400, skipBlankLines: true, skipComments: true }]` on `*.ts` and `*.html` | Verified at B1: the rule fires on templates under the Angular template parser, so no extra script. Spec files are exempt |
 | Always use braces | `curly: ['error', 'all']` | Auto-fixable |
-| No unused imports | `unused-imports/no-unused-imports` (auto-fix) and `unused-imports/no-unused-vars`; the Angular compiler already reports unused standalone `imports` | Turn off `@typescript-eslint/no-unused-vars` to avoid double reports |
-| Formatting | oxfmt only | Do not enable ESLint rules that fight the formatter (quotes, indent, semicolons, line length) |
-| No type-checker workarounds (owner, step 0.7) | `@typescript-eslint/no-unsafe-type-assertion` as `error`; if it is too broad, at least `no-restricted-syntax` against a double assertion (`as unknown as T`, `as any as T`) | **Verify** the rule exists in the typescript-eslint version B1 installs (it needs type information). Model the data instead: nullable fields, separate types for form drafts and for what the backend sends (as the `*Reply` test builder types do). Also covers spec and test builder code |
+| No unused imports | `unused-imports/no-unused-imports` (auto-fix) and `unused-imports/no-unused-vars` (`args: 'all'`, a leading `_` marks a value unused on purpose) | Turn off `@typescript-eslint/no-unused-vars` to avoid double reports |
+| Formatting | oxfmt only: single quotes, tabs of width 4, line width 120; JSON and YAML with 2 spaces; Markdown not formatted (its tables would be realigned). `.editorconfig` matches | Do not enable ESLint rules that fight the formatter (quotes, indent, semicolons, line length) |
+| No type-checker workarounds (owner, step 0.7) | `@typescript-eslint/no-unsafe-type-assertion`, plus from the reference project: `consistent-type-assertions` with `assertionStyle: 'never'` (`as const` allowed), `no-non-null-assertion`, and `no-restricted-syntax` against definite-assignment declarations (`field!: T`) | Verified at B1: the rule exists in typescript-eslint 8.72+. Model the data instead: nullable fields, separate types for form drafts and for what the backend sends (as the `*Reply` test builder types do). Also covers spec and test builder code |
+| From the reference project | `id-length` (min 3; `i`, `j`, `x`, `y`, `dx`, `dy`, `_` allowed), `@typescript-eslint/max-params` (3), `member-ordering` (fields, constructor, public, protected, private methods), `no-unsafe-argument`/`-assignment`/`-call`/`-member-access`/`-return`, `explicit-function-return-type`, `no-deprecated` (also catches the deprecated `subscribe(next, error)`, so no rxjs plugin), `@angular-eslint/prefer-inject`, `app` prefix for component and directive selectors, presets `@eslint/js` recommended, `typescript-eslint` recommended and stylistic, `angular-eslint` `tsRecommended`, `templateRecommended`, `templateAccessibility`, `processInlineTemplates`; templates: `prefer-self-closing-tags`, `no-call-expression` (allow-list of signals) | `max-params` fires on constructor injection until D4a. Not adopted: `template/i18n` with custom IDs, which belongs to `@angular/localize` (section 8 chose ngx-translate) |
 
-Recommended additions: `eqeqeq`, `prefer-const`, `no-console` (allow `error`), `@typescript-eslint/no-explicit-any`, `@typescript-eslint/no-floating-promises`, `@typescript-eslint/explicit-member-accessibility` (owner to decide), `max-lines-per-function` at about 50, `complexity` at about 10, `@angular-eslint/template/*` accessibility set, `@angular-eslint/prefer-inject`, `rxjs` rule for the deprecated `subscribe` signature if a maintained plugin supports ESLint 10.
+Also enabled: `eqeqeq`, `prefer-const`, `no-console` (allow `error`), `@typescript-eslint/no-explicit-any` (`error` from E5), `@typescript-eslint/no-floating-promises`, `max-lines-per-function` at 50 and `complexity` at 10 (spec files exempt from both). `@typescript-eslint/explicit-member-accessibility`: the reference project uses it (`explicit`), the plan's default is off; still for the owner to decide at B3.
 
 ## 7. Known risks
 
