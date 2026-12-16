@@ -16,7 +16,6 @@ import jakarta.validation.Valid;
 import java.util.List;
 
 @RestController
-@CrossOrigin
 @RequestMapping("/meal")
 @AllArgsConstructor
 public class MealController {

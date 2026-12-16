@@ -16,7 +16,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
-@CrossOrigin
 @RequestMapping("/reservation")
 @Log4j2
 @AllArgsConstructor

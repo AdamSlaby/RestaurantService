@@ -13,7 +13,6 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 
 @RestController
-@CrossOrigin
 @RequestMapping("/statistic")
 @AllArgsConstructor
 public class StatisticController {

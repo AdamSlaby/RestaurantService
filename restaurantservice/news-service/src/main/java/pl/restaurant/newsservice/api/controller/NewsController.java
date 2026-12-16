@@ -17,7 +17,6 @@ import jakarta.validation.constraints.Min;
 import java.util.List;
 
 @RestController
-@CrossOrigin
 @Validated
 @Log4j2
 @AllArgsConstructor

@@ -12,7 +12,6 @@ import jakarta.validation.Valid;
 import java.util.List;
 
 @RestController
-@CrossOrigin
 @AllArgsConstructor
 public class SupplyController {
     private SupplyService supplyService;

@@ -11,7 +11,6 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 
 @RestController
-@CrossOrigin
 @RequestMapping("/type")
 @Validated
 @AllArgsConstructor

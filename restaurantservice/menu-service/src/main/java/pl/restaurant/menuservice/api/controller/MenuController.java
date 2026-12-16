@@ -13,7 +13,6 @@ import jakarta.validation.Valid;
 import java.util.List;
 
 @RestController
-@CrossOrigin
 @AllArgsConstructor
 public class MenuController {
     private MenuService menuService;

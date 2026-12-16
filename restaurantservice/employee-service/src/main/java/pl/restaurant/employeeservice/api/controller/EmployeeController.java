@@ -14,7 +14,6 @@ import jakarta.servlet.ServletException;
 import jakarta.validation.Valid;
 
 @RestController
-@CrossOrigin
 @Log4j2
 @AllArgsConstructor
 public class EmployeeController {

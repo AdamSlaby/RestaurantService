@@ -16,7 +16,6 @@ import jakarta.validation.Valid;
 import java.util.List;
 
 @RestController
-@CrossOrigin
 @AllArgsConstructor
 public class OrderController {
     private OnlineOrderService onlineOrderService;

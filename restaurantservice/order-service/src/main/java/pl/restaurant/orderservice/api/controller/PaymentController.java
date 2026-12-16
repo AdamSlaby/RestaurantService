@@ -12,7 +12,6 @@ import pl.restaurant.orderservice.business.service.payment.PayuService;
 import java.net.URI;
 
 @RestController
-@CrossOrigin
 @AllArgsConstructor
 public class PaymentController {
     private PaypalService paypalService;
