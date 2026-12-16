@@ -75,5 +75,6 @@ public class EmployeeEntity implements Serializable {
     private WorkstationEntity workstation;
 
     @OneToMany(mappedBy = "employee", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @Builder.Default
     private Set<ScheduleEntity> schedules = new HashSet<>();
 }
