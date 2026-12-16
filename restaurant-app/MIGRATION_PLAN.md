@@ -150,6 +150,7 @@ For each row: switch Node, run `npx ng update @angular/core@N @angular/cli@N`, t
 | A11 | 21 | 22 | 5.9 | 20.0.0 | 4.0.0 | 24.0.2 | Zoneless becomes the default. The app must keep zone.js for now: make sure `provideZoneChangeDetection()` is present after the update (verified at A11: the core migration adds it to `main.ts`). The core migrations also convert `*ngIf`/`*ngFor` to `@if`/`@for`; reverted at A11, control flow keeps its own step | `build: upgrade to angular 21` |
 | A12 | 22 | 22 | 6.0 | 21.0.0 | 5.1.0 | 25.0.4 | Also bump `bootstrap` 5.3, `rxjs` 7.8, `@popperjs/core` 2.11.8, FullCalendar 6.1.22 | `build: upgrade to angular 22` |
 | A13 | 22 | 22 | | | | | Modernise `tsconfig*.json` to match a fresh `ng new` on 22 (`moduleResolution: bundler`, `target`/`module` ES2022, drop `downlevelIteration`, etc.). Set `engines` in `package.json` to match `.nvmrc`. Update the README | `build: align tsconfig and node version with angular 22` |
+| A14 | 22 | 24 | | | | | Owner decided (2026-12-16): Node 22 reaches end of life in April 2027, Node 24 is supported until April 2028 and Angular 22 supports `^24.15.0`. Switch `.nvmrc` to the newest installed 24.x (24.24.0 on 2026-12-16), `engines.node` to `>=24.15.0 <25`, `@types/node` to the 24.x line (check its TypeScript floor against 6.0); CI reads `.nvmrc`. Run the suite in the three timezones and CI's commands in a clean copy | `build: switch to node 24` |
 
 ### Phase B: code-quality tooling
 

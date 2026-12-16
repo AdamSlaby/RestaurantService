@@ -1,27 +1,20 @@
-# RestaurantApp
+# restaurant-app
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 13.2.5.
+Angular 22 frontend of RestaurantService.
 
-## Development server
+## Setup
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
+- Node: the version in `.nvmrc` (`nvm use`).
+- pnpm: pinned in `package.json` (`packageManager`); run `corepack enable` once.
+- `pnpm install` installs the dependencies. `pnpm-workspace.yaml` lists which packages may run install scripts and holds back releases younger than 7 days.
 
-## Code scaffolding
+## Commands
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+- `pnpm start`: dev server at `http://localhost:4200/`, reloads on change. The backend gateway is expected at `http://localhost:9000`.
+- `pnpm run build`: production build into `dist/restaurant-app/browser`.
+- `pnpm run test:ci`: the whole Karma suite in headless Chrome, once (`CHROME_BIN` must point to Chrome). CI runs `pnpm install --frozen-lockfile`, the build and this.
+- `pnpm exec ng test`: the suite in watch mode.
 
-## Build
+## Docker
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
-
-## Running unit tests
-
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
-
-## Running end-to-end tests
-
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
-
-## Further help
-
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+After `pnpm run build`, `docker build .` serves `dist/restaurant-app/browser` with nginx on port 4200 (`nginx.conf`, unknown paths fall back to `index.html`).
