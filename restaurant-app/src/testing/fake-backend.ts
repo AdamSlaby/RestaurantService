@@ -1,5 +1,5 @@
 import {HttpBackend, HttpErrorResponse, HttpEvent, HttpRequest, HttpResponse} from '@angular/common/http';
-import {waitFor} from '@testing-library/angular';
+import {waitFor} from '@testing-library/dom';
 import {Observable} from 'rxjs';
 
 /** Base URL of the backend gateway, as the app calls it. */

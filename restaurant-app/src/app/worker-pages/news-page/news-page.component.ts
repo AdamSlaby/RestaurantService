@@ -31,7 +31,7 @@ export class NewsPageComponent implements OnInit {
   previousPage!: number;
   pageNr!: number;
   showNewsDetails: boolean = false;
-  newsList!: NewsListView;
+  newsList: NewsListView | null = null;
   sortEvent: SortEvent | null = null;
   removeError: string | null = null;
 

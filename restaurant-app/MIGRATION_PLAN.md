@@ -147,13 +147,15 @@ For each row: switch Node, run `npx ng update @angular/core@N @angular/cli@N`, t
 | A8 | 19 | 22 | 5.5–5.8 | 18.0.0 | 1.0.0 | 23.1.0 | Migration adds `standalone: false` to every declaration. Expected | `build: upgrade to angular 19` |
 | A9 | 20 | 22 | 5.8–5.9 | 19.0.1 | 3.0.0 | 24.0.2 | angular-fontawesome 3 brings Font Awesome 7 (core and icon sets 7.x): redesigned glyphs, fixed-width icons by default (owner chose 3.0.0 over 2.0.1, which stays on Font Awesome 6). ng-bootstrap 19 moves the pagination's `aria-current` from the list item to the page link | `build: upgrade to angular 20` |
 | A10 | 20 | 22 | | | | | Replace webpack with the esbuild-based `application` builder (`pnpm exec ng update @angular/cli --name use-application-builder`), ending on `@angular/build`. Done here rather than at 22 so the remaining upgrades build faster and so builder problems are not mixed with a version upgrade. Switch the `test` target to `@angular/build:karma` so Karma uses the same builder (**verify** the builder name for Angular 20). Compare bundle size and build time with the baseline from 0.1 and report both. Delete `polyfills.ts` (keep `zone.js` and `@angular/localize/init` in the `polyfills` array of `angular.json`), `.browserslistrc` if obsolete. Output moves to `dist/restaurant-app/browser`: **update the `Dockerfile` COPY path** and bump the nginx image. Silence Dart Sass's `import` deprecation (`stylePreprocessorOptions.sass.silenceDeprecations`; the webpack builder has no such option): Bootstrap 5 can only be loaded with `@import`, the five warnings have shown since A8 | `build: switch to the application builder` |
-| A11 | 21 | 22 | 5.9 | 20.0.0 | 4.0.0 | 24.0.2 | Zoneless becomes the default. The app must keep zone.js for now: make sure `provideZoneChangeDetection()` is present after the update (**verify** whether the migration adds it; add it by hand if not) | `build: upgrade to angular 21` |
+| A11 | 21 | 22 | 5.9 | 20.0.0 | 4.0.0 | 24.0.2 | Zoneless becomes the default. The app must keep zone.js for now: make sure `provideZoneChangeDetection()` is present after the update (verified at A11: the core migration adds it to `main.ts`). The core migrations also convert `*ngIf`/`*ngFor` to `@if`/`@for`; reverted at A11, control flow keeps its own step | `build: upgrade to angular 21` |
 | A12 | 22 | 22 | 6.0 | 21.0.0 | 5.1.0 | 25.0.4 | Also bump `bootstrap` 5.3, `rxjs` 7.8, `@popperjs/core` 2.11.8, FullCalendar 6.1.22 | `build: upgrade to angular 22` |
 | A13 | 22 | 22 | | | | | Modernise `tsconfig*.json` to match a fresh `ng new` on 22 (`moduleResolution: bundler`, `target`/`module` ES2022, drop `downlevelIteration`, etc.). Set `engines` in `package.json` to match `.nvmrc`. Update the README | `build: align tsconfig and node version with angular 22` |
 
 ### Phase B: code-quality tooling
 
 Adding the tooling now means every later refactor is written in the final style. Rules that cannot be auto-fixed start as `warn` and are raised to `error` in step J1.
+
+The owner has an Angular 22 project already set up with this tooling (its location is in Claude's memory, "phase B reference project"): take `eslint.config.js`, `.oxfmtrc.json` and `.editorconfig` from it, compare them with section 6 and show the owner any differences before adopting them.
 
 | Step | Work | Commit |
 |---|---|---|
@@ -168,6 +170,8 @@ Adding the tooling now means every later refactor is written in the final style.
 ### Phase C: Vitest
 
 By now the suite from phase 0 exists and has been carried through every upgrade, so this phase only swaps the runner.
+
+Fake timers (owner, A11): flow tests run on fake timers by default (`vi.useFakeTimers()` with user-event's `advanceTimers`), not real time. `renderApp` and `FakeBackend` drive the clock themselves, so `settled()` becomes "run the timers until every reply is processed" instead of polling `waitFor` every 50 ms, and the app's own timers (100 ms scroll and focus timers, reply delays) cost no wall time. Specs should barely change. Measure a full run before and after and report both; the skill's rule against fake clocks (written for Jasmine's `jasmine.clock()`) changes with this step.
 
 | Step | Work | Commit |
 |---|---|---|

@@ -1,8 +1,11 @@
 import {Location} from '@angular/common';
 import {HttpBackend} from '@angular/common/http';
+import {provideZoneChangeDetection} from '@angular/core';
 import {SpyLocation} from '@angular/common/testing';
 import {TestBed} from '@angular/core/testing';
+import {Router} from '@angular/router';
 import {NgbCalendar, NgbConfig, NgbDateStruct} from '@ng-bootstrap/ng-bootstrap';
+import {waitFor} from '@testing-library/dom';
 import {render} from '@testing-library/angular';
 
 import {AppComponent} from '../app/app.component';
@@ -75,6 +78,8 @@ export async function renderApp(url: string, {restaurantId = 1, session, replies
     imports: [AppModule],
     excludeComponentDeclaration: true,
     providers: [
+      // The app bootstraps with zone.js (main.ts); TestBed defaults to zoneless since Angular 21.
+      provideZoneChangeDetection(),
       {provide: HttpBackend, useValue: backend},
       {provide: PageNavigation, useValue: navigation},
       {provide: Location, useFactory: locationAt(START_PATH)},
@@ -87,6 +92,13 @@ export async function renderApp(url: string, {restaurantId = 1, session, replies
   // Dialogs and other ng-bootstrap widgets open and close at once, not after an animation.
   TestBed.inject(NgbConfig).animation = false;
   await navigate(url);
+  // A guard may start another navigation (a redirect) that the first one does not wait for.
+  const router = TestBed.inject(Router);
+  await waitFor(() => {
+    if (router.currentNavigation()) {
+      throw new Error('A navigation is still running');
+    }
+  });
   await backend.settled();
 
   return {backend, navigation};
