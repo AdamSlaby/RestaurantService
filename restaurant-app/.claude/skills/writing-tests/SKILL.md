@@ -69,7 +69,3 @@ the previous day in UTC). UTC is left to CI: there local time and UTC coincide, 
 bugs that mix them do not show. Other changes need Warsaw only. The three repeated runs
 after changes to dialogs or promise chains are a separate check for flaky tests and
 stay.
-
-The editor may underline `describe`/`it`/`expect` in spec files: VS Code checks them
-against `tsconfig.json`, which lacks the Jasmine types. The test build uses
-`tsconfig.spec.json` and compiles fine. Ignore it until the Vitest migration.

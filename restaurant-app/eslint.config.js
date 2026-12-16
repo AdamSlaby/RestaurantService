@@ -20,7 +20,7 @@ module.exports = defineConfig([
 		],
 		processor: angular.processInlineTemplates,
 		languageOptions: {
-			parserOptions: { project: ['./tsconfig.app.json', './tsconfig.spec.json'], tsconfigRootDir: __dirname },
+			parserOptions: { projectService: true, tsconfigRootDir: __dirname },
 		},
 		plugins: { '@stylistic': stylistic, 'unused-imports': unusedImports },
 		rules: {
@@ -99,17 +99,6 @@ module.exports = defineConfig([
 			'@angular-eslint/prefer-standalone': 'off',
 			'@angular-eslint/prefer-on-push-component-change-detection': 'off',
 		},
-	},
-	{
-		files: [
-			'src/environments/environment.prod.ts',
-			'src/app/model/chart/chart-data.ts',
-			'src/app/model/supply/supply.ts',
-			'src/app/model/workstation/workstation.ts',
-		],
-		extends: [tseslint.configs.disableTypeChecked],
-		languageOptions: { parserOptions: { project: false } },
-		rules: { '@typescript-eslint/no-deprecated': 'off' },
 	},
 	{
 		files: ['**/*.spec.ts'],
