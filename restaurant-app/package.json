@@ -16,7 +16,7 @@
     "knip": "knip",
     "typecheck": "ngc -p tsconfig.app.json --noEmit && tsc -p tsconfig.spec.json --noEmit",
     "check": "pnpm run format:check && pnpm run lint && pnpm run knip && pnpm run build && pnpm run test:ci",
-    "prepare": "lefthook install"
+    "prepare": "if git rev-parse --git-dir > /dev/null 2>&1; then lefthook install; fi"
   },
   "dependencies": {
     "@angular/animations": "^22.3.0",
