@@ -1,3 +1,3 @@
-FROM nginx:1.17.1-alpine
+FROM nginx:1.30-alpine
 COPY nginx.conf /etc/nginx/nginx.conf
-COPY /dist/restaurant-app /usr/share/nginx/html
+COPY /dist/restaurant-app/browser /usr/share/nginx/html
