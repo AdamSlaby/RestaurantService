@@ -11,37 +11,37 @@
 			</button>
 		</li>
 		<li *ngIf="!showSearchInput" [ngbNavItem]="0">
-			<a (click)="getDishesByType('Zupy')" ngbNavLink>Zupy</a>
+			<a href="" (click)="getDishesByType('Zupy')" ngbNavLink>Zupy</a>
 			<ng-template ngbNavContent>
 				<app-order-list (addOrder)="addOrder($event)" [dishes]="searchedDishes" />
 			</ng-template>
 		</li>
 		<li *ngIf="!showSearchInput" [ngbNavItem]="1">
-			<a (click)="getDishesByType('Dania główne')" ngbNavLink>Dania główne</a>
+			<a href="" (click)="getDishesByType('Dania główne')" ngbNavLink>Dania główne</a>
 			<ng-template ngbNavContent>
 				<app-order-list (addOrder)="addOrder($event)" [dishes]="searchedDishes" />
 			</ng-template>
 		</li>
 		<li *ngIf="!showSearchInput" [ngbNavItem]="2">
-			<a (click)="getDishesByType('Ryby')" ngbNavLink>Ryby</a>
+			<a href="" (click)="getDishesByType('Ryby')" ngbNavLink>Ryby</a>
 			<ng-template ngbNavContent>
 				<app-order-list (addOrder)="addOrder($event)" [dishes]="searchedDishes" />
 			</ng-template>
 		</li>
 		<li *ngIf="!showSearchInput" [ngbNavItem]="3">
-			<a (click)="getDishesByType('Sałatki')" ngbNavLink>Sałatki</a>
+			<a href="" (click)="getDishesByType('Sałatki')" ngbNavLink>Sałatki</a>
 			<ng-template ngbNavContent>
 				<app-order-list (addOrder)="addOrder($event)" [dishes]="searchedDishes" />
 			</ng-template>
 		</li>
 		<li *ngIf="!showSearchInput" [ngbNavItem]="4">
-			<a (click)="getDishesByType('Desery')" ngbNavLink>Desery</a>
+			<a href="" (click)="getDishesByType('Desery')" ngbNavLink>Desery</a>
 			<ng-template ngbNavContent>
 				<app-order-list (addOrder)="addOrder($event)" [dishes]="searchedDishes" />
 			</ng-template>
 		</li>
 		<li *ngIf="!showSearchInput" [ngbNavItem]="5">
-			<a (click)="getDishesByType('Napoje')" ngbNavLink>Napoje</a>
+			<a href="" (click)="getDishesByType('Napoje')" ngbNavLink>Napoje</a>
 			<ng-template ngbNavContent>
 				<app-order-list (addOrder)="addOrder($event)" [dishes]="searchedDishes" />
 			</ng-template>
