@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
 @UtilityClass
 public class ReservationMapper {
     public static ReservationInfo mapDataToInfo(ReservationEntity reservation, Set<ReservationTableEntity> tables) {
-        return new ReservationInfo().builder()
+        return ReservationInfo.builder()
                 .id(reservation.getReservationId())
                 .tableIds(tables.stream()
                         .map(el -> el.getRestaurantTable().getTable().getTableId())
@@ -30,7 +30,7 @@ public class ReservationMapper {
     }
 
     public static ReservationShortInfo mapDataToShosrtInfo(ReservationEntity reservation) {
-        return new ReservationShortInfo().builder()
+        return ReservationShortInfo.builder()
                 .id(reservation.getReservationId())
                 .tableIds(reservation.getTables().stream()
                         .map(el -> el.getRestaurantTable().getTable().getTableId())
@@ -41,7 +41,7 @@ public class ReservationMapper {
     }
 
     public static ReservationEntity mapObjectToData(Reservation reservation) {
-        return new ReservationEntity().builder()
+        return ReservationEntity.builder()
                 .name(reservation.getName())
                 .surname(reservation.getSurname())
                 .email(reservation.getEmail())
@@ -53,7 +53,7 @@ public class ReservationMapper {
 
     public static ReservationEmailInfo mapDataToEmailInfo(ReservationEntity reservationEntity, Reservation reservation
             , RestaurantShortInfo restaurant) {
-        return new ReservationEmailInfo().builder()
+        return ReservationEmailInfo.builder()
                 .id(reservationEntity.getReservationId())
                 .restaurantInfo(restaurant.getCity() + " ul." + restaurant.getStreet())
                 .tableIds(reservation.getTableIds())

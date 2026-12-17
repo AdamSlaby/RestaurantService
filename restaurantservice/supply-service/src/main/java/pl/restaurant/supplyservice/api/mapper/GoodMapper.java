@@ -10,7 +10,7 @@ import pl.restaurant.supplyservice.data.entity.UnitEntity;
 @UtilityClass
 public class GoodMapper {
     public static GoodView mapDataToView(GoodEntity good) {
-        return new GoodView().builder()
+        return GoodView.builder()
                 .id(good.getGoodId())
                 .ingredientId(good.getIngredientId())
                 .quantity(good.getQuantity())
@@ -24,7 +24,7 @@ public class GoodMapper {
     }
 
     public static GoodEntity mapObjectToData(Good good, InvoiceEntity invoice, UnitEntity unit) {
-        return new GoodEntity().builder()
+        return GoodEntity.builder()
                 .ingredientId(good.getIngredientId())
                 .quantity(good.getQuantity())
                 .unitNetPrice(good.getUnitNetPrice())

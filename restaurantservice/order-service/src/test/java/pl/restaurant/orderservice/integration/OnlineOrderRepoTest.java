@@ -178,6 +178,7 @@ public class OnlineOrderRepoTest extends MysqlTest {
         return addressEntity;
     }
 
+    @SuppressWarnings("unchecked")
     private EasyRandomParameters getParameters() {
         EasyRandomParameters parameters = new EasyRandomParameters();
         parameters.stringLengthRange(3, 3);

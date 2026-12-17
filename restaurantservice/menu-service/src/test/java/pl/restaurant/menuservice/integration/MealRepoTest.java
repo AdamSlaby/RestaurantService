@@ -141,11 +141,12 @@ public class MealRepoTest {
 
     private TypeEntity getTypeEntity(String typeName) {
         Optional<TypeEntity> optType = typeRepo.findByName(typeName);
-        return optType.orElseGet(() -> typeRepo.save(new TypeEntity().builder()
+        return optType.orElseGet(() -> typeRepo.save(TypeEntity.builder()
                 .name(typeName)
                 .build()));
     }
 
+    @SuppressWarnings("unchecked")
     private EasyRandomParameters getParameters() {
         EasyRandomParameters parameters = new EasyRandomParameters();
         parameters.stringLengthRange(3, 3);

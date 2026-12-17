@@ -52,7 +52,7 @@ public class InvoiceServiceImpl implements InvoiceService {
         Page<InvoiceShortInfo> page = invoiceRepo.
                 getInvoiceList(filters.getNr(), filters.getDate(), filters.getSellerName(),
                         filters.getRestaurantId(), pageable);
-        return new InvoiceListView().builder()
+        return InvoiceListView.builder()
                 .totalElements(page.getTotalElements())
                 .invoices(page.getContent())
                 .build();

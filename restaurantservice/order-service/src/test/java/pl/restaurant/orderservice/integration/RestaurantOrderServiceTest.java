@@ -209,7 +209,7 @@ public class RestaurantOrderServiceTest extends MysqlTest {
     }
 
     private RestaurantOrder getRestaurantOrder() {
-        return new RestaurantOrder().builder()
+        return RestaurantOrder.builder()
                 .restaurantId(1L)
                 .tableId(1L)
                 .orders(getOrders())
@@ -219,7 +219,7 @@ public class RestaurantOrderServiceTest extends MysqlTest {
 
     private List<Order> getOrders() {
         List<Order> orderList = new ArrayList<>();
-        orderList.add(new Order().builder()
+        orderList.add(Order.builder()
                 .dishId(1)
                 .name("Ogórkowa")
                 .amount(1)

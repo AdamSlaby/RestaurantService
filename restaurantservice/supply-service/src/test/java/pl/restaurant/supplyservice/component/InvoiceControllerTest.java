@@ -246,7 +246,7 @@ public class InvoiceControllerTest {
     }
 
     private Address getAddress() {
-        return new Address().builder()
+        return Address.builder()
                 .city("Kielce")
                 .street("Warszawska")
                 .flatNr("102")
@@ -271,7 +271,7 @@ public class InvoiceControllerTest {
     }
 
     private SupplyEntity getSupply(long restaurantId, int ingredientId) {
-        return new SupplyEntity().builder()
+        return SupplyEntity.builder()
                 .restaurantIngredientId(new RestaurantIngredientId(restaurantId, ingredientId))
                 .quantity(BigDecimal.valueOf(1))
                 .unit(getUnit("kg"))
@@ -280,7 +280,7 @@ public class InvoiceControllerTest {
 
     private UnitEntity getUnit(String name) {
         Optional<UnitEntity> unit = unitRepo.findByName(name);
-        return unit.orElseGet(() -> unitRepo.save(new UnitEntity().builder()
+        return unit.orElseGet(() -> unitRepo.save(UnitEntity.builder()
                 .name(name)
                 .build()));
     }

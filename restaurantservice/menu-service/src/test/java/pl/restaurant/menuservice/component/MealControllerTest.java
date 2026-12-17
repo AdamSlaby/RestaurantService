@@ -332,7 +332,7 @@ public class MealControllerTest {
     }
 
     private Meal getMeal(String name, String type, String ingredient) {
-        return new Meal().builder()
+        return Meal.builder()
                 .name(name)
                 .typeId(getTypeEntity(type).getTypeId())
                 .price(BigDecimal.valueOf(22.50))
@@ -347,7 +347,7 @@ public class MealControllerTest {
 
     private String getIngredient(String ingredient) {
         try {
-            return new JsonMapper().writeValueAsString(Collections.singletonList(new Ingredient().builder()
+            return new JsonMapper().writeValueAsString(Collections.singletonList(Ingredient.builder()
                     .id(getIngredientEntity(ingredient).getIngredientId())
                     .name(ingredient)
                     .amount(BigDecimal.valueOf(40))
@@ -361,25 +361,26 @@ public class MealControllerTest {
     private IngredientEntity getIngredientEntity(String ingredient) {
         Optional<Integer> optIngredient = ingredientRepo.getIngredientByName(ingredient);
         return optIngredient.map(integer -> ingredientRepo.findById(integer).get())
-                .orElseGet(() -> ingredientRepo.save(new IngredientEntity().builder()
+                .orElseGet(() -> ingredientRepo.save(IngredientEntity.builder()
                 .name(ingredient)
                 .build()));
     }
 
     private UnitEntity getUnit(String unit) {
         Optional<UnitEntity> optUnit = unitRepo.findByName(unit);
-        return optUnit.orElseGet(() -> unitRepo.save(new UnitEntity().builder()
+        return optUnit.orElseGet(() -> unitRepo.save(UnitEntity.builder()
                 .name(unit)
                 .build()));
     }
 
     private TypeEntity getTypeEntity(String typeName) {
         Optional<TypeEntity> optType = typeRepo.findByName(typeName);
-        return optType.orElseGet(() -> typeRepo.save(new TypeEntity().builder()
+        return optType.orElseGet(() -> typeRepo.save(TypeEntity.builder()
                 .name(typeName)
                 .build()));
     }
 
+    @SuppressWarnings("unchecked")
     private EasyRandomParameters getParameters() {
         EasyRandomParameters parameters = new EasyRandomParameters();
         parameters.stringLengthRange(3, 3);

@@ -19,7 +19,7 @@ public class MenuMapper {
                     mealMap.computeIfAbsent(el.getType().getName(), k -> new ArrayList<>());
                     mealMap.get(el.getType().getName()).add(new MealShortView(el.getMealId(), el.getName()));
                 });
-        return new MenuView().builder()
+        return MenuView.builder()
                 .id(menu.getMenuId())
                 .season(menu.getSeason())
                 .mealMap(mealMap)

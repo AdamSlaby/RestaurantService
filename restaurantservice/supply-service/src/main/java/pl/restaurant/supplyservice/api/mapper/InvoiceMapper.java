@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 public class InvoiceMapper {
 
     public static InvoiceView mapDataToView(InvoiceEntity invoice, RestaurantShortInfo info) {
-        return new InvoiceView().builder()
+        return InvoiceView.builder()
                 .nr(invoice.getInvoiceNr())
                 .restaurantId(invoice.getRestaurantId())
                 .restaurantInfo(info)
@@ -34,7 +34,7 @@ public class InvoiceMapper {
 
     public static InvoiceEntity mapObjectToData(Invoice invoice, AddressEntity buyerAddress,
                                                 AddressEntity sellerAddress) {
-        return new InvoiceEntity().builder()
+        return InvoiceEntity.builder()
                 .invoiceNr(invoice.getNr())
                 .restaurantId(invoice.getRestaurantId())
                 .date(invoice.getDate())

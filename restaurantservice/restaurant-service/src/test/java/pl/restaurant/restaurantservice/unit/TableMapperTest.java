@@ -21,19 +21,19 @@ public class TableMapperTest {
     public void entityIsMappedToPojo() {
         //given
         Set<RestaurantTableEntity> tables = new HashSet<>();
-        tables.add(new RestaurantTableEntity().builder()
+        tables.add(RestaurantTableEntity.builder()
                 .restaurantTableId(new RestaurantTableId(1L, 1L))
                 .restaurant(new RestaurantEntity())
-                .table(new FoodTableEntity().builder()
+                .table(FoodTableEntity.builder()
                         .tableId(1L)
                         .seatsNr(5)
                         .build())
                 .reservationTables(null)
                 .build());
-        tables.add(new RestaurantTableEntity().builder()
+        tables.add(RestaurantTableEntity.builder()
                 .restaurantTableId(new RestaurantTableId(1L, 2L))
                 .restaurant(new RestaurantEntity())
-                .table(new FoodTableEntity().builder()
+                .table(FoodTableEntity.builder()
                         .tableId(2L)
                         .seatsNr(4)
                         .build())

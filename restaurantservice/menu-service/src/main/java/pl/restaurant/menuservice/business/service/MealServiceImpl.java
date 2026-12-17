@@ -186,7 +186,7 @@ public class MealServiceImpl implements MealService {
             MealEntity mealEntity = meals.get(order.getDishId());
             if (mealEntity.getPrice().multiply(BigDecimal.valueOf(order.getAmount())).compareTo(order.getPrice()) != 0)
                 return "Nieprawidłowa cena posiłku";
-            orderList.add(new OrderValidation().builder()
+            orderList.add(OrderValidation.builder()
                     .dishId(order.getDishId())
                     .name(mealEntity.getName())
                     .amount(order.getAmount())
@@ -203,7 +203,7 @@ public class MealServiceImpl implements MealService {
     public void validateOrder(Long restaurantId, Order order) {
         MealEntity mealEntity = mealRepo.getByMealId(order.getDishId())
                 .orElseThrow(MealNotFoundException::new);
-        OrderValidation orderValidation = new OrderValidation().builder()
+        OrderValidation orderValidation = OrderValidation.builder()
                 .dishId(order.getDishId())
                 .name(mealEntity.getName())
                 .amount(order.getAmount())
@@ -222,7 +222,7 @@ public class MealServiceImpl implements MealService {
         for (int i = 0; i < orders.size(); i++) {
             Order order = orders.get(i);
             MealEntity mealEntity = meals.get(i);
-            orderList.add(new OrderValidation().builder()
+            orderList.add(OrderValidation.builder()
                     .dishId(order.getDishId())
                     .name(mealEntity.getName())
                     .amount(order.getAmount())

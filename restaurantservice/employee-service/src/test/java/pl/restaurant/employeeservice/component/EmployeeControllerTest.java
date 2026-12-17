@@ -130,7 +130,7 @@ public class EmployeeControllerTest {
     }
 
     private EmployeeEntity getEmployee(String role) {
-        return new EmployeeEntity().builder()
+        return EmployeeEntity.builder()
                 .restaurantId(1L)
                 .name("Marek")
                 .surname("Kowalski")
@@ -147,7 +147,7 @@ public class EmployeeControllerTest {
     }
 
     private Employee mapDataToObject(EmployeeEntity employee) {
-        return new Employee().builder()
+        return Employee.builder()
                 .restaurantId(employee.getRestaurantId())
                 .name(employee.getName())
                 .surname(employee.getSurname())

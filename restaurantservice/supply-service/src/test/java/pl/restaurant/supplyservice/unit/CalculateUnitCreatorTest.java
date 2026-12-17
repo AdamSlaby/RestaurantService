@@ -15,10 +15,10 @@ public class CalculateUnitCreatorTest {
     @Test
     public void createMassUnitCalculatorSuccess() {
         //given
-        UnitEntity unit = new UnitEntity().builder()
+        UnitEntity unit = UnitEntity.builder()
                 .name("kg")
                 .build();
-        UnitEntity unit2 = new UnitEntity().builder()
+        UnitEntity unit2 = UnitEntity.builder()
                 .name("g")
                 .build();
         //when
@@ -31,10 +31,10 @@ public class CalculateUnitCreatorTest {
     @Test
     public void createVolumeUnitCalculatorSuccess() {
         //given
-        UnitEntity unit = new UnitEntity().builder()
+        UnitEntity unit = UnitEntity.builder()
                 .name("l")
                 .build();
-        UnitEntity unit2 = new UnitEntity().builder()
+        UnitEntity unit2 = UnitEntity.builder()
                 .name("ml")
                 .build();
         //when
@@ -47,10 +47,10 @@ public class CalculateUnitCreatorTest {
     @Test
     public void createUnitCalculatorFailureTwoDifferentUnits() {
         //given
-        UnitEntity unit = new UnitEntity().builder()
+        UnitEntity unit = UnitEntity.builder()
                 .name("kg")
                 .build();
-        UnitEntity unit2 = new UnitEntity().builder()
+        UnitEntity unit2 = UnitEntity.builder()
                 .name("ml")
                 .build();
         //when
@@ -62,10 +62,10 @@ public class CalculateUnitCreatorTest {
     @Test
     public void createUnitCalculatorFailureUnknownUnits() {
         //given
-        UnitEntity unit = new UnitEntity().builder()
+        UnitEntity unit = UnitEntity.builder()
                 .name("cm")
                 .build();
-        UnitEntity unit2 = new UnitEntity().builder()
+        UnitEntity unit2 = UnitEntity.builder()
                 .name("mm")
                 .build();
         //when

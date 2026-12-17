@@ -69,7 +69,7 @@ public class NewsServiceImpl implements NewsService {
         String fullName = serviceClient.getEmployeeFullName(request.getHeader("Authorization"), newsRepo
                 .getNewsEmployeeId(newsId)
                 .orElseThrow(NewsNotFoundException::new));
-        return new News().builder()
+        return News.builder()
                 .employeeName(fullName)
                 .info(info)
                 .build();
@@ -80,7 +80,7 @@ public class NewsServiceImpl implements NewsService {
         Pageable pageable = mapSortEventToPageable(filters);
         Page<NewsShortInfo> page = newsRepo.getNews(filters.getNewsId(), filters.getEmployeeId(),
                 filters.getTitle(), filters.getDate(), pageable);
-        return new NewsListView().builder()
+        return NewsListView.builder()
                 .totalElements(page.getTotalElements())
                 .news(page.getContent())
                 .build();
@@ -93,7 +93,7 @@ public class NewsServiceImpl implements NewsService {
         if (!serviceClient.isAdminEmployeeExist(news.getEmployeeId()))
             throw new EmployeeNotFoundException();
         String filename = FileUtility.fileUpload(news.getImage(), path);
-        newsRepo.save(new NewsEntity().builder()
+        newsRepo.save(NewsEntity.builder()
                 .employeeId(news.getEmployeeId())
                 .title(news.getTitle())
                 .content(news.getContent())

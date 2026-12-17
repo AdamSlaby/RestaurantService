@@ -9,7 +9,7 @@ import pl.restaurant.restaurantservice.data.entity.RestaurantTableId;
 @UtilityClass
 public class RestaurantTableMapper {
     public RestaurantTableEntity mapToData(RestaurantEntity restaurant, FoodTableEntity table) {
-        return new RestaurantTableEntity().builder()
+        return RestaurantTableEntity.builder()
                 .restaurantTableId(new RestaurantTableId(restaurant.getRestaurantId(), table.getTableId()))
                 .table(table)
                 .restaurant(restaurant)

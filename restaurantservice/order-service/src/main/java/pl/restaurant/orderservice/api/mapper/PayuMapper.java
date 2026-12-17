@@ -15,7 +15,7 @@ public class PayuMapper {
 
     public static Payload mapOrderToPayload(OnlineOrderEntity order, String notifyUrl, String continueUrl,
                                             String orderDescription) {
-        return new Payload().builder()
+        return Payload.builder()
                 .notifyUrl(notifyUrl)
                 .customerIp(CUSTOMER_IP)
                 .continueUrl(continueUrl)

@@ -128,7 +128,7 @@ public class RestaurantControllerTest {
     }
 
     private Address getAddress() {
-        return new Address().builder()
+        return Address.builder()
                 .city("Kielce")
                 .street("Warszawska")
                 .houseNr("100")
@@ -145,7 +145,7 @@ public class RestaurantControllerTest {
     }
 
     private OpeningHour getOpeningHour(int weekdayNr) {
-        return new OpeningHour().builder()
+        return OpeningHour.builder()
                 .weekDayNr(weekdayNr)
                 .fromHour(LocalDateTime.now().withHour(8).withMinute(0).withSecond(0).withNano(0))
                 .toHour(LocalDateTime.now().withHour(16).withMinute(0).withSecond(0).withNano(0))
@@ -153,7 +153,7 @@ public class RestaurantControllerTest {
     }
 
     private Restaurant getRestaurant() {
-        return new Restaurant().builder()
+        return Restaurant.builder()
                 .address(getAddress())
                 .email("adsa2233@interia.pl")
                 .phoneNr("303 303 303")

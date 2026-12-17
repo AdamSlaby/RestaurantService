@@ -15,7 +15,7 @@ import java.util.List;
 @UtilityClass
 public class EmployeeMapper {
     public EmployeeShortInfo mapDataToShortInfo(EmployeeEntity employee) {
-        return new EmployeeShortInfo().builder()
+        return EmployeeShortInfo.builder()
                 .id(employee.getEmployeeId())
                 .name(employee.getName())
                 .surname(employee.getSurname())
@@ -25,7 +25,7 @@ public class EmployeeMapper {
 
     public EmployeeInfo mapDataToInfo(EmployeeEntity employee, RestaurantShortInfo restaurantInfo,
                                       List<ScheduleInfo> schedules) {
-        return new EmployeeInfo().builder()
+        return EmployeeInfo.builder()
                 .shortInfo(mapDataToShortInfo(employee))
                 .phoneNr(employee.getPhoneNr())
                 .pesel(employee.getPesel())
@@ -42,7 +42,7 @@ public class EmployeeMapper {
 
     public EmployeeEntity mapObjectToData(Employee employee, AddressEntity address,
                                           WorkstationEntity workstation) {
-        return new EmployeeEntity().builder()
+        return EmployeeEntity.builder()
                 .restaurantId(employee.getRestaurantId())
                 .name(employee.getName())
                 .surname(employee.getSurname())

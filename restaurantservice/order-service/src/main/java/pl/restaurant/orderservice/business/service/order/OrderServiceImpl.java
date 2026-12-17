@@ -47,7 +47,7 @@ public class OrderServiceImpl implements OrderService {
             page = onlineService.getOrderList(filters, pageable);
         else
             page = restaurantService.getOrderList(filters, pageable);
-        return new OrderListView().builder()
+        return OrderListView.builder()
                 .totalElements(page.getTotalElements())
                 .orders(page.getContent())
                 .build();

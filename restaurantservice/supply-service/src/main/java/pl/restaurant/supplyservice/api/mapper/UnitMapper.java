@@ -8,7 +8,7 @@ import pl.restaurant.supplyservice.data.entity.UnitEntity;
 public class UnitMapper {
 
     public static UnitEntity mapObjectToData(Unit unit) {
-        return new UnitEntity().builder()
+        return UnitEntity.builder()
                 .unitId(unit.getId())
                 .name(unit.getName())
                 .build();

@@ -323,7 +323,7 @@ public class StatisticControllerTest extends MysqlTest {
     }
 
     private OnlineOrderMealEntity getOnlineMeal(Long orderId, Integer mealId, OnlineOrderEntity order) {
-        return new OnlineOrderMealEntity().builder()
+        return OnlineOrderMealEntity.builder()
                 .id(new OrderMealId(orderId, mealId))
                 .order(order)
                 .mealName("Pomidorowa")
@@ -345,7 +345,7 @@ public class StatisticControllerTest extends MysqlTest {
     }
 
     private RestaurantOrderMealEntity getRestaurantMeal(Long orderId, Integer mealId, RestaurantOrderEntity order) {
-        return new RestaurantOrderMealEntity().builder()
+        return RestaurantOrderMealEntity.builder()
                 .id(new OrderMealId(orderId, mealId))
                 .order(order)
                 .mealName("Pomidorowa")
@@ -361,6 +361,7 @@ public class StatisticControllerTest extends MysqlTest {
         return addressEntity;
     }
 
+    @SuppressWarnings("unchecked")
     private EasyRandomParameters getParameters() {
         EasyRandomParameters parameters = new EasyRandomParameters();
         parameters.stringLengthRange(3, 3);

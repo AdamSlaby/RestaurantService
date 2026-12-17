@@ -151,6 +151,7 @@ public class ReservationTableRepoTest {
         assertThat(reservations).hasSize(0);
     }
 
+    @SuppressWarnings("unchecked")
     private EasyRandomParameters getParameters() {
         EasyRandomParameters parameters = new EasyRandomParameters();
         parameters.stringLengthRange(3, 3);

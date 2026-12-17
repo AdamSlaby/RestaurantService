@@ -158,7 +158,7 @@ public class EmployeeServiceTest {
     }
 
     private Schedule getSchedule(Long employeeId) {
-        return new Schedule().builder()
+        return Schedule.builder()
                 .employeeId(employeeId)
                 .startShift(LocalDateTime.now().withHour(8).withMinute(0).withSecond(0).withNano(0))
                 .endShift(LocalDateTime.now().withHour(16).withMinute(0).withSecond(0).withNano(0))
@@ -166,7 +166,7 @@ public class EmployeeServiceTest {
     }
 
     private Employee getEmployee(String role) {
-        return new Employee().builder()
+        return Employee.builder()
                 .restaurantId(1L)
                 .name("Marek")
                 .surname("Kowalski")
@@ -195,6 +195,7 @@ public class EmployeeServiceTest {
         return easyRandom.nextObject(Address.class);
     }
 
+    @SuppressWarnings("unchecked")
     private EasyRandomParameters getParameters() {
         EasyRandomParameters parameters = new EasyRandomParameters();
         parameters.stringLengthRange(3, 3);

@@ -59,7 +59,7 @@ public class OpeningHourRepoTest {
     private List<OpeningHourEntity> getOpeningHours(RestaurantEntity restaurant) {
         List<OpeningHourEntity> list = new ArrayList<>();
         for (int i = 1; i <= 7; i++) {
-            list.add(new OpeningHourEntity().builder()
+            list.add(OpeningHourEntity.builder()
                     .weekDayNr(i)
                     .fromHour(LocalTime.now().withHour(8).withMinute(0).withSecond(0).withNano(0))
                     .toHour(LocalTime.now().withHour(16).withMinute(0).withSecond(0).withNano(0))
@@ -69,6 +69,7 @@ public class OpeningHourRepoTest {
         return list;
     }
 
+    @SuppressWarnings("unchecked")
     private EasyRandomParameters getParameters() {
         EasyRandomParameters parameters = new EasyRandomParameters();
         parameters.stringLengthRange(3, 3);

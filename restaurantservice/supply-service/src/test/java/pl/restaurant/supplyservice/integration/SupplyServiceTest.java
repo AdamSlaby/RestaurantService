@@ -159,7 +159,7 @@ public class SupplyServiceTest {
     }
 
     private SupplyEntity getSupply(long restaurantId, int ingredientId) {
-        return new SupplyEntity().builder()
+        return SupplyEntity.builder()
                 .restaurantIngredientId(new RestaurantIngredientId(restaurantId, ingredientId))
                 .quantity(BigDecimal.valueOf(1))
                 .unit(getUnit("kg"))
@@ -168,13 +168,13 @@ public class SupplyServiceTest {
 
     private UnitEntity getUnit(String name) {
         Optional<UnitEntity> unit = unitRepo.findByName(name);
-        return unit.orElseGet(() -> unitRepo.save(new UnitEntity().builder()
+        return unit.orElseGet(() -> unitRepo.save(UnitEntity.builder()
                 .name(name)
                 .build()));
     }
 
     private OrderValidation getOrderValidation(BigDecimal quantity) {
-        return new OrderValidation().builder()
+        return OrderValidation.builder()
                 .dishId(1)
                 .name("Pomidorowa")
                 .amount(2)

@@ -10,7 +10,7 @@ import pl.restaurant.supplyservice.data.entity.UnitEntity;
 @UtilityClass
 public class SupplyMapper {
     public static SupplyInfo mapDataToInfo(SupplyEntity supply, UnitEntity unit) {
-        return new SupplyInfo().builder()
+        return SupplyInfo.builder()
                 .restaurantId(supply.getRestaurantIngredientId().getRestaurantId())
                 .ingredientId(supply.getRestaurantIngredientId().getIngredientId())
                 .quantity(supply.getQuantity())
@@ -19,7 +19,7 @@ public class SupplyMapper {
     }
 
     public static SupplyEntity mapObjectToData(NewSupply supply, UnitEntity unit, Integer ingredientId) {
-        return new SupplyEntity().builder()
+        return SupplyEntity.builder()
                 .restaurantIngredientId(new RestaurantIngredientId(supply.getRestaurantId(), ingredientId))
                 .quantity(supply.getQuantity())
                 .unit(unit)

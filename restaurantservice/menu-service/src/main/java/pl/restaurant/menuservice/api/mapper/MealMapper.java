@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 @UtilityClass
 public class MealMapper {
     public static MealInfo mapDataToInfo(MealEntity mealEntity, List<MealIngredientEntity> ingredients) {
-        return new MealInfo().builder()
+        return MealInfo.builder()
                 .id(mealEntity.getMealId())
                 .name(mealEntity.getName())
                 .typeId(mealEntity.getType().getTypeId())
@@ -26,7 +26,7 @@ public class MealMapper {
     }
 
     public static MealEntity mapObjectToData(Meal meal, TypeEntity type, String imageUrl) {
-        return new MealEntity().builder()
+        return MealEntity.builder()
                 .name(meal.getName())
                 .price(meal.getPrice())
                 .imageUrl(imageUrl)
@@ -40,7 +40,7 @@ public class MealMapper {
     }
 
     public static Dish mapDataToDish(MealEntity meal) {
-        return new Dish().builder()
+        return Dish.builder()
                 .id(meal.getMealId())
                 .name(meal.getName())
                 .type(meal.getType().getName())
@@ -51,7 +51,7 @@ public class MealMapper {
     }
 
     public static DishOrderView mapDataToOrderView(MealEntity meal) {
-        return new DishOrderView().builder()
+        return DishOrderView.builder()
                 .id(meal.getMealId())
                 .imageUrl(meal.getImageUrl())
                 .name(meal.getName())
@@ -73,7 +73,7 @@ public class MealMapper {
     }
 
     public static DishListView mapDataToListView(MealEntity meal) {
-        return new DishListView().builder()
+        return DishListView.builder()
                 .id(meal.getMealId())
                 .name(meal.getName())
                 .price(meal.getPrice())

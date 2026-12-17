@@ -86,10 +86,10 @@ public class AvailableHoursTemplateTest {
 
     private List<FoodTableEntity> getTables() {
         List<FoodTableEntity> tables = new ArrayList<>();
-        tables.add(new FoodTableEntity().builder().tableId(1L).seatsNr(2).build());
-        tables.add(new FoodTableEntity().builder().tableId(2L).seatsNr(3).build());
-        tables.add(new FoodTableEntity().builder().tableId(3L).seatsNr(4).build());
-        tables.add(new FoodTableEntity().builder().tableId(4L).seatsNr(5).build());
+        tables.add(FoodTableEntity.builder().tableId(1L).seatsNr(2).build());
+        tables.add(FoodTableEntity.builder().tableId(2L).seatsNr(3).build());
+        tables.add(FoodTableEntity.builder().tableId(3L).seatsNr(4).build());
+        tables.add(FoodTableEntity.builder().tableId(4L).seatsNr(5).build());
         return tables;
     }
 

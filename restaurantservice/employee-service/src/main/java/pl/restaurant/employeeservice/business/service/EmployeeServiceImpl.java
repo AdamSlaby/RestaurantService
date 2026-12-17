@@ -58,7 +58,7 @@ public class EmployeeServiceImpl implements EmployeeService {
         Page<EmployeeShortInfo> page = employeeRepo.getEmployees(filter.getRestaurantId(), filter.getEmployeeId(),
                 filter.getActive(), filter.getSurname(), filter.getWorkstationId(),
                 pageable);
-        return new EmployeeListView().builder()
+        return EmployeeListView.builder()
                 .totalElements(page.getTotalElements())
                 .employees(page.getContent())
                 .build();
@@ -87,7 +87,7 @@ public class EmployeeServiceImpl implements EmployeeService {
         if (restaurantIdOpt.isPresent())
             restaurantId = restaurantIdOpt.get();
 
-        return new LoginResponse().builder()
+        return LoginResponse.builder()
                 .accessToken(response.getAccess_token())
                 .refreshToken(response.getRefresh_token())
                 .employeeId(employeeId)
@@ -111,7 +111,7 @@ public class EmployeeServiceImpl implements EmployeeService {
         }
         EmployeeEntity employee = employeeRepo.findById(schedule.getEmployeeId())
                 .orElseThrow(EmployeeNotFoundException::new);
-        ScheduleEntity savedSchedule = scheduleRepo.save(new ScheduleEntity().builder()
+        ScheduleEntity savedSchedule = scheduleRepo.save(ScheduleEntity.builder()
                 .employee(employee)
                 .startShift(schedule.getStartShift())
                 .endShift(schedule.getEndShift())

@@ -80,7 +80,7 @@ public class ReservationServiceImpl implements ReservationService {
             throw new ReservationAlreadyExistsException();
         ReservationEntity save = reservationRepo.save(ReservationMapper.mapObjectToData(reservation));
         for (Long id : reservation.getTableIds()) {
-            reservationTableRepo.save(new ReservationTableEntity().builder()
+            reservationTableRepo.save(ReservationTableEntity.builder()
                     .reservationTableId(new ReservationTableId(save.getReservationId(),
                             new RestaurantTableId(reservation.getRestaurantId(), id)))
                     .reservation(save)

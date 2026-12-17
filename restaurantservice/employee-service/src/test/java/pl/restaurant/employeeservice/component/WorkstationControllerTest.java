@@ -68,6 +68,7 @@ public class WorkstationControllerTest {
         assertThat(response.getBody()).hasSize(2);
     }
 
+    @SuppressWarnings("unchecked")
     private EasyRandomParameters getParameters() {
         EasyRandomParameters parameters = new EasyRandomParameters();
         parameters.stringLengthRange(3, 3);

@@ -202,7 +202,7 @@ public class MenuServiceTest {
     }
 
     private MenuEntity getMenu(String season, List<MealEntity> meals) {
-        return new MenuEntity().builder()
+        return MenuEntity.builder()
                 .season(season)
                 .meals(new HashSet<>(meals))
                 .build();
@@ -223,7 +223,7 @@ public class MenuServiceTest {
 
     private TypeEntity getTypeEntity(String typeName) {
         Optional<TypeEntity> optType = typeRepo.findByName(typeName);
-        return optType.orElseGet(() -> typeRepo.save(new TypeEntity().builder()
+        return optType.orElseGet(() -> typeRepo.save(TypeEntity.builder()
                 .name(typeName)
                 .build()));
     }
