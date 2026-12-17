@@ -2,12 +2,21 @@ import { screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
 import { aLoginResponse } from '../../../testing/builders/login-response';
+import { answerDashboard } from '../../../testing/dashboard';
+import { FakeBackend } from '../../../testing/fake-backend';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
 import { contentsOf } from '../../../testing/storage';
+import { LoginResponse } from '../../model/login-response';
 
 type User = ReturnType<typeof userEvent.setup>;
 
 const LOGIN = '/employee/login';
+
+/** Accepts the login and answers the dashboard that opens after it. */
+function acceptingTheLogin(backend: FakeBackend, response: LoginResponse = aLoginResponse()): void {
+	backend.on('POST', LOGIN).reply(200, response);
+	answerDashboard(backend, String(response.restaurantId));
+}
 
 async function submitLoginForm(user: User, username: string, password: string): Promise<void> {
 	await user.type(screen.getByPlaceholderText('Nazwa użytkownika'), username);
@@ -44,7 +53,7 @@ describe('Login page', () => {
 		const user = userEvent.setup();
 		const { backend } = await renderApp('/login');
 
-		backend.on('POST', LOGIN).reply(200, aLoginResponse());
+		acceptingTheLogin(backend);
 
 		await submitLoginForm(user, 'jkowalski', 'tajne-haslo');
 		await backend.settled();
@@ -58,8 +67,8 @@ describe('Login page', () => {
 		const user = userEvent.setup();
 		const { backend } = await renderApp('/login');
 
-		backend.on('POST', LOGIN).reply(
-			200,
+		acceptingTheLogin(
+			backend,
 			aLoginResponse({
 				accessToken: 'access-1',
 				refreshToken: 'refresh-1',
@@ -83,16 +92,16 @@ describe('Login page', () => {
 		});
 	});
 
-	it('opens the dashboard with a full page load after a successful login', async () => {
+	it('opens the dashboard after a successful login', async () => {
 		const user = userEvent.setup();
-		const { backend, navigation } = await renderApp('/login');
+		const { backend, url } = await renderApp('/login');
 
-		backend.on('POST', LOGIN).reply(200, aLoginResponse());
+		acceptingTheLogin(backend);
 
 		await submitLoginForm(user, 'jkowalski', 'tajne-haslo');
 		await backend.settled();
 
-		expect(navigation.pageLoads).toEqual([{ method: 'assign', url: '/admin' }]);
+		expect(url()).toBe('/admin');
 	});
 
 	it('shows its own invalid-credentials message when the backend rejects the credentials, whatever the backend says', async () => {
@@ -109,14 +118,14 @@ describe('Login page', () => {
 
 	it('stays on the login page when the backend rejects the credentials', async () => {
 		const user = userEvent.setup();
-		const { backend, navigation } = await renderApp('/login');
+		const { backend, url } = await renderApp('/login');
 
 		backend.on('POST', LOGIN).reply(401, { password: 'Hasło lub nazwa użytkownika są nieprawidłowe' });
 
 		await submitLoginForm(user, 'jkowalski', 'zle-haslo');
 		await backend.settled();
 
-		expect(navigation.pageLoads).toEqual([]);
+		expect(url()).toBe('/login');
 	});
 
 	it('shows the required-username message and sends nothing when the username is only spaces', async () => {

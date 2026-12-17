@@ -3,13 +3,12 @@ import { screen } from '@testing-library/angular';
 import { aRestaurantDetails } from '../../testing/builders/restaurant-details';
 import { aRestaurantShortInfo } from '../../testing/builders/restaurant-short-info';
 import { aSession } from '../../testing/builders/session';
+import { answerDashboard } from '../../testing/dashboard';
 import { FakeBackend } from '../../testing/fake-backend';
-import { PageLoad } from '../../testing/fake-page-navigation';
 import { expectNoUnansweredRequests, renderApp } from '../../testing/render-app';
 
 const STATISTICS = '/order/statistic/';
 const CHART = { Xlabel: 'Typ zamówienia', Ylabel: 'Liczba zamówień', name: 'Liczba zamówień', series: [] };
-const TO_LOGIN: PageLoad[] = [{ method: 'replace', url: '/login' }];
 
 function restaurantList(backend: FakeBackend): void {
 	backend.on('GET', '/restaurant/').reply(200, [aRestaurantShortInfo()]);
@@ -23,15 +22,21 @@ function statisticsPage(backend: FakeBackend): void {
 describe('Worker page access', () => {
 	afterEach(() => expectNoUnansweredRequests());
 
-	it('reloads the login page instead of a worker page for someone not logged in', async () => {
-		const { backend, navigation } = await renderApp('/admin/orders');
+	it('shows the login page instead of a worker page for someone not logged in', async () => {
+		const { backend, url } = await renderApp('/admin/orders');
 
-		expect(navigation.pageLoads).toEqual(TO_LOGIN);
+		expect(url()).toBe('/login');
 		expect(backend.requests('POST', '/order/list')).toEqual([]);
 	});
 
+	it("does not load the worker area's code for someone not logged in", async () => {
+		const { lazyRoutesLoaded } = await renderApp('/admin/orders');
+
+		expect(lazyRoutesLoaded).toEqual([]);
+	});
+
 	it('opens an admin-only page for an admin', async () => {
-		const { backend, navigation } = await renderApp('/admin/restaurant', {
+		const { backend, url } = await renderApp('/admin/restaurant', {
 			session: aSession({ role: 'admin' }),
 			replies: (replies) => {
 				restaurantList(replies);
@@ -39,28 +44,31 @@ describe('Worker page access', () => {
 			},
 		});
 
-		expect(navigation.pageLoads).toEqual([]);
+		expect(url()).toBe('/admin/restaurant');
 		expect(backend.requests('GET', '/restaurant/details/1').length).toBe(1);
 	});
 
 	it("opens a manager's page for a manager", async () => {
-		const { backend, navigation } = await renderApp('/admin/statistics', {
+		const { backend, url } = await renderApp('/admin/statistics', {
 			session: aSession({ role: 'manager' }),
 			replies: statisticsPage,
 		});
 
-		expect(navigation.pageLoads).toEqual([]);
+		expect(url()).toBe('/admin/statistics');
 		expect(backend.requests('POST', STATISTICS).length).toBe(1);
 	});
 
-	it('reloads the login page instead of an admin-only page for a manager', async () => {
-		const { navigation } = await renderApp('/admin/news', { session: aSession({ role: 'manager' }) });
+	it('opens the dashboard instead of an admin-only page for a manager', async () => {
+		const { url } = await renderApp('/admin/news', {
+			session: aSession({ role: 'manager' }),
+			replies: (replies) => answerDashboard(replies, '1'),
+		});
 
-		expect(navigation.pageLoads).toEqual(TO_LOGIN);
+		expect(url()).toBe('/admin');
 	});
 
 	it('opens the orders for a waiter', async () => {
-		const { backend, navigation } = await renderApp('/admin/orders', {
+		const { backend, url } = await renderApp('/admin/orders', {
 			session: aSession({ role: 'waiter' }),
 			replies: (replies) => {
 				restaurantList(replies);
@@ -68,14 +76,17 @@ describe('Worker page access', () => {
 			},
 		});
 
-		expect(navigation.pageLoads).toEqual([]);
+		expect(url()).toBe('/admin/orders');
 		expect(backend.requests('POST', '/order/list').length).toBe(1);
 	});
 
-	it("reloads the login page instead of a manager's page for a waiter", async () => {
-		const { navigation } = await renderApp('/admin/employees', { session: aSession({ role: 'waiter' }) });
+	it("opens the dashboard instead of a manager's page for a waiter", async () => {
+		const { url } = await renderApp('/admin/employees', {
+			session: aSession({ role: 'waiter' }),
+			replies: (replies) => answerDashboard(replies, '1'),
+		});
 
-		expect(navigation.pageLoads).toEqual(TO_LOGIN);
+		expect(url()).toBe('/admin');
 	});
 
 	it("sends the session's access token as a bearer token with a worker page's requests", async () => {
@@ -94,9 +105,12 @@ describe('Login page access', () => {
 	afterEach(() => expectNoUnansweredRequests());
 
 	it('opens the dashboard instead of the login page for someone already logged in', async () => {
-		const { navigation } = await renderApp('/login', { session: aSession() });
+		const { url } = await renderApp('/login', {
+			session: aSession(),
+			replies: (replies) => answerDashboard(replies, '1'),
+		});
 
-		expect(navigation.pageLoads).toEqual([{ method: 'replace', url: '/admin' }]);
+		expect(url()).toBe('/admin');
 	});
 
 	it('shows the login form even when no restaurant was chosen on the public site', async () => {

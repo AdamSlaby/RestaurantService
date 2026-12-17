@@ -186,7 +186,7 @@ describe('Worker navigation', () => {
 
 	it('logs out with the refresh token and opens the login page', async () => {
 		const user = userEvent.setup();
-		const { backend, navigation } = await openDashboardAs('manager');
+		const { backend, url } = await openDashboardAs('manager');
 
 		backend.on('POST', '/employee/logout').reply(200, null);
 
@@ -198,12 +198,12 @@ describe('Worker navigation', () => {
 			{ refreshToken: 'refresh-1' },
 		]);
 		expect(contentsOf(localStorage)).toEqual({});
-		expect(navigation.pageLoads).toEqual([{ method: 'replace', url: '/login' }]);
+		expect(url()).toBe('/login');
 	});
 
 	it('ends the session and opens the login page even when the backend cannot log out', async () => {
 		const user = userEvent.setup();
-		const { backend, navigation } = await openDashboardAs('manager');
+		const { backend, url } = await openDashboardAs('manager');
 
 		backend.on('POST', '/employee/logout').reply(500, null);
 
@@ -212,12 +212,12 @@ describe('Worker navigation', () => {
 		await backend.settled();
 
 		expect(contentsOf(localStorage)).toEqual({});
-		expect(navigation.pageLoads).toEqual([{ method: 'replace', url: '/login' }]);
+		expect(url()).toBe('/login');
 	});
 
-	it('opens the login page once when the logout is rejected as an expired session', async () => {
+	it('opens the login page when the logout is rejected as an expired session', async () => {
 		const user = userEvent.setup();
-		const { backend, navigation } = await openDashboardAs('manager');
+		const { backend, url } = await openDashboardAs('manager');
 
 		backend.on('POST', '/employee/logout').reply(401, null);
 
@@ -225,6 +225,6 @@ describe('Worker navigation', () => {
 		await user.click(screen.getByRole('button', { name: 'Wyloguj się' }));
 		await backend.settled();
 
-		expect(navigation.pageLoads).toEqual([{ method: 'replace', url: '/login' }]);
+		expect(url()).toBe('/login');
 	});
 });

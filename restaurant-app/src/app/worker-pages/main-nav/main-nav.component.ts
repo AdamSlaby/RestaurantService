@@ -42,7 +42,6 @@ import { catchError, startWith, switchMap } from 'rxjs/operators';
 
 import { RestaurantShortInfo } from '../../model/restaurant/restaurant-short-info';
 import { EmployeeService } from '../../service/employee.service';
-import { PageNavigation } from '../../service/page-navigation';
 import { RestaurantService } from '../../service/restaurant.service';
 import { SessionService } from '../../service/session.service';
 
@@ -71,7 +70,6 @@ export class MainNavComponent implements OnInit, AfterViewInit, OnDestroy {
 	private router = inject(Router);
 	private restaurantService = inject(RestaurantService);
 	private employeeService = inject(EmployeeService);
-	private pageNavigation = inject(PageNavigation);
 
 	private readonly subscriptions = new Subscription();
 	private readonly menu = viewChild<ElementRef<HTMLUListElement>>('menu');
@@ -266,6 +264,6 @@ export class MainNavComponent implements OnInit, AfterViewInit, OnDestroy {
 		}
 
 		this.session.end();
-		this.pageNavigation.replace('/login');
+		void this.router.navigateByUrl('/login', { replaceUrl: true });
 	}
 }

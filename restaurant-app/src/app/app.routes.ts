@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 
+import { loggedInGuard } from './guard/logged-in.guard';
 import { reservationGuard } from './guard/reservation.guard';
 import { restaurantGuard } from './guard/restaurant.guard';
 import { unauthenticatedGuard } from './guard/unauthenticated.guard';
@@ -93,6 +94,7 @@ export const routes: Routes = [
 	},
 	{
 		path: 'admin',
+		canMatch: [loggedInGuard],
 		loadChildren: () => import('./worker-pages/worker.routes').then((file) => file.workerRoutes),
 	},
 	{

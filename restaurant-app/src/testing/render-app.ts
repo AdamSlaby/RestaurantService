@@ -2,9 +2,11 @@ import { Location } from '@angular/common';
 import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { SpyLocation } from '@angular/common/testing';
 import { TestBed } from '@angular/core/testing';
+import { RouteConfigLoadStart, Router } from '@angular/router';
 
 import { NgbCalendar, NgbConfig, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 import { render } from '@testing-library/angular';
+import { filter } from 'rxjs';
 
 import { AppComponent } from '../app/app.component';
 import { appConfig, appInterceptors } from '../app/app.config';
@@ -38,6 +40,10 @@ export interface RenderAppOptions {
 export interface RenderedApp {
 	backend: FakeBackend;
 	navigation: FakePageNavigation;
+	/** The address the app shows now, as the router has it (`/login`). */
+	url: () => string;
+	/** Paths of the lazy routes whose code the router started to load since the page was opened (`admin`). */
+	lazyRoutesLoaded: string[];
 }
 
 /**
@@ -98,12 +104,19 @@ export async function renderApp(
 	fixture.autoDetectChanges();
 	// Dialogs and other ng-bootstrap widgets open and close at once, not after an animation.
 	TestBed.inject(NgbConfig).animation = false;
+
+	const router = TestBed.inject(Router);
+	const lazyRoutesLoaded: string[] = [];
+
+	router.events
+		.pipe(filter((event) => event instanceof RouteConfigLoadStart))
+		.subscribe((event) => lazyRoutesLoaded.push(event.route.path ?? ''));
 	await navigate(url);
 
 	// A guard may start another navigation (a redirect) that the first one does not wait for; settled() waits for it.
 	await backend.settled();
 
-	return { backend, navigation };
+	return { backend, navigation, url: () => router.url, lazyRoutesLoaded };
 }
 
 /** Fails the test if the app sent a request for which the test declared no reply. Call it in `afterEach` of every flow spec. */

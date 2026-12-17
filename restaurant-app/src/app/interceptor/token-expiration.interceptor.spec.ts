@@ -31,15 +31,15 @@ describe('Expired session', () => {
 		expect(contentsOf(localStorage)).toEqual({});
 	});
 
-	it('reloads the login page when a request sent with a token is rejected with 401', async () => {
-		const { navigation } = await renderApp(PAGE, { session: ADMIN, replies: rejectingTheToken });
+	it('opens the login page when a request sent with a token is rejected with 401', async () => {
+		const { url } = await renderApp(PAGE, { session: ADMIN, replies: rejectingTheToken });
 
-		expect(navigation.pageLoads).toEqual([{ method: 'replace', url: '/login' }]);
+		expect(url()).toBe('/login');
 	});
 
-	it('reloads the login page when a request is rejected with 401 after another tab ended the session', async () => {
+	it('opens the login page when a request is rejected with 401 after another tab ended the session', async () => {
 		const user = userEvent.setup();
-		const { backend, navigation } = await renderApp('/admin/dashboard', {
+		const { backend, url } = await renderApp('/admin/dashboard', {
 			session: aSession({ role: 'manager', restaurantId: '1' }),
 			replies: (replies) => answerDashboard(replies, '1'),
 		});
@@ -50,6 +50,6 @@ describe('Expired session', () => {
 		await user.click(screen.getByRole('button', { name: 'Zaktualizuj: Dzisiejszy dochód' }));
 		await backend.settled();
 
-		expect(navigation.pageLoads).toEqual([{ method: 'replace', url: '/login' }]);
+		expect(url()).toBe('/login');
 	});
 });

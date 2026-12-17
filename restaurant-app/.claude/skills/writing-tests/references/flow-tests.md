@@ -51,8 +51,16 @@ as if typed into the address bar: real configuration, routes, guards, intercepto
 services. It starts from empty local and session storage and returns:
 
 - `backend`: the fake backend (below).
-- `navigation`: records full-page loads (`location.replace`/`assign`) instead of
-  performing them; `navigation.pageLoads` is a list of `{method, url}`.
+- `url()`: the address the app shows now, as the router has it (`'/login'`). Navigation
+  inside the app (guards, login, logout, the 401 path) is router navigation since E4;
+  assert where it ended with `url()`. A redirect chain ends in one navigation, so `url()`
+  is where the user lands (a manager on an admin-only page: `/admin`, the dashboard).
+- `lazyRoutesLoaded`: paths of the lazy routes whose code the router started to load
+  (`['admin']`), from the router's `RouteConfigLoadStart`; works whatever other specs
+  already loaded, unlike watching script requests.
+- `navigation`: records full-page loads to addresses outside the app (only the PayPal
+  and PayU redirects) instead of performing them; `navigation.pageLoads` is a list of
+  `{method: 'assign', url}`.
 
 Options:
 
@@ -195,7 +203,7 @@ As in unit tests: three blocks separated by one blank line, no `// given` commen
 
 - Arrange: `userEvent.setup()`, `renderApp(...)`, `backend.on(...)`.
 - Act: user steps, then `await backend.settled()` if requests were sent or a navigation started.
-- Assert: the screen, `backend.requests(...)`, storage, `navigation.pageLoads`.
+- Assert: the screen, `backend.requests(...)`, storage, `url()`, and `navigation.pageLoads` for the payment redirects.
 
 ## Assertions
 
@@ -210,8 +218,10 @@ Compare whole values, so that extra or missing fields fail the test:
 | Request body | `expect(backend.requests(...).map(request => request.body)).toEqual([{…}]);` |
 | Nothing sent | `expect(backend.requests('POST', LOGIN)).toEqual([]);` |
 | What was stored | `expect(contentsOf(localStorage)).toEqual({…});` (`src/testing/storage.ts`) |
-| Full-page navigation | `expect(navigation.pageLoads).toEqual([{method: 'assign', url: '/admin'}]);` |
-| No full-page navigation | `expect(navigation.pageLoads).toEqual([]);` |
+| Where the app navigated | `expect(url()).toBe('/admin');` |
+| Stayed on the page | `expect(url()).toBe('/login');` |
+| Left the app (payment) | `expect(navigation.pageLoads).toEqual([{method: 'assign', url: 'https://…'}]);` |
+| No lazy code loaded | `expect(lazyRoutesLoaded).toEqual([]);` |
 
 The DOM matchers (`toBeInTheDocument`, `toBeDisabled`, `toHaveValue`, `toBeVisible`, …)
 are Vitest browser mode's own, compatible with jest-dom and registered on `expect`
@@ -328,15 +338,15 @@ describe('Login page', () => {
     });
   });
 
-  it('opens the dashboard with a full page load after a successful login', async () => {
+  it('opens the dashboard after a successful login', async () => {
     const user = userEvent.setup();
-    const {backend, navigation} = await renderApp('/login');
-    backend.on('POST', LOGIN).reply(200, aLoginResponse());
+    const {backend, url} = await renderApp('/login');
+    acceptingTheLogin(backend);   // replies to the login and to the dashboard it opens
 
     await submitLoginForm(user, 'jkowalski', 'tajne-haslo');
     await backend.settled();
 
-    expect(navigation.pageLoads).toEqual([{method: 'assign', url: '/admin'}]);
+    expect(url()).toBe('/admin');
   });
 
   it('shows its own invalid-credentials message when the backend rejects the credentials, whatever the backend says', async () => {
@@ -352,13 +362,13 @@ describe('Login page', () => {
 
   it('stays on the login page when the backend rejects the credentials', async () => {
     const user = userEvent.setup();
-    const {backend, navigation} = await renderApp('/login');
+    const {backend, url} = await renderApp('/login');
     backend.on('POST', LOGIN).reply(401, {password: 'Hasło lub nazwa użytkownika są nieprawidłowe'});
 
     await submitLoginForm(user, 'jkowalski', 'zle-haslo');
     await backend.settled();
 
-    expect(navigation.pageLoads).toEqual([]);
+    expect(url()).toBe('/login');
   });
 });
 ```
@@ -393,10 +403,10 @@ describe('Expired session', () => {
     expect(contentsOf(localStorage)).toEqual({});
   });
 
-  it('reloads the login page when a request sent with a token is rejected with 401', async () => {
-    const {navigation} = await renderApp(PAGE, {session: ADMIN, replies: rejectingTheToken});
+  it('opens the login page when a request sent with a token is rejected with 401', async () => {
+    const {url} = await renderApp(PAGE, {session: ADMIN, replies: rejectingTheToken});
 
-    expect(navigation.pageLoads).toEqual([{method: 'replace', url: '/login'}]);
+    expect(url()).toBe('/login');
   });
 });
 ```
@@ -458,4 +468,4 @@ click passed even when nothing happened. Use the Vitest globals (`describe`, `it
 | E1 | Done: the app calls `/api` (same origin); `API` in `fake-backend.ts` is `/api`, and the fake strips it, so paths in specs stay without it |
 | E2 | Done: the session lives in `SessionService` (signals, persisted under the same `localStorage` keys). Owner decided: the `session` option still writes `localStorage` before the app starts, like a reload with a stored session, so worker flow tests also prove the service restores it; specs keep asserting storage contents after login, logout and a 401 |
 | E3 | Done: `authTokenInterceptor` (first in `appInterceptors`) adds the bearer token to every `/api` request that is not marked public (`publicRequest()` context); a 401 ends the session for every request not marked public. Assert the token through `request.headers['Authorization']` (`undefined` for public requests) |
-| E4 | Full-page loads become router navigation; navigation assertions change (behaviour change, flagged then) |
+| E4 | Done: in-app navigation is router navigation (`url()`); `pageLoads` only for the payment redirects; `lazyRoutesLoaded` for `canMatch` on `admin` |

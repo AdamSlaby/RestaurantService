@@ -8,11 +8,11 @@ import {
 	inject,
 } from '@angular/core';
 import { UntypedFormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 
 import { Credentials } from '../../model/credentials';
 import { LoginResponse } from '../../model/login-response';
 import { EmployeeService } from '../../service/employee.service';
-import { PageNavigation } from '../../service/page-navigation';
 import { SessionService } from '../../service/session.service';
 import { FooterComponent } from '../../user-pages/common/footer/footer.component';
 import { HeaderComponent } from '../../user-pages/common/header/header.component';
@@ -33,7 +33,7 @@ export class LoginPageComponent implements AfterViewInit {
 	private fb = inject(UntypedFormBuilder);
 	private cd = inject(ChangeDetectorRef);
 	private employeeService = inject(EmployeeService);
-	private pageNavigation = inject(PageNavigation);
+	private router = inject(Router);
 
 	innerWidth!: number;
 	innerHeight!: number;
@@ -77,7 +77,7 @@ export class LoginPageComponent implements AfterViewInit {
 				this.loading = false;
 				this.loginResponse = data;
 				this.session.start(this.loginResponse);
-				this.pageNavigation.assign('/admin');
+				void this.router.navigateByUrl('/admin');
 			},
 			(error: HttpErrorResponse) => {
 				this.errors =
