@@ -12,7 +12,7 @@ import { NgbDateToDateAdapter } from '../../adapter/datepicker-date-adapter';
 import { ReservationInfo } from '../../model/reservation/reservation-info';
 import { ReservationShortInfo } from '../../model/reservation/reservation-short-info';
 import { PhonePipe } from '../../pipe/phone.pipe';
-import { chosenRestaurantId } from '../../utility/chosen-restaurant';
+import { SessionService } from '../../service/session.service';
 
 @Component({
 	selector: 'app-reservations',
@@ -23,12 +23,13 @@ import { chosenRestaurantId } from '../../utility/chosen-restaurant';
 	imports: [NgbInputDatepicker, ReactiveFormsModule, FormsModule, FaIconComponent, NgbTooltip, DatePipe, PhonePipe],
 })
 export class ReservationsComponent implements OnInit {
+	private session = inject(SessionService);
 	private modalService = inject(NgbModal);
 	private fb = inject(UntypedFormBuilder);
 	private reservationService = inject(ReservationService);
 
 	selectedDate!: Date;
-	restaurantChosen = chosenRestaurantId() !== null;
+	restaurantChosen = this.session.chosenRestaurant() !== null;
 	faXmark = faXmark;
 	faEye = faEye;
 	faPenToSquare = faPenToSquare;
@@ -62,7 +63,7 @@ export class ReservationsComponent implements OnInit {
 	}
 
 	getReservationsFromDate() {
-		const restaurantId = chosenRestaurantId();
+		const restaurantId = this.session.chosenRestaurant();
 
 		if (restaurantId === null) {
 			return;

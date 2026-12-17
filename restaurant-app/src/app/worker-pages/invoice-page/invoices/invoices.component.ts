@@ -15,7 +15,7 @@ import { InvoiceService } from 'src/app/service/invoice.service';
 import { NgbdSortableHeaderDirective as NgbdSortableHeaderDirective_1 } from '../../../directive/ngbd-sortable-header.directive';
 import { InvoiceListView } from '../../../model/invoice/invoice-list-view';
 import { SortEvent } from '../../../model/sort-event';
-import { chosenRestaurantId } from '../../../utility/chosen-restaurant';
+import { SessionService } from '../../../service/session.service';
 import { HtmlUtility } from '../../../utility/html-utility';
 import { InvoiceFormComponent } from '../invoice-form/invoice-form.component';
 
@@ -39,6 +39,7 @@ import { InvoiceFormComponent } from '../invoice-form/invoice-form.component';
 	],
 })
 export class InvoicesComponent implements OnInit {
+	private session = inject(SessionService);
 	private invoiceService = inject(InvoiceService);
 
 	readonly headers = viewChildren(NgbdSortableHeaderDirective);
@@ -53,7 +54,7 @@ export class InvoicesComponent implements OnInit {
 	previousPage!: number;
 	selectedInvoiceNr!: string;
 	invoiceList!: InvoiceListView;
-	restaurantChosen = chosenRestaurantId() !== null;
+	restaurantChosen = this.session.chosenRestaurant() !== null;
 	sortEvent: SortEvent | null = null;
 
 	ngOnInit(): void {
@@ -145,7 +146,7 @@ export class InvoicesComponent implements OnInit {
 
 	get filters() {
 		return {
-			restaurantId: chosenRestaurantId(),
+			restaurantId: this.session.chosenRestaurant(),
 			nr: this.chosenInvoice,
 			date: this.chosenInvoiceDate,
 			sellerName: this.chosenSellerName,

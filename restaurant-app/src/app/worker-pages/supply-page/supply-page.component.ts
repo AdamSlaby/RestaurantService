@@ -12,7 +12,7 @@ import { UnitService } from 'src/app/service/unit.service';
 import { Unit } from '../../model/meal/unit';
 import { NewSupply } from '../../model/supply/new-supply';
 import { SupplyInfo } from '../../model/supply/supply-info';
-import { chosenRestaurantId } from '../../utility/chosen-restaurant';
+import { SessionService } from '../../service/session.service';
 
 @Component({
 	selector: 'app-supply-page',
@@ -22,6 +22,7 @@ import { chosenRestaurantId } from '../../utility/chosen-restaurant';
 	imports: [ReactiveFormsModule, FormsModule, FaIconComponent, NgbTooltip],
 })
 export class SupplyPageComponent implements OnInit {
+	private session = inject(SessionService);
 	private modalService = inject(NgbModal);
 	private fb = inject(UntypedFormBuilder);
 	private supplyService = inject(SupplyService);
@@ -34,7 +35,7 @@ export class SupplyPageComponent implements OnInit {
 	supplies!: SupplyInfo[];
 	suppliesCopy!: SupplyInfo[];
 	loading = false;
-	restaurantChosen = chosenRestaurantId() !== null;
+	restaurantChosen = this.session.chosenRestaurant() !== null;
 	savedSupplyId: number | null = null;
 	saveStatus = '';
 	ingredients!: Map<number, string>;
@@ -47,7 +48,7 @@ export class SupplyPageComponent implements OnInit {
 	});
 
 	ngOnInit(): void {
-		const restaurantId = chosenRestaurantId();
+		const restaurantId = this.session.chosenRestaurant();
 
 		if (restaurantId === null) {
 			return;
@@ -131,7 +132,7 @@ export class SupplyPageComponent implements OnInit {
 		this.errors.clear();
 
 		const supply: NewSupply = {
-			restaurantId: chosenRestaurantId(),
+			restaurantId: this.session.chosenRestaurant(),
 			ingredientName: this.supplyForm.get('ingredientName')?.value,
 			quantity: this.supplyForm.get('quantity')?.value,
 			unitId: this.supplyForm.get('unit')?.value,

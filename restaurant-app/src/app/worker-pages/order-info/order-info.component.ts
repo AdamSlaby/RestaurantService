@@ -19,7 +19,7 @@ import { RestaurantOrder } from '../../model/order/restaurant-order';
 import { PaymentMethod } from '../../model/payment-method';
 import { RegexPattern } from '../../model/regex-pattern';
 import { ZonedTimePipe } from '../../pipe/zoned-time.pipe';
-import { chosenRestaurantId } from '../../utility/chosen-restaurant';
+import { SessionService } from '../../service/session.service';
 import { MapperUtility } from '../../utility/mapper-utility';
 
 @Component({
@@ -30,6 +30,7 @@ import { MapperUtility } from '../../utility/mapper-utility';
 	imports: [FaIconComponent, ReactiveFormsModule, NgbTooltip, FormsModule, CurrencyPipe, ZonedTimePipe],
 })
 export class OrderInfoComponent implements OnInit {
+	private session = inject(SessionService);
 	private fb = inject(UntypedFormBuilder);
 	private mealService = inject(MealService);
 	private orderService = inject(OrderService);
@@ -122,7 +123,7 @@ export class OrderInfoComponent implements OnInit {
 			},
 		);
 
-		const restaurantId = chosenRestaurantId();
+		const restaurantId = this.session.chosenRestaurant();
 
 		this.restaurantService.getRestaurantShortInfo(restaurantId).subscribe(
 			(data) => {
@@ -182,7 +183,7 @@ export class OrderInfoComponent implements OnInit {
 			phoneNr: this.onlineOrderForm.get('phoneNumber')?.value,
 			email: this.onlineOrderForm.get('email')?.value,
 			floor: this.onlineOrderForm.get('floor')?.value,
-			restaurantId: chosenRestaurantId(),
+			restaurantId: this.session.chosenRestaurant(),
 			orders: orderArr,
 			address: {
 				city: this.onlineOrderForm.get('city')?.value,
@@ -270,7 +271,7 @@ export class OrderInfoComponent implements OnInit {
 		if (!dish) {
 			this.errors.set('order', 'Nie znaleziono dania o podanej nazwie lub identyfikatorze.');
 		} else {
-			const restaurantId = chosenRestaurantId();
+			const restaurantId = this.session.chosenRestaurant();
 
 			this.loading = true;
 
@@ -328,7 +329,7 @@ export class OrderInfoComponent implements OnInit {
 
 		const order: RestaurantOrder = {
 			tableId: this.restaurantOrderForm.get('tableId')?.value,
-			restaurantId: chosenRestaurantId(),
+			restaurantId: this.session.chosenRestaurant(),
 			orders: orderArr,
 			price: price,
 		};

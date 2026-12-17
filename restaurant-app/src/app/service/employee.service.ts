@@ -14,11 +14,13 @@ import { Schedule } from '../model/schedule/schedule';
 import { ScheduleInfo } from '../model/schedule/schedule-info';
 import { WorkstationListView } from '../model/workstation/workstation-list-view';
 import { API_URL } from './api-url';
+import { SessionService } from './session.service';
 
 @Injectable({
 	providedIn: 'root',
 })
 export class EmployeeService {
+	private session = inject(SessionService);
 	private http = inject(HttpClient);
 
 	private COMMON_URL = `${API_URL}/employee`;
@@ -58,7 +60,7 @@ export class EmployeeService {
 
 	logout(): Observable<any> {
 		const logoutRequest: LogoutRequest = {
-			refreshToken: localStorage.getItem('refreshToken'),
+			refreshToken: this.session.refreshToken(),
 		};
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
 
@@ -99,9 +101,5 @@ export class EmployeeService {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
 
 		return this.http.get<WorkstationListView[]>(this.GET_WORKSTATIONS, { headers });
-	}
-
-	isLoggedIn() {
-		return localStorage.getItem('accessToken') !== null;
 	}
 }

@@ -13,6 +13,7 @@ import { Credentials } from '../../model/credentials';
 import { LoginResponse } from '../../model/login-response';
 import { EmployeeService } from '../../service/employee.service';
 import { PageNavigation } from '../../service/page-navigation';
+import { SessionService } from '../../service/session.service';
 import { FooterComponent } from '../../user-pages/common/footer/footer.component';
 import { HeaderComponent } from '../../user-pages/common/header/header.component';
 import { notBlankValidator } from '../../validators/not-blank-validator';
@@ -28,6 +29,7 @@ const INVALID_CREDENTIALS = 'Hasło lub nazwa użytkownika są nieprawidłowe';
 	imports: [HeaderComponent, ReactiveFormsModule, FooterComponent],
 })
 export class LoginPageComponent implements AfterViewInit {
+	private session = inject(SessionService);
 	private fb = inject(UntypedFormBuilder);
 	private cd = inject(ChangeDetectorRef);
 	private employeeService = inject(EmployeeService);
@@ -74,12 +76,7 @@ export class LoginPageComponent implements AfterViewInit {
 			(data) => {
 				this.loading = false;
 				this.loginResponse = data;
-				localStorage.setItem('accessToken', this.loginResponse.accessToken);
-				localStorage.setItem('refreshToken', this.loginResponse.refreshToken);
-				localStorage.setItem('role', this.loginResponse.role);
-				localStorage.setItem('fullName', this.loginResponse.fullName);
-				localStorage.setItem('restaurantId', this.loginResponse.restaurantId.toString());
-				localStorage.setItem('employeeId', this.loginResponse.employeeId.toString());
+				this.session.start(this.loginResponse);
 				this.pageNavigation.assign('/admin');
 			},
 			(error: HttpErrorResponse) => {

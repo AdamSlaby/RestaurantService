@@ -29,7 +29,7 @@ import { StatisticService } from 'src/app/service/statistic.service';
 import { Chart } from '../../model/chart/chart';
 import { ActiveOrder } from '../../model/order/active-order';
 import { ZonedTimePipe } from '../../pipe/zoned-time.pipe';
-import { chosenRestaurantId } from '../../utility/chosen-restaurant';
+import { SessionService } from '../../service/session.service';
 
 @Component({
 	selector: 'app-dashboard',
@@ -39,6 +39,7 @@ import { chosenRestaurantId } from '../../utility/chosen-restaurant';
 	imports: [FaIconComponent, NgbTooltip, LineChartModule, CurrencyPipe, ZonedTimePipe],
 })
 export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
+	private session = inject(SessionService);
 	private modalService = inject(NgbModal);
 	private orderService = inject(OrderService);
 	private zone = inject(NgZone);
@@ -67,7 +68,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 	ngOnInit(): void {
 		this.lastUpdateTime = new Date();
 
-		const restaurantId = chosenRestaurantId();
+		const restaurantId = this.session.chosenRestaurant();
 
 		this.statisticService.getOrderAmountFromHours(restaurantId).subscribe(
 			(data) => {
@@ -124,7 +125,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 	}
 
 	getDailyIncome() {
-		const restaurantId = chosenRestaurantId();
+		const restaurantId = this.session.chosenRestaurant();
 
 		this.statisticService.getTodayIncome(restaurantId).subscribe(
 			(data) => {
@@ -138,7 +139,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 	}
 
 	getDailyOrdersAmount() {
-		const restaurantId = chosenRestaurantId();
+		const restaurantId = this.session.chosenRestaurant();
 
 		this.statisticService.getTodayDeliveredOrdersAmount(restaurantId).subscribe(
 			(data) => {
@@ -151,7 +152,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 	}
 
 	getDailyMealsAmount() {
-		const restaurantId = chosenRestaurantId();
+		const restaurantId = this.session.chosenRestaurant();
 
 		this.statisticService.getTodayDeliveredMealsAmount(restaurantId).subscribe(
 			(data) => {
@@ -164,7 +165,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 	}
 
 	getDailyActiveOrdersAmount() {
-		const restaurantId = chosenRestaurantId();
+		const restaurantId = this.session.chosenRestaurant();
 
 		this.statisticService.getActiveOrdersAmount(restaurantId).subscribe(
 			(data) => {

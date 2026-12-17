@@ -14,7 +14,7 @@ import { SortEvent } from '../../model/sort-event';
 import { WorkstationListView } from '../../model/workstation/workstation-list-view';
 import { EmployeeService } from '../../service/employee.service';
 import { RestaurantService } from '../../service/restaurant.service';
-import { chosenRestaurantId } from '../../utility/chosen-restaurant';
+import { SessionService } from '../../service/session.service';
 import { HtmlUtility } from '../../utility/html-utility';
 import { EmployeeInfoComponent } from '../employee-info/employee-info.component';
 
@@ -34,6 +34,7 @@ import { EmployeeInfoComponent } from '../employee-info/employee-info.component'
 	],
 })
 export class EmployeesPageComponent implements OnInit {
+	private session = inject(SessionService);
 	private cd = inject(ChangeDetectorRef);
 	private modalService = inject(NgbModal);
 	private restaurantService = inject(RestaurantService);
@@ -218,7 +219,7 @@ export class EmployeesPageComponent implements OnInit {
 
 	get filters() {
 		return {
-			restaurantId: chosenRestaurantId(),
+			restaurantId: this.session.chosenRestaurant(),
 			employeeId: this.chosenEmployeeId,
 			surname: this.chosenSurname,
 			workstationId: this.chosenWorkstation,

@@ -17,7 +17,7 @@ import { OrderListView } from '../../model/order/order-list-view';
 import { OrderShortInfo } from '../../model/order/order-short-info';
 import { SortEvent } from '../../model/sort-event';
 import { ZonedTimePipe } from '../../pipe/zoned-time.pipe';
-import { chosenRestaurantId } from '../../utility/chosen-restaurant';
+import { SessionService } from '../../service/session.service';
 import { HtmlUtility } from '../../utility/html-utility';
 import { OrderInfoComponent } from '../order-info/order-info.component';
 
@@ -42,6 +42,7 @@ import { OrderInfoComponent } from '../order-info/order-info.component';
 	],
 })
 export class OrderPageComponent implements OnInit {
+	private session = inject(SessionService);
 	private orderService = inject(OrderService);
 
 	readonly headers = viewChildren(NgbdSortableHeaderDirective);
@@ -58,7 +59,7 @@ export class OrderPageComponent implements OnInit {
 	selectedOrder!: OrderShortInfo | any;
 	showOrderDetails = false;
 	orderList!: OrderListView;
-	restaurantChosen = chosenRestaurantId() !== null;
+	restaurantChosen = this.session.chosenRestaurant() !== null;
 	sortEvent: SortEvent | null = null;
 
 	ngOnInit(): void {
@@ -157,7 +158,7 @@ export class OrderPageComponent implements OnInit {
 
 	get filters() {
 		return {
-			restaurantId: chosenRestaurantId(),
+			restaurantId: this.session.chosenRestaurant(),
 			orderId: this.chosenOrder,
 			isCompleted: this.isCompleted,
 			orderDate: this.chosenDate,

@@ -11,7 +11,7 @@ import { Restaurant, RestaurantOpeningHour } from '../../model/restaurant/restau
 import { Table } from '../../model/table';
 import { DayPipe } from '../../pipe/day.pipe';
 import { RestaurantService } from '../../service/restaurant.service';
-import { chosenRestaurantId } from '../../utility/chosen-restaurant';
+import { SessionService } from '../../service/session.service';
 import { DateUtility } from '../../utility/date-utility';
 
 @Component({
@@ -23,6 +23,7 @@ import { DateUtility } from '../../utility/date-utility';
 	imports: [FaIconComponent, ReactiveFormsModule, NgbTimepicker, FormsModule, DayPipe],
 })
 export class RestaurantComponent implements OnInit {
+	private session = inject(SessionService);
 	private fb = inject(UntypedFormBuilder);
 	private cd = inject(ChangeDetectorRef);
 	private restaurantService = inject(RestaurantService);
@@ -39,7 +40,7 @@ export class RestaurantComponent implements OnInit {
 	newRestaurant = false;
 	tables!: Table[];
 	openingHours!: RestaurantOpeningHour[];
-	restaurantChosen = chosenRestaurantId() !== null;
+	restaurantChosen = this.session.chosenRestaurant() !== null;
 	errors: Map<string, string> = new Map<string, string>();
 	restaurantForm = this.fb.group({
 		email: [null, [Validators.required, Validators.email]],
@@ -54,7 +55,7 @@ export class RestaurantComponent implements OnInit {
 	});
 
 	ngOnInit(): void {
-		const restaurantId = chosenRestaurantId();
+		const restaurantId = this.session.chosenRestaurant();
 
 		if (restaurantId === null) {
 			return;
@@ -220,7 +221,7 @@ export class RestaurantComponent implements OnInit {
 
 	getRestaurantId(): any {
 		if (!this.newRestaurant) {
-			return chosenRestaurantId();
+			return this.session.chosenRestaurant();
 		} else {
 			return -1;
 		}

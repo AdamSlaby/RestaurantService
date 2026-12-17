@@ -26,7 +26,7 @@ import { ChartType } from '../../model/chart/chart-type';
 import { OrderType } from '../../model/order-type';
 import { PeriodType } from '../../model/period-type';
 import { MonthPipe } from '../../pipe/month.pipe';
-import { chosenRestaurantId } from '../../utility/chosen-restaurant';
+import { SessionService } from '../../service/session.service';
 import { DateUtility } from '../../utility/date-utility';
 
 @Component({
@@ -46,6 +46,7 @@ import { DateUtility } from '../../utility/date-utility';
 	],
 })
 export class StatisticComponent implements OnInit, AfterViewInit, OnDestroy {
+	private session = inject(SessionService);
 	private zone = inject(NgZone);
 	private cd = inject(ChangeDetectorRef);
 	private statisticService = inject(StatisticService);
@@ -142,7 +143,7 @@ export class StatisticComponent implements OnInit, AfterViewInit, OnDestroy {
 		const options: GenerateChartOptions = {
 			periodType: this.chartOptionsValues.periodType,
 			period: this.chartOptionsValues.period,
-			placeId: chosenRestaurantId(),
+			placeId: this.session.chosenRestaurant(),
 			chartName: chartName,
 			orderType: this.orderTypeOption() ? this.chartOptionsValues.orderType : OrderType.ALL,
 		};

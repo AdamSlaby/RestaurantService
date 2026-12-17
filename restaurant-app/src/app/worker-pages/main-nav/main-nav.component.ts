@@ -44,7 +44,7 @@ import { RestaurantShortInfo } from '../../model/restaurant/restaurant-short-inf
 import { EmployeeService } from '../../service/employee.service';
 import { PageNavigation } from '../../service/page-navigation';
 import { RestaurantService } from '../../service/restaurant.service';
-import { chosenRestaurantId } from '../../utility/chosen-restaurant';
+import { SessionService } from '../../service/session.service';
 
 @Component({
 	selector: 'app-main-nav',
@@ -66,6 +66,7 @@ import { chosenRestaurantId } from '../../utility/chosen-restaurant';
 	],
 })
 export class MainNavComponent implements OnInit, AfterViewInit, OnDestroy {
+	private session = inject(SessionService);
 	private cd = inject(ChangeDetectorRef);
 	private router = inject(Router);
 	private restaurantService = inject(RestaurantService);
@@ -113,7 +114,7 @@ export class MainNavComponent implements OnInit, AfterViewInit, OnDestroy {
 		this.isNavCollapsed = true;
 		this.innerWidth = window.innerWidth;
 		this.innerHeight = window.innerHeight;
-		this.restaurantId = chosenRestaurantId();
+		this.restaurantId = this.session.chosenRestaurant();
 		this.subscriptions.add(
 			this.restaurantService.restaurantsChanged
 				.pipe(
@@ -233,20 +234,20 @@ export class MainNavComponent implements OnInit, AfterViewInit, OnDestroy {
 	}
 
 	changeRestaurantId() {
-		localStorage.setItem('restaurantId', this.restaurantId + '');
+		this.session.chooseRestaurant(this.restaurantId);
 		this.outletKey++;
 	}
 
 	isAdmin() {
-		return localStorage.getItem('role') === 'admin';
+		return this.session.role() === 'admin';
 	}
 
 	isNotWaiter() {
-		return localStorage.getItem('role') !== 'waiter';
+		return this.session.role() !== 'waiter';
 	}
 
 	getFullName() {
-		return localStorage.getItem('fullName');
+		return this.session.fullName();
 	}
 
 	logout() {
@@ -260,11 +261,11 @@ export class MainNavComponent implements OnInit, AfterViewInit, OnDestroy {
 	}
 
 	private endSession() {
-		if (localStorage.getItem('accessToken') === null) {
+		if (!this.session.isLoggedIn()) {
 			return;
 		}
 
-		localStorage.clear();
+		this.session.end();
 		this.pageNavigation.replace('/login');
 	}
 }

@@ -17,6 +17,7 @@ import { NgbCalendar } from '@ng-bootstrap/ng-bootstrap';
 import { NewsService } from 'src/app/service/news.service';
 
 import { News } from '../../model/news/news';
+import { SessionService } from '../../service/session.service';
 
 @Component({
 	selector: 'app-news-form',
@@ -26,6 +27,7 @@ import { News } from '../../model/news/news';
 	imports: [FaIconComponent, ReactiveFormsModule],
 })
 export class NewsFormComponent {
+	private session = inject(SessionService);
 	private calendar = inject(NgbCalendar);
 	private fb = inject(UntypedFormBuilder);
 	private newsService = inject(NewsService);
@@ -80,13 +82,7 @@ export class NewsFormComponent {
 		this.news = new FormData();
 		this.errors.clear();
 
-		let employeeId = '';
-
-		if (localStorage.getItem('employeeId')) {
-			employeeId = localStorage.getItem('employeeId') as string;
-		}
-
-		this.news.set('employeeId', employeeId);
+		this.news.set('employeeId', this.session.employeeId() || '');
 
 		if (this.newsForm.get('image')?.value) {
 			this.news.set('image', this.newsForm.get('image')?.value);

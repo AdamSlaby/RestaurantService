@@ -17,7 +17,7 @@ import { GoodView } from '../../../model/invoice/good-view';
 import { InvoiceView } from '../../../model/invoice/invoice-view';
 import { Unit } from '../../../model/meal/unit';
 import { RegexPattern } from '../../../model/regex-pattern';
-import { chosenRestaurantId } from '../../../utility/chosen-restaurant';
+import { SessionService } from '../../../service/session.service';
 
 const TAX_RATES: Record<string, number> = { A: 0.23, B: 0.08, C: 0.05, D: 0, E: 0 };
 
@@ -30,6 +30,7 @@ const TAX_RATES: Record<string, number> = { A: 0.23, B: 0.08, C: 0.05, D: 0, E: 
 	imports: [FaIconComponent, ReactiveFormsModule, NgbInputDatepicker, NgbTooltip, FormsModule, KeyValuePipe],
 })
 export class InvoiceFormComponent implements OnInit {
+	private session = inject(SessionService);
 	private fb = inject(UntypedFormBuilder);
 	private invoiceService = inject(InvoiceService);
 	private ingredientService = inject(IngredientService);
@@ -175,7 +176,7 @@ export class InvoiceFormComponent implements OnInit {
 		const newInvoice = this._invoiceNr === '';
 		const invoice: Invoice = {
 			nr: this.invoiceForm.get('nr')?.value,
-			restaurantId: newInvoice ? chosenRestaurantId() : this.invoiceInfo.restaurantId,
+			restaurantId: newInvoice ? this.session.chosenRestaurant() : this.invoiceInfo.restaurantId,
 			date: this.invoiceForm.get('date')?.value,
 			buyerName: this.invoiceForm.get('buyerName')?.value,
 			sellerName: this.invoiceForm.get('sellerName')?.value,
