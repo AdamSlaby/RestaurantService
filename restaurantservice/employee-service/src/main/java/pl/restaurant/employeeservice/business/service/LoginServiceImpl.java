@@ -14,6 +14,7 @@ import pl.restaurant.employeeservice.api.request.LogoutRequest;
 import pl.restaurant.employeeservice.api.response.KeycloakResponse;
 import pl.restaurant.employeeservice.business.exception.InvalidLoginCredentialsException;
 
+@SuppressWarnings("removal")
 @Service
 public class LoginServiceImpl implements LoginService {
     @Value("${app.keycloak.login.url}")

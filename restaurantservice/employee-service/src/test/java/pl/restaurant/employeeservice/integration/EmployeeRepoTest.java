@@ -23,6 +23,7 @@ import java.math.BigDecimal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@SuppressWarnings("removal")
 @DataJpaTest
 public class EmployeeRepoTest {
     @Autowired
