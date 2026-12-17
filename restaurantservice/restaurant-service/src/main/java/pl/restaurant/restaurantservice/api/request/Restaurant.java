@@ -48,11 +48,9 @@ public class Restaurant {
     @Digits(integer = 3, fraction = 2, message = "Podana minimalna cena dostawy jest nieprawidłowa")
     private BigDecimal minimalDeliveryPrice;
 
-    @Valid
     @NotEmpty(message = "Lista godzin otwarcia nie może być pusta")
     @Size(min = 7, max = 7, message = "Lista godzin otwarcia musi zawierać wszystkie 7 dni")
-    private List<OpeningHour> openingHours;
+    private List<@Valid OpeningHour> openingHours;
 
-    @Valid
-    private List<Table> tables;
+    private List<@Valid Table> tables;
 }

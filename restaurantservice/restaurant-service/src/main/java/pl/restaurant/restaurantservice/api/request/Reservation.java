@@ -3,7 +3,6 @@ package pl.restaurant.restaurantservice.api.request;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.*;
 
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.Min;
@@ -51,6 +50,5 @@ public class Reservation {
     @NotNull(message = "Liczba osób w rezerwacji nie moze być pusta")
     private Integer peopleNr;
 
-    @Valid
     private List<@NotNull(message = "Identyfikator stołu nie może być pusty") Long> tableIds;
 }
