@@ -15,14 +15,10 @@ export class NgbDateToDateAdapter extends NgbDateAdapter<Date> {
 			return value;
 		}
 
-		return {
-			year: value.getUTCFullYear(),
-			month: value.getUTCMonth() + 1,
-			day: value.getUTCDate(),
-		} as NgbDateStruct;
+		return DateUtility.calendarDayOf(value);
 	}
 
 	toModel(date: NgbDateStruct | null): Date | null {
-		return date ? new Date(DateUtility.mapNgbDateStructToDateString(date)) : null;
+		return date ? DateUtility.utcMidnightOf(date) : null;
 	}
 }

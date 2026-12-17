@@ -18,7 +18,6 @@ import plLocale from '@fullcalendar/core/locales/pl';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import {
 	NgbCalendar,
-	NgbDate,
 	NgbDateStruct,
 	NgbModal,
 	NgbTimeStruct,
@@ -38,6 +37,7 @@ import { Schedule } from '../../model/schedule/schedule';
 import { ScheduleUpdate } from '../../model/schedule/schedule-update';
 import { WorkstationListView } from '../../model/workstation/workstation-list-view';
 import { EmployeeService } from '../../service/employee.service';
+import { DateUtility } from '../../utility/date-utility';
 import { minDateValidator } from '../../validators/min-date-validator';
 import { personIdValidator } from '../../validators/pesel-validator';
 
@@ -203,11 +203,11 @@ export class EmployeeInfoComponent {
 		if (this.editScheduleId && scheduleId) {
 			const schedule: ScheduleUpdate = {
 				id: scheduleId,
-				startShift: this.convertNgbDateTimeToDate(
+				startShift: DateUtility.wallClockAsUtc(
 					this.scheduleForm.get('startShiftDate')?.value,
 					this.scheduleForm.get('startShiftTime')?.value,
 				),
-				endShift: this.convertNgbDateTimeToDate(
+				endShift: DateUtility.wallClockAsUtc(
 					this.scheduleForm.get('startShiftDate')?.value,
 					this.scheduleForm.get('endShiftTime')?.value,
 				),
@@ -217,11 +217,11 @@ export class EmployeeInfoComponent {
 		} else {
 			const schedule: Schedule = {
 				employeeId: this.employeeInfo.shortInfo.id,
-				startShift: this.convertNgbDateTimeToDate(
+				startShift: DateUtility.wallClockAsUtc(
 					this.scheduleForm.get('startShiftDate')?.value,
 					this.scheduleForm.get('startShiftTime')?.value,
 				),
-				endShift: this.convertNgbDateTimeToDate(
+				endShift: DateUtility.wallClockAsUtc(
 					this.scheduleForm.get('startShiftDate')?.value,
 					this.scheduleForm.get('endShiftTime')?.value,
 				),
@@ -231,16 +231,8 @@ export class EmployeeInfoComponent {
 		}
 	}
 
-	convertNgbDateTimeToDate(date: NgbDate, time: NgbTimeStruct): Date {
-		return new Date(Date.UTC(date.year, date.month - 1, date.day, time.hour, time.minute, time.second));
-	}
-
-	convertNgbDateToDate(date: NgbDate): Date | null {
-		if (date !== undefined) {
-			return new Date(Date.UTC(date.year, date.month - 1, date.day));
-		} else {
-			return null;
-		}
+	private static utcMidnightOrNull(day: NgbDateStruct | undefined): Date | null {
+		return day !== undefined ? DateUtility.utcMidnightOf(day) : null;
 	}
 
 	editScheduleFromCalendar(schedule: ScheduleUpdate, id: string, modal: NgbActiveModal) {
@@ -326,11 +318,7 @@ export class EmployeeInfoComponent {
 		const event = this.calendarComponent().getApi().getEventById(id);
 
 		if (event?.start) {
-			const startDate: NgbDateStruct = {
-				year: event.start.getFullYear(),
-				month: event?.start?.getMonth() + 1,
-				day: event?.start?.getDate(),
-			};
+			const startDate = DateUtility.localDayOf(event.start);
 
 			this.scheduleForm.get('startShiftDate')?.setValue(startDate);
 		}
@@ -369,9 +357,9 @@ export class EmployeeInfoComponent {
 			salary: this.employeeForm.get('salary')?.value,
 			active: this.employeeForm.get('active')?.value,
 			accountNr: this.employeeForm.get('accountNr')?.value,
-			employmentDate: this.convertNgbDateToDate(this.employeeForm.get('employmentDate')?.value),
+			employmentDate: EmployeeInfoComponent.utcMidnightOrNull(this.employeeForm.get('employmentDate')?.value),
 			dismissalDate: this.employeeForm.get('dismissalDate')?.value
-				? this.convertNgbDateToDate(this.employeeForm.get('dismissalDate')?.value)
+				? EmployeeInfoComponent.utcMidnightOrNull(this.employeeForm.get('dismissalDate')?.value)
 				: null,
 			address: {
 				city: this.employeeForm.get('city')?.value,
@@ -454,15 +442,8 @@ export class EmployeeInfoComponent {
 		});
 	}
 
-	/** A day the backend sends as text ('2024-03-01'), read in UTC so it is the same day in every timezone. */
 	private static calendarDay(day: string | null | undefined): NgbDateStruct | null {
-		if (!day) {
-			return null;
-		}
-
-		const date = new Date(day);
-
-		return { year: date.getUTCFullYear(), month: date.getUTCMonth() + 1, day: date.getUTCDate() };
+		return day ? DateUtility.calendarDayOf(day) : null;
 	}
 
 	private mapDatesToJsDate() {

@@ -13,6 +13,7 @@ import { ReservationInfo } from '../../model/reservation/reservation-info';
 import { ReservationShortInfo } from '../../model/reservation/reservation-short-info';
 import { PhonePipe } from '../../pipe/phone.pipe';
 import { SessionService } from '../../service/session.service';
+import { DateUtility } from '../../utility/date-utility';
 
 @Component({
 	selector: 'app-reservations',
@@ -45,9 +46,7 @@ export class ReservationsComponent implements OnInit {
 	reservations!: ReservationShortInfo[];
 
 	ngOnInit(): void {
-		const today = new Date();
-
-		this.selectedDate = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()));
+		this.selectedDate = DateUtility.utcMidnightOf(DateUtility.localDayOf(new Date()));
 		this.getReservationsFromDate();
 	}
 
