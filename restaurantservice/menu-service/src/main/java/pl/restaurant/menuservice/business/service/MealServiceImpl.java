@@ -1,7 +1,7 @@
 package pl.restaurant.menuservice.business.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationContext;
 import org.springframework.data.domain.Page;
@@ -33,7 +33,7 @@ import pl.restaurant.menuservice.data.entity.TypeEntity;
 import pl.restaurant.menuservice.data.repository.MealIngredientRepo;
 import pl.restaurant.menuservice.data.repository.MealRepo;
 import pl.restaurant.menuservice.data.repository.TypeRepo;
-
+import tools.jackson.core.JacksonException;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -283,11 +283,11 @@ public class MealServiceImpl implements MealService {
     }
 
     private List<Ingredient> deserializeStringToList(String json) {
-        ObjectMapper mapper = new ObjectMapper();
+        ObjectMapper mapper = new JsonMapper();
         try {
             List<Ingredient> ingredients = Arrays.asList(mapper.readValue(json, Ingredient[].class));
             return ingredients;
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new CannotDeserializeIngredientsException();
         }
     }

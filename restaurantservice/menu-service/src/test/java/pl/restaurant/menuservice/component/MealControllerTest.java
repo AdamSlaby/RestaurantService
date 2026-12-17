@@ -1,8 +1,8 @@
 package pl.restaurant.menuservice.component;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.jeasy.random.EasyRandom;
 import org.jeasy.random.EasyRandomParameters;
 import org.jeasy.random.FieldPredicates;
@@ -12,8 +12,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.resttestclient.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.*;
@@ -34,6 +35,7 @@ import pl.restaurant.menuservice.data.entity.MenuEntity;
 import pl.restaurant.menuservice.data.entity.TypeEntity;
 import pl.restaurant.menuservice.data.entity.UnitEntity;
 import pl.restaurant.menuservice.data.repository.*;
+import tools.jackson.core.JacksonException;
 
 import java.io.*;
 import java.math.BigDecimal;
@@ -49,6 +51,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
+@AutoConfigureTestRestTemplate
 public class MealControllerTest {
     @Autowired
     private TestRestTemplate restTemplate;
@@ -343,13 +346,13 @@ public class MealControllerTest {
 
     private String getIngredient(String ingredient) {
         try {
-            return new ObjectMapper().writeValueAsString(Collections.singletonList(new Ingredient().builder()
+            return new JsonMapper().writeValueAsString(Collections.singletonList(new Ingredient().builder()
                     .id(getIngredientEntity(ingredient).getIngredientId())
                     .name(ingredient)
                     .amount(BigDecimal.valueOf(40))
                     .unitId(getUnit("g").getUnitId())
                     .build()));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException(e);
         }
     }
