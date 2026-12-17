@@ -1,5 +1,5 @@
 import { NgClass, CurrencyPipe } from '@angular/common';
-import { Component, OnInit, QueryList, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, QueryList, ViewChildren, ChangeDetectionStrategy, inject } from '@angular/core';
 import { UntypedFormBuilder, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -66,6 +66,14 @@ import { SortEvent } from '../../model/sort-event';
 	],
 })
 export class MenuPageComponent implements OnInit {
+	private modalService = inject(NgbModal);
+	private fb = inject(UntypedFormBuilder);
+	private ingredientService = inject(IngredientService);
+	private mealService = inject(MealService);
+	private menuService = inject(MenuService);
+	private typeService = inject(TypeService);
+	private unitService = inject(UnitService);
+
 	@ViewChildren(NgbdSortableHeaderDirective) headers!: QueryList<NgbdSortableHeaderDirective>;
 	faPlus = faPlus;
 	faEye = faEye;
@@ -104,16 +112,6 @@ export class MenuPageComponent implements OnInit {
 		image: [null],
 		ingredients: [''],
 	});
-
-	constructor(
-		private modalService: NgbModal,
-		private fb: UntypedFormBuilder,
-		private ingredientService: IngredientService,
-		private mealService: MealService,
-		private menuService: MenuService,
-		private typeService: TypeService,
-		private unitService: UnitService,
-	) {}
 
 	ngOnInit(): void {
 		this.pageNr = 1;

@@ -1,5 +1,5 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 
 import { Observable } from 'rxjs';
 
@@ -11,12 +11,12 @@ import { GeneralService } from './general.service';
 	providedIn: 'root',
 })
 export class SupplyService {
+	private http = inject(HttpClient);
+
 	private COMMON_URL = `${GeneralService.BASE_URL}/supply`;
 	private GET_ALL_SUPPLIES = `${this.COMMON_URL}/list/`;
 	private ADD_SUPPLY = `${this.COMMON_URL}/`;
 	private UPDATE_SUPPLY = `${this.COMMON_URL}/`;
-
-	constructor(private http: HttpClient) {}
 
 	getAllSupplies(restaurantId: any): Observable<SupplyInfo[]> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });

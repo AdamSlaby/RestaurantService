@@ -1,6 +1,13 @@
 import { NgClass } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { AfterViewInit, ChangeDetectorRef, Component, HostListener, ChangeDetectionStrategy } from '@angular/core';
+import {
+	AfterViewInit,
+	ChangeDetectorRef,
+	Component,
+	HostListener,
+	ChangeDetectionStrategy,
+	inject,
+} from '@angular/core';
 import { UntypedFormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 
 import { Credentials } from '../../model/credentials';
@@ -22,6 +29,11 @@ const INVALID_CREDENTIALS = 'Hasło lub nazwa użytkownika są nieprawidłowe';
 	imports: [HeaderComponent, ReactiveFormsModule, NgClass, FooterComponent],
 })
 export class LoginPageComponent implements AfterViewInit {
+	private fb = inject(UntypedFormBuilder);
+	private cd = inject(ChangeDetectorRef);
+	private employeeService = inject(EmployeeService);
+	private pageNavigation = inject(PageNavigation);
+
 	innerWidth!: number;
 	innerHeight!: number;
 	sectionHeight!: string;
@@ -32,13 +44,6 @@ export class LoginPageComponent implements AfterViewInit {
 	});
 	loading = false;
 	errors: Map<string, string> = new Map<string, string>();
-
-	constructor(
-		private fb: UntypedFormBuilder,
-		private cd: ChangeDetectorRef,
-		private employeeService: EmployeeService,
-		private pageNavigation: PageNavigation,
-	) {}
 
 	ngAfterViewInit() {
 		this.innerHeight = window.innerHeight;

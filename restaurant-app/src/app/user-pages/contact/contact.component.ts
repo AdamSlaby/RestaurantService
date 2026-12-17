@@ -1,5 +1,5 @@
 import { NgClass, DatePipe } from '@angular/common';
-import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { UntypedFormBuilder, FormGroupDirective, Validators, ReactiveFormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -35,6 +35,10 @@ import { TopicImageComponent } from '../common/topic-image/topic-image.component
 	],
 })
 export class ContactComponent implements OnInit {
+	private fb = inject(UntypedFormBuilder);
+	private restaurantService = inject(RestaurantService);
+	private mailService = inject(MailService);
+
 	contactImg = 'assets/contact_image.jpg';
 	faPhone = faPhone;
 	faEnvelope = faEnvelope;
@@ -53,11 +57,6 @@ export class ContactComponent implements OnInit {
 		subject: ['', [Validators.required, Validators.maxLength(100)]],
 		content: ['', [Validators.required, Validators.maxLength(1000)]],
 	});
-	constructor(
-		private fb: UntypedFormBuilder,
-		private restaurantService: RestaurantService,
-		private mailService: MailService,
-	) {}
 
 	ngOnInit(): void {
 		const restaurantId = sessionStorage.getItem('restaurantId');

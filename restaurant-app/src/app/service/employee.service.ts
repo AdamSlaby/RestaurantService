@@ -1,5 +1,5 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 
 import { Observable } from 'rxjs';
 
@@ -19,6 +19,8 @@ import { GeneralService } from './general.service';
 	providedIn: 'root',
 })
 export class EmployeeService {
+	private http = inject(HttpClient);
+
 	private COMMON_URL = `${GeneralService.BASE_URL}/employee`;
 	private GET_EMPLOYEES = `${this.COMMON_URL}/list`;
 	private GET_EMPLOYEE_INFO = `${this.COMMON_URL}/info/`;
@@ -31,8 +33,6 @@ export class EmployeeService {
 	private DISMISS_EMPLOYEE = `${this.COMMON_URL}/dismiss/`;
 	private REMOVE_EMPLOYEE_SCHEDULE = `${this.COMMON_URL}/schedule/`;
 	private GET_WORKSTATIONS = `${this.COMMON_URL}/workstation`;
-
-	constructor(private http: HttpClient) {}
 
 	getEmployees(filter: EmployeeFilters): Observable<EmployeeListView> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });

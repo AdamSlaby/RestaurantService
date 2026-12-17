@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { AfterViewInit, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { AfterViewInit, Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -20,6 +20,11 @@ import { DateUtility } from '../../../utility/date-utility';
 	imports: [FaIconComponent, ReactiveFormsModule, FormsModule, NgbDatepicker, DatePipe],
 })
 export class DateReservationComponent implements OnInit, AfterViewInit {
+	private calendar = inject(NgbCalendar);
+	private router = inject(Router);
+	private reservationService = inject(ReservationService);
+	private route = inject(ActivatedRoute);
+
 	faUserGroup = faUserGroup;
 	faCalendar = faCalendar;
 	faClock = faClock;
@@ -31,12 +36,6 @@ export class DateReservationComponent implements OnInit, AfterViewInit {
 	guestsNumberArray = Array.from({ length: 8 }, (_, i) => i + 1);
 	guestsGroupNumberArray = Array.from({ length: 20 }, (_, i) => i + 10);
 	availableHours!: AvailableHour[];
-	constructor(
-		private calendar: NgbCalendar,
-		private router: Router,
-		private reservationService: ReservationService,
-		private route: ActivatedRoute,
-	) {}
 
 	ngOnInit(): void {
 		const peopleNr = sessionStorage.getItem('peopleNr');

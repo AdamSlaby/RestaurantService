@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { AfterViewInit, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { AfterViewInit, Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { NewsService } from 'src/app/service/news.service';
@@ -16,12 +16,12 @@ const NEWS_PAGE_SIZE = 5;
 	imports: [RouterLink, DatePipe],
 })
 export class NewsFeedComponent implements OnInit, AfterViewInit {
+	private newsService = inject(NewsService);
+
 	newsPage!: number;
 	pageNr!: number;
 	newsFeed!: NewsInfo[];
 	isLastPage = false;
-
-	constructor(private newsService: NewsService) {}
 
 	ngOnInit(): void {
 		this.pageNr = 0;

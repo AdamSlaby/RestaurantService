@@ -1,5 +1,5 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 
 import { Observable } from 'rxjs';
 
@@ -13,13 +13,13 @@ import { GeneralService } from './general.service';
 	providedIn: 'root',
 })
 export class InvoiceService {
+	private http = inject(HttpClient);
+
 	private COMMON_URL = `${GeneralService.BASE_URL}/supply/invoice`;
 	private GET_INVOICE = `${this.COMMON_URL}/`;
 	private GET_INVOICE_LIST = `${this.COMMON_URL}/list`;
 	private ADD_INVOICE = `${this.COMMON_URL}/`;
 	private UPDATE_INVOICE = `${this.COMMON_URL}/`;
-
-	constructor(private http: HttpClient) {}
 
 	getInvoice(invoiceNr: string): Observable<InvoiceView> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });

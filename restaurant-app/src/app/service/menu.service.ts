@@ -1,5 +1,5 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 
 import { Observable } from 'rxjs';
 
@@ -14,14 +14,14 @@ import { GeneralService } from './general.service';
 	providedIn: 'root',
 })
 export class MenuService {
+	private http = inject(HttpClient);
+
 	private COMMON_URL = `${GeneralService.BASE_URL}/menu`;
 	private GET_DISHES_FROM_MENU = `${this.COMMON_URL}/dishes`;
 	private GET_DISH_ORDER_VIEWS_FROM_MENU = `${this.COMMON_URL}/dishes/list`;
 	private GET_ALL_MENUS = `${this.COMMON_URL}/all`;
 	private ADD_MEAL_TO_MENU = `${this.COMMON_URL}/`;
 	private REMOVE_MEAL_FROM_MENU = `${this.COMMON_URL}/`;
-
-	constructor(private http: HttpClient) {}
 
 	getDishesFromMenu(): Observable<Dish[]> {
 		return this.http.get<Dish[]>(this.GET_DISHES_FROM_MENU);

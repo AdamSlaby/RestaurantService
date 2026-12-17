@@ -1,5 +1,5 @@
 import { NgClass } from '@angular/common';
-import { Component, EventEmitter, Input, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { UntypedFormBuilder, NgForm, Validators, ReactiveFormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -39,6 +39,11 @@ import { personIdValidator } from '../../validators/pesel-validator';
 	imports: [FaIconComponent, ReactiveFormsModule, NgClass, NgbInputDatepicker, FullCalendarModule, NgbTimepicker],
 })
 export class EmployeeInfoComponent {
+	private modalService = inject(NgbModal);
+	private fb = inject(UntypedFormBuilder);
+	private calendar = inject(NgbCalendar);
+	private employeeService = inject(EmployeeService);
+
 	@ViewChild('eventForm', { static: false }) private eventForm: any;
 	@ViewChild('calendar') calendarComponent!: FullCalendarComponent;
 	@ViewChild('form') form!: NgForm;
@@ -162,13 +167,6 @@ export class EmployeeInfoComponent {
 		salary: [null, [Validators.required, Validators.min(1)]],
 		restaurant: [null, [Validators.required]],
 	});
-
-	constructor(
-		private modalService: NgbModal,
-		private fb: UntypedFormBuilder,
-		private calendar: NgbCalendar,
-		private employeeService: EmployeeService,
-	) {}
 
 	get fs() {
 		return this.scheduleForm.controls;

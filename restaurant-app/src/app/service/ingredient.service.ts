@@ -1,5 +1,5 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 
 import { Observable } from 'rxjs';
 
@@ -10,11 +10,11 @@ import { GeneralService } from './general.service';
 	providedIn: 'root',
 })
 export class IngredientService {
+	private http = inject(HttpClient);
+
 	private COMMON_URL = `${GeneralService.BASE_URL}/menu/ingredient`;
 	private GET_ALL_INGREDIENTS = `${this.COMMON_URL}/`;
 	private GET_ALL_INGREDIENTS_MAP = `${this.COMMON_URL}/map`;
-
-	constructor(private http: HttpClient) {}
 
 	getAllIngredients(): Observable<IngredientInfo[]> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });

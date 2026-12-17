@@ -1,5 +1,14 @@
 import { NgClass, KeyValuePipe } from '@angular/common';
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import {
+	Component,
+	EventEmitter,
+	Input,
+	OnInit,
+	Output,
+	ViewChild,
+	ChangeDetectionStrategy,
+	inject,
+} from '@angular/core';
 import { UntypedFormBuilder, NgForm, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -30,6 +39,11 @@ const TAX_RATES: Record<string, number> = { A: 0.23, B: 0.08, C: 0.05, D: 0, E: 
 	imports: [FaIconComponent, ReactiveFormsModule, NgClass, NgbInputDatepicker, NgbTooltip, FormsModule, KeyValuePipe],
 })
 export class InvoiceFormComponent implements OnInit {
+	private fb = inject(UntypedFormBuilder);
+	private invoiceService = inject(InvoiceService);
+	private ingredientService = inject(IngredientService);
+	private unitService = inject(UnitService);
+
 	@ViewChild('form') form!: NgForm;
 	@Output() closeInvoiceDetails = new EventEmitter<void>();
 	@Output() saved = new EventEmitter<void>();
@@ -138,13 +152,6 @@ export class InvoiceFormComponent implements OnInit {
 		price: [null, [Validators.required, Validators.min(0)]],
 		goods: [null, [Validators.required]],
 	});
-
-	constructor(
-		private fb: UntypedFormBuilder,
-		private invoiceService: InvoiceService,
-		private ingredientService: IngredientService,
-		private unitService: UnitService,
-	) {}
 
 	ngOnInit(): void {
 		this.unitService.getAllInvoiceUnits().subscribe(

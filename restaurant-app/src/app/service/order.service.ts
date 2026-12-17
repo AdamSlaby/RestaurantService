@@ -1,5 +1,5 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 
 import { Observable } from 'rxjs';
 
@@ -15,6 +15,8 @@ import { GeneralService } from './general.service';
 	providedIn: 'root',
 })
 export class OrderService {
+	private http = inject(HttpClient);
+
 	private COMMON_URL = `${GeneralService.BASE_URL}/order`;
 	private GET_ORDER_LIST = `${this.COMMON_URL}/list`;
 	private GET_ORDER_INFO = `${this.COMMON_URL}/info/`;
@@ -24,8 +26,6 @@ export class OrderService {
 	private UPDATE_RESTAURANT_ORDER = `${this.COMMON_URL}/restaurant/update/`;
 	private COMPLETE_RESTAURANT_ORDER = `${this.COMMON_URL}/restaurant/`;
 	private COMPLETE_ONLINE_ORDER = `${this.COMMON_URL}/online/`;
-
-	constructor(private http: HttpClient) {}
 
 	getOrderList(filters: OrderFilters): Observable<OrderListView> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });

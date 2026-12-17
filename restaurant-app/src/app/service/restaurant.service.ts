@@ -1,5 +1,5 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 
 import { Observable, Subject } from 'rxjs';
 
@@ -13,6 +13,8 @@ import { GeneralService } from './general.service';
 	providedIn: 'root',
 })
 export class RestaurantService {
+	private http = inject(HttpClient);
+
 	private COMMON_URL = `${GeneralService.BASE_URL}/restaurant`;
 	private GET_RESTAURANT_INFO = `${this.COMMON_URL}/info/`;
 	private GET_RESTAURANT_SHORT_INFO = `${this.COMMON_URL}/short/`;
@@ -25,8 +27,6 @@ export class RestaurantService {
 	private REMOVE_RESTAURANT_TABLE = `${this.COMMON_URL}/table`;
 
 	readonly restaurantsChanged = new Subject<void>();
-
-	constructor(private http: HttpClient) {}
 
 	getRestaurantInfo(restaurantId: any): Observable<RestaurantInfo> {
 		return this.http.get<RestaurantInfo>(this.GET_RESTAURANT_INFO + restaurantId);

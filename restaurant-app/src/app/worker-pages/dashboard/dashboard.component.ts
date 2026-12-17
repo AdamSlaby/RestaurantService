@@ -7,6 +7,7 @@ import {
 	OnInit,
 	ChangeDetectionStrategy,
 	OnDestroy,
+	inject,
 } from '@angular/core';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -38,6 +39,12 @@ import { chosenRestaurantId } from '../../utility/chosen-restaurant';
 	imports: [FaIconComponent, NgbTooltip, LineChartModule, CurrencyPipe, ZonedTimePipe],
 })
 export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
+	private modalService = inject(NgbModal);
+	private orderService = inject(OrderService);
+	private zone = inject(NgZone);
+	private cd = inject(ChangeDetectorRef);
+	private statisticService = inject(StatisticService);
+
 	faClock = faClock;
 	faCoins = faCoins;
 	faArrowsRotate = faArrowsRotate;
@@ -56,14 +63,6 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 	view!: [number, number];
 	chartData: Chart[] = [];
 	dishes!: ActiveOrder[];
-
-	constructor(
-		private modalService: NgbModal,
-		private orderService: OrderService,
-		private zone: NgZone,
-		private cd: ChangeDetectorRef,
-		private statisticService: StatisticService,
-	) {}
 
 	ngOnInit(): void {
 		this.lastUpdateTime = new Date();

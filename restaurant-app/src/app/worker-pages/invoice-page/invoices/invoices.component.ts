@@ -1,5 +1,5 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, OnInit, QueryList, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, QueryList, ViewChildren, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -39,6 +39,8 @@ import { InvoiceFormComponent } from '../invoice-form/invoice-form.component';
 	],
 })
 export class InvoicesComponent implements OnInit {
+	private invoiceService = inject(InvoiceService);
+
 	@ViewChildren(NgbdSortableHeaderDirective) headers!: QueryList<NgbdSortableHeaderDirective>;
 	faPlus = faPlus;
 	faEye = faEye;
@@ -53,8 +55,6 @@ export class InvoicesComponent implements OnInit {
 	invoiceList!: InvoiceListView;
 	restaurantChosen = chosenRestaurantId() !== null;
 	sortEvent: SortEvent | null = null;
-
-	constructor(private invoiceService: InvoiceService) {}
 
 	ngOnInit(): void {
 		this.pageNr = 1;

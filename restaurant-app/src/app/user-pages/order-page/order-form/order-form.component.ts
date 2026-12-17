@@ -1,6 +1,6 @@
 import { NgClass } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { AfterViewInit, Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { AfterViewInit, Component, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { UntypedFormBuilder, FormGroupDirective, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
@@ -38,6 +38,14 @@ const PAYMENT_ERROR = 'Nie udało się przejść do płatności. Spróbuj ponown
 	imports: [ReactiveFormsModule, NgClass, FaIconComponent, RouterLink],
 })
 export class OrderFormComponent implements OnInit, AfterViewInit {
+	private fb = inject(UntypedFormBuilder);
+	private route = inject(ActivatedRoute);
+	private basketService = inject(BasketService);
+	private orderService = inject(OrderService);
+	private restaurantService = inject(RestaurantService);
+	private paymentService = inject(PaymentService);
+	private pageNavigation = inject(PageNavigation);
+
 	errors: Map<string, string> = new Map<string, string>();
 	paymentError: string | null = null;
 	acceptedOrderId: number | null = null;
@@ -62,16 +70,6 @@ export class OrderFormComponent implements OnInit, AfterViewInit {
 		floor: [''],
 		paymentMethod: [this.payment.PAYPAL, [Validators.required]],
 	});
-
-	constructor(
-		private fb: UntypedFormBuilder,
-		private route: ActivatedRoute,
-		private basketService: BasketService,
-		private orderService: OrderService,
-		private restaurantService: RestaurantService,
-		private paymentService: PaymentService,
-		private pageNavigation: PageNavigation,
-	) {}
 
 	ngOnInit(): void {
 		const restaurantId = sessionStorage.getItem('restaurantId');

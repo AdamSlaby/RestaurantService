@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { UntypedFormBuilder, ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -23,6 +23,10 @@ import { chosenRestaurantId } from '../../utility/chosen-restaurant';
 	imports: [NgbInputDatepicker, ReactiveFormsModule, FormsModule, FaIconComponent, NgbTooltip, DatePipe, PhonePipe],
 })
 export class ReservationsComponent implements OnInit {
+	private modalService = inject(NgbModal);
+	private fb = inject(UntypedFormBuilder);
+	private reservationService = inject(ReservationService);
+
 	selectedDate!: Date;
 	restaurantChosen = chosenRestaurantId() !== null;
 	faXmark = faXmark;
@@ -38,12 +42,6 @@ export class ReservationsComponent implements OnInit {
 	reservation!: ReservationInfo;
 	reservationsCopy!: ReservationShortInfo[];
 	reservations!: ReservationShortInfo[];
-
-	constructor(
-		private modalService: NgbModal,
-		private fb: UntypedFormBuilder,
-		private reservationService: ReservationService,
-	) {}
 
 	ngOnInit(): void {
 		const today = new Date();

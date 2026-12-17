@@ -1,5 +1,5 @@
 import { NgClass } from '@angular/common';
-import { ChangeDetectorRef, Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { UntypedFormBuilder, NgForm, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -24,6 +24,10 @@ import { DateUtility } from '../../utility/date-utility';
 	imports: [FaIconComponent, ReactiveFormsModule, NgClass, NgbTimepicker, FormsModule, DayPipe],
 })
 export class RestaurantComponent implements OnInit {
+	private fb = inject(UntypedFormBuilder);
+	private cd = inject(ChangeDetectorRef);
+	private restaurantService = inject(RestaurantService);
+
 	@ViewChild('form') form!: NgForm;
 	faInfo = faInfo;
 	faMinus = faMinus;
@@ -49,12 +53,6 @@ export class RestaurantComponent implements OnInit {
 		flatNr: [null, [Validators.required, Validators.pattern(RegexPattern.FLAT_NR)]],
 		postcode: [null, [Validators.required, Validators.pattern(RegexPattern.POSTCODE)]],
 	});
-
-	constructor(
-		private fb: UntypedFormBuilder,
-		private cd: ChangeDetectorRef,
-		private restaurantService: RestaurantService,
-	) {}
 
 	ngOnInit(): void {
 		const restaurantId = chosenRestaurantId();

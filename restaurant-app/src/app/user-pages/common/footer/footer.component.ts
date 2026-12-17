@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCity, faEnvelope, faLocationDot, faPhone } from '@fortawesome/free-solid-svg-icons';
@@ -17,12 +17,13 @@ import { RestaurantService } from '../../../service/restaurant.service';
 	imports: [FaIconComponent, DatePipe, PhonePipe, DayPipe],
 })
 export class FooterComponent implements OnInit {
+	private restaurantService = inject(RestaurantService);
+
 	faPhone = faPhone;
 	faEnvelope = faEnvelope;
 	faLocationDot = faLocationDot;
 	faCity = faCity;
 	restaurantInfo!: RestaurantInfo;
-	constructor(private restaurantService: RestaurantService) {}
 
 	ngOnInit(): void {
 		const restaurantId = sessionStorage.getItem('restaurantId');

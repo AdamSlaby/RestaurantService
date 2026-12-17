@@ -1,5 +1,5 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 
 import { Observable } from 'rxjs';
 
@@ -10,12 +10,12 @@ import { GeneralService } from './general.service';
 	providedIn: 'root',
 })
 export class TypeService {
+	private http = inject(HttpClient);
+
 	private COMMON_URL = `${GeneralService.BASE_URL}/menu/type`;
 	private GET_ALL_TYPES = `${this.COMMON_URL}/`;
 	private ADD_TYPE = `${this.COMMON_URL}/`;
 	private UPDATE_TYPE = `${this.COMMON_URL}/`;
-
-	constructor(private http: HttpClient) {}
 
 	getAllTypes(): Observable<Type[]> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });

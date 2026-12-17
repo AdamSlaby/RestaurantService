@@ -5,6 +5,7 @@ import {
 	HostListener,
 	OnInit,
 	ChangeDetectionStrategy,
+	inject,
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
@@ -24,6 +25,10 @@ import { DishListComponent } from '../dish-list/dish-list.component';
 	imports: [HeaderComponent, TopicImageComponent, DishListComponent, FooterComponent],
 })
 export class MenuComponent implements OnInit, AfterViewInit {
+	private route = inject(ActivatedRoute);
+	private cd = inject(ChangeDetectorRef);
+	private menuService = inject(MenuService);
+
 	innerWidth!: number;
 	soupImg = 'assets/soup-image.jpg';
 	mainDishImg = 'assets/main_dish_image.jpg';
@@ -33,12 +38,6 @@ export class MenuComponent implements OnInit, AfterViewInit {
 	beverageImg = 'assets/beverage-picture.jpg';
 	menu!: Dish[];
 	activeFragment!: string;
-
-	constructor(
-		private route: ActivatedRoute,
-		private cd: ChangeDetectorRef,
-		private menuService: MenuService,
-	) {}
 
 	ngOnInit(): void {
 		this.menuService.getDishesFromMenu().subscribe(

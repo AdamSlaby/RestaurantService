@@ -7,6 +7,7 @@ import {
 	OnDestroy,
 	OnInit,
 	ChangeDetectionStrategy,
+	inject,
 } from '@angular/core';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
@@ -44,6 +45,10 @@ import { DateUtility } from '../../utility/date-utility';
 	],
 })
 export class StatisticComponent implements OnInit, AfterViewInit, OnDestroy {
+	private zone = inject(NgZone);
+	private cd = inject(ChangeDetectorRef);
+	private statisticService = inject(StatisticService);
+
 	@Input() set chartName(value: ChartName) {
 		this._chartName = value;
 		this.generateChart(this._chartName);
@@ -80,12 +85,9 @@ export class StatisticComponent implements OnInit, AfterViewInit, OnDestroy {
 	orderTypes = Object.values(OrderType);
 	chartData: Chart | null = null;
 
-	constructor(
-		private zone: NgZone,
-		private cd: ChangeDetectorRef,
-		calendar: NgbCalendar,
-		private statisticService: StatisticService,
-	) {
+	constructor() {
+		const calendar = inject(NgbCalendar);
+
 		this.chartOptionsValues.period = DateUtility.mapNgbDateStructToDateString(calendar.getToday());
 	}
 

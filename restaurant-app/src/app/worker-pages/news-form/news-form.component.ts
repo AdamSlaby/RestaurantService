@@ -1,5 +1,14 @@
 import { NgClass } from '@angular/common';
-import { Component, ElementRef, EventEmitter, Input, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import {
+	Component,
+	ElementRef,
+	EventEmitter,
+	Input,
+	Output,
+	ViewChild,
+	ChangeDetectionStrategy,
+	inject,
+} from '@angular/core';
 import { UntypedFormBuilder, NgForm, Validators, ReactiveFormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -18,6 +27,10 @@ import { News } from '../../model/news/news';
 	imports: [FaIconComponent, ReactiveFormsModule, NgClass],
 })
 export class NewsFormComponent {
+	private calendar = inject(NgbCalendar);
+	private fb = inject(UntypedFormBuilder);
+	private newsService = inject(NewsService);
+
 	@ViewChild('form') form!: NgForm;
 	@ViewChild('imageInput') imageInput?: ElementRef<HTMLInputElement>;
 	@Input() set newsId(value: any) {
@@ -59,12 +72,6 @@ export class NewsFormComponent {
 		title: ['', [Validators.required, Validators.maxLength(200)]],
 		content: ['', [Validators.required, Validators.maxLength(2500)]],
 	});
-
-	constructor(
-		private calendar: NgbCalendar,
-		private fb: UntypedFormBuilder,
-		private newsService: NewsService,
-	) {}
 
 	get f() {
 		return this.newsForm.controls;

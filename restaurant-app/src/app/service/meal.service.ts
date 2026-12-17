@@ -1,5 +1,5 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 
 import { Observable } from 'rxjs';
 
@@ -15,6 +15,8 @@ import { GeneralService } from './general.service';
 	providedIn: 'root',
 })
 export class MealService {
+	private http = inject(HttpClient);
+
 	private COMMON_URL = `${GeneralService.BASE_URL}/menu/meal`;
 	private GET_MEAL_INFO = `${this.COMMON_URL}/info/`;
 	private GET_MEALS = `${this.COMMON_URL}/list`;
@@ -24,8 +26,6 @@ export class MealService {
 	private UPDATE_MEAL = `${this.COMMON_URL}/`;
 	private DELETE_MEAL = `${this.COMMON_URL}/`;
 	private VALIDATE_ORDER = `${this.COMMON_URL}/valid/`;
-
-	constructor(private http: HttpClient) {}
 
 	getMealInfo(mealId: number): Observable<MealInfo> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });

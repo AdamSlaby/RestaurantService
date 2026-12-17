@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { NavigationStart, Router, RouterOutlet } from '@angular/router';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -24,6 +24,11 @@ import { BasketComponent } from '../basket/basket.component';
 	imports: [HeaderComponent, TopicImageComponent, RouterOutlet, BasketComponent, FaIconComponent, FooterComponent],
 })
 export class OrderComponent implements OnInit, OnDestroy {
+	private modalService = inject(NgbModal);
+	private basketService = inject(BasketService);
+	private menuService = inject(MenuService);
+	private router = inject(Router);
+
 	orderImgUrl = 'assets/order_image.jpg';
 	innerWidth!: number;
 	innerHeight!: number;
@@ -31,13 +36,6 @@ export class OrderComponent implements OnInit, OnDestroy {
 	faBasketShopping = faBasketShopping;
 	dishes!: DishOrderView[];
 	private closeDialogsOnNavigation!: Subscription;
-
-	constructor(
-		private modalService: NgbModal,
-		private basketService: BasketService,
-		private menuService: MenuService,
-		private router: Router,
-	) {}
 
 	ngOnInit(): void {
 		this.closeDialogsOnNavigation = this.router.events

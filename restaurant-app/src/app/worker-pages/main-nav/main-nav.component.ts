@@ -8,6 +8,7 @@ import {
 	OnInit,
 	ViewChild,
 	ChangeDetectionStrategy,
+	inject,
 } from '@angular/core';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -65,6 +66,12 @@ import { chosenRestaurantId } from '../../utility/chosen-restaurant';
 	],
 })
 export class MainNavComponent implements OnInit, AfterViewInit, OnDestroy {
+	private cd = inject(ChangeDetectorRef);
+	private router = inject(Router);
+	private restaurantService = inject(RestaurantService);
+	private employeeService = inject(EmployeeService);
+	private pageNavigation = inject(PageNavigation);
+
 	private readonly subscriptions = new Subscription();
 	@ViewChild('menu') private menu?: ElementRef<HTMLUListElement>;
 	faBars = faBars;
@@ -92,13 +99,7 @@ export class MainNavComponent implements OnInit, AfterViewInit, OnDestroy {
 	outletKey = 0;
 	restaurants!: RestaurantShortInfo[];
 
-	constructor(
-		private cd: ChangeDetectorRef,
-		private router: Router,
-		private restaurantService: RestaurantService,
-		private employeeService: EmployeeService,
-		private pageNavigation: PageNavigation,
-	) {
+	constructor() {
 		this.subscriptions.add(
 			this.router.events.subscribe(() => {
 				const url = this.router.url;

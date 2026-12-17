@@ -1,5 +1,5 @@
 import { NgClass, DatePipe } from '@angular/common';
-import { AfterViewInit, Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { AfterViewInit, Component, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { UntypedFormBuilder, FormGroupDirective, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
@@ -19,6 +19,10 @@ import { Reservation } from '../../../model/reservation/reservation';
 	imports: [FaIconComponent, ReactiveFormsModule, NgClass, RouterLink, DatePipe],
 })
 export class CustomerReservationComponent implements OnInit, AfterViewInit {
+	private route = inject(ActivatedRoute);
+	private fb = inject(UntypedFormBuilder);
+	private reservationService = inject(ReservationService);
+
 	loading = false;
 	faUserGroup = faUserGroup;
 	faCalendar = faCalendar;
@@ -32,12 +36,6 @@ export class CustomerReservationComponent implements OnInit, AfterViewInit {
 		email: ['', [Validators.required, Validators.email]],
 		phoneNumber: ['', [Validators.required, Validators.pattern(RegexPattern.PHONE)]],
 	});
-
-	constructor(
-		private route: ActivatedRoute,
-		private fb: UntypedFormBuilder,
-		private reservationService: ReservationService,
-	) {}
 
 	ngOnInit(): void {
 		console.log(this.getTables());

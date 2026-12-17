@@ -1,5 +1,5 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 
 import { Observable } from 'rxjs';
 
@@ -13,6 +13,8 @@ import { GeneralService } from './general.service';
 	providedIn: 'root',
 })
 export class NewsService {
+	private http = inject(HttpClient);
+
 	private COMMON_URL = `${GeneralService.BASE_URL}/news`;
 	private GET_NEWS_INFO = `${this.COMMON_URL}/info/`;
 	private GET_NEWS_CLIENT = `${this.COMMON_URL}/list/info`;
@@ -21,8 +23,6 @@ export class NewsService {
 	private ADD_NEWS = `${this.COMMON_URL}/`;
 	private PATCH_NEWS = `${this.COMMON_URL}/`;
 	private DELETE_NEWS = `${this.COMMON_URL}/`;
-
-	constructor(private http: HttpClient) {}
 
 	getNewsInfo(newsId: number): Observable<NewsInfo> {
 		return this.http.get<NewsInfo>(this.GET_NEWS_INFO + newsId);

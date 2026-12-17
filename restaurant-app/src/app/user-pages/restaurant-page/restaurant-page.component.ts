@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { RestaurantShortInfo } from '../../model/restaurant/restaurant-short-info';
@@ -12,12 +12,10 @@ import { RestaurantService } from '../../service/restaurant.service';
 	imports: [],
 })
 export class RestaurantPageComponent implements OnInit {
-	restaurants!: RestaurantShortInfo[];
+	private router = inject(Router);
+	private restaurantService = inject(RestaurantService);
 
-	constructor(
-		private router: Router,
-		private restaurantService: RestaurantService,
-	) {}
+	restaurants!: RestaurantShortInfo[];
 
 	ngOnInit(): void {
 		this.restaurantService.getAllRestaurants().subscribe(

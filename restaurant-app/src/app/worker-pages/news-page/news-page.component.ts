@@ -1,5 +1,13 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectorRef, Component, OnInit, QueryList, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
+import {
+	ChangeDetectorRef,
+	Component,
+	OnInit,
+	QueryList,
+	ViewChildren,
+	ChangeDetectionStrategy,
+	inject,
+} from '@angular/core';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -43,6 +51,10 @@ import { NewsFormComponent } from '../news-form/news-form.component';
 	],
 })
 export class NewsPageComponent implements OnInit {
+	private cd = inject(ChangeDetectorRef);
+	private newsService = inject(NewsService);
+	private modalService = inject(NgbModal);
+
 	@ViewChildren(NgbdSortableHeaderDirective) headers!: QueryList<NgbdSortableHeaderDirective>;
 	faPlus = faPlus;
 	faEye = faEye;
@@ -59,12 +71,6 @@ export class NewsPageComponent implements OnInit {
 	newsList: NewsListView | null = null;
 	sortEvent: SortEvent | null = null;
 	removeError: string | null = null;
-
-	constructor(
-		private cd: ChangeDetectorRef,
-		private newsService: NewsService,
-		private modalService: NgbModal,
-	) {}
 
 	ngOnInit(): void {
 		this.pageNr = 1;

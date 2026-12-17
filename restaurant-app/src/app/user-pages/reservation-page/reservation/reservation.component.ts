@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
 import { NgbCalendar } from '@ng-bootstrap/ng-bootstrap';
@@ -15,7 +15,7 @@ import { TopicImageComponent } from '../../common/topic-image/topic-image.compon
 	imports: [HeaderComponent, TopicImageComponent, RouterOutlet, FooterComponent],
 })
 export class ReservationComponent {
-	reservationImgUrl = 'assets/reservation_image.jpg';
+	private calendar = inject(NgbCalendar);
 
-	constructor(private calendar: NgbCalendar) {}
+	reservationImgUrl = 'assets/reservation_image.jpg';
 }

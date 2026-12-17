@@ -1,5 +1,5 @@
 import { NgClass, CurrencyPipe } from '@angular/common';
-import { Component, OnInit, QueryList, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, QueryList, ViewChildren, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -42,6 +42,8 @@ import { OrderInfoComponent } from '../order-info/order-info.component';
 	],
 })
 export class OrderPageComponent implements OnInit {
+	private orderService = inject(OrderService);
+
 	@ViewChildren(NgbdSortableHeaderDirective) headers!: QueryList<NgbdSortableHeaderDirective>;
 	faPlus = faPlus;
 	faEye = faEye;
@@ -58,8 +60,6 @@ export class OrderPageComponent implements OnInit {
 	orderList!: OrderListView;
 	restaurantChosen = chosenRestaurantId() !== null;
 	sortEvent: SortEvent | null = null;
-
-	constructor(private orderService: OrderService) {}
 
 	ngOnInit(): void {
 		this.now = new Date();

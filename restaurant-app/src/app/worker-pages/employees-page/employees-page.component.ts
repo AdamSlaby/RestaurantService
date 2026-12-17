@@ -1,4 +1,12 @@
-import { ChangeDetectorRef, Component, OnInit, QueryList, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
+import {
+	ChangeDetectorRef,
+	Component,
+	OnInit,
+	QueryList,
+	ViewChildren,
+	ChangeDetectionStrategy,
+	inject,
+} from '@angular/core';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -34,6 +42,11 @@ import { EmployeeInfoComponent } from '../employee-info/employee-info.component'
 	],
 })
 export class EmployeesPageComponent implements OnInit {
+	private cd = inject(ChangeDetectorRef);
+	private modalService = inject(NgbModal);
+	private restaurantService = inject(RestaurantService);
+	private employeeService = inject(EmployeeService);
+
 	@ViewChildren(NgbdSortableHeaderDirective) headers!: QueryList<NgbdSortableHeaderDirective>;
 	faEye = faEye;
 	faPenToSquare = faPenToSquare;
@@ -52,13 +65,6 @@ export class EmployeesPageComponent implements OnInit {
 	employeesList!: EmployeeListView;
 	sortEvent: SortEvent | null = null;
 	dismissError: string | null = null;
-
-	constructor(
-		private cd: ChangeDetectorRef,
-		private modalService: NgbModal,
-		private restaurantService: RestaurantService,
-		private employeeService: EmployeeService,
-	) {}
 
 	ngOnInit(): void {
 		this.pageNr = 1;

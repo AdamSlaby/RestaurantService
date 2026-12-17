@@ -1,5 +1,5 @@
 import { NgClass } from '@angular/common';
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { UntypedFormBuilder, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -23,6 +23,12 @@ import { chosenRestaurantId } from '../../utility/chosen-restaurant';
 	imports: [ReactiveFormsModule, FormsModule, FaIconComponent, NgClass, NgbTooltip],
 })
 export class SupplyPageComponent implements OnInit {
+	private modalService = inject(NgbModal);
+	private fb = inject(UntypedFormBuilder);
+	private supplyService = inject(SupplyService);
+	private ingredientService = inject(IngredientService);
+	private unitService = inject(UnitService);
+
 	faSearch = faSearch;
 	faCheck = faCheck;
 	chosenIngredient!: string;
@@ -40,14 +46,6 @@ export class SupplyPageComponent implements OnInit {
 		quantity: [null, [Validators.required, Validators.min(0)]],
 		unit: [null, [Validators.required]],
 	});
-
-	constructor(
-		private modalService: NgbModal,
-		private fb: UntypedFormBuilder,
-		private supplyService: SupplyService,
-		private ingredientService: IngredientService,
-		private unitService: UnitService,
-	) {}
 
 	ngOnInit(): void {
 		const restaurantId = chosenRestaurantId();

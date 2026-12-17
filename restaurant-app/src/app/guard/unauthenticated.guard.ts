@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { UrlTree } from '@angular/router';
 
 import { Observable } from 'rxjs';
@@ -10,10 +10,8 @@ import { PageNavigation } from '../service/page-navigation';
 	providedIn: 'root',
 })
 export class UnauthenticatedGuard {
-	constructor(
-		private employeeService: EmployeeService,
-		private pageNavigation: PageNavigation,
-	) {}
+	private employeeService = inject(EmployeeService);
+	private pageNavigation = inject(PageNavigation);
 
 	canActivate(): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
 		if (this.employeeService.isLoggedIn()) {

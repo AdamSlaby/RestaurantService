@@ -1,5 +1,14 @@
 import { NgClass, CurrencyPipe } from '@angular/common';
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import {
+	Component,
+	EventEmitter,
+	Input,
+	OnInit,
+	Output,
+	ViewChild,
+	ChangeDetectionStrategy,
+	inject,
+} from '@angular/core';
 import { UntypedFormBuilder, NgForm, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -30,6 +39,11 @@ import { MapperUtility } from '../../utility/mapper-utility';
 	imports: [FaIconComponent, ReactiveFormsModule, NgClass, NgbTooltip, FormsModule, CurrencyPipe, ZonedTimePipe],
 })
 export class OrderInfoComponent implements OnInit {
+	private fb = inject(UntypedFormBuilder);
+	private mealService = inject(MealService);
+	private orderService = inject(OrderService);
+	private restaurantService = inject(RestaurantService);
+
 	@ViewChild('form') onlineForm!: NgForm;
 	@ViewChild('form2') restaurantForm!: NgForm;
 	@Output() closeOrderDetails = new EventEmitter<void>();
@@ -106,13 +120,6 @@ export class OrderInfoComponent implements OnInit {
 		orders: [[], [Validators.required]],
 		tableId: ['', [Validators.required, Validators.min(1)]],
 	});
-
-	constructor(
-		private fb: UntypedFormBuilder,
-		private mealService: MealService,
-		private orderService: OrderService,
-		private restaurantService: RestaurantService,
-	) {}
 
 	ngOnInit(): void {
 		this.mealService.getAllMeals().subscribe(

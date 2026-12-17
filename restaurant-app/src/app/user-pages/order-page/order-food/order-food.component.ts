@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -38,6 +38,9 @@ import { OrderListComponent } from '../order-list/order-list.component';
 	],
 })
 export class OrderFoodComponent {
+	private modalService = inject(NgbModal);
+	private basketService = inject(BasketService);
+
 	showSearchInput = false;
 	searchPhrase = '';
 	faMagnifyingGlass = faMagnifyingGlass;
@@ -46,10 +49,7 @@ export class OrderFoodComponent {
 	searchedDishes: DishOrderView[] = [];
 	dishes: DishOrderView[] = [];
 
-	constructor(
-		private modalService: NgbModal,
-		private basketService: BasketService,
-	) {
+	constructor() {
 		this.basketService.dishes$.subscribe((dishes) => {
 			this.dishes = [...dishes];
 			this.getDishesByType('Zupy');

@@ -1,5 +1,5 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 
 import { Observable } from 'rxjs';
 
@@ -13,14 +13,14 @@ import { GeneralService } from './general.service';
 	providedIn: 'root',
 })
 export class ReservationService {
+	private http = inject(HttpClient);
+
 	private COMMON_URL = `${GeneralService.BASE_URL}/restaurant/reservation`;
 	private GET_RESERVATION_INFO = `${this.COMMON_URL}/info/`;
 	private GET_RESERVATIONS = `${this.COMMON_URL}/list`;
 	private GET_AVAILABLE_HOURS = `${this.COMMON_URL}/hours`;
 	private ADD_RESERVATION = `${this.COMMON_URL}/`;
 	private DELETE_RESERVATION = `${this.COMMON_URL}/`;
-
-	constructor(private http: HttpClient) {}
 
 	getReservationInfo(reservationId: number): Observable<ReservationInfo> {
 		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });

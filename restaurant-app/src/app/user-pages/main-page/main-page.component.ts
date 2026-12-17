@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { MealService } from 'src/app/service/meal.service';
@@ -17,11 +17,12 @@ import { DishListComponent } from '../menu-page/dish-list/dish-list.component';
 	imports: [HeaderComponent, TopicImageComponent, RouterLink, DishListComponent, FooterComponent],
 })
 export class MainPageComponent implements OnInit {
+	private mealService = inject(MealService);
+
 	welcomeImg = 'assets/restaurant.jpg';
 	menuImg = 'assets/menu.jpg';
 	tableImg = 'assets/table.jpg';
 	bestDishes!: Dish[];
-	constructor(private mealService: MealService) {}
 
 	ngOnInit(): void {
 		this.mealService.getBestMeals().subscribe(
