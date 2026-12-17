@@ -105,9 +105,36 @@ expect(bodies).toEqual([{username: 'jkowalski', password: 'tajne-haslo'}]);
 - A request without a declared reply gets a network error at once (status 0), and
   `expectNoUnansweredRequests()` fails the test after it.
 - `settled()` counts the requests in flight through an HTTP interceptor that
-  `renderApp` provides, until each answer has reached the page's code.
+  `renderApp` provides, until each answer has reached the page's code, and also waits
+  for a running navigation (a click that opens another page, a guard's redirect).
   (`ApplicationRef.isStable` was tried and never turned stable on the employee details
   page.) Never use `HttpTestingController` or `TestRequest` in a spec.
+
+## Fake timers (from C1c)
+
+Flow tests run on a fake clock: `renderApp` calls `vi.useFakeTimers()` for `setTimeout`
+and `setInterval` (not `Date`: some specs compute days from the real date), and the
+setup file switches real timers back on after every test. The app's own timers (scroll
+and focus timers, the 500 ms menu measurement) cost no wall time.
+
+- `settled()` moves the clock in 10 ms steps until no request or navigation is
+  running, then three times runs change detection, lets one real animation frame pass and
+  moves the clock one step, and runs change detection once more. Timer callbacks run
+  outside zone.js now, so change detection is triggered by hand; the real frames give
+  browser work the fake clock does not drive (reading response bodies, for one) its turn.
+  Without them the pagination tests failed at random when all spec files ran in parallel
+  (two of 782 per run, a different two each time).
+- Every `userEvent.setup()` gets `delay: null` and `advanceTimers` from the setup file,
+  so the specs call it as before. `delay: null` skips user-event's pause after every
+  keystroke and click, which made typing-heavy specs slower on a fake clock than on a
+  real one (invoice form: 58 s real, 99 s fake with pauses, 16 s fake without). An
+  option a test passes itself wins.
+- `waitFor` and `findBy…` work on the fake clock through a `jest` shim in the setup file
+  (Testing Library advances only Jest's fake timers).
+- A click that starts a navigation needs `await backend.settled()` before the next query,
+  also when no request is sent (the reservation steps helper ends with one).
+- A test that cannot run on the fake clock calls `vi.useRealTimers()` right after
+  `renderApp` and says why in one line. None needs it so far.
 
 ## Finding elements
 
@@ -166,7 +193,7 @@ As in unit tests: three blocks separated by one blank line, no `// given` commen
 `if`, loops or `try/catch` in a test body.
 
 - Arrange: `userEvent.setup()`, `renderApp(...)`, `backend.on(...)`.
-- Act: user steps, then `await backend.settled()` if requests were sent.
+- Act: user steps, then `await backend.settled()` if requests were sent or a navigation started.
 - Assert: the screen, `backend.requests(...)`, storage, `navigation.pageLoads`.
 
 ## Assertions

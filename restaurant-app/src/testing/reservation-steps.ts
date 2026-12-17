@@ -20,4 +20,5 @@ export async function chooseTwoPeopleOn15DecemberAt17(user: User, backend: FakeB
 	await user.click(screen.getByRole('gridcell', { name: 'wtorek, 15 grudnia 2026' }));
 	await backend.settled();
 	await user.click(screen.getByRole('button', { name: '17:00' }));
+	await backend.settled();
 }

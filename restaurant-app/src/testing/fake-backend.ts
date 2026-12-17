@@ -1,10 +1,19 @@
 import { HttpEvent, HttpHandler, HttpInterceptor, HttpRequest } from '@angular/common/http';
+import { ApplicationRef } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 
 import { XMLHttpRequestInterceptor } from '@mswjs/interceptors/XMLHttpRequest';
 import { waitFor } from '@testing-library/dom';
 import { http, HttpResponse } from 'msw';
 import { defineNetwork, InterceptorSource } from 'msw/experimental';
 import { finalize, Observable } from 'rxjs';
+
+/** Fake time `settled()` lets pass per step, and at most in all, while it waits for replies. */
+const SETTLE_STEP = 10;
+const SETTLE_LIMIT = 30_000;
+/** Real animation frames `settled()` lets pass at the end, for browser work the fake clock does not drive. */
+const SETTLE_FRAMES = 3;
 
 /** Base URL of the backend gateway, as the app calls it. */
 const API = 'http://localhost:9000';
@@ -73,13 +82,37 @@ export class FakeBackend implements HttpInterceptor {
 		return this.received.get(key(method, path)) ?? [];
 	}
 
-	/** Waits until every request the app sent has been answered and the page has processed the answer. */
+	/** Waits until every request the app sent has been answered, the page has processed the answers and no navigation is running. */
 	public async settled(): Promise<void> {
-		await waitFor(() => {
-			if (this.requestsInFlight > 0) {
-				throw new Error(`${this.requestsInFlight} requests still in flight`);
+		const router = TestBed.inject(Router);
+
+		if (!vi.isFakeTimers()) {
+			await waitFor(() => {
+				if (this.requestsInFlight > 0 || router.currentNavigation()) {
+					throw new Error(`Still ${this.requestsInFlight} requests in flight or a navigation`);
+				}
+			});
+
+			return;
+		}
+
+		for (let elapsed = 0; this.requestsInFlight > 0 || router.currentNavigation(); elapsed += SETTLE_STEP) {
+			if (elapsed > SETTLE_LIMIT) {
+				throw new Error(
+					`Still ${this.requestsInFlight} requests in flight or a navigation after ${SETTLE_LIMIT} ms`,
+				);
 			}
-		});
+
+			await vi.advanceTimersByTimeAsync(SETTLE_STEP);
+		}
+
+		for (let round = 0; round < SETTLE_FRAMES; round++) {
+			TestBed.inject(ApplicationRef).tick();
+			await new Promise((resolve) => requestAnimationFrame(resolve));
+			await vi.advanceTimersByTimeAsync(SETTLE_STEP);
+		}
+
+		TestBed.inject(ApplicationRef).tick();
 	}
 
 	/** Counts the request until its answer has reached the page's own code. */

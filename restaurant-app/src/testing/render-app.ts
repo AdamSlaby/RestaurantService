@@ -3,11 +3,9 @@ import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { SpyLocation } from '@angular/common/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
 
 import { NgbCalendar, NgbConfig, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 import { render } from '@testing-library/angular';
-import { waitFor } from '@testing-library/dom';
 
 import { AppComponent } from '../app/app.component';
 import { AppModule } from '../app/app.module';
@@ -67,6 +65,8 @@ export async function renderApp(
 	localStorage.clear();
 	sessionStorage.clear();
 
+	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+
 	if (restaurantId !== null) {
 		sessionStorage.setItem('restaurantId', String(restaurantId));
 	}
@@ -104,14 +104,7 @@ export async function renderApp(
 	TestBed.inject(NgbConfig).animation = false;
 	await navigate(url);
 
-	// A guard may start another navigation (a redirect) that the first one does not wait for.
-	const router = TestBed.inject(Router);
-
-	await waitFor(() => {
-		if (router.currentNavigation()) {
-			throw new Error('A navigation is still running');
-		}
-	});
+	// A guard may start another navigation (a redirect) that the first one does not wait for; settled() waits for it.
 	await backend.settled();
 
 	return { backend, navigation };

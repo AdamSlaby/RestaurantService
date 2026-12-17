@@ -215,5 +215,5 @@ emissions are copied, why a `// BUG?` test asserts wrong-looking behaviour.
 
 Use the Vitest globals (`describe`, `it`, `beforeEach`, `afterEach`, `expect`,
 `vi.spyOn`) and the standard matchers. No `fakeAsync`, no custom matchers, no
-`expect.objectContaining` when the whole value can be compared. Fake timers come with
-the fake-timer step of phase C; until then no `vi.useFakeTimers()`.
+`expect.objectContaining` when the whole value can be compared. Unit tests run on real
+timers; only flow tests use the fake clock (`renderApp`, see the flow test reference).
