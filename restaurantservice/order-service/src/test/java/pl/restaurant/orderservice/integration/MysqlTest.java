@@ -1,17 +1,17 @@
 package pl.restaurant.orderservice.integration;
 
-import org.junit.ClassRule;
 import org.springframework.boot.test.util.TestPropertyValues;
 import org.springframework.context.ApplicationContextInitializer;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.test.context.ContextConfiguration;
-import org.testcontainers.containers.MySQLContainer;
+import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.mysql.MySQLContainer;
 
 @Testcontainers
 @ContextConfiguration(initializers = {MysqlTest.Initializer.class})
 public abstract class MysqlTest {
-    @ClassRule
+    @Container
     public static MySQLContainer mySQLContainer = new MySQLContainer("mysql:8.4")
             .withDatabaseName("test")
             .withUsername("user")

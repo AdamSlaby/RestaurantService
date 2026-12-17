@@ -21,6 +21,7 @@ public enum ChartName {
 
     private String name;
 
+    @JsonCreator
     ChartName(String name) {
         this.name = name;
     }

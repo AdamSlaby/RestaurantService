@@ -15,6 +15,7 @@ public enum PaymentMethod {
 
     private String name;
 
+    @JsonCreator
     PaymentMethod(String name) {
         this.name = name;
     }

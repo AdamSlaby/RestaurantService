@@ -1,6 +1,7 @@
 package pl.restaurant.orderservice.unit;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import pl.restaurant.orderservice.api.response.payu.Payload;
@@ -43,7 +44,7 @@ class PayuPaymentTest {
                 return "https://shop.example.test";
             }
         };
-        PayuServiceImpl service = new PayuServiceImpl(orderService, new ObjectMapper(), site,
+        PayuServiceImpl service = new PayuServiceImpl(orderService, new JsonMapper(), site,
                 new TestCallbackPolicy(), payuClient, mock(PayuSignatureVerifier.class));
 
         String redirect = service.createPayment(5L);

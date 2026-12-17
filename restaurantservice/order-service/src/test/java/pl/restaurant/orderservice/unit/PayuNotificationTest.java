@@ -1,6 +1,7 @@
 package pl.restaurant.orderservice.unit;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.util.DigestUtils;
@@ -44,7 +45,7 @@ class PayuNotificationTest {
                 return "https://shop.example.test";
             }
         };
-        payuService = new PayuServiceImpl(orderService, new ObjectMapper(), site, new TestCallbackPolicy(),
+        payuService = new PayuServiceImpl(orderService, new JsonMapper(), site, new TestCallbackPolicy(),
                 mock(PayuClient.class), new Md5PayuSignatureVerifier(TestPayuPolicy.withSecondKey(SECOND_KEY)));
     }
 

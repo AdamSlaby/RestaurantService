@@ -1,6 +1,6 @@
 package pl.restaurant.orderservice.business.service.client.paypal;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -48,7 +48,7 @@ public class PaypalRestClient implements PaypalClient {
                 .body(body)
                 .retrieve()
                 .body(JsonNode.class));
-        String id = response.path("id").asText(null);
+        String id = response.path("id").asString(null);
         String approvalLink = link(response, "payer-action");
         if (approvalLink == null) {
             approvalLink = link(response, "approve");
@@ -72,7 +72,7 @@ public class PaypalRestClient implements PaypalClient {
                 .retrieve()
                 .body(JsonNode.class));
         String status = response.path("purchase_units").path(0).path("payments").path("captures").path(0)
-                .path("status").asText("");
+                .path("status").asString("");
         return status.equals("COMPLETED");
     }
 
@@ -84,13 +84,13 @@ public class PaypalRestClient implements PaypalClient {
                 .body("grant_type=client_credentials")
                 .retrieve()
                 .body(JsonNode.class));
-        return response.path("access_token").asText();
+        return response.path("access_token").asString();
     }
 
     private static String link(JsonNode response, String rel) {
         for (JsonNode link : response.path("links")) {
-            if (rel.equals(link.path("rel").asText())) {
-                return link.path("href").asText(null);
+            if (rel.equals(link.path("rel").asString())) {
+                return link.path("href").asString(null);
             }
         }
         return null;

@@ -1,6 +1,6 @@
 package pl.restaurant.orderservice.business.service.payment;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.web.util.UriComponentsBuilder;
 import pl.restaurant.orderservice.api.mapper.PayuMapper;
@@ -12,8 +12,7 @@ import pl.restaurant.orderservice.business.service.client.payu.PayuClient;
 import pl.restaurant.orderservice.business.service.client.payu.PayuSignatureVerifier;
 import pl.restaurant.orderservice.business.service.order.OnlineOrderService;
 import pl.restaurant.orderservice.data.entity.OnlineOrderEntity;
-
-import java.io.IOException;
+import tools.jackson.core.JacksonException;
 
 @Service
 public class PayuServiceImpl implements PayuService {
@@ -73,7 +72,7 @@ public class PayuServiceImpl implements PayuService {
                 throw new InvalidPayuNotificationException("Powiadomienie nie zawiera statusu zamówienia");
             }
             return notification;
-        } catch (IOException ex) {
+        } catch (JacksonException ex) {
             throw new InvalidPayuNotificationException("Powiadomienie ma nieprawidłowy format");
         }
     }
