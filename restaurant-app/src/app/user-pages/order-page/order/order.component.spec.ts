@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 
 import { aDishOrderView } from '../../../../testing/builders/dish-order-view';
 import { aRestaurantShortInfo } from '../../../../testing/builders/restaurant-short-info';
+import { aServerError } from '../../../../testing/builders/server-error';
 import { FakeBackend } from '../../../../testing/fake-backend';
 import { expectNoUnansweredRequests, renderApp } from '../../../../testing/render-app';
 import { DishOrderView } from '../../../model/dish/dish-order-view';
@@ -212,6 +213,29 @@ describe('Order page', () => {
 
 		expect(screen.queryByText('Brak składników do przygotowania dania')).toBeInTheDocument();
 		expect(basket.queryByText('Koszyk jest pusty')).toBeInTheDocument();
+	});
+
+	it("shows only the general message, not the server's own text, when the server fails while checking the dish", async () => {
+		const user = userEvent.setup();
+		const backend = await openOrderPage();
+
+		backend.on('POST', VALIDATE_ORDER).reply(500, aServerError({ message: 'Connection refused' }));
+
+		await orderDish(user, backend, 'Żurek');
+
+		expect(screen.getByRole('alert')).toHaveTextContent('Nie udało się zapisać zmian. Spróbuj ponownie.');
+		expect(screen.queryByText('Connection refused')).not.toBeInTheDocument();
+	});
+
+	it('shows the general message when the dish check fails without an error body', async () => {
+		const user = userEvent.setup();
+		const backend = await openOrderPage();
+
+		backend.on('POST', VALIDATE_ORDER).reply(502, null);
+
+		await orderDish(user, backend, 'Żurek');
+
+		expect(screen.getByRole('alert')).toHaveTextContent('Nie udało się zapisać zmian. Spróbuj ponownie.');
 	});
 
 	it('adds up the portions when the same dish is ordered again', async () => {

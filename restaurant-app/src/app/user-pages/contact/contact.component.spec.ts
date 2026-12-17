@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 
 import { anOpeningHour } from '../../../testing/builders/opening-hour';
 import { aRestaurantInfo, RestaurantInfoReply } from '../../../testing/builders/restaurant-info';
+import { aServerError } from '../../../testing/builders/server-error';
 import { FakeBackend } from '../../../testing/fake-backend';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
 
@@ -215,16 +216,35 @@ describe('Contact page', () => {
 		const user = userEvent.setup();
 		const backend = await openContactPage();
 
-		backend.on('POST', SEND_MAIL).reply(500, {
-			timestamp: '2026-12-18T10:00:00.000+00:00',
-			status: 500,
-			error: 'Internal Server Error',
-			path: '/',
-		});
+		backend.on('POST', SEND_MAIL).reply(500, aServerError());
 
 		await sendMessage(user, backend, VALID);
 
 		expect(screen.getByRole('alert')).toHaveTextContent('Nie udało się zapisać zmian. Spróbuj ponownie.');
+	});
+
+	it("shows only the general message, not the form's error summary, when the server fails", async () => {
+		const user = userEvent.setup();
+		const backend = await openContactPage();
+
+		backend.on('POST', SEND_MAIL).reply(500, aServerError());
+
+		await sendMessage(user, backend, VALID);
+
+		expect(screen.getByRole('alert')).toHaveTextContent('Nie udało się zapisać zmian. Spróbuj ponownie.');
+		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeInTheDocument();
+	});
+
+	it('stops showing that the message is being sent when the server fails without an error body', async () => {
+		const user = userEvent.setup();
+		const backend = await openContactPage();
+
+		backend.on('POST', SEND_MAIL).reply(502, null);
+
+		await sendMessage(user, backend, VALID);
+
+		expect(screen.getByRole('alert')).toHaveTextContent('Nie udało się zapisać zmian. Spróbuj ponownie.');
+		expect(screen.queryByText('Wysyłanie...')).not.toBeInTheDocument();
 	});
 
 	it('shows no general message when the backend rejects a field, which the form shows itself', async () => {

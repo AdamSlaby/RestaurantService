@@ -13,6 +13,7 @@ import { RestaurantInfo } from '../../model/restaurant/restaurant-info';
 import { DayPipe } from '../../pipe/day.pipe';
 import { PhonePipe } from '../../pipe/phone.pipe';
 import { RestaurantService } from '../../service/restaurant.service';
+import { ErrorUtility } from '../../utility/error-utility';
 import { FooterComponent } from '../common/footer/footer.component';
 import { HeaderComponent } from '../common/header/header.component';
 import { TopicImageComponent } from '../common/topic-image/topic-image.component';
@@ -98,7 +99,7 @@ export class ContactComponent implements OnInit {
 				this.formDirective().resetForm({ firstName: '', email: '', phoneNumber: '', subject: '', content: '' });
 			},
 			(error) => {
-				this.errors = new Map(Object.entries(error.error));
+				this.errors = ErrorUtility.fieldErrors(error);
 				this.contactForm.markAsPristine();
 				this.loading = false;
 				this.isSuccessful = false;

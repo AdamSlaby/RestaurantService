@@ -8,6 +8,7 @@ import { Order } from 'src/app/model/order/order';
 import { MealService } from 'src/app/service/meal.service';
 
 import { DishOrderView } from '../../../model/dish/dish-order-view';
+import { ErrorUtility } from '../../../utility/error-utility';
 
 @Component({
 	selector: 'app-order-list',
@@ -41,14 +42,9 @@ export class OrderListComponent implements AfterViewInit {
 				this.addOrder.emit(dish);
 			},
 			(error) => {
-				this.errors = new Map(Object.entries(error.error));
-
-				const copy = new Map<string, string>(this.errors);
-
-				copy.forEach((v, k) => {
-					this.errors.set(k + index, v);
-					this.errors.delete(k);
-				});
+				this.errors = new Map(
+					[...ErrorUtility.fieldErrors(error)].map(([field, message]) => [field + index, message]),
+				);
 				console.error(error);
 			},
 		);

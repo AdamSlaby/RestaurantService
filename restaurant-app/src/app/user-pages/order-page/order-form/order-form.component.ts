@@ -17,6 +17,7 @@ import { PaymentMethod } from '../../../model/payment-method';
 import { RegexPattern } from '../../../model/regex-pattern';
 import { BasketService } from '../../../service/basket.service';
 import { PageNavigation } from '../../../service/page-navigation';
+import { ErrorUtility } from '../../../utility/error-utility';
 
 const FORM_FIELDS_BY_BACKEND_FIELD: Record<string, string> = {
 	phoneNr: 'phoneNumber',
@@ -173,12 +174,7 @@ export class OrderFormComponent implements OnInit, AfterViewInit {
 				}
 			},
 			(error) => {
-				this.errors = new Map(
-					Object.entries(error.error as Record<string, string>).map(([field, message]) => [
-						FORM_FIELDS_BY_BACKEND_FIELD[field] ?? field,
-						message,
-					]),
-				);
+				this.errors = ErrorUtility.fieldErrors(error, FORM_FIELDS_BY_BACKEND_FIELD);
 				this.orderForm.markAsPristine();
 				this.loading = false;
 				this.isSuccessful = false;
@@ -187,7 +183,11 @@ export class OrderFormComponent implements OnInit, AfterViewInit {
 		);
 	}
 
-	private paymentErrorMessage(error: HttpErrorResponse): string {
+	private paymentErrorMessage(error: HttpErrorResponse): string | null {
+		if (!ErrorUtility.isRejection(error)) {
+			return null;
+		}
+
 		try {
 			const body = typeof error.error === 'string' ? JSON.parse(error.error) : error.error;
 			const message = body ? Object.values(body)[0] : undefined;

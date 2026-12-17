@@ -10,6 +10,7 @@ import { ReservationService } from 'src/app/service/reservation.service';
 
 import { RegexPattern } from '../../../model/regex-pattern';
 import { Reservation } from '../../../model/reservation/reservation';
+import { ErrorUtility } from '../../../utility/error-utility';
 
 @Component({
 	selector: 'app-customer-reservation',
@@ -99,12 +100,7 @@ export class CustomerReservationComponent implements OnInit, AfterViewInit {
 				this.formDirective().resetForm({ firstName: '', surname: '', email: '', phoneNumber: '' });
 			},
 			(error) => {
-				this.errors = new Map(
-					Object.entries(error.error as Record<string, string>).map(([field, message]) => [
-						field === 'phoneNr' ? 'phoneNumber' : field,
-						message,
-					]),
-				);
+				this.errors = ErrorUtility.fieldErrors(error, { phoneNr: 'phoneNumber' });
 				this.customerForm.markAsPristine();
 				this.loading = false;
 				this.isSuccessful = false;

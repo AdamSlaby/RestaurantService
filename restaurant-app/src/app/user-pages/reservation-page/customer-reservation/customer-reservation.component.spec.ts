@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
+import { aServerError } from '../../../../testing/builders/server-error';
 import { FakeBackend } from '../../../../testing/fake-backend';
 import { expectNoUnansweredRequests, renderApp } from '../../../../testing/render-app';
 import { chooseTwoPeopleOn15DecemberAt17, TODAY } from '../../../../testing/reservation-steps';
@@ -192,6 +193,30 @@ describe('Reservation customer step', () => {
 
 		expect(screen.queryByText('Data i godzina rezerwacji muszą być z przyszłości')).toBeInTheDocument();
 		expect(screen.queryByText('Stolik o podanym identyfikatorze nie istnieje')).toBeInTheDocument();
+	});
+
+	it("shows only the general message, not the form's error summary, when the server fails", async () => {
+		const user = userEvent.setup();
+		const backend = await openCustomerStep(user);
+
+		backend.on('POST', RESERVE).reply(500, aServerError());
+
+		await reserve(user, backend, VALID);
+
+		expect(screen.getByRole('alert')).toHaveTextContent('Nie udało się zapisać zmian. Spróbuj ponownie.');
+		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeInTheDocument();
+	});
+
+	it('shows the general message when the server fails without an error body', async () => {
+		const user = userEvent.setup();
+		const backend = await openCustomerStep(user);
+
+		backend.on('POST', RESERVE).reply(502, null);
+
+		await reserve(user, backend, VALID);
+
+		expect(screen.getByRole('alert')).toHaveTextContent('Nie udało się zapisać zmian. Spróbuj ponownie.');
+		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeInTheDocument();
 	});
 
 	it('sends the customer back to the date step when nothing was chosen yet', async () => {

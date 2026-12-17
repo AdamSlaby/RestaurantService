@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 
 import { aDishOrderView } from '../../../../testing/builders/dish-order-view';
 import { aRestaurantShortInfo } from '../../../../testing/builders/restaurant-short-info';
+import { aServerError } from '../../../../testing/builders/server-error';
 import { FakeBackend } from '../../../../testing/fake-backend';
 import { FakePageNavigation } from '../../../../testing/fake-page-navigation';
 import { expectNoUnansweredRequests, renderApp } from '../../../../testing/render-app';
@@ -327,7 +328,21 @@ describe('Order form', () => {
 		expect(navigation.pageLoads).toEqual([]);
 	});
 
-	it('shows a general message when the payment page cannot be obtained and the backend gives no reason', async () => {
+	it('shows a general payment message when the backend refuses the payment page without a reason', async () => {
+		const user = userEvent.setup();
+		const { backend } = await openOrderFormWithABasket(user);
+
+		backend.on('POST', RESERVE).reply(200, 42);
+		backend.on('GET', '/order/pay/payu/42').reply(400, null);
+
+		await fillOrderForm(user, VALID);
+		await user.click(screen.getByRole('radio', { name: 'PayU' }));
+		await submitOrder(user, backend);
+
+		expect(screen.queryByText('Nie udało się przejść do płatności. Spróbuj ponownie.')).toBeInTheDocument();
+	});
+
+	it('shows only the general message, not the payment message, when the payment page fails because of the server', async () => {
 		const user = userEvent.setup();
 		const { backend } = await openOrderFormWithABasket(user);
 
@@ -338,6 +353,33 @@ describe('Order form', () => {
 		await user.click(screen.getByRole('radio', { name: 'PayU' }));
 		await submitOrder(user, backend);
 
-		expect(screen.queryByText('Nie udało się przejść do płatności. Spróbuj ponownie.')).toBeInTheDocument();
+		expect(screen.getByRole('alert')).toHaveTextContent('Nie udało się zapisać zmian. Spróbuj ponownie.');
+		expect(screen.queryByText('Nie udało się przejść do płatności. Spróbuj ponownie.')).not.toBeInTheDocument();
+	});
+
+	it("shows only the general message, not the form's error summary, when the server fails", async () => {
+		const user = userEvent.setup();
+		const { backend } = await openOrderFormWithABasket(user);
+
+		backend.on('POST', RESERVE).reply(500, aServerError());
+
+		await fillOrderForm(user, VALID);
+		await submitOrder(user, backend);
+
+		expect(screen.getByRole('alert')).toHaveTextContent('Nie udało się zapisać zmian. Spróbuj ponownie.');
+		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeInTheDocument();
+	});
+
+	it('shows the general message when the server fails without an error body', async () => {
+		const user = userEvent.setup();
+		const { backend } = await openOrderFormWithABasket(user);
+
+		backend.on('POST', RESERVE).reply(502, null);
+
+		await fillOrderForm(user, VALID);
+		await submitOrder(user, backend);
+
+		expect(screen.getByRole('alert')).toHaveTextContent('Nie udało się zapisać zmian. Spróbuj ponownie.');
+		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeInTheDocument();
 	});
 });
