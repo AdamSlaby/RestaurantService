@@ -46,9 +46,9 @@ export class InvoicesComponent implements OnInit {
 	faPlus = faPlus;
 	faEye = faEye;
 	faPenToSquare = faPenToSquare;
-	chosenInvoice: any = '';
-	chosenInvoiceDate!: any;
-	chosenSellerName: any = '';
+	chosenInvoice = '';
+	chosenInvoiceDate?: Date | null;
+	chosenSellerName = '';
 	pageNr!: number;
 	showInvoiceDetails = false;
 	previousPage!: number;
@@ -144,7 +144,7 @@ export class InvoicesComponent implements OnInit {
 		this.showInvoiceDetails = false;
 	}
 
-	get filters() {
+	get filters(): InvoiceFilters {
 		return {
 			restaurantId: this.session.chosenRestaurant(),
 			nr: this.chosenInvoice,
@@ -152,6 +152,6 @@ export class InvoicesComponent implements OnInit {
 			sellerName: this.chosenSellerName,
 			sortEvent: this.sortEvent,
 			pageNr: this.pageNr - 1,
-		} as InvoiceFilters;
+		};
 	}
 }

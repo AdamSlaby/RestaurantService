@@ -53,10 +53,10 @@ export class OrderPageComponent implements OnInit {
 	previousPage!: number;
 	now!: Date;
 	chosenType = 'Online';
-	chosenOrder!: any;
-	chosenDate!: any;
-	isCompleted: any = null;
-	selectedOrder!: OrderShortInfo | any;
+	chosenOrder?: number | null;
+	chosenDate?: Date | null;
+	isCompleted: boolean | null = null;
+	selectedOrder!: OrderShortInfo | 'Online' | 'Restaurant';
 	showOrderDetails = false;
 	orderList!: OrderListView;
 	restaurantChosen = this.session.chosenRestaurant() !== null;
@@ -156,7 +156,7 @@ export class OrderPageComponent implements OnInit {
 		this.showOrderDetails = false;
 	}
 
-	get filters() {
+	get filters(): OrderFilters {
 		return {
 			restaurantId: this.session.chosenRestaurant(),
 			orderId: this.chosenOrder,
@@ -165,6 +165,6 @@ export class OrderPageComponent implements OnInit {
 			type: this.chosenType,
 			sortEvent: this.sortEvent,
 			pageNr: this.pageNr - 1,
-		} as OrderFilters;
+		};
 	}
 }

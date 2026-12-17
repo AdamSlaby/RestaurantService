@@ -1,8 +1,10 @@
+import { SortEvent } from '../sort-event';
+
 export interface NewsFilters {
-	newsId: any;
-	employeeId: any;
-	title: any;
-	date: any;
-	sortEvent: any;
+	newsId?: string | null;
+	employeeId?: string | null;
+	title?: string | null;
+	date?: Date | null;
+	sortEvent: SortEvent | null;
 	pageNr: number;
 }

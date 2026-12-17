@@ -1,12 +1,20 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy, inject, viewChildren } from '@angular/core';
+import {
+	ChangeDetectorRef,
+	Component,
+	OnInit,
+	ChangeDetectionStrategy,
+	inject,
+	TemplateRef,
+	viewChildren,
+} from '@angular/core';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faEye, faPenToSquare, faPlus, faXmark } from '@fortawesome/free-solid-svg-icons';
 import {
 	NgbDateAdapter,
-	NgbDateStruct,
+	NgbActiveModal,
 	NgbModal,
 	NgbInputDatepicker,
 	NgbPagination,
@@ -52,10 +60,10 @@ export class NewsPageComponent implements OnInit {
 	faEye = faEye;
 	faPenToSquare = faPenToSquare;
 	faXmark = faXmark;
-	chosenNewsId!: any;
-	chosenTitle!: any;
-	chosenEmployeeId: any;
-	chosenDate!: NgbDateStruct | any;
+	chosenNewsId?: string | null;
+	chosenTitle?: string | null;
+	chosenEmployeeId?: string | null;
+	chosenDate?: Date | null;
 	selectedNewsId!: number;
 	previousPage!: number;
 	pageNr!: number;
@@ -70,7 +78,7 @@ export class NewsPageComponent implements OnInit {
 		this.getNewsList(this.filters);
 	}
 
-	open(content: any) {
+	open(content: TemplateRef<unknown>) {
 		this.modalService.open(content, {});
 	}
 
@@ -132,7 +140,7 @@ export class NewsPageComponent implements OnInit {
 		}, 1);
 	}
 
-	removeNews(modal: any) {
+	removeNews(modal: NgbActiveModal) {
 		this.newsService.deleteNews(this.selectedNewsId).subscribe(
 			() => {
 				modal.close();
@@ -147,7 +155,7 @@ export class NewsPageComponent implements OnInit {
 		);
 	}
 
-	openRemoveModal(id: number, removeNewsForm: any) {
+	openRemoveModal(id: number, removeNewsForm: TemplateRef<unknown>) {
 		this.selectedNewsId = id;
 		this.removeError = null;
 		this.open(removeNewsForm);
@@ -178,7 +186,7 @@ export class NewsPageComponent implements OnInit {
 		);
 	}
 
-	get filters() {
+	get filters(): NewsFilters {
 		return {
 			newsId: this.chosenNewsId,
 			employeeId: this.chosenEmployeeId,
@@ -186,6 +194,6 @@ export class NewsPageComponent implements OnInit {
 			date: this.chosenDate,
 			sortEvent: this.sortEvent,
 			pageNr: this.pageNr - 1,
-		} as NewsFilters;
+		};
 	}
 }

@@ -1,9 +1,17 @@
-import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy, inject, viewChildren } from '@angular/core';
+import {
+	ChangeDetectorRef,
+	Component,
+	OnInit,
+	ChangeDetectionStrategy,
+	inject,
+	TemplateRef,
+	viewChildren,
+} from '@angular/core';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faEye, faPenToSquare, faUserPlus, faXmark } from '@fortawesome/free-solid-svg-icons';
-import { NgbModal, NgbPagination, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
+import { NgbActiveModal, NgbModal, NgbPagination, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 
 import { NgbdSortableHeaderDirective } from '../../directive/ngbd-sortable-header.directive';
 import { EmployeeFilters } from '../../model/employee/employee-filters';
@@ -48,12 +56,12 @@ export class EmployeesPageComponent implements OnInit {
 	previousPage!: number;
 	restaurants!: RestaurantShortInfo[];
 	pageNr!: number;
-	selectedEmployeeId: any;
+	selectedEmployeeId = -1;
 	showEmployeeDetails = false;
-	chosenWorkstation: any = null;
-	chosenEmployeeId!: any;
-	chosenSurname!: any;
-	chosenActive: any = true;
+	chosenWorkstation: number | null = null;
+	chosenEmployeeId?: string | null;
+	chosenSurname?: string | null;
+	chosenActive: boolean | null = true;
 	workstations!: WorkstationListView[];
 	employeesList!: EmployeeListView;
 	sortEvent: SortEvent | null = null;
@@ -88,7 +96,7 @@ export class EmployeesPageComponent implements OnInit {
 		);
 	}
 
-	open(content: any) {
+	open(content: TemplateRef<unknown>) {
 		this.modalService.open(content, {});
 	}
 
@@ -100,7 +108,7 @@ export class EmployeesPageComponent implements OnInit {
 		}, 1);
 	}
 
-	openDismissModal(id: number, dismissEmployeeForm: any) {
+	openDismissModal(id: number, dismissEmployeeForm: TemplateRef<unknown>) {
 		this.selectedEmployeeId = id;
 		this.dismissError = null;
 		this.open(dismissEmployeeForm);
@@ -202,7 +210,7 @@ export class EmployeesPageComponent implements OnInit {
 		}, 1);
 	}
 
-	dismissEmployee(dismissEmployeeForm: any) {
+	dismissEmployee(dismissEmployeeForm: NgbActiveModal) {
 		this.employeeService.dismissEmployee(this.selectedEmployeeId).subscribe(
 			() => {
 				dismissEmployeeForm.close();
@@ -217,7 +225,7 @@ export class EmployeesPageComponent implements OnInit {
 		);
 	}
 
-	get filters() {
+	get filters(): EmployeeFilters {
 		return {
 			restaurantId: this.session.chosenRestaurant(),
 			employeeId: this.chosenEmployeeId,
@@ -226,6 +234,6 @@ export class EmployeesPageComponent implements OnInit {
 			active: this.chosenActive,
 			sortEvent: this.sortEvent,
 			pageNr: this.pageNr - 1,
-		} as EmployeeFilters;
+		};
 	}
 }
