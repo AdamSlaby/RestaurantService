@@ -132,7 +132,11 @@ and focus timers, the 500 ms menu measurement) cost no wall time.
   outside zone.js now, so change detection is triggered by hand; the real frames give
   browser work the fake clock does not drive (reading response bodies, for one) its turn.
   Without them the pagination tests failed at random when all spec files ran in parallel
-  (two of 782 per run, a different two each time).
+  (two of 782 per run, a different two each time). After the frames it checks again and
+  repeats the whole wait while a request or navigation is running: on a busy machine the
+  browser may handle the last click only during those frames, and that click can send a
+  request (found with the "goes back to the first page … after a search/Reset" tests,
+  which failed in about every second full run under CPU load).
 - Every `userEvent.setup()` gets `delay: null` and `advanceTimers` from the setup file,
   so the specs call it as before. `delay: null` skips user-event's pause after every
   keystroke and click, which made typing-heavy specs slower on a fake clock than on a

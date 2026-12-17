@@ -82,7 +82,11 @@ export class FakeBackend {
 		return this.received.get(key(method, path)) ?? [];
 	}
 
-	/** Waits until every request the app sent has been answered, the page has processed the answers and no navigation is running. */
+	/**
+	 * Waits until every request the app sent has been answered, the page has processed the answers and no navigation
+	 * is running. Checks again after its rounds of real frames: on a busy machine the browser may handle the last
+	 * click only then, and that click can start a request.
+	 */
 	public async settled(): Promise<void> {
 		const router = TestBed.inject(Router);
 
@@ -96,23 +100,27 @@ export class FakeBackend {
 			return;
 		}
 
-		for (let elapsed = 0; this.requestsInFlight > 0 || router.currentNavigation(); elapsed += SETTLE_STEP) {
-			if (elapsed > SETTLE_LIMIT) {
-				throw new Error(
-					`Still ${this.requestsInFlight} requests in flight or a navigation after ${SETTLE_LIMIT} ms`,
-				);
+		let elapsed = 0;
+
+		do {
+			for (; this.requestsInFlight > 0 || router.currentNavigation(); elapsed += SETTLE_STEP) {
+				if (elapsed > SETTLE_LIMIT) {
+					throw new Error(
+						`Still ${this.requestsInFlight} requests in flight or a navigation after ${SETTLE_LIMIT} ms`,
+					);
+				}
+
+				await vi.advanceTimersByTimeAsync(SETTLE_STEP);
 			}
 
-			await vi.advanceTimersByTimeAsync(SETTLE_STEP);
-		}
+			for (let round = 0; round < SETTLE_FRAMES; round++) {
+				TestBed.inject(ApplicationRef).tick();
+				await new Promise((resolve) => requestAnimationFrame(resolve));
+				await vi.advanceTimersByTimeAsync(SETTLE_STEP);
+			}
 
-		for (let round = 0; round < SETTLE_FRAMES; round++) {
 			TestBed.inject(ApplicationRef).tick();
-			await new Promise((resolve) => requestAnimationFrame(resolve));
-			await vi.advanceTimersByTimeAsync(SETTLE_STEP);
-		}
-
-		TestBed.inject(ApplicationRef).tick();
+		} while (this.requestsInFlight > 0 || router.currentNavigation());
 	}
 
 	/** Counts the request until its answer has reached the page's own code. */
