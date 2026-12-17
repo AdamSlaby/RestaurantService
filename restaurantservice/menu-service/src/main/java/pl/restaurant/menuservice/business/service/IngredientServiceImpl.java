@@ -46,7 +46,7 @@ public class IngredientServiceImpl implements IngredientService {
 
     @Validated
     @Override
-    public void addIngredientsForMeal(@Valid List<Ingredient> ingredients, MealEntity mealEntity, int index) {
+    public void addIngredientsForMeal(List<@Valid Ingredient> ingredients, MealEntity mealEntity, int index) {
         IngredientEntity ingredientEntity;
         Ingredient ingredient = ingredients.get(index);
         if (ingredient.getId() == -1)

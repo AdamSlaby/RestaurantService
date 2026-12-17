@@ -43,7 +43,7 @@ public class MealController {
 
     @PostMapping("/rollback/{id}")
     public void rollbackOrderSupplies(@PathVariable("id") Long restaurantId,
-                                      @RequestBody @Valid List<Order> orders,
+                                      @RequestBody List<@Valid Order> orders,
                                       HttpServletRequest request) {
         mealService.rollbackOrderSupplies(restaurantId, orders, request.getHeader("Authorization"));
     }
@@ -54,7 +54,7 @@ public class MealController {
     }
 
     @PostMapping("/meals/{id}")
-    public String validateOrders(@PathVariable("id") Long restaurantId, @RequestBody @Valid List<Order> orders,
+    public String validateOrders(@PathVariable("id") Long restaurantId, @RequestBody List<@Valid Order> orders,
                                  HttpServletRequest request) {
         return mealService.validateOrders(restaurantId, orders, request.getHeader("Authorization"));
     }

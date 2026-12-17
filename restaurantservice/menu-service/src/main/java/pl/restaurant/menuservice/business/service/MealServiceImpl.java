@@ -1,6 +1,5 @@
 package pl.restaurant.menuservice.business.service;
 
-import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationContext;
@@ -48,6 +47,7 @@ import java.util.stream.Collectors;
 @Service
 @Validated
 public class MealServiceImpl implements MealService {
+    private static final JsonMapper MAPPER = JsonMapper.builderWithJackson2Defaults().build();
     private final static int AMOUNT = 10;
     private final static int BEST_MEALS_AMOUNT = 7;
     public static final String IMAGE_URL = "http://localhost:9000/menu/image/";
@@ -283,9 +283,8 @@ public class MealServiceImpl implements MealService {
     }
 
     private List<Ingredient> deserializeStringToList(String json) {
-        ObjectMapper mapper = new JsonMapper();
         try {
-            List<Ingredient> ingredients = Arrays.asList(mapper.readValue(json, Ingredient[].class));
+            List<Ingredient> ingredients = Arrays.asList(MAPPER.readValue(json, Ingredient[].class));
             return ingredients;
         } catch (JacksonException e) {
             throw new CannotDeserializeIngredientsException();

@@ -15,7 +15,7 @@ public interface IngredientService {
 
     Integer getIngredient(String ingredient);
 
-    void addIngredientsForMeal(@Valid List<Ingredient> ingredients, MealEntity mealEntity, int i);
+    void addIngredientsForMeal(List<@Valid Ingredient> ingredients, MealEntity mealEntity, int i);
 
     boolean isIngredientsExists(List<Integer> ingredientIds);
 

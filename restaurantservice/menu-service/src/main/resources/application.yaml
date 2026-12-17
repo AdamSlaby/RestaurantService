@@ -3,6 +3,9 @@ spring:
     name: MENU-SERVICE
   profiles:
     active: dev
+  jackson:
+    deserialization:
+      fail-on-null-for-primitives: false
   security:
     oauth2:
       resourceserver:
