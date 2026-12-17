@@ -57,6 +57,5 @@ public class Invoice {
     @Digits(integer = 5, fraction = 2, message = "Cena na fakturze nie nieprawidłowa")
     private BigDecimal price;
 
-    @Valid
-    private List<Good> goods;
+    private List<@Valid Good> goods;
 }

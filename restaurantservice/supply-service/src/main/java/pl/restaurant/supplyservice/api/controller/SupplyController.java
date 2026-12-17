@@ -35,13 +35,13 @@ public class SupplyController {
 
     @PutMapping("/update/{id}")
     public void updateSupplies(@PathVariable("id") Long restaurantId,
-                                 @RequestBody @Valid List<OrderValidation> orders) {
+                                 @RequestBody List<@Valid OrderValidation> orders) {
         supplyService.updateSupplies(restaurantId, orders);
     }
 
     @PutMapping("/rollback/{id}")
     public void rollbackOrderSupplies(@PathVariable("id") Long restaurantId,
-                                      @RequestBody @Valid List<OrderValidation> orders) {
+                                      @RequestBody List<@Valid OrderValidation> orders) {
         supplyService.rollbackOrderSupplies(restaurantId, orders);
     }
 

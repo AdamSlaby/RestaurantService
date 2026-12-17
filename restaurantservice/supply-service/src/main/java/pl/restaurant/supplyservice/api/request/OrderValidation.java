@@ -23,6 +23,5 @@ public class OrderValidation {
     @Min(value = 1, message = "Ilość posiłków musi być liczbą dodatnią")
     private Integer amount;
 
-    @Valid
-    private List<IngredientView> ingredients;
+    private List<@Valid IngredientView> ingredients;
 }
