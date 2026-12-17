@@ -1,5 +1,7 @@
+import { NgFor, NgIf, CurrencyPipe } from '@angular/common';
 import { AfterViewInit, Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faMinus, faPlus } from '@fortawesome/free-solid-svg-icons';
 
 import { Order } from 'src/app/model/order/order';
@@ -12,7 +14,7 @@ import { DishOrderView } from '../../../model/dish/dish-order-view';
 	templateUrl: './order-list.component.html',
 	styleUrls: ['./order-list.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	standalone: false,
+	imports: [NgFor, FaIconComponent, NgIf, CurrencyPipe],
 })
 export class OrderListComponent implements AfterViewInit {
 	@Input() dishes!: DishOrderView[];

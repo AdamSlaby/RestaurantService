@@ -1,14 +1,19 @@
+import { NgIf, NgFor, DatePipe } from '@angular/common';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { UntypedFormBuilder } from '@angular/forms';
+import { UntypedFormBuilder, ReactiveFormsModule, FormsModule } from '@angular/forms';
 
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faXmark, faEye, faPenToSquare, faSearch } from '@fortawesome/free-solid-svg-icons';
 import { NgbDateAdapter, NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { NgbInputDatepicker } from '@ng-bootstrap/ng-bootstrap/datepicker';
+import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap/tooltip';
 
 import { ReservationService } from 'src/app/service/reservation.service';
 
 import { NgbDateToDateAdapter } from '../../adapter/datepicker-date-adapter';
 import { ReservationInfo } from '../../model/reservation/reservation-info';
 import { ReservationShortInfo } from '../../model/reservation/reservation-short-info';
+import { PhonePipe } from '../../pipe/phone.pipe';
 import { chosenRestaurantId } from '../../utility/chosen-restaurant';
 
 @Component({
@@ -17,7 +22,17 @@ import { chosenRestaurantId } from '../../utility/chosen-restaurant';
 	styleUrls: ['./reservations.component.scss'],
 	providers: [{ provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	standalone: false,
+	imports: [
+		NgIf,
+		NgbInputDatepicker,
+		ReactiveFormsModule,
+		FormsModule,
+		FaIconComponent,
+		NgFor,
+		NgbTooltip,
+		DatePipe,
+		PhonePipe,
+	],
 })
 export class ReservationsComponent implements OnInit {
 	selectedDate!: Date;

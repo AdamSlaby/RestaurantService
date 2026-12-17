@@ -1,3 +1,4 @@
+import { NgIf, NgFor } from '@angular/common';
 import {
 	AfterViewInit,
 	ChangeDetectorRef,
@@ -9,8 +10,10 @@ import {
 	ViewChild,
 	ChangeDetectionStrategy,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import {
 	faArrowRightFromBracket,
 	faBars,
@@ -27,6 +30,13 @@ import {
 	faFileInvoice,
 	faCalendarDays,
 } from '@fortawesome/free-solid-svg-icons';
+import {
+	NgbDropdown,
+	NgbDropdownToggle,
+	NgbDropdownMenu,
+	NgbDropdownButtonItem,
+	NgbDropdownItem,
+} from '@ng-bootstrap/ng-bootstrap/dropdown';
 import { of, Subscription } from 'rxjs';
 import { catchError, startWith, switchMap } from 'rxjs/operators';
 
@@ -41,7 +51,21 @@ import { chosenRestaurantId } from '../../utility/chosen-restaurant';
 	templateUrl: './main-nav.component.html',
 	styleUrls: ['./main-nav.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	standalone: false,
+	imports: [
+		RouterLink,
+		NgIf,
+		RouterLinkActive,
+		FaIconComponent,
+		NgbDropdown,
+		NgbDropdownToggle,
+		NgbDropdownMenu,
+		NgbDropdownButtonItem,
+		NgbDropdownItem,
+		ReactiveFormsModule,
+		FormsModule,
+		NgFor,
+		RouterOutlet,
+	],
 })
 export class MainNavComponent implements OnInit, AfterViewInit, OnDestroy {
 	private readonly subscriptions = new Subscription();

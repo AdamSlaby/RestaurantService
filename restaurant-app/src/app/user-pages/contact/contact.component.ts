@@ -1,6 +1,8 @@
+import { NgIf, NgFor, NgClass, DatePipe } from '@angular/common';
 import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { UntypedFormBuilder, FormGroupDirective, Validators } from '@angular/forms';
+import { UntypedFormBuilder, FormGroupDirective, Validators, ReactiveFormsModule } from '@angular/forms';
 
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faPhone, faEnvelope, faLocationDot, faCity } from '@fortawesome/free-solid-svg-icons';
 
 import { MailService } from 'src/app/service/mail.service';
@@ -8,14 +10,31 @@ import { MailService } from 'src/app/service/mail.service';
 import { MailInfo } from '../../model/mail-info';
 import { RegexPattern } from '../../model/regex-pattern';
 import { RestaurantInfo } from '../../model/restaurant/restaurant-info';
+import { DayPipe } from '../../pipe/day.pipe';
+import { PhonePipe } from '../../pipe/phone.pipe';
 import { RestaurantService } from '../../service/restaurant.service';
+import { FooterComponent } from '../common/footer/footer.component';
+import { HeaderComponent } from '../common/header/header.component';
+import { TopicImageComponent } from '../common/topic-image/topic-image.component';
 
 @Component({
 	selector: 'app-contact',
 	templateUrl: './contact.component.html',
 	styleUrls: ['./contact.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	standalone: false,
+	imports: [
+		HeaderComponent,
+		TopicImageComponent,
+		NgIf,
+		FaIconComponent,
+		NgFor,
+		ReactiveFormsModule,
+		NgClass,
+		FooterComponent,
+		DatePipe,
+		PhonePipe,
+		DayPipe,
+	],
 })
 export class ContactComponent implements OnInit {
 	contactImg = 'assets/contact_image.jpg';

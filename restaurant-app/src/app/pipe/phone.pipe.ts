@@ -2,10 +2,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 
 import { CountryCode, parsePhoneNumber } from 'libphonenumber-js';
 
-@Pipe({
-	name: 'phone',
-	standalone: false,
-})
+@Pipe({ name: 'phone' })
 export class PhonePipe implements PipeTransform {
 	transform(phoneNr: string, country: string): unknown {
 		try {

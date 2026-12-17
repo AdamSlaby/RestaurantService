@@ -1,8 +1,12 @@
+import { NgClass, NgIf, NgFor, KeyValuePipe } from '@angular/common';
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { UntypedFormBuilder, NgForm, Validators } from '@angular/forms';
+import { UntypedFormBuilder, NgForm, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faFileInvoice, faXmark, faPlus } from '@fortawesome/free-solid-svg-icons';
 import { NgbDateAdapter } from '@ng-bootstrap/ng-bootstrap';
+import { NgbInputDatepicker } from '@ng-bootstrap/ng-bootstrap/datepicker';
+import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap/tooltip';
 
 import { Good } from 'src/app/model/invoice/good';
 import { Invoice } from 'src/app/model/invoice/invoice';
@@ -25,7 +29,17 @@ const TAX_RATES: Record<string, number> = { A: 0.23, B: 0.08, C: 0.05, D: 0, E: 
 	styleUrls: ['./invoice-form.component.scss'],
 	providers: [{ provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	standalone: false,
+	imports: [
+		FaIconComponent,
+		ReactiveFormsModule,
+		NgClass,
+		NgIf,
+		NgbInputDatepicker,
+		NgFor,
+		NgbTooltip,
+		FormsModule,
+		KeyValuePipe,
+	],
 })
 export class InvoiceFormComponent implements OnInit {
 	@ViewChild('form') form!: NgForm;

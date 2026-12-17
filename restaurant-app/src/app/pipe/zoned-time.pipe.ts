@@ -7,10 +7,7 @@ const OPTIONS: Record<ZonedTimeFormat, Intl.DateTimeFormatOptions> = {
 	time: { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' },
 };
 
-@Pipe({
-	name: 'zonedTime',
-	standalone: false,
-})
+@Pipe({ name: 'zonedTime' })
 export class ZonedTimePipe implements PipeTransform {
 	transform(
 		value: Date | string | null | undefined,

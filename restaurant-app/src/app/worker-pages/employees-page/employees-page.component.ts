@@ -1,7 +1,12 @@
+import { NgFor, NgIf } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, QueryList, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faEye, faPenToSquare, faUserPlus, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { NgbPagination } from '@ng-bootstrap/ng-bootstrap/pagination';
+import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap/tooltip';
 
 import { NgbdSortableHeaderDirective } from '../../directive/ngbd-sortable-header.directive';
 import { EmployeeFilters } from '../../model/employee/employee-filters';
@@ -14,13 +19,24 @@ import { EmployeeService } from '../../service/employee.service';
 import { RestaurantService } from '../../service/restaurant.service';
 import { chosenRestaurantId } from '../../utility/chosen-restaurant';
 import { HtmlUtility } from '../../utility/html-utility';
+import { EmployeeInfoComponent } from '../employee-info/employee-info.component';
 
 @Component({
 	selector: 'app-employees-page',
 	templateUrl: './employees-page.component.html',
 	styleUrls: ['./employees-page.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	standalone: false,
+	imports: [
+		ReactiveFormsModule,
+		FormsModule,
+		NgFor,
+		FaIconComponent,
+		NgbdSortableHeaderDirective,
+		NgIf,
+		NgbTooltip,
+		NgbPagination,
+		EmployeeInfoComponent,
+	],
 })
 export class EmployeesPageComponent implements OnInit {
 	@ViewChildren(NgbdSortableHeaderDirective) headers!: QueryList<NgbdSortableHeaderDirective>;

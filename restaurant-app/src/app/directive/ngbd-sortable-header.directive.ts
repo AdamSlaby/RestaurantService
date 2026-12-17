@@ -14,7 +14,6 @@ import { SortEvent } from '../model/sort-event';
 		'(keydown.enter)': 'rotate()',
 		'(keydown.space)': '$event.preventDefault(); rotate()',
 	},
-	standalone: false,
 })
 export class NgbdSortableHeaderDirective {
 	sortDirection = SortDirection;

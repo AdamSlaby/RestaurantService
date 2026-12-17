@@ -1,17 +1,43 @@
+import { NgIf } from '@angular/common';
 import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faMagnifyingGlass, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import {
+	NgbNav,
+	NgbNavItem,
+	NgbNavItemRole,
+	NgbNavLink,
+	NgbNavLinkBase,
+	NgbNavContent,
+	NgbNavOutlet,
+} from '@ng-bootstrap/ng-bootstrap/nav';
 
 import { DishOrderView } from '../../../model/dish/dish-order-view';
 import { BasketService } from '../../../service/basket.service';
+import { OrderListComponent } from '../order-list/order-list.component';
 
 @Component({
 	selector: 'app-order-food',
 	templateUrl: './order-food.component.html',
 	styleUrls: ['./order-food.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	standalone: false,
+	imports: [
+		NgbNav,
+		NgIf,
+		FaIconComponent,
+		NgbNavItem,
+		NgbNavItemRole,
+		NgbNavLink,
+		NgbNavLinkBase,
+		NgbNavContent,
+		OrderListComponent,
+		ReactiveFormsModule,
+		FormsModule,
+		NgbNavOutlet,
+	],
 })
 export class OrderFoodComponent {
 	showSearchInput = false;

@@ -1,5 +1,4 @@
-import { NgModule } from '@angular/core';
-import { RouterModule, Routes } from '@angular/router';
+import { Routes } from '@angular/router';
 
 import { AuthenticationGuard } from './guard/authentication.guard';
 import { ReservationGuard } from './guard/reservation.guard';
@@ -203,9 +202,3 @@ export const routes: Routes = [
 		component: PageNotFoundComponent,
 	},
 ];
-
-@NgModule({
-	imports: [RouterModule.forRoot(routes, { scrollPositionRestoration: 'enabled', anchorScrolling: 'enabled' })],
-	exports: [RouterModule],
-})
-export class AppRoutingModule {}

@@ -1,9 +1,6 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
-@Pipe({
-	name: 'month',
-	standalone: false,
-})
+@Pipe({ name: 'month' })
 export class MonthPipe implements PipeTransform {
 	transform(value: number): unknown {
 		switch (value) {

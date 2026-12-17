@@ -1,12 +1,16 @@
+import { NgClass, NgIf, NgFor } from '@angular/common';
 import { Component, EventEmitter, Input, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { UntypedFormBuilder, NgForm, Validators } from '@angular/forms';
+import { UntypedFormBuilder, NgForm, Validators, ReactiveFormsModule } from '@angular/forms';
 
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faUserCircle, faXmark } from '@fortawesome/free-solid-svg-icons';
-import { FullCalendarComponent } from '@fullcalendar/angular';
+import { FullCalendarComponent, FullCalendarModule } from '@fullcalendar/angular';
 import { CalendarOptions } from '@fullcalendar/core';
 import plLocale from '@fullcalendar/core/locales/pl';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import { NgbCalendar, NgbDate, NgbDateStruct, NgbModal, NgbTimeStruct } from '@ng-bootstrap/ng-bootstrap';
+import { NgbInputDatepicker } from '@ng-bootstrap/ng-bootstrap/datepicker';
+import { NgbTimepicker } from '@ng-bootstrap/ng-bootstrap/timepicker';
 
 import { ScheduleInfo } from 'src/app/model/schedule/schedule-info';
 
@@ -26,7 +30,16 @@ import { personIdValidator } from '../../validators/pesel-validator';
 	templateUrl: './employee-info.component.html',
 	styleUrls: ['./employee-info.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	standalone: false,
+	imports: [
+		FaIconComponent,
+		ReactiveFormsModule,
+		NgClass,
+		NgIf,
+		NgbInputDatepicker,
+		NgFor,
+		FullCalendarModule,
+		NgbTimepicker,
+	],
 })
 export class EmployeeInfoComponent {
 	@ViewChild('eventForm', { static: false }) private eventForm: any;

@@ -5,7 +5,6 @@ import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 	templateUrl: './topic-image.component.html',
 	styleUrls: ['./topic-image.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	standalone: false,
 })
 export class TopicImageComponent {
 	@Input() urlImage!: string;

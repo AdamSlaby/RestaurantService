@@ -1,13 +1,17 @@
+import { NgIf, NgClass, NgFor } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { UntypedFormBuilder, NgForm, Validators } from '@angular/forms';
+import { UntypedFormBuilder, NgForm, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faInfo, faMinus, faPenToSquare, faPlus } from '@fortawesome/free-solid-svg-icons';
 import { NgbTimeAdapter } from '@ng-bootstrap/ng-bootstrap';
+import { NgbTimepicker } from '@ng-bootstrap/ng-bootstrap/timepicker';
 
 import { NgbTimeDateAdapter } from '../../adapter/timepicker-adapter';
 import { RegexPattern } from '../../model/regex-pattern';
 import { Restaurant, RestaurantOpeningHour } from '../../model/restaurant/restaurant';
 import { Table } from '../../model/table';
+import { DayPipe } from '../../pipe/day.pipe';
 import { RestaurantService } from '../../service/restaurant.service';
 import { chosenRestaurantId } from '../../utility/chosen-restaurant';
 import { DateUtility } from '../../utility/date-utility';
@@ -18,7 +22,7 @@ import { DateUtility } from '../../utility/date-utility';
 	styleUrls: ['./restaurant.component.scss'],
 	providers: [{ provide: NgbTimeAdapter, useClass: NgbTimeDateAdapter }],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	standalone: false,
+	imports: [FaIconComponent, NgIf, ReactiveFormsModule, NgClass, NgFor, NgbTimepicker, FormsModule, DayPipe],
 })
 export class RestaurantComponent implements OnInit {
 	@ViewChild('form') form!: NgForm;

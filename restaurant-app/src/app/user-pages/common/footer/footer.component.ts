@@ -1,8 +1,12 @@
+import { NgIf, NgFor, DatePipe } from '@angular/common';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCity, faEnvelope, faLocationDot, faPhone } from '@fortawesome/free-solid-svg-icons';
 
 import { RestaurantInfo } from '../../../model/restaurant/restaurant-info';
+import { DayPipe } from '../../../pipe/day.pipe';
+import { PhonePipe } from '../../../pipe/phone.pipe';
 import { RestaurantService } from '../../../service/restaurant.service';
 
 @Component({
@@ -10,7 +14,7 @@ import { RestaurantService } from '../../../service/restaurant.service';
 	templateUrl: './footer.component.html',
 	styleUrls: ['./footer.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	standalone: false,
+	imports: [NgIf, NgFor, FaIconComponent, DatePipe, PhonePipe, DayPipe],
 })
 export class FooterComponent implements OnInit {
 	faPhone = faPhone;

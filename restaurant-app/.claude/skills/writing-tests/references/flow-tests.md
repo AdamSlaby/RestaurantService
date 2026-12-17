@@ -452,7 +452,7 @@ click passed even when nothing happened. Use the Vitest globals (`describe`, `it
 |---|---|
 | C1 | Done: Vitest in browser mode; the global `afterEach` moved to `src/test-setup.ts`. C1b done: fake backend on msw 3 (in-page interceptors), specs unchanged |
 | C3 | Done: `not.toBeNull()` / `toBeNull()` on queries became `toBeInTheDocument()` / `not.toBeInTheDocument()` (Vitest browser mode's matchers) |
-| D1 | `render-app.ts` switches to standalone bootstrapping |
+| D1 | Done: `render-app.ts` renders the standalone `AppComponent` with the app's own `appConfig` providers (`app.config.ts`) and the test fakes after them |
 | E1 | Base URL becomes `/api`: change `API` in `fake-backend.ts` |
 | E2 | `session` option writes through the session service instead of `localStorage` |
 | E4 | Full-page loads become router navigation; navigation assertions change (behaviour change, flagged then) |

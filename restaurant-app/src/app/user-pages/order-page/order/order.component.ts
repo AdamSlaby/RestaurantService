@@ -1,6 +1,8 @@
+import { NgIf } from '@angular/common';
 import { Component, HostListener, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { NavigationStart, Router } from '@angular/router';
+import { NavigationStart, Router, RouterOutlet } from '@angular/router';
 
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faBasketShopping } from '@fortawesome/free-solid-svg-icons';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { Subscription } from 'rxjs';
@@ -10,13 +12,25 @@ import { MenuService } from 'src/app/service/menu.service';
 
 import { DishOrderView } from '../../../model/dish/dish-order-view';
 import { BasketService } from '../../../service/basket.service';
+import { FooterComponent } from '../../common/footer/footer.component';
+import { HeaderComponent } from '../../common/header/header.component';
+import { TopicImageComponent } from '../../common/topic-image/topic-image.component';
+import { BasketComponent } from '../basket/basket.component';
 
 @Component({
 	selector: 'app-order',
 	templateUrl: './order.component.html',
 	styleUrls: ['./order.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	standalone: false,
+	imports: [
+		HeaderComponent,
+		TopicImageComponent,
+		RouterOutlet,
+		NgIf,
+		BasketComponent,
+		FaIconComponent,
+		FooterComponent,
+	],
 })
 export class OrderComponent implements OnInit, OnDestroy {
 	orderImgUrl = 'assets/order_image.jpg';

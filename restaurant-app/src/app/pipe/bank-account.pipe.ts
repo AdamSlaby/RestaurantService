@@ -1,9 +1,6 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
-@Pipe({
-	name: 'bankAccount',
-	standalone: false,
-})
+@Pipe({ name: 'bankAccount' })
 export class BankAccountPipe implements PipeTransform {
 	transform(accountNr: string | null | undefined): string {
 		if (!accountNr) {

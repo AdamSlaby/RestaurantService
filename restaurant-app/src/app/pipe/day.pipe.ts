@@ -1,9 +1,6 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
-@Pipe({
-	name: 'day',
-	standalone: false,
-})
+@Pipe({ name: 'day' })
 export class DayPipe implements PipeTransform {
 	transform(dayNr: number): unknown {
 		switch (dayNr) {

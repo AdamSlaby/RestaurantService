@@ -1,4 +1,6 @@
+import { NgIf, NgFor, DatePipe } from '@angular/common';
 import { AfterViewInit, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import { NewsService } from 'src/app/service/news.service';
 
@@ -11,7 +13,7 @@ const NEWS_PAGE_SIZE = 5;
 	templateUrl: './news-feed.component.html',
 	styleUrls: ['./news-feed.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	standalone: false,
+	imports: [NgIf, NgFor, RouterLink, DatePipe],
 })
 export class NewsFeedComponent implements OnInit, AfterViewInit {
 	newsPage!: number;

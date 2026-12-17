@@ -1,8 +1,11 @@
+import { NgIf, NgFor, NgClass } from '@angular/common';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { UntypedFormBuilder, Validators } from '@angular/forms';
+import { UntypedFormBuilder, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faSearch, faCheck } from '@fortawesome/free-solid-svg-icons';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap/tooltip';
 
 import { IngredientService } from 'src/app/service/ingredient.service';
 import { SupplyService } from 'src/app/service/supply.service';
@@ -18,7 +21,7 @@ import { chosenRestaurantId } from '../../utility/chosen-restaurant';
 	templateUrl: './supply-page.component.html',
 	styleUrls: ['./supply-page.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	standalone: false,
+	imports: [NgIf, ReactiveFormsModule, FormsModule, FaIconComponent, NgFor, NgClass, NgbTooltip],
 })
 export class SupplyPageComponent implements OnInit {
 	faSearch = faSearch;

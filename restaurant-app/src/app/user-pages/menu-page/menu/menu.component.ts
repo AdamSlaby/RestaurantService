@@ -1,3 +1,4 @@
+import { NgIf } from '@angular/common';
 import {
 	AfterViewInit,
 	ChangeDetectorRef,
@@ -11,13 +12,17 @@ import { ActivatedRoute } from '@angular/router';
 import { MenuService } from 'src/app/service/menu.service';
 
 import { Dish } from '../../../model/dish/dish';
+import { FooterComponent } from '../../common/footer/footer.component';
+import { HeaderComponent } from '../../common/header/header.component';
+import { TopicImageComponent } from '../../common/topic-image/topic-image.component';
+import { DishListComponent } from '../dish-list/dish-list.component';
 
 @Component({
 	selector: 'app-menu',
 	templateUrl: './menu.component.html',
 	styleUrls: ['./menu.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	standalone: false,
+	imports: [HeaderComponent, TopicImageComponent, DishListComponent, NgIf, FooterComponent],
 })
 export class MenuComponent implements OnInit, AfterViewInit {
 	innerWidth!: number;

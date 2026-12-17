@@ -1,8 +1,10 @@
+import { NgClass, NgIf, NgFor } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AfterViewInit, Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { UntypedFormBuilder, FormGroupDirective, Validators } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { UntypedFormBuilder, FormGroupDirective, Validators, ReactiveFormsModule } from '@angular/forms';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faPaypal } from '@fortawesome/free-brands-svg-icons';
 import { faCreditCard, faMoneyBill1Wave } from '@fortawesome/free-solid-svg-icons';
 
@@ -33,7 +35,7 @@ const PAYMENT_ERROR = 'Nie udało się przejść do płatności. Spróbuj ponown
 	templateUrl: './order-form.component.html',
 	styleUrls: ['./order-form.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	standalone: false,
+	imports: [ReactiveFormsModule, NgClass, NgIf, NgFor, FaIconComponent, RouterLink],
 })
 export class OrderFormComponent implements OnInit, AfterViewInit {
 	errors: Map<string, string> = new Map<string, string>();

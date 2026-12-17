@@ -1,6 +1,8 @@
+import { NgIf, NgClass } from '@angular/common';
 import { Component, ElementRef, EventEmitter, Input, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { UntypedFormBuilder, NgForm, Validators } from '@angular/forms';
+import { UntypedFormBuilder, NgForm, Validators, ReactiveFormsModule } from '@angular/forms';
 
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faXmark, faNewspaper } from '@fortawesome/free-solid-svg-icons';
 import { NgbCalendar } from '@ng-bootstrap/ng-bootstrap';
 
@@ -13,7 +15,7 @@ import { News } from '../../model/news/news';
 	templateUrl: './news-form.component.html',
 	styleUrls: ['./news-form.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	standalone: false,
+	imports: [FaIconComponent, NgIf, ReactiveFormsModule, NgClass],
 })
 export class NewsFormComponent {
 	@ViewChild('form') form!: NgForm;

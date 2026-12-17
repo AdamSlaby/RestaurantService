@@ -1,7 +1,10 @@
+import { NgIf, NgClass, NgFor, CurrencyPipe } from '@angular/common';
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { UntypedFormBuilder, NgForm, Validators } from '@angular/forms';
+import { UntypedFormBuilder, NgForm, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCartShopping, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap/tooltip';
 
 import { MealService } from 'src/app/service/meal.service';
 import { OrderService } from 'src/app/service/order.service';
@@ -15,6 +18,7 @@ import { OrderShortInfo } from '../../model/order/order-short-info';
 import { RestaurantOrder } from '../../model/order/restaurant-order';
 import { PaymentMethod } from '../../model/payment-method';
 import { RegexPattern } from '../../model/regex-pattern';
+import { ZonedTimePipe } from '../../pipe/zoned-time.pipe';
 import { chosenRestaurantId } from '../../utility/chosen-restaurant';
 import { MapperUtility } from '../../utility/mapper-utility';
 
@@ -23,7 +27,17 @@ import { MapperUtility } from '../../utility/mapper-utility';
 	templateUrl: './order-info.component.html',
 	styleUrls: ['./order-info.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	standalone: false,
+	imports: [
+		FaIconComponent,
+		NgIf,
+		ReactiveFormsModule,
+		NgClass,
+		NgFor,
+		NgbTooltip,
+		FormsModule,
+		CurrencyPipe,
+		ZonedTimePipe,
+	],
 })
 export class OrderInfoComponent implements OnInit {
 	@ViewChild('form') onlineForm!: NgForm;

@@ -1,6 +1,8 @@
+import { NgFor, NgIf, CurrencyPipe, KeyValuePipe } from '@angular/common';
 import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faMinus, faPlus, faBasketShopping } from '@fortawesome/free-solid-svg-icons';
 
 import { DishOrderView } from '../../../model/dish/dish-order-view';
@@ -12,7 +14,7 @@ import { BasketService } from '../../../service/basket.service';
 	templateUrl: './basket.component.html',
 	styleUrls: ['./basket.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	standalone: false,
+	imports: [NgFor, FaIconComponent, NgIf, RouterLink, CurrencyPipe, KeyValuePipe],
 })
 export class BasketComponent implements OnInit {
 	@Input() dishes!: DishOrderView[];

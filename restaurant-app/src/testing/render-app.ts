@@ -1,14 +1,13 @@
 import { Location } from '@angular/common';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { SpyLocation } from '@angular/common/testing';
-import { provideZoneChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { NgbCalendar, NgbConfig, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 import { render } from '@testing-library/angular';
 
 import { AppComponent } from '../app/app.component';
-import { AppModule } from '../app/app.module';
+import { appConfig } from '../app/app.config';
 import { PageNavigation } from '../app/service/page-navigation';
 import { aRestaurantInfo } from './builders/restaurant-info';
 import { StoredSession } from './builders/session';
@@ -51,7 +50,7 @@ const START_PATH = '/test-start';
 
 /**
  * Opens `url` in the whole app, as a user typing it into the address bar would:
- * real module, routes, guards, interceptor and services; only the backend and
+ * real configuration, routes, guards, interceptor and services; only the backend and
  * full-page navigation are fakes. Starts from empty local and session storage.
  *
  * The public pages' footer loads the selected restaurant's details on every page;
@@ -85,11 +84,8 @@ export async function renderApp(
 	const navigation = new FakePageNavigation();
 
 	const { fixture, navigate } = await render(AppComponent, {
-		imports: [AppModule],
-		excludeComponentDeclaration: true,
 		providers: [
-			// The app bootstraps with zone.js (main.ts); TestBed defaults to zoneless since Angular 21.
-			provideZoneChangeDetection(),
+			...appConfig.providers,
 			{ provide: HTTP_INTERCEPTORS, useValue: backend, multi: true },
 			{ provide: PageNavigation, useValue: navigation },
 			{ provide: Location, useFactory: locationAt(START_PATH) },

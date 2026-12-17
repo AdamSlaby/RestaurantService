@@ -1,3 +1,4 @@
+import { NgFor, NgIf, CurrencyPipe } from '@angular/common';
 import {
 	AfterViewInit,
 	ChangeDetectorRef,
@@ -8,6 +9,7 @@ import {
 	OnDestroy,
 } from '@angular/core';
 
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import {
 	faArrowsRotate,
 	faBowlFood,
@@ -18,12 +20,15 @@ import {
 	faHourglassStart,
 } from '@fortawesome/free-solid-svg-icons';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap/tooltip';
+import { LineChartModule } from '@swimlane/ngx-charts';
 
 import { OrderService } from 'src/app/service/order.service';
 import { StatisticService } from 'src/app/service/statistic.service';
 
 import { Chart } from '../../model/chart/chart';
 import { ActiveOrder } from '../../model/order/active-order';
+import { ZonedTimePipe } from '../../pipe/zoned-time.pipe';
 import { chosenRestaurantId } from '../../utility/chosen-restaurant';
 
 @Component({
@@ -31,7 +36,7 @@ import { chosenRestaurantId } from '../../utility/chosen-restaurant';
 	templateUrl: './dashboard.component.html',
 	styleUrls: ['./dashboard.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	standalone: false,
+	imports: [FaIconComponent, NgFor, NgIf, NgbTooltip, LineChartModule, CurrencyPipe, ZonedTimePipe],
 })
 export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 	faClock = faClock;

@@ -1,11 +1,14 @@
+import { NgClass, NgIf } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AfterViewInit, ChangeDetectorRef, Component, HostListener, ChangeDetectionStrategy } from '@angular/core';
-import { UntypedFormBuilder, Validators } from '@angular/forms';
+import { UntypedFormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 
 import { Credentials } from '../../model/credentials';
 import { LoginResponse } from '../../model/login-response';
 import { EmployeeService } from '../../service/employee.service';
 import { PageNavigation } from '../../service/page-navigation';
+import { FooterComponent } from '../../user-pages/common/footer/footer.component';
+import { HeaderComponent } from '../../user-pages/common/header/header.component';
 import { notBlankValidator } from '../../validators/not-blank-validator';
 
 /** The same for a wrong username and a wrong password, so the page does not tell which one exists. */
@@ -16,7 +19,7 @@ const INVALID_CREDENTIALS = 'Hasło lub nazwa użytkownika są nieprawidłowe';
 	templateUrl: './login-page.component.html',
 	styleUrls: ['./login-page.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	standalone: false,
+	imports: [HeaderComponent, ReactiveFormsModule, NgClass, NgIf, FooterComponent],
 })
 export class LoginPageComponent implements AfterViewInit {
 	innerWidth!: number;

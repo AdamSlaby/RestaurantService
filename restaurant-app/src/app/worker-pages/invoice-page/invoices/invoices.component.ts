@@ -1,7 +1,13 @@
+import { NgIf, NgFor, CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, OnInit, QueryList, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faPlus, faEye, faPenToSquare } from '@fortawesome/free-solid-svg-icons';
 import { NgbDateAdapter } from '@ng-bootstrap/ng-bootstrap';
+import { NgbInputDatepicker } from '@ng-bootstrap/ng-bootstrap/datepicker';
+import { NgbPagination } from '@ng-bootstrap/ng-bootstrap/pagination';
+import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap/tooltip';
 
 import { NgbDateToDateAdapter } from 'src/app/adapter/datepicker-date-adapter';
 import { NgbdSortableHeaderDirective } from 'src/app/directive/ngbd-sortable-header.directive';
@@ -9,10 +15,12 @@ import { InvoiceFilters } from 'src/app/model/invoice/invoice-filters';
 import { SortDirection } from 'src/app/model/sort-direction';
 import { InvoiceService } from 'src/app/service/invoice.service';
 
+import { NgbdSortableHeaderDirective as NgbdSortableHeaderDirective_1 } from '../../../directive/ngbd-sortable-header.directive';
 import { InvoiceListView } from '../../../model/invoice/invoice-list-view';
 import { SortEvent } from '../../../model/sort-event';
 import { chosenRestaurantId } from '../../../utility/chosen-restaurant';
 import { HtmlUtility } from '../../../utility/html-utility';
+import { InvoiceFormComponent } from '../invoice-form/invoice-form.component';
 
 @Component({
 	selector: 'app-invoices',
@@ -20,7 +28,20 @@ import { HtmlUtility } from '../../../utility/html-utility';
 	styleUrls: ['./invoices.component.scss'],
 	providers: [{ provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	standalone: false,
+	imports: [
+		ReactiveFormsModule,
+		FormsModule,
+		NgbInputDatepicker,
+		FaIconComponent,
+		NgIf,
+		NgbdSortableHeaderDirective_1,
+		NgFor,
+		NgbTooltip,
+		NgbPagination,
+		InvoiceFormComponent,
+		CurrencyPipe,
+		DatePipe,
+	],
 })
 export class InvoicesComponent implements OnInit {
 	@ViewChildren(NgbdSortableHeaderDirective) headers!: QueryList<NgbdSortableHeaderDirective>;

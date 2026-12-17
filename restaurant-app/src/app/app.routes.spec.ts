@@ -1,4 +1,4 @@
-import { routes } from './app-routing.module';
+import { routes } from './app.routes';
 import { AuthenticationGuard } from './guard/authentication.guard';
 
 /** Each worker page and the roles that may open it, as the side menu offers them. */

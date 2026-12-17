@@ -1,7 +1,13 @@
+import { NgIf, NgFor, NgClass, CurrencyPipe } from '@angular/common';
 import { Component, OnInit, QueryList, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faPlus, faEye, faPenToSquare } from '@fortawesome/free-solid-svg-icons';
 import { NgbDateAdapter } from '@ng-bootstrap/ng-bootstrap';
+import { NgbInputDatepicker } from '@ng-bootstrap/ng-bootstrap/datepicker';
+import { NgbPagination } from '@ng-bootstrap/ng-bootstrap/pagination';
+import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap/tooltip';
 
 import { NgbDateToDateAdapter } from 'src/app/adapter/datepicker-date-adapter';
 import { NgbdSortableHeaderDirective } from 'src/app/directive/ngbd-sortable-header.directive';
@@ -9,11 +15,14 @@ import { OrderFilters } from 'src/app/model/order/order-filters';
 import { SortDirection } from 'src/app/model/sort-direction';
 import { OrderService } from 'src/app/service/order.service';
 
+import { NgbdSortableHeaderDirective as NgbdSortableHeaderDirective_1 } from '../../directive/ngbd-sortable-header.directive';
 import { OrderListView } from '../../model/order/order-list-view';
 import { OrderShortInfo } from '../../model/order/order-short-info';
 import { SortEvent } from '../../model/sort-event';
+import { ZonedTimePipe } from '../../pipe/zoned-time.pipe';
 import { chosenRestaurantId } from '../../utility/chosen-restaurant';
 import { HtmlUtility } from '../../utility/html-utility';
+import { OrderInfoComponent } from '../order-info/order-info.component';
 
 @Component({
 	selector: 'app-order-page',
@@ -21,7 +30,21 @@ import { HtmlUtility } from '../../utility/html-utility';
 	styleUrls: ['./order-page.component.scss'],
 	providers: [{ provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	standalone: false,
+	imports: [
+		ReactiveFormsModule,
+		FormsModule,
+		NgbInputDatepicker,
+		FaIconComponent,
+		NgIf,
+		NgbdSortableHeaderDirective_1,
+		NgFor,
+		NgClass,
+		NgbTooltip,
+		NgbPagination,
+		OrderInfoComponent,
+		CurrencyPipe,
+		ZonedTimePipe,
+	],
 })
 export class OrderPageComponent implements OnInit {
 	@ViewChildren(NgbdSortableHeaderDirective) headers!: QueryList<NgbdSortableHeaderDirective>;

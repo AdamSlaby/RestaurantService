@@ -1,7 +1,13 @@
+import { NgFor, NgIf, DatePipe } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, QueryList, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faEye, faPenToSquare, faPlus, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { NgbDateAdapter, NgbDateStruct, NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { NgbInputDatepicker } from '@ng-bootstrap/ng-bootstrap/datepicker';
+import { NgbPagination } from '@ng-bootstrap/ng-bootstrap/pagination';
+import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap/tooltip';
 
 import { NgbDateToDateAdapter } from 'src/app/adapter/datepicker-date-adapter';
 import { NewsFilters } from 'src/app/model/news/news-filters';
@@ -12,6 +18,7 @@ import { NewsListView } from '../../model/news/news-list-view';
 import { SortDirection } from '../../model/sort-direction';
 import { SortEvent } from '../../model/sort-event';
 import { HtmlUtility } from '../../utility/html-utility';
+import { NewsFormComponent } from '../news-form/news-form.component';
 
 @Component({
 	selector: 'app-news-page',
@@ -19,7 +26,19 @@ import { HtmlUtility } from '../../utility/html-utility';
 	styleUrls: ['./news-page.component.scss'],
 	providers: [{ provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	standalone: false,
+	imports: [
+		ReactiveFormsModule,
+		FormsModule,
+		NgbInputDatepicker,
+		FaIconComponent,
+		NgbdSortableHeaderDirective,
+		NgFor,
+		NgbTooltip,
+		NgIf,
+		NgbPagination,
+		NewsFormComponent,
+		DatePipe,
+	],
 })
 export class NewsPageComponent implements OnInit {
 	@ViewChildren(NgbdSortableHeaderDirective) headers!: QueryList<NgbdSortableHeaderDirective>;

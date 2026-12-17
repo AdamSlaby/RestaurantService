@@ -1,3 +1,4 @@
+import { NgIf, NgFor } from '@angular/common';
 import {
 	AfterViewInit,
 	ChangeDetectorRef,
@@ -8,9 +9,11 @@ import {
 	OnInit,
 	ChangeDetectionStrategy,
 } from '@angular/core';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { NgbCalendar, NgbDateAdapter } from '@ng-bootstrap/ng-bootstrap';
-import { LegendPosition } from '@swimlane/ngx-charts';
+import { NgbInputDatepicker } from '@ng-bootstrap/ng-bootstrap/datepicker';
+import { LegendPosition, BarChartModule, LineChartModule, PieChartModule } from '@swimlane/ngx-charts';
 
 import { GenerateChartOptions } from 'src/app/model/chart/generate-chart-options';
 import { StatisticService } from 'src/app/service/statistic.service';
@@ -22,6 +25,7 @@ import { ChartName } from '../../model/chart/chart-name';
 import { ChartType } from '../../model/chart/chart-type';
 import { OrderType } from '../../model/order-type';
 import { PeriodType } from '../../model/period-type';
+import { MonthPipe } from '../../pipe/month.pipe';
 import { chosenRestaurantId } from '../../utility/chosen-restaurant';
 import { DateUtility } from '../../utility/date-utility';
 
@@ -31,7 +35,17 @@ import { DateUtility } from '../../utility/date-utility';
 	styleUrls: ['./statistic.component.scss'],
 	providers: [{ provide: NgbDateAdapter, useClass: NgbDateToStringAdapter }],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	standalone: false,
+	imports: [
+		NgIf,
+		ReactiveFormsModule,
+		FormsModule,
+		NgbInputDatepicker,
+		NgFor,
+		BarChartModule,
+		LineChartModule,
+		PieChartModule,
+		MonthPipe,
+	],
 })
 export class StatisticComponent implements OnInit, AfterViewInit, OnDestroy {
 	@Input() set chartName(value: ChartName) {

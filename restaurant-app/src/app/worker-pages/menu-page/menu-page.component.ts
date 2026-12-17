@@ -1,8 +1,22 @@
+import { NgFor, NgIf, NgClass, CurrencyPipe } from '@angular/common';
 import { Component, OnInit, QueryList, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
-import { UntypedFormBuilder, Validators } from '@angular/forms';
+import { UntypedFormBuilder, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faEye, faMinus, faPenToSquare, faPlus, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import {
+	NgbAccordionDirective,
+	NgbAccordionItem,
+	NgbAccordionHeader,
+	NgbAccordionToggle,
+	NgbAccordionButton,
+	NgbAccordionCollapse,
+	NgbAccordionBody,
+} from '@ng-bootstrap/ng-bootstrap/accordion';
+import { NgbCollapse } from '@ng-bootstrap/ng-bootstrap/collapse';
+import { NgbPagination } from '@ng-bootstrap/ng-bootstrap/pagination';
+import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap/tooltip';
 
 import { NgbdSortableHeaderDirective } from 'src/app/directive/ngbd-sortable-header.directive';
 import { Ingredient } from 'src/app/model/meal/ingredient';
@@ -17,6 +31,7 @@ import { MenuService } from 'src/app/service/menu.service';
 import { TypeService } from 'src/app/service/type.service';
 import { UnitService } from 'src/app/service/unit.service';
 
+import { NgbdSortableHeaderDirective as NgbdSortableHeaderDirective_1 } from '../../directive/ngbd-sortable-header.directive';
 import { IngredientInfo } from '../../model/meal/ingredient-info';
 import { IngredientView } from '../../model/meal/ingredient-view';
 import { MealInfo } from '../../model/meal/meal-info';
@@ -31,7 +46,26 @@ import { SortEvent } from '../../model/sort-event';
 	templateUrl: './menu-page.component.html',
 	styleUrls: ['./menu-page.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	standalone: false,
+	imports: [
+		ReactiveFormsModule,
+		FormsModule,
+		NgFor,
+		FaIconComponent,
+		NgbdSortableHeaderDirective_1,
+		NgIf,
+		NgbTooltip,
+		NgbPagination,
+		NgbAccordionDirective,
+		NgbAccordionItem,
+		NgbAccordionHeader,
+		NgbAccordionToggle,
+		NgbAccordionButton,
+		NgbCollapse,
+		NgbAccordionCollapse,
+		NgbAccordionBody,
+		NgClass,
+		CurrencyPipe,
+	],
 })
 export class MenuPageComponent implements OnInit {
 	@ViewChildren(NgbdSortableHeaderDirective) headers!: QueryList<NgbdSortableHeaderDirective>;

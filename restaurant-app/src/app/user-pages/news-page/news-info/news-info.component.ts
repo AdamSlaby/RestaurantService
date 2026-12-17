@@ -1,5 +1,6 @@
+import { NgIf, DatePipe } from '@angular/common';
 import { AfterViewInit, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { NewsService } from 'src/app/service/news.service';
 
@@ -10,7 +11,7 @@ import { NewsInfo } from '../../../model/news/news-info';
 	templateUrl: './news-info.component.html',
 	styleUrls: ['./news-info.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	standalone: false,
+	imports: [NgIf, RouterLink, DatePipe],
 })
 export class NewsInfoComponent implements OnInit, AfterViewInit {
 	newsId!: number;
