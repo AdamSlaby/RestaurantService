@@ -6,6 +6,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webtestclient.autoconfigure.AutoConfigureWebTestClient;
 import org.springframework.cloud.gateway.handler.FilteringWebHandler;
 import org.springframework.cloud.gateway.route.Route;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.mock.http.server.reactive.MockServerHttpRequest;
 import org.springframework.mock.web.server.MockServerWebExchange;
 import org.springframework.test.web.reactive.server.WebTestClient;
@@ -15,7 +16,6 @@ import reactor.core.publisher.Flux;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 import static org.springframework.cloud.gateway.support.ServerWebExchangeUtils.GATEWAY_ROUTE_ATTR;
 
@@ -40,6 +40,7 @@ class GatewayApplicationTests {
 		client.get().uri("/v3/api-docs/swagger-config").exchange()
 				.expectStatus().isOk()
 				.expectBody().jsonPath("$.urls[*].name")
-				.value(containsInAnyOrder("restaurant", "employee", "news", "menu", "supply", "order"));
+				.value(new ParameterizedTypeReference<List<String>>() {}, names -> assertThat(names)
+						.containsExactlyInAnyOrder("restaurant", "employee", "news", "menu", "supply", "order"));
 	}
 }
