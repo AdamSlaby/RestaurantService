@@ -3,13 +3,13 @@ import { PaymentMethod } from '../payment-method';
 import { Order } from './order';
 
 export interface OnlineOrder {
-	restaurantId: any;
+	restaurantId: string | null;
 	name: string;
 	surname: string;
 	email: string;
 	phoneNr: string;
 	address: Address;
-	floor: number | any;
+	floor: number | '' | null;
 	paymentMethod: PaymentMethod;
 	orders: Order[];
 }

@@ -16,11 +16,11 @@ export class PaymentService {
 	private PAY_PAYPAL = `${this.COMMON_URL}/paypal/`;
 	private PAY_PAYU = `${this.COMMON_URL}/payu/`;
 
-	payPayPal(orderId: number): Observable<any> {
+	payPayPal(orderId: number): Observable<string> {
 		return this.http.get(this.PAY_PAYPAL + orderId, { responseType: 'text', context: publicRequest() });
 	}
 
-	payPayU(orderId: number): Observable<any> {
+	payPayU(orderId: number): Observable<string> {
 		return this.http.get(this.PAY_PAYU + orderId, { responseType: 'text', context: publicRequest() });
 	}
 }

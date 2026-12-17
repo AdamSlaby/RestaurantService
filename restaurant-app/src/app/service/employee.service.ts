@@ -41,7 +41,7 @@ export class EmployeeService {
 		return this.http.post<EmployeeListView>(this.GET_EMPLOYEES, filter);
 	}
 
-	getEmployeeInfo(employeeId: any): Observable<EmployeeInfo> {
+	getEmployeeInfo(employeeId: number): Observable<EmployeeInfo> {
 		return this.http.get<EmployeeInfo>(this.GET_EMPLOYEE_INFO + employeeId);
 	}
 
@@ -53,12 +53,12 @@ export class EmployeeService {
 		return this.http.post<LoginResponse>(this.LOGIN, credentials, { context: publicRequest() });
 	}
 
-	logout(): Observable<any> {
+	logout(): Observable<void> {
 		const logoutRequest: LogoutRequest = {
 			refreshToken: this.session.refreshToken(),
 		};
 
-		return this.http.post<any>(this.LOGOUT, logoutRequest);
+		return this.http.post<void>(this.LOGOUT, logoutRequest);
 	}
 
 	addEmployee(employee: Employee): Observable<Credentials> {
@@ -69,16 +69,16 @@ export class EmployeeService {
 		return this.http.put<ScheduleInfo>(this.UPDATE_EMPLOYEE_SCHEDULE, schedule);
 	}
 
-	updateEmployee(employee: Employee, employeeId: number): Observable<any> {
-		return this.http.put<any>(this.UPDATE_EMPLOYEE + employeeId, employee);
+	updateEmployee(employee: Employee, employeeId: number): Observable<void> {
+		return this.http.put<void>(this.UPDATE_EMPLOYEE + employeeId, employee);
 	}
 
-	dismissEmployee(employeeId: number): Observable<any> {
-		return this.http.delete<any>(this.DISMISS_EMPLOYEE + employeeId);
+	dismissEmployee(employeeId: number): Observable<void> {
+		return this.http.delete<void>(this.DISMISS_EMPLOYEE + employeeId);
 	}
 
-	removeEmployeeSchedule(scheduleId: number): Observable<any> {
-		return this.http.delete<any>(this.REMOVE_EMPLOYEE_SCHEDULE + scheduleId);
+	removeEmployeeSchedule(scheduleId: number): Observable<void> {
+		return this.http.delete<void>(this.REMOVE_EMPLOYEE_SCHEDULE + scheduleId);
 	}
 
 	getWorkstations(): Observable<WorkstationListView[]> {

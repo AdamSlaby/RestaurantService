@@ -40,7 +40,7 @@ export class MenuService {
 		return this.http.post<MealShortView>(this.ADD_MEAL_TO_MENU, mealMenu);
 	}
 
-	removeMealFromMenu(menuId: number, mealId: number): Observable<any> {
-		return this.http.delete<any>(this.REMOVE_MEAL_FROM_MENU + menuId + '?meal=' + mealId);
+	removeMealFromMenu(menuId: number, mealId: number): Observable<void> {
+		return this.http.delete<void>(this.REMOVE_MEAL_FROM_MENU + menuId + '?meal=' + mealId);
 	}
 }

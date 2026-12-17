@@ -4,8 +4,8 @@ import { ChartName } from './chart-name';
 
 export interface GenerateChartOptions {
 	periodType: PeriodType;
-	period: any;
-	placeId: any;
+	period: string | null;
+	placeId: string | null;
 	chartName: ChartName;
 	orderType: OrderType;
 }

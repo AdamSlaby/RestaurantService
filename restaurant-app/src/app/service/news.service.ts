@@ -41,15 +41,15 @@ export class NewsService {
 		return this.http.post<NewsListView>(this.GET_NEWS_LIST, filters);
 	}
 
-	addNews(data: FormData): Observable<any> {
-		return this.http.post<any>(this.ADD_NEWS, data);
+	addNews(data: FormData): Observable<void> {
+		return this.http.post<void>(this.ADD_NEWS, data);
 	}
 
-	patchNews(data: FormData, newsId: number): Observable<any> {
-		return this.http.patch<any>(this.PATCH_NEWS + newsId, data);
+	patchNews(data: FormData, newsId: number): Observable<void> {
+		return this.http.patch<void>(this.PATCH_NEWS + newsId, data);
 	}
 
-	deleteNews(newsId: number): Observable<any> {
-		return this.http.delete<any>(this.DELETE_NEWS + newsId);
+	deleteNews(newsId: number): Observable<void> {
+		return this.http.delete<void>(this.DELETE_NEWS + newsId);
 	}
 }

@@ -6,7 +6,7 @@ export interface RestaurantOrderInfo {
 	tableId: number;
 	restaurantInfo: RestaurantShortInfo;
 	orderDate: Date;
-	deliveryDate: Date | any;
+	deliveryDate: string | null;
 	orders: OrderInfo[];
 	price: number;
 }

@@ -36,29 +36,29 @@ export class OrderService {
 		return this.http.get<OrdersInfo>(this.GET_ORDER_INFO + orderId + '?type=' + type);
 	}
 
-	getActiveOrders(restaurantId: any): Observable<ActiveOrder[]> {
+	getActiveOrders(restaurantId: string | null): Observable<ActiveOrder[]> {
 		const path = restaurantId ? this.GET_ACTIVE_ORDERS + '?rId=' + restaurantId : this.GET_ACTIVE_ORDERS;
 
 		return this.http.get<ActiveOrder[]>(path);
 	}
 
-	addRestaurantOrder(order: RestaurantOrder): Observable<any> {
-		return this.http.post<any>(this.ADD_RESTAURANT_ORDER, order);
+	addRestaurantOrder(order: RestaurantOrder): Observable<void> {
+		return this.http.post<void>(this.ADD_RESTAURANT_ORDER, order);
 	}
 
 	reserveOrder(order: OnlineOrder): Observable<number> {
 		return this.http.post<number>(this.RESERVE_ORDER, order, { context: publicRequest() });
 	}
 
-	updateRestaurantOrder(orderId: number, order: RestaurantOrder): Observable<any> {
-		return this.http.patch<any>(this.UPDATE_RESTAURANT_ORDER + orderId, order);
+	updateRestaurantOrder(orderId: number, order: RestaurantOrder): Observable<void> {
+		return this.http.patch<void>(this.UPDATE_RESTAURANT_ORDER + orderId, order);
 	}
 
-	completeRestaurantOrder(orderId: number): Observable<any> {
-		return this.http.patch<any>(this.COMPLETE_RESTAURANT_ORDER + orderId, orderId);
+	completeRestaurantOrder(orderId: number): Observable<void> {
+		return this.http.patch<void>(this.COMPLETE_RESTAURANT_ORDER + orderId, orderId);
 	}
 
-	completeOnlineOrder(orderId: number): Observable<any> {
-		return this.http.patch<any>(this.COMPLETE_ONLINE_ORDER + orderId, orderId);
+	completeOnlineOrder(orderId: number): Observable<void> {
+		return this.http.patch<void>(this.COMPLETE_ONLINE_ORDER + orderId, orderId);
 	}
 }

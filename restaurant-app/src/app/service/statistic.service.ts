@@ -21,13 +21,13 @@ export class StatisticService {
 	private GET_ORDER_AMOUNT_FROM_HOURS = `${this.COMMON_URL}/hours`;
 	private GET_STATISTICS = `${this.COMMON_URL}/`;
 
-	getTodayIncome(restaurantId: any): Observable<number> {
+	getTodayIncome(restaurantId: string | null): Observable<number> {
 		const path = restaurantId ? this.GET_TODAY_INCOME + '?rId=' + restaurantId : this.GET_TODAY_INCOME;
 
 		return this.http.get<number>(path);
 	}
 
-	getTodayDeliveredOrdersAmount(restaurantId: any): Observable<number> {
+	getTodayDeliveredOrdersAmount(restaurantId: string | null): Observable<number> {
 		const path = restaurantId
 			? this.GET_TODAY_DELIVERED_ORDERS_AMOUNT + '?rId=' + restaurantId
 			: this.GET_TODAY_DELIVERED_ORDERS_AMOUNT;
@@ -35,7 +35,7 @@ export class StatisticService {
 		return this.http.get<number>(path);
 	}
 
-	getTodayDeliveredMealsAmount(restaurantId: any): Observable<number> {
+	getTodayDeliveredMealsAmount(restaurantId: string | null): Observable<number> {
 		const path = restaurantId
 			? this.GET_TODAY_DELIVERED_MEALS_AMOUNT + '?rId=' + restaurantId
 			: this.GET_TODAY_DELIVERED_MEALS_AMOUNT;
@@ -43,7 +43,7 @@ export class StatisticService {
 		return this.http.get<number>(path);
 	}
 
-	getActiveOrdersAmount(restaurantId: any): Observable<number> {
+	getActiveOrdersAmount(restaurantId: string | null): Observable<number> {
 		const path = restaurantId
 			? this.GET_ACTIVE_ORDERS_AMOUNT + '?rId=' + restaurantId
 			: this.GET_ACTIVE_ORDERS_AMOUNT;
@@ -51,7 +51,7 @@ export class StatisticService {
 		return this.http.get<number>(path);
 	}
 
-	getOrderAmountFromHours(restaurantId: any): Observable<Chart> {
+	getOrderAmountFromHours(restaurantId: string | null): Observable<Chart> {
 		const path = restaurantId
 			? this.GET_ORDER_AMOUNT_FROM_HOURS + '?rId=' + restaurantId
 			: this.GET_ORDER_AMOUNT_FROM_HOURS;

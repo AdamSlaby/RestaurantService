@@ -4,7 +4,7 @@ import { ChartType } from './chart-type';
 
 export interface ChartGenerateDataOptions {
 	periodType: PeriodType;
-	period: any;
+	period: string | null;
 	chartType: ChartType;
 	orderType: OrderType;
 }

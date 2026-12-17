@@ -29,11 +29,11 @@ export class InvoiceService {
 		return this.http.post<InvoiceListView>(this.GET_INVOICE_LIST, filters);
 	}
 
-	addInvoice(invoice: Invoice): Observable<any> {
-		return this.http.post<any>(this.ADD_INVOICE, invoice);
+	addInvoice(invoice: Invoice): Observable<void> {
+		return this.http.post<void>(this.ADD_INVOICE, invoice);
 	}
 
-	updateInvoice(invoice: Invoice, invoiceNr: string): Observable<any> {
-		return this.http.put<any>(this.UPDATE_INVOICE + '?nr=' + invoiceNr, invoice);
+	updateInvoice(invoice: Invoice, invoiceNr: string): Observable<void> {
+		return this.http.put<void>(this.UPDATE_INVOICE + '?nr=' + invoiceNr, invoice);
 	}
 }

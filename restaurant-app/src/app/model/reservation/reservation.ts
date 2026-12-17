@@ -1,5 +1,5 @@
 export interface Reservation {
-	restaurantId: any;
+	restaurantId: string | null;
 	name: string;
 	surname: string;
 	phoneNr: string;

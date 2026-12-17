@@ -11,10 +11,10 @@ export interface OnlineOrderInfo {
 	email: string;
 	phoneNr: string;
 	address: Address;
-	floor: number | any;
+	floor: number | null;
 	orderDate: Date;
 	paid: boolean;
-	deliveryDate: Date | any;
+	deliveryDate: string | null;
 	paymentMethod: PaymentMethod;
 	orders: OrderInfo[];
 	price: number;

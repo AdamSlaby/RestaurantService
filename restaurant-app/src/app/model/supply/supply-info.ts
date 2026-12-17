@@ -1,5 +1,5 @@
 export interface SupplyInfo {
-	restaurantId: any;
+	restaurantId: number;
 	ingredientId: number;
 	ingredientName: string | any;
 	quantity: number;

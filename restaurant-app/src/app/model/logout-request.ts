@@ -1,3 +1,3 @@
 export interface LogoutRequest {
-	refreshToken: any;
+	refreshToken: string | null;
 }

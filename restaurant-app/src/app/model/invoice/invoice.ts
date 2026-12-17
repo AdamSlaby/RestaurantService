@@ -3,7 +3,7 @@ import { Good } from './good';
 
 export interface Invoice {
 	nr: string;
-	restaurantId: any;
+	restaurantId: string | number | null;
 	date: Date;
 	sellerName: string;
 	buyerName: string;

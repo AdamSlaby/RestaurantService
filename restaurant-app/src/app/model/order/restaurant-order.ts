@@ -1,7 +1,7 @@
 import { Order } from './order';
 
 export interface RestaurantOrder {
-	restaurantId: any;
+	restaurantId: string | null;
 	tableId: number;
 	orders: Order[];
 	price: number;

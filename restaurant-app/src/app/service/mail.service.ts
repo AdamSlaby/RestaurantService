@@ -16,7 +16,7 @@ export class MailService {
 	private COMMON_URL = `${API_URL}/mail`;
 	private SEND_MAIL = `${this.COMMON_URL}/`;
 
-	sendMail(mailInfo: MailInfo): Observable<any> {
-		return this.http.post<any>(this.SEND_MAIL, mailInfo, { context: publicRequest() });
+	sendMail(mailInfo: MailInfo): Observable<void> {
+		return this.http.post<void>(this.SEND_MAIL, mailInfo, { context: publicRequest() });
 	}
 }

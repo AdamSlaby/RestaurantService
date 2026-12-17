@@ -44,19 +44,19 @@ export class MealService {
 		return this.http.get<Dish[]>(this.GET_BEST_MEALS, { context: publicRequest() });
 	}
 
-	addMeal(meal: FormData): Observable<any> {
-		return this.http.post<any>(this.ADD_MEAL, meal);
+	addMeal(meal: FormData): Observable<void> {
+		return this.http.post<void>(this.ADD_MEAL, meal);
 	}
 
-	updateMeal(meal: FormData, mealId: number): Observable<any> {
-		return this.http.patch<any>(this.UPDATE_MEAL + mealId, meal);
+	updateMeal(meal: FormData, mealId: number): Observable<void> {
+		return this.http.patch<void>(this.UPDATE_MEAL + mealId, meal);
 	}
 
-	deleteMeal(mealId: number): Observable<any> {
-		return this.http.delete<any>(this.DELETE_MEAL + mealId);
+	deleteMeal(mealId: number): Observable<void> {
+		return this.http.delete<void>(this.DELETE_MEAL + mealId);
 	}
 
-	validateOrder(restaurantId: any, order: Order): Observable<any> {
-		return this.http.post<any>(this.VALIDATE_ORDER + restaurantId, order, { context: publicRequest() });
+	validateOrder(restaurantId: string | null, order: Order): Observable<void> {
+		return this.http.post<void>(this.VALIDATE_ORDER + restaurantId, order, { context: publicRequest() });
 	}
 }

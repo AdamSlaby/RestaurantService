@@ -4,7 +4,7 @@ import { GoodView } from './good-view';
 
 export interface InvoiceView {
 	nr: string;
-	restaurantId: any;
+	restaurantId: number;
 	restaurantInfo: RestaurantShortInfo | null;
 	date: Date;
 	sellerName: string;

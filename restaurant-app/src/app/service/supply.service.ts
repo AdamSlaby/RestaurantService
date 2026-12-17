@@ -18,7 +18,7 @@ export class SupplyService {
 	private ADD_SUPPLY = `${this.COMMON_URL}/`;
 	private UPDATE_SUPPLY = `${this.COMMON_URL}/`;
 
-	getAllSupplies(restaurantId: any): Observable<SupplyInfo[]> {
+	getAllSupplies(restaurantId: string | null): Observable<SupplyInfo[]> {
 		return this.http.get<SupplyInfo[]>(this.GET_ALL_SUPPLIES + restaurantId);
 	}
 
@@ -26,7 +26,7 @@ export class SupplyService {
 		return this.http.post<SupplyInfo>(this.ADD_SUPPLY, supply);
 	}
 
-	updateSupply(supply: SupplyInfo): Observable<any> {
-		return this.http.put<any>(this.UPDATE_SUPPLY, supply);
+	updateSupply(supply: SupplyInfo): Observable<void> {
+		return this.http.put<void>(this.UPDATE_SUPPLY, supply);
 	}
 }
