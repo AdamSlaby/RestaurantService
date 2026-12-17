@@ -43,11 +43,9 @@
 						<label for="imageFile" class="form-label fw-bolder">Zdjęcie wiadomości</label>
 						<input
 							class="form-control"
-							[ngClass]="{
-								'is-invalid':
-									(form.submitted && f['image'].errors) ||
-									(errors.has('image') && f['image'].pristine),
-							}"
+							[class.is-invalid]="
+								(form.submitted && f['image'].errors) || (errors.has('image') && f['image'].pristine)
+							"
 							(change)="uploadPhoto($event)"
 							accept=".jpeg,.jpg"
 							type="file"
@@ -86,11 +84,9 @@
 							class="form-control"
 							id="title"
 							maxlength="200"
-							[ngClass]="{
-								'is-invalid':
-									(form.submitted && f['title'].errors) ||
-									(errors.has('title') && f['title'].pristine),
-							}"
+							[class.is-invalid]="
+								(form.submitted && f['title'].errors) || (errors.has('title') && f['title'].pristine)
+							"
 						/>
 						@if (form.submitted && f['title'].errors) {
 							<div class="invalid-feedback">
@@ -118,11 +114,10 @@
 							maxlength="2500"
 							class="form-control"
 							style="resize: none"
-							[ngClass]="{
-								'is-invalid':
-									(form.submitted && f['content'].errors) ||
-									(errors.has('content') && f['content'].pristine),
-							}"
+							[class.is-invalid]="
+								(form.submitted && f['content'].errors) ||
+								(errors.has('content') && f['content'].pristine)
+							"
 							placeholder="Wpisz treść wiadomości"
 						></textarea>
 						@if (form.submitted && f['content'].errors) {

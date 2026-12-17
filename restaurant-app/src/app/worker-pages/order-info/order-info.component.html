@@ -42,11 +42,10 @@
 									class="form-control"
 									id="name"
 									maxlength="32"
-									[ngClass]="{
-										'is-invalid':
-											(form.submitted && fo['firstName'].errors) ||
-											(errors.has('name') && fo['firstName'].pristine),
-									}"
+									[class.is-invalid]="
+										(form.submitted && fo['firstName'].errors) ||
+										(errors.has('name') && fo['firstName'].pristine)
+									"
 								/>
 								@if (form.submitted && fo['firstName'].errors) {
 									<div class="invalid-feedback">
@@ -74,11 +73,10 @@
 									class="form-control"
 									id="surname"
 									maxlength="32"
-									[ngClass]="{
-										'is-invalid':
-											(form.submitted && fo['surname'].errors) ||
-											(errors.has('surname') && fo['surname'].pristine),
-									}"
+									[class.is-invalid]="
+										(form.submitted && fo['surname'].errors) ||
+										(errors.has('surname') && fo['surname'].pristine)
+									"
 								/>
 								@if (form.submitted && fo['surname'].errors) {
 									<div class="invalid-feedback">
@@ -105,11 +103,10 @@
 									formControlName="email"
 									class="form-control"
 									id="email"
-									[ngClass]="{
-										'is-invalid':
-											(form.submitted && fo['email'].errors) ||
-											(errors.has('email') && fo['email'].pristine),
-									}"
+									[class.is-invalid]="
+										(form.submitted && fo['email'].errors) ||
+										(errors.has('email') && fo['email'].pristine)
+									"
 								/>
 								@if (form.submitted && fo['email'].errors) {
 									<div class="invalid-feedback">
@@ -136,11 +133,10 @@
 									formControlName="phoneNumber"
 									class="form-control"
 									id="phoneNumber"
-									[ngClass]="{
-										'is-invalid':
-											(form.submitted && fo['phoneNumber'].errors) ||
-											(errors.has('phoneNumber') && fo['phoneNumber'].pristine),
-									}"
+									[class.is-invalid]="
+										(form.submitted && fo['phoneNumber'].errors) ||
+										(errors.has('phoneNumber') && fo['phoneNumber'].pristine)
+									"
 								/>
 								@if (form.submitted && fo['phoneNumber'].errors) {
 									<div class="invalid-feedback">
@@ -171,11 +167,10 @@
 								<select
 									class="form-select"
 									id="citySelect"
-									[ngClass]="{
-										'is-invalid':
-											(form.submitted && fo['city'].errors) ||
-											(errors.has('address.city') && fo['city'].pristine),
-									}"
+									[class.is-invalid]="
+										(form.submitted && fo['city'].errors) ||
+										(errors.has('address.city') && fo['city'].pristine)
+									"
 									formControlName="city"
 								>
 									<option disabled hidden [selected]="fo['city'].value === null" ngValue="">
@@ -207,11 +202,10 @@
 									formControlName="street"
 									class="form-control"
 									id="street"
-									[ngClass]="{
-										'is-invalid':
-											(form.submitted && fo['street'].errors) ||
-											(errors.has('address.street') && fo['street'].pristine),
-									}"
+									[class.is-invalid]="
+										(form.submitted && fo['street'].errors) ||
+										(errors.has('address.street') && fo['street'].pristine)
+									"
 								/>
 								@if (form.submitted && fo['street'].errors) {
 									<div class="invalid-feedback">
@@ -238,11 +232,10 @@
 									formControlName="houseNr"
 									class="form-control"
 									id="houseNr"
-									[ngClass]="{
-										'is-invalid':
-											(form.submitted && fo['houseNr'].errors) ||
-											(errors.has('address.houseNr') && fo['houseNr'].pristine),
-									}"
+									[class.is-invalid]="
+										(form.submitted && fo['houseNr'].errors) ||
+										(errors.has('address.houseNr') && fo['houseNr'].pristine)
+									"
 								/>
 								@if (form.submitted && fo['houseNr'].errors) {
 									<div class="invalid-feedback">
@@ -269,11 +262,10 @@
 									formControlName="flatNr"
 									class="form-control"
 									id="flatNr"
-									[ngClass]="{
-										'is-invalid':
-											(form.submitted && fo['flatNr'].errors) ||
-											(errors.has('address.flatNr') && fo['flatNr'].pristine),
-									}"
+									[class.is-invalid]="
+										(form.submitted && fo['flatNr'].errors) ||
+										(errors.has('address.flatNr') && fo['flatNr'].pristine)
+									"
 								/>
 								@if (form.submitted && fo['flatNr'].errors) {
 									<div class="invalid-feedback">
@@ -300,11 +292,10 @@
 									formControlName="postcode"
 									class="form-control"
 									id="postcode"
-									[ngClass]="{
-										'is-invalid':
-											(form.submitted && fo['postcode'].errors) ||
-											(errors.has('address.postcode') && fo['postcode'].pristine),
-									}"
+									[class.is-invalid]="
+										(form.submitted && fo['postcode'].errors) ||
+										(errors.has('address.postcode') && fo['postcode'].pristine)
+									"
 								/>
 								@if (form.submitted && fo['postcode'].errors) {
 									<div class="invalid-feedback">
@@ -333,11 +324,10 @@
 									formControlName="floor"
 									class="form-control"
 									id="floor"
-									[ngClass]="{
-										'is-invalid':
-											(form.submitted && fo['floor'].errors) ||
-											(errors.has('address.floor') && fo['floor'].pristine),
-									}"
+									[class.is-invalid]="
+										(form.submitted && fo['floor'].errors) ||
+										(errors.has('address.floor') && fo['floor'].pristine)
+									"
 								/>
 								@if (errors.has('address.floor') && fo['floor'].valid && fo['floor'].pristine) {
 									<div class="invalid-feedback d-block">
@@ -485,7 +475,7 @@
 											placeholder="Wpisz nazwę posiłku"
 											[(ngModel)]="selectedDishId"
 											[ngModelOptions]="{ standalone: true }"
-											[ngClass]="{ 'is-invalid': errors.has('order') }"
+											[class.is-invalid]="errors.has('order')"
 											class="form-control"
 											list="dishes"
 										/>
@@ -501,7 +491,7 @@
 											placeholder="Wpisz ilość"
 											[(ngModel)]="selectedDishAmount"
 											[ngModelOptions]="{ standalone: true }"
-											[ngClass]="{ 'is-invalid': errors.has('order') }"
+											[class.is-invalid]="errors.has('order')"
 											class="form-control"
 										/>
 										@if (errors.has('order')) {
@@ -602,7 +592,7 @@
 								<select
 									class="form-select"
 									id="tableSelect"
-									[ngClass]="{ 'is-invalid': form2.submitted && fr['tableId'].errors }"
+									[class.is-invalid]="form2.submitted && fr['tableId'].errors"
 									formControlName="tableId"
 								>
 									<option disabled hidden [selected]="!fr['tableId'].value" ngValue="">
@@ -693,7 +683,7 @@
 											placeholder="Wpisz nazwę posiłku"
 											[(ngModel)]="selectedDishId"
 											[ngModelOptions]="{ standalone: true }"
-											[ngClass]="{ 'is-invalid': errors.has('order') }"
+											[class.is-invalid]="errors.has('order')"
 											class="form-control"
 											list="_dishes"
 										/>
@@ -709,7 +699,7 @@
 											placeholder="Wpisz ilość"
 											[(ngModel)]="selectedDishAmount"
 											[ngModelOptions]="{ standalone: true }"
-											[ngClass]="{ 'is-invalid': errors.has('order') }"
+											[class.is-invalid]="errors.has('order')"
 											class="form-control"
 										/>
 										@if (errors.has('order')) {

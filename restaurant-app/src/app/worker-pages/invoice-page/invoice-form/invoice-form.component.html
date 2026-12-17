@@ -41,11 +41,9 @@
 									class="form-control"
 									id="nr"
 									maxlength="20"
-									[ngClass]="{
-										'is-invalid':
-											(form.submitted && f['nr'].errors) ||
-											(errors.has('nr') && f['nr'].pristine),
-									}"
+									[class.is-invalid]="
+										(form.submitted && f['nr'].errors) || (errors.has('nr') && f['nr'].pristine)
+									"
 								/>
 								@if (form.submitted && f['nr'].errors) {
 									<div class="invalid-feedback">
@@ -89,11 +87,10 @@
 										id="date"
 										ngbDatepicker
 										#d="ngbDatepicker"
-										[ngClass]="{
-											'is-invalid':
-												(form.submitted && f['date'].errors) ||
-												(errors.has('date') && f['date'].pristine),
-										}"
+										[class.is-invalid]="
+											(form.submitted && f['date'].errors) ||
+											(errors.has('date') && f['date'].pristine)
+										"
 									/>
 									<button
 										type="button"
@@ -129,11 +126,10 @@
 										id="completionDate"
 										ngbDatepicker
 										#dr="ngbDatepicker"
-										[ngClass]="{
-											'is-invalid':
-												(form.submitted && f['completionDate'].errors) ||
-												(errors.has('completionDate') && f['completionDate'].pristine),
-										}"
+										[class.is-invalid]="
+											(form.submitted && f['completionDate'].errors) ||
+											(errors.has('completionDate') && f['completionDate'].pristine)
+										"
 									/>
 									<button
 										type="button"
@@ -171,11 +167,10 @@
 									class="form-control"
 									id="price"
 									maxlength="20"
-									[ngClass]="{
-										'is-invalid':
-											(form.submitted && f['price'].errors) ||
-											(errors.has('price') && f['price'].pristine),
-									}"
+									[class.is-invalid]="
+										(form.submitted && f['price'].errors) ||
+										(errors.has('price') && f['price'].pristine)
+									"
 								/>
 								@if (form.submitted && f['price'].errors) {
 									<div class="invalid-feedback">
@@ -210,11 +205,10 @@
 									class="form-control"
 									id="sellerName"
 									maxlength="65"
-									[ngClass]="{
-										'is-invalid':
-											(form.submitted && f['sellerName'].errors) ||
-											(errors.has('sellerName') && f['sellerName'].pristine),
-									}"
+									[class.is-invalid]="
+										(form.submitted && f['sellerName'].errors) ||
+										(errors.has('sellerName') && f['sellerName'].pristine)
+									"
 								/>
 								@if (form.submitted && f['sellerName'].errors) {
 									<div class="invalid-feedback">
@@ -243,11 +237,10 @@
 									formControlName="sellerNip"
 									class="form-control"
 									id="sellerNip"
-									[ngClass]="{
-										'is-invalid':
-											(form.submitted && f['sellerNip'].errors) ||
-											(errors.has('sellerNip') && f['sellerNip'].pristine),
-									}"
+									[class.is-invalid]="
+										(form.submitted && f['sellerNip'].errors) ||
+										(errors.has('sellerNip') && f['sellerNip'].pristine)
+									"
 								/>
 								@if (form.submitted && f['sellerNip'].errors) {
 									<div class="invalid-feedback">
@@ -278,11 +271,10 @@
 									formControlName="sellerCity"
 									class="form-control"
 									id="sellerCity"
-									[ngClass]="{
-										'is-invalid':
-											(form.submitted && f['sellerCity'].errors) ||
-											(errors.has('sellerAddress.city') && f['sellerCity'].pristine),
-									}"
+									[class.is-invalid]="
+										(form.submitted && f['sellerCity'].errors) ||
+										(errors.has('sellerAddress.city') && f['sellerCity'].pristine)
+									"
 								/>
 								@if (form.submitted && f['sellerCity'].errors) {
 									<div class="invalid-feedback">
@@ -315,11 +307,10 @@
 									formControlName="sellerStreet"
 									class="form-control"
 									id="sellerStreet"
-									[ngClass]="{
-										'is-invalid':
-											(form.submitted && f['sellerStreet'].errors) ||
-											(errors.has('sellerAddress.street') && f['sellerStreet'].pristine),
-									}"
+									[class.is-invalid]="
+										(form.submitted && f['sellerStreet'].errors) ||
+										(errors.has('sellerAddress.street') && f['sellerStreet'].pristine)
+									"
 								/>
 								@if (form.submitted && f['sellerStreet'].errors) {
 									<div class="invalid-feedback">
@@ -352,11 +343,10 @@
 									formControlName="sellerHouseNr"
 									class="form-control"
 									id="sellerHouseNr"
-									[ngClass]="{
-										'is-invalid':
-											(form.submitted && f['sellerHouseNr'].errors) ||
-											(errors.has('sellerAddress.houseNr') && f['sellerHouseNr'].pristine),
-									}"
+									[class.is-invalid]="
+										(form.submitted && f['sellerHouseNr'].errors) ||
+										(errors.has('sellerAddress.houseNr') && f['sellerHouseNr'].pristine)
+									"
 								/>
 								@if (form.submitted && f['sellerHouseNr'].errors) {
 									<div class="invalid-feedback">
@@ -389,11 +379,10 @@
 									formControlName="sellerFlatNr"
 									class="form-control"
 									id="sellerFlatNr"
-									[ngClass]="{
-										'is-invalid':
-											(form.submitted && f['sellerFlatNr'].errors) ||
-											(errors.has('sellerAddress.flatNr') && f['sellerFlatNr'].pristine),
-									}"
+									[class.is-invalid]="
+										(form.submitted && f['sellerFlatNr'].errors) ||
+										(errors.has('sellerAddress.flatNr') && f['sellerFlatNr'].pristine)
+									"
 								/>
 								@if (form.submitted && f['sellerFlatNr'].errors) {
 									<div class="invalid-feedback">
@@ -426,11 +415,10 @@
 									formControlName="sellerPostcode"
 									class="form-control"
 									id="sellerPostcode"
-									[ngClass]="{
-										'is-invalid':
-											(form.submitted && f['sellerPostcode'].errors) ||
-											(errors.has('sellerAddress.postcode') && f['sellerPostcode'].pristine),
-									}"
+									[class.is-invalid]="
+										(form.submitted && f['sellerPostcode'].errors) ||
+										(errors.has('sellerAddress.postcode') && f['sellerPostcode'].pristine)
+									"
 								/>
 								@if (form.submitted && f['sellerPostcode'].errors) {
 									<div class="invalid-feedback">
@@ -469,11 +457,10 @@
 									class="form-control"
 									id="buyerName"
 									maxlength="65"
-									[ngClass]="{
-										'is-invalid':
-											(form.submitted && f['buyerName'].errors) ||
-											(errors.has('buyerName') && f['buyerName'].pristine),
-									}"
+									[class.is-invalid]="
+										(form.submitted && f['buyerName'].errors) ||
+										(errors.has('buyerName') && f['buyerName'].pristine)
+									"
 								/>
 								@if (form.submitted && f['buyerName'].errors) {
 									<div class="invalid-feedback">
@@ -502,11 +489,10 @@
 									formControlName="buyerNip"
 									class="form-control"
 									id="buyerNip"
-									[ngClass]="{
-										'is-invalid':
-											(form.submitted && f['buyerNip'].errors) ||
-											(errors.has('buyerNip') && f['buyerNip'].pristine),
-									}"
+									[class.is-invalid]="
+										(form.submitted && f['buyerNip'].errors) ||
+										(errors.has('buyerNip') && f['buyerNip'].pristine)
+									"
 								/>
 								@if (form.submitted && f['buyerNip'].errors) {
 									<div class="invalid-feedback">
@@ -537,11 +523,10 @@
 									formControlName="buyerCity"
 									class="form-control"
 									id="buyerCity"
-									[ngClass]="{
-										'is-invalid':
-											(form.submitted && f['buyerCity'].errors) ||
-											(errors.has('buyerAddress.city') && f['buyerCity'].pristine),
-									}"
+									[class.is-invalid]="
+										(form.submitted && f['buyerCity'].errors) ||
+										(errors.has('buyerAddress.city') && f['buyerCity'].pristine)
+									"
 								/>
 								@if (form.submitted && f['buyerCity'].errors) {
 									<div class="invalid-feedback">
@@ -572,11 +557,10 @@
 									formControlName="buyerStreet"
 									class="form-control"
 									id="buyerStreet"
-									[ngClass]="{
-										'is-invalid':
-											(form.submitted && f['buyerStreet'].errors) ||
-											(errors.has('buyerAddress.street') && f['buyerStreet'].pristine),
-									}"
+									[class.is-invalid]="
+										(form.submitted && f['buyerStreet'].errors) ||
+										(errors.has('buyerAddress.street') && f['buyerStreet'].pristine)
+									"
 								/>
 								@if (form.submitted && f['buyerStreet'].errors) {
 									<div class="invalid-feedback">
@@ -609,11 +593,10 @@
 									formControlName="buyerHouseNr"
 									class="form-control"
 									id="buyerHouseNr"
-									[ngClass]="{
-										'is-invalid':
-											(form.submitted && f['buyerHouseNr'].errors) ||
-											(errors.has('buyerAddress.houseNr') && f['buyerHouseNr'].pristine),
-									}"
+									[class.is-invalid]="
+										(form.submitted && f['buyerHouseNr'].errors) ||
+										(errors.has('buyerAddress.houseNr') && f['buyerHouseNr'].pristine)
+									"
 								/>
 								@if (form.submitted && f['buyerHouseNr'].errors) {
 									<div class="invalid-feedback">
@@ -646,11 +629,10 @@
 									formControlName="buyerFlatNr"
 									class="form-control"
 									id="buyerFlatNr"
-									[ngClass]="{
-										'is-invalid':
-											(form.submitted && f['buyerFlatNr'].errors) ||
-											(errors.has('buyerAddress.flatNr') && f['buyerFlatNr'].pristine),
-									}"
+									[class.is-invalid]="
+										(form.submitted && f['buyerFlatNr'].errors) ||
+										(errors.has('buyerAddress.flatNr') && f['buyerFlatNr'].pristine)
+									"
 								/>
 								@if (form.submitted && f['buyerFlatNr'].errors) {
 									<div class="invalid-feedback">
@@ -683,11 +665,10 @@
 									formControlName="buyerPostcode"
 									class="form-control"
 									id="buyerPostcode"
-									[ngClass]="{
-										'is-invalid':
-											(form.submitted && f['buyerPostcode'].errors) ||
-											(errors.has('buyerAddress.postcode') && f['buyerPostcode'].pristine),
-									}"
+									[class.is-invalid]="
+										(form.submitted && f['buyerPostcode'].errors) ||
+										(errors.has('buyerAddress.postcode') && f['buyerPostcode'].pristine)
+									"
 								/>
 								@if (form.submitted && f['buyerPostcode'].errors) {
 									<div class="invalid-feedback">
@@ -739,7 +720,7 @@
 											[id]="'ingredient-' + i"
 											[attr.list]="'ingredients-' + i"
 											[attr.aria-label]="'Nazwa towaru ' + (i + 1)"
-											[ngClass]="{ 'is-invalid': errors.has('goods[' + i + '].ingredientId') }"
+											[class.is-invalid]="errors.has('goods[' + i + '].ingredientId')"
 										/>
 										<datalist [id]="'ingredients-' + i">
 											@for (ingredientInfo of ingredients | keyvalue; track ingredientInfo.key) {
@@ -769,14 +750,14 @@
 											class="form-control"
 											[id]="'quantity-' + i"
 											[attr.aria-label]="'Ilość towaru ' + (i + 1)"
-											[ngClass]="{ 'is-invalid': errors.has('goods[' + i + '].quantity') }"
+											[class.is-invalid]="errors.has('goods[' + i + '].quantity')"
 										/>
 										<select
 											[(ngModel)]="good.unitId"
 											[ngModelOptions]="{ standalone: true }"
 											class="form-select"
 											[attr.aria-label]="'Jednostka miary towaru ' + (i + 1)"
-											[ngClass]="{ 'is-invalid': errors.has('goods[' + i + '].unitId') }"
+											[class.is-invalid]="errors.has('goods[' + i + '].unitId')"
 										>
 											<option disabled hidden [ngValue]="-1">Wybierz jednostkę</option>
 											@for (unit of units; track unit.id) {
@@ -811,7 +792,7 @@
 											class="form-control"
 											[id]="'unitNetPrice-' + i"
 											[attr.aria-label]="'Cena jednostkowa towaru netto ' + (i + 1)"
-											[ngClass]="{ 'is-invalid': errors.has('goods[' + i + '].unitNetPrice') }"
+											[class.is-invalid]="errors.has('goods[' + i + '].unitNetPrice')"
 										/>
 										<span class="input-group-text">zł</span>
 									</div>
@@ -835,7 +816,7 @@
 											class="form-control"
 											[id]="'discount-' + i"
 											[attr.aria-label]="'Rabat towaru ' + (i + 1)"
-											[ngClass]="{ 'is-invalid': errors.has('goods[' + i + '].discount') }"
+											[class.is-invalid]="errors.has('goods[' + i + '].discount')"
 										/>
 										<span class="input-group-text">zł</span>
 									</div>
@@ -860,7 +841,7 @@
 											class="form-control"
 											[id]="'netPrice-' + i"
 											[attr.aria-label]="'Cena netto towaru ' + (i + 1)"
-											[ngClass]="{ 'is-invalid': errors.has('goods[' + i + '].netPrice') }"
+											[class.is-invalid]="errors.has('goods[' + i + '].netPrice')"
 										/>
 										<span class="input-group-text">zł</span>
 									</div>
@@ -882,7 +863,7 @@
 										class="form-select"
 										[id]="'taxType-' + i"
 										[attr.aria-label]="'Typ opodatkowania towaru ' + (i + 1)"
-										[ngClass]="{ 'is-invalid': errors.has('goods[' + i + '].taxType') }"
+										[class.is-invalid]="errors.has('goods[' + i + '].taxType')"
 									>
 										<option disabled hidden [ngValue]="null">
 											Wybierz typ opodatkowania towaru
@@ -911,7 +892,7 @@
 											class="form-control"
 											[id]="'taxPrice-' + i"
 											[attr.aria-label]="'Kwota podatku Vat towaru ' + (i + 1)"
-											[ngClass]="{ 'is-invalid': errors.has('goods[' + i + '].taxPrice') }"
+											[class.is-invalid]="errors.has('goods[' + i + '].taxPrice')"
 										/>
 										<span class="input-group-text">zł</span>
 									</div>

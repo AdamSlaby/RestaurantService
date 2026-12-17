@@ -392,7 +392,7 @@
 				<input
 					[(ngModel)]="type.name"
 					type="text"
-					[ngClass]="{ 'is-valid': correctType === i }"
+					[class.is-valid]="correctType === i"
 					class="form-control"
 					placeholder="Wpisz nazwę typu"
 				/>
@@ -456,10 +456,9 @@
 					class="form-select"
 					id="type"
 					formControlName="type"
-					[ngClass]="{
-						'is-invalid':
-							(form.submitted && f['type'].errors) || (errors.has('type') && f['type'].pristine),
-					}"
+					[class.is-invalid]="
+						(form.submitted && f['type'].errors) || (errors.has('type') && f['type'].pristine)
+					"
 				>
 					<option
 						disabled
@@ -491,10 +490,9 @@
 					class="form-control"
 					id="name"
 					maxlength="30"
-					[ngClass]="{
-						'is-invalid':
-							(form.submitted && f['name'].errors) || (errors.has('name') && f['name'].pristine),
-					}"
+					[class.is-invalid]="
+						(form.submitted && f['name'].errors) || (errors.has('name') && f['name'].pristine)
+					"
 				/>
 				@if (form.submitted && f['name'].errors) {
 					<div class="invalid-feedback">
@@ -521,10 +519,9 @@
 						formControlName="price"
 						class="form-control"
 						id="price"
-						[ngClass]="{
-							'is-invalid':
-								(form.submitted && f['price'].errors) || (errors.has('price') && f['price'].pristine),
-						}"
+						[class.is-invalid]="
+							(form.submitted && f['price'].errors) || (errors.has('price') && f['price'].pristine)
+						"
 					/>
 					<span class="input-group-text" id="basic-addon2">zł</span>
 				</div>
@@ -551,10 +548,9 @@
 					class="form-control"
 					type="file"
 					placeholder="Wgraj zdjęcię posiłku"
-					[ngClass]="{
-						'is-invalid':
-							(form.submitted && f['image'].errors) || (errors.has('image') && f['image'].pristine),
-					}"
+					[class.is-invalid]="
+						(form.submitted && f['image'].errors) || (errors.has('image') && f['image'].pristine)
+					"
 					(change)="uploadPhoto($event)"
 					accept=".jpeg,.jpg"
 					id="image"
@@ -595,7 +591,7 @@
 								type="text"
 								[(ngModel)]="ingredient.name"
 								[ngModelOptions]="{ standalone: true }"
-								[ngClass]="{ 'is-invalid': errors.has('ingredients[' + i + '].name') }"
+								[class.is-invalid]="errors.has('ingredients[' + i + '].name')"
 								placeholder="Wpisz nazwę składnika"
 								list="ingredients"
 							/>
@@ -616,7 +612,7 @@
 								class="form-control"
 								type="number"
 								[(ngModel)]="ingredient.amount"
-								[ngClass]="{ 'is-invalid': errors.has('ingredients[' + i + '].amount') }"
+								[class.is-invalid]="errors.has('ingredients[' + i + '].amount')"
 								[ngModelOptions]="{ standalone: true }"
 								placeholder="Wpisz ilość składnika"
 							/>
@@ -624,7 +620,7 @@
 								class="form-select"
 								[(ngModel)]="ingredient.unit.id"
 								[ngModelOptions]="{ standalone: true }"
-								[ngClass]="{ 'is-invalid': errors.has('ingredients[' + i + '].unit') }"
+								[class.is-invalid]="errors.has('ingredients[' + i + '].unit')"
 								aria-label="Jednostka"
 							>
 								<option disabled hidden [selected]="ingredient.unit === null" [ngValue]="null">
@@ -667,11 +663,9 @@
 							placeholder="Wpisz nazwę składnika"
 							[size]="ingredients.length"
 							autocomplete="off"
-							[ngClass]="{
-								'is-invalid': errors.has(
-									'ingredients[' + (i + (meal?.ingredients?.length ?? 0)) + '].name'
-								),
-							}"
+							[class.is-invalid]="
+								errors.has('ingredients[' + (i + (meal?.ingredients?.length ?? 0)) + '].name')
+							"
 							list="newIngredients"
 						/>
 						<datalist id="newIngredients">
@@ -692,22 +686,18 @@
 							type="number"
 							[(ngModel)]="ingredient.amount"
 							[ngModelOptions]="{ standalone: true }"
-							[ngClass]="{
-								'is-invalid': errors.has(
-									'ingredients[' + (i + (meal?.ingredients?.length ?? 0)) + '].amount'
-								),
-							}"
+							[class.is-invalid]="
+								errors.has('ingredients[' + (i + (meal?.ingredients?.length ?? 0)) + '].amount')
+							"
 							placeholder="Wpisz ilość składnika"
 						/>
 						<select
 							class="form-select"
 							[(ngModel)]="ingredient.unit"
 							[ngModelOptions]="{ standalone: true }"
-							[ngClass]="{
-								'is-invalid': errors.has(
-									'ingredients[' + (i + (meal?.ingredients?.length ?? 0)) + '].unit'
-								),
-							}"
+							[class.is-invalid]="
+								errors.has('ingredients[' + (i + (meal?.ingredients?.length ?? 0)) + '].unit')
+							"
 							aria-label="Jednostka"
 						>
 							<option disabled hidden [selected]="ingredient.unit === null" [ngValue]="null">

@@ -1,4 +1,4 @@
-import { NgClass, CurrencyPipe } from '@angular/common';
+import { CurrencyPipe } from '@angular/common';
 import { Component, OnInit, QueryList, ViewChildren, ChangeDetectionStrategy, inject } from '@angular/core';
 import { UntypedFormBuilder, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 
@@ -61,7 +61,6 @@ import { SortEvent } from '../../model/sort-event';
 		NgbCollapse,
 		NgbAccordionCollapse,
 		NgbAccordionBody,
-		NgClass,
 		CurrencyPipe,
 	],
 })

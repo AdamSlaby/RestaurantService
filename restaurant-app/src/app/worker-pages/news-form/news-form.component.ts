@@ -1,4 +1,3 @@
-import { NgClass } from '@angular/common';
 import {
 	Component,
 	ElementRef,
@@ -24,7 +23,7 @@ import { News } from '../../model/news/news';
 	templateUrl: './news-form.component.html',
 	styleUrls: ['./news-form.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [FaIconComponent, ReactiveFormsModule, NgClass],
+	imports: [FaIconComponent, ReactiveFormsModule],
 })
 export class NewsFormComponent {
 	private calendar = inject(NgbCalendar);

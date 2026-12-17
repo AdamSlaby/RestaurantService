@@ -51,7 +51,7 @@
 											class="form-control"
 											placeholder="Ilość składnika"
 											[attr.aria-label]="'Ilość: ' + supply.ingredientName"
-											[ngClass]="{ 'is-valid': savedSupplyId === supply.ingredientId }"
+											[class.is-valid]="savedSupplyId === supply.ingredientId"
 											[(ngModel)]="supply.quantity"
 											(ngModelChange)="clearSaveMark()"
 										/>
@@ -115,11 +115,10 @@
 					class="form-control"
 					placeholder="Wpisz nazwę składnika"
 					type="text"
-					[ngClass]="{
-						'is-invalid':
-							(form.submitted && f['ingredientName'].errors) ||
-							(errors.has('ingredientName') && f['ingredientName'].pristine),
-					}"
+					[class.is-invalid]="
+						(form.submitted && f['ingredientName'].errors) ||
+						(errors.has('ingredientName') && f['ingredientName'].pristine)
+					"
 					id="ingredientName"
 					formControlName="ingredientName"
 				/>
@@ -144,11 +143,10 @@
 						class="form-control"
 						placeholder="Wpisz ilość składnika"
 						type="number"
-						[ngClass]="{
-							'is-invalid':
-								(form.submitted && f['quantity'].errors) ||
-								(errors.has('quantity') && f['quantity'].pristine),
-						}"
+						[class.is-invalid]="
+							(form.submitted && f['quantity'].errors) ||
+							(errors.has('quantity') && f['quantity'].pristine)
+						"
 						id="quantity"
 						formControlName="quantity"
 					/>
@@ -156,10 +154,9 @@
 						class="form-select"
 						formControlName="unit"
 						aria-label="Jednostka miary"
-						[ngClass]="{
-							'is-invalid':
-								(form.submitted && f['unit'].errors) || (errors.has('unit') && f['unit'].pristine),
-						}"
+						[class.is-invalid]="
+							(form.submitted && f['unit'].errors) || (errors.has('unit') && f['unit'].pristine)
+						"
 					>
 						<option hidden disabled [ngValue]="null">Wybierz jednostkę miary</option>
 						@for (unit of units; track unit.id) {

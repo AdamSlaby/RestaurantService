@@ -1,4 +1,3 @@
-import { NgClass } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AfterViewInit, Component, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { UntypedFormBuilder, FormGroupDirective, Validators, ReactiveFormsModule } from '@angular/forms';
@@ -35,7 +34,7 @@ const PAYMENT_ERROR = 'Nie udało się przejść do płatności. Spróbuj ponown
 	templateUrl: './order-form.component.html',
 	styleUrls: ['./order-form.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [ReactiveFormsModule, NgClass, FaIconComponent, RouterLink],
+	imports: [ReactiveFormsModule, FaIconComponent, RouterLink],
 })
 export class OrderFormComponent implements OnInit, AfterViewInit {
 	private fb = inject(UntypedFormBuilder);

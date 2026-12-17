@@ -1,4 +1,3 @@
-import { NgClass } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
 	AfterViewInit,
@@ -26,7 +25,7 @@ const INVALID_CREDENTIALS = 'Hasło lub nazwa użytkownika są nieprawidłowe';
 	templateUrl: './login-page.component.html',
 	styleUrls: ['./login-page.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [HeaderComponent, ReactiveFormsModule, NgClass, FooterComponent],
+	imports: [HeaderComponent, ReactiveFormsModule, FooterComponent],
 })
 export class LoginPageComponent implements AfterViewInit {
 	private fb = inject(UntypedFormBuilder);

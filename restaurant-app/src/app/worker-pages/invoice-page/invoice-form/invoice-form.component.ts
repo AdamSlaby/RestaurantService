@@ -1,4 +1,4 @@
-import { NgClass, KeyValuePipe } from '@angular/common';
+import { KeyValuePipe } from '@angular/common';
 import {
 	Component,
 	EventEmitter,
@@ -36,7 +36,7 @@ const TAX_RATES: Record<string, number> = { A: 0.23, B: 0.08, C: 0.05, D: 0, E: 
 	styleUrls: ['./invoice-form.component.scss'],
 	providers: [{ provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [FaIconComponent, ReactiveFormsModule, NgClass, NgbInputDatepicker, NgbTooltip, FormsModule, KeyValuePipe],
+	imports: [FaIconComponent, ReactiveFormsModule, NgbInputDatepicker, NgbTooltip, FormsModule, KeyValuePipe],
 })
 export class InvoiceFormComponent implements OnInit {
 	private fb = inject(UntypedFormBuilder);

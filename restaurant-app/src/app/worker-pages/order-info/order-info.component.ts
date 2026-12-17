@@ -1,4 +1,4 @@
-import { NgClass, CurrencyPipe } from '@angular/common';
+import { CurrencyPipe } from '@angular/common';
 import {
 	Component,
 	EventEmitter,
@@ -36,7 +36,7 @@ import { MapperUtility } from '../../utility/mapper-utility';
 	templateUrl: './order-info.component.html',
 	styleUrls: ['./order-info.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [FaIconComponent, ReactiveFormsModule, NgClass, NgbTooltip, FormsModule, CurrencyPipe, ZonedTimePipe],
+	imports: [FaIconComponent, ReactiveFormsModule, NgbTooltip, FormsModule, CurrencyPipe, ZonedTimePipe],
 })
 export class OrderInfoComponent implements OnInit {
 	private fb = inject(UntypedFormBuilder);

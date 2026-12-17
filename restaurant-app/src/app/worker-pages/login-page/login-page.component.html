@@ -16,7 +16,7 @@
 								class="form-control text-center"
 								id="username"
 								maxlength="30"
-								[ngClass]="{ 'is-invalid': form.submitted && f['username'].errors }"
+								[class.is-invalid]="form.submitted && f['username'].errors"
 							/>
 							@if (form.submitted && f['username'].errors) {
 								<div class="invalid-feedback">
@@ -34,7 +34,7 @@
 								class="form-control text-center"
 								id="password"
 								maxlength="30"
-								[ngClass]="{ 'is-invalid': form.submitted && f['password'].errors }"
+								[class.is-invalid]="form.submitted && f['password'].errors"
 							/>
 							@if (form.submitted && f['password'].errors) {
 								<div class="invalid-feedback">

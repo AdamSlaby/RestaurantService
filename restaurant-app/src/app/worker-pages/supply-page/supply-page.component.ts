@@ -1,4 +1,3 @@
-import { NgClass } from '@angular/common';
 import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { UntypedFormBuilder, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 
@@ -20,7 +19,7 @@ import { chosenRestaurantId } from '../../utility/chosen-restaurant';
 	templateUrl: './supply-page.component.html',
 	styleUrls: ['./supply-page.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [ReactiveFormsModule, FormsModule, FaIconComponent, NgClass, NgbTooltip],
+	imports: [ReactiveFormsModule, FormsModule, FaIconComponent, NgbTooltip],
 })
 export class SupplyPageComponent implements OnInit {
 	private modalService = inject(NgbModal);

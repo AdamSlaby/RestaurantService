@@ -1,4 +1,3 @@
-import { NgClass } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { UntypedFormBuilder, NgForm, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 
@@ -21,7 +20,7 @@ import { DateUtility } from '../../utility/date-utility';
 	styleUrls: ['./restaurant.component.scss'],
 	providers: [{ provide: NgbTimeAdapter, useClass: NgbTimeDateAdapter }],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [FaIconComponent, ReactiveFormsModule, NgClass, NgbTimepicker, FormsModule, DayPipe],
+	imports: [FaIconComponent, ReactiveFormsModule, NgbTimepicker, FormsModule, DayPipe],
 })
 export class RestaurantComponent implements OnInit {
 	private fb = inject(UntypedFormBuilder);

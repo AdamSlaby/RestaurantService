@@ -1,4 +1,4 @@
-import { NgClass, DatePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { Component, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { UntypedFormBuilder, FormGroupDirective, Validators, ReactiveFormsModule } from '@angular/forms';
 
@@ -27,7 +27,6 @@ import { TopicImageComponent } from '../common/topic-image/topic-image.component
 		TopicImageComponent,
 		FaIconComponent,
 		ReactiveFormsModule,
-		NgClass,
 		FooterComponent,
 		DatePipe,
 		PhonePipe,

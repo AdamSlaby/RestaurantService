@@ -25,11 +25,9 @@
 					class="form-control"
 					id="name"
 					maxlength="32"
-					[ngClass]="{
-						'is-invalid':
-							(form.submitted && f['firstName'].errors) ||
-							(errors.has('name') && f['firstName'].pristine),
-					}"
+					[class.is-invalid]="
+						(form.submitted && f['firstName'].errors) || (errors.has('name') && f['firstName'].pristine)
+					"
 				/>
 				@if (form.submitted && f['firstName'].errors) {
 					<div class="invalid-feedback">
@@ -56,10 +54,9 @@
 					class="form-control"
 					id="surname"
 					maxlength="32"
-					[ngClass]="{
-						'is-invalid':
-							(form.submitted && f['surname'].errors) || (errors.has('surname') && f['surname'].pristine),
-					}"
+					[class.is-invalid]="
+						(form.submitted && f['surname'].errors) || (errors.has('surname') && f['surname'].pristine)
+					"
 				/>
 				@if (form.submitted && f['surname'].errors) {
 					<div class="invalid-feedback">
@@ -85,10 +82,9 @@
 					formControlName="email"
 					class="form-control"
 					id="email"
-					[ngClass]="{
-						'is-invalid':
-							(form.submitted && f['email'].errors) || (errors.has('email') && f['email'].pristine),
-					}"
+					[class.is-invalid]="
+						(form.submitted && f['email'].errors) || (errors.has('email') && f['email'].pristine)
+					"
 				/>
 				@if (form.submitted && f['email'].errors) {
 					<div class="invalid-feedback">
@@ -114,11 +110,10 @@
 					formControlName="phoneNumber"
 					class="form-control"
 					id="phoneNumber"
-					[ngClass]="{
-						'is-invalid':
-							(form.submitted && f['phoneNumber'].errors) ||
-							(errors.has('phoneNumber') && f['phoneNumber'].pristine),
-					}"
+					[class.is-invalid]="
+						(form.submitted && f['phoneNumber'].errors) ||
+						(errors.has('phoneNumber') && f['phoneNumber'].pristine)
+					"
 				/>
 				@if (form.submitted && f['phoneNumber'].errors) {
 					<div class="invalid-feedback">

@@ -1,4 +1,3 @@
-import { NgClass } from '@angular/common';
 import { Component, EventEmitter, Input, Output, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { UntypedFormBuilder, NgForm, Validators, ReactiveFormsModule } from '@angular/forms';
 
@@ -36,7 +35,7 @@ import { personIdValidator } from '../../validators/pesel-validator';
 	templateUrl: './employee-info.component.html',
 	styleUrls: ['./employee-info.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [FaIconComponent, ReactiveFormsModule, NgClass, NgbInputDatepicker, FullCalendarModule, NgbTimepicker],
+	imports: [FaIconComponent, ReactiveFormsModule, NgbInputDatepicker, FullCalendarModule, NgbTimepicker],
 })
 export class EmployeeInfoComponent {
 	private modalService = inject(NgbModal);

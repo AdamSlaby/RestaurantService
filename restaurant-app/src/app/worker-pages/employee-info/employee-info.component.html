@@ -40,11 +40,10 @@
 									formControlName="personId"
 									class="form-control"
 									id="personId"
-									[ngClass]="{
-										'is-invalid':
-											(form.submitted && fe['personId'].errors) ||
-											(errors.has('pesel') && fe['personId'].pristine),
-									}"
+									[class.is-invalid]="
+										(form.submitted && fe['personId'].errors) ||
+										(errors.has('pesel') && fe['personId'].pristine)
+									"
 								/>
 								@if (form.submitted && fe['personId'].errors) {
 									<div class="invalid-feedback">
@@ -77,11 +76,10 @@
 									id="firstName"
 									maxlength="32"
 									minlength="3"
-									[ngClass]="{
-										'is-invalid':
-											(form.submitted && fe['firstName'].errors) ||
-											(errors.has('name') && fe['firstName'].pristine),
-									}"
+									[class.is-invalid]="
+										(form.submitted && fe['firstName'].errors) ||
+										(errors.has('name') && fe['firstName'].pristine)
+									"
 								/>
 								@if (form.submitted && fe['firstName'].errors) {
 									<div class="invalid-feedback">
@@ -109,11 +107,10 @@
 									formControlName="surname"
 									class="form-control"
 									id="surname"
-									[ngClass]="{
-										'is-invalid':
-											(form.submitted && fe['surname'].errors) ||
-											(errors.has('surname') && fe['surname'].pristine),
-									}"
+									[class.is-invalid]="
+										(form.submitted && fe['surname'].errors) ||
+										(errors.has('surname') && fe['surname'].pristine)
+									"
 								/>
 								@if (form.submitted && fe['surname'].errors) {
 									<div class="invalid-feedback">
@@ -141,11 +138,10 @@
 									formControlName="phoneNr"
 									class="form-control"
 									id="phoneNr"
-									[ngClass]="{
-										'is-invalid':
-											(form.submitted && fe['phoneNr'].errors) ||
-											(errors.has('phoneNr') && fe['phoneNr'].pristine),
-									}"
+									[class.is-invalid]="
+										(form.submitted && fe['phoneNr'].errors) ||
+										(errors.has('phoneNr') && fe['phoneNr'].pristine)
+									"
 								/>
 								@if (form.submitted && fe['phoneNr'].errors) {
 									<div class="invalid-feedback">
@@ -173,11 +169,10 @@
 									formControlName="accountNr"
 									class="form-control"
 									id="accountNr"
-									[ngClass]="{
-										'is-invalid':
-											(form.submitted && fe['accountNr'].errors) ||
-											(errors.has('accountNr') && fe['accountNr'].pristine),
-									}"
+									[class.is-invalid]="
+										(form.submitted && fe['accountNr'].errors) ||
+										(errors.has('accountNr') && fe['accountNr'].pristine)
+									"
 								/>
 								@if (form.submitted && fe['accountNr'].errors) {
 									<div class="invalid-feedback">
@@ -209,11 +204,10 @@
 									formControlName="city"
 									class="form-control"
 									id="city"
-									[ngClass]="{
-										'is-invalid':
-											(form.submitted && fe['city'].errors) ||
-											(errors.has('address.city') && fe['city'].pristine),
-									}"
+									[class.is-invalid]="
+										(form.submitted && fe['city'].errors) ||
+										(errors.has('address.city') && fe['city'].pristine)
+									"
 								/>
 								@if (form.submitted && fe['city'].errors) {
 									<div class="invalid-feedback">
@@ -241,11 +235,10 @@
 									formControlName="street"
 									class="form-control"
 									id="street"
-									[ngClass]="{
-										'is-invalid':
-											(form.submitted && fe['street'].errors) ||
-											(errors.has('address.street') && fe['street'].pristine),
-									}"
+									[class.is-invalid]="
+										(form.submitted && fe['street'].errors) ||
+										(errors.has('address.street') && fe['street'].pristine)
+									"
 								/>
 								@if (form.submitted && fe['street'].errors) {
 									<div class="invalid-feedback">
@@ -273,11 +266,10 @@
 									formControlName="houseNr"
 									class="form-control"
 									id="houseNr"
-									[ngClass]="{
-										'is-invalid':
-											(form.submitted && fe['houseNr'].errors) ||
-											(errors.has('address.houseNr') && fe['houseNr'].pristine),
-									}"
+									[class.is-invalid]="
+										(form.submitted && fe['houseNr'].errors) ||
+										(errors.has('address.houseNr') && fe['houseNr'].pristine)
+									"
 								/>
 								@if (form.submitted && fe['houseNr'].errors) {
 									<div class="invalid-feedback">
@@ -305,11 +297,10 @@
 									formControlName="flatNr"
 									class="form-control"
 									id="flatNr"
-									[ngClass]="{
-										'is-invalid':
-											(form.submitted && fe['flatNr'].errors) ||
-											(errors.has('address.flatNr') && fe['flatNr'].pristine),
-									}"
+									[class.is-invalid]="
+										(form.submitted && fe['flatNr'].errors) ||
+										(errors.has('address.flatNr') && fe['flatNr'].pristine)
+									"
 								/>
 								@if (form.submitted && fe['flatNr'].errors) {
 									<div class="invalid-feedback">
@@ -337,11 +328,10 @@
 									formControlName="postcode"
 									class="form-control"
 									id="postcode"
-									[ngClass]="{
-										'is-invalid':
-											(form.submitted && fe['postcode'].errors) ||
-											(errors.has('address.postcode') && fe['postcode'].pristine),
-									}"
+									[class.is-invalid]="
+										(form.submitted && fe['postcode'].errors) ||
+										(errors.has('address.postcode') && fe['postcode'].pristine)
+									"
 								/>
 								@if (form.submitted && fe['postcode'].errors) {
 									<div class="invalid-feedback">
@@ -373,11 +363,10 @@
 									<input
 										class="form-control"
 										placeholder="yyyy-mm-dd"
-										[ngClass]="{
-											'is-invalid':
-												(form.submitted && fe['employmentDate'].errors) ||
-												(errors.has('employmentDate') && fe['employmentDate'].pristine),
-										}"
+										[class.is-invalid]="
+											(form.submitted && fe['employmentDate'].errors) ||
+											(errors.has('employmentDate') && fe['employmentDate'].pristine)
+										"
 										id="employmentDate"
 										formControlName="employmentDate"
 										ngbDatepicker
@@ -415,11 +404,10 @@
 									<input
 										class="form-control"
 										placeholder="yyyy-mm-dd"
-										[ngClass]="{
-											'is-invalid':
-												(form.submitted && fe['dismissalDate'].errors) ||
-												(errors.has('dismissalDate') && fe['dismissalDate'].pristine),
-										}"
+										[class.is-invalid]="
+											(form.submitted && fe['dismissalDate'].errors) ||
+											(errors.has('dismissalDate') && fe['dismissalDate'].pristine)
+										"
 										id="dismissalDate"
 										formControlName="dismissalDate"
 										ngbDatepicker
@@ -474,7 +462,7 @@
 								<select
 									class="form-select"
 									id="employeeWorkstation"
-									[ngClass]="{ 'is-invalid': form.submitted && fe['workstation'].errors }"
+									[class.is-invalid]="form.submitted && fe['workstation'].errors"
 									formControlName="workstation"
 								>
 									<option
@@ -509,11 +497,10 @@
 									formControlName="salary"
 									class="form-control"
 									id="salary"
-									[ngClass]="{
-										'is-invalid':
-											(form.submitted && fe['salary'].errors) ||
-											(errors.has('salary') && fe['salary'].pristine),
-									}"
+									[class.is-invalid]="
+										(form.submitted && fe['salary'].errors) ||
+										(errors.has('salary') && fe['salary'].pristine)
+									"
 								/>
 								@if (form.submitted && fe['salary'].errors) {
 									<div class="invalid-feedback">
@@ -538,7 +525,7 @@
 								<select
 									class="form-select"
 									id="restaurant"
-									[ngClass]="{ 'is-invalid': form.submitted && fe['restaurant'].errors }"
+									[class.is-invalid]="form.submitted && fe['restaurant'].errors"
 									formControlName="restaurant"
 								>
 									<option
@@ -623,7 +610,7 @@
 					<input
 						class="form-control"
 						placeholder="yyyy-mm-dd"
-						[ngClass]="{ 'is-invalid': form.submitted && fs['startShiftDate'].errors }"
+						[class.is-invalid]="form.submitted && fs['startShiftDate'].errors"
 						id="startShift"
 						formControlName="startShiftDate"
 						[minDate]="startDate"
