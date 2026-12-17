@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
 
-import { authenticationGuard } from './guard/authentication.guard';
 import { reservationGuard } from './guard/reservation.guard';
 import { restaurantGuard } from './guard/restaurant.guard';
 import { unauthenticatedGuard } from './guard/unauthenticated.guard';
@@ -18,18 +17,7 @@ import { CustomerReservationComponent } from './user-pages/reservation-page/cust
 import { DateReservationComponent } from './user-pages/reservation-page/date-reservation/date-reservation.component';
 import { ReservationComponent } from './user-pages/reservation-page/reservation/reservation.component';
 import { RestaurantPageComponent } from './user-pages/restaurant-page/restaurant-page.component';
-import { DashboardComponent } from './worker-pages/dashboard/dashboard.component';
-import { EmployeesPageComponent } from './worker-pages/employees-page/employees-page.component';
-import { InvoicesComponent } from './worker-pages/invoice-page/invoices/invoices.component';
 import { LoginPageComponent } from './worker-pages/login-page/login-page.component';
-import { MainNavComponent } from './worker-pages/main-nav/main-nav.component';
-import { MenuPageComponent } from './worker-pages/menu-page/menu-page.component';
-import { NewsPageComponent } from './worker-pages/news-page/news-page.component';
-import { OrderPageComponent } from './worker-pages/order-page/order-page.component';
-import { ReservationsComponent } from './worker-pages/reservations/reservations.component';
-import { RestaurantComponent } from './worker-pages/restaurant/restaurant.component';
-import { StatisticsPageComponent } from './worker-pages/statistics-page/statistics-page.component';
-import { SupplyPageComponent } from './worker-pages/supply-page/supply-page.component';
 
 export const routes: Routes = [
 	{
@@ -105,97 +93,7 @@ export const routes: Routes = [
 	},
 	{
 		path: 'admin',
-		component: MainNavComponent,
-		children: [
-			{
-				path: '',
-				component: DashboardComponent,
-				canActivate: [authenticationGuard],
-				data: {
-					role: ['admin', 'manager', 'waiter'],
-				},
-			},
-			{
-				path: 'dashboard',
-				component: DashboardComponent,
-				canActivate: [authenticationGuard],
-				data: {
-					role: ['admin', 'manager', 'waiter'],
-				},
-			},
-			{
-				path: 'employees',
-				component: EmployeesPageComponent,
-				canActivate: [authenticationGuard],
-				data: {
-					role: ['admin', 'manager'],
-				},
-			},
-			{
-				path: 'news',
-				component: NewsPageComponent,
-				canActivate: [authenticationGuard],
-				data: {
-					role: ['admin'],
-				},
-			},
-			{
-				path: 'menu',
-				component: MenuPageComponent,
-				canActivate: [authenticationGuard],
-				data: {
-					role: ['admin'],
-				},
-			},
-			{
-				path: 'orders',
-				component: OrderPageComponent,
-				canActivate: [authenticationGuard],
-				data: {
-					role: ['admin', 'manager', 'waiter'],
-				},
-			},
-			{
-				path: 'invoices',
-				component: InvoicesComponent,
-				canActivate: [authenticationGuard],
-				data: {
-					role: ['admin', 'manager'],
-				},
-			},
-			{
-				path: 'restaurant',
-				component: RestaurantComponent,
-				canActivate: [authenticationGuard],
-				data: {
-					role: ['admin'],
-				},
-			},
-			{
-				path: 'supply',
-				component: SupplyPageComponent,
-				canActivate: [authenticationGuard],
-				data: {
-					role: ['admin', 'manager'],
-				},
-			},
-			{
-				path: 'statistics',
-				component: StatisticsPageComponent,
-				canActivate: [authenticationGuard],
-				data: {
-					role: ['admin', 'manager'],
-				},
-			},
-			{
-				path: 'reservations',
-				component: ReservationsComponent,
-				canActivate: [authenticationGuard],
-				data: {
-					role: ['admin', 'manager'],
-				},
-			},
-		],
+		loadChildren: () => import('./worker-pages/worker.routes').then((file) => file.workerRoutes),
 	},
 	{
 		path: '**',

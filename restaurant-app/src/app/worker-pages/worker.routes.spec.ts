@@ -1,5 +1,5 @@
-import { routes } from './app.routes';
-import { authenticationGuard } from './guard/authentication.guard';
+import { authenticationGuard } from '../guard/authentication.guard';
+import { workerRoutes } from './worker.routes';
 
 /** Each worker page and the roles that may open it, as the side menu offers them. */
 const WORKER_PAGES: Record<string, string[]> = {
@@ -18,7 +18,7 @@ const WORKER_PAGES: Record<string, string[]> = {
 
 describe('Worker page routes', () => {
 	it('guard every worker page by login and allow exactly its roles', () => {
-		const workerPages = routes.find((route) => route.path === 'admin')?.children ?? [];
+		const workerPages = workerRoutes[0]?.children ?? [];
 
 		const access = Object.fromEntries(
 			workerPages.map((page) => [
