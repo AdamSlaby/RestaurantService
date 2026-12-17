@@ -3,6 +3,9 @@ spring:
     name: NEWS-SERVICE
   profiles:
     active: dev
+  jackson:
+    deserialization:
+      fail-on-null-for-primitives: false
   mvc:
     static-path-pattern: /image/**
   servlet:
