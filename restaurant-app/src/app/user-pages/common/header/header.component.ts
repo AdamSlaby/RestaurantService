@@ -1,8 +1,13 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
-import { NgbCollapse } from '@ng-bootstrap/ng-bootstrap/collapse';
-import { NgbDropdown, NgbDropdownToggle, NgbDropdownMenu, NgbDropdownItem } from '@ng-bootstrap/ng-bootstrap/dropdown';
+import {
+	NgbCollapse,
+	NgbDropdown,
+	NgbDropdownToggle,
+	NgbDropdownMenu,
+	NgbDropdownItem,
+} from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
 	selector: 'app-header',

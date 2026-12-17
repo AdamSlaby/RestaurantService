@@ -36,7 +36,7 @@ import {
 	NgbDropdownMenu,
 	NgbDropdownButtonItem,
 	NgbDropdownItem,
-} from '@ng-bootstrap/ng-bootstrap/dropdown';
+} from '@ng-bootstrap/ng-bootstrap';
 import { of, Subscription } from 'rxjs';
 import { catchError, startWith, switchMap } from 'rxjs/operators';
 

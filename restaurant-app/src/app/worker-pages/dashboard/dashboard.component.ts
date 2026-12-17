@@ -19,8 +19,7 @@ import {
 	faCoins,
 	faHourglassStart,
 } from '@fortawesome/free-solid-svg-icons';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap/tooltip';
+import { NgbModal, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { LineChartModule } from '@swimlane/ngx-charts';
 
 import { OrderService } from 'src/app/service/order.service';

@@ -5,8 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faUserGroup, faCalendar, faClock } from '@fortawesome/free-solid-svg-icons';
-import { NgbCalendar, NgbDate, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
-import { NgbDatepicker } from '@ng-bootstrap/ng-bootstrap/datepicker';
+import { NgbCalendar, NgbDate, NgbDateStruct, NgbDatepicker } from '@ng-bootstrap/ng-bootstrap';
 
 import { AvailableHour } from 'src/app/model/reservation/available-hours';
 import { ReservationService } from 'src/app/service/reservation.service';

@@ -4,8 +4,8 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faMagnifyingGlass, faXmark } from '@fortawesome/free-solid-svg-icons';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import {
+	NgbModal,
 	NgbNav,
 	NgbNavItem,
 	NgbNavItemRole,
@@ -13,7 +13,7 @@ import {
 	NgbNavLinkBase,
 	NgbNavContent,
 	NgbNavOutlet,
-} from '@ng-bootstrap/ng-bootstrap/nav';
+} from '@ng-bootstrap/ng-bootstrap';
 
 import { DishOrderView } from '../../../model/dish/dish-order-view';
 import { BasketService } from '../../../service/basket.service';

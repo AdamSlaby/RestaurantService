@@ -4,9 +4,7 @@ import { UntypedFormBuilder, NgForm, Validators, ReactiveFormsModule, FormsModul
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faFileInvoice, faXmark, faPlus } from '@fortawesome/free-solid-svg-icons';
-import { NgbDateAdapter } from '@ng-bootstrap/ng-bootstrap';
-import { NgbInputDatepicker } from '@ng-bootstrap/ng-bootstrap/datepicker';
-import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap/tooltip';
+import { NgbDateAdapter, NgbInputDatepicker, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 
 import { Good } from 'src/app/model/invoice/good';
 import { Invoice } from 'src/app/model/invoice/invoice';

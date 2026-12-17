@@ -4,10 +4,14 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faEye, faPenToSquare, faPlus, faXmark } from '@fortawesome/free-solid-svg-icons';
-import { NgbDateAdapter, NgbDateStruct, NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { NgbInputDatepicker } from '@ng-bootstrap/ng-bootstrap/datepicker';
-import { NgbPagination } from '@ng-bootstrap/ng-bootstrap/pagination';
-import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap/tooltip';
+import {
+	NgbDateAdapter,
+	NgbDateStruct,
+	NgbModal,
+	NgbInputDatepicker,
+	NgbPagination,
+	NgbTooltip,
+} from '@ng-bootstrap/ng-bootstrap';
 
 import { NgbDateToDateAdapter } from 'src/app/adapter/datepicker-date-adapter';
 import { NewsFilters } from 'src/app/model/news/news-filters';

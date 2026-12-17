@@ -4,8 +4,7 @@ import { UntypedFormBuilder, NgForm, Validators, ReactiveFormsModule, FormsModul
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faInfo, faMinus, faPenToSquare, faPlus } from '@fortawesome/free-solid-svg-icons';
-import { NgbTimeAdapter } from '@ng-bootstrap/ng-bootstrap';
-import { NgbTimepicker } from '@ng-bootstrap/ng-bootstrap/timepicker';
+import { NgbTimeAdapter, NgbTimepicker } from '@ng-bootstrap/ng-bootstrap';
 
 import { NgbTimeDateAdapter } from '../../adapter/timepicker-adapter';
 import { RegexPattern } from '../../model/regex-pattern';

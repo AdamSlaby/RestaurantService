@@ -4,7 +4,7 @@ import { UntypedFormBuilder, NgForm, Validators, ReactiveFormsModule, FormsModul
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCartShopping, faXmark } from '@fortawesome/free-solid-svg-icons';
-import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap/tooltip';
+import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 
 import { MealService } from 'src/app/service/meal.service';
 import { OrderService } from 'src/app/service/order.service';

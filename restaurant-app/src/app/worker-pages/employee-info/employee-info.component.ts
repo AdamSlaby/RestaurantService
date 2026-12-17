@@ -8,9 +8,15 @@ import { FullCalendarComponent, FullCalendarModule } from '@fullcalendar/angular
 import { CalendarOptions } from '@fullcalendar/core';
 import plLocale from '@fullcalendar/core/locales/pl';
 import timeGridPlugin from '@fullcalendar/timegrid';
-import { NgbCalendar, NgbDate, NgbDateStruct, NgbModal, NgbTimeStruct } from '@ng-bootstrap/ng-bootstrap';
-import { NgbInputDatepicker } from '@ng-bootstrap/ng-bootstrap/datepicker';
-import { NgbTimepicker } from '@ng-bootstrap/ng-bootstrap/timepicker';
+import {
+	NgbCalendar,
+	NgbDate,
+	NgbDateStruct,
+	NgbModal,
+	NgbTimeStruct,
+	NgbInputDatepicker,
+	NgbTimepicker,
+} from '@ng-bootstrap/ng-bootstrap';
 
 import { ScheduleInfo } from 'src/app/model/schedule/schedule-info';
 

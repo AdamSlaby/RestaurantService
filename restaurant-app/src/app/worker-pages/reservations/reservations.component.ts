@@ -4,9 +4,7 @@ import { UntypedFormBuilder, ReactiveFormsModule, FormsModule } from '@angular/f
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faXmark, faEye, faPenToSquare, faSearch } from '@fortawesome/free-solid-svg-icons';
-import { NgbDateAdapter, NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { NgbInputDatepicker } from '@ng-bootstrap/ng-bootstrap/datepicker';
-import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap/tooltip';
+import { NgbDateAdapter, NgbModal, NgbInputDatepicker, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 
 import { ReservationService } from 'src/app/service/reservation.service';
 

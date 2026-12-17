@@ -4,9 +4,7 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faEye, faPenToSquare, faUserPlus, faXmark } from '@fortawesome/free-solid-svg-icons';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { NgbPagination } from '@ng-bootstrap/ng-bootstrap/pagination';
-import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap/tooltip';
+import { NgbModal, NgbPagination, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 
 import { NgbdSortableHeaderDirective } from '../../directive/ngbd-sortable-header.directive';
 import { EmployeeFilters } from '../../model/employee/employee-filters';

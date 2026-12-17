@@ -4,8 +4,8 @@ import { UntypedFormBuilder, Validators, ReactiveFormsModule, FormsModule } from
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faEye, faMinus, faPenToSquare, faPlus, faXmark } from '@fortawesome/free-solid-svg-icons';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import {
+	NgbModal,
 	NgbAccordionDirective,
 	NgbAccordionItem,
 	NgbAccordionHeader,
@@ -13,10 +13,10 @@ import {
 	NgbAccordionButton,
 	NgbAccordionCollapse,
 	NgbAccordionBody,
-} from '@ng-bootstrap/ng-bootstrap/accordion';
-import { NgbCollapse } from '@ng-bootstrap/ng-bootstrap/collapse';
-import { NgbPagination } from '@ng-bootstrap/ng-bootstrap/pagination';
-import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap/tooltip';
+	NgbCollapse,
+	NgbPagination,
+	NgbTooltip,
+} from '@ng-bootstrap/ng-bootstrap';
 
 import { NgbdSortableHeaderDirective } from 'src/app/directive/ngbd-sortable-header.directive';
 import { Ingredient } from 'src/app/model/meal/ingredient';

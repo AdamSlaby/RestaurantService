@@ -4,8 +4,7 @@ import { UntypedFormBuilder, Validators, ReactiveFormsModule, FormsModule } from
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faSearch, faCheck } from '@fortawesome/free-solid-svg-icons';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap/tooltip';
+import { NgbModal, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 
 import { IngredientService } from 'src/app/service/ingredient.service';
 import { SupplyService } from 'src/app/service/supply.service';
