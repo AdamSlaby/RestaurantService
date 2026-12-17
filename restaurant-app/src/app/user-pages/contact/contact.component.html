@@ -28,7 +28,7 @@
 					{{ restaurantInfo.email }}
 				</span>
 				<span class="d-block text-black fw-bold">Godziny otwarcia:</span>
-				@for (hour of restaurantInfo.openingHours; track hour) {
+				@for (hour of restaurantInfo.openingHours; track hour.hourId) {
 					<span class="d-block text-black text-capitalize fw-light py-1">
 						<span class="fw-normal">{{ hour.weekDayNr | day }}</span>: {{ hour.fromHour | date: 'HH:mm' }} -
 						{{ hour.toHour | date: 'HH:mm' }}

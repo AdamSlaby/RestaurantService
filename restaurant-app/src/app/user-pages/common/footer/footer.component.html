@@ -11,7 +11,7 @@
 		@if (restaurantInfo) {
 			<div class="col-xl-2 me-lg-5">
 				<span class="d-flex text-uppercase text-light pt-4 mb-3" style="font-size: 18px">godziny otwarcia</span>
-				@for (hour of restaurantInfo.openingHours; track hour) {
+				@for (hour of restaurantInfo.openingHours; track hour.hourId) {
 					<div class="d-inline-block text-black text-capitalize">{{ hour.weekDayNr | day }}</div>
 					<div class="d-inline-block text-white float-end me-5">
 						{{ hour.fromHour | date: 'HH:mm' }} -

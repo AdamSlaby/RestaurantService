@@ -83,7 +83,7 @@
 					</thead>
 					@if (orderList) {
 						<tbody>
-							@for (order of orderList.orders; track order) {
+							@for (order of orderList.orders; track order.id) {
 								<tr>
 									<th scope="row">{{ order.id }}</th>
 									<td>{{ order.type }}</td>

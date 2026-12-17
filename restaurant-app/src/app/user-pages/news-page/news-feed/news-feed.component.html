@@ -1,6 +1,6 @@
 @if (newsFeed) {
 	<div class="row">
-		@for (news of newsFeed; track news; let i = $index) {
+		@for (news of newsFeed; track news.newsId; let i = $index) {
 			<div id="news-{{ i }}" class="d-flex col-lg-6 offset-lg-3 my-5 mb-3 border-bottom pb-5">
 				<div class="col-4">
 					<img class="img-fluid" src="{{ news.imageUrl }}" alt="" />

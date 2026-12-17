@@ -69,7 +69,7 @@
 						</tr>
 					</thead>
 					<tbody>
-						@for (news of newsList?.news; track news) {
+						@for (news of newsList?.news; track news.id) {
 							<tr>
 								<th scope="row">{{ news.id }}</th>
 								<td>{{ news.employeeId }}</td>

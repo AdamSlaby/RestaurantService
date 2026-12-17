@@ -25,7 +25,7 @@
 					<option disabled hidden [selected]="chosenWorkstation === null" [ngValue]="null">
 						Wybierz stanowisko pracy
 					</option>
-					@for (workstation of workstations; track workstation) {
+					@for (workstation of workstations; track workstation.id) {
 						<option [ngValue]="workstation.id">
 							{{ workstation.name }}
 						</option>
@@ -65,7 +65,7 @@
 					</thead>
 					@if (employeesList) {
 						<tbody>
-							@for (employee of employeesList.employees; track employee) {
+							@for (employee of employeesList.employees; track employee.id) {
 								<tr>
 									<th scope="row">{{ employee.id }}</th>
 									<td>{{ employee.surname }}</td>

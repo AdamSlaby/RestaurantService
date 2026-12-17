@@ -13,7 +13,7 @@
 			<div class="mb-3">
 				<select class="form-select" [(ngModel)]="chosenType" aria-label="Typ">
 					<option disabled hidden [selected]="chosenType === null" [ngValue]="null">Wybierz typ</option>
-					@for (type of types; track type) {
+					@for (type of types; track type.id) {
 						<option [ngValue]="type.id">{{ type.name.toString() }}</option>
 					}
 				</select>
@@ -55,7 +55,7 @@
 					</thead>
 					@if (mealList) {
 						<tbody>
-							@for (meal of mealList.meals; track meal) {
+							@for (meal of mealList.meals; track meal.id) {
 								<tr>
 									<th scope="row">{{ meal.id }}</th>
 									<td>{{ meal.type.toString() }}</td>
@@ -121,7 +121,7 @@
 			<h4 class="text-center">Menu zimowe</h4>
 			@if (menus && types) {
 				<div ngbAccordion>
-					@for (type of types; track type; let i = $index) {
+					@for (type of types; track type.id; let i = $index) {
 						<div ngbAccordionItem [collapsed]="i !== 0">
 							<div ngbAccordionHeader>
 								<button ngbAccordionButton>{{ type.name }}</button>
@@ -131,7 +131,7 @@
 									<ng-template>
 										@for (
 											dish of getMenuBySeason(season.WINTER.toString()).mealMap.get(type.name);
-											track dish
+											track dish.id
 										) {
 											<div class="pb-2">
 												<button
@@ -183,7 +183,7 @@
 			<h4 class="text-center">Menu wiosenne</h4>
 			@if (menus && types) {
 				<div ngbAccordion>
-					@for (type of types; track type; let i = $index) {
+					@for (type of types; track type.id; let i = $index) {
 						<div ngbAccordionItem>
 							<div ngbAccordionHeader>
 								<button ngbAccordionButton>{{ type.name }}</button>
@@ -193,7 +193,7 @@
 									<ng-template>
 										@for (
 											dish of getMenuBySeason(season.SPRING.toString()).mealMap.get(type.name);
-											track dish
+											track dish.id
 										) {
 											<div class="pb-2">
 												<button
@@ -245,7 +245,7 @@
 			<h4 class="text-center">Menu letnie</h4>
 			@if (menus && types) {
 				<div ngbAccordion>
-					@for (type of types; track type; let i = $index) {
+					@for (type of types; track type.id; let i = $index) {
 						<div ngbAccordionItem>
 							<div ngbAccordionHeader>
 								<button ngbAccordionButton>{{ type.name }}</button>
@@ -255,7 +255,7 @@
 									<ng-template>
 										@for (
 											dish of getMenuBySeason(season.SUMMER.toString()).mealMap.get(type.name);
-											track dish
+											track dish.id
 										) {
 											<div class="pb-2">
 												<button
@@ -307,7 +307,7 @@
 			<h4 class="text-center">Menu jesienne</h4>
 			@if (menus && types) {
 				<div ngbAccordion>
-					@for (type of types; track type; let i = $index) {
+					@for (type of types; track type.id; let i = $index) {
 						<div ngbAccordionItem>
 							<div ngbAccordionHeader>
 								<button ngbAccordionButton>{{ type.name }}</button>
@@ -317,7 +317,7 @@
 									<ng-template>
 										@for (
 											dish of getMenuBySeason(season.AUTUMN.toString()).mealMap.get(type.name);
-											track dish
+											track dish.id
 										) {
 											<div class="pb-2">
 												<button
@@ -387,7 +387,7 @@
 		<button type="button" class="btn-close" aria-label="Zamknij" (click)="modal.dismiss()"></button>
 	</div>
 	<div class="modal-body">
-		@for (type of types; track type; let i = $index) {
+		@for (type of types; track type.id; let i = $index) {
 			<div class="input-group mb-2">
 				<input
 					[(ngModel)]="type.name"
@@ -469,7 +469,7 @@
 					>
 						Wybierz typ posiłku
 					</option>
-					@for (type of types; track type) {
+					@for (type of types; track type.id) {
 						<option [ngValue]="type.id">{{ type.name.toString() }}</option>
 					}
 				</select>
@@ -579,7 +579,7 @@
 
 			<h5>Składniki:</h5>
 			@if (this.chosenMealId !== -1) {
-				@for (ingredient of meal?.ingredients; track ingredient; let i = $index) {
+				@for (ingredient of meal?.ingredients; track ingredient.id; let i = $index) {
 					<div class="form-group mb-3">
 						<div class="input-group">
 							<button
@@ -600,7 +600,7 @@
 								list="ingredients"
 							/>
 							<datalist id="ingredients">
-								@for (ingredientInfo of ingredients; track ingredientInfo) {
+								@for (ingredientInfo of ingredients; track ingredientInfo.id) {
 									<option>{{ ingredientInfo.name }}</option>
 								}
 							</datalist>
@@ -630,7 +630,7 @@
 								<option disabled hidden [selected]="ingredient.unit === null" [ngValue]="null">
 									Wybierz miarę
 								</option>
-								@for (unit of units; track unit) {
+								@for (unit of units; track unit.id) {
 									<option [ngValue]="unit.id">{{ unit.name }}</option>
 								}
 							</select>
@@ -675,7 +675,7 @@
 							list="newIngredients"
 						/>
 						<datalist id="newIngredients">
-							@for (ingredientInfo of ingredients; track ingredientInfo) {
+							@for (ingredientInfo of ingredients; track ingredientInfo.id) {
 								<option>{{ ingredientInfo.name }}</option>
 							}
 						</datalist>
@@ -713,7 +713,7 @@
 							<option disabled hidden [selected]="ingredient.unit === null" [ngValue]="null">
 								Wybierz miarę
 							</option>
-							@for (unit of units; track unit) {
+							@for (unit of units; track unit.id) {
 								<option [ngValue]="unit">{{ unit.name }}</option>
 							}
 						</select>

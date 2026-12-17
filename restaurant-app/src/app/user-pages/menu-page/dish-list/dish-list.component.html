@@ -1,5 +1,5 @@
 <ul class="dots mx-auto" [class.padding]="showBest">
-	@for (dish of dishes; track dish) {
+	@for (dish of dishes; track dish.id) {
 		<li class="position-relative" [class.best-dish]="dish.best && showBest">
 			<span class="text-uppercase mb-2" style="font-family: 'Lato', sans-serif">{{ dish.name }}</span>
 			<span>{{ dish.price | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}</span>

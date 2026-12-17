@@ -161,7 +161,7 @@
 						</tr>
 					</thead>
 					<tbody>
-						@for (dish of dishes; track dish; let j = $index) {
+						@for (dish of dishes; track dish.id; let j = $index) {
 							@for (info of dish.dishesInfo; track info; let i = $index) {
 								<tr>
 									@if (i === 0) {

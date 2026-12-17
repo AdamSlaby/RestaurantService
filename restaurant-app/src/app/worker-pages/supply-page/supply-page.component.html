@@ -41,7 +41,7 @@
 							</tr>
 						</thead>
 						<tbody>
-							@for (supply of suppliesCopy; track supply; let i = $index) {
+							@for (supply of suppliesCopy; track supply.ingredientId; let i = $index) {
 								<tr>
 									<th scope="row">{{ supply.ingredientId }}</th>
 									<td>{{ supply.ingredientName }}</td>
@@ -68,7 +68,7 @@
 											(ngModelChange)="clearSaveMark()"
 											[attr.aria-label]="'Jednostka miary: ' + supply.ingredientName"
 										>
-											@for (unit of units; track unit) {
+											@for (unit of units; track unit.id) {
 												<option [ngValue]="unit.id">{{ unit.name }}</option>
 											}
 										</select>
@@ -162,7 +162,7 @@
 						}"
 					>
 						<option hidden disabled [ngValue]="null">Wybierz jednostkę miary</option>
-						@for (unit of units; track unit) {
+						@for (unit of units; track unit.id) {
 							<option [ngValue]="unit.id">{{ unit.name }}</option>
 						}
 					</select>

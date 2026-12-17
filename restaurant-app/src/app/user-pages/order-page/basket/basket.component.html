@@ -1,5 +1,5 @@
 <h4 class="text-grey pb-3 border-bottom text-center">Zamówienie</h4>
-@for (order of basket | keyvalue; track order) {
+@for (order of basket | keyvalue; track order.key) {
 	<div class="py-3 border-bottom">
 		<div class="pb-2">
 			<span class="float-start pe-2">{{ order.value.amount }}x</span>

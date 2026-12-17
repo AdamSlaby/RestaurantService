@@ -742,7 +742,7 @@
 											[ngClass]="{ 'is-invalid': errors.has('goods[' + i + '].ingredientId') }"
 										/>
 										<datalist [id]="'ingredients-' + i">
-											@for (ingredientInfo of ingredients | keyvalue; track ingredientInfo) {
+											@for (ingredientInfo of ingredients | keyvalue; track ingredientInfo.key) {
 												<option [value]="ingredientInfo.value">
 													{{ ingredientInfo.value }}
 												</option>
@@ -779,7 +779,7 @@
 											[ngClass]="{ 'is-invalid': errors.has('goods[' + i + '].unitId') }"
 										>
 											<option disabled hidden [ngValue]="-1">Wybierz jednostkę</option>
-											@for (unit of units; track unit) {
+											@for (unit of units; track unit.id) {
 												<option [ngValue]="unit.id">
 													{{ unit.name }}
 												</option>

@@ -490,7 +490,7 @@
 											list="dishes"
 										/>
 										<datalist id="dishes">
-											@for (dish of dishes; track dish) {
+											@for (dish of dishes; track dish.id) {
 												<option [value]="dish.id">
 													{{ dish.name }}
 												</option>
@@ -698,7 +698,7 @@
 											list="_dishes"
 										/>
 										<datalist id="_dishes">
-											@for (dish of dishes; track dish) {
+											@for (dish of dishes; track dish.id) {
 												<option [value]="dish.id">
 													{{ dish.name }}
 												</option>

@@ -76,7 +76,7 @@
 							</tr>
 						</thead>
 						<tbody>
-							@for (reservation of reservationsCopy; track reservation) {
+							@for (reservation of reservationsCopy; track reservation.id) {
 								<tr>
 									<th scope="row">{{ reservation.id }}</th>
 									<td>{{ reservation.tableIds.join(', ') }}</td>
