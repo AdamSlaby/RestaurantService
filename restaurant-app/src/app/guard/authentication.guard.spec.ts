@@ -102,6 +102,6 @@ describe('Login page access', () => {
 	it('shows the login form even when no restaurant was chosen on the public site', async () => {
 		await renderApp('/login', { restaurantId: null });
 
-		expect(screen.queryByRole('button', { name: 'Zaloguj się' })).not.toBeNull();
+		expect(screen.queryByRole('button', { name: 'Zaloguj się' })).toBeInTheDocument();
 	});
 });

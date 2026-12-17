@@ -293,7 +293,7 @@ describe('Employee details', () => {
 
 		await openEmployeeDetails(user);
 
-		expect(screen.queryByRole('button', { name: 'Zamknij informacje o pracowniku' })).not.toBeNull();
+		expect(screen.queryByRole('button', { name: 'Zamknij informacje o pracowniku' })).toBeInTheDocument();
 	});
 
 	it('names the date-picker buttons after their fields', async () => {
@@ -301,8 +301,8 @@ describe('Employee details', () => {
 
 		await openEmployeeDetails(user);
 
-		expect(screen.queryByRole('button', { name: 'Wybierz datę zatrudnienia' })).not.toBeNull();
-		expect(screen.queryByRole('button', { name: 'Wybierz datę zwolnienia' })).not.toBeNull();
+		expect(screen.queryByRole('button', { name: 'Wybierz datę zatrudnienia' })).toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Wybierz datę zwolnienia' })).toBeInTheDocument();
 	});
 
 	it('names the active-employee choice, and the dismissal date only by its own label', async () => {
@@ -313,7 +313,7 @@ describe('Employee details', () => {
 		const choice = within(screen.getByRole('radiogroup', { name: 'Pracownik aktywny:' }));
 
 		expect(choice.getAllByRole('radio').length).toBe(2);
-		expect(screen.queryByRole('textbox', { name: 'Data zwolnienia:' })).not.toBeNull();
+		expect(screen.queryByRole('textbox', { name: 'Data zwolnienia:' })).toBeInTheDocument();
 	});
 
 	it('names the workstation and restaurant lists by their labels', async () => {
@@ -321,8 +321,8 @@ describe('Employee details', () => {
 
 		await openEmployeeDetails(user);
 
-		expect(screen.queryByRole('combobox', { name: 'Stanowisko pracy:' })).not.toBeNull();
-		expect(screen.queryByRole('combobox', { name: 'Miejsce pracy:' })).not.toBeNull();
+		expect(screen.queryByRole('combobox', { name: 'Stanowisko pracy:' })).toBeInTheDocument();
+		expect(screen.queryByRole('combobox', { name: 'Miejsce pracy:' })).toBeInTheDocument();
 	});
 
 	it("names a shift's edit and remove buttons after its hours", async () => {
@@ -335,8 +335,8 @@ describe('Employee details', () => {
 			}),
 		);
 
-		expect(screen.queryByRole('button', { name: 'Edytuj godziny pracy: 10:00 - 18:00' })).not.toBeNull();
-		expect(screen.queryByRole('button', { name: 'Usuń godziny pracy: 10:00 - 18:00' })).not.toBeNull();
+		expect(screen.queryByRole('button', { name: 'Edytuj godziny pracy: 10:00 - 18:00' })).toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Usuń godziny pracy: 10:00 - 18:00' })).toBeInTheDocument();
 	});
 
 	it("names the shift dialog's date button and time pickers", async () => {
@@ -348,9 +348,9 @@ describe('Employee details', () => {
 
 		const dialog = within(screen.getByRole('dialog'));
 
-		expect(dialog.queryByRole('button', { name: 'Wybierz datę rozpoczęcia' })).not.toBeNull();
-		expect(dialog.queryByRole('group', { name: 'Godzina rozpoczęcia pracy' })).not.toBeNull();
-		expect(dialog.queryByRole('group', { name: 'Godzina zakończenia pracy' })).not.toBeNull();
+		expect(dialog.queryByRole('button', { name: 'Wybierz datę rozpoczęcia' })).toBeInTheDocument();
+		expect(dialog.queryByRole('group', { name: 'Godzina rozpoczęcia pracy' })).toBeInTheDocument();
+		expect(dialog.queryByRole('group', { name: 'Godzina zakończenia pracy' })).toBeInTheDocument();
 	});
 
 	it("fills the form with the employee's details", async () => {
@@ -399,7 +399,7 @@ describe('Employee details', () => {
 			workstation: 'Kucharz',
 			restaurant: 'Warszawa, ul Nowy Świat',
 		});
-		expect(screen.queryByRole('radio', { name: 'TAK', checked: true })).not.toBeNull();
+		expect(screen.queryByRole('radio', { name: 'TAK', checked: true })).toBeInTheDocument();
 	});
 
 	it('shows the employment and dismissal days the backend sends', async () => {
@@ -434,7 +434,7 @@ describe('Employee details', () => {
 
 		await openEmployeeDetails(user, anEmployeeInfo({ active: false, dismissalDate: '2025-06-30' }));
 
-		expect(screen.queryByRole('radio', { name: 'NIE', checked: true })).not.toBeNull();
+		expect(screen.queryByRole('radio', { name: 'NIE', checked: true })).toBeInTheDocument();
 	});
 
 	it('keeps an inactive employee inactive when other details are saved', async () => {
@@ -461,7 +461,7 @@ describe('Employee details', () => {
 			await retype(user, LABELS[rule.field], rule.value);
 			await save(user, backend);
 
-			expect(screen.queryByText(rule.message)).not.toBeNull();
+			expect(screen.queryByText(rule.message)).toBeInTheDocument();
 			expect(backend.requests('PUT', UPDATE_EMPLOYEE)).toEqual([]);
 		});
 	});
@@ -474,7 +474,7 @@ describe('Employee details', () => {
 		await choose(user, 'Miejsce pracy:', 'Kraków, ul Floriańska');
 		await save(user, backend);
 
-		expect(screen.queryByText('Stanowisko pracy jest wymagane')).not.toBeNull();
+		expect(screen.queryByText('Stanowisko pracy jest wymagane')).toBeInTheDocument();
 		expect(backend.requests('POST', ADD_EMPLOYEE)).toEqual([]);
 	});
 
@@ -486,7 +486,7 @@ describe('Employee details', () => {
 		await choose(user, 'Stanowisko pracy:', 'Kucharz');
 		await save(user, backend);
 
-		expect(screen.queryByText('Miejsce pracy jest wymagane')).not.toBeNull();
+		expect(screen.queryByText('Miejsce pracy jest wymagane')).toBeInTheDocument();
 		expect(backend.requests('POST', ADD_EMPLOYEE)).toEqual([]);
 	});
 
@@ -530,7 +530,7 @@ describe('Employee details', () => {
 		await choose(user, 'Miejsce pracy:', 'Kraków, ul Floriańska');
 		await save(user, backend);
 
-		expect(screen.queryByText('Username: anowak Password: Haslo-123')).not.toBeNull();
+		expect(screen.queryByText('Username: anowak Password: Haslo-123')).toBeInTheDocument();
 	});
 
 	it("sends an existing employee's changed details to the backend", async () => {
@@ -573,7 +573,7 @@ describe('Employee details', () => {
 		await retype(user, 'Nazwisko', 'Nowak');
 		await save(user, backend);
 
-		expect(screen.queryByText('Dane zostały zaktualizowane')).not.toBeNull();
+		expect(screen.queryByText('Dane zostały zaktualizowane')).toBeInTheDocument();
 	});
 
 	it("shows the backend's message under the field it rejects", async () => {
@@ -584,7 +584,7 @@ describe('Employee details', () => {
 
 		await save(user, backend);
 
-		expect(screen.queryByText('Podany numer konta bankowego jest nieprawidłowy')).not.toBeNull();
+		expect(screen.queryByText('Podany numer konta bankowego jest nieprawidłowy')).toBeInTheDocument();
 	});
 
 	it('shows the form error and no confirmation when the backend rejects the employee', async () => {
@@ -597,8 +597,8 @@ describe('Employee details', () => {
 
 		await save(user, backend);
 
-		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeNull();
-		expect(screen.queryByText('Dane zostały zaktualizowane')).toBeNull();
+		expect(screen.queryByText('Formularz zawiera błędy')).toBeInTheDocument();
+		expect(screen.queryByText('Dane zostały zaktualizowane')).not.toBeInTheDocument();
 	});
 
 	it("shows the backend's message under the PESEL when the backend rejects it", async () => {
@@ -609,7 +609,7 @@ describe('Employee details', () => {
 
 		await save(user, backend);
 
-		expect(screen.queryByText('Podany pesel jest nieprawidłowy')).not.toBeNull();
+		expect(screen.queryByText('Podany pesel jest nieprawidłowy')).toBeInTheDocument();
 	});
 
 	it("shows the backend's message under the first name when the backend rejects it", async () => {
@@ -620,7 +620,7 @@ describe('Employee details', () => {
 
 		await save(user, backend);
 
-		expect(screen.queryByText('Podane imię jest nieprawidłowe')).not.toBeNull();
+		expect(screen.queryByText('Podane imię jest nieprawidłowe')).toBeInTheDocument();
 	});
 
 	it('closes the details and keeps the employees list', async () => {
@@ -630,8 +630,8 @@ describe('Employee details', () => {
 
 		await user.click(screen.getByRole('button', { name: 'Zamknij informacje o pracowniku' }));
 
-		expect(screen.queryByRole('heading', { name: 'Informacje na temat pracownika' })).toBeNull();
-		expect(screen.queryByRole('heading', { name: 'Lista pracowników' })).not.toBeNull();
+		expect(screen.queryByRole('heading', { name: 'Informacje na temat pracownika' })).not.toBeInTheDocument();
+		expect(screen.queryByRole('heading', { name: 'Lista pracowników' })).toBeInTheDocument();
 	});
 });
 
@@ -669,7 +669,7 @@ describe('Employee schedule', () => {
 		await user.click(screen.getByRole('button', { name: 'Dodaj godziny pracy' }));
 		await submitShift(user, backend, { date: TODAY, start: '08:00', end: '12:30' });
 
-		expect(screen.queryByRole('button', { name: 'Edytuj godziny pracy: 8:00 - 12:30' })).not.toBeNull();
+		expect(screen.queryByRole('button', { name: 'Edytuj godziny pracy: 8:00 - 12:30' })).toBeInTheDocument();
 	});
 
 	it('closes the shift dialog once the shift is added', async () => {
@@ -683,8 +683,8 @@ describe('Employee schedule', () => {
 		await user.click(screen.getByRole('button', { name: 'Dodaj godziny pracy' }));
 		await submitShift(user, backend, { date: TODAY, start: '08:00', end: '12:30' });
 
-		expect(screen.queryByRole('dialog')).toBeNull();
-		expect(screen.queryByRole('button', { name: 'Dodaj godziny pracy' })).not.toBeNull();
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Dodaj godziny pracy' })).toBeInTheDocument();
 	});
 
 	SHIFT_RULES.forEach((rule) => {
@@ -695,7 +695,7 @@ describe('Employee schedule', () => {
 			await user.click(screen.getByRole('button', { name: 'Dodaj godziny pracy' }));
 			await submitShift(user, backend, rule.values);
 
-			expect(shiftDialog().queryByText(rule.message)).not.toBeNull();
+			expect(shiftDialog().queryByText(rule.message)).toBeInTheDocument();
 			expect(backend.requests('POST', ADD_SHIFT)).toEqual([]);
 		});
 	});
@@ -709,7 +709,7 @@ describe('Employee schedule', () => {
 		await user.click(screen.getByRole('button', { name: 'Dodaj godziny pracy' }));
 		await submitShift(user, backend, { date: TODAY, start: '08:00', end: '12:30' });
 
-		expect(shiftDialog().queryByText(SHIFT_TAKEN)).not.toBeNull();
+		expect(shiftDialog().queryByText(SHIFT_TAKEN)).toBeInTheDocument();
 	});
 
 	it("shows a rejected shift's form error only in the dialog", async () => {
@@ -721,7 +721,7 @@ describe('Employee schedule', () => {
 		await user.click(screen.getByRole('button', { name: 'Dodaj godziny pracy' }));
 		await submitShift(user, backend, { date: TODAY, start: '08:00', end: '12:30' });
 
-		expect(shiftDialog().queryByText('Formularz zawiera błędy')).not.toBeNull();
+		expect(shiftDialog().queryByText('Formularz zawiera błędy')).toBeInTheDocument();
 		expect(screen.getAllByText('Formularz zawiera błędy').length).toBe(1);
 	});
 
@@ -734,8 +734,8 @@ describe('Employee schedule', () => {
 		await save(user, backend);
 		await user.click(screen.getByRole('button', { name: 'Dodaj godziny pracy' }));
 
-		expect(shiftDialog().queryByRole('heading', { name: 'Dodaj/Zmień godziny pracy' })).not.toBeNull();
-		expect(shiftDialog().queryByText('Formularz zawiera błędy')).toBeNull();
+		expect(shiftDialog().queryByRole('heading', { name: 'Dodaj/Zmień godziny pracy' })).toBeInTheDocument();
+		expect(shiftDialog().queryByText('Formularz zawiera błędy')).not.toBeInTheDocument();
 	});
 
 	it("opens the edit dialog with the shift's date and hours", async () => {
@@ -788,8 +788,8 @@ describe('Employee schedule', () => {
 		await user.click(screen.getByRole('button', { name: 'Edytuj godziny pracy: 10:00 - 18:00' }));
 		await submitShift(user, backend, { date: '', start: '', end: '20:00' });
 
-		expect(screen.queryByRole('button', { name: 'Edytuj godziny pracy: 10:00 - 20:00' })).not.toBeNull();
-		expect(screen.queryByRole('button', { name: 'Edytuj godziny pracy: 10:00 - 18:00' })).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Edytuj godziny pracy: 10:00 - 20:00' })).toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Edytuj godziny pracy: 10:00 - 18:00' })).not.toBeInTheDocument();
 	});
 
 	it('asks the backend to remove the shift', async () => {
@@ -813,8 +813,8 @@ describe('Employee schedule', () => {
 		await user.click(screen.getByRole('button', { name: 'Usuń godziny pracy: 10:00 - 18:00' }));
 		await backend.settled();
 
-		expect(screen.queryByRole('button', { name: 'Usuń godziny pracy: 10:00 - 18:00' })).toBeNull();
-		expect(screen.queryByRole('button', { name: 'Dodaj godziny pracy' })).not.toBeNull();
+		expect(screen.queryByRole('button', { name: 'Usuń godziny pracy: 10:00 - 18:00' })).not.toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Dodaj godziny pracy' })).toBeInTheDocument();
 	});
 
 	it('adds a new shift after the edit dialog was closed by a click outside it', async () => {

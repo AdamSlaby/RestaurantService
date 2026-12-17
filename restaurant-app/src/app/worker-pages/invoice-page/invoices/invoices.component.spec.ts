@@ -85,14 +85,16 @@ describe('Invoices page', () => {
 	it("names each invoice's actions after the invoice", async () => {
 		await openInvoicesPage();
 
-		expect(screen.queryByRole('button', { name: 'Zobacz detale faktury FV/11/2026' })).not.toBeNull();
-		expect(screen.queryByRole('button', { name: 'Edytuj fakturę FV/11/2026' })).not.toBeNull();
+		expect(screen.queryByRole('button', { name: 'Zobacz detale faktury FV/11/2026' })).toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Edytuj fakturę FV/11/2026' })).toBeInTheDocument();
 	});
 
 	it("names the issue-date filter's calendar button", async () => {
 		await openInvoicesPage();
 
-		expect(screen.queryByRole('button', { name: 'Wybierz datę wystawienia faktury do wyszukania' })).not.toBeNull();
+		expect(
+			screen.queryByRole('button', { name: 'Wybierz datę wystawienia faktury do wyszukania' }),
+		).toBeInTheDocument();
 	});
 
 	it('lists the invoices with their number, issue day, seller and gross price', async () => {
@@ -279,7 +281,7 @@ describe('Invoices page', () => {
 
 		await user.click(screen.getByRole('button', { name: 'Zamknij detale faktury' }));
 
-		expect(screen.queryByRole('heading', { name: 'Detale faktury' })).toBeNull();
-		expect(screen.queryByRole('heading', { name: 'Lista faktur' })).not.toBeNull();
+		expect(screen.queryByRole('heading', { name: 'Detale faktury' })).not.toBeInTheDocument();
+		expect(screen.queryByRole('heading', { name: 'Lista faktur' })).toBeInTheDocument();
 	});
 });

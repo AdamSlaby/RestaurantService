@@ -106,10 +106,10 @@ describe('Contact page', () => {
 
 		const details = restaurantDetails();
 
-		expect(details.queryByText(byWholeText('ul. Floriańska 12'))).not.toBeNull();
-		expect(details.queryByText(byWholeText('31-019 Kraków'))).not.toBeNull();
-		expect(details.queryByText(byWholeText('12 345 67 89'))).not.toBeNull();
-		expect(details.queryByText(byWholeText('krakow@restauracja.example'))).not.toBeNull();
+		expect(details.queryByText(byWholeText('ul. Floriańska 12'))).toBeInTheDocument();
+		expect(details.queryByText(byWholeText('31-019 Kraków'))).toBeInTheDocument();
+		expect(details.queryByText(byWholeText('12 345 67 89'))).toBeInTheDocument();
+		expect(details.queryByText(byWholeText('krakow@restauracja.example'))).toBeInTheDocument();
 	});
 
 	it('adds the flat number to the address when the restaurant has one', async () => {
@@ -119,13 +119,13 @@ describe('Contact page', () => {
 			}),
 		);
 
-		expect(restaurantDetails().queryByText(byWholeText('ul. Floriańska 12 / 3'))).not.toBeNull();
+		expect(restaurantDetails().queryByText(byWholeText('ul. Floriańska 12 / 3'))).toBeInTheDocument();
 	});
 
 	it("shows the opening hours as the restaurant's times the backend sends", async () => {
 		await openContactPage(aRestaurantInfo({ openingHours: [anOpeningHour()] }));
 
-		expect(screen.queryByText(byWholeText('Poniedziałek: 10:00 - 22:00'))).not.toBeNull();
+		expect(screen.queryByText(byWholeText('Poniedziałek: 10:00 - 22:00'))).toBeInTheDocument();
 	});
 
 	RULES.forEach((rule) => {
@@ -135,7 +135,7 @@ describe('Contact page', () => {
 
 			await sendMessage(user, backend, { ...VALID, [rule.field]: rule.value });
 
-			expect(screen.queryByText(rule.message)).not.toBeNull();
+			expect(screen.queryByText(rule.message)).toBeInTheDocument();
 			expect(backend.requests('POST', SEND_MAIL)).toEqual([]);
 		});
 	});
@@ -182,7 +182,7 @@ describe('Contact page', () => {
 
 		await sendMessage(user, backend, VALID);
 
-		expect(screen.queryByText('Wiadomość została wysłana')).not.toBeNull();
+		expect(screen.queryByText('Wiadomość została wysłana')).toBeInTheDocument();
 	});
 
 	it('clears the form without error messages once the message is sent', async () => {
@@ -196,7 +196,7 @@ describe('Contact page', () => {
 		const values = Object.values(LABELS).map((label) => (screen.getByLabelText(label) as HTMLInputElement).value);
 
 		expect(values).toEqual(['', '', '', '', '']);
-		expect(screen.queryByText('Imię jest wymagane')).toBeNull();
+		expect(screen.queryByText('Imię jest wymagane')).not.toBeInTheDocument();
 	});
 
 	it("shows the backend's message next to the field it rejects", async () => {
@@ -207,7 +207,7 @@ describe('Contact page', () => {
 
 		await sendMessage(user, backend, VALID);
 
-		expect(screen.queryByText('Podany email jest za długi')).not.toBeNull();
-		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeNull();
+		expect(screen.queryByText('Podany email jest za długi')).toBeInTheDocument();
+		expect(screen.queryByText('Formularz zawiera błędy')).toBeInTheDocument();
 	});
 });

@@ -25,7 +25,7 @@ describe('Login page', () => {
 		await user.type(screen.getByPlaceholderText('Hasło'), 'tajne-haslo');
 		await user.click(screen.getByRole('button', { name: 'Zaloguj się' }));
 
-		expect(screen.queryByText('Nazwa użytkownika jest wymagana')).not.toBeNull();
+		expect(screen.queryByText('Nazwa użytkownika jest wymagana')).toBeInTheDocument();
 		expect(backend.requests('POST', LOGIN)).toEqual([]);
 	});
 
@@ -36,7 +36,7 @@ describe('Login page', () => {
 		await user.type(screen.getByPlaceholderText('Nazwa użytkownika'), 'jkowalski');
 		await user.click(screen.getByRole('button', { name: 'Zaloguj się' }));
 
-		expect(screen.queryByText('Hasło jest wymagane')).not.toBeNull();
+		expect(screen.queryByText('Hasło jest wymagane')).toBeInTheDocument();
 		expect(backend.requests('POST', LOGIN)).toEqual([]);
 	});
 
@@ -104,7 +104,7 @@ describe('Login page', () => {
 		await submitLoginForm(user, 'jkowalski', 'zle-haslo');
 		await backend.settled();
 
-		expect(screen.queryByText('Hasło lub nazwa użytkownika są nieprawidłowe')).not.toBeNull();
+		expect(screen.queryByText('Hasło lub nazwa użytkownika są nieprawidłowe')).toBeInTheDocument();
 	});
 
 	it('stays on the login page when the backend rejects the credentials', async () => {
@@ -125,7 +125,7 @@ describe('Login page', () => {
 
 		await submitLoginForm(user, '   ', 'tajne-haslo');
 
-		expect(screen.queryByText('Nazwa użytkownika jest wymagana')).not.toBeNull();
+		expect(screen.queryByText('Nazwa użytkownika jest wymagana')).toBeInTheDocument();
 		expect(backend.requests('POST', LOGIN)).toEqual([]);
 	});
 });

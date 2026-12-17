@@ -362,7 +362,7 @@ describe('Invoice form', () => {
 
 		await openInvoice(user, backend);
 
-		expect(screen.queryByRole('button', { name: 'Zamknij detale faktury' })).not.toBeNull();
+		expect(screen.queryByRole('button', { name: 'Zamknij detale faktury' })).toBeInTheDocument();
 	});
 
 	it('names the calendar buttons of the issue and completion dates', async () => {
@@ -371,8 +371,8 @@ describe('Invoice form', () => {
 
 		await openInvoice(user, backend);
 
-		expect(screen.queryByRole('button', { name: 'Wybierz datę wystawienia faktury' })).not.toBeNull();
-		expect(screen.queryByRole('button', { name: 'Wybierz datę realizacji faktury' })).not.toBeNull();
+		expect(screen.queryByRole('button', { name: 'Wybierz datę wystawienia faktury' })).toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Wybierz datę realizacji faktury' })).toBeInTheDocument();
 	});
 
 	it("names each good's fields and remove button with the good's number", async () => {
@@ -391,7 +391,7 @@ describe('Invoice form', () => {
 			chosenIn('Typ opodatkowania towaru 2'),
 			valueOf('spinbutton', 'Kwota podatku Vat towaru 2'),
 		]).toEqual(['Ziemniaki', '20', 'szt', '1.5', '2', '28', 'B', '2.24']);
-		expect(screen.queryByRole('button', { name: 'Usuń towar 2' })).not.toBeNull();
+		expect(screen.queryByRole('button', { name: 'Usuń towar 2' })).toBeInTheDocument();
 	});
 
 	it("links each good's visible labels to that good's own fields", async () => {
@@ -473,7 +473,7 @@ describe('Invoice form', () => {
 
 		await save(user, backend);
 
-		expect(screen.queryByText('Dane zostały zaktualizowane')).not.toBeNull();
+		expect(screen.queryByText('Dane zostały zaktualizowane')).toBeInTheDocument();
 	});
 
 	it('leaves a removed good out of the saved invoice', async () => {
@@ -539,7 +539,7 @@ describe('Invoice form', () => {
 
 		await save(user, backend);
 
-		expect(screen.queryByText('Podany nip jest nieprawidłowy')).not.toBeNull();
+		expect(screen.queryByText('Podany nip jest nieprawidłowy')).toBeInTheDocument();
 	});
 
 	it("shows the backend's message under the good's field it rejects", async () => {
@@ -553,7 +553,7 @@ describe('Invoice form', () => {
 
 		await save(user, backend);
 
-		expect(screen.queryByText('Jednostka o podanym identyfikatorze nie istnieje')).not.toBeNull();
+		expect(screen.queryByText('Jednostka o podanym identyfikatorze nie istnieje')).toBeInTheDocument();
 	});
 
 	it('shows the form error when the backend rejects the invoice', async () => {
@@ -565,7 +565,7 @@ describe('Invoice form', () => {
 
 		await save(user, backend);
 
-		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeNull();
+		expect(screen.queryByText('Formularz zawiera błędy')).toBeInTheDocument();
 	});
 
 	RULES.forEach((rule) => {
@@ -579,7 +579,7 @@ describe('Invoice form', () => {
 			await addGood(user, 1, NEW_FLOUR);
 			await save(user, backend);
 
-			expect(screen.queryByText(rule.message)).not.toBeNull();
+			expect(screen.queryByText(rule.message)).toBeInTheDocument();
 			expect(backend.requests('POST', ADD_INVOICE)).toEqual([]);
 		});
 	});
@@ -593,7 +593,7 @@ describe('Invoice form', () => {
 		await fillInvoice(user, NEW_INVOICE);
 		await save(user, backend);
 
-		expect(screen.queryByText('Lista towarów na fakturze nie może być pusta')).not.toBeNull();
+		expect(screen.queryByText('Lista towarów na fakturze nie może być pusta')).toBeInTheDocument();
 		expect(backend.requests('POST', ADD_INVOICE)).toEqual([]);
 	});
 
@@ -620,7 +620,7 @@ describe('Invoice form', () => {
 		await fillNewInvoice(user, backend);
 		await save(user, backend);
 
-		expect(screen.queryByText('Dane zostały zaktualizowane')).not.toBeNull();
+		expect(screen.queryByText('Dane zostały zaktualizowane')).toBeInTheDocument();
 	});
 
 	it("shows the backend's message when a new invoice's number is taken", async () => {
@@ -632,7 +632,7 @@ describe('Invoice form', () => {
 		await fillNewInvoice(user, backend);
 		await save(user, backend);
 
-		expect(screen.queryByText('Faktura o podanym numerze już istnieje')).not.toBeNull();
+		expect(screen.queryByText('Faktura o podanym numerze już istnieje')).toBeInTheDocument();
 	});
 
 	it('loads the invoice list again after an invoice is saved', async () => {
@@ -669,9 +669,9 @@ describe('Invoice form', () => {
 		await save(user, backend);
 
 		expect([field('nr').value, field('sellerName').value]).toEqual(['', '']);
-		expect(screen.queryByRole('combobox', { name: 'Nazwa towaru 1' })).toBeNull();
-		expect(screen.queryByText('Dane zostały zaktualizowane')).not.toBeNull();
-		expect(screen.queryByText('Numer faktury jest wymagany')).toBeNull();
+		expect(screen.queryByRole('combobox', { name: 'Nazwa towaru 1' })).not.toBeInTheDocument();
+		expect(screen.queryByText('Dane zostały zaktualizowane')).toBeInTheDocument();
+		expect(screen.queryByText('Numer faktury jest wymagany')).not.toBeInTheDocument();
 	});
 
 	it('sends nothing more when the emptied form is saved again', async () => {
@@ -708,8 +708,8 @@ describe('Invoice form', () => {
 
 		await user.click(screen.getByRole('button', { name: 'Dodaj nową fakturę' }));
 
-		expect(field('nr').value).toBe('');
-		expect(screen.queryByRole('combobox', { name: 'Nazwa towaru 1' })).toBeNull();
+		expect(field('nr')).toHaveValue('');
+		expect(screen.queryByRole('combobox', { name: 'Nazwa towaru 1' })).not.toBeInTheDocument();
 		await backend.settled();
 	});
 
@@ -721,8 +721,8 @@ describe('Invoice form', () => {
 		await user.click(screen.getByRole('button', { name: 'Dodaj nową fakturę' }));
 		await backend.settled();
 
-		expect(field('nr').value).toBe('');
-		expect(screen.queryByRole('combobox', { name: 'Nazwa towaru 1' })).toBeNull();
+		expect(field('nr')).toHaveValue('');
+		expect(screen.queryByRole('combobox', { name: 'Nazwa towaru 1' })).not.toBeInTheDocument();
 	});
 
 	it('drops the confirmation when another invoice is opened', async () => {
@@ -735,8 +735,8 @@ describe('Invoice form', () => {
 
 		await openInvoice(user, backend, OTHER_NR);
 
-		expect(field('nr').value).toBe(OTHER_NR);
-		expect(screen.queryByText('Dane zostały zaktualizowane')).toBeNull();
+		expect(field('nr')).toHaveValue(OTHER_NR);
+		expect(screen.queryByText('Dane zostały zaktualizowane')).not.toBeInTheDocument();
 	});
 
 	it("drops the backend's message when another invoice is opened", async () => {
@@ -749,9 +749,9 @@ describe('Invoice form', () => {
 
 		await openInvoice(user, backend, OTHER_NR);
 
-		expect(field('nr').value).toBe(OTHER_NR);
-		expect(screen.queryByText('Podany nip jest nieprawidłowy')).toBeNull();
-		expect(screen.queryByText('Formularz zawiera błędy')).toBeNull();
+		expect(field('nr')).toHaveValue(OTHER_NR);
+		expect(screen.queryByText('Podany nip jest nieprawidłowy')).not.toBeInTheDocument();
+		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeInTheDocument();
 	});
 
 	const BACKEND_MESSAGES: [string, number, Record<string, string>][] = [
@@ -772,15 +772,15 @@ describe('Invoice form', () => {
 
 			await save(user, backend);
 
-			expect(screen.queryByText(Object.values(reply)[0])).not.toBeNull();
+			expect(screen.queryByText(Object.values(reply)[0])).toBeInTheDocument();
 		});
 	});
 
 	it('offers no new invoice until an admin seeing all restaurants chooses one', async () => {
 		await openInvoicesPage(aSession({ role: 'admin', restaurantId: 'null' }));
 
-		expect((screen.getByRole('button', { name: 'Dodaj nową fakturę' }) as HTMLButtonElement).disabled).toBe(true);
-		expect(screen.queryByText('Wybierz restaurację z listy u góry, aby dodać fakturę.')).not.toBeNull();
+		expect(screen.getByRole('button', { name: 'Dodaj nową fakturę' })).toBeDisabled();
+		expect(screen.queryByText('Wybierz restaurację z listy u góry, aby dodać fakturę.')).toBeInTheDocument();
 	});
 
 	it('saves an edited invoice under its own restaurant when an admin sees all restaurants', async () => {
@@ -855,7 +855,7 @@ describe('Invoice form', () => {
 		await replace(user, screen.getByRole('combobox', { name: 'Nazwa towaru 1' }), 'Cukier');
 		await save(user, backend);
 
-		expect(screen.queryByText('Nie znaleziono składnika o podanej nazwie.')).not.toBeNull();
+		expect(screen.queryByText('Nie znaleziono składnika o podanej nazwie.')).toBeInTheDocument();
 		expect(backend.requests('PUT', INVOICE)).toEqual([]);
 	});
 
@@ -868,7 +868,7 @@ describe('Invoice form', () => {
 		await addGood(user, 3, { ...NEW_FLOUR, ingredient: 'Cukier' });
 		await save(user, backend);
 
-		expect(screen.queryByText('Nie znaleziono składnika o podanej nazwie.')).not.toBeNull();
+		expect(screen.queryByText('Nie znaleziono składnika o podanej nazwie.')).toBeInTheDocument();
 		expect(backend.requests('PUT', INVOICE)).toEqual([]);
 	});
 

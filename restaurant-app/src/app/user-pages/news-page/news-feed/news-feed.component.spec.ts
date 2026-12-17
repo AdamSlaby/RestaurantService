@@ -30,7 +30,7 @@ describe('News list', () => {
 				backend.on('GET', '/news/list/info?pageNr=0').reply(200, [aNewsInfo({ date: '2026-12-10' })]),
 		});
 
-		expect(screen.queryByText('10 grudnia 2026')).not.toBeNull();
+		expect(screen.queryByText('10 grudnia 2026')).toBeInTheDocument();
 	});
 
 	it('shows the page heading', async () => {
@@ -38,7 +38,7 @@ describe('News list', () => {
 			replies: (backend) => backend.on('GET', '/news/list/info?pageNr=0').reply(200, [aNewsInfo()]),
 		});
 
-		expect(screen.queryByRole('heading', { name: 'Aktualności', level: 1 })).not.toBeNull();
+		expect(screen.queryByRole('heading', { name: 'Aktualności', level: 1 })).toBeInTheDocument();
 	});
 
 	it('names each read-more link after its news item', async () => {
@@ -47,7 +47,7 @@ describe('News list', () => {
 				backend.on('GET', '/news/list/info?pageNr=0').reply(200, [aNewsInfo({ title: 'Nowe menu zimowe' })]),
 		});
 
-		expect(screen.queryByRole('link', { name: 'Czytaj więcej: Nowe menu zimowe' })).not.toBeNull();
+		expect(screen.queryByRole('link', { name: 'Czytaj więcej: Nowe menu zimowe' })).toBeInTheDocument();
 	});
 
 	it('does not announce a news image by its address', async () => {
@@ -58,8 +58,8 @@ describe('News list', () => {
 					.reply(200, [aNewsInfo({ imageUrl: 'https://example.test/zima.jpg' })]),
 		});
 
-		expect(screen.queryByRole('link', { name: 'Nowe menu zimowe' })).not.toBeNull();
-		expect(screen.queryByRole('img', { name: 'https://example.test/zima.jpg' })).toBeNull();
+		expect(screen.queryByRole('link', { name: 'Nowe menu zimowe' })).toBeInTheDocument();
+		expect(screen.queryByRole('img', { name: 'https://example.test/zima.jpg' })).not.toBeInTheDocument();
 	});
 
 	it('shows each news item with its title and content', async () => {
@@ -67,8 +67,8 @@ describe('News list', () => {
 			aNewsInfo({ newsId: 1, title: 'Nowe menu zimowe', content: 'Od poniedziałku dania zimowe.' }),
 		);
 
-		expect(screen.queryByRole('link', { name: 'Nowe menu zimowe' })).not.toBeNull();
-		expect(screen.queryByText('Od poniedziałku dania zimowe.')).not.toBeNull();
+		expect(screen.queryByRole('link', { name: 'Nowe menu zimowe' })).toBeInTheDocument();
+		expect(screen.queryByText('Od poniedziałku dania zimowe.')).toBeInTheDocument();
 	});
 
 	it('opens a news item from its title', async () => {
@@ -80,7 +80,7 @@ describe('News list', () => {
 		await user.click(screen.getByRole('link', { name: 'Nowe menu zimowe' }));
 		await backend.settled();
 
-		expect(screen.queryByRole('heading', { name: 'Nowe menu zimowe', level: 1 })).not.toBeNull();
+		expect(screen.queryByRole('heading', { name: 'Nowe menu zimowe', level: 1 })).toBeInTheDocument();
 	});
 
 	it('opens a news item from its read-more link', async () => {
@@ -92,7 +92,7 @@ describe('News list', () => {
 		await user.click(screen.getByRole('link', { name: 'Czytaj więcej: Nowe menu zimowe' }));
 		await backend.settled();
 
-		expect(screen.queryByRole('heading', { name: 'Nowe menu zimowe', level: 1 })).not.toBeNull();
+		expect(screen.queryByRole('heading', { name: 'Nowe menu zimowe', level: 1 })).toBeInTheDocument();
 	});
 
 	it('adds the next page of news below a full first page when more are asked for', async () => {
@@ -114,8 +114,8 @@ describe('News list', () => {
 	it('offers no more news after a page with fewer than five items', async () => {
 		await openNewsList(aNewsInfo({ title: 'Nowe menu zimowe' }));
 
-		expect(screen.queryByRole('link', { name: 'Nowe menu zimowe' })).not.toBeNull();
-		expect(screen.queryByRole('button', { name: 'Wczytaj więcej' })).toBeNull();
+		expect(screen.queryByRole('link', { name: 'Nowe menu zimowe' })).toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Wczytaj więcej' })).not.toBeInTheDocument();
 	});
 
 	it('stops offering more news when the page after a full one comes back empty', async () => {
@@ -127,7 +127,7 @@ describe('News list', () => {
 		await user.click(screen.getByRole('button', { name: 'Wczytaj więcej' }));
 		await backend.settled();
 
-		expect(screen.queryByRole('link', { name: 'Aktualność 1' })).not.toBeNull();
-		expect(screen.queryByRole('button', { name: 'Wczytaj więcej' })).toBeNull();
+		expect(screen.queryByRole('link', { name: 'Aktualność 1' })).toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Wczytaj więcej' })).not.toBeInTheDocument();
 	});
 });

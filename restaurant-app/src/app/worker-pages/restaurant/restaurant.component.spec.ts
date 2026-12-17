@@ -156,16 +156,16 @@ describe('Restaurant page', () => {
 	it("names each day's opening hours and its opening and closing time pickers", async () => {
 		await openRestaurantPage();
 
-		expect(screen.queryByRole('group', { name: 'Poniedziałek:' })).not.toBeNull();
-		expect(screen.queryByRole('group', { name: 'Poniedziałek: otwarcie' })).not.toBeNull();
-		expect(screen.queryByRole('group', { name: 'Niedziela: zamknięcie' })).not.toBeNull();
+		expect(screen.queryByRole('group', { name: 'Poniedziałek:' })).toBeInTheDocument();
+		expect(screen.queryByRole('group', { name: 'Poniedziałek: otwarcie' })).toBeInTheDocument();
+		expect(screen.queryByRole('group', { name: 'Niedziela: zamknięcie' })).toBeInTheDocument();
 	});
 
 	it("names each table's remove button and the add button", async () => {
 		await openRestaurantPage();
 
-		expect(screen.queryByRole('button', { name: 'Usuń stolik nr 1' })).not.toBeNull();
-		expect(screen.queryByRole('button', { name: 'Dodaj stolik' })).not.toBeNull();
+		expect(screen.queryByRole('button', { name: 'Usuń stolik nr 1' })).toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Dodaj stolik' })).toBeInTheDocument();
 	});
 
 	it("shows each day's opening hours as the wall-clock times the backend sends", async () => {
@@ -230,8 +230,8 @@ describe('Restaurant page', () => {
 	it("lists the restaurant's tables with their seats", async () => {
 		await openRestaurantPage();
 
-		expect(screen.queryByText('Stolik nr 1, liczba miejsc: 4')).not.toBeNull();
-		expect(screen.queryByText('Stolik nr 2, liczba miejsc: 2')).not.toBeNull();
+		expect(screen.queryByText('Stolik nr 1, liczba miejsc: 4')).toBeInTheDocument();
+		expect(screen.queryByText('Stolik nr 2, liczba miejsc: 2')).toBeInTheDocument();
 	});
 
 	RULES.forEach((rule) => {
@@ -242,7 +242,7 @@ describe('Restaurant page', () => {
 			await retype(user, LABELS[rule.field], rule.value);
 			await save(user, backend);
 
-			expect(screen.queryByText(rule.message)).not.toBeNull();
+			expect(screen.queryByText(rule.message)).toBeInTheDocument();
 			expect(backend.requests('PUT', UPDATE)).toEqual([]);
 		});
 	});
@@ -282,7 +282,7 @@ describe('Restaurant page', () => {
 
 		await save(user, backend);
 
-		expect(screen.queryByText('Dane zostały zaktualizowane')).not.toBeNull();
+		expect(screen.queryByText('Dane zostały zaktualizowane')).toBeInTheDocument();
 	});
 
 	it("shows the backend's message under the address field it rejects", async () => {
@@ -293,7 +293,7 @@ describe('Restaurant page', () => {
 
 		await save(user, backend);
 
-		expect(screen.queryByText('Numer domu jest zbyt długi')).not.toBeNull();
+		expect(screen.queryByText('Numer domu jest zbyt długi')).toBeInTheDocument();
 	});
 
 	it('shows the form error and no confirmation when the backend rejects the restaurant', async () => {
@@ -304,8 +304,8 @@ describe('Restaurant page', () => {
 
 		await save(user, backend);
 
-		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeNull();
-		expect(screen.queryByText('Dane zostały zaktualizowane')).toBeNull();
+		expect(screen.queryByText('Formularz zawiera błędy')).toBeInTheDocument();
+		expect(screen.queryByText('Dane zostały zaktualizowane')).not.toBeInTheDocument();
 	});
 
 	it('adds a table with the seats the backend gives it', async () => {
@@ -318,7 +318,7 @@ describe('Restaurant page', () => {
 		await user.click(screen.getByRole('button', { name: 'Dodaj stolik' }));
 		await backend.settled();
 
-		expect(screen.queryByText('Stolik nr 3, liczba miejsc: 6')).not.toBeNull();
+		expect(screen.queryByText('Stolik nr 3, liczba miejsc: 6')).toBeInTheDocument();
 	});
 
 	it('removes a table at once through the backend', async () => {
@@ -331,7 +331,7 @@ describe('Restaurant page', () => {
 		await backend.settled();
 
 		expect(backend.requests('DELETE', '/restaurant/table?tableId=1&restaurantId=1').length).toBe(1);
-		expect(screen.queryByText('Stolik nr 1, liczba miejsc: 4')).toBeNull();
+		expect(screen.queryByText('Stolik nr 1, liczba miejsc: 4')).not.toBeInTheDocument();
 	});
 
 	it('empties the form for a new restaurant', async () => {
@@ -342,7 +342,7 @@ describe('Restaurant page', () => {
 		await startNewRestaurant(user);
 
 		expect([valueOf('E-mail:'), valueOf('Miasto:')]).toEqual(['', '']);
-		expect(screen.queryByText('Stolik nr 1, liczba miejsc: 4')).toBeNull();
+		expect(screen.queryByText('Stolik nr 1, liczba miejsc: 4')).not.toBeInTheDocument();
 	});
 
 	it('sends a new restaurant to the backend', async () => {
@@ -387,7 +387,7 @@ describe('Restaurant page', () => {
 
 		await save(user, backend);
 
-		expect(screen.queryByText('Godzina otwrcia jest wymagana')).not.toBeNull();
+		expect(screen.queryByText('Godzina otwrcia jest wymagana')).toBeInTheDocument();
 	});
 
 	it('starts a new restaurant with its own empty opening hours', async () => {
@@ -434,7 +434,7 @@ describe('Restaurant page', () => {
 		await save(user, backend);
 
 		expect([valueOf('E-mail:'), valueOf('Miasto:')]).toEqual(['', '']);
-		expect(screen.queryByText('Dane zostały zaktualizowane')).not.toBeNull();
+		expect(screen.queryByText('Dane zostały zaktualizowane')).toBeInTheDocument();
 	});
 
 	it('creates nothing more when the emptied new-restaurant form is saved again', async () => {
@@ -483,7 +483,7 @@ describe('Restaurant page', () => {
 			screen.queryByText(
 				'Wybierz restaurację z listy u góry, aby zobaczyć jej dane, albo dodaj nową restaurację.',
 			),
-		).not.toBeNull();
+		).toBeInTheDocument();
 		expect(backend.requests('GET', '/restaurant/details/null')).toEqual([]);
 	});
 
@@ -494,9 +494,7 @@ describe('Restaurant page', () => {
 
 		await startNewRestaurant(user);
 
-		expect(screen.queryByLabelText('E-mail:')).not.toBeNull();
-		expect((screen.getByRole('button', { name: 'Edytuj dane restauracji' }) as HTMLButtonElement).disabled).toBe(
-			true,
-		);
+		expect(screen.queryByLabelText('E-mail:')).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: 'Edytuj dane restauracji' })).toBeDisabled();
 	});
 });

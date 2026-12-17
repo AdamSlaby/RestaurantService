@@ -122,7 +122,7 @@ describe('Worker orders page', () => {
 			(screen.getByRole('button', { name: 'Dodaj nowe zamówienie online' }) as HTMLButtonElement).disabled,
 			(screen.getByRole('button', { name: 'Dodaj nowe zamówienie na miejscu' }) as HTMLButtonElement).disabled,
 		]).toEqual([true, true]);
-		expect(screen.queryByText('Wybierz restaurację z listy u góry, aby dodać zamówienie.')).not.toBeNull();
+		expect(screen.queryByText('Wybierz restaurację z listy u góry, aby dodać zamówienie.')).toBeInTheDocument();
 	});
 
 	it('offers new orders when a restaurant is chosen', async () => {
@@ -136,21 +136,21 @@ describe('Worker orders page', () => {
 	it("names each order's actions after the order", async () => {
 		await openOrdersPage();
 
-		expect(screen.queryByRole('button', { name: 'Zobacz detale zamówienia 1' })).not.toBeNull();
-		expect(screen.queryByRole('button', { name: 'Edytuj zamówienie 1' })).not.toBeNull();
+		expect(screen.queryByRole('button', { name: 'Zobacz detale zamówienia 1' })).toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Edytuj zamówienie 1' })).toBeInTheDocument();
 	});
 
 	it('names the order type and completion filters', async () => {
 		await openOrdersPage();
 
-		expect(screen.queryByRole('combobox', { name: 'Typ zamówienia' })).not.toBeNull();
-		expect(screen.queryByRole('combobox', { name: 'Stan realizacji' })).not.toBeNull();
+		expect(screen.queryByRole('combobox', { name: 'Typ zamówienia' })).toBeInTheDocument();
+		expect(screen.queryByRole('combobox', { name: 'Stan realizacji' })).toBeInTheDocument();
 	});
 
 	it("names the order-date filter's calendar button", async () => {
 		await openOrdersPage();
 
-		expect(screen.queryByRole('button', { name: 'Wybierz datę złożenia zamówienia' })).not.toBeNull();
+		expect(screen.queryByRole('button', { name: 'Wybierz datę złożenia zamówienia' })).toBeInTheDocument();
 	});
 
 	it('names the button that closes the order details', async () => {
@@ -159,7 +159,7 @@ describe('Worker orders page', () => {
 
 		await openOrder(user, backend, 1);
 
-		expect(screen.queryByRole('button', { name: 'Zamknij detale zamówienia' })).not.toBeNull();
+		expect(screen.queryByRole('button', { name: 'Zamknij detale zamówienia' })).toBeInTheDocument();
 	});
 
 	it("names an online order's city list by its label", async () => {
@@ -168,7 +168,7 @@ describe('Worker orders page', () => {
 
 		await openOrder(user, backend, 1);
 
-		expect(screen.queryByRole('combobox', { name: 'Miasto:' })).not.toBeNull();
+		expect(screen.queryByRole('combobox', { name: 'Miasto:' })).toBeInTheDocument();
 	});
 
 	it("names a restaurant order's table list by its label", async () => {
@@ -177,7 +177,7 @@ describe('Worker orders page', () => {
 
 		await openOrder(user, backend, 2);
 
-		expect(screen.queryByRole('combobox', { name: 'Numer stolika:' })).not.toBeNull();
+		expect(screen.queryByRole('combobox', { name: 'Numer stolika:' })).toBeInTheDocument();
 	});
 
 	it("names a new order's dish remove button after the dish", async () => {
@@ -192,7 +192,7 @@ describe('Worker orders page', () => {
 		await user.click(screen.getByRole('button', { name: 'Dodaj' }));
 		await backend.settled();
 
-		expect(screen.queryByRole('button', { name: 'Usuń: Żurek' })).not.toBeNull();
+		expect(screen.queryByRole('button', { name: 'Usuń: Żurek' })).toBeInTheDocument();
 	});
 
 	it('empties the new-order form at once when a new order is started after viewing one', async () => {
@@ -204,7 +204,7 @@ describe('Worker orders page', () => {
 		await user.click(screen.getByRole('button', { name: 'Dodaj nowe zamówienie na miejscu' }));
 
 		expect(chosenTable()).toBe('Wybierz numer stolika');
-		expect(within(screen.getAllByRole('table')[1]).queryByText('Pierogi ruskie')).toBeNull();
+		expect(within(screen.getAllByRole('table')[1]).queryByText('Pierogi ruskie')).not.toBeInTheDocument();
 	});
 
 	it('lists the orders with their type, price, Warsaw order time and completion', async () => {
@@ -228,8 +228,8 @@ describe('Worker orders page', () => {
 	it('offers editing only for orders not yet completed', async () => {
 		await openOrdersPage();
 
-		expect(screen.queryByRole('button', { name: 'Edytuj zamówienie 2' })).not.toBeNull();
-		expect(screen.queryByRole('button', { name: 'Edytuj zamówienie 3' })).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Edytuj zamówienie 2' })).toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Edytuj zamówienie 3' })).not.toBeInTheDocument();
 	});
 
 	it("asks for the first page of the restaurant's online orders when it opens", async () => {
@@ -352,7 +352,7 @@ describe('Worker orders page', () => {
 
 		await openOrder(user, backend, 1);
 
-		expect(screen.queryByRole('heading', { name: 'Dane klienta' })).not.toBeNull();
+		expect(screen.queryByRole('heading', { name: 'Dane klienta' })).toBeInTheDocument();
 	});
 
 	it('closes the order details and keeps the list', async () => {
@@ -363,7 +363,7 @@ describe('Worker orders page', () => {
 
 		await user.click(screen.getByRole('button', { name: 'Zamknij detale zamówienia' }));
 
-		expect(screen.queryByRole('heading', { name: 'Dane klienta' })).toBeNull();
-		expect(screen.queryByRole('heading', { name: 'Lista dokonanych zamówień' })).not.toBeNull();
+		expect(screen.queryByRole('heading', { name: 'Dane klienta' })).not.toBeInTheDocument();
+		expect(screen.queryByRole('heading', { name: 'Lista dokonanych zamówień' })).toBeInTheDocument();
 	});
 });

@@ -31,7 +31,7 @@ describe('Public page header', () => {
 
 		await expandTheNavigation(user);
 
-		expect(screen.queryByRole('button', { name: 'menu' })).not.toBeNull();
+		expect(screen.queryByRole('button', { name: 'menu' })).toBeInTheDocument();
 		expect(visibleCategories()).toEqual([]);
 	});
 

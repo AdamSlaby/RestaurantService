@@ -112,7 +112,7 @@ describe('News form', () => {
 			(screen.getByLabelText('Tytuł') as HTMLInputElement).value,
 			(screen.getByLabelText('Treść wiadomości') as HTMLTextAreaElement).value,
 		]).toEqual(['Nowe menu zimowe', 'Od poniedziałku nowe dania.']);
-		expect(screen.queryByText('Twórca: Anna Nowak')).not.toBeNull();
+		expect(screen.queryByText('Twórca: Anna Nowak')).toBeInTheDocument();
 	});
 
 	RULES.forEach((rule) => {
@@ -123,7 +123,7 @@ describe('News form', () => {
 			await fillNewNews(user, rule.values);
 			await save(user, backend);
 
-			expect(screen.queryByText(rule.message)).not.toBeNull();
+			expect(screen.queryByText(rule.message)).toBeInTheDocument();
 			expect(backend.requests('POST', ADD_NEWS)).toEqual([]);
 		});
 	});
@@ -181,7 +181,7 @@ describe('News form', () => {
 		await fillNewNews(user, { title: 'Koncert w sobotę', content: 'Zapraszamy o 20:00.' });
 		await save(user, backend);
 
-		expect(screen.queryByText('Dane zostały zaktualizowane')).not.toBeNull();
+		expect(screen.queryByText('Dane zostały zaktualizowane')).toBeInTheDocument();
 	});
 
 	it('sends the changed news item without a picture when none was chosen', async () => {
@@ -226,7 +226,7 @@ describe('News form', () => {
 		await fillNewNews(user, { title: 'Koncert w sobotę', content: 'Zapraszamy o 20:00.' });
 		await save(user, backend);
 
-		expect(screen.queryByText('Obraz dla wiadomości jest wymagany')).not.toBeNull();
+		expect(screen.queryByText('Obraz dla wiadomości jest wymagany')).toBeInTheDocument();
 	});
 
 	it('shows the form error and no confirmation when the backend rejects the news item', async () => {
@@ -237,8 +237,8 @@ describe('News form', () => {
 
 		await save(user, backend);
 
-		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeNull();
-		expect(screen.queryByText('Dane zostały zaktualizowane')).toBeNull();
+		expect(screen.queryByText('Formularz zawiera błędy')).toBeInTheDocument();
+		expect(screen.queryByText('Dane zostały zaktualizowane')).not.toBeInTheDocument();
 	});
 
 	it('closes the details and keeps the news list', async () => {
@@ -248,8 +248,8 @@ describe('News form', () => {
 
 		await user.click(screen.getByRole('button', { name: 'Zamknij detale wiadomości' }));
 
-		expect(screen.queryByRole('heading', { name: 'Detale wiadomości' })).toBeNull();
-		expect(screen.queryByRole('heading', { name: 'Lista opublikowanych wiadomości' })).not.toBeNull();
+		expect(screen.queryByRole('heading', { name: 'Detale wiadomości' })).not.toBeInTheDocument();
+		expect(screen.queryByRole('heading', { name: 'Lista opublikowanych wiadomości' })).toBeInTheDocument();
 	});
 
 	it('loads the list again after a news item is created', async () => {
@@ -292,7 +292,7 @@ describe('News form', () => {
 			(screen.getByLabelText('Treść wiadomości') as HTMLTextAreaElement).value,
 			(screen.getByLabelText('Zdjęcie wiadomości') as HTMLInputElement).files?.length,
 		]).toEqual(['', '', 0]);
-		expect(screen.queryByText('Dane zostały zaktualizowane')).not.toBeNull();
+		expect(screen.queryByText('Dane zostały zaktualizowane')).toBeInTheDocument();
 	});
 
 	it('creates nothing more when the emptied form is saved again', async () => {

@@ -134,7 +134,7 @@ describe('Order form', () => {
 			await fillOrderForm(user, { ...VALID, [rule.field]: rule.value });
 			await submitOrder(user, backend);
 
-			expect(screen.queryByText(rule.message)).not.toBeNull();
+			expect(screen.queryByText(rule.message)).toBeInTheDocument();
 			expect(backend.requests('POST', RESERVE)).toEqual([]);
 		});
 	});
@@ -156,7 +156,7 @@ describe('Order form', () => {
 
 		await openOrderFormWithABasket(user);
 
-		expect(screen.queryByRole('combobox', { name: 'Miasto:' })).not.toBeNull();
+		expect(screen.queryByRole('combobox', { name: 'Miasto:' })).toBeInTheDocument();
 	});
 
 	it('chooses PayPal as the payment method until the customer picks another', async () => {
@@ -251,7 +251,7 @@ describe('Order form', () => {
 		await user.click(screen.getByRole('radio', { name: 'Gotówka' }));
 		await submitOrder(user, backend);
 
-		expect(screen.queryByText('Dziękujemy! Zamówienie nr 42 zostało przyjęte.')).not.toBeNull();
+		expect(screen.queryByText('Dziękujemy! Zamówienie nr 42 zostało przyjęte.')).toBeInTheDocument();
 		expect(navigation.pageLoads).toEqual([]);
 	});
 
@@ -265,9 +265,9 @@ describe('Order form', () => {
 		await user.click(screen.getByRole('radio', { name: 'Karta' }));
 		await submitOrder(user, backend);
 
-		expect(screen.queryByText('Koszyk jest pusty')).not.toBeNull();
-		expect((screen.getByLabelText(LABELS.firstName) as HTMLInputElement).value).toBe('');
-		expect(screen.queryByText('Imię jest wymagane')).toBeNull();
+		expect(screen.queryByText('Koszyk jest pusty')).toBeInTheDocument();
+		expect(screen.getByLabelText(LABELS.firstName)).toHaveValue('');
+		expect(screen.queryByText('Imię jest wymagane')).not.toBeInTheDocument();
 	});
 
 	it("shows the backend's message next to the field it rejects", async () => {
@@ -279,8 +279,8 @@ describe('Order form', () => {
 		await fillOrderForm(user, VALID);
 		await submitOrder(user, backend);
 
-		expect(screen.queryByText('Podany email jest za długi')).not.toBeNull();
-		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeNull();
+		expect(screen.queryByText('Podany email jest za długi')).toBeInTheDocument();
+		expect(screen.queryByText('Formularz zawiera błędy')).toBeInTheDocument();
 	});
 
 	it("shows the backend's messages next to the phone number and the address fields", async () => {
@@ -296,9 +296,9 @@ describe('Order form', () => {
 		await fillOrderForm(user, VALID);
 		await submitOrder(user, backend);
 
-		expect(screen.queryByText('Podany numer telefonu jest nieprawidłowy')).not.toBeNull();
-		expect(screen.queryByText('Nazwa miasta jest nieprawidłowa')).not.toBeNull();
-		expect(screen.queryByText('Nazwa ulicy jest nieprawidłowa')).not.toBeNull();
+		expect(screen.queryByText('Podany numer telefonu jest nieprawidłowy')).toBeInTheDocument();
+		expect(screen.queryByText('Nazwa miasta jest nieprawidłowa')).toBeInTheDocument();
+		expect(screen.queryByText('Nazwa ulicy jest nieprawidłowa')).toBeInTheDocument();
 	});
 
 	it("shows the backend's message about the order as a whole", async () => {
@@ -310,7 +310,7 @@ describe('Order form', () => {
 		await fillOrderForm(user, VALID);
 		await submitOrder(user, backend);
 
-		expect(screen.queryByText('Restauracja nie przyjmuje teraz zamówień')).not.toBeNull();
+		expect(screen.queryByText('Restauracja nie przyjmuje teraz zamówień')).toBeInTheDocument();
 	});
 
 	it("shows the payment provider's message when the payment page cannot be obtained", async () => {
@@ -323,7 +323,7 @@ describe('Order form', () => {
 		await fillOrderForm(user, VALID);
 		await submitOrder(user, backend);
 
-		expect(screen.queryByText('Nie udało się połączyć z PayPal')).not.toBeNull();
+		expect(screen.queryByText('Nie udało się połączyć z PayPal')).toBeInTheDocument();
 		expect(navigation.pageLoads).toEqual([]);
 	});
 
@@ -338,6 +338,6 @@ describe('Order form', () => {
 		await user.click(screen.getByRole('radio', { name: 'PayU' }));
 		await submitOrder(user, backend);
 
-		expect(screen.queryByText('Nie udało się przejść do płatności. Spróbuj ponownie.')).not.toBeNull();
+		expect(screen.queryByText('Nie udało się przejść do płatności. Spróbuj ponownie.')).toBeInTheDocument();
 	});
 });

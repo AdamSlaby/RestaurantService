@@ -324,8 +324,8 @@ describe('Order details', () => {
 
 		await openOnlineOrder(user);
 
-		expect(screen.queryByRole('heading', { name: 'Dane klienta' })).not.toBeNull();
-		expect(screen.queryByRole('button', { name: 'Zapisz' })).toBeNull();
+		expect(screen.queryByRole('heading', { name: 'Dane klienta' })).toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Zapisz' })).not.toBeInTheDocument();
 	});
 
 	it('shows the floor of an online order that has one', async () => {
@@ -343,8 +343,8 @@ describe('Order details', () => {
 
 		const dishTable = within(screen.getAllByRole('table')[1]);
 
-		expect(dishTable.queryByRole('columnheader', { name: 'Cena' })).not.toBeNull();
-		expect(dishTable.queryByRole('columnheader', { name: 'Opcje' })).toBeNull();
+		expect(dishTable.queryByRole('columnheader', { name: 'Cena' })).toBeInTheDocument();
+		expect(dishTable.queryByRole('columnheader', { name: 'Opcje' })).not.toBeInTheDocument();
 	});
 
 	it("shows a restaurant order's times in Warsaw time", async () => {
@@ -404,7 +404,7 @@ describe('Order details', () => {
 
 		await save(user, backend);
 
-		expect(screen.queryByText('Zamówienie zostało zapisane')).not.toBeNull();
+		expect(screen.queryByText('Zamówienie zostało zapisane')).toBeInTheDocument();
 	});
 
 	it('offers no changes to a completed restaurant order', async () => {
@@ -419,8 +419,8 @@ describe('Order details', () => {
 		await backend.settled();
 
 		expect(shownUnder('Data realizacji zamówienia:')).toBe('14 gru 2026, 20:00');
-		expect(screen.queryByRole('button', { name: 'Zapisz' })).toBeNull();
-		expect(screen.queryByRole('button', { name: 'Dodaj' })).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Zapisz' })).not.toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Dodaj' })).not.toBeInTheDocument();
 	});
 
 	it('shows why the stock check refuses a dish', async () => {
@@ -431,7 +431,7 @@ describe('Order details', () => {
 
 		await addDish(user, backend, '1', '2');
 
-		expect(screen.queryByText(NO_STOCK)).not.toBeNull();
+		expect(screen.queryByText(NO_STOCK)).toBeInTheDocument();
 	});
 
 	it('shows a general message when the stock check fails without a reason', async () => {
@@ -442,7 +442,7 @@ describe('Order details', () => {
 
 		await addDish(user, backend, '1', '2');
 
-		expect(screen.queryByText('Nie udało się dodać dania.')).not.toBeNull();
+		expect(screen.queryByText('Nie udało się dodać dania.')).toBeInTheDocument();
 	});
 
 	it('adds a dish typed by its name', async () => {
@@ -462,7 +462,7 @@ describe('Order details', () => {
 
 		await addDish(user, backend, 'Bigos', '2');
 
-		expect(screen.queryByText('Nie znaleziono dania o podanej nazwie lub identyfikatorze.')).not.toBeNull();
+		expect(screen.queryByText('Nie znaleziono dania o podanej nazwie lub identyfikatorze.')).toBeInTheDocument();
 		expect(backend.requests('POST', VALIDATE)).toEqual([]);
 	});
 
@@ -475,7 +475,7 @@ describe('Order details', () => {
 		await addDish(user, backend, '1', '2');
 		await save(user, backend);
 
-		expect(screen.queryByText('Numer stolika jest wymagany')).not.toBeNull();
+		expect(screen.queryByText('Numer stolika jest wymagany')).toBeInTheDocument();
 		expect(backend.requests('POST', ADD_RESTAURANT_ORDER)).toEqual([]);
 	});
 
@@ -486,7 +486,7 @@ describe('Order details', () => {
 		await chooseTable(user, 'Stolik nr 2');
 		await save(user, backend);
 
-		expect(screen.queryByText('Lista zamówionych potraw nie może być pusta')).not.toBeNull();
+		expect(screen.queryByText('Lista zamówionych potraw nie może być pusta')).toBeInTheDocument();
 		expect(backend.requests('POST', ADD_RESTAURANT_ORDER)).toEqual([]);
 	});
 
@@ -531,8 +531,8 @@ describe('Order details', () => {
 		await addDish(user, backend, '1', '2');
 		await save(user, backend);
 
-		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeNull();
-		expect(screen.queryByText('Zamówienie zostało zapisane')).toBeNull();
+		expect(screen.queryByText('Formularz zawiera błędy')).toBeInTheDocument();
+		expect(screen.queryByText('Zamówienie zostało zapisane')).not.toBeInTheDocument();
 	});
 
 	it('empties the new restaurant order and keeps the confirmation once it is saved', async () => {
@@ -547,7 +547,7 @@ describe('Order details', () => {
 		await save(user, backend);
 
 		expect(dishRows()).toEqual([]);
-		expect(screen.queryByText('Zamówienie zostało zapisane')).not.toBeNull();
+		expect(screen.queryByText('Zamówienie zostało zapisane')).toBeInTheDocument();
 	});
 
 	it('creates nothing more when the emptied restaurant order is saved again', async () => {
@@ -658,7 +658,7 @@ describe('Order details', () => {
 			await addDish(user, backend, '1', '2');
 			await save(user, backend);
 
-			expect(screen.queryByText(rule.message)).not.toBeNull();
+			expect(screen.queryByText(rule.message)).toBeInTheDocument();
 			expect(backend.requests('POST', RESERVE)).toEqual([]);
 		});
 	});
@@ -670,7 +670,7 @@ describe('Order details', () => {
 		await fillCustomer(user, CUSTOMER);
 		await save(user, backend);
 
-		expect(screen.queryByText('Lista zamówionych potraw nie może być pusta')).not.toBeNull();
+		expect(screen.queryByText('Lista zamówionych potraw nie może być pusta')).toBeInTheDocument();
 		expect(backend.requests('POST', RESERVE)).toEqual([]);
 	});
 
@@ -712,6 +712,6 @@ describe('Order details', () => {
 		await addDish(user, backend, '1', '2');
 		await save(user, backend);
 
-		expect(screen.queryByText('Podany email jest za długi')).not.toBeNull();
+		expect(screen.queryByText('Podany email jest za długi')).toBeInTheDocument();
 	});
 });

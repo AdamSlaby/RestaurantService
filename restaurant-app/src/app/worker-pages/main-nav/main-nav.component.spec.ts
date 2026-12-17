@@ -85,19 +85,19 @@ describe('Worker navigation', () => {
 
 		await user.click(screen.getByRole('button', { name: 'Ukryj menu' }));
 
-		expect(screen.queryByRole('button', { name: 'Pokaż menu', expanded: false })).not.toBeNull();
+		expect(screen.queryByRole('button', { name: 'Pokaż menu', expanded: false })).toBeInTheDocument();
 	});
 
 	it('labels the restaurant list', async () => {
 		await openDashboardAsAdmin();
 
-		expect(screen.queryByRole('combobox', { name: 'Restauracja' })).not.toBeNull();
+		expect(screen.queryByRole('combobox', { name: 'Restauracja' })).toBeInTheDocument();
 	});
 
 	it('names the account menu after the employee', async () => {
 		await openDashboardAsAdmin();
 
-		expect(screen.queryByRole('button', { name: 'Konto: Jan Kowalski' })).not.toBeNull();
+		expect(screen.queryByRole('button', { name: 'Konto: Jan Kowalski' })).toBeInTheDocument();
 	});
 
 	it('shows an admin every part of the panel', async () => {
@@ -121,8 +121,8 @@ describe('Worker navigation', () => {
 	it('lets only an admin choose the restaurant', async () => {
 		await openDashboardAs('manager');
 
-		expect(screen.queryByRole('link', { name: 'Pracownicy' })).not.toBeNull();
-		expect(screen.queryByRole('combobox', { name: 'Restauracja' })).toBeNull();
+		expect(screen.queryByRole('link', { name: 'Pracownicy' })).toBeInTheDocument();
+		expect(screen.queryByRole('combobox', { name: 'Restauracja' })).not.toBeInTheDocument();
 	});
 
 	it('offers an admin each restaurant and all of them together', async () => {
@@ -169,19 +169,19 @@ describe('Worker navigation', () => {
 	it('shows the title of the page that is open', async () => {
 		await openDashboardAs('manager');
 
-		expect(screen.queryByText('Panel główny', { selector: 'span' })).not.toBeNull();
+		expect(screen.queryByText('Panel główny', { selector: 'span' })).toBeInTheDocument();
 	});
 
 	it('shows the dashboard title also at /admin, where the login page sends the employee', async () => {
 		await openDashboardAs('manager', '1', '/admin');
 
-		expect(screen.queryByText('Panel główny', { selector: 'span' })).not.toBeNull();
+		expect(screen.queryByText('Panel główny', { selector: 'span' })).toBeInTheDocument();
 	});
 
 	it("shows the employee's name in the wide menu", async () => {
 		await openDashboardAs('manager', '1', '/admin/dashboard', 1300);
 
-		expect(screen.queryByText('Jan Kowalski')).not.toBeNull();
+		expect(screen.queryByText('Jan Kowalski')).toBeInTheDocument();
 	});
 
 	it('logs out with the refresh token and opens the login page', async () => {

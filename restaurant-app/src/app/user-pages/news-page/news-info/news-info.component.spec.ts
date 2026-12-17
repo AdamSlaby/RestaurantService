@@ -27,15 +27,15 @@ describe('News detail', () => {
 			aNewsInfo({ newsId: 7, content: 'Promocja <b>-20%</b> <a href="https://example.test">tutaj</a>' }),
 		);
 
-		expect(screen.queryByText('Promocja <b>-20%</b> <a href="https://example.test">tutaj</a>')).not.toBeNull();
-		expect(screen.queryByRole('link', { name: 'tutaj' })).toBeNull();
+		expect(screen.queryByText('Promocja <b>-20%</b> <a href="https://example.test">tutaj</a>')).toBeInTheDocument();
+		expect(screen.queryByRole('link', { name: 'tutaj' })).not.toBeInTheDocument();
 	});
 
 	it("shows the news item's title and date", async () => {
 		await openNews(aNewsInfo({ newsId: 7, title: 'Wigilia w restauracji', date: '2026-12-10' }));
 
-		expect(screen.queryByRole('heading', { name: 'Wigilia w restauracji', level: 1 })).not.toBeNull();
-		expect(screen.queryByText('10 grudnia 2026')).not.toBeNull();
+		expect(screen.queryByRole('heading', { name: 'Wigilia w restauracji', level: 1 })).toBeInTheDocument();
+		expect(screen.queryByText('10 grudnia 2026')).toBeInTheDocument();
 	});
 
 	it('takes the visitor back to the news list', async () => {
@@ -47,6 +47,6 @@ describe('News detail', () => {
 		await user.click(screen.getByRole('link', { name: 'Powrót do aktualności >' }));
 		await backend.settled();
 
-		expect(screen.queryByRole('link', { name: 'Czytaj więcej: Nowe menu zimowe' })).not.toBeNull();
+		expect(screen.queryByRole('link', { name: 'Czytaj więcej: Nowe menu zimowe' })).toBeInTheDocument();
 	});
 });

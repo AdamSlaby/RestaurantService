@@ -114,6 +114,6 @@ describe('Dashboard', () => {
 
 		await user.click(screen.getByRole('button', { name: 'Zrealizuj zamówienie 13' }));
 
-		expect(await screen.findByRole('dialog', { name: 'Czy zrealizować zamówienie 13?' })).not.toBeNull();
+		expect(await screen.findByRole('dialog', { name: 'Czy zrealizować zamówienie 13?' })).toBeInTheDocument();
 	});
 });

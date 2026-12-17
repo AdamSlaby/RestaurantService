@@ -70,8 +70,8 @@ describe('Employees page', () => {
 	it('labels the status and workstation filters', async () => {
 		await openEmployeesPage();
 
-		expect(screen.queryByRole('combobox', { name: 'Status' })).not.toBeNull();
-		expect(screen.queryByRole('combobox', { name: 'Stanowisko' })).not.toBeNull();
+		expect(screen.queryByRole('combobox', { name: 'Status' })).toBeInTheDocument();
+		expect(screen.queryByRole('combobox', { name: 'Stanowisko' })).toBeInTheDocument();
 	});
 
 	it('sorts by a column chosen from the keyboard', async () => {
@@ -106,7 +106,7 @@ describe('Employees page', () => {
 
 		await user.click(screen.getByRole('button', { name: 'Zwolnij: Jan Kowalski' }));
 
-		expect(within(screen.getByRole('dialog')).queryByRole('button', { name: 'Zamknij' })).not.toBeNull();
+		expect(within(screen.getByRole('dialog')).queryByRole('button', { name: 'Zamknij' })).toBeInTheDocument();
 	});
 
 	it('lists the employees the backend sends with their workstations', async () => {
@@ -286,7 +286,7 @@ describe('Employees page', () => {
 			within(screen.getByRole('dialog')).queryByRole('heading', {
 				name: 'Czy zwolnić pracownika o identyfikatorze 1?',
 			}),
-		).not.toBeNull();
+		).toBeInTheDocument();
 	});
 
 	it('dismisses the employee after confirmation and loads the list again', async () => {
@@ -301,7 +301,7 @@ describe('Employees page', () => {
 
 		expect(backend.requests('DELETE', '/employee/dismiss/1').length).toBe(1);
 		expect(bodies(backend).length).toBe(2);
-		expect(screen.queryByRole('dialog')).toBeNull();
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 	});
 
 	it('keeps the employee when the dismissal is cancelled', async () => {
@@ -313,7 +313,7 @@ describe('Employees page', () => {
 		await backend.settled();
 
 		expect(backend.requests('DELETE', '/employee/dismiss/1')).toEqual([]);
-		expect(screen.queryByRole('dialog')).toBeNull();
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 	});
 
 	it('shows why the backend refused the dismissal', async () => {
@@ -326,7 +326,9 @@ describe('Employees page', () => {
 		await user.click(screen.getByRole('button', { name: 'Tak' }));
 		await backend.settled();
 
-		expect(within(screen.getByRole('dialog')).queryByText('Pracownik nie może zostać zwolniony')).not.toBeNull();
+		expect(
+			within(screen.getByRole('dialog')).queryByText('Pracownik nie może zostać zwolniony'),
+		).toBeInTheDocument();
 	});
 
 	it('shows a general message when the dismissal fails without a reason', async () => {
@@ -339,6 +341,6 @@ describe('Employees page', () => {
 		await user.click(screen.getByRole('button', { name: 'Tak' }));
 		await backend.settled();
 
-		expect(within(screen.getByRole('dialog')).queryByText('Nie udało się zwolnić pracownika.')).not.toBeNull();
+		expect(within(screen.getByRole('dialog')).queryByText('Nie udało się zwolnić pracownika.')).toBeInTheDocument();
 	});
 });

@@ -72,15 +72,15 @@ describe('Worker news page', () => {
 	it("names each row's actions after the news title", async () => {
 		await openNewsPage();
 
-		expect(screen.queryByRole('button', { name: 'Zobacz pełne informacje: Nowe menu zimowe' })).not.toBeNull();
-		expect(screen.queryByRole('button', { name: 'Edytuj: Nowe menu zimowe' })).not.toBeNull();
-		expect(screen.queryByRole('button', { name: 'Usuń: Nowe menu zimowe' })).not.toBeNull();
+		expect(screen.queryByRole('button', { name: 'Zobacz pełne informacje: Nowe menu zimowe' })).toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Edytuj: Nowe menu zimowe' })).toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Usuń: Nowe menu zimowe' })).toBeInTheDocument();
 	});
 
 	it("names the publication-date filter's calendar button", async () => {
 		await openNewsPage();
 
-		expect(screen.queryByRole('button', { name: 'Wybierz datę publikacji' })).not.toBeNull();
+		expect(screen.queryByRole('button', { name: 'Wybierz datę publikacji' })).toBeInTheDocument();
 	});
 
 	it('names the button that closes the news details', async () => {
@@ -88,7 +88,7 @@ describe('Worker news page', () => {
 
 		await openNewsDetails(user);
 
-		expect(screen.queryByRole('button', { name: 'Zamknij detale wiadomości' })).not.toBeNull();
+		expect(screen.queryByRole('button', { name: 'Zamknij detale wiadomości' })).toBeInTheDocument();
 	});
 
 	it('describes the news picture in Polish', async () => {
@@ -96,7 +96,7 @@ describe('Worker news page', () => {
 
 		await openNewsDetails(user);
 
-		expect(screen.queryByRole('img', { name: 'Aktualne zdjęcie wiadomości' })).not.toBeNull();
+		expect(screen.queryByRole('img', { name: 'Aktualne zdjęcie wiadomości' })).toBeInTheDocument();
 	});
 
 	it('describes the preview of a chosen picture', async () => {
@@ -109,7 +109,7 @@ describe('Worker news page', () => {
 			new File(['jpg'], 'zima.jpg', { type: 'image/jpeg' }),
 		);
 
-		expect(await screen.findByRole('img', { name: 'Podgląd wybranego zdjęcia' })).not.toBeNull();
+		expect(await screen.findByRole('img', { name: 'Podgląd wybranego zdjęcia' })).toBeInTheDocument();
 	});
 
 	it('names the content field by its label', async () => {
@@ -117,7 +117,7 @@ describe('Worker news page', () => {
 
 		await openNewsDetails(user);
 
-		expect(screen.queryByRole('textbox', { name: 'Treść wiadomości' })).not.toBeNull();
+		expect(screen.queryByRole('textbox', { name: 'Treść wiadomości' })).toBeInTheDocument();
 	});
 
 	it('empties the form at once when a new news item is started after editing one', async () => {
@@ -127,7 +127,7 @@ describe('Worker news page', () => {
 
 		await user.click(screen.getByRole('button', { name: 'Stwórz nową wiadomość' }));
 
-		expect((screen.getByLabelText('Tytuł') as HTMLInputElement).value).toBe('');
+		expect(screen.getByLabelText('Tytuł')).toHaveValue('');
 	});
 
 	it('lists the news the backend sends with their authors and publication days', async () => {
@@ -289,7 +289,7 @@ describe('Worker news page', () => {
 		await user.click(screen.getByRole('button', { name: 'Zobacz pełne informacje: Nowe menu zimowe' }));
 		await backend.settled();
 
-		expect(screen.queryByRole('heading', { name: 'Detale wiadomości' })).not.toBeNull();
+		expect(screen.queryByRole('heading', { name: 'Detale wiadomości' })).toBeInTheDocument();
 	});
 
 	it('asks for confirmation before removing a news item', async () => {
@@ -303,7 +303,7 @@ describe('Worker news page', () => {
 			within(screen.getByRole('dialog')).queryByRole('heading', {
 				name: 'Czy usunąć wiadomość o identyfikatorze 1?',
 			}),
-		).not.toBeNull();
+		).toBeInTheDocument();
 	});
 
 	it('removes the news item after confirmation and loads the list again', async () => {
@@ -316,7 +316,7 @@ describe('Worker news page', () => {
 
 		expect(backend.requests('DELETE', '/news/1').length).toBe(1);
 		expect(bodies(backend).length).toBe(2);
-		expect(screen.queryByRole('dialog')).toBeNull();
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 	});
 
 	it('keeps the news item when the removal is cancelled', async () => {
@@ -328,7 +328,7 @@ describe('Worker news page', () => {
 		await backend.settled();
 
 		expect(backend.requests('DELETE', '/news/1')).toEqual([]);
-		expect(screen.queryByRole('dialog')).toBeNull();
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 	});
 
 	it('shows why the backend refused the removal', async () => {
@@ -341,7 +341,7 @@ describe('Worker news page', () => {
 
 		expect(
 			within(screen.getByRole('dialog')).queryByText('Wiadomość o podanym iddentyfikatorze nie istnieje'),
-		).not.toBeNull();
+		).toBeInTheDocument();
 	});
 
 	it('shows a general message when the removal fails without a reason', async () => {
@@ -352,7 +352,7 @@ describe('Worker news page', () => {
 
 		await confirmRemoval(user, backend);
 
-		expect(within(screen.getByRole('dialog')).queryByText('Nie udało się usunąć wiadomości.')).not.toBeNull();
+		expect(within(screen.getByRole('dialog')).queryByText('Nie udało się usunąć wiadomości.')).toBeInTheDocument();
 	});
 
 	it('opens the removal dialog without the message of an earlier refusal', async () => {
@@ -365,6 +365,8 @@ describe('Worker news page', () => {
 
 		await user.click(screen.getByRole('button', { name: 'Usuń: Nowe menu zimowe' }));
 
-		expect(within(screen.getByRole('dialog')).queryByText('Nie udało się usunąć wiadomości.')).toBeNull();
+		expect(
+			within(screen.getByRole('dialog')).queryByText('Nie udało się usunąć wiadomości.'),
+		).not.toBeInTheDocument();
 	});
 });

@@ -107,8 +107,8 @@ describe('Statistics page', () => {
 	it('names the day field and its calendar button', async () => {
 		await openStatisticsPage();
 
-		expect(screen.queryByRole('textbox', { name: 'Dzień' })).not.toBeNull();
-		expect(screen.queryByRole('button', { name: 'Wybierz dzień' })).not.toBeNull();
+		expect(screen.queryByRole('textbox', { name: 'Dzień' })).toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Wybierz dzień' })).toBeInTheDocument();
 	});
 
 	it('names the month and year lists', async () => {
@@ -150,13 +150,13 @@ describe('Statistics page', () => {
 	it("shows today's date in the day field when it opens, in every timezone", async () => {
 		await openStatisticsPage();
 
-		expect((screen.getByRole('textbox', { name: 'Dzień' }) as HTMLInputElement).value).toBe('2026-12-10');
+		expect(screen.getByRole('textbox', { name: 'Dzień' })).toHaveValue('2026-12-10');
 	});
 
 	it('draws the first chart as a pie chart when it opens', async () => {
 		await openStatisticsPage();
 
-		expect(screen.queryByRole('figure', { name: `Wykres kołowy: ${CHART.name}` })).not.toBeNull();
+		expect(screen.queryByRole('figure', { name: `Wykres kołowy: ${CHART.name}` })).toBeInTheDocument();
 	});
 
 	it('draws the chart in the chosen chart type', async () => {
@@ -166,7 +166,7 @@ describe('Statistics page', () => {
 		await choose(user, 'Typ wykresu', 'Wykres kolumnowy');
 		await generate(user, backend);
 
-		expect(screen.queryByRole('figure', { name: `Wykres kolumnowy: ${CHART.name}` })).not.toBeNull();
+		expect(screen.queryByRole('figure', { name: `Wykres kolumnowy: ${CHART.name}` })).toBeInTheDocument();
 	});
 
 	it('asks for the statistics of all restaurants when an admin sees all restaurants', async () => {
@@ -187,7 +187,7 @@ describe('Statistics page', () => {
 
 		expect(
 			screen.queryByRole('heading', { name: 'Średni czas dostaw zamówień w zależności od liczby posiłków' }),
-		).not.toBeNull();
+		).toBeInTheDocument();
 	});
 
 	it('asks for a chart when it is chosen', async () => {
@@ -243,7 +243,7 @@ describe('Statistics page', () => {
 		await user.click(screen.getByRole('button', { name: 'Wybierz dzień' }));
 		await user.click(screen.getByRole('gridcell', { name: 'poniedziałek, 14 grudnia 2026' }));
 
-		expect((screen.getByRole('textbox', { name: 'Dzień' }) as HTMLInputElement).value).toBe('2026-12-14');
+		expect(screen.getByRole('textbox', { name: 'Dzień' })).toHaveValue('2026-12-14');
 	});
 
 	it('asks for the chosen month', async () => {
@@ -290,7 +290,7 @@ describe('Statistics page', () => {
 		await generate(user, backend);
 
 		expect(lastRequest(backend).period).toBeNull();
-		expect(screen.queryByText('Okres nie może być pusty')).not.toBeNull();
+		expect(screen.queryByText('Okres nie może być pusty')).toBeInTheDocument();
 	});
 
 	it('asks for all order types for a chart that hides the order type', async () => {
@@ -328,7 +328,7 @@ describe('Statistics page', () => {
 
 		await generate(user, backend);
 
-		expect(screen.queryByLabelText('Identyfikator restauracji')).toBeNull();
+		expect(screen.queryByLabelText('Identyfikator restauracji')).not.toBeInTheDocument();
 		expect(requests(backend).map((request) => request.placeId)).toEqual(['1', '1']);
 	});
 
@@ -341,8 +341,8 @@ describe('Statistics page', () => {
 		await choosePeriod(user, 'Miesiąc');
 		await generate(user, backend);
 
-		expect(screen.queryByText('Okres nie może być pusty')).not.toBeNull();
-		expect(screen.queryByRole('heading', { name: CHART.name })).toBeNull();
-		expect(screen.queryByRole('figure')).toBeNull();
+		expect(screen.queryByText('Okres nie może być pusty')).toBeInTheDocument();
+		expect(screen.queryByRole('heading', { name: CHART.name })).not.toBeInTheDocument();
+		expect(screen.queryByRole('figure')).not.toBeInTheDocument();
 	});
 });

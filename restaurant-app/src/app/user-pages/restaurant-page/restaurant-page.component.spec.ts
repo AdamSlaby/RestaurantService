@@ -64,7 +64,7 @@ describe('Restaurant selection page', () => {
 		await user.click(screen.getByRole('button', { name: 'Gdańsk' }));
 		await backend.settled();
 
-		expect(screen.queryByRole('heading', { name: MAIN_PAGE_HEADING })).not.toBeNull();
+		expect(screen.queryByRole('heading', { name: MAIN_PAGE_HEADING })).toBeInTheDocument();
 	});
 
 	// focus() rather than user.tab(): in Karma, Tab starts in the test reporter's links.
@@ -90,13 +90,13 @@ describe('Restaurant selection page', () => {
 	it('opens the main page by itself when the backend has only one restaurant', async () => {
 		await renderApp('/', { restaurantId: null, replies: oneRestaurant });
 
-		expect(await screen.findByRole('heading', { name: MAIN_PAGE_HEADING })).not.toBeNull();
+		expect(await screen.findByRole('heading', { name: MAIN_PAGE_HEADING })).toBeInTheDocument();
 	});
 
 	it('opens the restaurant selection instead of a public page when no restaurant was picked', async () => {
 		await renderApp('/main-site', { restaurantId: null, replies: twoRestaurants });
 
-		expect(screen.queryByRole('heading', { name: 'Wybierz lokal w Polsce' })).not.toBeNull();
-		expect(screen.queryByRole('heading', { name: MAIN_PAGE_HEADING })).toBeNull();
+		expect(screen.queryByRole('heading', { name: 'Wybierz lokal w Polsce' })).toBeInTheDocument();
+		expect(screen.queryByRole('heading', { name: MAIN_PAGE_HEADING })).not.toBeInTheDocument();
 	});
 });

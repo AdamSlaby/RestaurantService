@@ -136,22 +136,24 @@ describe('Supply page', () => {
 			},
 		});
 
-		expect(screen.queryByText('Wybierz restaurację z listy u góry, aby zobaczyć stan składników.')).not.toBeNull();
+		expect(
+			screen.queryByText('Wybierz restaurację z listy u góry, aby zobaczyć stan składników.'),
+		).toBeInTheDocument();
 		expect(backend.requests('GET', '/supply/list/null')).toEqual([]);
 	});
 
 	it("names each ingredient's save button after the ingredient", async () => {
 		await openSupplyPage();
 
-		expect(screen.queryByRole('button', { name: 'Zapisz: Mąka' })).not.toBeNull();
-		expect(screen.queryByRole('button', { name: 'Zapisz: Ziemniaki' })).not.toBeNull();
+		expect(screen.queryByRole('button', { name: 'Zapisz: Mąka' })).toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Zapisz: Ziemniaki' })).toBeInTheDocument();
 	});
 
 	it("names each ingredient's quantity field and unit list after the ingredient", async () => {
 		await openSupplyPage();
 
-		expect(screen.queryByRole('spinbutton', { name: 'Ilość: Mąka' })).not.toBeNull();
-		expect(screen.queryByRole('combobox', { name: 'Jednostka miary: Mąka' })).not.toBeNull();
+		expect(screen.queryByRole('spinbutton', { name: 'Ilość: Mąka' })).toBeInTheDocument();
+		expect(screen.queryByRole('combobox', { name: 'Jednostka miary: Mąka' })).toBeInTheDocument();
 	});
 
 	it("names the new ingredient dialog's unit list", async () => {
@@ -161,7 +163,9 @@ describe('Supply page', () => {
 
 		await user.click(screen.getByRole('button', { name: 'Dodaj nowy składnik' }));
 
-		expect(within(screen.getByRole('dialog')).queryByRole('combobox', { name: 'Jednostka miary' })).not.toBeNull();
+		expect(
+			within(screen.getByRole('dialog')).queryByRole('combobox', { name: 'Jednostka miary' }),
+		).toBeInTheDocument();
 	});
 
 	it("lists each ingredient's id, name, quantity and unit", async () => {
@@ -232,7 +236,7 @@ describe('Supply page', () => {
 		await user.clear(filter);
 
 		expect(whileFiltered).toBeNull();
-		expect(rowOf('Mąka').queryByText(NEGATIVE_SHOWN)).not.toBeNull();
+		expect(rowOf('Mąka').queryByText(NEGATIVE_SHOWN)).toBeInTheDocument();
 	});
 
 	it('announces a saved row to screen readers', async () => {
@@ -268,7 +272,7 @@ describe('Supply page', () => {
 			await fillNewIngredient(user, rule.values);
 			await saveDialog(user, backend);
 
-			expect(within(screen.getByRole('dialog')).queryByText(rule.message)).not.toBeNull();
+			expect(within(screen.getByRole('dialog')).queryByText(rule.message)).toBeInTheDocument();
 			expect(backend.requests('POST', ADD_SUPPLY)).toEqual([]);
 		});
 	});
@@ -286,7 +290,7 @@ describe('Supply page', () => {
 		expect(backend.requests('POST', ADD_SUPPLY).map((request) => request.body)).toEqual([
 			{ restaurantId: '1', ingredientName: 'Buraki', quantity: 5, unitId: 1 },
 		]);
-		expect(screen.queryByRole('dialog')).toBeNull();
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 	});
 
 	it("shows the backend's message under the ingredient name it rejects", async () => {
@@ -301,7 +305,7 @@ describe('Supply page', () => {
 
 		expect(
 			within(screen.getByRole('dialog')).queryByText('Zaopatrzenie dla tego składnika już istnieje'),
-		).not.toBeNull();
+		).toBeInTheDocument();
 	});
 
 	it('lists a new ingredient after it is saved', async () => {
@@ -331,7 +335,7 @@ describe('Supply page', () => {
 
 		const dialog = await openAddDialog(user);
 
-		expect((dialog.getByLabelText('Nazwa składnika') as HTMLInputElement).value).toBe('');
+		expect(dialog.getByLabelText('Nazwa składnika')).toHaveValue('');
 	});
 
 	it("opens the new ingredient dialog without an earlier row's error", async () => {
@@ -343,8 +347,8 @@ describe('Supply page', () => {
 
 		const dialog = await openAddDialog(user);
 
-		expect(dialog.queryByRole('heading', { name: 'Dodaj nowy składnik' })).not.toBeNull();
-		expect(dialog.queryByText('Formularz zawiera błędy')).toBeNull();
+		expect(dialog.queryByRole('heading', { name: 'Dodaj nowy składnik' })).toBeInTheDocument();
+		expect(dialog.queryByText('Formularz zawiera błędy')).not.toBeInTheDocument();
 	});
 
 	it("shows the backend's message under the unit it rejects", async () => {
@@ -359,7 +363,7 @@ describe('Supply page', () => {
 
 		expect(
 			within(screen.getByRole('dialog')).queryByText('Jednostka o podanej nazwie nie istnieje'),
-		).not.toBeNull();
+		).toBeInTheDocument();
 	});
 
 	it('sends a new ingredient once when Zapisz is clicked twice in quick succession', async () => {

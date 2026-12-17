@@ -10,7 +10,7 @@ describe('Reservation date step', () => {
 	it('shows no calendar before the number of people is chosen', async () => {
 		await renderApp('/reservation', { today: TODAY });
 
-		expect(screen.queryByRole('heading', { name: 'Zarezerwuj stolik już dzisiaj' })).not.toBeNull();
+		expect(screen.queryByRole('heading', { name: 'Zarezerwuj stolik już dzisiaj' })).toBeInTheDocument();
 		expect(screen.queryAllByRole('gridcell')).toEqual([]);
 	});
 
@@ -68,7 +68,7 @@ describe('Reservation date step', () => {
 		await user.click(screen.getByRole('gridcell', { name: 'wtorek, 15 grudnia 2026' }));
 		await backend.settled();
 
-		expect(screen.queryByRole('button', { name: '17:00' })).not.toBeNull();
+		expect(screen.queryByRole('button', { name: '17:00' })).toBeInTheDocument();
 	});
 
 	it('takes the customer to their details with the chosen day, hour and number of people', async () => {
@@ -77,16 +77,16 @@ describe('Reservation date step', () => {
 
 		await chooseTwoPeopleOn15DecemberAt17(user, backend);
 
-		expect(screen.queryByRole('heading', { name: 'Podaj swoje dane' })).not.toBeNull();
-		expect(screen.queryByText('wtorek, 15 grudnia 2026')).not.toBeNull();
-		expect(screen.queryByText('17:00')).not.toBeNull();
-		expect(screen.queryByText('2')).not.toBeNull();
+		expect(screen.queryByRole('heading', { name: 'Podaj swoje dane' })).toBeInTheDocument();
+		expect(screen.queryByText('wtorek, 15 grudnia 2026')).toBeInTheDocument();
+		expect(screen.queryByText('17:00')).toBeInTheDocument();
+		expect(screen.queryByText('2')).toBeInTheDocument();
 	});
 
 	it('names the group-size list after its label', async () => {
 		await renderApp('/reservation', { today: TODAY });
 
-		expect(screen.queryByRole('combobox', { name: 'Grupa osób' })).not.toBeNull();
+		expect(screen.queryByRole('combobox', { name: 'Grupa osób' })).toBeInTheDocument();
 	});
 
 	it('marks only the chosen number of people as pressed', async () => {

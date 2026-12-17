@@ -85,7 +85,7 @@ describe('Reservation customer step', () => {
 
 			await reserve(user, backend, { ...VALID, [rule.field]: rule.value });
 
-			expect(screen.queryByText(rule.message)).not.toBeNull();
+			expect(screen.queryByText(rule.message)).toBeInTheDocument();
 			expect(backend.requests('POST', RESERVE)).toEqual([]);
 		});
 	});
@@ -139,7 +139,7 @@ describe('Reservation customer step', () => {
 			screen.queryByText(
 				'Termin został zarezerwowany. Potwierdzenie znajduje się na podanej skrzynce pocztowej.',
 			),
-		).not.toBeNull();
+		).toBeInTheDocument();
 	});
 
 	it('clears the form without error messages once the reservation is confirmed', async () => {
@@ -153,7 +153,7 @@ describe('Reservation customer step', () => {
 		const values = Object.values(LABELS).map((label) => (screen.getByLabelText(label) as HTMLInputElement).value);
 
 		expect(values).toEqual(['', '', '', '']);
-		expect(screen.queryByText('Imię jest wymagane')).toBeNull();
+		expect(screen.queryByText('Imię jest wymagane')).not.toBeInTheDocument();
 	});
 
 	it("shows the backend's message when the term is already reserved", async () => {
@@ -164,8 +164,8 @@ describe('Reservation customer step', () => {
 
 		await reserve(user, backend, VALID);
 
-		expect(screen.queryByText('W podanym terminie rezerwacja już istnieje')).not.toBeNull();
-		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeNull();
+		expect(screen.queryByText('W podanym terminie rezerwacja już istnieje')).toBeInTheDocument();
+		expect(screen.queryByText('Formularz zawiera błędy')).toBeInTheDocument();
 	});
 
 	it("shows the backend's message next to the phone number", async () => {
@@ -176,7 +176,7 @@ describe('Reservation customer step', () => {
 
 		await reserve(user, backend, VALID);
 
-		expect(screen.queryByText('Podany numer telefonu jest nieprawidłowy')).not.toBeNull();
+		expect(screen.queryByText('Podany numer telefonu jest nieprawidłowy')).toBeInTheDocument();
 	});
 
 	it("shows the backend's messages about the time and the table", async () => {
@@ -190,14 +190,14 @@ describe('Reservation customer step', () => {
 
 		await reserve(user, backend, VALID);
 
-		expect(screen.queryByText('Data i godzina rezerwacji muszą być z przyszłości')).not.toBeNull();
-		expect(screen.queryByText('Stolik o podanym identyfikatorze nie istnieje')).not.toBeNull();
+		expect(screen.queryByText('Data i godzina rezerwacji muszą być z przyszłości')).toBeInTheDocument();
+		expect(screen.queryByText('Stolik o podanym identyfikatorze nie istnieje')).toBeInTheDocument();
 	});
 
 	it('sends the customer back to the date step when nothing was chosen yet', async () => {
 		await renderApp('/reservation/customer', { today: TODAY });
 
-		expect(screen.queryByRole('heading', { name: 'Zarezerwuj stolik już dzisiaj' })).not.toBeNull();
-		expect(screen.queryByRole('heading', { name: 'Podaj swoje dane' })).toBeNull();
+		expect(screen.queryByRole('heading', { name: 'Zarezerwuj stolik już dzisiaj' })).toBeInTheDocument();
+		expect(screen.queryByRole('heading', { name: 'Podaj swoje dane' })).not.toBeInTheDocument();
 	});
 });

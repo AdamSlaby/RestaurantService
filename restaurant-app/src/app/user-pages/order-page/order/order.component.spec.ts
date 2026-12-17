@@ -93,7 +93,7 @@ describe('Order page', () => {
 
 		await user.click(screen.getByRole('button', { name: 'Szukaj' }));
 
-		expect(screen.queryByRole('textbox', { name: 'Szukaj' })).not.toBeNull();
+		expect(screen.queryByRole('textbox', { name: 'Szukaj' })).toBeInTheDocument();
 	});
 
 	it('closes the dish search with the close button', async () => {
@@ -104,8 +104,8 @@ describe('Order page', () => {
 		await user.click(screen.getByRole('button', { name: 'Szukaj' }));
 		await user.click(screen.getByRole('button', { name: 'Zamknij wyszukiwanie' }));
 
-		expect(screen.queryByRole('tab', { name: 'Zupy' })).not.toBeNull();
-		expect(screen.queryByRole('textbox', { name: 'Szukaj' })).toBeNull();
+		expect(screen.queryByRole('tab', { name: 'Zupy' })).toBeInTheDocument();
+		expect(screen.queryByRole('textbox', { name: 'Szukaj' })).not.toBeInTheDocument();
 	});
 
 	it('shows the soups when the page opens', async () => {
@@ -153,7 +153,7 @@ describe('Order page', () => {
 
 		await user.click(screen.getByRole('button', { name: 'Zwiększ ilość: Żurek' }));
 
-		expect(screen.queryByText('37,00 zł')).not.toBeNull();
+		expect(screen.queryByText('37,00 zł')).toBeInTheDocument();
 	});
 
 	it('lowers the price shown for a dish when a portion is taken away', async () => {
@@ -165,7 +165,7 @@ describe('Order page', () => {
 		await user.click(screen.getByRole('button', { name: 'Zwiększ ilość: Żurek' }));
 		await user.click(screen.getByRole('button', { name: 'Zmniejsz ilość: Żurek' }));
 
-		expect(screen.queryByText('37,00 zł')).not.toBeNull();
+		expect(screen.queryByText('37,00 zł')).toBeInTheDocument();
 	});
 
 	it('does not let the number of portions go below one', async () => {
@@ -195,9 +195,9 @@ describe('Order page', () => {
 
 		const basket = await openBasket(user);
 
-		expect(basket.queryByText('2x')).not.toBeNull();
-		expect(basket.queryByText('Żurek')).not.toBeNull();
-		expect(basket.queryByText('37,00 zł')).not.toBeNull();
+		expect(basket.queryByText('2x')).toBeInTheDocument();
+		expect(basket.queryByText('Żurek')).toBeInTheDocument();
+		expect(basket.queryByText('37,00 zł')).toBeInTheDocument();
 	});
 
 	it('shows why the backend refuses the dish and leaves the basket empty', async () => {
@@ -210,8 +210,8 @@ describe('Order page', () => {
 
 		const basket = await openBasket(user);
 
-		expect(screen.queryByText('Brak składników do przygotowania dania')).not.toBeNull();
-		expect(basket.queryByText('Koszyk jest pusty')).not.toBeNull();
+		expect(screen.queryByText('Brak składników do przygotowania dania')).toBeInTheDocument();
+		expect(basket.queryByText('Koszyk jest pusty')).toBeInTheDocument();
 	});
 
 	it('adds up the portions when the same dish is ordered again', async () => {
@@ -223,7 +223,7 @@ describe('Order page', () => {
 
 		const basket = await openBasket(user);
 
-		expect(basket.queryByText('2x')).not.toBeNull();
+		expect(basket.queryByText('2x')).toBeInTheDocument();
 	});
 
 	it('adds the delivery fee to the total of the basket', async () => {
@@ -235,8 +235,8 @@ describe('Order page', () => {
 
 		const basket = await openBasket(user);
 
-		expect(basket.queryByText('5,00 zł')).not.toBeNull();
-		expect(basket.queryByText('38,50 zł')).not.toBeNull();
+		expect(basket.queryByText('5,00 zł')).toBeInTheDocument();
+		expect(basket.queryByText('38,50 zł')).toBeInTheDocument();
 	});
 
 	it('tells how much is missing to the minimum order and keeps checkout disabled below it', async () => {
@@ -251,7 +251,7 @@ describe('Order page', () => {
 			basket.queryByText(
 				'Minimalna wartość zamówienia z dostawą wynosi 30 zł (brakuje 10,00 zł). Dodaj dania do koszyka.',
 			),
-		).not.toBeNull();
+		).toBeInTheDocument();
 		expect(basket.getByRole('button', { name: 'Przejdź do kasy' }).hasAttribute('disabled')).toBe(true);
 	});
 
@@ -266,7 +266,7 @@ describe('Order page', () => {
 		await user.click(screen.getByRole('button', { name: 'Przejdź do kasy' }));
 		await backend.settled();
 
-		expect(screen.queryByRole('heading', { name: 'Formularz zamówienia' })).not.toBeNull();
+		expect(screen.queryByRole('heading', { name: 'Formularz zamówienia' })).toBeInTheDocument();
 	});
 
 	it('closes the basket dialog when checkout is chosen in it', async () => {
@@ -282,8 +282,8 @@ describe('Order page', () => {
 		await user.click(basket.getByRole('button', { name: 'Przejdź do kasy' }));
 		await backend.settled();
 
-		expect(screen.queryByRole('dialog')).toBeNull();
-		expect(screen.queryByRole('heading', { name: 'Formularz zamówienia' })).not.toBeNull();
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+		expect(screen.queryByRole('heading', { name: 'Formularz zamówienia' })).toBeInTheDocument();
 	});
 
 	it('adds a portion from the basket', async () => {
@@ -296,8 +296,8 @@ describe('Order page', () => {
 
 		await user.click(basket.getByRole('button', { name: 'Zwiększ ilość w koszyku: Żurek' }));
 
-		expect(basket.queryByText('2x')).not.toBeNull();
-		expect(basket.queryByText('37,00 zł')).not.toBeNull();
+		expect(basket.queryByText('2x')).toBeInTheDocument();
+		expect(basket.queryByText('37,00 zł')).toBeInTheDocument();
 	});
 
 	it('takes a portion away from the basket', async () => {
@@ -311,8 +311,8 @@ describe('Order page', () => {
 
 		await user.click(basket.getByRole('button', { name: 'Zmniejsz ilość w koszyku: Żurek' }));
 
-		expect(basket.queryByText('1x')).not.toBeNull();
-		expect(basket.queryByText('18,50 zł')).not.toBeNull();
+		expect(basket.queryByText('1x')).toBeInTheDocument();
+		expect(basket.queryByText('18,50 zł')).toBeInTheDocument();
 	});
 
 	it('removes the dish from the basket when its last portion is taken away', async () => {
@@ -325,22 +325,22 @@ describe('Order page', () => {
 
 		await user.click(basket.getByRole('button', { name: 'Zmniejsz ilość w koszyku: Żurek' }));
 
-		expect(basket.queryByText('Koszyk jest pusty')).not.toBeNull();
-		expect(basket.queryByText('Żurek')).toBeNull();
+		expect(basket.queryByText('Koszyk jest pusty')).toBeInTheDocument();
+		expect(basket.queryByText('Żurek')).not.toBeInTheDocument();
 	});
 
 	it('shows the basket beside the dishes in a window at least 1200 px wide', async () => {
 		await openOrderPage(1200);
 
-		expect(screen.queryByRole('heading', { name: 'Zamówienie', level: 4 })).not.toBeNull();
-		expect(screen.queryByRole('button', { name: 'Koszyk' })).toBeNull();
+		expect(screen.queryByRole('heading', { name: 'Zamówienie', level: 4 })).toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Koszyk' })).not.toBeInTheDocument();
 	});
 
 	it('offers the basket behind a button in a window narrower than 1200 px', async () => {
 		await openOrderPage(1199);
 
-		expect(screen.queryByRole('button', { name: 'Koszyk' })).not.toBeNull();
-		expect(screen.queryByRole('heading', { name: 'Zamówienie', level: 4 })).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Koszyk' })).toBeInTheDocument();
+		expect(screen.queryByRole('heading', { name: 'Zamówienie', level: 4 })).not.toBeInTheDocument();
 	});
 
 	it('puts a dish ordered from the search results into the basket', async () => {
@@ -354,7 +354,7 @@ describe('Order page', () => {
 
 		const basket = await openBasket(user);
 
-		expect(basket.queryByText('1x')).not.toBeNull();
-		expect(basket.queryByText('Żurek')).not.toBeNull();
+		expect(basket.queryByText('1x')).toBeInTheDocument();
+		expect(basket.queryByText('Żurek')).toBeInTheDocument();
 	});
 });

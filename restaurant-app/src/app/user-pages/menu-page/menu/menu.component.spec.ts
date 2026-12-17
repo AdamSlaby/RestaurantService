@@ -77,14 +77,14 @@ describe('Menu page', () => {
 
 		const entry = within(entryOf('Żurek'));
 
-		expect(entry.queryByText('18,50 zł')).not.toBeNull();
-		expect(entry.queryByText('żur, kiełbasa, jajko')).not.toBeNull();
+		expect(entry.queryByText('18,50 zł')).toBeInTheDocument();
+		expect(entry.queryByText('żur, kiełbasa, jajko')).toBeInTheDocument();
 	});
 
 	it('marks a dish the restaurant recommends', async () => {
 		await renderApp('/menu', { replies: menuWith(aDish({ name: 'Żurek', best: true })) });
 
-		expect(within(entryOf('Żurek')).queryByText('polecane')).not.toBeNull();
+		expect(within(entryOf('Żurek')).queryByText('polecane')).toBeInTheDocument();
 	});
 
 	it('does not mark a dish the restaurant does not recommend', async () => {
@@ -95,7 +95,7 @@ describe('Menu page', () => {
 			),
 		});
 
-		expect(within(entryOf('Rosół')).queryByText('polecane')).toBeNull();
+		expect(within(entryOf('Rosół')).queryByText('polecane')).not.toBeInTheDocument();
 	});
 
 	it('offers a button for each menu section in the section navigation', async () => {
@@ -110,7 +110,7 @@ describe('Menu page', () => {
 	it('leaves out the section navigation in a narrower window', async () => {
 		await renderApp('/menu', { windowWidth: NAVIGATION_FROM_WIDTH - 1, replies: menuWith(aDish()) });
 
-		expect(screen.queryByRole('heading', { name: 'Zupy' })).not.toBeNull();
-		expect(screen.queryByRole('navigation', { name: 'Sekcje menu' })).toBeNull();
+		expect(screen.queryByRole('heading', { name: 'Zupy' })).toBeInTheDocument();
+		expect(screen.queryByRole('navigation', { name: 'Sekcje menu' })).not.toBeInTheDocument();
 	});
 });

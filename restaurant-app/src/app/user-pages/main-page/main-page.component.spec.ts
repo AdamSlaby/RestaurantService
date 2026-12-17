@@ -33,7 +33,7 @@ describe('Main page', () => {
 
 		const entry = screen.getAllByRole('listitem').find((item) => within(item).queryByText('Żurek') !== null)!;
 
-		expect(within(entry).queryByText('polecane')).toBeNull();
+		expect(within(entry).queryByText('polecane')).not.toBeInTheDocument();
 	});
 
 	it('links to the menu, the reservation and the online order', async () => {
@@ -55,14 +55,14 @@ describe('Main page', () => {
 		await user.click(screen.getByRole('link', { name: 'Zobacz więcej' }));
 		await backend.settled();
 
-		expect(screen.queryByRole('link', { name: 'Czytaj więcej: Nowe menu zimowe' })).not.toBeNull();
+		expect(screen.queryByRole('link', { name: 'Czytaj więcej: Nowe menu zimowe' })).toBeInTheDocument();
 	});
 
 	it('leaves the decorative pictures out of what screen readers announce', async () => {
 		await openMainPage();
 
-		expect(screen.queryByRole('heading', { name: 'Restaurant' })).not.toBeNull();
-		expect(screen.queryByRole('img', { name: 'food picture' })).toBeNull();
-		expect(screen.queryByRole('img', { name: 'Best Dishes image' })).toBeNull();
+		expect(screen.queryByRole('heading', { name: 'Restaurant' })).toBeInTheDocument();
+		expect(screen.queryByRole('img', { name: 'food picture' })).not.toBeInTheDocument();
+		expect(screen.queryByRole('img', { name: 'Best Dishes image' })).not.toBeInTheDocument();
 	});
 });

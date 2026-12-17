@@ -202,16 +202,22 @@ Compare whole values, so that extra or missing fields fail the test:
 
 | Outcome | Assertion |
 |---|---|
-| A message is shown | `expect(screen.queryByText('Hasło jest wymagane')).not.toBeNull();` |
-| A message is not shown (after `settled()`) | `expect(screen.queryByText('…')).toBeNull();` |
+| A message is shown | `expect(screen.queryByText('Hasło jest wymagane')).toBeInTheDocument();` |
+| A message is not shown (after `settled()`) | `expect(screen.queryByText('…')).not.toBeInTheDocument();` |
+| A button is disabled | `expect(screen.getByRole('button', {name: 'Zapisz'})).toBeDisabled();` |
+| A field's value | `expect(screen.getByLabelText('Tytuł')).toHaveValue('');` (an empty number field: `.not.toHaveValue()`) |
 | Request body | `expect(backend.requests(...).map(request => request.body)).toEqual([{…}]);` |
 | Nothing sent | `expect(backend.requests('POST', LOGIN)).toEqual([]);` |
 | What was stored | `expect(contentsOf(localStorage)).toEqual({…});` (`src/testing/storage.ts`) |
 | Full-page navigation | `expect(navigation.pageLoads).toEqual([{method: 'assign', url: '/admin'}]);` |
 | No full-page navigation | `expect(navigation.pageLoads).toEqual([]);` |
 
-`not.toBeNull()` stands in for `toBeInTheDocument()` until the jest-dom matchers
-arrive (plan step C3). A test asserting text the test itself put into a reply proves
+The DOM matchers (`toBeInTheDocument`, `toBeDisabled`, `toHaveValue`, `toBeVisible`, …)
+are Vitest browser mode's own, compatible with jest-dom and registered on `expect`
+without a setup import; `tsconfig.spec.json` lists `vitest/browser` for their types
+(plan step C3; the `@testing-library/jest-dom` package does not load in the browser, it
+needs Node's `process`). Prefer them to reading DOM properties (`(… as HTMLInputElement).value`),
+which also saves the type assertion. A test asserting text the test itself put into a reply proves
 only that the page copies it; when the page must show its own text, reply with a
 different text, as in the invalid-credentials test below.
 
@@ -280,7 +286,7 @@ describe('Login page', () => {
     await user.type(screen.getByPlaceholderText('Hasło'), 'tajne-haslo');
     await user.click(screen.getByRole('button', {name: 'Zaloguj się'}));
 
-    expect(screen.queryByText('Nazwa użytkownika jest wymagana')).not.toBeNull();
+    expect(screen.queryByText('Nazwa użytkownika jest wymagana')).toBeInTheDocument();
     expect(backend.requests('POST', LOGIN)).toEqual([]);
   });
 
@@ -340,7 +346,7 @@ describe('Login page', () => {
     await submitLoginForm(user, 'jkowalski', 'zle-haslo');
     await backend.settled();
 
-    expect(screen.queryByText('Hasło lub nazwa użytkownika są nieprawidłowe')).not.toBeNull();
+    expect(screen.queryByText('Hasło lub nazwa użytkownika są nieprawidłowe')).toBeInTheDocument();
   });
 
   it('stays on the login page when the backend rejects the credentials', async () => {
@@ -445,7 +451,7 @@ click passed even when nothing happened. Use the Vitest globals (`describe`, `it
 | Step | Change |
 |---|---|
 | C1 | Done: Vitest in browser mode; the global `afterEach` moved to `src/test-setup.ts`. C1b done: fake backend on msw 3 (in-page interceptors), specs unchanged |
-| C3 | `not.toBeNull()` / `toBeNull()` on queries become `toBeInTheDocument()` / `not.toBeInTheDocument()` |
+| C3 | Done: `not.toBeNull()` / `toBeNull()` on queries became `toBeInTheDocument()` / `not.toBeInTheDocument()` (Vitest browser mode's matchers) |
 | D1 | `render-app.ts` switches to standalone bootstrapping |
 | E1 | Base URL becomes `/api`: change `API` in `fake-backend.ts` |
 | E2 | `session` option writes through the session service instead of `localStorage` |

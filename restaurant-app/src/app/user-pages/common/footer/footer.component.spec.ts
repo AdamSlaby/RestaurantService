@@ -17,6 +17,6 @@ describe('Public page footer', () => {
 			},
 		});
 
-		expect(screen.queryByText('10:00 - 22:00')).not.toBeNull();
+		expect(screen.queryByText('10:00 - 22:00')).toBeInTheDocument();
 	});
 });

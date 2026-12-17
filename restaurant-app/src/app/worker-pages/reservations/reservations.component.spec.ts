@@ -89,15 +89,15 @@ describe('Worker reservations page', () => {
 	it('names the day field and its calendar button', async () => {
 		await openReservationsPage();
 
-		expect(screen.queryByRole('textbox', { name: 'Dzień rezerwacji' })).not.toBeNull();
-		expect(screen.queryByRole('button', { name: 'Wybierz dzień rezerwacji' })).not.toBeNull();
+		expect(screen.queryByRole('textbox', { name: 'Dzień rezerwacji' })).toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Wybierz dzień rezerwacji' })).toBeInTheDocument();
 	});
 
 	it("names each reservation's actions after the reservation", async () => {
 		await openReservationsPage();
 
-		expect(screen.queryByRole('button', { name: 'Zobacz detale rezerwacji 8' })).not.toBeNull();
-		expect(screen.queryByRole('button', { name: 'Usuń rezerwację 8' })).not.toBeNull();
+		expect(screen.queryByRole('button', { name: 'Zobacz detale rezerwacji 8' })).toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Usuń rezerwację 8' })).toBeInTheDocument();
 	});
 
 	it('names the details dialog after its title', async () => {
@@ -106,7 +106,7 @@ describe('Worker reservations page', () => {
 
 		await viewDetails(user, backend, 8);
 
-		expect(screen.queryByRole('dialog', { name: 'Detale rezerwacji' })).not.toBeNull();
+		expect(screen.queryByRole('dialog', { name: 'Detale rezerwacji' })).toBeInTheDocument();
 	});
 
 	it('names the removal dialog after its question', async () => {
@@ -118,7 +118,7 @@ describe('Worker reservations page', () => {
 
 		expect(
 			screen.queryByRole('dialog', { name: 'Czy chcesz usunąć rezerwację o identyfikatorze 8?' }),
-		).not.toBeNull();
+		).toBeInTheDocument();
 	});
 
 	it('lists the reservations with their tables and the wall-clock times the backend sends, in every timezone', async () => {
@@ -152,7 +152,7 @@ describe('Worker reservations page', () => {
 		await pickDay(user, backend, '2026-12-20');
 
 		expect(backend.requests('GET', PICKED_DAYS_RESERVATIONS).length).toBe(1);
-		expect(screen.queryByRole('heading', { name: 'Lista rezerwacji z: 20 grudnia 2026' })).not.toBeNull();
+		expect(screen.queryByRole('heading', { name: 'Lista rezerwacji z: 20 grudnia 2026' })).toBeInTheDocument();
 		expect(shownIds()).toEqual(['8']);
 	});
 
@@ -197,8 +197,8 @@ describe('Worker reservations page', () => {
 	it('offers removal only for reservations that have not started', async () => {
 		await openReservationsPage();
 
-		expect(screen.queryByRole('button', { name: 'Usuń rezerwację 7' })).toBeNull();
-		expect(screen.queryByRole('button', { name: 'Usuń rezerwację 9' })).not.toBeNull();
+		expect(screen.queryByRole('button', { name: 'Usuń rezerwację 7' })).not.toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Usuń rezerwację 9' })).toBeInTheDocument();
 	});
 
 	it('removes a reservation after confirmation', async () => {
@@ -213,7 +213,7 @@ describe('Worker reservations page', () => {
 
 		expect(backend.requests('DELETE', '/restaurant/reservation/8').length).toBe(1);
 		expect(shownIds()).toEqual(['7', '9']);
-		expect(screen.queryByRole('dialog')).toBeNull();
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 	});
 
 	it('removes nothing when the removal is cancelled', async () => {
@@ -240,7 +240,9 @@ describe('Worker reservations page', () => {
 		await user.click(screen.getByRole('button', { name: 'Tak' }));
 		await backend.settled();
 
-		expect(within(screen.getByRole('dialog')).queryByText('Rezerwacja nie może zostać usunięta.')).not.toBeNull();
+		expect(
+			within(screen.getByRole('dialog')).queryByText('Rezerwacja nie może zostać usunięta.'),
+		).toBeInTheDocument();
 	});
 
 	it('takes only the removed reservation out of the full list when it is removed while filtered', async () => {
@@ -266,7 +268,7 @@ describe('Worker reservations page', () => {
 		await user.click(screen.getByRole('button', { name: 'Usuń rezerwację 8' }));
 		await user.click(screen.getByRole('button', { name: 'Anuluj' }));
 
-		expect((screen.getByPlaceholderText('Wpisz identyfikator rezerwacji') as HTMLInputElement).value).toBe('');
+		expect(screen.getByPlaceholderText('Wpisz identyfikator rezerwacji')).not.toHaveValue();
 		expect(shownIds()).toEqual(['7', '8', '9']);
 	});
 
@@ -295,7 +297,7 @@ describe('Worker reservations page', () => {
 		await backend.settled();
 
 		expect(errors).not.toHaveBeenCalled();
-		expect(screen.queryByRole('heading', { name: 'Lista rezerwacji z: 20 grudnia 2026' })).not.toBeNull();
+		expect(screen.queryByRole('heading', { name: 'Lista rezerwacji z: 20 grudnia 2026' })).toBeInTheDocument();
 		expect(backend.requests('GET', PICKED_DAYS_RESERVATIONS).length).toBe(1);
 		expect(shownIds()).toEqual(['8']);
 	});
@@ -319,7 +321,7 @@ describe('Worker reservations page', () => {
 		});
 
 		expect(backend.requests('GET', `/restaurant/reservation/list?date=${todayAsSent()}`)).toEqual([]);
-		expect(screen.queryByText('Wybierz restaurację z listy u góry, aby zobaczyć rezerwacje.')).not.toBeNull();
+		expect(screen.queryByText('Wybierz restaurację z listy u góry, aby zobaczyć rezerwacje.')).toBeInTheDocument();
 		expect(shownIds()).toEqual([]);
 	});
 
@@ -333,8 +335,8 @@ describe('Worker reservations page', () => {
 
 		await viewDetails(user, backend, 8);
 
-		expect(screen.queryByRole('dialog')).toBeNull();
-		expect(screen.queryByText('Rezerwacja o podanym identyfikatorze nie istnieje')).not.toBeNull();
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+		expect(screen.queryByText('Rezerwacja o podanym identyfikatorze nie istnieje')).toBeInTheDocument();
 	});
 
 	it('separates several tables with a comma and a space', async () => {

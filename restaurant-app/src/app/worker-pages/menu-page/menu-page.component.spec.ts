@@ -248,7 +248,7 @@ describe('Menu management page', () => {
 	it('names the type filter in Polish', async () => {
 		await openMenuPage();
 
-		expect(screen.queryByRole('combobox', { name: 'Typ' })).not.toBeNull();
+		expect(screen.queryByRole('combobox', { name: 'Typ' })).toBeInTheDocument();
 	});
 
 	it("names a season menu's remove and add buttons after the meal and the type", async () => {
@@ -260,8 +260,8 @@ describe('Menu management page', () => {
 
 		const winter = seasonMenu('Menu zimowe');
 
-		expect(winter.queryByRole('button', { name: 'Usuń z menu: Żurek' })).not.toBeNull();
-		expect(winter.queryByRole('button', { name: 'Dodaj do menu: Zupy' })).not.toBeNull();
+		expect(winter.queryByRole('button', { name: 'Usuń z menu: Żurek' })).toBeInTheDocument();
+		expect(winter.queryByRole('button', { name: 'Dodaj do menu: Zupy' })).toBeInTheDocument();
 	});
 
 	it("names the meal types dialog's buttons", async () => {
@@ -273,8 +273,8 @@ describe('Menu management page', () => {
 
 		const dialog = within(screen.getByRole('dialog'));
 
-		expect(dialog.queryByRole('button', { name: 'Zmień nazwę typu: Zupy' })).not.toBeNull();
-		expect(dialog.queryByRole('button', { name: 'Dodaj typ' })).not.toBeNull();
+		expect(dialog.queryByRole('button', { name: 'Zmień nazwę typu: Zupy' })).toBeInTheDocument();
+		expect(dialog.queryByRole('button', { name: 'Dodaj typ' })).toBeInTheDocument();
 	});
 
 	it("names the meal dialog's type list by its label and describes the meal's picture", async () => {
@@ -284,8 +284,8 @@ describe('Menu management page', () => {
 
 		const dialog = within(screen.getByRole('dialog'));
 
-		expect(dialog.queryByRole('combobox', { name: 'Typ posiłku' })).not.toBeNull();
-		expect(dialog.queryByRole('img', { name: 'Aktualne zdjęcie posiłku' })).not.toBeNull();
+		expect(dialog.queryByRole('combobox', { name: 'Typ posiłku' })).toBeInTheDocument();
+		expect(dialog.queryByRole('img', { name: 'Aktualne zdjęcie posiłku' })).toBeInTheDocument();
 	});
 
 	it("names each ingredient's unit list and numbers its remove button", async () => {
@@ -296,8 +296,8 @@ describe('Menu management page', () => {
 		const dialog = within(screen.getByRole('dialog'));
 
 		expect(dialog.getAllByRole('combobox', { name: 'Jednostka' }).length).toBe(2);
-		expect(dialog.queryByRole('button', { name: 'Usuń składnik 1' })).not.toBeNull();
-		expect(dialog.queryByRole('button', { name: 'Usuń składnik 2' })).not.toBeNull();
+		expect(dialog.queryByRole('button', { name: 'Usuń składnik 1' })).toBeInTheDocument();
+		expect(dialog.queryByRole('button', { name: 'Usuń składnik 2' })).toBeInTheDocument();
 	});
 
 	it("numbers a new ingredient's remove button after the meal's ingredients", async () => {
@@ -307,7 +307,9 @@ describe('Menu management page', () => {
 
 		await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Dodaj składnik' }));
 
-		expect(within(screen.getByRole('dialog')).queryByRole('button', { name: 'Usuń składnik 3' })).not.toBeNull();
+		expect(
+			within(screen.getByRole('dialog')).queryByRole('button', { name: 'Usuń składnik 3' }),
+		).toBeInTheDocument();
 	});
 
 	it('describes the preview of a chosen picture', async () => {
@@ -320,7 +322,7 @@ describe('Menu management page', () => {
 			new File(['jpg'], 'zurek.jpg', { type: 'image/jpeg' }),
 		);
 
-		expect(await screen.findByRole('img', { name: 'Podgląd wybranego zdjęcia' })).not.toBeNull();
+		expect(await screen.findByRole('img', { name: 'Podgląd wybranego zdjęcia' })).toBeInTheDocument();
 	});
 
 	it('lists the meals the backend sends with their types and prices', async () => {
@@ -472,7 +474,7 @@ describe('Menu management page', () => {
 
 		expect(
 			within(screen.getByRole('dialog')).queryByRole('heading', { name: 'Dodaj/Edytuj posiłek' }),
-		).not.toBeNull();
+		).toBeInTheDocument();
 	});
 
 	it('asks for confirmation before removing a meal', async () => {
@@ -486,7 +488,7 @@ describe('Menu management page', () => {
 			within(screen.getByRole('dialog')).queryByRole('heading', {
 				name: 'Czy usunąć posiłek o identyfikatorze 1?',
 			}),
-		).not.toBeNull();
+		).toBeInTheDocument();
 	});
 
 	it('removes the meal after confirmation and takes it off the list', async () => {
@@ -498,9 +500,9 @@ describe('Menu management page', () => {
 		await confirmRemoval(user, backend);
 
 		expect(backend.requests('DELETE', '/menu/meal/1').length).toBe(1);
-		expect(screen.queryByRole('row', { name: /Żurek/ })).toBeNull();
-		expect(screen.queryByRole('row', { name: /Pierogi ruskie/ })).not.toBeNull();
-		expect(screen.queryByRole('dialog')).toBeNull();
+		expect(screen.queryByRole('row', { name: /Żurek/ })).not.toBeInTheDocument();
+		expect(screen.queryByRole('row', { name: /Pierogi ruskie/ })).toBeInTheDocument();
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 	});
 
 	it('keeps the meal when the removal is cancelled', async () => {
@@ -512,7 +514,7 @@ describe('Menu management page', () => {
 		await backend.settled();
 
 		expect(backend.requests('DELETE', '/menu/meal/1')).toEqual([]);
-		expect(screen.queryByRole('dialog')).toBeNull();
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 	});
 
 	it('shows why the backend refused the removal', async () => {
@@ -523,7 +525,7 @@ describe('Menu management page', () => {
 
 		await confirmRemoval(user, backend);
 
-		expect(dialog().queryByText('POsiłek o podanym identyfikatorze nie istnieje')).not.toBeNull();
+		expect(dialog().queryByText('POsiłek o podanym identyfikatorze nie istnieje')).toBeInTheDocument();
 	});
 
 	it('shows a general message when the removal fails without a reason', async () => {
@@ -534,7 +536,7 @@ describe('Menu management page', () => {
 
 		await confirmRemoval(user, backend);
 
-		expect(dialog().queryByText('Nie udało się usunąć posiłku.')).not.toBeNull();
+		expect(dialog().queryByText('Nie udało się usunąć posiłku.')).toBeInTheDocument();
 	});
 
 	it('opens the removal dialog without the message of an earlier refusal', async () => {
@@ -547,7 +549,7 @@ describe('Menu management page', () => {
 
 		await user.click(screen.getByRole('button', { name: 'Usuń: Żurek' }));
 
-		expect(dialog().queryByText('Nie udało się usunąć posiłku.')).toBeNull();
+		expect(dialog().queryByText('Nie udało się usunąć posiłku.')).not.toBeInTheDocument();
 	});
 
 	it("fills the meal dialog with the meal's type, name and price", async () => {
@@ -588,7 +590,7 @@ describe('Menu management page', () => {
 			await fillMeal(user, rule.values);
 			await saveMeal(user, backend);
 
-			expect(dialog().queryByText(rule.message)).not.toBeNull();
+			expect(dialog().queryByText(rule.message)).toBeInTheDocument();
 			expect(backend.requests('POST', ADD_MEAL)).toEqual([]);
 		});
 	});
@@ -642,8 +644,8 @@ describe('Menu management page', () => {
 		await fillMeal(user, NEW_MEAL);
 		await saveMeal(user, backend);
 
-		expect(screen.queryByRole('dialog')).toBeNull();
-		expect(screen.queryByRole('button', { name: 'Dodaj nowy posiłek' })).not.toBeNull();
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Dodaj nowy posiłek' })).toBeInTheDocument();
 	});
 
 	it('sends the changed meal with the ingredients it keeps', async () => {
@@ -675,7 +677,7 @@ describe('Menu management page', () => {
 
 		await saveMeal(user, backend);
 
-		expect(dialog().queryByText('Posiłek o podanej nazwie już istnieje')).not.toBeNull();
+		expect(dialog().queryByText('Posiłek o podanej nazwie już istnieje')).toBeInTheDocument();
 	});
 
 	it('shows the form error and keeps the dialog open when the backend rejects the meal', async () => {
@@ -686,7 +688,7 @@ describe('Menu management page', () => {
 
 		await saveMeal(user, backend);
 
-		expect(dialog().queryByText('Formularz zawiera błędy')).not.toBeNull();
+		expect(dialog().queryByText('Formularz zawiera błędy')).toBeInTheDocument();
 	});
 
 	it('closes the meal dialog with its close button and sends nothing', async () => {
@@ -695,7 +697,7 @@ describe('Menu management page', () => {
 
 		await user.click(dialog().getByRole('button', { name: 'Zamknij' }));
 
-		expect(screen.queryByRole('dialog')).toBeNull();
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 		expect(backend.requests('PATCH', UPDATE_MEAL)).toEqual([]);
 	});
 
@@ -717,7 +719,7 @@ describe('Menu management page', () => {
 
 		await saveMeal(user, backend);
 
-		expect(dialog().queryByText('Składnik o podanej nazwie już istnieje')).not.toBeNull();
+		expect(dialog().queryByText('Składnik o podanej nazwie już istnieje')).toBeInTheDocument();
 	});
 
 	it("shows the backend's message under the unit it rejects", async () => {
@@ -730,7 +732,7 @@ describe('Menu management page', () => {
 
 		await saveMeal(user, backend);
 
-		expect(dialog().queryByText('1 Jednostka o podanym identyfikatorze nie istnieje')).not.toBeNull();
+		expect(dialog().queryByText('1 Jednostka o podanym identyfikatorze nie istnieje')).toBeInTheDocument();
 	});
 
 	it('loads the meal list again after a new meal is saved', async () => {
@@ -824,7 +826,7 @@ describe('Menu management page', () => {
 		await user.click(dialog().getByRole('button', { name: 'Zmień nazwę typu: Zupy' }));
 		await backend.settled();
 
-		expect(dialog().queryByText('Typ posiłku o podanej nazwie już istnieje')).not.toBeNull();
+		expect(dialog().queryByText('Typ posiłku o podanej nazwie już istnieje')).toBeInTheDocument();
 	});
 
 	it('sends a new meal type to the backend', async () => {
@@ -850,7 +852,7 @@ describe('Menu management page', () => {
 		await user.click(dialog().getByRole('button', { name: 'Dodaj typ' }));
 		await backend.settled();
 
-		expect(dialog().queryByRole('button', { name: 'Zmień nazwę typu: Napoje' })).not.toBeNull();
+		expect(dialog().queryByRole('button', { name: 'Zmień nazwę typu: Napoje' })).toBeInTheDocument();
 	});
 
 	it("shows the backend's message when it refuses a new meal type", async () => {
@@ -863,7 +865,7 @@ describe('Menu management page', () => {
 		await user.click(dialog().getByRole('button', { name: 'Dodaj typ' }));
 		await backend.settled();
 
-		expect(dialog().queryByText('Typ posiłku o podanej nazwie już istnieje')).not.toBeNull();
+		expect(dialog().queryByText('Typ posiłku o podanej nazwie już istnieje')).toBeInTheDocument();
 	});
 
 	it("lists each season's meals under their types", async () => {
@@ -873,7 +875,7 @@ describe('Menu management page', () => {
 
 		await openPanel(user, 'Menu zimowe', 'Zupy');
 
-		expect(panel('Menu zimowe', 'Zupy').queryByText('Żurek')).not.toBeNull();
+		expect(panel('Menu zimowe', 'Zupy').queryByText('Żurek')).toBeInTheDocument();
 	});
 
 	it("removes a meal from a season's menu", async () => {
@@ -887,7 +889,7 @@ describe('Menu management page', () => {
 		await backend.settled();
 
 		expect(backend.requests('DELETE', '/menu/1?meal=1').length).toBe(1);
-		expect(panel('Menu zimowe', 'Zupy').queryByText('Żurek')).toBeNull();
+		expect(panel('Menu zimowe', 'Zupy').queryByText('Żurek')).not.toBeInTheDocument();
 	});
 
 	it("sends a meal added to a season's menu by its name", async () => {
@@ -912,7 +914,7 @@ describe('Menu management page', () => {
 
 		await addToMenu(user, backend, 'Menu zimowe', 'Dania główne', '2');
 
-		expect(panel('Menu zimowe', 'Dania główne').queryByText('Pierogi ruskie')).not.toBeNull();
+		expect(panel('Menu zimowe', 'Dania główne').queryByText('Pierogi ruskie')).toBeInTheDocument();
 	});
 
 	it("keeps each panel's add field to itself", async () => {
@@ -952,7 +954,7 @@ describe('Menu management page', () => {
 
 		await addToMenu(user, backend, 'Menu zimowe', 'Zupy', 'Barszcz');
 
-		expect(panel('Menu zimowe', 'Zupy').queryByText('Nie udało się dodać posiłku do menu.')).not.toBeNull();
+		expect(panel('Menu zimowe', 'Zupy').queryByText('Nie udało się dodać posiłku do menu.')).toBeInTheDocument();
 	});
 
 	it("lists a meal added from another type's panel under its own type", async () => {
@@ -983,7 +985,7 @@ describe('Menu management page', () => {
 
 		expect(
 			panel('Menu zimowe', 'Zupy').queryByText('POsiłek o podanym identyfikatorze nie istnieje'),
-		).not.toBeNull();
+		).toBeInTheDocument();
 	});
 
 	it('shows a general message in the panel when a removal from a menu fails without a reason', async () => {
@@ -996,7 +998,7 @@ describe('Menu management page', () => {
 		await user.click(panel('Menu zimowe', 'Zupy').getByRole('button', { name: 'Usuń z menu: Żurek' }));
 		await backend.settled();
 
-		expect(panel('Menu zimowe', 'Zupy').queryByText('Nie udało się usunąć posiłku z menu.')).not.toBeNull();
+		expect(panel('Menu zimowe', 'Zupy').queryByText('Nie udało się usunąć posiłku z menu.')).toBeInTheDocument();
 	});
 
 	it("opens the winter menu's first panel on every visit", async () => {
