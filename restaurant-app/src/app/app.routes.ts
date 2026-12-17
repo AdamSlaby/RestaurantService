@@ -1,9 +1,9 @@
 import { Routes } from '@angular/router';
 
-import { AuthenticationGuard } from './guard/authentication.guard';
-import { ReservationGuard } from './guard/reservation.guard';
-import { RestaurantGuard } from './guard/restaurant.guard';
-import { UnauthenticatedGuard } from './guard/unauthenticated.guard';
+import { authenticationGuard } from './guard/authentication.guard';
+import { reservationGuard } from './guard/reservation.guard';
+import { restaurantGuard } from './guard/restaurant.guard';
+import { unauthenticatedGuard } from './guard/unauthenticated.guard';
 import { PageNotFoundComponent } from './user-pages/common/page-not-found/page-not-found.component';
 import { ContactComponent } from './user-pages/contact/contact.component';
 import { MainPageComponent } from './user-pages/main-page/main-page.component';
@@ -40,22 +40,22 @@ export const routes: Routes = [
 	{
 		path: 'main-site',
 		component: MainPageComponent,
-		canActivate: [RestaurantGuard],
+		canActivate: [restaurantGuard],
 	},
 	{
 		path: 'menu',
 		component: MenuComponent,
-		canActivate: [RestaurantGuard],
+		canActivate: [restaurantGuard],
 	},
 	{
 		path: 'contact',
 		component: ContactComponent,
-		canActivate: [RestaurantGuard],
+		canActivate: [restaurantGuard],
 	},
 	{
 		path: 'order',
 		component: OrderComponent,
-		canActivate: [RestaurantGuard],
+		canActivate: [restaurantGuard],
 		children: [
 			{
 				path: '',
@@ -70,7 +70,7 @@ export const routes: Routes = [
 	{
 		path: 'reservation',
 		component: ReservationComponent,
-		canActivate: [RestaurantGuard],
+		canActivate: [restaurantGuard],
 		children: [
 			{
 				path: '',
@@ -79,14 +79,14 @@ export const routes: Routes = [
 			{
 				path: 'customer',
 				component: CustomerReservationComponent,
-				canActivate: [ReservationGuard],
+				canActivate: [reservationGuard],
 			},
 		],
 	},
 	{
 		path: 'news',
 		component: NewsComponent,
-		canActivate: [RestaurantGuard],
+		canActivate: [restaurantGuard],
 		children: [
 			{
 				path: ':id',
@@ -101,7 +101,7 @@ export const routes: Routes = [
 	{
 		path: 'login',
 		component: LoginPageComponent,
-		canActivate: [UnauthenticatedGuard],
+		canActivate: [unauthenticatedGuard],
 	},
 	{
 		path: 'admin',
@@ -110,7 +110,7 @@ export const routes: Routes = [
 			{
 				path: '',
 				component: DashboardComponent,
-				canActivate: [AuthenticationGuard],
+				canActivate: [authenticationGuard],
 				data: {
 					role: ['admin', 'manager', 'waiter'],
 				},
@@ -118,7 +118,7 @@ export const routes: Routes = [
 			{
 				path: 'dashboard',
 				component: DashboardComponent,
-				canActivate: [AuthenticationGuard],
+				canActivate: [authenticationGuard],
 				data: {
 					role: ['admin', 'manager', 'waiter'],
 				},
@@ -126,7 +126,7 @@ export const routes: Routes = [
 			{
 				path: 'employees',
 				component: EmployeesPageComponent,
-				canActivate: [AuthenticationGuard],
+				canActivate: [authenticationGuard],
 				data: {
 					role: ['admin', 'manager'],
 				},
@@ -134,7 +134,7 @@ export const routes: Routes = [
 			{
 				path: 'news',
 				component: NewsPageComponent,
-				canActivate: [AuthenticationGuard],
+				canActivate: [authenticationGuard],
 				data: {
 					role: ['admin'],
 				},
@@ -142,7 +142,7 @@ export const routes: Routes = [
 			{
 				path: 'menu',
 				component: MenuPageComponent,
-				canActivate: [AuthenticationGuard],
+				canActivate: [authenticationGuard],
 				data: {
 					role: ['admin'],
 				},
@@ -150,7 +150,7 @@ export const routes: Routes = [
 			{
 				path: 'orders',
 				component: OrderPageComponent,
-				canActivate: [AuthenticationGuard],
+				canActivate: [authenticationGuard],
 				data: {
 					role: ['admin', 'manager', 'waiter'],
 				},
@@ -158,7 +158,7 @@ export const routes: Routes = [
 			{
 				path: 'invoices',
 				component: InvoicesComponent,
-				canActivate: [AuthenticationGuard],
+				canActivate: [authenticationGuard],
 				data: {
 					role: ['admin', 'manager'],
 				},
@@ -166,7 +166,7 @@ export const routes: Routes = [
 			{
 				path: 'restaurant',
 				component: RestaurantComponent,
-				canActivate: [AuthenticationGuard],
+				canActivate: [authenticationGuard],
 				data: {
 					role: ['admin'],
 				},
@@ -174,7 +174,7 @@ export const routes: Routes = [
 			{
 				path: 'supply',
 				component: SupplyPageComponent,
-				canActivate: [AuthenticationGuard],
+				canActivate: [authenticationGuard],
 				data: {
 					role: ['admin', 'manager'],
 				},
@@ -182,7 +182,7 @@ export const routes: Routes = [
 			{
 				path: 'statistics',
 				component: StatisticsPageComponent,
-				canActivate: [AuthenticationGuard],
+				canActivate: [authenticationGuard],
 				data: {
 					role: ['admin', 'manager'],
 				},
@@ -190,7 +190,7 @@ export const routes: Routes = [
 			{
 				path: 'reservations',
 				component: ReservationsComponent,
-				canActivate: [AuthenticationGuard],
+				canActivate: [authenticationGuard],
 				data: {
 					role: ['admin', 'manager'],
 				},

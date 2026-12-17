@@ -1,4 +1,4 @@
-import { HttpEvent, HttpHandler, HttpInterceptor, HttpRequest } from '@angular/common/http';
+import { HttpInterceptorFn } from '@angular/common/http';
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
@@ -7,7 +7,7 @@ import { XMLHttpRequestInterceptor } from '@mswjs/interceptors/XMLHttpRequest';
 import { waitFor } from '@testing-library/dom';
 import { http, HttpResponse } from 'msw';
 import { defineNetwork, InterceptorSource } from 'msw/experimental';
-import { finalize, Observable } from 'rxjs';
+import { finalize } from 'rxjs';
 
 /** Fake time `settled()` lets pass per step, and at most in all, while it waits for replies. */
 const SETTLE_STEP = 10;
@@ -43,10 +43,10 @@ let enabled: Promise<void> | undefined;
  * answers them in the page (interceptors, no service worker: the specs run in parallel
  * frames that would race to register one), so bodies are serialised and parsed as over the
  * network. `settled()` waits until every request has been answered and the page has
- * processed the answer; to know that, `renderApp` also provides the backend as an HTTP
- * interceptor that counts the requests in flight.
+ * processed the answer; to know that, `renderApp` also adds the backend's `interceptor`,
+ * which counts the requests in flight, after the app's own interceptors.
  */
-export class FakeBackend implements HttpInterceptor {
+export class FakeBackend {
 	private readonly replies = new Map<string, Reply>();
 	private readonly received = new Map<string, ReceivedRequest[]>();
 	private readonly unanswered: string[] = [];
@@ -116,11 +116,11 @@ export class FakeBackend implements HttpInterceptor {
 	}
 
 	/** Counts the request until its answer has reached the page's own code. */
-	public intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
+	public readonly interceptor: HttpInterceptorFn = (request, next) => {
 		this.requestsInFlight++;
 
-		return next.handle(request).pipe(finalize(() => this.requestsInFlight--));
-	}
+		return next(request).pipe(finalize(() => this.requestsInFlight--));
+	};
 
 	/** Fails if the app sent a request for which the test declared no reply. */
 	public verify(): void {

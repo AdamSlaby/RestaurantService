@@ -1,5 +1,5 @@
 import { routes } from './app.routes';
-import { AuthenticationGuard } from './guard/authentication.guard';
+import { authenticationGuard } from './guard/authentication.guard';
 
 /** Each worker page and the roles that may open it, as the side menu offers them. */
 const WORKER_PAGES: Record<string, string[]> = {
@@ -23,7 +23,7 @@ describe('Worker page routes', () => {
 		const access = Object.fromEntries(
 			workerPages.map((page) => [
 				page.path,
-				page.canActivate?.includes(AuthenticationGuard) ? page.data?.['role'] : 'not guarded',
+				page.canActivate?.includes(authenticationGuard) ? page.data?.['role'] : 'not guarded',
 			]),
 		);
 

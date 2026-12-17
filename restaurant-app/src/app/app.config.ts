@@ -1,12 +1,14 @@
 import '@angular/common/locales/global/pl';
-import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
+import { HttpInterceptorFn, provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { ApplicationConfig, LOCALE_ID, provideZoneChangeDetection } from '@angular/core';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { provideRouter, withInMemoryScrolling } from '@angular/router';
 
 import { routes } from './app.routes';
-import { TokenExpirationInterceptor } from './interceptor/token-expiration.interceptor';
+import { tokenExpirationInterceptor } from './interceptor/token-expiration.interceptor';
 import { BasketService } from './service/basket.service';
+
+export const appInterceptors: HttpInterceptorFn[] = [tokenExpirationInterceptor];
 
 export const appConfig: ApplicationConfig = {
 	providers: [
@@ -15,8 +17,7 @@ export const appConfig: ApplicationConfig = {
 			routes,
 			withInMemoryScrolling({ scrollPositionRestoration: 'enabled', anchorScrolling: 'enabled' }),
 		),
-		provideHttpClient(withXhr(), withInterceptorsFromDi()),
-		{ provide: HTTP_INTERCEPTORS, useClass: TokenExpirationInterceptor, multi: true },
+		provideHttpClient(withXhr(), withInterceptors(appInterceptors)),
 		{ provide: LOCALE_ID, useValue: 'pl-PL' },
 		provideAnimations(),
 		BasketService,

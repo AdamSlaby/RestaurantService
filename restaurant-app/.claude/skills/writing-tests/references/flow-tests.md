@@ -47,7 +47,7 @@ const {navigation} = await renderApp('/admin/restaurant', {session: ADMIN, repli
 ```
 
 `renderApp(url, options)` (in `src/testing/render-app.ts`) opens `url` in the whole app
-as if typed into the address bar: real module, routes, guards, interceptor and
+as if typed into the address bar: real configuration, routes, guards, interceptors and
 services. It starts from empty local and session storage and returns:
 
 - `backend`: the fake backend (below).
@@ -104,8 +104,9 @@ expect(bodies).toEqual([{username: 'jkowalski', password: 'tajne-haslo'}]);
   their usual capitalisation (`Authorization`), as the browser reports them in lower case.
 - A request without a declared reply gets a network error at once (status 0), and
   `expectNoUnansweredRequests()` fails the test after it.
-- `settled()` counts the requests in flight through an HTTP interceptor that
-  `renderApp` provides, until each answer has reached the page's code, and also waits
+- `settled()` counts the requests in flight through the fake's own HTTP interceptor,
+  which `renderApp` adds after the app's (`appInterceptors` from `app.config.ts`), until
+  each answer has reached the page's code, and also waits
   for a running navigation (a click that opens another page, a guard's redirect).
   (`ApplicationRef.isStable` was tried and never turned stable on the employee details
   page.) Never use `HttpTestingController` or `TestRequest` in a spec.
@@ -453,6 +454,7 @@ click passed even when nothing happened. Use the Vitest globals (`describe`, `it
 | C1 | Done: Vitest in browser mode; the global `afterEach` moved to `src/test-setup.ts`. C1b done: fake backend on msw 3 (in-page interceptors), specs unchanged |
 | C3 | Done: `not.toBeNull()` / `toBeNull()` on queries became `toBeInTheDocument()` / `not.toBeInTheDocument()` (Vitest browser mode's matchers) |
 | D1 | Done: `render-app.ts` renders the standalone `AppComponent` with the app's own `appConfig` providers (`app.config.ts`) and the test fakes after them |
+| D6 | Done: guards and the 401 interceptor are functions; the app exports its interceptor list (`appInterceptors`), and `renderApp` provides the HTTP client with that list plus the fake's interceptor last. An interceptor added to the app (E3) goes into `appInterceptors`, so tests run it without changes here |
 | E1 | Base URL becomes `/api`: change `API` in `fake-backend.ts` |
 | E2 | `session` option writes through the session service instead of `localStorage` |
 | E4 | Full-page loads become router navigation; navigation assertions change (behaviour change, flagged then) |

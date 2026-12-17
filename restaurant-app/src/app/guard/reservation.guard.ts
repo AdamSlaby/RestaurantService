@@ -1,21 +1,12 @@
-import { Injectable, inject } from '@angular/core';
-import { Router, UrlTree } from '@angular/router';
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
 
-import { Observable } from 'rxjs';
+export const reservationGuard: CanActivateFn = () => {
+	if (!(sessionStorage.getItem('peopleNr') && sessionStorage.getItem('date'))) {
+		inject(Router).navigateByUrl('/reservation');
 
-@Injectable({
-	providedIn: 'root',
-})
-export class ReservationGuard {
-	private router = inject(Router);
-
-	canActivate(): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
-		if (!(sessionStorage.getItem('peopleNr') && sessionStorage.getItem('date'))) {
-			this.router.navigateByUrl('/reservation');
-
-			return false;
-		} else {
-			return true;
-		}
+		return false;
+	} else {
+		return true;
 	}
-}
+};

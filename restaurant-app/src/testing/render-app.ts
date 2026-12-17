@@ -1,5 +1,5 @@
 import { Location } from '@angular/common';
-import { HTTP_INTERCEPTORS } from '@angular/common/http';
+import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { SpyLocation } from '@angular/common/testing';
 import { TestBed } from '@angular/core/testing';
 
@@ -7,7 +7,7 @@ import { NgbCalendar, NgbConfig, NgbDateStruct } from '@ng-bootstrap/ng-bootstra
 import { render } from '@testing-library/angular';
 
 import { AppComponent } from '../app/app.component';
-import { appConfig } from '../app/app.config';
+import { appConfig, appInterceptors } from '../app/app.config';
 import { PageNavigation } from '../app/service/page-navigation';
 import { aRestaurantInfo } from './builders/restaurant-info';
 import { StoredSession } from './builders/session';
@@ -86,7 +86,7 @@ export async function renderApp(
 	const { fixture, navigate } = await render(AppComponent, {
 		providers: [
 			...appConfig.providers,
-			{ provide: HTTP_INTERCEPTORS, useValue: backend, multi: true },
+			provideHttpClient(withXhr(), withInterceptors([...appInterceptors, backend.interceptor])),
 			{ provide: PageNavigation, useValue: navigation },
 			{ provide: Location, useFactory: locationAt(START_PATH) },
 			...(today ? [{ provide: NgbCalendar, useValue: new FixedCalendar(today) }] : []),
