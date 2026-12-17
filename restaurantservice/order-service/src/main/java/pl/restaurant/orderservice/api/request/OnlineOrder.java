@@ -47,6 +47,5 @@ public class OnlineOrder {
     @NotNull(message = "Metoda płatności nie może być pusta")
     private PaymentMethod paymentMethod;
 
-    @Valid
-    private List<Order> orders;
+    private List<@Valid Order> orders;
 }

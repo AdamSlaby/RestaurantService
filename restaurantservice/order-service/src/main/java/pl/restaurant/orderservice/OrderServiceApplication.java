@@ -2,7 +2,7 @@ package pl.restaurant.orderservice;
 
 import io.swagger.v3.oas.annotations.OpenAPIDefinition;
 import io.swagger.v3.oas.annotations.info.Info;
-import org.springframework.amqp.support.converter.Jackson2JsonMessageConverter;
+import org.springframework.amqp.support.converter.JacksonJsonMessageConverter;
 import org.springframework.amqp.support.converter.MessageConverter;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -15,6 +15,7 @@ import org.springframework.web.client.RestTemplate;
 
 import java.time.Clock;
 
+@SuppressWarnings("removal")
 @SpringBootApplication
 @ConfigurationPropertiesScan
 @EnableFeignClients
@@ -30,7 +31,7 @@ public class OrderServiceApplication {
 
     @Bean
     public MessageConverter messageConverter() {
-        return new Jackson2JsonMessageConverter();
+        return new JacksonJsonMessageConverter();
     }
 
     @Bean

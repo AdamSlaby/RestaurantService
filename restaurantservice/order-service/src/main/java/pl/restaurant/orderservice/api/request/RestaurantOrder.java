@@ -23,8 +23,7 @@ public class RestaurantOrder {
     @Min(value = 1, message = "Numer stolika musi być liczbą dodatnią")
     private Long tableId;
 
-    @Valid
-    private List<Order> orders;
+    private List<@Valid Order> orders;
 
     @NotNull(message = "Cena zamówienia nie może być pusta")
     @Digits(integer = 5, fraction = 2, message = "Cena zamówienia jest nieprawidłowa")

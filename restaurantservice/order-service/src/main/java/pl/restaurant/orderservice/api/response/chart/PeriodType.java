@@ -14,7 +14,6 @@ public enum PeriodType {
 
     private String name;
 
-    @JsonCreator
     PeriodType(String name) {
         this.name = name;
     }

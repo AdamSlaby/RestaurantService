@@ -100,7 +100,7 @@ class PaypalRestClientTest {
     void createOrderRejectedByPaypalFails() {
         expectToken();
         server.expect(requestTo(SANDBOX + "/v2/checkout/orders"))
-                .andRespond(withStatus(HttpStatus.UNPROCESSABLE_ENTITY));
+                .andRespond(withStatus(HttpStatus.UNPROCESSABLE_CONTENT));
 
         assertThatThrownBy(() -> client.createOrder(REQUEST)).isInstanceOf(PaypalErrorException.class);
     }

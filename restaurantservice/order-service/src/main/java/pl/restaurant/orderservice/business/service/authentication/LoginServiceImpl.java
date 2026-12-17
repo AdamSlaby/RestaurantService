@@ -11,6 +11,7 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
 import pl.restaurant.orderservice.api.request.KeycloakResponse;
 
+@SuppressWarnings("removal")
 @Service
 public class LoginServiceImpl implements LoginService {
     @Value("${app.keycloak.login.url}")

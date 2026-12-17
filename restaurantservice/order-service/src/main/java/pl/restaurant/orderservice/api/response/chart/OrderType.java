@@ -14,7 +14,6 @@ public enum OrderType {
 
     private final String name;
 
-    @JsonCreator
     OrderType(String name) {
         this.name = name;
     }
