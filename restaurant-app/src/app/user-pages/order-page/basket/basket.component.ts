@@ -1,4 +1,4 @@
-import { NgFor, NgIf, CurrencyPipe, KeyValuePipe } from '@angular/common';
+import { CurrencyPipe, KeyValuePipe } from '@angular/common';
 import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
@@ -14,7 +14,7 @@ import { BasketService } from '../../../service/basket.service';
 	templateUrl: './basket.component.html',
 	styleUrls: ['./basket.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [NgFor, FaIconComponent, NgIf, RouterLink, CurrencyPipe, KeyValuePipe],
+	imports: [FaIconComponent, RouterLink, CurrencyPipe, KeyValuePipe],
 })
 export class BasketComponent implements OnInit {
 	@Input() dishes!: DishOrderView[];

@@ -7,7 +7,7 @@
 				<router-outlet />
 			</div>
 		</div>
-		<ng-container *ngIf="innerWidth < 1200">
+		@if (innerWidth < 1200) {
 			<ng-template #content let-modal>
 				<div class="modal-header">
 					<button
@@ -29,8 +29,8 @@
 			>
 				<fa-icon class="me-2" [icon]="faBasketShopping" />Koszyk
 			</button>
-		</ng-container>
-		<ng-container *ngIf="innerWidth >= 1200">
+		}
+		@if (innerWidth >= 1200) {
 			<div
 				id="basket"
 				[style.height]="heightDif"
@@ -39,7 +39,7 @@
 			>
 				<app-basket [dishes]="dishes" />
 			</div>
-		</ng-container>
+		}
 	</div>
 </section>
 <app-footer />

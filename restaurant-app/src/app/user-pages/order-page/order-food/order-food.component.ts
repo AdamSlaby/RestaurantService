@@ -1,4 +1,3 @@
-import { NgIf } from '@angular/common';
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
@@ -26,7 +25,6 @@ import { OrderListComponent } from '../order-list/order-list.component';
 	changeDetection: ChangeDetectionStrategy.Eager,
 	imports: [
 		NgbNav,
-		NgIf,
 		FaIconComponent,
 		NgbNavItem,
 		NgbNavItemRole,

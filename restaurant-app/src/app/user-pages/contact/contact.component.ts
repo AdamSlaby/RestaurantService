@@ -1,4 +1,4 @@
-import { NgIf, NgFor, NgClass, DatePipe } from '@angular/common';
+import { NgClass, DatePipe } from '@angular/common';
 import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, FormGroupDirective, Validators, ReactiveFormsModule } from '@angular/forms';
 
@@ -25,9 +25,7 @@ import { TopicImageComponent } from '../common/topic-image/topic-image.component
 	imports: [
 		HeaderComponent,
 		TopicImageComponent,
-		NgIf,
 		FaIconComponent,
-		NgFor,
 		ReactiveFormsModule,
 		NgClass,
 		FooterComponent,

@@ -5,80 +5,98 @@
 		#nav="ngbNav"
 		class="nav-pills sticky-top bg-white border-bottom border-top py-2"
 	>
-		<li *ngIf="!showSearchInput">
-			<button type="button" class="search-toggle" aria-label="Szukaj" (click)="onSearchClick()">
-				<fa-icon style="font-size: 24px" [icon]="faMagnifyingGlass" />
-			</button>
-		</li>
-		<li *ngIf="!showSearchInput" [ngbNavItem]="0">
-			<a href="" (click)="getDishesByType('Zupy')" ngbNavLink>Zupy</a>
-			<ng-template ngbNavContent>
-				<app-order-list (addOrder)="addOrder($event)" [dishes]="searchedDishes" />
-			</ng-template>
-		</li>
-		<li *ngIf="!showSearchInput" [ngbNavItem]="1">
-			<a href="" (click)="getDishesByType('Dania główne')" ngbNavLink>Dania główne</a>
-			<ng-template ngbNavContent>
-				<app-order-list (addOrder)="addOrder($event)" [dishes]="searchedDishes" />
-			</ng-template>
-		</li>
-		<li *ngIf="!showSearchInput" [ngbNavItem]="2">
-			<a href="" (click)="getDishesByType('Ryby')" ngbNavLink>Ryby</a>
-			<ng-template ngbNavContent>
-				<app-order-list (addOrder)="addOrder($event)" [dishes]="searchedDishes" />
-			</ng-template>
-		</li>
-		<li *ngIf="!showSearchInput" [ngbNavItem]="3">
-			<a href="" (click)="getDishesByType('Sałatki')" ngbNavLink>Sałatki</a>
-			<ng-template ngbNavContent>
-				<app-order-list (addOrder)="addOrder($event)" [dishes]="searchedDishes" />
-			</ng-template>
-		</li>
-		<li *ngIf="!showSearchInput" [ngbNavItem]="4">
-			<a href="" (click)="getDishesByType('Desery')" ngbNavLink>Desery</a>
-			<ng-template ngbNavContent>
-				<app-order-list (addOrder)="addOrder($event)" [dishes]="searchedDishes" />
-			</ng-template>
-		</li>
-		<li *ngIf="!showSearchInput" [ngbNavItem]="5">
-			<a href="" (click)="getDishesByType('Napoje')" ngbNavLink>Napoje</a>
-			<ng-template ngbNavContent>
-				<app-order-list (addOrder)="addOrder($event)" [dishes]="searchedDishes" />
-			</ng-template>
-		</li>
+		@if (!showSearchInput) {
+			<li>
+				<button type="button" class="search-toggle" aria-label="Szukaj" (click)="onSearchClick()">
+					<fa-icon style="font-size: 24px" [icon]="faMagnifyingGlass" />
+				</button>
+			</li>
+		}
+		@if (!showSearchInput) {
+			<li [ngbNavItem]="0">
+				<a href="" (click)="getDishesByType('Zupy')" ngbNavLink>Zupy</a>
+				<ng-template ngbNavContent>
+					<app-order-list (addOrder)="addOrder($event)" [dishes]="searchedDishes" />
+				</ng-template>
+			</li>
+		}
+		@if (!showSearchInput) {
+			<li [ngbNavItem]="1">
+				<a href="" (click)="getDishesByType('Dania główne')" ngbNavLink>Dania główne</a>
+				<ng-template ngbNavContent>
+					<app-order-list (addOrder)="addOrder($event)" [dishes]="searchedDishes" />
+				</ng-template>
+			</li>
+		}
+		@if (!showSearchInput) {
+			<li [ngbNavItem]="2">
+				<a href="" (click)="getDishesByType('Ryby')" ngbNavLink>Ryby</a>
+				<ng-template ngbNavContent>
+					<app-order-list (addOrder)="addOrder($event)" [dishes]="searchedDishes" />
+				</ng-template>
+			</li>
+		}
+		@if (!showSearchInput) {
+			<li [ngbNavItem]="3">
+				<a href="" (click)="getDishesByType('Sałatki')" ngbNavLink>Sałatki</a>
+				<ng-template ngbNavContent>
+					<app-order-list (addOrder)="addOrder($event)" [dishes]="searchedDishes" />
+				</ng-template>
+			</li>
+		}
+		@if (!showSearchInput) {
+			<li [ngbNavItem]="4">
+				<a href="" (click)="getDishesByType('Desery')" ngbNavLink>Desery</a>
+				<ng-template ngbNavContent>
+					<app-order-list (addOrder)="addOrder($event)" [dishes]="searchedDishes" />
+				</ng-template>
+			</li>
+		}
+		@if (!showSearchInput) {
+			<li [ngbNavItem]="5">
+				<a href="" (click)="getDishesByType('Napoje')" ngbNavLink>Napoje</a>
+				<ng-template ngbNavContent>
+					<app-order-list (addOrder)="addOrder($event)" [dishes]="searchedDishes" />
+				</ng-template>
+			</li>
+		}
 
-		<li *ngIf="showSearchInput" class="w-100">
-			<div class="input-group">
-				<div class="input-group-prepend">
-					<span class="input-group-text" id="basic-addon1">
-						<fa-icon style="font-size: 20px" [icon]="faMagnifyingGlass" />
-					</span>
+		@if (showSearchInput) {
+			<li class="w-100">
+				<div class="input-group">
+					<div class="input-group-prepend">
+						<span class="input-group-text" id="basic-addon1">
+							<fa-icon style="font-size: 20px" [icon]="faMagnifyingGlass" />
+						</span>
+					</div>
+					<input
+						type="text"
+						class="form-control"
+						placeholder="Szukaj"
+						(input)="search()"
+						[(ngModel)]="searchPhrase"
+						aria-label="Szukaj"
+						aria-describedby="searchInput"
+					/>
+					<div class="input-group-append">
+						<button
+							type="button"
+							class="input-group-text bg-danger"
+							style="cursor: pointer"
+							aria-label="Zamknij wyszukiwanie"
+							(click)="onCloseClick()"
+						>
+							<fa-icon style="font-size: 20px" [icon]="faXmark" />
+						</button>
+					</div>
 				</div>
-				<input
-					type="text"
-					class="form-control"
-					placeholder="Szukaj"
-					(input)="search()"
-					[(ngModel)]="searchPhrase"
-					aria-label="Szukaj"
-					aria-describedby="searchInput"
-				/>
-				<div class="input-group-append">
-					<button
-						type="button"
-						class="input-group-text bg-danger"
-						style="cursor: pointer"
-						aria-label="Zamknij wyszukiwanie"
-						(click)="onCloseClick()"
-					>
-						<fa-icon style="font-size: 20px" [icon]="faXmark" />
-					</button>
-				</div>
-			</div>
-		</li>
+			</li>
+		}
 	</ul>
 	<div [ngbNavOutlet]="nav"></div>
-	<div *ngIf="showSearchInput">
-		<app-order-list (addOrder)="addOrder($event)" [dishes]="searchedDishes" />
-	</div>
+	@if (showSearchInput) {
+		<div>
+			<app-order-list (addOrder)="addOrder($event)" [dishes]="searchedDishes" />
+		</div>
+	}
 </div>

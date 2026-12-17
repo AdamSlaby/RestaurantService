@@ -8,15 +8,16 @@
 					Liczba osób
 				</div>
 				<div class="">
-					<button
-						[class.active]="selectedGuestsNumber === number"
-						[attr.aria-pressed]="selectedGuestsNumber === number"
-						(click)="selectButton(number)"
-						class="d-inline-block btn btn-outline-grey px-4 me-2 mb-2"
-						*ngFor="let number of guestsNumberArray"
-					>
-						{{ number }}
-					</button>
+					@for (number of guestsNumberArray; track number) {
+						<button
+							[class.active]="selectedGuestsNumber === number"
+							[attr.aria-pressed]="selectedGuestsNumber === number"
+							(click)="selectButton(number)"
+							class="d-inline-block btn btn-outline-grey px-4 me-2 mb-2"
+						>
+							{{ number }}
+						</button>
+					}
 				</div>
 				<div class="pt-2">
 					<label for="groupGuests" class="me-2 d-inline-block">Grupa osób</label>
@@ -28,47 +29,38 @@
 						[(ngModel)]="selectedGroupGuests"
 					>
 						<option [selected]="!selectedGroupGuests" [ngValue]="undefined"></option>
-						<option
-							*ngFor="let number of guestsGroupNumberArray"
-							[selected]="selectedGroupGuests === number"
-							[ngValue]="number"
-						>
-							{{ number }}
-						</option>
+						@for (number of guestsGroupNumberArray; track number) {
+							<option [selected]="selectedGroupGuests === number" [ngValue]="number">
+								{{ number }}
+							</option>
+						}
 					</select>
 				</div>
 			</div>
 			<div class="pt-2 row m-0 mt-5">
-				<div
-					*ngIf="selectedGuestsNumber || selectedGroupGuests"
-					style="font-size: 20px"
-					class="pb-2 col-xl-6 d-inline-block"
-				>
-					<span class="mb-2 d-block"><fa-icon class="me-2" [icon]="faCalendar" /> Wybierz datę</span>
-					<ngb-datepicker
-						[minDate]="today"
-						[(ngModel)]="selectedDay"
-						[startDate]="selectedDay"
-						(dateSelect)="onDateSelect($event)"
-						class="d-inline-block w-auto"
-						#d
-					/>
-				</div>
-				<div
-					*ngIf="(selectedGuestsNumber || selectedGroupGuests) && selectedDate && availableHours"
-					style="font-size: 20px"
-					class="pb-2 col-xl-6 d-inline-block"
-				>
-					<span class="mb-2 d-flex"><fa-icon class="me-2" [icon]="faClock" /> Wybierz czas</span>
-					<button
-						type="button"
-						*ngFor="let hour of availableHours"
-						(click)="hourClick(hour)"
-						class="btn btn-outline-grey me-2 mb-2"
-					>
-						{{ hour.hour | date: 'HH:mm' }}
-					</button>
-				</div>
+				@if (selectedGuestsNumber || selectedGroupGuests) {
+					<div style="font-size: 20px" class="pb-2 col-xl-6 d-inline-block">
+						<span class="mb-2 d-block"><fa-icon class="me-2" [icon]="faCalendar" /> Wybierz datę</span>
+						<ngb-datepicker
+							[minDate]="today"
+							[(ngModel)]="selectedDay"
+							[startDate]="selectedDay"
+							(dateSelect)="onDateSelect($event)"
+							class="d-inline-block w-auto"
+							#d
+						/>
+					</div>
+				}
+				@if ((selectedGuestsNumber || selectedGroupGuests) && selectedDate && availableHours) {
+					<div style="font-size: 20px" class="pb-2 col-xl-6 d-inline-block">
+						<span class="mb-2 d-flex"><fa-icon class="me-2" [icon]="faClock" /> Wybierz czas</span>
+						@for (hour of availableHours; track hour) {
+							<button type="button" (click)="hourClick(hour)" class="btn btn-outline-grey me-2 mb-2">
+								{{ hour.hour | date: 'HH:mm' }}
+							</button>
+						}
+					</div>
+				}
 			</div>
 		</div>
 	</div>

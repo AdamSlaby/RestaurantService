@@ -1,4 +1,4 @@
-import { NgFor, NgIf, CurrencyPipe } from '@angular/common';
+import { CurrencyPipe } from '@angular/common';
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 import { Dish } from '../../../model/dish/dish';
@@ -8,7 +8,7 @@ import { Dish } from '../../../model/dish/dish';
 	templateUrl: './dish-list.component.html',
 	styleUrls: ['./dish-list.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [NgFor, NgIf, CurrencyPipe],
+	imports: [CurrencyPipe],
 })
 export class DishListComponent {
 	@Input() dishes!: Dish[];

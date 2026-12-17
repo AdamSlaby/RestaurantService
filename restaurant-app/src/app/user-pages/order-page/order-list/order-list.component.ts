@@ -1,4 +1,4 @@
-import { NgFor, NgIf, CurrencyPipe } from '@angular/common';
+import { CurrencyPipe } from '@angular/common';
 import { AfterViewInit, Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -14,7 +14,7 @@ import { DishOrderView } from '../../../model/dish/dish-order-view';
 	templateUrl: './order-list.component.html',
 	styleUrls: ['./order-list.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [NgFor, FaIconComponent, NgIf, CurrencyPipe],
+	imports: [FaIconComponent, CurrencyPipe],
 })
 export class OrderListComponent implements AfterViewInit {
 	@Input() dishes!: DishOrderView[];

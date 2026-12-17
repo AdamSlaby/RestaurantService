@@ -15,16 +15,21 @@
 					(form.submitted && f['firstName'].errors) || (errors.has('name') && f['firstName'].pristine),
 			}"
 		/>
-		<div *ngIf="form.submitted && f['firstName'].errors" class="invalid-feedback">
-			<div *ngIf="f['firstName'].errors['required']">Imię jest wymagane</div>
-			<div *ngIf="f['firstName'].errors['pattern']">Imię jest nieprawidłowe</div>
-		</div>
-		<div
-			*ngIf="errors.has('name') && f['firstName'].valid && f['firstName'].pristine"
-			class="invalid-feedback d-block"
-		>
-			{{ errors.get('name') }}
-		</div>
+		@if (form.submitted && f['firstName'].errors) {
+			<div class="invalid-feedback">
+				@if (f['firstName'].errors['required']) {
+					<div>Imię jest wymagane</div>
+				}
+				@if (f['firstName'].errors['pattern']) {
+					<div>Imię jest nieprawidłowe</div>
+				}
+			</div>
+		}
+		@if (errors.has('name') && f['firstName'].valid && f['firstName'].pristine) {
+			<div class="invalid-feedback d-block">
+				{{ errors.get('name') }}
+			</div>
+		}
 	</div>
 	<div class="form-group mb-4 col-md-5 offset-md-2 d-md-inline-block">
 		<label for="surname">Nazwisko</label>
@@ -40,16 +45,21 @@
 					(form.submitted && f['surname'].errors) || (errors.has('surname') && f['surname'].pristine),
 			}"
 		/>
-		<div *ngIf="form.submitted && f['surname'].errors" class="invalid-feedback">
-			<div *ngIf="f['surname'].errors['required']">Nazwisko jest wymagane</div>
-			<div *ngIf="f['surname'].errors['pattern']">Nazwisko jest nieprawidłowe</div>
-		</div>
-		<div
-			*ngIf="errors.has('surname') && f['surname'].valid && f['surname'].pristine"
-			class="invalid-feedback d-block"
-		>
-			{{ errors.get('surname') }}
-		</div>
+		@if (form.submitted && f['surname'].errors) {
+			<div class="invalid-feedback">
+				@if (f['surname'].errors['required']) {
+					<div>Nazwisko jest wymagane</div>
+				}
+				@if (f['surname'].errors['pattern']) {
+					<div>Nazwisko jest nieprawidłowe</div>
+				}
+			</div>
+		}
+		@if (errors.has('surname') && f['surname'].valid && f['surname'].pristine) {
+			<div class="invalid-feedback d-block">
+				{{ errors.get('surname') }}
+			</div>
+		}
 	</div>
 	<div class="form-group mb-4 col-md-5 d-md-inline-block">
 		<label for="email">E-mail</label>
@@ -63,13 +73,21 @@
 				'is-invalid': (form.submitted && f['email'].errors) || (errors.has('email') && f['email'].pristine),
 			}"
 		/>
-		<div *ngIf="form.submitted && f['email'].errors" class="invalid-feedback">
-			<div *ngIf="f['email'].errors['required']">Email jest wymagany</div>
-			<div *ngIf="f['email'].errors['email']">Email jest nieprawidłowy</div>
-		</div>
-		<div *ngIf="errors.has('email') && f['email'].valid && f['email'].pristine" class="invalid-feedback d-block">
-			{{ errors.get('email') }}
-		</div>
+		@if (form.submitted && f['email'].errors) {
+			<div class="invalid-feedback">
+				@if (f['email'].errors['required']) {
+					<div>Email jest wymagany</div>
+				}
+				@if (f['email'].errors['email']) {
+					<div>Email jest nieprawidłowy</div>
+				}
+			</div>
+		}
+		@if (errors.has('email') && f['email'].valid && f['email'].pristine) {
+			<div class="invalid-feedback d-block">
+				{{ errors.get('email') }}
+			</div>
+		}
 	</div>
 	<div class="form-group mb-4 offset-md-2 col-md-5 d-md-inline-block">
 		<label for="phoneNumber">Numer telefonu</label>
@@ -85,16 +103,21 @@
 					(errors.has('phoneNumber') && f['phoneNumber'].pristine),
 			}"
 		/>
-		<div *ngIf="form.submitted && f['phoneNumber'].errors" class="invalid-feedback">
-			<div *ngIf="f['phoneNumber'].errors['required']">Numer telefonu jest wymagany</div>
-			<div *ngIf="f['phoneNumber'].errors['pattern']">Numer telefonu jest nieprawidłowy</div>
-		</div>
-		<div
-			*ngIf="errors.has('phoneNumber') && f['phoneNumber'].valid && f['phoneNumber'].pristine"
-			class="invalid-feedback d-block"
-		>
-			{{ errors.get('phoneNumber') }}
-		</div>
+		@if (form.submitted && f['phoneNumber'].errors) {
+			<div class="invalid-feedback">
+				@if (f['phoneNumber'].errors['required']) {
+					<div>Numer telefonu jest wymagany</div>
+				}
+				@if (f['phoneNumber'].errors['pattern']) {
+					<div>Numer telefonu jest nieprawidłowy</div>
+				}
+			</div>
+		}
+		@if (errors.has('phoneNumber') && f['phoneNumber'].valid && f['phoneNumber'].pristine) {
+			<div class="invalid-feedback d-block">
+				{{ errors.get('phoneNumber') }}
+			</div>
+		}
 	</div>
 	<div class="border-bottom mb-3"></div>
 	<h5>Adres dostawy</h5>
@@ -107,14 +130,22 @@
 			formControlName="city"
 		>
 			<option [selected]="f['city'].value === ''" ngValue="">Wybierz miasto</option>
-			<option *ngFor="let city of availableCities" [ngValue]="city">{{ city }}</option>
+			@for (city of availableCities; track city) {
+				<option [ngValue]="city">{{ city }}</option>
+			}
 		</select>
-		<div *ngIf="form.submitted && f['city'].errors" class="invalid-feedback">
-			<div *ngIf="f['city'].errors['required']">Miasto jest wymagane</div>
-		</div>
-		<div *ngIf="errors.has('city') && f['city'].valid && f['city'].pristine" class="invalid-feedback d-block">
-			{{ errors.get('city') }}
-		</div>
+		@if (form.submitted && f['city'].errors) {
+			<div class="invalid-feedback">
+				@if (f['city'].errors['required']) {
+					<div>Miasto jest wymagane</div>
+				}
+			</div>
+		}
+		@if (errors.has('city') && f['city'].valid && f['city'].pristine) {
+			<div class="invalid-feedback d-block">
+				{{ errors.get('city') }}
+			</div>
+		}
 	</div>
 	<div class="form-group mb-4 offset-md-2 col-md-5 d-md-inline-block">
 		<label for="street">Ulica:</label>
@@ -128,13 +159,21 @@
 				'is-invalid': (form.submitted && f['street'].errors) || (errors.has('street') && f['street'].pristine),
 			}"
 		/>
-		<div *ngIf="form.submitted && f['street'].errors" class="invalid-feedback">
-			<div *ngIf="f['street'].errors['required']">Nazwa ulicy jest wymagana</div>
-			<div *ngIf="f['street'].errors['pattern']">Nazwa ulicy jest nieprawidłowa</div>
-		</div>
-		<div *ngIf="errors.has('street') && f['street'].valid && f['street'].pristine" class="invalid-feedback d-block">
-			{{ errors.get('street') }}
-		</div>
+		@if (form.submitted && f['street'].errors) {
+			<div class="invalid-feedback">
+				@if (f['street'].errors['required']) {
+					<div>Nazwa ulicy jest wymagana</div>
+				}
+				@if (f['street'].errors['pattern']) {
+					<div>Nazwa ulicy jest nieprawidłowa</div>
+				}
+			</div>
+		}
+		@if (errors.has('street') && f['street'].valid && f['street'].pristine) {
+			<div class="invalid-feedback d-block">
+				{{ errors.get('street') }}
+			</div>
+		}
 	</div>
 	<div class="form-group mb-4 col-md-5 d-md-inline-block">
 		<label for="houseNr">Numer domu:</label>
@@ -149,16 +188,21 @@
 					(form.submitted && f['houseNr'].errors) || (errors.has('houseNr') && f['houseNr'].pristine),
 			}"
 		/>
-		<div *ngIf="form.submitted && f['houseNr'].errors" class="invalid-feedback">
-			<div *ngIf="f['houseNr'].errors['required']">Numer domu jest wymagany</div>
-			<div *ngIf="f['houseNr'].errors['pattern']">Numer domu jest nieprawidłowy</div>
-		</div>
-		<div
-			*ngIf="errors.has('houseNr') && f['houseNr'].valid && f['houseNr'].pristine"
-			class="invalid-feedback d-block"
-		>
-			{{ errors.get('houseNr') }}
-		</div>
+		@if (form.submitted && f['houseNr'].errors) {
+			<div class="invalid-feedback">
+				@if (f['houseNr'].errors['required']) {
+					<div>Numer domu jest wymagany</div>
+				}
+				@if (f['houseNr'].errors['pattern']) {
+					<div>Numer domu jest nieprawidłowy</div>
+				}
+			</div>
+		}
+		@if (errors.has('houseNr') && f['houseNr'].valid && f['houseNr'].pristine) {
+			<div class="invalid-feedback d-block">
+				{{ errors.get('houseNr') }}
+			</div>
+		}
 	</div>
 	<div class="form-group mb-4 offset-md-2 col-md-5 d-md-inline-block">
 		<label for="flatNr">Numer mieszkania:</label>
@@ -172,13 +216,21 @@
 				'is-invalid': (form.submitted && f['flatNr'].errors) || (errors.has('flatNr') && f['flatNr'].pristine),
 			}"
 		/>
-		<div *ngIf="form.submitted && f['flatNr'].errors" class="invalid-feedback">
-			<div *ngIf="f['flatNr'].errors['required']">Numer mieszkania jest wymagany</div>
-			<div *ngIf="f['flatNr'].errors['pattern']">Numer mieszkania jest nieprawidłowy</div>
-		</div>
-		<div *ngIf="errors.has('flatNr') && f['flatNr'].valid && f['flatNr'].pristine" class="invalid-feedback d-block">
-			{{ errors.get('flatNr') }}
-		</div>
+		@if (form.submitted && f['flatNr'].errors) {
+			<div class="invalid-feedback">
+				@if (f['flatNr'].errors['required']) {
+					<div>Numer mieszkania jest wymagany</div>
+				}
+				@if (f['flatNr'].errors['pattern']) {
+					<div>Numer mieszkania jest nieprawidłowy</div>
+				}
+			</div>
+		}
+		@if (errors.has('flatNr') && f['flatNr'].valid && f['flatNr'].pristine) {
+			<div class="invalid-feedback d-block">
+				{{ errors.get('flatNr') }}
+			</div>
+		}
 	</div>
 	<div class="form-group mb-4 col-md-5 d-md-inline-block">
 		<label for="postcode">Kod pocztowy:</label>
@@ -193,16 +245,21 @@
 					(form.submitted && f['postcode'].errors) || (errors.has('postcode') && f['postcode'].pristine),
 			}"
 		/>
-		<div *ngIf="form.submitted && f['postcode'].errors" class="invalid-feedback">
-			<div *ngIf="f['postcode'].errors['required']">Kod pocztowy jest wymagany</div>
-			<div *ngIf="f['postcode'].errors['pattern']">Kod pocztowy jest nieprawidłowy</div>
-		</div>
-		<div
-			*ngIf="errors.has('postcode') && f['postcode'].valid && f['postcode'].pristine"
-			class="invalid-feedback d-block"
-		>
-			{{ errors.get('postcode') }}
-		</div>
+		@if (form.submitted && f['postcode'].errors) {
+			<div class="invalid-feedback">
+				@if (f['postcode'].errors['required']) {
+					<div>Kod pocztowy jest wymagany</div>
+				}
+				@if (f['postcode'].errors['pattern']) {
+					<div>Kod pocztowy jest nieprawidłowy</div>
+				}
+			</div>
+		}
+		@if (errors.has('postcode') && f['postcode'].valid && f['postcode'].pristine) {
+			<div class="invalid-feedback d-block">
+				{{ errors.get('postcode') }}
+			</div>
+		}
 	</div>
 	<div class="form-group mb-4 offset-md-2 col-md-5 d-md-inline-block">
 		<label for="floor">Piętro (opcjonalne):</label>
@@ -216,9 +273,11 @@
 				'is-invalid': (form.submitted && f['floor'].errors) || (errors.has('floor') && f['floor'].pristine),
 			}"
 		/>
-		<div *ngIf="errors.has('floor') && f['floor'].valid && f['floor'].pristine" class="invalid-feedback d-block">
-			{{ errors.get('floor') }}
-		</div>
+		@if (errors.has('floor') && f['floor'].valid && f['floor'].pristine) {
+			<div class="invalid-feedback d-block">
+				{{ errors.get('floor') }}
+			</div>
+		}
 	</div>
 	<div class="border-bottom mb-3"></div>
 	<h5>Forma płatności</h5>
@@ -284,19 +343,23 @@
 			<button class="btn btn-outline-grey">Zamów i zapłać</button>
 		</div>
 	</div>
-	<div *ngIf="errors.has('order')" class="invalid-feedback d-block">
-		{{ errors.get('order') }}
-	</div>
-	<div *ngIf="paymentError" class="invalid-feedback d-block">
-		{{ paymentError }}
-	</div>
-	<div *ngIf="acceptedOrderId !== null" class="valid-feedback d-block">
-		Dziękujemy! Zamówienie nr {{ acceptedOrderId }} zostało przyjęte.
-	</div>
+	@if (errors.has('order')) {
+		<div class="invalid-feedback d-block">
+			{{ errors.get('order') }}
+		</div>
+	}
+	@if (paymentError) {
+		<div class="invalid-feedback d-block">
+			{{ paymentError }}
+		</div>
+	}
+	@if (acceptedOrderId !== null) {
+		<div class="valid-feedback d-block">Dziękujemy! Zamówienie nr {{ acceptedOrderId }} zostało przyjęte.</div>
+	}
 
-	<div *ngIf="(form.submitted && form.invalid) || errors.size > 0" class="invalid-feedback d-block">
-		Formularz zawiera błędy
-	</div>
+	@if ((form.submitted && form.invalid) || errors.size > 0) {
+		<div class="invalid-feedback d-block">Formularz zawiera błędy</div>
+	}
 </form>
 <div class="mt-4 ps-2">
 	<a [routerLink]="['/order']" class="fw-light text-grey back-anchor">

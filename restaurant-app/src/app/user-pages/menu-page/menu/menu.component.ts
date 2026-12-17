@@ -1,4 +1,3 @@
-import { NgIf } from '@angular/common';
 import {
 	AfterViewInit,
 	ChangeDetectorRef,
@@ -22,7 +21,7 @@ import { DishListComponent } from '../dish-list/dish-list.component';
 	templateUrl: './menu.component.html',
 	styleUrls: ['./menu.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [HeaderComponent, TopicImageComponent, DishListComponent, NgIf, FooterComponent],
+	imports: [HeaderComponent, TopicImageComponent, DishListComponent, FooterComponent],
 })
 export class MenuComponent implements OnInit, AfterViewInit {
 	innerWidth!: number;

@@ -1,4 +1,4 @@
-import { NgIf, NgFor, DatePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -14,7 +14,7 @@ import { RestaurantService } from '../../../service/restaurant.service';
 	templateUrl: './footer.component.html',
 	styleUrls: ['./footer.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [NgIf, NgFor, FaIconComponent, DatePipe, PhonePipe, DayPipe],
+	imports: [FaIconComponent, DatePipe, PhonePipe, DayPipe],
 })
 export class FooterComponent implements OnInit {
 	faPhone = faPhone;

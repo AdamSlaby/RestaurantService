@@ -1,4 +1,3 @@
-import { NgFor } from '@angular/common';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 
@@ -10,7 +9,7 @@ import { RestaurantService } from '../../service/restaurant.service';
 	templateUrl: './restaurant-page.component.html',
 	styleUrls: ['./restaurant-page.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [NgFor],
+	imports: [],
 })
 export class RestaurantPageComponent implements OnInit {
 	restaurants!: RestaurantShortInfo[];

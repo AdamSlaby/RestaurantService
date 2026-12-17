@@ -1,45 +1,49 @@
-<div id="dish-{{ i }}" class="row m-0 py-4 border-bottom" *ngFor="let dish of dishes; index as i">
-	<div class="col-md-4">
-		<img class="img-fluid" [src]="dish.imageUrl" alt="dish" />
-	</div>
-	<div class="col-md-5">
-		<h5>{{ dish.name }}</h5>
-		<p>{{ dish.ingredients }}</p>
-	</div>
-	<div class="col-md-3">
-		<span class="d-block pb-3 text-center">
-			{{ dish.price * dish.amount | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}
-		</span>
-		<div class="pb-3 d-flex justify-content-center align-items-center">
-			<button
-				(click)="removeDish(dish)"
-				[disabled]="dish.amount === 1"
-				class="btn btn-outline-grey"
-				[attr.aria-label]="'Zmniejsz ilość: ' + dish.name"
-			>
-				<fa-icon [icon]="faMinus" />
-			</button>
-			<span style="cursor: auto" class="btn">{{ dish.amount }}</span>
-			<button
-				(click)="addDish(dish)"
-				class="btn btn-outline-grey"
-				[attr.aria-label]="'Zwiększ ilość: ' + dish.name"
-			>
-				<fa-icon [icon]="faPlus" />
-			</button>
+@for (dish of dishes; track dish; let i = $index) {
+	<div id="dish-{{ i }}" class="row m-0 py-4 border-bottom">
+		<div class="col-md-4">
+			<img class="img-fluid" [src]="dish.imageUrl" alt="dish" />
 		</div>
-		<div class="d-flex justify-content-center align-items-center">
-			<button
-				(click)="addToBasket(dish, i)"
-				class="btn btn-outline-grey"
-				[attr.aria-label]="'Zamów: ' + dish.name"
-			>
-				Zamów
-			</button>
+		<div class="col-md-5">
+			<h5>{{ dish.name }}</h5>
+			<p>{{ dish.ingredients }}</p>
 		</div>
-		<div *ngIf="errors.has('order' + i) || errors.has('message' + i)" class="invalid-feedback d-block">
-			{{ errors.get('order' + i) }}
-			{{ errors.get('message' + i) }}
+		<div class="col-md-3">
+			<span class="d-block pb-3 text-center">
+				{{ dish.price * dish.amount | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}
+			</span>
+			<div class="pb-3 d-flex justify-content-center align-items-center">
+				<button
+					(click)="removeDish(dish)"
+					[disabled]="dish.amount === 1"
+					class="btn btn-outline-grey"
+					[attr.aria-label]="'Zmniejsz ilość: ' + dish.name"
+				>
+					<fa-icon [icon]="faMinus" />
+				</button>
+				<span style="cursor: auto" class="btn">{{ dish.amount }}</span>
+				<button
+					(click)="addDish(dish)"
+					class="btn btn-outline-grey"
+					[attr.aria-label]="'Zwiększ ilość: ' + dish.name"
+				>
+					<fa-icon [icon]="faPlus" />
+				</button>
+			</div>
+			<div class="d-flex justify-content-center align-items-center">
+				<button
+					(click)="addToBasket(dish, i)"
+					class="btn btn-outline-grey"
+					[attr.aria-label]="'Zamów: ' + dish.name"
+				>
+					Zamów
+				</button>
+			</div>
+			@if (errors.has('order' + i) || errors.has('message' + i)) {
+				<div class="invalid-feedback d-block">
+					{{ errors.get('order' + i) }}
+					{{ errors.get('message' + i) }}
+				</div>
+			}
 		</div>
 	</div>
-</div>
+}

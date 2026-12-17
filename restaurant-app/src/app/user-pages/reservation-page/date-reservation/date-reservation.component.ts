@@ -1,4 +1,4 @@
-import { NgFor, NgIf, DatePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { AfterViewInit, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -17,7 +17,7 @@ import { DateUtility } from '../../../utility/date-utility';
 	templateUrl: './date-reservation.component.html',
 	styleUrls: ['./date-reservation.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [FaIconComponent, NgFor, ReactiveFormsModule, FormsModule, NgIf, NgbDatepicker, DatePipe],
+	imports: [FaIconComponent, ReactiveFormsModule, FormsModule, NgbDatepicker, DatePipe],
 })
 export class DateReservationComponent implements OnInit, AfterViewInit {
 	faUserGroup = faUserGroup;

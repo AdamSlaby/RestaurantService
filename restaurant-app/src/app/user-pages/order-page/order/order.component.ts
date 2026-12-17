@@ -1,4 +1,3 @@
-import { NgIf } from '@angular/common';
 import { Component, HostListener, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { NavigationStart, Router, RouterOutlet } from '@angular/router';
 
@@ -22,15 +21,7 @@ import { BasketComponent } from '../basket/basket.component';
 	templateUrl: './order.component.html',
 	styleUrls: ['./order.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [
-		HeaderComponent,
-		TopicImageComponent,
-		RouterOutlet,
-		NgIf,
-		BasketComponent,
-		FaIconComponent,
-		FooterComponent,
-	],
+	imports: [HeaderComponent, TopicImageComponent, RouterOutlet, BasketComponent, FaIconComponent, FooterComponent],
 })
 export class OrderComponent implements OnInit, OnDestroy {
 	orderImgUrl = 'assets/order_image.jpg';

@@ -1,4 +1,4 @@
-import { NgClass, NgIf, DatePipe } from '@angular/common';
+import { NgClass, DatePipe } from '@angular/common';
 import { AfterViewInit, Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, FormGroupDirective, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -16,7 +16,7 @@ import { Reservation } from '../../../model/reservation/reservation';
 	templateUrl: './customer-reservation.component.html',
 	styleUrls: ['./customer-reservation.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [FaIconComponent, ReactiveFormsModule, NgClass, NgIf, RouterLink, DatePipe],
+	imports: [FaIconComponent, ReactiveFormsModule, NgClass, RouterLink, DatePipe],
 })
 export class CustomerReservationComponent implements OnInit, AfterViewInit {
 	loading = false;
