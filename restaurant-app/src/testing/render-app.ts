@@ -1,5 +1,5 @@
 import { Location } from '@angular/common';
-import { HttpBackend } from '@angular/common/http';
+import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { SpyLocation } from '@angular/common/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -77,7 +77,7 @@ export async function renderApp(
 		setWindowWidth(windowWidth);
 	}
 
-	const backend = new FakeBackend();
+	const backend = await FakeBackend.start();
 
 	backend.on('GET', `/restaurant/info/${restaurantId}`).reply(200, aRestaurantInfo());
 	replies?.(backend);
@@ -90,7 +90,7 @@ export async function renderApp(
 		providers: [
 			// The app bootstraps with zone.js (main.ts); TestBed defaults to zoneless since Angular 21.
 			provideZoneChangeDetection(),
-			{ provide: HttpBackend, useValue: backend },
+			{ provide: HTTP_INTERCEPTORS, useValue: backend, multi: true },
 			{ provide: PageNavigation, useValue: navigation },
 			{ provide: Location, useFactory: locationAt(START_PATH) },
 			...(today ? [{ provide: NgbCalendar, useValue: new FixedCalendar(today) }] : []),
@@ -119,7 +119,7 @@ export async function renderApp(
 
 /** Fails the test if the app sent a request for which the test declared no reply. Call it in `afterEach` of every flow spec. */
 export function expectNoUnansweredRequests(): void {
-	(TestBed.inject(HttpBackend) as FakeBackend).verify();
+	FakeBackend.current().verify();
 }
 
 /** The address bar as Testing Library fakes it (`SpyLocation`), showing `path` before the first navigation. */

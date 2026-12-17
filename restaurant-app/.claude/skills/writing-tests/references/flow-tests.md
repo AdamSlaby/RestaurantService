@@ -95,11 +95,19 @@ expect(bodies).toEqual([{username: 'jkowalski', password: 'tajne-haslo'}]);
   ends with `await backend.settled()`**, which waits until every reply has arrived and
   the page has processed it. After that, assertions are synchronous, and an
   "is absent" assertion cannot pass just because the reply had not arrived yet.
-- Bodies go through JSON both ways, as over the network: a `Date` in a builder
-  arrives as a string.
-- Today it is an Angular `HttpBackend`; at the Vitest migration (C1) it is
-  reimplemented on msw without changing this interface. Never use
-  `HttpTestingController` or `TestRequest` in a spec.
+- It runs on msw (from C1b): the app's requests go through its real HTTP stack and
+  `XMLHttpRequest`, and msw answers them in the page with interceptors, not a service
+  worker (the spec files run in parallel frames, which would race to register one).
+  Bodies arrive as the server would read them: JSON parsed, multipart as `FormData`, other
+  text as a string; a `Date` in a builder arrives as a string. A string reply goes out as
+  `text/plain` (the payment links), anything else as JSON. Header names are given in
+  their usual capitalisation (`Authorization`), as the browser reports them in lower case.
+- A request without a declared reply gets a network error at once (status 0), and
+  `expectNoUnansweredRequests()` fails the test after it.
+- `settled()` counts the requests in flight through an HTTP interceptor that
+  `renderApp` provides, until each answer has reached the page's code.
+  (`ApplicationRef.isStable` was tried and never turned stable on the employee details
+  page.) Never use `HttpTestingController` or `TestRequest` in a spec.
 
 ## Finding elements
 
@@ -409,7 +417,7 @@ click passed even when nothing happened. Use the Vitest globals (`describe`, `it
 
 | Step | Change |
 |---|---|
-| C1 | Done: Vitest in browser mode; the global `afterEach` moved to `src/test-setup.ts`. Next: fake backend reimplemented on msw (`msw/browser` in browser mode; version to choose), specs unchanged |
+| C1 | Done: Vitest in browser mode; the global `afterEach` moved to `src/test-setup.ts`. C1b done: fake backend on msw 3 (in-page interceptors), specs unchanged |
 | C3 | `not.toBeNull()` / `toBeNull()` on queries become `toBeInTheDocument()` / `not.toBeInTheDocument()` |
 | D1 | `render-app.ts` switches to standalone bootstrapping |
 | E1 | Base URL becomes `/api`: change `API` in `fake-backend.ts` |

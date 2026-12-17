@@ -1,14 +1,17 @@
-import { HttpBackend, HttpErrorResponse, HttpEvent, HttpRequest, HttpResponse } from '@angular/common/http';
+import { HttpEvent, HttpHandler, HttpInterceptor, HttpRequest } from '@angular/common/http';
 
+import { XMLHttpRequestInterceptor } from '@mswjs/interceptors/XMLHttpRequest';
 import { waitFor } from '@testing-library/dom';
-import { Observable } from 'rxjs';
+import { http, HttpResponse } from 'msw';
+import { defineNetwork, InterceptorSource } from 'msw/experimental';
+import { finalize, Observable } from 'rxjs';
 
 /** Base URL of the backend gateway, as the app calls it. */
 const API = 'http://localhost:9000';
 
 export type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
-/** A request as the backend received it: the JSON body parsed, the headers by name. */
+/** A request as the backend received it: the body as the server reads it, the headers by name. */
 export interface ReceivedRequest {
 	body: unknown;
 	headers: Record<string, string>;
@@ -19,132 +22,141 @@ interface Reply {
 	body: unknown;
 }
 
-const STATUS_TEXT: Record<number, string> = {
-	200: 'OK',
-	400: 'Bad Request',
-	401: 'Unauthorized',
-	403: 'Forbidden',
-	404: 'Not Found',
-	500: 'Internal Server Error',
-};
+let current: FakeBackend | undefined;
+let enabled: Promise<void> | undefined;
 
 /**
- * The backend as a flow test sees it, in the style of Mock Service Worker: the test
- * declares how the backend answers before it acts (`on(...).reply(...)`), then reads
- * what the backend received (`requests(...)`). Requests are matched by method and path,
- * without the base URL.
+ * The backend as a flow test sees it, on Mock Service Worker: the test declares how the
+ * backend answers before it acts (`on(...).reply(...)`), then reads what the backend
+ * received (`requests(...)`). Requests are matched by method and path, without the base URL.
  *
- * Replies arrive asynchronously, like real responses; `settled()` waits for them.
- * Request and response bodies go through JSON, as they would over the network.
- *
- * Implemented as Angular's `HttpBackend` for now; to be replaced by msw at the Vitest
- * migration (plan step C1) without changing this interface.
+ * The app's requests go through its real HTTP stack, `XMLHttpRequest` included, and msw
+ * answers them in the page (interceptors, no service worker: the specs run in parallel
+ * frames that would race to register one), so bodies are serialised and parsed as over the
+ * network. `settled()` waits until every request has been answered and the page has
+ * processed the answer; to know that, `renderApp` also provides the backend as an HTTP
+ * interceptor that counts the requests in flight.
  */
-export class FakeBackend implements HttpBackend {
+export class FakeBackend implements HttpInterceptor {
 	private readonly replies = new Map<string, Reply>();
 	private readonly received = new Map<string, ReceivedRequest[]>();
 	private readonly unanswered: string[] = [];
-	private repliesInFlight = 0;
+	private requestsInFlight = 0;
+
+	/** The backend of the test that is running, started for it by `renderApp`. */
+	public static async start(): Promise<FakeBackend> {
+		const backend = new FakeBackend();
+
+		current = backend;
+
+		enabled ??= enableNetwork();
+		await enabled;
+
+		return backend;
+	}
+
+	public static current(): FakeBackend {
+		if (!current) {
+			throw new Error('No fake backend is running; open the page with renderApp first');
+		}
+
+		return current;
+	}
 
 	/** Declares how the backend answers every request with this method and path from now on. */
-	on(method: Method, path: string): { reply: (status: number, body: unknown) => void } {
+	public on(method: Method, path: string): { reply: (status: number, body: unknown) => void } {
 		return { reply: (status, body) => this.replies.set(key(method, path), { status, body }) };
 	}
 
 	/** The requests received so far with this method and path, oldest first. */
-	requests(method: Method, path: string): ReceivedRequest[] {
+	public requests(method: Method, path: string): ReceivedRequest[] {
 		return this.received.get(key(method, path)) ?? [];
 	}
 
-	/** Waits until every request that has a declared reply has been answered and the page has processed the answer. */
-	async settled(): Promise<void> {
+	/** Waits until every request the app sent has been answered and the page has processed the answer. */
+	public async settled(): Promise<void> {
 		await waitFor(() => {
-			if (this.repliesInFlight > 0) {
-				throw new Error(`${this.repliesInFlight} replies still on their way`);
+			if (this.requestsInFlight > 0) {
+				throw new Error(`${this.requestsInFlight} requests still in flight`);
 			}
 		});
 	}
 
+	/** Counts the request until its answer has reached the page's own code. */
+	public intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
+		this.requestsInFlight++;
+
+		return next.handle(request).pipe(finalize(() => this.requestsInFlight--));
+	}
+
 	/** Fails if the app sent a request for which the test declared no reply. */
-	verify(): void {
+	public verify(): void {
 		if (this.unanswered.length > 0) {
 			throw new Error(`Requests without a declared reply: ${this.unanswered.join(', ')}`);
 		}
 	}
 
-	handle(request: HttpRequest<unknown>): Observable<HttpEvent<unknown>> {
-		return new Observable((observer) => {
-			const requestKey = key(request.method as Method, request.url.replace(API, ''));
-			const earlier = this.received.get(requestKey) ?? [];
+	/** Records a request the app sent and answers it as declared; msw calls it for every request. */
+	public async answer(request: Request): Promise<Response> {
+		const url = new URL(request.url);
+		const requestKey = key(request.method as Method, `${url.pathname}${url.search}`);
+		const received = { body: await bodyOf(request), headers: headersOf(request) };
 
-			this.received.set(requestKey, [...earlier, { body: parsedBody(request), headers: headersOf(request) }]);
+		this.received.set(requestKey, [...(this.received.get(requestKey) ?? []), received]);
 
-			const reply = this.replies.get(requestKey);
+		const reply = this.replies.get(requestKey);
 
-			if (!reply) {
-				// Like a server that never answers; verify() reports it after the test.
-				this.unanswered.push(requestKey);
+		if (!reply) {
+			this.unanswered.push(requestKey);
 
-				return;
-			}
+			return HttpResponse.error();
+		}
 
-			this.repliesInFlight++;
-
-			let delivered = false;
-			// A macrotask in the caller's zone, as a real response would arrive.
-			const timer = setTimeout(() => {
-				delivered = true;
-				this.repliesInFlight--;
-
-				const body = request.responseType === 'text' ? asText(reply.body) : throughJson(reply.body);
-				const statusText = STATUS_TEXT[reply.status] ?? 'Unknown';
-
-				if (reply.status < 400) {
-					observer.next(new HttpResponse({ body, status: reply.status, statusText, url: request.url }));
-					observer.complete();
-				} else {
-					observer.error(
-						new HttpErrorResponse({ error: body, status: reply.status, statusText, url: request.url }),
-					);
-				}
-			});
-
-			return () => {
-				// The app cancelled the request (unsubscribed) before the reply arrived.
-				if (!delivered) {
-					clearTimeout(timer);
-					this.repliesInFlight--;
-				}
-			};
-		});
+		return typeof reply.body === 'string'
+			? HttpResponse.text(reply.body, { status: reply.status })
+			: HttpResponse.json(reply.body ?? null, { status: reply.status });
 	}
+}
+
+async function enableNetwork(): Promise<void> {
+	const network = defineNetwork({
+		sources: [new InterceptorSource({ interceptors: [new XMLHttpRequestInterceptor()] })],
+		handlers: [http.all(`${API}/*`, ({ request }) => current?.answer(request))],
+		context: { quiet: true },
+		onUnhandledFrame: 'error',
+	});
+
+	await network.enable();
 }
 
 function key(method: Method, path: string): string {
 	return `${method} ${path}`;
 }
 
-function parsedBody(request: HttpRequest<unknown>): unknown {
-	const serialized = request.serializeBody();
+async function bodyOf(request: Request): Promise<unknown> {
+	const type = request.headers.get('content-type') ?? '';
 
-	return typeof serialized === 'string' && request.detectContentTypeHeader() === 'application/json'
-		? JSON.parse(serialized)
-		: serialized;
-}
+	if (type.startsWith('multipart/form-data')) {
+		return request.formData();
+	}
 
-function headersOf(request: HttpRequest<unknown>): Record<string, string> {
-	return Object.fromEntries(request.headers.keys().map((name) => [name, request.headers.get(name)!]));
-}
+	const text = await request.text();
 
-function throughJson(body: unknown): unknown {
-	return body === null || body === undefined ? null : JSON.parse(JSON.stringify(body));
-}
-
-/** What the app receives for a request made with `responseType: 'text'`: the body as it went over the network. */
-function asText(body: unknown): string | null {
-	if (body === null || body === undefined) {
+	if (text === '') {
 		return null;
 	}
 
-	return typeof body === 'string' ? body : JSON.stringify(body);
+	return type.startsWith('application/json') ? JSON.parse(text) : text;
+}
+
+/** Header names as HTTP writes them (`Authorization`), whatever case the browser reports them in. */
+function headersOf(request: Request): Record<string, string> {
+	return Object.fromEntries([...request.headers].map(([name, value]) => [canonical(name), value]));
+}
+
+function canonical(name: string): string {
+	return name
+		.split('-')
+		.map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+		.join('-');
 }
