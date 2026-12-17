@@ -27,9 +27,7 @@ export class RestaurantPageComponent implements OnInit {
 					this.router.navigateByUrl('/main-site');
 				}
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 	}
 

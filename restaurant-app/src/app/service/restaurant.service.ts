@@ -4,6 +4,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
 
 import { publicRequest } from '../interceptor/public-request';
+import { actionRequest } from '../interceptor/request-kind';
 import { Restaurant } from '../model/restaurant/restaurant';
 import { RestaurantInfo } from '../model/restaurant/restaurant-info';
 import { RestaurantShortInfo } from '../model/restaurant/restaurant-short-info';
@@ -40,7 +41,9 @@ export class RestaurantService {
 	}
 
 	getTable(seatsNr: number | null, restaurantId: string | null): Observable<Table> {
-		return this.http.get<Table>(this.GET_TABLE + '?seats=' + seatsNr + '&restaurantId=' + restaurantId);
+		return this.http.get<Table>(this.GET_TABLE + '?seats=' + seatsNr + '&restaurantId=' + restaurantId, {
+			context: actionRequest(),
+		});
 	}
 
 	getAllTables(restaurantId: string | null): Observable<number[]> {

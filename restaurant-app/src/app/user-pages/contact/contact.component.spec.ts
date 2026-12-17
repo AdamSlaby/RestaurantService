@@ -210,4 +210,32 @@ describe('Contact page', () => {
 		expect(screen.queryByText('Podany email jest za długi')).toBeInTheDocument();
 		expect(screen.queryByText('Formularz zawiera błędy')).toBeInTheDocument();
 	});
+
+	it('tells the visitor when the message cannot be sent because of the server', async () => {
+		const user = userEvent.setup();
+		const backend = await openContactPage();
+
+		backend.on('POST', SEND_MAIL).reply(500, {
+			timestamp: '2026-12-18T10:00:00.000+00:00',
+			status: 500,
+			error: 'Internal Server Error',
+			path: '/',
+		});
+
+		await sendMessage(user, backend, VALID);
+
+		expect(screen.getByRole('alert')).toHaveTextContent('Nie udało się zapisać zmian. Spróbuj ponownie.');
+	});
+
+	it('shows no general message when the backend rejects a field, which the form shows itself', async () => {
+		const user = userEvent.setup();
+		const backend = await openContactPage();
+
+		backend.on('POST', SEND_MAIL).reply(400, { email: 'Podany email jest za długi' });
+
+		await sendMessage(user, backend, VALID);
+
+		expect(screen.queryByText('Podany email jest za długi')).toBeInTheDocument();
+		expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+	});
 });

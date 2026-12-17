@@ -4,6 +4,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { publicRequest } from '../interceptor/public-request';
+import { loadRequest } from '../interceptor/request-kind';
 import { Credentials } from '../model/credentials';
 import { Employee } from '../model/employee/employee';
 import { EmployeeFilters } from '../model/employee/employee-filters';
@@ -39,7 +40,7 @@ export class EmployeeService {
 	private GET_WORKSTATIONS = `${this.COMMON_URL}/workstation`;
 
 	getEmployees(filter: EmployeeFilters): Observable<EmployeeListView> {
-		return this.http.post<EmployeeListView>(this.GET_EMPLOYEES, filter);
+		return this.http.post<EmployeeListView>(this.GET_EMPLOYEES, filter, { context: loadRequest() });
 	}
 
 	getEmployeeInfo(employeeId: number): Observable<EmployeeInfo> {

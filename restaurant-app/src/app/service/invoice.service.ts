@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 
 import { Observable } from 'rxjs';
 
+import { loadRequest } from '../interceptor/request-kind';
 import { Invoice } from '../model/invoice/invoice';
 import { InvoiceFilters } from '../model/invoice/invoice-filters';
 import { InvoiceListView } from '../model/invoice/invoice-list-view';
@@ -26,7 +27,7 @@ export class InvoiceService {
 	}
 
 	getInvoiceList(filters: InvoiceFilters): Observable<InvoiceListView> {
-		return this.http.post<InvoiceListView>(this.GET_INVOICE_LIST, filters);
+		return this.http.post<InvoiceListView>(this.GET_INVOICE_LIST, filters, { context: loadRequest() });
 	}
 
 	addInvoice(invoice: Invoice): Observable<void> {

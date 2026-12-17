@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/angular';
+import { screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
 import { aRestaurantInfo } from '../../../testing/builders/restaurant-info';
@@ -98,5 +98,51 @@ describe('Restaurant selection page', () => {
 
 		expect(screen.queryByRole('heading', { name: 'Wybierz lokal w Polsce' })).toBeInTheDocument();
 		expect(screen.queryByRole('heading', { name: MAIN_PAGE_HEADING })).not.toBeInTheDocument();
+	});
+
+	it('tells the visitor when the restaurants cannot be loaded', async () => {
+		await renderApp('/', {
+			restaurantId: null,
+			replies: (backend) => backend.on('GET', RESTAURANTS).reply(500, null),
+		});
+
+		expect(screen.getByRole('alert')).toHaveTextContent('Nie udało się wczytać danych. Spróbuj ponownie później.');
+	});
+
+	it('removes the message when the visitor closes it', async () => {
+		const user = userEvent.setup();
+		const { backend } = await renderApp('/', {
+			restaurantId: null,
+			replies: (replies) => replies.on('GET', RESTAURANTS).reply(500, null),
+		});
+
+		await user.click(within(screen.getByRole('alert')).getByRole('button', { name: 'Zamknij' }));
+		await backend.settled();
+
+		expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+	});
+
+	it('keeps the message on the screen for several seconds', async () => {
+		const { backend } = await renderApp('/', {
+			restaurantId: null,
+			replies: (replies) => replies.on('GET', RESTAURANTS).reply(500, null),
+		});
+
+		await vi.advanceTimersByTimeAsync(7_000);
+		await backend.settled();
+
+		expect(screen.queryByRole('alert')).toBeInTheDocument();
+	});
+
+	it('hides the message by itself after 8 seconds', async () => {
+		const { backend } = await renderApp('/', {
+			restaurantId: null,
+			replies: (replies) => replies.on('GET', RESTAURANTS).reply(500, null),
+		});
+
+		await vi.advanceTimersByTimeAsync(9_000);
+		await backend.settled();
+
+		expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 	});
 });

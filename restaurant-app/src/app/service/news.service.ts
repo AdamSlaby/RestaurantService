@@ -4,6 +4,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { publicRequest } from '../interceptor/public-request';
+import { loadRequest } from '../interceptor/request-kind';
 import { News } from '../model/news/news';
 import { NewsFilters } from '../model/news/news-filters';
 import { NewsInfo } from '../model/news/news-info';
@@ -38,7 +39,7 @@ export class NewsService {
 	}
 
 	getNewsList(filters: NewsFilters): Observable<NewsListView> {
-		return this.http.post<NewsListView>(this.GET_NEWS_LIST, filters);
+		return this.http.post<NewsListView>(this.GET_NEWS_LIST, filters, { context: loadRequest() });
 	}
 
 	addNews(data: FormData): Observable<void> {

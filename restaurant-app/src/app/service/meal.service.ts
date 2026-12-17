@@ -4,6 +4,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { publicRequest } from '../interceptor/public-request';
+import { loadRequest } from '../interceptor/request-kind';
 import { Dish } from '../model/dish/dish';
 import { DishListView } from '../model/dish/dish-list-view';
 import { MealFilters } from '../model/meal/meal-filters';
@@ -33,7 +34,7 @@ export class MealService {
 	}
 
 	getMeals(filters: MealFilters): Observable<MealListView> {
-		return this.http.post<MealListView>(this.GET_MEALS, filters);
+		return this.http.post<MealListView>(this.GET_MEALS, filters, { context: loadRequest() });
 	}
 
 	getAllMeals(): Observable<DishListView[]> {

@@ -4,6 +4,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { publicRequest } from '../interceptor/public-request';
+import { loadRequest } from '../interceptor/request-kind';
 import { ActiveOrder } from '../model/order/active-order';
 import { OnlineOrder } from '../model/order/online-order';
 import { OrderFilters } from '../model/order/order-filters';
@@ -29,7 +30,7 @@ export class OrderService {
 	private COMPLETE_ONLINE_ORDER = `${this.COMMON_URL}/online/`;
 
 	getOrderList(filters: OrderFilters): Observable<OrderListView> {
-		return this.http.post<OrderListView>(this.GET_ORDER_LIST, filters);
+		return this.http.post<OrderListView>(this.GET_ORDER_LIST, filters, { context: loadRequest() });
 	}
 
 	getOrderInfo(orderId: number, type: string): Observable<OrdersInfo> {

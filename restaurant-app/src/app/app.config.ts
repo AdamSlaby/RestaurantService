@@ -6,10 +6,15 @@ import { provideRouter, withInMemoryScrolling } from '@angular/router';
 
 import { routes } from './app.routes';
 import { authTokenInterceptor } from './interceptor/auth-token.interceptor';
+import { errorNotificationInterceptor } from './interceptor/error-notification.interceptor';
 import { tokenExpirationInterceptor } from './interceptor/token-expiration.interceptor';
 import { BasketService } from './service/basket.service';
 
-export const appInterceptors: HttpInterceptorFn[] = [authTokenInterceptor, tokenExpirationInterceptor];
+export const appInterceptors: HttpInterceptorFn[] = [
+	authTokenInterceptor,
+	tokenExpirationInterceptor,
+	errorNotificationInterceptor,
+];
 
 export const appConfig: ApplicationConfig = {
 	providers: [

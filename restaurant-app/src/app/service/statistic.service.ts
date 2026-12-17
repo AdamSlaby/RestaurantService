@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 
 import { Observable } from 'rxjs';
 
+import { loadRequest } from '../interceptor/request-kind';
 import { Chart } from '../model/chart/chart';
 import { GenerateChartOptions } from '../model/chart/generate-chart-options';
 import { API_URL } from './api-url';
@@ -60,6 +61,6 @@ export class StatisticService {
 	}
 
 	getStatistics(options: GenerateChartOptions): Observable<Chart> {
-		return this.http.post<Chart>(this.GET_STATISTICS, options);
+		return this.http.post<Chart>(this.GET_STATISTICS, options, { context: loadRequest() });
 	}
 }
