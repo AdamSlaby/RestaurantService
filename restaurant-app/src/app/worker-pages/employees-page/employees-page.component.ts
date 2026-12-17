@@ -12,6 +12,7 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faEye, faPenToSquare, faUserPlus, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { NgbActiveModal, NgbModal, NgbPagination, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
+import { Subscription } from 'rxjs';
 
 import { NgbdSortableHeaderDirective } from '../../directive/ngbd-sortable-header.directive';
 import { EmployeeFilters } from '../../model/employee/employee-filters';
@@ -42,6 +43,7 @@ import { EmployeeInfoComponent } from '../employee-info/employee-info.component'
 	],
 })
 export class EmployeesPageComponent implements OnInit {
+	private listRequest?: Subscription;
 	private session = inject(SessionService);
 	private cd = inject(ChangeDetectorRef);
 	private modalService = inject(NgbModal);
@@ -86,7 +88,8 @@ export class EmployeesPageComponent implements OnInit {
 				console.error(error);
 			},
 		);
-		this.employeeService.getEmployees(this.filters).subscribe(
+		this.listRequest?.unsubscribe();
+		this.listRequest = this.employeeService.getEmployees(this.filters).subscribe(
 			(data) => {
 				this.employeesList = data;
 			},
@@ -120,7 +123,8 @@ export class EmployeesPageComponent implements OnInit {
 		filters.pageNr = page - 1;
 
 		if (this.previousPage !== this.pageNr) {
-			this.employeeService.getEmployees(filters).subscribe(
+			this.listRequest?.unsubscribe();
+			this.listRequest = this.employeeService.getEmployees(filters).subscribe(
 				(data) => {
 					this.previousPage = this.pageNr;
 					this.pageNr = page;
@@ -145,7 +149,8 @@ export class EmployeesPageComponent implements OnInit {
 
 		const filters = this.filters;
 
-		this.employeeService.getEmployees(filters).subscribe(
+		this.listRequest?.unsubscribe();
+		this.listRequest = this.employeeService.getEmployees(filters).subscribe(
 			(data) => {
 				this.employeesList = data;
 			},
@@ -162,7 +167,8 @@ export class EmployeesPageComponent implements OnInit {
 		const filters = this.filters;
 
 		filters.pageNr = 0;
-		this.employeeService.getEmployees(filters).subscribe(
+		this.listRequest?.unsubscribe();
+		this.listRequest = this.employeeService.getEmployees(filters).subscribe(
 			(data) => {
 				this.employeesList = data;
 			},
@@ -184,7 +190,8 @@ export class EmployeesPageComponent implements OnInit {
 
 		const filters = this.filters;
 
-		this.employeeService.getEmployees(filters).subscribe(
+		this.listRequest?.unsubscribe();
+		this.listRequest = this.employeeService.getEmployees(filters).subscribe(
 			(data) => {
 				this.employeesList = data;
 			},

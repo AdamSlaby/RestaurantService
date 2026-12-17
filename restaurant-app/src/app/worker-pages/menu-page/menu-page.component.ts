@@ -19,6 +19,7 @@ import {
 	NgbTooltip,
 	NgbActiveModal,
 } from '@ng-bootstrap/ng-bootstrap';
+import { Subscription } from 'rxjs';
 
 import { NgbdSortableHeaderDirective } from 'src/app/directive/ngbd-sortable-header.directive';
 import { Ingredient } from 'src/app/model/meal/ingredient';
@@ -67,6 +68,7 @@ import { SortEvent } from '../../model/sort-event';
 	],
 })
 export class MenuPageComponent implements OnInit {
+	private listRequest?: Subscription;
 	private modalService = inject(NgbModal);
 	private fb = inject(UntypedFormBuilder);
 	private ingredientService = inject(IngredientService);
@@ -195,7 +197,8 @@ export class MenuPageComponent implements OnInit {
 	}
 
 	getMealList(filters: MealFilters) {
-		this.mealService.getMeals(filters).subscribe(
+		this.listRequest?.unsubscribe();
+		this.listRequest = this.mealService.getMeals(filters).subscribe(
 			(data) => {
 				this.mealList = data;
 			},
@@ -230,7 +233,8 @@ export class MenuPageComponent implements OnInit {
 		filters.pageNr = page - 1;
 
 		if (this.previousPage !== this.pageNr) {
-			this.mealService.getMeals(filters).subscribe(
+			this.listRequest?.unsubscribe();
+			this.listRequest = this.mealService.getMeals(filters).subscribe(
 				(data) => {
 					this.previousPage = this.pageNr;
 					this.pageNr = page;

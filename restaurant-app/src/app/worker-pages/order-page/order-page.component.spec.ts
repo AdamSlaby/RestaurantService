@@ -319,6 +319,20 @@ describe('Worker orders page', () => {
 		expect(currentPage()).toBe('1');
 	});
 
+	it("stays on the search's first page when the answer for an earlier page arrives after it", async () => {
+		const user = userEvent.setup();
+		const backend = await openOrdersPage(25);
+
+		const pageTwo = backend.on('POST', ORDER_LIST).replyLater(200, { totalElements: 25, orders: [] });
+
+		await goToPage(user, backend, '2');
+		await search(user, backend);
+		pageTwo.release();
+		await backend.settled();
+
+		expect(currentPage()).toBe('1');
+	});
+
 	it('goes back to the first page on Reset', async () => {
 		const user = userEvent.setup();
 		const backend = await openOrdersPage(25);

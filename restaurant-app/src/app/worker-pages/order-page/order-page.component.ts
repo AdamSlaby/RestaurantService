@@ -5,6 +5,7 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faPlus, faEye, faPenToSquare } from '@fortawesome/free-solid-svg-icons';
 import { NgbDateAdapter, NgbInputDatepicker, NgbPagination, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
+import { Subscription } from 'rxjs';
 
 import { NgbDateToDateAdapter } from 'src/app/adapter/datepicker-date-adapter';
 import { NgbdSortableHeaderDirective } from 'src/app/directive/ngbd-sortable-header.directive';
@@ -42,6 +43,7 @@ import { OrderInfoComponent } from '../order-info/order-info.component';
 	],
 })
 export class OrderPageComponent implements OnInit {
+	private listRequest?: Subscription;
 	private session = inject(SessionService);
 	private orderService = inject(OrderService);
 
@@ -70,7 +72,8 @@ export class OrderPageComponent implements OnInit {
 	}
 
 	getOrderList(filters: OrderFilters) {
-		this.orderService.getOrderList(filters).subscribe(
+		this.listRequest?.unsubscribe();
+		this.listRequest = this.orderService.getOrderList(filters).subscribe(
 			(data) => {
 				this.orderList = data;
 			},
@@ -139,7 +142,8 @@ export class OrderPageComponent implements OnInit {
 		filters.pageNr = page - 1;
 
 		if (this.previousPage !== this.pageNr) {
-			this.orderService.getOrderList(filters).subscribe(
+			this.listRequest?.unsubscribe();
+			this.listRequest = this.orderService.getOrderList(filters).subscribe(
 				(data) => {
 					this.previousPage = this.pageNr;
 					this.pageNr = page;

@@ -227,6 +227,20 @@ describe('Invoices page', () => {
 		expect(currentPage()).toBe('1');
 	});
 
+	it("stays on the search's first page when the answer for an earlier page arrives after it", async () => {
+		const user = userEvent.setup();
+		const backend = await openInvoicesPage(25);
+
+		const pageTwo = backend.on('POST', INVOICE_LIST).replyLater(200, { totalElements: 25, invoices: [] });
+
+		await goToPage(user, backend, '2');
+		await search(user, backend);
+		pageTwo.release();
+		await backend.settled();
+
+		expect(currentPage()).toBe('1');
+	});
+
 	it('goes back to the first page on Reset', async () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage(25);

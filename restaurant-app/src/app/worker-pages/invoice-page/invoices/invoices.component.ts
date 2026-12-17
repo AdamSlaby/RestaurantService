@@ -5,6 +5,7 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faPlus, faEye, faPenToSquare } from '@fortawesome/free-solid-svg-icons';
 import { NgbDateAdapter, NgbInputDatepicker, NgbPagination, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
+import { Subscription } from 'rxjs';
 
 import { NgbDateToDateAdapter } from 'src/app/adapter/datepicker-date-adapter';
 import { NgbdSortableHeaderDirective } from 'src/app/directive/ngbd-sortable-header.directive';
@@ -39,6 +40,7 @@ import { InvoiceFormComponent } from '../invoice-form/invoice-form.component';
 	],
 })
 export class InvoicesComponent implements OnInit {
+	private listRequest?: Subscription;
 	private session = inject(SessionService);
 	private invoiceService = inject(InvoiceService);
 
@@ -64,7 +66,8 @@ export class InvoicesComponent implements OnInit {
 	}
 
 	getInvoiceList(filters: InvoiceFilters) {
-		this.invoiceService.getInvoiceList(filters).subscribe(
+		this.listRequest?.unsubscribe();
+		this.listRequest = this.invoiceService.getInvoiceList(filters).subscribe(
 			(data) => {
 				this.invoiceList = data;
 				this.invoiceList.invoices.forEach((el) => (el.date = new Date(el.date)));
@@ -126,7 +129,8 @@ export class InvoicesComponent implements OnInit {
 		filters.pageNr = page - 1;
 
 		if (this.previousPage !== this.pageNr) {
-			this.invoiceService.getInvoiceList(filters).subscribe(
+			this.listRequest?.unsubscribe();
+			this.listRequest = this.invoiceService.getInvoiceList(filters).subscribe(
 				(data) => {
 					this.previousPage = this.pageNr;
 					this.pageNr = page;

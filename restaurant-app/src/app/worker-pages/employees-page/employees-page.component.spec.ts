@@ -247,6 +247,21 @@ describe('Employees page', () => {
 		expect(currentPage()).toBe('1');
 	});
 
+	it("stays on the search's first page when the answer for an earlier page arrives after it", async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeesPage(25);
+
+		const pageTwo = backend.on('POST', EMPLOYEES).replyLater(200, { totalElements: 25, employees: [] });
+
+		await goToPage(user, backend, '2');
+		await user.click(screen.getByRole('button', { name: 'Szukaj' }));
+		await backend.settled();
+		pageTwo.release();
+		await backend.settled();
+
+		expect(currentPage()).toBe('1');
+	});
+
 	it('goes back to the state the page opened in on Reset', async () => {
 		const user = userEvent.setup();
 		const backend = await openEmployeesPage(25);

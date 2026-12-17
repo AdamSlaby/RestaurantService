@@ -97,6 +97,12 @@ expect(bodies).toEqual([{username: 'jkowalski', password: 'tajne-haslo'}]);
 - `on(method, path).reply(status, body)`: every matching request gets this reply,
   until another `on` for the same method and path replaces it. Use real status codes
   and the body shape the backend really returns (check `../restaurantservice`).
+- `on(method, path).replyLater(status, body)`: only the next matching request gets this
+  reply, and only after the test calls `release()` on the handle it returns; later requests
+  get the `reply` again. Requests are matched in the order the app sent them. `settled()` does
+  not wait for a held reply, as a slow network does not stop the user: settle, act again, then
+  `release()` and `settled()` to let the late answer arrive (used for "an earlier page's answer
+  arrives after the search").
 - `requests(method, path)`: what arrived, oldest first, each `{body, headers}`.
   "Sends nothing" is `expect(backend.requests('POST', LOGIN)).toEqual([])`.
 - Replies arrive asynchronously, like real responses. **An act that sends requests

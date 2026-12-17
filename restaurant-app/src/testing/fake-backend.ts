@@ -29,6 +29,8 @@ export interface ReceivedRequest {
 interface Reply {
 	status: number;
 	body: unknown;
+	/** Held until the test releases it (`replyLater`). */
+	released?: Promise<void>;
 }
 
 let current: FakeBackend | undefined;
@@ -48,6 +50,8 @@ let enabled: Promise<void> | undefined;
  */
 export class FakeBackend {
 	private readonly replies = new Map<string, Reply>();
+	private readonly onceReplies = new Map<string, Reply[]>();
+	private heldReplies = 0;
 	private readonly received = new Map<string, ReceivedRequest[]>();
 	private readonly unanswered: string[] = [];
 	private requestsInFlight = 0;
@@ -72,9 +76,34 @@ export class FakeBackend {
 		return current;
 	}
 
-	/** Declares how the backend answers every request with this method and path from now on. */
-	public on(method: Method, path: string): { reply: (status: number, body: unknown) => void } {
-		return { reply: (status, body) => this.replies.set(key(method, path), { status, body }) };
+	/**
+	 * Declares how the backend answers requests with this method and path: `reply` every one from now on;
+	 * `replyLater` only the next one, and only when the test calls `release()` (then `reply` again), like a slow
+	 * network: `settled()` does not wait for a held answer, so the test can act before it arrives.
+	 */
+	public on(
+		method: Method,
+		path: string,
+	): {
+		reply: (status: number, body: unknown) => void;
+		replyLater: (status: number, body: unknown) => { release: () => void };
+	} {
+		const requestKey = key(method, path);
+
+		return {
+			reply: (status, body) => this.replies.set(requestKey, { status, body }),
+			replyLater: (status, body) => {
+				let release = (): void => undefined;
+				const released = new Promise<void>((resolve) => (release = resolve));
+
+				this.onceReplies.set(requestKey, [
+					...(this.onceReplies.get(requestKey) ?? []),
+					{ status, body, released },
+				]);
+
+				return { release };
+			},
+		};
 	}
 
 	/** The requests received so far with this method and path, oldest first. */
@@ -92,7 +121,7 @@ export class FakeBackend {
 
 		if (!vi.isFakeTimers()) {
 			await waitFor(() => {
-				if (this.requestsInFlight > 0 || router.currentNavigation()) {
+				if (this.requestsInFlight > this.heldReplies || router.currentNavigation()) {
 					throw new Error(`Still ${this.requestsInFlight} requests in flight or a navigation`);
 				}
 			});
@@ -103,7 +132,7 @@ export class FakeBackend {
 		let elapsed = 0;
 
 		do {
-			for (; this.requestsInFlight > 0 || router.currentNavigation(); elapsed += SETTLE_STEP) {
+			for (; this.requestsInFlight > this.heldReplies || router.currentNavigation(); elapsed += SETTLE_STEP) {
 				if (elapsed > SETTLE_LIMIT) {
 					throw new Error(
 						`Still ${this.requestsInFlight} requests in flight or a navigation after ${SETTLE_LIMIT} ms`,
@@ -120,7 +149,7 @@ export class FakeBackend {
 			}
 
 			TestBed.inject(ApplicationRef).tick();
-		} while (this.requestsInFlight > 0 || router.currentNavigation());
+		} while (this.requestsInFlight > this.heldReplies || router.currentNavigation());
 	}
 
 	/** Counts the request until its answer has reached the page's own code. */
@@ -141,16 +170,22 @@ export class FakeBackend {
 	public async answer(request: Request): Promise<Response> {
 		const url = new URL(request.url);
 		const requestKey = key(request.method as Method, `${url.pathname.slice(API.length)}${url.search}`);
+		// Chosen before the body is read, so requests to the same address are matched in the order they were sent.
+		const reply = this.onceReplies.get(requestKey)?.shift() ?? this.replies.get(requestKey);
 		const received = { body: await bodyOf(request), headers: headersOf(request) };
 
 		this.received.set(requestKey, [...(this.received.get(requestKey) ?? []), received]);
-
-		const reply = this.replies.get(requestKey);
 
 		if (!reply) {
 			this.unanswered.push(requestKey);
 
 			return HttpResponse.error();
+		}
+
+		if (reply.released) {
+			this.heldReplies++;
+			await reply.released;
+			this.heldReplies--;
 		}
 
 		return typeof reply.body === 'string'

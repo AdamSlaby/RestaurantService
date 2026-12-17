@@ -436,6 +436,21 @@ describe('Menu management page', () => {
 		expect(currentPage()).toBe('1');
 	});
 
+	it("stays on the search's first page when the answer for an earlier page arrives after it", async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage(25);
+
+		const pageTwo = backend.on('POST', MEAL_LIST).replyLater(200, { totalElements: 25, meals: [] });
+
+		await goToPage(user, backend, '2');
+		await user.click(screen.getByRole('button', { name: 'Szukaj' }));
+		await backend.settled();
+		pageTwo.release();
+		await backend.settled();
+
+		expect(currentPage()).toBe('1');
+	});
+
 	it('goes back to the first page on Reset', async () => {
 		const user = userEvent.setup();
 		const backend = await openMenuPage(25);

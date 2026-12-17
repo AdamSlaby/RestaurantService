@@ -20,6 +20,7 @@ import {
 	NgbPagination,
 	NgbTooltip,
 } from '@ng-bootstrap/ng-bootstrap';
+import { Subscription } from 'rxjs';
 
 import { NgbDateToDateAdapter } from 'src/app/adapter/datepicker-date-adapter';
 import { NewsFilters } from 'src/app/model/news/news-filters';
@@ -51,6 +52,7 @@ import { NewsFormComponent } from '../news-form/news-form.component';
 	],
 })
 export class NewsPageComponent implements OnInit {
+	private listRequest?: Subscription;
 	private cd = inject(ChangeDetectorRef);
 	private newsService = inject(NewsService);
 	private modalService = inject(NgbModal);
@@ -118,7 +120,8 @@ export class NewsPageComponent implements OnInit {
 		filters.pageNr = page - 1;
 
 		if (this.previousPage !== this.pageNr) {
-			this.newsService.getNewsList(filters).subscribe(
+			this.listRequest?.unsubscribe();
+			this.listRequest = this.newsService.getNewsList(filters).subscribe(
 				(data) => {
 					this.previousPage = this.pageNr;
 					this.pageNr = page;
@@ -174,7 +177,8 @@ export class NewsPageComponent implements OnInit {
 	}
 
 	getNewsList(filters: NewsFilters) {
-		this.newsService.getNewsList(filters).subscribe(
+		this.listRequest?.unsubscribe();
+		this.listRequest = this.newsService.getNewsList(filters).subscribe(
 			(data) => {
 				this.newsList = data;
 				this.newsList.news.forEach((el) => (el.date = new Date(el.date)));
