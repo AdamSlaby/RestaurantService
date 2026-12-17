@@ -16,6 +16,10 @@ spring:
     host: localhost
     username: test@example.com
 
+app:
+  mail:
+    from: test@example.com
+
 eureka:
   client:
     enabled: false
