@@ -55,7 +55,7 @@ export class DateReservationComponent implements OnInit, AfterViewInit {
 		if (date) {
 			this.selectedDate = new Date(date);
 
-			const day = DateUtility.localDayOf(this.selectedDate);
+			const day = DateUtility.calendarDayOf(this.selectedDate);
 
 			this.selectedDay = new NgbDate(day.year, day.month, day.day);
 		}

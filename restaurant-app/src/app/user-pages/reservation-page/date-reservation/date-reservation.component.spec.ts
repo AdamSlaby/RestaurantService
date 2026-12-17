@@ -100,4 +100,16 @@ describe('Reservation date step', () => {
 
 		expect(pressed).toEqual(['2']);
 	});
+
+	it('shows the chosen day again when the customer comes back from the customer step', async () => {
+		const user = userEvent.setup();
+		const { backend } = await renderApp('/reservation', { today: TODAY });
+
+		await chooseTwoPeopleOn15DecemberAt17(user, backend);
+
+		await user.click(screen.getByRole('link', { name: /Wróć/ }));
+		await backend.settled();
+
+		expect(screen.getByRole('gridcell', { selected: true })).toHaveAccessibleName('wtorek, 15 grudnia 2026');
+	});
 });
