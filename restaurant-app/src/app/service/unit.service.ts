@@ -4,7 +4,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { Unit } from '../model/meal/unit';
-import { GeneralService } from './general.service';
+import { API_URL } from './api-url';
 
 @Injectable({
 	providedIn: 'root',
@@ -12,10 +12,10 @@ import { GeneralService } from './general.service';
 export class UnitService {
 	private http = inject(HttpClient);
 
-	private COMMON_URL = `${GeneralService.BASE_URL}/menu/unit`;
+	private COMMON_URL = `${API_URL}/menu/unit`;
 	private GET_ALL_UNITS = `${this.COMMON_URL}/`;
 
-	private INVOICE_COMMON_URL = `${GeneralService.BASE_URL}/supply/unit`;
+	private INVOICE_COMMON_URL = `${API_URL}/supply/unit`;
 	private GET_ALL_INVOICE_UNITS = `${this.INVOICE_COMMON_URL}/`;
 
 	getAllUnits(): Observable<Unit[]> {

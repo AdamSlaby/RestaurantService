@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 
 import { NewSupply } from '../model/supply/new-supply';
 import { SupplyInfo } from '../model/supply/supply-info';
-import { GeneralService } from './general.service';
+import { API_URL } from './api-url';
 
 @Injectable({
 	providedIn: 'root',
@@ -13,7 +13,7 @@ import { GeneralService } from './general.service';
 export class SupplyService {
 	private http = inject(HttpClient);
 
-	private COMMON_URL = `${GeneralService.BASE_URL}/supply`;
+	private COMMON_URL = `${API_URL}/supply`;
 	private GET_ALL_SUPPLIES = `${this.COMMON_URL}/list/`;
 	private ADD_SUPPLY = `${this.COMMON_URL}/`;
 	private UPDATE_SUPPLY = `${this.COMMON_URL}/`;

@@ -4,7 +4,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { MailInfo } from '../model/mail-info';
-import { GeneralService } from './general.service';
+import { API_URL } from './api-url';
 
 @Injectable({
 	providedIn: 'root',
@@ -12,7 +12,7 @@ import { GeneralService } from './general.service';
 export class MailService {
 	private http = inject(HttpClient);
 
-	private COMMON_URL = `${GeneralService.BASE_URL}/mail`;
+	private COMMON_URL = `${API_URL}/mail`;
 	private SEND_MAIL = `${this.COMMON_URL}/`;
 
 	sendMail(mailInfo: MailInfo): Observable<any> {

@@ -9,7 +9,7 @@ import { OrderFilters } from '../model/order/order-filters';
 import { OrderListView } from '../model/order/order-list-view';
 import { OrdersInfo } from '../model/order/orders-info';
 import { RestaurantOrder } from '../model/order/restaurant-order';
-import { GeneralService } from './general.service';
+import { API_URL } from './api-url';
 
 @Injectable({
 	providedIn: 'root',
@@ -17,7 +17,7 @@ import { GeneralService } from './general.service';
 export class OrderService {
 	private http = inject(HttpClient);
 
-	private COMMON_URL = `${GeneralService.BASE_URL}/order`;
+	private COMMON_URL = `${API_URL}/order`;
 	private GET_ORDER_LIST = `${this.COMMON_URL}/list`;
 	private GET_ORDER_INFO = `${this.COMMON_URL}/info/`;
 	private GET_ACTIVE_ORDERS = `${this.COMMON_URL}/active`;

@@ -16,7 +16,7 @@ const SETTLE_LIMIT = 30_000;
 const SETTLE_FRAMES = 3;
 
 /** Base URL of the backend gateway, as the app calls it. */
-const API = 'http://localhost:9000';
+const API = '/api';
 
 export type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
@@ -132,7 +132,7 @@ export class FakeBackend {
 	/** Records a request the app sent and answers it as declared; msw calls it for every request. */
 	public async answer(request: Request): Promise<Response> {
 		const url = new URL(request.url);
-		const requestKey = key(request.method as Method, `${url.pathname}${url.search}`);
+		const requestKey = key(request.method as Method, `${url.pathname.slice(API.length)}${url.search}`);
 		const received = { body: await bodyOf(request), headers: headersOf(request) };
 
 		this.received.set(requestKey, [...(this.received.get(requestKey) ?? []), received]);

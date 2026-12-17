@@ -1,0 +1,16 @@
+server {
+    listen 4200;
+    server_name localhost;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    location /api/ {
+        proxy_pass ${API_GATEWAY}/;
+        proxy_set_header Origin "";
+        client_max_body_size 6m;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

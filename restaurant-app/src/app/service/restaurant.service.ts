@@ -7,7 +7,7 @@ import { Restaurant } from '../model/restaurant/restaurant';
 import { RestaurantInfo } from '../model/restaurant/restaurant-info';
 import { RestaurantShortInfo } from '../model/restaurant/restaurant-short-info';
 import { Table } from '../model/table';
-import { GeneralService } from './general.service';
+import { API_URL } from './api-url';
 
 @Injectable({
 	providedIn: 'root',
@@ -15,7 +15,7 @@ import { GeneralService } from './general.service';
 export class RestaurantService {
 	private http = inject(HttpClient);
 
-	private COMMON_URL = `${GeneralService.BASE_URL}/restaurant`;
+	private COMMON_URL = `${API_URL}/restaurant`;
 	private GET_RESTAURANT_INFO = `${this.COMMON_URL}/info/`;
 	private GET_RESTAURANT_SHORT_INFO = `${this.COMMON_URL}/short/`;
 	private GET_TABLE = `${this.COMMON_URL}/table`;

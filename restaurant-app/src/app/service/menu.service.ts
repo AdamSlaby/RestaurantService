@@ -8,7 +8,7 @@ import { DishOrderView } from '../model/dish/dish-order-view';
 import { MealMenu } from '../model/meal/meal-menu';
 import { MealShortView } from '../model/meal/meal-short-view';
 import { MenuView } from '../model/menu-view';
-import { GeneralService } from './general.service';
+import { API_URL } from './api-url';
 
 @Injectable({
 	providedIn: 'root',
@@ -16,7 +16,7 @@ import { GeneralService } from './general.service';
 export class MenuService {
 	private http = inject(HttpClient);
 
-	private COMMON_URL = `${GeneralService.BASE_URL}/menu`;
+	private COMMON_URL = `${API_URL}/menu`;
 	private GET_DISHES_FROM_MENU = `${this.COMMON_URL}/dishes`;
 	private GET_DISH_ORDER_VIEWS_FROM_MENU = `${this.COMMON_URL}/dishes/list`;
 	private GET_ALL_MENUS = `${this.COMMON_URL}/all`;

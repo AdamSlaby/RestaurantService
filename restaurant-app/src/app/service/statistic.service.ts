@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 
 import { Chart } from '../model/chart/chart';
 import { GenerateChartOptions } from '../model/chart/generate-chart-options';
-import { GeneralService } from './general.service';
+import { API_URL } from './api-url';
 
 @Injectable({
 	providedIn: 'root',
@@ -13,7 +13,7 @@ import { GeneralService } from './general.service';
 export class StatisticService {
 	private http = inject(HttpClient);
 
-	private COMMON_URL = `${GeneralService.BASE_URL}/order/statistic`;
+	private COMMON_URL = `${API_URL}/order/statistic`;
 	private GET_TODAY_INCOME = `${this.COMMON_URL}/income`;
 	private GET_TODAY_DELIVERED_ORDERS_AMOUNT = `${this.COMMON_URL}/orders`;
 	private GET_TODAY_DELIVERED_MEALS_AMOUNT = `${this.COMMON_URL}/meals`;

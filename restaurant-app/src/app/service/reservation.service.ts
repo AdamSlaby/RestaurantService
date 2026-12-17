@@ -7,7 +7,7 @@ import { AvailableHour } from '../model/reservation/available-hours';
 import { Reservation } from '../model/reservation/reservation';
 import { ReservationInfo } from '../model/reservation/reservation-info';
 import { ReservationShortInfo } from '../model/reservation/reservation-short-info';
-import { GeneralService } from './general.service';
+import { API_URL } from './api-url';
 
 @Injectable({
 	providedIn: 'root',
@@ -15,7 +15,7 @@ import { GeneralService } from './general.service';
 export class ReservationService {
 	private http = inject(HttpClient);
 
-	private COMMON_URL = `${GeneralService.BASE_URL}/restaurant/reservation`;
+	private COMMON_URL = `${API_URL}/restaurant/reservation`;
 	private GET_RESERVATION_INFO = `${this.COMMON_URL}/info/`;
 	private GET_RESERVATIONS = `${this.COMMON_URL}/list`;
 	private GET_AVAILABLE_HOURS = `${this.COMMON_URL}/hours`;

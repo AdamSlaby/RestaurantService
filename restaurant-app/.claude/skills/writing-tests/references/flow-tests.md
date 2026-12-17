@@ -455,6 +455,6 @@ click passed even when nothing happened. Use the Vitest globals (`describe`, `it
 | C3 | Done: `not.toBeNull()` / `toBeNull()` on queries became `toBeInTheDocument()` / `not.toBeInTheDocument()` (Vitest browser mode's matchers) |
 | D1 | Done: `render-app.ts` renders the standalone `AppComponent` with the app's own `appConfig` providers (`app.config.ts`) and the test fakes after them |
 | D6 | Done: guards and the 401 interceptor are functions; the app exports its interceptor list (`appInterceptors`), and `renderApp` provides the HTTP client with that list plus the fake's interceptor last. An interceptor added to the app (E3) goes into `appInterceptors`, so tests run it without changes here |
-| E1 | Base URL becomes `/api`: change `API` in `fake-backend.ts` |
+| E1 | Done: the app calls `/api` (same origin); `API` in `fake-backend.ts` is `/api`, and the fake strips it, so paths in specs stay without it |
 | E2 | `session` option writes through the session service instead of `localStorage` |
 | E4 | Full-page loads become router navigation; navigation assertions change (behaviour change, flagged then) |

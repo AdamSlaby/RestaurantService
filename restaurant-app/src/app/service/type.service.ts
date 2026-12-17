@@ -4,7 +4,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { Type } from '../model/meal/type';
-import { GeneralService } from './general.service';
+import { API_URL } from './api-url';
 
 @Injectable({
 	providedIn: 'root',
@@ -12,7 +12,7 @@ import { GeneralService } from './general.service';
 export class TypeService {
 	private http = inject(HttpClient);
 
-	private COMMON_URL = `${GeneralService.BASE_URL}/menu/type`;
+	private COMMON_URL = `${API_URL}/menu/type`;
 	private GET_ALL_TYPES = `${this.COMMON_URL}/`;
 	private ADD_TYPE = `${this.COMMON_URL}/`;
 	private UPDATE_TYPE = `${this.COMMON_URL}/`;

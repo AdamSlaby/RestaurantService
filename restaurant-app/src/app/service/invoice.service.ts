@@ -7,7 +7,7 @@ import { Invoice } from '../model/invoice/invoice';
 import { InvoiceFilters } from '../model/invoice/invoice-filters';
 import { InvoiceListView } from '../model/invoice/invoice-list-view';
 import { InvoiceView } from '../model/invoice/invoice-view';
-import { GeneralService } from './general.service';
+import { API_URL } from './api-url';
 
 @Injectable({
 	providedIn: 'root',
@@ -15,7 +15,7 @@ import { GeneralService } from './general.service';
 export class InvoiceService {
 	private http = inject(HttpClient);
 
-	private COMMON_URL = `${GeneralService.BASE_URL}/supply/invoice`;
+	private COMMON_URL = `${API_URL}/supply/invoice`;
 	private GET_INVOICE = `${this.COMMON_URL}/`;
 	private GET_INVOICE_LIST = `${this.COMMON_URL}/list`;
 	private ADD_INVOICE = `${this.COMMON_URL}/`;

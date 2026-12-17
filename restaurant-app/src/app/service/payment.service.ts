@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 
 import { Observable } from 'rxjs';
 
-import { GeneralService } from './general.service';
+import { API_URL } from './api-url';
 
 @Injectable({
 	providedIn: 'root',
@@ -11,7 +11,7 @@ import { GeneralService } from './general.service';
 export class PaymentService {
 	private http = inject(HttpClient);
 
-	private COMMON_URL = `${GeneralService.BASE_URL}/order/pay`;
+	private COMMON_URL = `${API_URL}/order/pay`;
 	private PAY_PAYPAL = `${this.COMMON_URL}/paypal/`;
 	private PAY_PAYU = `${this.COMMON_URL}/payu/`;
 

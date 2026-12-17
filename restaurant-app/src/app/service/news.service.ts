@@ -7,7 +7,7 @@ import { News } from '../model/news/news';
 import { NewsFilters } from '../model/news/news-filters';
 import { NewsInfo } from '../model/news/news-info';
 import { NewsListView } from '../model/news/news-list-view';
-import { GeneralService } from './general.service';
+import { API_URL } from './api-url';
 
 @Injectable({
 	providedIn: 'root',
@@ -15,7 +15,7 @@ import { GeneralService } from './general.service';
 export class NewsService {
 	private http = inject(HttpClient);
 
-	private COMMON_URL = `${GeneralService.BASE_URL}/news`;
+	private COMMON_URL = `${API_URL}/news`;
 	private GET_NEWS_INFO = `${this.COMMON_URL}/info/`;
 	private GET_NEWS_CLIENT = `${this.COMMON_URL}/list/info`;
 	private GET_NEWS = `${this.COMMON_URL}/details/`;

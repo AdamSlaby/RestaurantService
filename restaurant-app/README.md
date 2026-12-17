@@ -10,7 +10,7 @@ Angular 22 frontend of RestaurantService.
 
 ## Commands
 
-- `pnpm start`: dev server at `http://localhost:4200/`, reloads on change. The backend gateway is expected at `http://localhost:9000`.
+- `pnpm start`: dev server at `http://localhost:4200/`, reloads on change. The app calls the backend under `/api`; the dev server forwards those requests to the gateway at `http://localhost:9000` without the prefix (`proxy.conf.json`).
 - `pnpm run build`: production build into `dist/restaurant-app/browser`.
 - `pnpm run test:ci`: the whole suite once, with Vitest in headless Chromium (Angular's `unit-test` builder, Playwright); `CHROME_BIN` must point to a Chrome or Chromium executable.
 - `pnpm exec ng test`: the suite in watch mode.
@@ -32,3 +32,5 @@ The hooks load the Node version from `.nvmrc` through nvm when it is installed (
 ## Docker
 
 After `pnpm run build`, `docker build .` serves `dist/restaurant-app/browser` with nginx on port 4200 (`nginx.conf`, unknown paths fall back to `index.html`).
+
+nginx forwards `/api/…` to the backend gateway without the prefix (`nginx/default.conf.template`). Set the gateway's address with the `API_GATEWAY` environment variable, without a trailing slash; the default is `http://localhost:9000`, which inside a container is the container itself, so either run it with `--network host` or pass the address, e.g. `docker run -p 4200:4200 -e API_GATEWAY=http://host.docker.internal:9000 …`. Requests reach the gateway without an `Origin` header, so its CORS rule does not apply to them, and bodies up to 6 MB pass (the backend's upload limit).

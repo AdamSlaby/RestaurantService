@@ -4,7 +4,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { IngredientInfo } from '../model/meal/ingredient-info';
-import { GeneralService } from './general.service';
+import { API_URL } from './api-url';
 
 @Injectable({
 	providedIn: 'root',
@@ -12,7 +12,7 @@ import { GeneralService } from './general.service';
 export class IngredientService {
 	private http = inject(HttpClient);
 
-	private COMMON_URL = `${GeneralService.BASE_URL}/menu/ingredient`;
+	private COMMON_URL = `${API_URL}/menu/ingredient`;
 	private GET_ALL_INGREDIENTS = `${this.COMMON_URL}/`;
 	private GET_ALL_INGREDIENTS_MAP = `${this.COMMON_URL}/map`;
 

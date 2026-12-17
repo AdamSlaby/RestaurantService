@@ -13,7 +13,7 @@ import { LogoutRequest } from '../model/logout-request';
 import { Schedule } from '../model/schedule/schedule';
 import { ScheduleInfo } from '../model/schedule/schedule-info';
 import { WorkstationListView } from '../model/workstation/workstation-list-view';
-import { GeneralService } from './general.service';
+import { API_URL } from './api-url';
 
 @Injectable({
 	providedIn: 'root',
@@ -21,7 +21,7 @@ import { GeneralService } from './general.service';
 export class EmployeeService {
 	private http = inject(HttpClient);
 
-	private COMMON_URL = `${GeneralService.BASE_URL}/employee`;
+	private COMMON_URL = `${API_URL}/employee`;
 	private GET_EMPLOYEES = `${this.COMMON_URL}/list`;
 	private GET_EMPLOYEE_INFO = `${this.COMMON_URL}/info/`;
 	private ADD_SCHEDULE_FOR_EMPLOYEE = `${this.COMMON_URL}/schedule/new`;

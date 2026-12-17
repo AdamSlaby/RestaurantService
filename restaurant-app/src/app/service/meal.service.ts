@@ -9,7 +9,7 @@ import { MealFilters } from '../model/meal/meal-filters';
 import { MealInfo } from '../model/meal/meal-info';
 import { MealListView } from '../model/meal/meal-list-view';
 import { Order } from '../model/order/order';
-import { GeneralService } from './general.service';
+import { API_URL } from './api-url';
 
 @Injectable({
 	providedIn: 'root',
@@ -17,7 +17,7 @@ import { GeneralService } from './general.service';
 export class MealService {
 	private http = inject(HttpClient);
 
-	private COMMON_URL = `${GeneralService.BASE_URL}/menu/meal`;
+	private COMMON_URL = `${API_URL}/menu/meal`;
 	private GET_MEAL_INFO = `${this.COMMON_URL}/info/`;
 	private GET_MEALS = `${this.COMMON_URL}/list`;
 	private GET_ALL_MEALS = `${this.COMMON_URL}/all`;
