@@ -1,10 +1,10 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject, TemplateRef } from '@angular/core';
 import { UntypedFormBuilder, ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faXmark, faEye, faPenToSquare, faSearch } from '@fortawesome/free-solid-svg-icons';
-import { NgbDateAdapter, NgbModal, NgbInputDatepicker, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
+import { NgbDateAdapter, NgbModal, NgbInputDatepicker, NgbTooltip, NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 
 import { ReservationService } from 'src/app/service/reservation.service';
 
@@ -51,7 +51,7 @@ export class ReservationsComponent implements OnInit {
 		this.getReservationsFromDate();
 	}
 
-	open(content: any, titleId: string) {
+	open(content: TemplateRef<unknown>, titleId: string) {
 		this.modalService.open(content, { ariaLabelledBy: titleId });
 	}
 
@@ -84,7 +84,7 @@ export class ReservationsComponent implements OnInit {
 		);
 	}
 
-	viewReservation(id: number, reservationView: any) {
+	viewReservation(id: number, reservationView: TemplateRef<unknown>) {
 		this.detailsError = null;
 		this.reservationService.getReservationInfo(id).subscribe(
 			(data) => {
@@ -100,13 +100,13 @@ export class ReservationsComponent implements OnInit {
 		);
 	}
 
-	openRemoveReservationModal(id: number, modal: any) {
+	openRemoveReservationModal(id: number, modal: TemplateRef<unknown>) {
 		this.reservationToRemove = id;
 		this.removalError = null;
 		this.open(modal, 'modal-basic-title');
 	}
 
-	removeReservation(modal: any) {
+	removeReservation(modal: NgbActiveModal) {
 		const id = this.reservationToRemove;
 
 		if (id === null) {

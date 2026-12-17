@@ -34,7 +34,7 @@ export class NewsFormComponent {
 
 	@ViewChild('form') form!: NgForm;
 	readonly imageInput = viewChild<ElementRef<HTMLInputElement>>('imageInput');
-	@Input() set newsId(value: any) {
+	@Input() set newsId(value: number) {
 		this._newsId = value;
 
 		if (value !== -1) {
@@ -60,13 +60,13 @@ export class NewsFormComponent {
 	readonly saved = output<void>();
 	faXmark = faXmark;
 	faNewspaper = faNewspaper;
-	_newsId!: any;
+	_newsId!: number;
 	errors: Map<string, string> = new Map<string, string>();
 	loading = false;
 	minDate = this.calendar.getToday();
 	newsInfo!: News;
 	isSuccessful = false;
-	imageUrl: any;
+	imageUrl?: string | null;
 	news: FormData = new FormData();
 	newsForm = this.fb.group({
 		image: [null],
@@ -150,10 +150,12 @@ export class NewsFormComponent {
 		return true;
 	}
 
-	uploadPhoto($event: any) {
-		if ($event.target.files[0]) {
+	uploadPhoto($event: Event) {
+		const file = $event.target instanceof HTMLInputElement ? $event.target.files?.[0] : undefined;
+
+		if (file) {
 			this.newsForm.patchValue({
-				image: $event.target.files[0],
+				image: file,
 			});
 
 			const reader = new FileReader();
@@ -161,7 +163,7 @@ export class NewsFormComponent {
 			reader.onload = () => {
 				this.imageUrl = reader.result as string;
 			};
-			reader.readAsDataURL($event.target.files[0]);
+			reader.readAsDataURL(file);
 		} else {
 			this.newsForm.patchValue({
 				image: null,

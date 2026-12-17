@@ -36,7 +36,7 @@ export class RestaurantComponent implements OnInit {
 	restaurantInfo!: Restaurant;
 	isSuccessful = false;
 	loading!: boolean;
-	seatsAmount!: any;
+	seatsAmount: number | null = null;
 	newRestaurant = false;
 	tables!: Table[];
 	openingHours!: RestaurantOpeningHour[];
@@ -219,11 +219,11 @@ export class RestaurantComponent implements OnInit {
 		return Array.from(this.errors.keys()).some((key) => key.startsWith('openingHours[' + index + ']'));
 	}
 
-	getRestaurantId(): any {
+	getRestaurantId(): string | null {
 		if (!this.newRestaurant) {
 			return this.session.chosenRestaurant();
 		} else {
-			return -1;
+			return '-1';
 		}
 	}
 }

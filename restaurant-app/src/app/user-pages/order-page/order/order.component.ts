@@ -1,4 +1,12 @@
-import { Component, HostListener, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import {
+	Component,
+	HostListener,
+	OnDestroy,
+	OnInit,
+	ChangeDetectionStrategy,
+	inject,
+	TemplateRef,
+} from '@angular/core';
 import { NavigationStart, Router, RouterOutlet } from '@angular/router';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -58,7 +66,7 @@ export class OrderComponent implements OnInit, OnDestroy {
 		this.closeDialogsOnNavigation.unsubscribe();
 	}
 
-	open(content: any) {
+	open(content: TemplateRef<unknown>) {
 		this.modalService.open(content, { ariaLabelledBy: 'modal-basic-title' });
 	}
 

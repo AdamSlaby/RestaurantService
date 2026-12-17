@@ -31,8 +31,8 @@ export class DateReservationComponent implements OnInit, AfterViewInit {
 	selectedDate!: Date;
 	today = this.calendar.getNext(this.calendar.getToday());
 	selectedDay!: NgbDate;
-	selectedGuestsNumber!: any;
-	selectedGroupGuests!: any;
+	selectedGuestsNumber?: number;
+	selectedGroupGuests?: number;
 	guestsNumberArray = Array.from({ length: 8 }, (_, i) => i + 1);
 	guestsGroupNumberArray = Array.from({ length: 20 }, (_, i) => i + 10);
 	availableHours!: AvailableHour[];
@@ -82,9 +82,15 @@ export class DateReservationComponent implements OnInit, AfterViewInit {
 	}
 
 	onDateSelect($event: NgbDateStruct) {
+		const people = this.getPeopleNr();
+
+		if (people === undefined) {
+			return;
+		}
+
 		this.selectedDate = new Date($event.year, $event.month - 1, $event.day, 14, 0);
 		this.reservationService
-			.getAvailableHours(this.selectedDate, this.getPeopleNr(), sessionStorage.getItem('restaurantId'))
+			.getAvailableHours(this.selectedDate, people, sessionStorage.getItem('restaurantId'))
 			.subscribe(
 				(data) => {
 					this.availableHours = data;
@@ -106,7 +112,7 @@ export class DateReservationComponent implements OnInit, AfterViewInit {
 
 	hourClick(hour: AvailableHour) {
 		this.selectedDate.setHours(hour.hour.getHours(), hour.hour.getMinutes());
-		sessionStorage.setItem('peopleNr', this.getPeopleNr());
+		sessionStorage.setItem('peopleNr', String(this.getPeopleNr()));
 		sessionStorage.setItem('date', new Date(DateUtility.getUtcDAte(this.selectedDate)).toISOString());
 		sessionStorage.setItem('tables', JSON.stringify(hour.tables));
 		this.router.navigate(['/reservation/customer'], { fragment: 'customerForm' });

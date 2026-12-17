@@ -39,7 +39,7 @@ export class RestaurantService {
 		});
 	}
 
-	getTable(seatsNr: number, restaurantId: string | null): Observable<Table> {
+	getTable(seatsNr: number | null, restaurantId: string | null): Observable<Table> {
 		return this.http.get<Table>(this.GET_TABLE + '?seats=' + seatsNr + '&restaurantId=' + restaurantId);
 	}
 

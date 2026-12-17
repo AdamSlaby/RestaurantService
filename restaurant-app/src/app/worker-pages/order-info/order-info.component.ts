@@ -1,6 +1,13 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, Input, OnInit, ChangeDetectionStrategy, inject, output, ViewChild } from '@angular/core';
-import { UntypedFormBuilder, NgForm, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
+import {
+	AbstractControl,
+	UntypedFormBuilder,
+	NgForm,
+	Validators,
+	ReactiveFormsModule,
+	FormsModule,
+} from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCartShopping, faXmark } from '@fortawesome/free-solid-svg-icons';
@@ -12,10 +19,12 @@ import { RestaurantService } from 'src/app/service/restaurant.service';
 
 import { DishListView } from '../../model/dish/dish-list-view';
 import { OnlineOrder } from '../../model/order/online-order';
+import { OnlineOrderInfo } from '../../model/order/online-order-info';
 import { Order } from '../../model/order/order';
 import { OrderInfo } from '../../model/order/order-info';
 import { OrderShortInfo } from '../../model/order/order-short-info';
 import { RestaurantOrder } from '../../model/order/restaurant-order';
+import { RestaurantOrderInfo } from '../../model/order/restaurant-order-info';
 import { PaymentMethod } from '../../model/payment-method';
 import { RegexPattern } from '../../model/regex-pattern';
 import { ZonedTimePipe } from '../../pipe/zoned-time.pipe';
@@ -40,7 +49,7 @@ export class OrderInfoComponent implements OnInit {
 	@ViewChild('form2') restaurantForm!: NgForm;
 	readonly closeOrderDetails = output<void>();
 	readonly saved = output<void>();
-	@Input() set orderInfo(value: OrderShortInfo | any) {
+	@Input() set orderInfo(value: OrderShortInfo | 'Online' | 'Restaurant') {
 		this._orderInfo = null;
 		this.disabled = false;
 		this.newOrder = false;
@@ -81,7 +90,7 @@ export class OrderInfoComponent implements OnInit {
 		}
 	}
 	disabled = false;
-	_orderInfo!: any;
+	_orderInfo: OnlineOrderInfo | RestaurantOrderInfo | null = null;
 	showOnlineForm = false;
 	newOrder = false;
 	loading = false;
@@ -89,7 +98,7 @@ export class OrderInfoComponent implements OnInit {
 	faXmark = faXmark;
 	faCartShopping = faCartShopping;
 	selectedDishId!: string;
-	selectedDishAmount!: any;
+	selectedDishAmount: number | null = null;
 	availableCities: string[] = [];
 	errors: Map<string, string> = new Map<string, string>();
 	tables!: number[];
@@ -142,6 +151,11 @@ export class OrderInfoComponent implements OnInit {
 				console.error(error);
 			},
 		);
+	}
+
+	/** Whether the order shown has been paid; only online orders record it. */
+	get paid(): boolean {
+		return this._orderInfo !== null && 'paid' in this._orderInfo && this._orderInfo.paid;
 	}
 
 	get fo() {
@@ -257,12 +271,12 @@ export class OrderInfoComponent implements OnInit {
 		}
 	}
 
-	removeDish(index: any, controls: any) {
+	removeDish(index: number, controls: Record<string, AbstractControl>) {
 		controls['orders'].value.splice(index, 1);
 		controls['orders'].setValue(controls['orders'].value);
 	}
 
-	addDish(controls: any) {
+	addDish(controls: Record<string, AbstractControl>) {
 		this.errors.clear();
 
 		const typed = (this.selectedDishId ?? '').toString().trim();
@@ -310,7 +324,7 @@ export class OrderInfoComponent implements OnInit {
 			dishId: dish.id,
 			amount: this.selectedDishAmount,
 			name: dish.name,
-			price: dish.price * this.selectedDishAmount,
+			price: dish.price * (this.selectedDishAmount ?? 0),
 		} as Order;
 	}
 
@@ -353,7 +367,7 @@ export class OrderInfoComponent implements OnInit {
 					console.error(error);
 				},
 			);
-		} else {
+		} else if (this._orderInfo !== null) {
 			this.orderService.updateRestaurantOrder(this._orderInfo.id, order).subscribe(
 				() => {
 					this.loading = false;

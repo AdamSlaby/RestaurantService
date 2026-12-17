@@ -45,7 +45,7 @@ export class OrderFoodComponent {
 	searchPhrase = '';
 	faMagnifyingGlass = faMagnifyingGlass;
 	faXmark = faXmark;
-	activeId: any = 0;
+	activeId = 0;
 	searchedDishes: DishOrderView[] = [];
 	dishes: DishOrderView[] = [];
 

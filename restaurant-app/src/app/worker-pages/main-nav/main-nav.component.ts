@@ -94,7 +94,7 @@ export class MainNavComponent implements OnInit, AfterViewInit, OnDestroy {
 	innerHeight!: number;
 	contentHeight!: number;
 	navItemWidth!: number;
-	restaurantId!: any;
+	restaurantId: string | null = null;
 	outletKey = 0;
 	restaurants!: RestaurantShortInfo[];
 

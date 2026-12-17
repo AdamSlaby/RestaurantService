@@ -8,6 +8,7 @@ import {
 	ChangeDetectionStrategy,
 	OnDestroy,
 	inject,
+	TemplateRef,
 } from '@angular/core';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -20,7 +21,7 @@ import {
 	faCoins,
 	faHourglassStart,
 } from '@fortawesome/free-solid-svg-icons';
-import { NgbModal, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal, NgbTooltip, NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { LineChartModule } from '@swimlane/ngx-charts';
 
 import { OrderService } from 'src/app/service/order.service';
@@ -53,7 +54,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 	faBowlFood = faBowlFood;
 	faHourglassStart = faHourglassStart;
 	faCheck = faCheck;
-	observer!: any;
+	observer!: ResizeObserver;
 	income!: number;
 	ordersAmount!: number;
 	mealsAmount!: number;
@@ -110,7 +111,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 		}
 	}
 
-	getElementWidth(element: any) {
+	getElementWidth(element: HTMLElement | null): number {
 		if (element) {
 			return element.getBoundingClientRect().width;
 		} else {
@@ -118,7 +119,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 		}
 	}
 
-	open(content: any, dish: ActiveOrder, index: number) {
+	open(content: TemplateRef<unknown>, dish: ActiveOrder, index: number) {
 		this.chosenDish = dish;
 		this.chosenDishIndex = index;
 		this.modalService.open(content, { ariaLabelledBy: 'modal-basic-title' });
@@ -177,7 +178,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 		);
 	}
 
-	completeOrder(modal: any) {
+	completeOrder(modal: NgbActiveModal) {
 		if (this.chosenDish.orderType === 'Online') {
 			this.orderService.completeOnlineOrder(this.chosenDish.id).subscribe(
 				() => {
