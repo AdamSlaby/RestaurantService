@@ -1,4 +1,4 @@
-import { NgIf, NgClass, NgFor } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, NgForm, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 
@@ -21,7 +21,7 @@ import { DateUtility } from '../../utility/date-utility';
 	styleUrls: ['./restaurant.component.scss'],
 	providers: [{ provide: NgbTimeAdapter, useClass: NgbTimeDateAdapter }],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [FaIconComponent, NgIf, ReactiveFormsModule, NgClass, NgFor, NgbTimepicker, FormsModule, DayPipe],
+	imports: [FaIconComponent, ReactiveFormsModule, NgClass, NgbTimepicker, FormsModule, DayPipe],
 })
 export class RestaurantComponent implements OnInit {
 	@ViewChild('form') form!: NgForm;

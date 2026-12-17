@@ -3,11 +3,11 @@
 		<div class="bg-white p-2" style="border-radius: 10px">
 			<h4 class="text-center">Lista rezerwacji z: {{ selectedDate | date: 'longDate' : '+0000' : 'pl-PL' }}</h4>
 
-			<p *ngIf="!restaurantChosen" class="text-center">
-				Wybierz restaurację z listy u góry, aby zobaczyć rezerwacje.
-			</p>
+			@if (!restaurantChosen) {
+				<p class="text-center">Wybierz restaurację z listy u góry, aby zobaczyć rezerwacje.</p>
+			}
 
-			<ng-container *ngIf="restaurantChosen">
+			@if (restaurantChosen) {
 				<h5 class="fw-light">Filtry:</h5>
 				<div class="mb-3 d-inline-block">
 					<div class="input-group">
@@ -60,7 +60,9 @@
 					</div>
 				</div>
 
-				<div *ngIf="detailsError" class="invalid-feedback d-block text-center mb-2">{{ detailsError }}</div>
+				@if (detailsError) {
+					<div class="invalid-feedback d-block text-center mb-2">{{ detailsError }}</div>
+				}
 
 				<div>
 					<table class="table table-striped table-hover text-center overflow-auto">
@@ -74,41 +76,46 @@
 							</tr>
 						</thead>
 						<tbody>
-							<tr *ngFor="let reservation of reservationsCopy">
-								<th scope="row">{{ reservation.id }}</th>
-								<td>{{ reservation.tableIds.join(', ') }}</td>
-								<td>
-									{{ reservation.fromHour | date: 'HH:mm' }}
-								</td>
-								<td>
-									{{ reservation.toHour | date: 'HH:mm' }}
-								</td>
-								<td>
-									<button
-										type="button"
-										class="icon-button icon-button-row text-info me-2"
-										ngbTooltip="Zobacz detale"
-										[attr.aria-label]="'Zobacz detale rezerwacji ' + reservation.id"
-										(click)="viewReservation(reservation.id, reservationViewModal)"
-									>
-										<fa-icon [icon]="faEye" />
-									</button>
-									<button
-										*ngIf="reservation.fromHour > now"
-										type="button"
-										class="icon-button icon-button-row text-danger"
-										ngbTooltip="Usuń"
-										[attr.aria-label]="'Usuń rezerwację ' + reservation.id"
-										(click)="openRemoveReservationModal(reservation.id, removeReservationModal)"
-									>
-										<fa-icon [icon]="faXmark" />
-									</button>
-								</td>
-							</tr>
+							@for (reservation of reservationsCopy; track reservation) {
+								<tr>
+									<th scope="row">{{ reservation.id }}</th>
+									<td>{{ reservation.tableIds.join(', ') }}</td>
+									<td>
+										{{ reservation.fromHour | date: 'HH:mm' }}
+									</td>
+									<td>
+										{{ reservation.toHour | date: 'HH:mm' }}
+									</td>
+									<td>
+										<button
+											type="button"
+											class="icon-button icon-button-row text-info me-2"
+											ngbTooltip="Zobacz detale"
+											[attr.aria-label]="'Zobacz detale rezerwacji ' + reservation.id"
+											(click)="viewReservation(reservation.id, reservationViewModal)"
+										>
+											<fa-icon [icon]="faEye" />
+										</button>
+										@if (reservation.fromHour > now) {
+											<button
+												type="button"
+												class="icon-button icon-button-row text-danger"
+												ngbTooltip="Usuń"
+												[attr.aria-label]="'Usuń rezerwację ' + reservation.id"
+												(click)="
+													openRemoveReservationModal(reservation.id, removeReservationModal)
+												"
+											>
+												<fa-icon [icon]="faXmark" />
+											</button>
+										}
+									</td>
+								</tr>
+							}
 						</tbody>
 					</table>
 				</div>
-			</ng-container>
+			}
 		</div>
 	</div>
 </div>
@@ -176,6 +183,8 @@
 			<button type="button" class="btn btn-outline-success me-4" (click)="removeReservation(modal)">Tak</button>
 			<button type="button" class="btn btn-outline-danger" (click)="modal.close()">Anuluj</button>
 		</div>
-		<div *ngIf="removalError" class="invalid-feedback d-block text-center mt-3">{{ removalError }}</div>
+		@if (removalError) {
+			<div class="invalid-feedback d-block text-center mt-3">{{ removalError }}</div>
+		}
 	</div>
 </ng-template>

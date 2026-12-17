@@ -59,9 +59,9 @@
 					<fa-icon class="me-2" [icon]="faPlus" />
 					<span>Dodaj nowe zamówienie na miejscu</span>
 				</button>
-				<p *ngIf="!restaurantChosen" class="text-center">
-					Wybierz restaurację z listy u góry, aby dodać zamówienie.
-				</p>
+				@if (!restaurantChosen) {
+					<p class="text-center">Wybierz restaurację z listy u góry, aby dodać zamówienie.</p>
+				}
 			</div>
 		</div>
 	</div>
@@ -81,62 +81,70 @@
 							<th scope="col">Opcje</th>
 						</tr>
 					</thead>
-					<tbody *ngIf="orderList">
-						<tr *ngFor="let order of orderList.orders">
-							<th scope="row">{{ order.id }}</th>
-							<td>{{ order.type }}</td>
-							<td>{{ order.price | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}</td>
-							<td>
-								{{ order.orderDate | zonedTime }}
-							</td>
-							<td [ngClass]="order.completed ? 'text-success' : 'text-danger'">
-								{{ order.completed ? 'TAK' : 'NIE' }}
-							</td>
-							<td>
-								<button
-									type="button"
-									class="icon-button icon-button-row me-2 text-info"
-									placement="top"
-									ngbTooltip="Zobacz detale"
-									[attr.aria-label]="'Zobacz detale zamówienia ' + order.id"
-									(click)="editOrder(order)"
-								>
-									<fa-icon [icon]="faEye" />
-								</button>
-								<button
-									*ngIf="!order.completed"
-									type="button"
-									class="icon-button icon-button-row me-2 text-warning"
-									placement="top"
-									ngbTooltip="Edytuj"
-									[attr.aria-label]="'Edytuj zamówienie ' + order.id"
-									(click)="editOrder(order)"
-								>
-									<fa-icon [icon]="faPenToSquare" />
-								</button>
-							</td>
-						</tr>
-					</tbody>
+					@if (orderList) {
+						<tbody>
+							@for (order of orderList.orders; track order) {
+								<tr>
+									<th scope="row">{{ order.id }}</th>
+									<td>{{ order.type }}</td>
+									<td>{{ order.price | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}</td>
+									<td>
+										{{ order.orderDate | zonedTime }}
+									</td>
+									<td [ngClass]="order.completed ? 'text-success' : 'text-danger'">
+										{{ order.completed ? 'TAK' : 'NIE' }}
+									</td>
+									<td>
+										<button
+											type="button"
+											class="icon-button icon-button-row me-2 text-info"
+											placement="top"
+											ngbTooltip="Zobacz detale"
+											[attr.aria-label]="'Zobacz detale zamówienia ' + order.id"
+											(click)="editOrder(order)"
+										>
+											<fa-icon [icon]="faEye" />
+										</button>
+										@if (!order.completed) {
+											<button
+												type="button"
+												class="icon-button icon-button-row me-2 text-warning"
+												placement="top"
+												ngbTooltip="Edytuj"
+												[attr.aria-label]="'Edytuj zamówienie ' + order.id"
+												(click)="editOrder(order)"
+											>
+												<fa-icon [icon]="faPenToSquare" />
+											</button>
+										}
+									</td>
+								</tr>
+							}
+						</tbody>
+					}
 				</table>
-				<div *ngIf="orderList" class="d-flex justify-content-center align-items-center">
-					<ngb-pagination
-						[collectionSize]="orderList.totalElements"
-						[(page)]="pageNr"
-						[maxSize]="5"
-						[rotate]="true"
-						[boundaryLinks]="true"
-						(pageChange)="loadPage($event)"
-					/>
-				</div>
+				@if (orderList) {
+					<div class="d-flex justify-content-center align-items-center">
+						<ngb-pagination
+							[collectionSize]="orderList.totalElements"
+							[(page)]="pageNr"
+							[maxSize]="5"
+							[rotate]="true"
+							[boundaryLinks]="true"
+							(pageChange)="loadPage($event)"
+						/>
+					</div>
+				}
 			</div>
 		</div>
 	</div>
 
-	<app-order-info
-		id="orderForm"
-		*ngIf="showOrderDetails"
-		(closeOrderDetails)="closeOrderDetails()"
-		(saved)="getOrderList(filters)"
-		[orderInfo]="selectedOrder"
-	/>
+	@if (showOrderDetails) {
+		<app-order-info
+			id="orderForm"
+			(closeOrderDetails)="closeOrderDetails()"
+			(saved)="getOrderList(filters)"
+			[orderInfo]="selectedOrder"
+		/>
+	}
 </div>

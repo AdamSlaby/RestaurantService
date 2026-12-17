@@ -1,4 +1,4 @@
-import { NgIf, NgClass, NgFor, CurrencyPipe } from '@angular/common';
+import { NgClass, CurrencyPipe } from '@angular/common';
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, NgForm, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 
@@ -27,17 +27,7 @@ import { MapperUtility } from '../../utility/mapper-utility';
 	templateUrl: './order-info.component.html',
 	styleUrls: ['./order-info.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [
-		FaIconComponent,
-		NgIf,
-		ReactiveFormsModule,
-		NgClass,
-		NgFor,
-		NgbTooltip,
-		FormsModule,
-		CurrencyPipe,
-		ZonedTimePipe,
-	],
+	imports: [FaIconComponent, ReactiveFormsModule, NgClass, NgbTooltip, FormsModule, CurrencyPipe, ZonedTimePipe],
 })
 export class OrderInfoComponent implements OnInit {
 	@ViewChild('form') onlineForm!: NgForm;

@@ -1,4 +1,3 @@
-import { NgIf, NgFor } from '@angular/common';
 import {
 	AfterViewInit,
 	ChangeDetectorRef,
@@ -35,11 +34,9 @@ import { DateUtility } from '../../utility/date-utility';
 	providers: [{ provide: NgbDateAdapter, useClass: NgbDateToStringAdapter }],
 	changeDetection: ChangeDetectionStrategy.Eager,
 	imports: [
-		NgIf,
 		ReactiveFormsModule,
 		FormsModule,
 		NgbInputDatepicker,
-		NgFor,
 		BarChartModule,
 		LineChartModule,
 		PieChartModule,

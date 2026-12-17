@@ -1,4 +1,4 @@
-import { NgIf, NgClass } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { Component, ElementRef, EventEmitter, Input, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, NgForm, Validators, ReactiveFormsModule } from '@angular/forms';
 
@@ -15,7 +15,7 @@ import { News } from '../../model/news/news';
 	templateUrl: './news-form.component.html',
 	styleUrls: ['./news-form.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [FaIconComponent, NgIf, ReactiveFormsModule, NgClass],
+	imports: [FaIconComponent, ReactiveFormsModule, NgClass],
 })
 export class NewsFormComponent {
 	@ViewChild('form') form!: NgForm;

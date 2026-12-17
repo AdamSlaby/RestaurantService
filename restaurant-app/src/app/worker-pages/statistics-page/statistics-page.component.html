@@ -4,9 +4,11 @@
 			<div class="form-group d-inline-block">
 				<label for="chartName">Wybierz wykres</label>
 				<select id="chartName" class="form-select" [(ngModel)]="chartId">
-					<option *ngFor="let chart of charts; index as i" [ngValue]="i">
-						{{ chartLabels[chart] ?? chart }}
-					</option>
+					@for (chart of charts; track chart; let i = $index) {
+						<option [ngValue]="i">
+							{{ chartLabels[chart] ?? chart }}
+						</option>
+					}
 				</select>
 			</div>
 			<hr />

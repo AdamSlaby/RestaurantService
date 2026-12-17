@@ -1,4 +1,4 @@
-import { NgIf, NgFor, DatePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, ReactiveFormsModule, FormsModule } from '@angular/forms';
 
@@ -20,17 +20,7 @@ import { chosenRestaurantId } from '../../utility/chosen-restaurant';
 	styleUrls: ['./reservations.component.scss'],
 	providers: [{ provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [
-		NgIf,
-		NgbInputDatepicker,
-		ReactiveFormsModule,
-		FormsModule,
-		FaIconComponent,
-		NgFor,
-		NgbTooltip,
-		DatePipe,
-		PhonePipe,
-	],
+	imports: [NgbInputDatepicker, ReactiveFormsModule, FormsModule, FaIconComponent, NgbTooltip, DatePipe, PhonePipe],
 })
 export class ReservationsComponent implements OnInit {
 	selectedDate!: Date;

@@ -1,4 +1,4 @@
-import { NgIf, NgFor, NgClass, CurrencyPipe } from '@angular/common';
+import { NgClass, CurrencyPipe } from '@angular/common';
 import { Component, OnInit, QueryList, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
@@ -32,9 +32,7 @@ import { OrderInfoComponent } from '../order-info/order-info.component';
 		FormsModule,
 		NgbInputDatepicker,
 		FaIconComponent,
-		NgIf,
 		NgbdSortableHeaderDirective_1,
-		NgFor,
 		NgClass,
 		NgbTooltip,
 		NgbPagination,

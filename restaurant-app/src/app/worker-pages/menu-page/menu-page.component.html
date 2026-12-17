@@ -13,7 +13,9 @@
 			<div class="mb-3">
 				<select class="form-select" [(ngModel)]="chosenType" aria-label="Typ">
 					<option disabled hidden [selected]="chosenType === null" [ngValue]="null">Wybierz typ</option>
-					<option *ngFor="let type of types" [ngValue]="type.id">{{ type.name.toString() }}</option>
+					@for (type of types; track type) {
+						<option [ngValue]="type.id">{{ type.name.toString() }}</option>
+					}
 				</select>
 			</div>
 			<div class="d-grid">
@@ -51,59 +53,65 @@
 							<th scope="col">Opcje</th>
 						</tr>
 					</thead>
-					<tbody *ngIf="mealList">
-						<tr *ngFor="let meal of mealList.meals">
-							<th scope="row">{{ meal.id }}</th>
-							<td>{{ meal.type.toString() }}</td>
-							<td>{{ meal.name }}</td>
-							<td>
-								{{ meal.price | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}
-							</td>
-							<td>
-								<button
-									type="button"
-									class="icon-button icon-button-row me-2 text-info"
-									placement="top"
-									ngbTooltip="Zobacz pełne informacje"
-									[attr.aria-label]="'Zobacz pełne informacje: ' + meal.name"
-									(click)="editMeal(meal.id, mealFormModal)"
-								>
-									<fa-icon [icon]="faEye" />
-								</button>
-								<button
-									type="button"
-									class="icon-button icon-button-row me-2 text-warning"
-									placement="top"
-									ngbTooltip="Edytuj"
-									[attr.aria-label]="'Edytuj: ' + meal.name"
-									(click)="editMeal(meal.id, mealFormModal)"
-								>
-									<fa-icon [icon]="faPenToSquare" />
-								</button>
-								<button
-									type="button"
-									class="icon-button icon-button-row text-danger"
-									placement="top"
-									ngbTooltip="Usuń"
-									[attr.aria-label]="'Usuń: ' + meal.name"
-									(click)="openRemoveModal(meal.id, removeMealForm)"
-								>
-									<fa-icon [icon]="faXmark" />
-								</button>
-							</td>
-						</tr>
-					</tbody>
+					@if (mealList) {
+						<tbody>
+							@for (meal of mealList.meals; track meal) {
+								<tr>
+									<th scope="row">{{ meal.id }}</th>
+									<td>{{ meal.type.toString() }}</td>
+									<td>{{ meal.name }}</td>
+									<td>
+										{{ meal.price | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}
+									</td>
+									<td>
+										<button
+											type="button"
+											class="icon-button icon-button-row me-2 text-info"
+											placement="top"
+											ngbTooltip="Zobacz pełne informacje"
+											[attr.aria-label]="'Zobacz pełne informacje: ' + meal.name"
+											(click)="editMeal(meal.id, mealFormModal)"
+										>
+											<fa-icon [icon]="faEye" />
+										</button>
+										<button
+											type="button"
+											class="icon-button icon-button-row me-2 text-warning"
+											placement="top"
+											ngbTooltip="Edytuj"
+											[attr.aria-label]="'Edytuj: ' + meal.name"
+											(click)="editMeal(meal.id, mealFormModal)"
+										>
+											<fa-icon [icon]="faPenToSquare" />
+										</button>
+										<button
+											type="button"
+											class="icon-button icon-button-row text-danger"
+											placement="top"
+											ngbTooltip="Usuń"
+											[attr.aria-label]="'Usuń: ' + meal.name"
+											(click)="openRemoveModal(meal.id, removeMealForm)"
+										>
+											<fa-icon [icon]="faXmark" />
+										</button>
+									</td>
+								</tr>
+							}
+						</tbody>
+					}
 				</table>
-				<div *ngIf="mealList" class="d-flex justify-content-center align-items-center">
-					<ngb-pagination
-						[collectionSize]="mealList.totalElements"
-						[(page)]="pageNr"
-						[maxSize]="5"
-						[rotate]="true"
-						[boundaryLinks]="true"
-						(pageChange)="loadPage($event)"
-					/>
-				</div>
+				@if (mealList) {
+					<div class="d-flex justify-content-center align-items-center">
+						<ngb-pagination
+							[collectionSize]="mealList.totalElements"
+							[(page)]="pageNr"
+							[maxSize]="5"
+							[rotate]="true"
+							[boundaryLinks]="true"
+							(pageChange)="loadPage($event)"
+						/>
+					</div>
+				}
 			</div>
 		</div>
 	</div>
@@ -111,228 +119,248 @@
 	<div class="col-xl-3 col-lg-6 pb-3">
 		<div class="bg-white p-2" style="border-radius: 10px">
 			<h4 class="text-center">Menu zimowe</h4>
-			<div ngbAccordion *ngIf="menus && types">
-				<div ngbAccordionItem *ngFor="let type of types; index as i" [collapsed]="i !== 0">
-					<div ngbAccordionHeader>
-						<button ngbAccordionButton>{{ type.name }}</button>
-					</div>
-					<div ngbAccordionCollapse>
-						<div ngbAccordionBody>
-							<ng-template>
-								<div
-									*ngFor="
-										let dish of getMenuBySeason(season.WINTER.toString()).mealMap.get(type.name)
-									"
-									class="pb-2"
-								>
-									<button
-										type="button"
-										class="icon-button d-inline-block me-2"
-										[attr.aria-label]="'Usuń z menu: ' + dish.name"
-										(click)="removeMealFromMenu(season.WINTER.toString(), type.name, dish.id)"
-									>
-										<fa-icon [icon]="faMinus" />
-									</button>
-									<span class="d-inline-block">{{ dish.name }}</span>
+			@if (menus && types) {
+				<div ngbAccordion>
+					@for (type of types; track type; let i = $index) {
+						<div ngbAccordionItem [collapsed]="i !== 0">
+							<div ngbAccordionHeader>
+								<button ngbAccordionButton>{{ type.name }}</button>
+							</div>
+							<div ngbAccordionCollapse>
+								<div ngbAccordionBody>
+									<ng-template>
+										@for (
+											dish of getMenuBySeason(season.WINTER.toString()).mealMap.get(type.name);
+											track dish
+										) {
+											<div class="pb-2">
+												<button
+													type="button"
+													class="icon-button d-inline-block me-2"
+													[attr.aria-label]="'Usuń z menu: ' + dish.name"
+													(click)="
+														removeMealFromMenu(season.WINTER.toString(), type.name, dish.id)
+													"
+												>
+													<fa-icon [icon]="faMinus" />
+												</button>
+												<span class="d-inline-block">{{ dish.name }}</span>
+											</div>
+										}
+										<div class="input-group mb-2">
+											<input
+												[(ngModel)]="dishes[season.WINTER.toString() + type.name]"
+												type="text"
+												class="form-control"
+												placeholder="Nazwa lub id potrawy"
+											/>
+											<button
+												(click)="addMealToMenu(season.WINTER.toString(), type.name)"
+												class="btn btn-outline-grey"
+												type="button"
+												[attr.aria-label]="'Dodaj do menu: ' + type.name"
+											>
+												<fa-icon [icon]="faPlus" />
+											</button>
+										</div>
+										@if (menuErrors[season.WINTER.toString() + type.name]) {
+											<div class="invalid-feedback d-block">
+												{{ menuErrors[season.WINTER.toString() + type.name] }}
+											</div>
+										}
+									</ng-template>
 								</div>
-								<div class="input-group mb-2">
-									<input
-										[(ngModel)]="dishes[season.WINTER.toString() + type.name]"
-										type="text"
-										class="form-control"
-										placeholder="Nazwa lub id potrawy"
-									/>
-									<button
-										(click)="addMealToMenu(season.WINTER.toString(), type.name)"
-										class="btn btn-outline-grey"
-										type="button"
-										[attr.aria-label]="'Dodaj do menu: ' + type.name"
-									>
-										<fa-icon [icon]="faPlus" />
-									</button>
-								</div>
-								<div
-									*ngIf="menuErrors[season.WINTER.toString() + type.name]"
-									class="invalid-feedback d-block"
-								>
-									{{ menuErrors[season.WINTER.toString() + type.name] }}
-								</div>
-							</ng-template>
+							</div>
 						</div>
-					</div>
+					}
 				</div>
-			</div>
+			}
 		</div>
 	</div>
 
 	<div class="col-xl-3 col-lg-6 pb-3">
 		<div class="bg-white p-2" style="border-radius: 10px">
 			<h4 class="text-center">Menu wiosenne</h4>
-			<div ngbAccordion *ngIf="menus && types">
-				<div ngbAccordionItem *ngFor="let type of types; index as i">
-					<div ngbAccordionHeader>
-						<button ngbAccordionButton>{{ type.name }}</button>
-					</div>
-					<div ngbAccordionCollapse>
-						<div ngbAccordionBody>
-							<ng-template>
-								<div
-									*ngFor="
-										let dish of getMenuBySeason(season.SPRING.toString()).mealMap.get(type.name)
-									"
-									class="pb-2"
-								>
-									<button
-										type="button"
-										class="icon-button d-inline-block me-2"
-										[attr.aria-label]="'Usuń z menu: ' + dish.name"
-										(click)="removeMealFromMenu(season.SPRING.toString(), type.name, dish.id)"
-									>
-										<fa-icon [icon]="faMinus" />
-									</button>
-									<span class="d-inline-block">{{ dish.name }}</span>
+			@if (menus && types) {
+				<div ngbAccordion>
+					@for (type of types; track type; let i = $index) {
+						<div ngbAccordionItem>
+							<div ngbAccordionHeader>
+								<button ngbAccordionButton>{{ type.name }}</button>
+							</div>
+							<div ngbAccordionCollapse>
+								<div ngbAccordionBody>
+									<ng-template>
+										@for (
+											dish of getMenuBySeason(season.SPRING.toString()).mealMap.get(type.name);
+											track dish
+										) {
+											<div class="pb-2">
+												<button
+													type="button"
+													class="icon-button d-inline-block me-2"
+													[attr.aria-label]="'Usuń z menu: ' + dish.name"
+													(click)="
+														removeMealFromMenu(season.SPRING.toString(), type.name, dish.id)
+													"
+												>
+													<fa-icon [icon]="faMinus" />
+												</button>
+												<span class="d-inline-block">{{ dish.name }}</span>
+											</div>
+										}
+										<div class="input-group mb-2">
+											<input
+												[(ngModel)]="dishes[season.SPRING.toString() + type.name]"
+												type="text"
+												class="form-control"
+												placeholder="Nazwa lub id potrawy"
+											/>
+											<button
+												(click)="addMealToMenu(season.SPRING.toString(), type.name)"
+												class="btn btn-outline-grey"
+												type="button"
+												[attr.aria-label]="'Dodaj do menu: ' + type.name"
+											>
+												<fa-icon [icon]="faPlus" />
+											</button>
+										</div>
+										@if (menuErrors[season.SPRING.toString() + type.name]) {
+											<div class="invalid-feedback d-block">
+												{{ menuErrors[season.SPRING.toString() + type.name] }}
+											</div>
+										}
+									</ng-template>
 								</div>
-								<div class="input-group mb-2">
-									<input
-										[(ngModel)]="dishes[season.SPRING.toString() + type.name]"
-										type="text"
-										class="form-control"
-										placeholder="Nazwa lub id potrawy"
-									/>
-									<button
-										(click)="addMealToMenu(season.SPRING.toString(), type.name)"
-										class="btn btn-outline-grey"
-										type="button"
-										[attr.aria-label]="'Dodaj do menu: ' + type.name"
-									>
-										<fa-icon [icon]="faPlus" />
-									</button>
-								</div>
-								<div
-									*ngIf="menuErrors[season.SPRING.toString() + type.name]"
-									class="invalid-feedback d-block"
-								>
-									{{ menuErrors[season.SPRING.toString() + type.name] }}
-								</div>
-							</ng-template>
+							</div>
 						</div>
-					</div>
+					}
 				</div>
-			</div>
+			}
 		</div>
 	</div>
 
 	<div class="col-xl-3 col-lg-6 pb-3">
 		<div class="bg-white p-2" style="border-radius: 10px">
 			<h4 class="text-center">Menu letnie</h4>
-			<div ngbAccordion *ngIf="menus && types">
-				<div ngbAccordionItem *ngFor="let type of types; index as i">
-					<div ngbAccordionHeader>
-						<button ngbAccordionButton>{{ type.name }}</button>
-					</div>
-					<div ngbAccordionCollapse>
-						<div ngbAccordionBody>
-							<ng-template>
-								<div
-									*ngFor="
-										let dish of getMenuBySeason(season.SUMMER.toString()).mealMap.get(type.name)
-									"
-									class="pb-2"
-								>
-									<button
-										type="button"
-										class="icon-button d-inline-block me-2"
-										[attr.aria-label]="'Usuń z menu: ' + dish.name"
-										(click)="removeMealFromMenu(season.SUMMER.toString(), type.name, dish.id)"
-									>
-										<fa-icon [icon]="faMinus" />
-									</button>
-									<span class="d-inline-block">{{ dish.name }}</span>
+			@if (menus && types) {
+				<div ngbAccordion>
+					@for (type of types; track type; let i = $index) {
+						<div ngbAccordionItem>
+							<div ngbAccordionHeader>
+								<button ngbAccordionButton>{{ type.name }}</button>
+							</div>
+							<div ngbAccordionCollapse>
+								<div ngbAccordionBody>
+									<ng-template>
+										@for (
+											dish of getMenuBySeason(season.SUMMER.toString()).mealMap.get(type.name);
+											track dish
+										) {
+											<div class="pb-2">
+												<button
+													type="button"
+													class="icon-button d-inline-block me-2"
+													[attr.aria-label]="'Usuń z menu: ' + dish.name"
+													(click)="
+														removeMealFromMenu(season.SUMMER.toString(), type.name, dish.id)
+													"
+												>
+													<fa-icon [icon]="faMinus" />
+												</button>
+												<span class="d-inline-block">{{ dish.name }}</span>
+											</div>
+										}
+										<div class="input-group mb-2">
+											<input
+												[(ngModel)]="dishes[season.SUMMER.toString() + type.name]"
+												type="text"
+												class="form-control"
+												placeholder="Nazwa lub id potrawy"
+											/>
+											<button
+												(click)="addMealToMenu(season.SUMMER.toString(), type.name)"
+												class="btn btn-outline-grey"
+												type="button"
+												[attr.aria-label]="'Dodaj do menu: ' + type.name"
+											>
+												<fa-icon [icon]="faPlus" />
+											</button>
+										</div>
+										@if (menuErrors[season.SUMMER.toString() + type.name]) {
+											<div class="invalid-feedback d-block">
+												{{ menuErrors[season.SUMMER.toString() + type.name] }}
+											</div>
+										}
+									</ng-template>
 								</div>
-								<div class="input-group mb-2">
-									<input
-										[(ngModel)]="dishes[season.SUMMER.toString() + type.name]"
-										type="text"
-										class="form-control"
-										placeholder="Nazwa lub id potrawy"
-									/>
-									<button
-										(click)="addMealToMenu(season.SUMMER.toString(), type.name)"
-										class="btn btn-outline-grey"
-										type="button"
-										[attr.aria-label]="'Dodaj do menu: ' + type.name"
-									>
-										<fa-icon [icon]="faPlus" />
-									</button>
-								</div>
-								<div
-									*ngIf="menuErrors[season.SUMMER.toString() + type.name]"
-									class="invalid-feedback d-block"
-								>
-									{{ menuErrors[season.SUMMER.toString() + type.name] }}
-								</div>
-							</ng-template>
+							</div>
 						</div>
-					</div>
+					}
 				</div>
-			</div>
+			}
 		</div>
 	</div>
 
 	<div class="col-xl-3 col-lg-6 pb-3">
 		<div class="bg-white p-2" style="border-radius: 10px">
 			<h4 class="text-center">Menu jesienne</h4>
-			<div ngbAccordion *ngIf="menus && types">
-				<div ngbAccordionItem *ngFor="let type of types; index as i">
-					<div ngbAccordionHeader>
-						<button ngbAccordionButton>{{ type.name }}</button>
-					</div>
-					<div ngbAccordionCollapse>
-						<div ngbAccordionBody>
-							<ng-template>
-								<div
-									*ngFor="
-										let dish of getMenuBySeason(season.AUTUMN.toString()).mealMap.get(type.name)
-									"
-									class="pb-2"
-								>
-									<button
-										type="button"
-										class="icon-button d-inline-block me-2"
-										[attr.aria-label]="'Usuń z menu: ' + dish.name"
-										(click)="removeMealFromMenu(season.AUTUMN.toString(), type.name, dish.id)"
-									>
-										<fa-icon [icon]="faMinus" />
-									</button>
-									<span class="d-inline-block">{{ dish.name }}</span>
+			@if (menus && types) {
+				<div ngbAccordion>
+					@for (type of types; track type; let i = $index) {
+						<div ngbAccordionItem>
+							<div ngbAccordionHeader>
+								<button ngbAccordionButton>{{ type.name }}</button>
+							</div>
+							<div ngbAccordionCollapse>
+								<div ngbAccordionBody>
+									<ng-template>
+										@for (
+											dish of getMenuBySeason(season.AUTUMN.toString()).mealMap.get(type.name);
+											track dish
+										) {
+											<div class="pb-2">
+												<button
+													type="button"
+													class="icon-button d-inline-block me-2"
+													[attr.aria-label]="'Usuń z menu: ' + dish.name"
+													(click)="
+														removeMealFromMenu(season.AUTUMN.toString(), type.name, dish.id)
+													"
+												>
+													<fa-icon [icon]="faMinus" />
+												</button>
+												<span class="d-inline-block">{{ dish.name }}</span>
+											</div>
+										}
+										<div class="input-group mb-2">
+											<input
+												[(ngModel)]="dishes[season.AUTUMN.toString() + type.name]"
+												type="text"
+												class="form-control"
+												placeholder="Nazwa lub id potrawy"
+											/>
+											<button
+												(click)="addMealToMenu(season.AUTUMN.toString(), type.name)"
+												class="btn btn-outline-grey"
+												type="button"
+												[attr.aria-label]="'Dodaj do menu: ' + type.name"
+											>
+												<fa-icon [icon]="faPlus" />
+											</button>
+										</div>
+										@if (menuErrors[season.AUTUMN.toString() + type.name]) {
+											<div class="invalid-feedback d-block">
+												{{ menuErrors[season.AUTUMN.toString() + type.name] }}
+											</div>
+										}
+									</ng-template>
 								</div>
-								<div class="input-group mb-2">
-									<input
-										[(ngModel)]="dishes[season.AUTUMN.toString() + type.name]"
-										type="text"
-										class="form-control"
-										placeholder="Nazwa lub id potrawy"
-									/>
-									<button
-										(click)="addMealToMenu(season.AUTUMN.toString(), type.name)"
-										class="btn btn-outline-grey"
-										type="button"
-										[attr.aria-label]="'Dodaj do menu: ' + type.name"
-									>
-										<fa-icon [icon]="faPlus" />
-									</button>
-								</div>
-								<div
-									*ngIf="menuErrors[season.AUTUMN.toString() + type.name]"
-									class="invalid-feedback d-block"
-								>
-									{{ menuErrors[season.AUTUMN.toString() + type.name] }}
-								</div>
-							</ng-template>
+							</div>
 						</div>
-					</div>
+					}
 				</div>
-			</div>
+			}
 		</div>
 	</div>
 </div>
@@ -347,7 +375,9 @@
 			<button type="button" class="btn btn-outline-success me-4" (click)="removeMeal(modal)">Tak</button>
 			<button type="button" class="btn btn-outline-danger" (click)="modal.close()">Anuluj</button>
 		</div>
-		<div *ngIf="removeError" class="invalid-feedback d-block text-center mt-3">{{ removeError }}</div>
+		@if (removeError) {
+			<div class="invalid-feedback d-block text-center mt-3">{{ removeError }}</div>
+		}
 	</div>
 </ng-template>
 
@@ -357,7 +387,7 @@
 		<button type="button" class="btn-close" aria-label="Zamknij" (click)="modal.dismiss()"></button>
 	</div>
 	<div class="modal-body">
-		<ng-container *ngFor="let type of types; index as i">
+		@for (type of types; track type; let i = $index) {
 			<div class="input-group mb-2">
 				<input
 					[(ngModel)]="type.name"
@@ -375,23 +405,27 @@
 					<fa-icon [icon]="faPenToSquare" />
 				</button>
 			</div>
-			<div *ngIf="errors.has('type' + i)" class="invalid-feedback d-block">
-				<div class="d-flex justify-content-center align-items-center">
-					{{ errors.get('type' + i) }}
+			@if (errors.has('type' + i)) {
+				<div class="invalid-feedback d-block">
+					<div class="d-flex justify-content-center align-items-center">
+						{{ errors.get('type' + i) }}
+					</div>
 				</div>
-			</div>
-		</ng-container>
+			}
+		}
 		<div class="input-group mb-2">
 			<input [(ngModel)]="typeName" type="text" class="form-control" placeholder="Wpisz nazwę nowego typu" />
 			<button (click)="addType()" class="btn btn-outline-grey" type="button" aria-label="Dodaj typ">
 				<fa-icon [icon]="faPlus" />
 			</button>
 		</div>
-		<div *ngIf="errors.has('type')" class="invalid-feedback d-block">
-			<div class="d-flex justify-content-center align-items-center">
-				{{ errors.get('type') }}
+		@if (errors.has('type')) {
+			<div class="invalid-feedback d-block">
+				<div class="d-flex justify-content-center align-items-center">
+					{{ errors.get('type') }}
+				</div>
 			</div>
-		</div>
+		}
 	</div>
 </ng-template>
 
@@ -406,13 +440,15 @@
 			#form="ngForm"
 			(ngSubmit)="getInvalidControl() && !mealForm.invalid && onMealFormSubmit(modal)"
 		>
-			<div *ngIf="meal?.imageUrl && chosenMealId !== -1" class="form-group mb-3">
-				<img
-					class="img-fluid"
-					[src]="$safeNavigationMigration(meal?.imageUrl)"
-					alt="Aktualne zdjęcie posiłku"
-				/>
-			</div>
+			@if (meal?.imageUrl && chosenMealId !== -1) {
+				<div class="form-group mb-3">
+					<img
+						class="img-fluid"
+						[src]="$safeNavigationMigration(meal?.imageUrl)"
+						alt="Aktualne zdjęcie posiłku"
+					/>
+				</div>
+			}
 
 			<div class="form-group mb-3">
 				<label for="type" class="form-label">Typ posiłku</label>
@@ -433,11 +469,17 @@
 					>
 						Wybierz typ posiłku
 					</option>
-					<option *ngFor="let type of types" [ngValue]="type.id">{{ type.name.toString() }}</option>
+					@for (type of types; track type) {
+						<option [ngValue]="type.id">{{ type.name.toString() }}</option>
+					}
 				</select>
-				<div *ngIf="form.submitted && f['type'].errors" class="invalid-feedback">
-					<div *ngIf="f['type'].errors['required']">Typ posiłku jest wymagany</div>
-				</div>
+				@if (form.submitted && f['type'].errors) {
+					<div class="invalid-feedback">
+						@if (f['type'].errors['required']) {
+							<div>Typ posiłku jest wymagany</div>
+						}
+					</div>
+				}
 			</div>
 
 			<div class="form-group mb-3">
@@ -454,18 +496,21 @@
 							(form.submitted && f['name'].errors) || (errors.has('name') && f['name'].pristine),
 					}"
 				/>
-				<div *ngIf="form.submitted && f['name'].errors" class="invalid-feedback">
-					<div *ngIf="f['name'].errors['required']">Nazwa posiłku jest wymagana</div>
-					<div *ngIf="f['name'].errors['maxlength']">
-						Nazwa posiłku jest za długa. Może mieć maksymalnie 30 znaków.
+				@if (form.submitted && f['name'].errors) {
+					<div class="invalid-feedback">
+						@if (f['name'].errors['required']) {
+							<div>Nazwa posiłku jest wymagana</div>
+						}
+						@if (f['name'].errors['maxlength']) {
+							<div>Nazwa posiłku jest za długa. Może mieć maksymalnie 30 znaków.</div>
+						}
 					</div>
-				</div>
-				<div
-					*ngIf="errors.has('name') && f['name'].valid && f['name'].pristine"
-					class="invalid-feedback d-block"
-				>
-					{{ errors.get('name') }}
-				</div>
+				}
+				@if (errors.has('name') && f['name'].valid && f['name'].pristine) {
+					<div class="invalid-feedback d-block">
+						{{ errors.get('name') }}
+					</div>
+				}
 			</div>
 			<div class="form-group mb-3">
 				<label for="price" class="form-label">Cena posiłku</label>
@@ -483,16 +528,21 @@
 					/>
 					<span class="input-group-text" id="basic-addon2">zł</span>
 				</div>
-				<div *ngIf="form.submitted && f['price'].errors" class="invalid-feedback d-block">
-					<div *ngIf="f['price'].errors['required']">Cena posiłku jest wymagana</div>
-					<div *ngIf="f['price'].errors['min']">Cena posiłku musi być liczbą dodatnią</div>
-				</div>
-				<div
-					*ngIf="errors.has('price') && f['price'].valid && f['price'].pristine"
-					class="invalid-feedback d-block"
-				>
-					{{ errors.get('price') }}
-				</div>
+				@if (form.submitted && f['price'].errors) {
+					<div class="invalid-feedback d-block">
+						@if (f['price'].errors['required']) {
+							<div>Cena posiłku jest wymagana</div>
+						}
+						@if (f['price'].errors['min']) {
+							<div>Cena posiłku musi być liczbą dodatnią</div>
+						}
+					</div>
+				}
+				@if (errors.has('price') && f['price'].valid && f['price'].pristine) {
+					<div class="invalid-feedback d-block">
+						{{ errors.get('price') }}
+					</div>
+				}
 			</div>
 
 			<div class="form-group mb-3">
@@ -509,30 +559,103 @@
 					accept=".jpeg,.jpg"
 					id="image"
 				/>
-				<ng-container *ngIf="$safeNavigationMigration(mealForm.get('image')?.value) !== null">
+				@if ($safeNavigationMigration(mealForm.get('image')?.value) !== null) {
 					<span class="mt-3 d-block">Podgląd</span>
 					<img [src]="imageUrl" alt="Podgląd wybranego zdjęcia" class="img-fluid" width="200" height="100" />
-				</ng-container>
-				<div *ngIf="form.submitted && f['image'].errors" class="invalid-feedback d-block">
-					<div *ngIf="f['image'].errors['required']">Zdjęcie posiłku jest wymagane</div>
-				</div>
-				<div
-					*ngIf="errors.has('image') && f['image'].valid && f['image'].pristine"
-					class="invalid-feedback d-block"
-				>
-					{{ errors.get('image') }}
-				</div>
+				}
+				@if (form.submitted && f['image'].errors) {
+					<div class="invalid-feedback d-block">
+						@if (f['image'].errors['required']) {
+							<div>Zdjęcie posiłku jest wymagane</div>
+						}
+					</div>
+				}
+				@if (errors.has('image') && f['image'].valid && f['image'].pristine) {
+					<div class="invalid-feedback d-block">
+						{{ errors.get('image') }}
+					</div>
+				}
 			</div>
 
 			<h5>Składniki:</h5>
-			<ng-container *ngIf="this.chosenMealId !== -1">
-				<div *ngFor="let ingredient of meal?.ingredients; index as i" class="form-group mb-3">
+			@if (this.chosenMealId !== -1) {
+				@for (ingredient of meal?.ingredients; track ingredient; let i = $index) {
+					<div class="form-group mb-3">
+						<div class="input-group">
+							<button
+								class="btn btn-outline-danger"
+								type="button"
+								(click)="removeExistingIngredient(ingredient)"
+								[attr.aria-label]="'Usuń składnik ' + (i + 1)"
+							>
+								<fa-icon [icon]="faMinus" />
+							</button>
+							<input
+								class="form-control"
+								type="text"
+								[(ngModel)]="ingredient.name"
+								[ngModelOptions]="{ standalone: true }"
+								[ngClass]="{ 'is-invalid': errors.has('ingredients[' + i + '].name') }"
+								placeholder="Wpisz nazwę składnika"
+								list="ingredients"
+							/>
+							<datalist id="ingredients">
+								@for (ingredientInfo of ingredients; track ingredientInfo) {
+									<option>{{ ingredientInfo.name }}</option>
+								}
+							</datalist>
+							@if (errors.has('ingredients[' + i + '].name')) {
+								<div class="invalid-feedback d-block">
+									{{ errors.get('ingredients[' + i + '].name') }}
+								</div>
+							}
+						</div>
+
+						<div class="input-group mt-2">
+							<input
+								class="form-control"
+								type="number"
+								[(ngModel)]="ingredient.amount"
+								[ngClass]="{ 'is-invalid': errors.has('ingredients[' + i + '].amount') }"
+								[ngModelOptions]="{ standalone: true }"
+								placeholder="Wpisz ilość składnika"
+							/>
+							<select
+								class="form-select"
+								[(ngModel)]="ingredient.unit.id"
+								[ngModelOptions]="{ standalone: true }"
+								[ngClass]="{ 'is-invalid': errors.has('ingredients[' + i + '].unit') }"
+								aria-label="Jednostka"
+							>
+								<option disabled hidden [selected]="ingredient.unit === null" [ngValue]="null">
+									Wybierz miarę
+								</option>
+								@for (unit of units; track unit) {
+									<option [ngValue]="unit.id">{{ unit.name }}</option>
+								}
+							</select>
+						</div>
+						@if (errors.has('ingredients[' + i + '].unit') || errors.has('ingredients[' + i + '].amount')) {
+							<div class="invalid-feedback d-block">
+								{{ errors.get('ingredients[' + i + '].unit') }} <br />
+								{{ errors.get('ingredients[' + i + '].amount') }}
+							</div>
+						}
+					</div>
+				}
+			}
+
+			@for (ingredient of newIngredients; track ingredient; let i = $index) {
+				<div class="form-group mb-3">
 					<div class="input-group">
 						<button
 							class="btn btn-outline-danger"
 							type="button"
-							(click)="removeExistingIngredient(ingredient)"
-							[attr.aria-label]="'Usuń składnik ' + (i + 1)"
+							(click)="removeIngredient(ingredient)"
+							[attr.aria-label]="
+								'Usuń składnik ' +
+								(i + 1 + (chosenMealId !== -1 ? (meal?.ingredients?.length ?? 0) : 0))
+							"
 						>
 							<fa-icon [icon]="faMinus" />
 						</button>
@@ -541,16 +664,26 @@
 							type="text"
 							[(ngModel)]="ingredient.name"
 							[ngModelOptions]="{ standalone: true }"
-							[ngClass]="{ 'is-invalid': errors.has('ingredients[' + i + '].name') }"
 							placeholder="Wpisz nazwę składnika"
-							list="ingredients"
+							[size]="ingredients.length"
+							autocomplete="off"
+							[ngClass]="{
+								'is-invalid': errors.has(
+									'ingredients[' + (i + (meal?.ingredients?.length ?? 0)) + '].name'
+								),
+							}"
+							list="newIngredients"
 						/>
-						<datalist id="ingredients">
-							<option *ngFor="let ingredientInfo of ingredients">{{ ingredientInfo.name }}</option>
+						<datalist id="newIngredients">
+							@for (ingredientInfo of ingredients; track ingredientInfo) {
+								<option>{{ ingredientInfo.name }}</option>
+							}
 						</datalist>
-						<div *ngIf="errors.has('ingredients[' + i + '].name')" class="invalid-feedback d-block">
-							{{ errors.get('ingredients[' + i + '].name') }}
-						</div>
+						@if (errors.has('ingredients[' + (i + (meal?.ingredients?.length ?? 0)) + '].name')) {
+							<div class="invalid-feedback d-block">
+								{{ errors.get('ingredients[' + (i + (meal?.ingredients?.length ?? 0)) + '].name') }}
+							</div>
+						}
 					</div>
 
 					<div class="input-group mt-2">
@@ -558,112 +691,45 @@
 							class="form-control"
 							type="number"
 							[(ngModel)]="ingredient.amount"
-							[ngClass]="{ 'is-invalid': errors.has('ingredients[' + i + '].amount') }"
 							[ngModelOptions]="{ standalone: true }"
+							[ngClass]="{
+								'is-invalid': errors.has(
+									'ingredients[' + (i + (meal?.ingredients?.length ?? 0)) + '].amount'
+								),
+							}"
 							placeholder="Wpisz ilość składnika"
 						/>
 						<select
 							class="form-select"
-							[(ngModel)]="ingredient.unit.id"
+							[(ngModel)]="ingredient.unit"
 							[ngModelOptions]="{ standalone: true }"
-							[ngClass]="{ 'is-invalid': errors.has('ingredients[' + i + '].unit') }"
+							[ngClass]="{
+								'is-invalid': errors.has(
+									'ingredients[' + (i + (meal?.ingredients?.length ?? 0)) + '].unit'
+								),
+							}"
 							aria-label="Jednostka"
 						>
 							<option disabled hidden [selected]="ingredient.unit === null" [ngValue]="null">
 								Wybierz miarę
 							</option>
-							<option *ngFor="let unit of units" [ngValue]="unit.id">{{ unit.name }}</option>
+							@for (unit of units; track unit) {
+								<option [ngValue]="unit">{{ unit.name }}</option>
+							}
 						</select>
 					</div>
-					<div
-						*ngIf="errors.has('ingredients[' + i + '].unit') || errors.has('ingredients[' + i + '].amount')"
-						class="invalid-feedback d-block"
-					>
-						{{ errors.get('ingredients[' + i + '].unit') }} <br />
-						{{ errors.get('ingredients[' + i + '].amount') }}
-					</div>
-				</div>
-			</ng-container>
-
-			<div *ngFor="let ingredient of newIngredients; index as i" class="form-group mb-3">
-				<div class="input-group">
-					<button
-						class="btn btn-outline-danger"
-						type="button"
-						(click)="removeIngredient(ingredient)"
-						[attr.aria-label]="
-							'Usuń składnik ' + (i + 1 + (chosenMealId !== -1 ? (meal?.ingredients?.length ?? 0) : 0))
-						"
-					>
-						<fa-icon [icon]="faMinus" />
-					</button>
-					<input
-						class="form-control"
-						type="text"
-						[(ngModel)]="ingredient.name"
-						[ngModelOptions]="{ standalone: true }"
-						placeholder="Wpisz nazwę składnika"
-						[size]="ingredients.length"
-						autocomplete="off"
-						[ngClass]="{
-							'is-invalid': errors.has(
-								'ingredients[' + (i + (meal?.ingredients?.length ?? 0)) + '].name'
-							),
-						}"
-						list="newIngredients"
-					/>
-					<datalist id="newIngredients">
-						<option *ngFor="let ingredientInfo of ingredients">{{ ingredientInfo.name }}</option>
-					</datalist>
-					<div
-						*ngIf="errors.has('ingredients[' + (i + (meal?.ingredients?.length ?? 0)) + '].name')"
-						class="invalid-feedback d-block"
-					>
-						{{ errors.get('ingredients[' + (i + (meal?.ingredients?.length ?? 0)) + '].name') }}
-					</div>
-				</div>
-
-				<div class="input-group mt-2">
-					<input
-						class="form-control"
-						type="number"
-						[(ngModel)]="ingredient.amount"
-						[ngModelOptions]="{ standalone: true }"
-						[ngClass]="{
-							'is-invalid': errors.has(
-								'ingredients[' + (i + (meal?.ingredients?.length ?? 0)) + '].amount'
-							),
-						}"
-						placeholder="Wpisz ilość składnika"
-					/>
-					<select
-						class="form-select"
-						[(ngModel)]="ingredient.unit"
-						[ngModelOptions]="{ standalone: true }"
-						[ngClass]="{
-							'is-invalid': errors.has(
-								'ingredients[' + (i + (meal?.ingredients?.length ?? 0)) + '].unit'
-							),
-						}"
-						aria-label="Jednostka"
-					>
-						<option disabled hidden [selected]="ingredient.unit === null" [ngValue]="null">
-							Wybierz miarę
-						</option>
-						<option *ngFor="let unit of units" [ngValue]="unit">{{ unit.name }}</option>
-					</select>
-				</div>
-				<div
-					*ngIf="
+					@if (
 						errors.has('ingredients[' + (i + (meal?.ingredients?.length ?? 0)) + '].amount') ||
 						errors.has('ingredients[' + (i + (meal?.ingredients?.length ?? 0)) + '].unit')
-					"
-					class="invalid-feedback d-block"
-				>
-					{{ errors.get('ingredients[' + (i + (meal?.ingredients?.length ?? 0)) + '].amount') }} <br />
-					{{ errors.get('ingredients[' + (i + (meal?.ingredients?.length ?? 0)) + '].unit') }}
+					) {
+						<div class="invalid-feedback d-block">
+							{{ errors.get('ingredients[' + (i + (meal?.ingredients?.length ?? 0)) + '].amount') }}
+							<br />
+							{{ errors.get('ingredients[' + (i + (meal?.ingredients?.length ?? 0)) + '].unit') }}
+						</div>
+					}
 				</div>
-			</div>
+			}
 
 			<div class="form-group mb-3">
 				<div class="d-flex justify-content-center align-items-center">
@@ -684,9 +750,11 @@
 				</div>
 			</div>
 
-			<div *ngIf="(form.submitted && form.invalid) || errors.size > 0" class="invalid-feedback d-block">
-				<div class="d-flex justify-content-center align-items-center">Formularz zawiera błędy</div>
-			</div>
+			@if ((form.submitted && form.invalid) || errors.size > 0) {
+				<div class="invalid-feedback d-block">
+					<div class="d-flex justify-content-center align-items-center">Formularz zawiera błędy</div>
+				</div>
+			}
 		</form>
 	</div>
 </ng-template>

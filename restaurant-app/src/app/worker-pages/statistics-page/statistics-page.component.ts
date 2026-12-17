@@ -1,4 +1,3 @@
-import { NgFor } from '@angular/common';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
@@ -12,7 +11,7 @@ import { StatisticComponent } from '../statistic/statistic.component';
 	templateUrl: './statistics-page.component.html',
 	styleUrls: ['./statistics-page.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [ReactiveFormsModule, FormsModule, NgFor, StatisticComponent],
+	imports: [ReactiveFormsModule, FormsModule, StatisticComponent],
 })
 export class StatisticsPageComponent implements OnInit {
 	chartOptions!: ChartOptions[];

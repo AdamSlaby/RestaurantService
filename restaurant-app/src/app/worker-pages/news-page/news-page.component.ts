@@ -1,4 +1,4 @@
-import { NgFor, NgIf, DatePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, QueryList, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
@@ -36,9 +36,7 @@ import { NewsFormComponent } from '../news-form/news-form.component';
 		NgbInputDatepicker,
 		FaIconComponent,
 		NgbdSortableHeaderDirective,
-		NgFor,
 		NgbTooltip,
-		NgIf,
 		NgbPagination,
 		NewsFormComponent,
 		DatePipe,

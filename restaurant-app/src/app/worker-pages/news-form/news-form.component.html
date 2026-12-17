@@ -20,13 +20,12 @@
 		<div class="row m-0">
 			<div class="col-xl-3">
 				<div class="d-flex justify-content-center align-items-center">
-					<img
-						*ngIf="this._newsId !== -1 && this.newsInfo"
-						class="img-fluid"
-						[src]="newsInfo.info.imageUrl"
-						alt="Aktualne zdjęcie wiadomości"
-					/>
-					<fa-icon *ngIf="this._newsId === -1" class="fa-9x" [icon]="faNewspaper" />
+					@if (this._newsId !== -1 && this.newsInfo) {
+						<img class="img-fluid" [src]="newsInfo.info.imageUrl" alt="Aktualne zdjęcie wiadomości" />
+					}
+					@if (this._newsId === -1) {
+						<fa-icon class="fa-9x" [icon]="faNewspaper" />
+					}
 				</div>
 			</div>
 			<div class="col-xl-9">
@@ -35,9 +34,11 @@
 					#form="ngForm"
 					(ngSubmit)="getInvalidControl() && !newsForm.invalid && onNewsFormSubmit()"
 				>
-					<div *ngIf="this._newsId !== -1 && this.newsInfo" class="form-group mb-2 mb-md-4">
-						<span>Twórca: {{ this.newsInfo.employeeName }}</span>
-					</div>
+					@if (this._newsId !== -1 && this.newsInfo) {
+						<div class="form-group mb-2 mb-md-4">
+							<span>Twórca: {{ this.newsInfo.employeeName }}</span>
+						</div>
+					}
 					<div class="form-group mb-2 mb-md-4">
 						<label for="imageFile" class="form-label fw-bolder">Zdjęcie wiadomości</label>
 						<input
@@ -53,7 +54,7 @@
 							id="imageFile"
 							#imageInput
 						/>
-						<ng-container *ngIf="newsForm.get('image')?.value">
+						@if (newsForm.get('image')?.value) {
 							<span class="mt-3 d-block">Podgląd</span>
 							<img
 								[src]="imageUrl"
@@ -62,16 +63,19 @@
 								height="100"
 								alt="Podgląd wybranego zdjęcia"
 							/>
-						</ng-container>
-						<div *ngIf="form.submitted && f['image'].errors" class="invalid-feedback d-block">
-							<div *ngIf="f['image'].errors['required']">Zdjęcie jest wymagane</div>
-						</div>
-						<div
-							*ngIf="errors.has('image') && f['image'].valid && f['image'].pristine"
-							class="invalid-feedback d-block"
-						>
-							{{ errors.get('image') }}
-						</div>
+						}
+						@if (form.submitted && f['image'].errors) {
+							<div class="invalid-feedback d-block">
+								@if (f['image'].errors['required']) {
+									<div>Zdjęcie jest wymagane</div>
+								}
+							</div>
+						}
+						@if (errors.has('image') && f['image'].valid && f['image'].pristine) {
+							<div class="invalid-feedback d-block">
+								{{ errors.get('image') }}
+							</div>
+						}
 					</div>
 					<div class="form-group mb-2 mb-md-4">
 						<label class="fw-bolder" for="title">Tytuł</label>
@@ -88,18 +92,21 @@
 									(errors.has('title') && f['title'].pristine),
 							}"
 						/>
-						<div *ngIf="form.submitted && f['title'].errors" class="invalid-feedback">
-							<div *ngIf="f['title'].errors['required']">Tytuł jest wymagany</div>
-							<div *ngIf="f['title'].errors['maxlength']">
-								Wpisany tytuł jest za długi. Może mieć maksymalnie 200 znaków.
+						@if (form.submitted && f['title'].errors) {
+							<div class="invalid-feedback">
+								@if (f['title'].errors['required']) {
+									<div>Tytuł jest wymagany</div>
+								}
+								@if (f['title'].errors['maxlength']) {
+									<div>Wpisany tytuł jest za długi. Może mieć maksymalnie 200 znaków.</div>
+								}
 							</div>
-						</div>
-						<div
-							*ngIf="errors.has('title') && f['title'].valid && f['title'].pristine"
-							class="invalid-feedback d-block"
-						>
-							{{ errors.get('title') }}
-						</div>
+						}
+						@if (errors.has('title') && f['title'].valid && f['title'].pristine) {
+							<div class="invalid-feedback d-block">
+								{{ errors.get('title') }}
+							</div>
+						}
 					</div>
 
 					<div class="form-group mb-2 mb-md-4">
@@ -118,18 +125,23 @@
 							}"
 							placeholder="Wpisz treść wiadomości"
 						></textarea>
-						<div *ngIf="form.submitted && f['content'].errors" class="invalid-feedback">
-							<div *ngIf="f['content'].errors['required']">Treść wiadomości jest wymagana</div>
-							<div *ngIf="f['content'].errors['maxlength']">
-								Wpisana treść wiadomości jest za długa. Może mieć maksymalnie 2500 znaków.
+						@if (form.submitted && f['content'].errors) {
+							<div class="invalid-feedback">
+								@if (f['content'].errors['required']) {
+									<div>Treść wiadomości jest wymagana</div>
+								}
+								@if (f['content'].errors['maxlength']) {
+									<div>
+										Wpisana treść wiadomości jest za długa. Może mieć maksymalnie 2500 znaków.
+									</div>
+								}
 							</div>
-						</div>
-						<div
-							*ngIf="errors.has('content') && f['content'].valid && f['content'].pristine"
-							class="invalid-feedback d-block"
-						>
-							{{ errors.get('content') }}
-						</div>
+						}
+						@if (errors.has('content') && f['content'].valid && f['content'].pristine) {
+							<div class="invalid-feedback d-block">
+								{{ errors.get('content') }}
+							</div>
+						}
 					</div>
 
 					<div class="form-group">
@@ -138,13 +150,17 @@
 						</div>
 					</div>
 
-					<div *ngIf="isSuccessful" class="d-block alert-success mt-2">
-						<div class="d-grid text-center" style="font-size: 1.5rem">Dane zostały zaktualizowane</div>
-					</div>
+					@if (isSuccessful) {
+						<div class="d-block alert-success mt-2">
+							<div class="d-grid text-center" style="font-size: 1.5rem">Dane zostały zaktualizowane</div>
+						</div>
+					}
 
-					<div *ngIf="(form.submitted && form.invalid) || errors.size > 0" class="invalid-feedback d-block">
-						<div class="d-flex justify-content-center align-items-center">Formularz zawiera błędy</div>
-					</div>
+					@if ((form.submitted && form.invalid) || errors.size > 0) {
+						<div class="invalid-feedback d-block">
+							<div class="d-flex justify-content-center align-items-center">Formularz zawiera błędy</div>
+						</div>
+					}
 				</form>
 			</div>
 		</div>

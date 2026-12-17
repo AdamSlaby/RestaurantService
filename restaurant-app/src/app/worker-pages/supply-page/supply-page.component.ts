@@ -1,4 +1,4 @@
-import { NgIf, NgFor, NgClass } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 
@@ -20,7 +20,7 @@ import { chosenRestaurantId } from '../../utility/chosen-restaurant';
 	templateUrl: './supply-page.component.html',
 	styleUrls: ['./supply-page.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [NgIf, ReactiveFormsModule, FormsModule, FaIconComponent, NgFor, NgClass, NgbTooltip],
+	imports: [ReactiveFormsModule, FormsModule, FaIconComponent, NgClass, NgbTooltip],
 })
 export class SupplyPageComponent implements OnInit {
 	faSearch = faSearch;
