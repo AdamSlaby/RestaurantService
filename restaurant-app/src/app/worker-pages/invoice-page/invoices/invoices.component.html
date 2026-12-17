@@ -37,9 +37,9 @@
 					<fa-icon class="me-2" [icon]="faPlus" />
 					<span>Dodaj nową fakturę</span>
 				</button>
-				<p *ngIf="!restaurantChosen" class="text-center mt-2 mb-0">
-					Wybierz restaurację z listy u góry, aby dodać fakturę.
-				</p>
+				@if (!restaurantChosen) {
+					<p class="text-center mt-2 mb-0">Wybierz restaurację z listy u góry, aby dodać fakturę.</p>
+				}
 			</div>
 		</div>
 	</div>
@@ -58,58 +58,65 @@
 							<th scope="col">Opcje</th>
 						</tr>
 					</thead>
-					<tbody *ngIf="invoiceList">
-						<tr *ngFor="let invoice of invoiceList.invoices">
-							<th scope="row">{{ invoice.nr }}</th>
-							<td>{{ invoice.date | date: 'longDate' : '+0000' : 'pl-PL' }}</td>
-							<td>{{ invoice.sellerName }}</td>
-							<td>
-								{{ invoice.price | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}
-							</td>
-							<td>
-								<button
-									type="button"
-									class="icon-button icon-button-row me-2 text-info"
-									placement="top"
-									ngbTooltip="Zobacz detale"
-									[attr.aria-label]="'Zobacz detale faktury ' + invoice.nr"
-									(click)="editInvoice(invoice.nr)"
-								>
-									<fa-icon [icon]="faEye" />
-								</button>
-								<button
-									type="button"
-									class="icon-button icon-button-row me-2 text-warning"
-									placement="top"
-									ngbTooltip="Edytuj"
-									[attr.aria-label]="'Edytuj fakturę ' + invoice.nr"
-									(click)="editInvoice(invoice.nr)"
-								>
-									<fa-icon [icon]="faPenToSquare" />
-								</button>
-							</td>
-						</tr>
-					</tbody>
+					@if (invoiceList) {
+						<tbody>
+							@for (invoice of invoiceList.invoices; track invoice) {
+								<tr>
+									<th scope="row">{{ invoice.nr }}</th>
+									<td>{{ invoice.date | date: 'longDate' : '+0000' : 'pl-PL' }}</td>
+									<td>{{ invoice.sellerName }}</td>
+									<td>
+										{{ invoice.price | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}
+									</td>
+									<td>
+										<button
+											type="button"
+											class="icon-button icon-button-row me-2 text-info"
+											placement="top"
+											ngbTooltip="Zobacz detale"
+											[attr.aria-label]="'Zobacz detale faktury ' + invoice.nr"
+											(click)="editInvoice(invoice.nr)"
+										>
+											<fa-icon [icon]="faEye" />
+										</button>
+										<button
+											type="button"
+											class="icon-button icon-button-row me-2 text-warning"
+											placement="top"
+											ngbTooltip="Edytuj"
+											[attr.aria-label]="'Edytuj fakturę ' + invoice.nr"
+											(click)="editInvoice(invoice.nr)"
+										>
+											<fa-icon [icon]="faPenToSquare" />
+										</button>
+									</td>
+								</tr>
+							}
+						</tbody>
+					}
 				</table>
-				<div *ngIf="invoiceList" class="d-flex justify-content-center align-items-center">
-					<ngb-pagination
-						[collectionSize]="invoiceList.totalElements"
-						[(page)]="pageNr"
-						[maxSize]="5"
-						[rotate]="true"
-						[boundaryLinks]="true"
-						(pageChange)="loadPage($event)"
-					/>
-				</div>
+				@if (invoiceList) {
+					<div class="d-flex justify-content-center align-items-center">
+						<ngb-pagination
+							[collectionSize]="invoiceList.totalElements"
+							[(page)]="pageNr"
+							[maxSize]="5"
+							[rotate]="true"
+							[boundaryLinks]="true"
+							(pageChange)="loadPage($event)"
+						/>
+					</div>
+				}
 			</div>
 		</div>
 	</div>
 
-	<app-invoice-form
-		id="invoiceInfo"
-		*ngIf="showInvoiceDetails"
-		(closeInvoiceDetails)="closeInvoiceDetails()"
-		(saved)="getInvoiceList(filters)"
-		[invoiceNr]="selectedInvoiceNr"
-	/>
+	@if (showInvoiceDetails) {
+		<app-invoice-form
+			id="invoiceInfo"
+			(closeInvoiceDetails)="closeInvoiceDetails()"
+			(saved)="getInvoiceList(filters)"
+			[invoiceNr]="selectedInvoiceNr"
+		/>
+	}
 </div>

@@ -1,4 +1,3 @@
-import { NgIf, NgFor } from '@angular/common';
 import {
 	AfterViewInit,
 	ChangeDetectorRef,
@@ -53,7 +52,6 @@ import { chosenRestaurantId } from '../../utility/chosen-restaurant';
 	changeDetection: ChangeDetectionStrategy.Eager,
 	imports: [
 		RouterLink,
-		NgIf,
 		RouterLinkActive,
 		FaIconComponent,
 		NgbDropdown,
@@ -63,7 +61,6 @@ import { chosenRestaurantId } from '../../utility/chosen-restaurant';
 		NgbDropdownItem,
 		ReactiveFormsModule,
 		FormsModule,
-		NgFor,
 		RouterOutlet,
 	],
 })

@@ -1,4 +1,4 @@
-import { NgClass, NgIf, NgFor } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { Component, EventEmitter, Input, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, NgForm, Validators, ReactiveFormsModule } from '@angular/forms';
 
@@ -36,16 +36,7 @@ import { personIdValidator } from '../../validators/pesel-validator';
 	templateUrl: './employee-info.component.html',
 	styleUrls: ['./employee-info.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [
-		FaIconComponent,
-		ReactiveFormsModule,
-		NgClass,
-		NgIf,
-		NgbInputDatepicker,
-		NgFor,
-		FullCalendarModule,
-		NgbTimepicker,
-	],
+	imports: [FaIconComponent, ReactiveFormsModule, NgClass, NgbInputDatepicker, FullCalendarModule, NgbTimepicker],
 })
 export class EmployeeInfoComponent {
 	@ViewChild('eventForm', { static: false }) private eventForm: any;

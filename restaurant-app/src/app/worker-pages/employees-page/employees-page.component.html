@@ -25,9 +25,11 @@
 					<option disabled hidden [selected]="chosenWorkstation === null" [ngValue]="null">
 						Wybierz stanowisko pracy
 					</option>
-					<option *ngFor="let workstation of workstations" [ngValue]="workstation.id">
-						{{ workstation.name }}
-					</option>
+					@for (workstation of workstations; track workstation) {
+						<option [ngValue]="workstation.id">
+							{{ workstation.name }}
+						</option>
+					}
 				</select>
 			</div>
 			<div class="d-grid">
@@ -61,73 +63,80 @@
 							<th scope="col">Opcje</th>
 						</tr>
 					</thead>
-					<tbody *ngIf="employeesList">
-						<tr *ngFor="let employee of employeesList.employees">
-							<th scope="row">{{ employee.id }}</th>
-							<td>{{ employee.surname }}</td>
-							<td>{{ employee.name }}</td>
-							<td>
-								{{ getWorkstationById(employee.workstationId) }}
-							</td>
-							<td>
-								<button
-									type="button"
-									class="icon-button icon-button-row me-2 text-info"
-									placement="top"
-									ngbTooltip="Zobacz pełne informacje"
-									[attr.aria-label]="
-										'Zobacz pełne informacje: ' + employee.name + ' ' + employee.surname
-									"
-									(click)="editEmployee(employee.id)"
-								>
-									<fa-icon [icon]="faEye" />
-								</button>
-								<button
-									type="button"
-									class="icon-button icon-button-row me-2 text-warning"
-									placement="top"
-									ngbTooltip="Edytuj"
-									[attr.aria-label]="'Edytuj: ' + employee.name + ' ' + employee.surname"
-									(click)="editEmployee(employee.id)"
-								>
-									<fa-icon [icon]="faPenToSquare" />
-								</button>
-								<button
-									type="button"
-									class="icon-button icon-button-row text-danger"
-									placement="top"
-									ngbTooltip="Zwolnij"
-									[attr.aria-label]="'Zwolnij: ' + employee.name + ' ' + employee.surname"
-									(click)="openDismissModal(employee.id, dismissEmployeeForm)"
-								>
-									<fa-icon [icon]="faXmark" />
-								</button>
-							</td>
-						</tr>
-					</tbody>
+					@if (employeesList) {
+						<tbody>
+							@for (employee of employeesList.employees; track employee) {
+								<tr>
+									<th scope="row">{{ employee.id }}</th>
+									<td>{{ employee.surname }}</td>
+									<td>{{ employee.name }}</td>
+									<td>
+										{{ getWorkstationById(employee.workstationId) }}
+									</td>
+									<td>
+										<button
+											type="button"
+											class="icon-button icon-button-row me-2 text-info"
+											placement="top"
+											ngbTooltip="Zobacz pełne informacje"
+											[attr.aria-label]="
+												'Zobacz pełne informacje: ' + employee.name + ' ' + employee.surname
+											"
+											(click)="editEmployee(employee.id)"
+										>
+											<fa-icon [icon]="faEye" />
+										</button>
+										<button
+											type="button"
+											class="icon-button icon-button-row me-2 text-warning"
+											placement="top"
+											ngbTooltip="Edytuj"
+											[attr.aria-label]="'Edytuj: ' + employee.name + ' ' + employee.surname"
+											(click)="editEmployee(employee.id)"
+										>
+											<fa-icon [icon]="faPenToSquare" />
+										</button>
+										<button
+											type="button"
+											class="icon-button icon-button-row text-danger"
+											placement="top"
+											ngbTooltip="Zwolnij"
+											[attr.aria-label]="'Zwolnij: ' + employee.name + ' ' + employee.surname"
+											(click)="openDismissModal(employee.id, dismissEmployeeForm)"
+										>
+											<fa-icon [icon]="faXmark" />
+										</button>
+									</td>
+								</tr>
+							}
+						</tbody>
+					}
 				</table>
-				<div *ngIf="employeesList" class="d-flex justify-content-center align-items-center">
-					<ngb-pagination
-						[collectionSize]="employeesList.totalElements"
-						[(page)]="pageNr"
-						[maxSize]="5"
-						[rotate]="true"
-						[boundaryLinks]="true"
-						(pageChange)="loadPage($event)"
-					/>
-				</div>
+				@if (employeesList) {
+					<div class="d-flex justify-content-center align-items-center">
+						<ngb-pagination
+							[collectionSize]="employeesList.totalElements"
+							[(page)]="pageNr"
+							[maxSize]="5"
+							[rotate]="true"
+							[boundaryLinks]="true"
+							(pageChange)="loadPage($event)"
+						/>
+					</div>
+				}
 			</div>
 		</div>
 	</div>
 
-	<app-employee-info
-		id="employeeInfo"
-		*ngIf="showEmployeeDetails"
-		(closeEmployeeDetails)="closeEmployeeDetails()"
-		[employeeId]="selectedEmployeeId"
-		[restaurants]="restaurants"
-		[workstations]="workstations"
-	/>
+	@if (showEmployeeDetails) {
+		<app-employee-info
+			id="employeeInfo"
+			(closeEmployeeDetails)="closeEmployeeDetails()"
+			[employeeId]="selectedEmployeeId"
+			[restaurants]="restaurants"
+			[workstations]="workstations"
+		/>
+	}
 </div>
 
 <ng-template #dismissEmployeeForm let-modal>
@@ -142,6 +151,8 @@
 			<button type="button" class="btn btn-outline-success me-4" (click)="dismissEmployee(modal)">Tak</button>
 			<button type="button" class="btn btn-outline-danger" (click)="modal.close()">Anuluj</button>
 		</div>
-		<div *ngIf="dismissError" class="invalid-feedback d-block text-center mt-3">{{ dismissError }}</div>
+		@if (dismissError) {
+			<div class="invalid-feedback d-block text-center mt-3">{{ dismissError }}</div>
+		}
 	</div>
 </ng-template>

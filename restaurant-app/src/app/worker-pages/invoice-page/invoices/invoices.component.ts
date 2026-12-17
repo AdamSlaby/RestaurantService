@@ -1,4 +1,4 @@
-import { NgIf, NgFor, CurrencyPipe, DatePipe } from '@angular/common';
+import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, OnInit, QueryList, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
@@ -30,9 +30,7 @@ import { InvoiceFormComponent } from '../invoice-form/invoice-form.component';
 		FormsModule,
 		NgbInputDatepicker,
 		FaIconComponent,
-		NgIf,
 		NgbdSortableHeaderDirective_1,
-		NgFor,
 		NgbTooltip,
 		NgbPagination,
 		InvoiceFormComponent,

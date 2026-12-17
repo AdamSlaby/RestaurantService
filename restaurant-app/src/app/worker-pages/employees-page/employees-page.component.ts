@@ -1,4 +1,3 @@
-import { NgFor, NgIf } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, QueryList, ViewChildren, ChangeDetectionStrategy } from '@angular/core';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
@@ -27,10 +26,8 @@ import { EmployeeInfoComponent } from '../employee-info/employee-info.component'
 	imports: [
 		ReactiveFormsModule,
 		FormsModule,
-		NgFor,
 		FaIconComponent,
 		NgbdSortableHeaderDirective,
-		NgIf,
 		NgbTooltip,
 		NgbPagination,
 		EmployeeInfoComponent,

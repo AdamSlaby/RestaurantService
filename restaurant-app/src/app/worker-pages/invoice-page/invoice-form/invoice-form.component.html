@@ -47,32 +47,35 @@
 											(errors.has('nr') && f['nr'].pristine),
 									}"
 								/>
-								<div *ngIf="form.submitted && f['nr'].errors" class="invalid-feedback">
-									<div *ngIf="f['nr'].errors['required']">Numer faktury jest wymagany</div>
-									<div *ngIf="f['nr'].errors['maxlength']">
-										Numer faktury nie może przekraczać 20 znaków
+								@if (form.submitted && f['nr'].errors) {
+									<div class="invalid-feedback">
+										@if (f['nr'].errors['required']) {
+											<div>Numer faktury jest wymagany</div>
+										}
+										@if (f['nr'].errors['maxlength']) {
+											<div>Numer faktury nie może przekraczać 20 znaków</div>
+										}
 									</div>
-								</div>
-								<div
-									*ngIf="errors.has('nr') && f['nr'].valid && f['nr'].pristine"
-									class="invalid-feedback d-block"
-								>
-									{{ errors.get('nr') }}
-								</div>
+								}
+								@if (errors.has('nr') && f['nr'].valid && f['nr'].pristine) {
+									<div class="invalid-feedback d-block">
+										{{ errors.get('nr') }}
+									</div>
+								}
 							</div>
 						</div>
 
-						<div
-							*ngIf="invoiceInfo && invoiceInfo.restaurantInfo && _invoiceNr !== ''"
-							class="col-md-4 mb-2 mb-md-4"
-						>
-							<div class="form-group">
-								<span class="fw-bolder d-inline-block">Lokal</span>
-								<span class="form-control">
-									{{ invoiceInfo.restaurantInfo.city }}, ul {{ invoiceInfo.restaurantInfo.street }}
-								</span>
+						@if (invoiceInfo && invoiceInfo.restaurantInfo && _invoiceNr !== '') {
+							<div class="col-md-4 mb-2 mb-md-4">
+								<div class="form-group">
+									<span class="fw-bolder d-inline-block">Lokal</span>
+									<span class="form-control">
+										{{ invoiceInfo.restaurantInfo.city }}, ul
+										{{ invoiceInfo.restaurantInfo.street }}
+									</span>
+								</div>
 							</div>
-						</div>
+						}
 
 						<div class="col-md-4 mb-2 mb-md-4">
 							<div class="form-group">
@@ -99,17 +102,18 @@
 										aria-label="Wybierz datę wystawienia faktury"
 									></button>
 								</div>
-								<div *ngIf="form.submitted && f['date'].errors" class="invalid-feedback d-block">
-									<div *ngIf="f['date'].errors['required']">
-										Data wystawienia faktury jest wymagana
+								@if (form.submitted && f['date'].errors) {
+									<div class="invalid-feedback d-block">
+										@if (f['date'].errors['required']) {
+											<div>Data wystawienia faktury jest wymagana</div>
+										}
 									</div>
-								</div>
-								<div
-									*ngIf="errors.has('date') && f['date'].valid && f['date'].pristine"
-									class="invalid-feedback d-block"
-								>
-									{{ errors.get('date') }}
-								</div>
+								}
+								@if (errors.has('date') && f['date'].valid && f['date'].pristine) {
+									<div class="invalid-feedback d-block">
+										{{ errors.get('date') }}
+									</div>
+								}
 							</div>
 						</div>
 
@@ -138,24 +142,22 @@
 										aria-label="Wybierz datę realizacji faktury"
 									></button>
 								</div>
-								<div
-									*ngIf="form.submitted && f['completionDate'].errors"
-									class="invalid-feedback d-block"
-								>
-									<div *ngIf="f['completionDate'].errors['required']">
-										Data realizacji faktury jest wymagana
+								@if (form.submitted && f['completionDate'].errors) {
+									<div class="invalid-feedback d-block">
+										@if (f['completionDate'].errors['required']) {
+											<div>Data realizacji faktury jest wymagana</div>
+										}
 									</div>
-								</div>
-								<div
-									*ngIf="
-										errors.has('completionDate') &&
-										f['completionDate'].valid &&
-										f['completionDate'].pristine
-									"
-									class="invalid-feedback d-block"
-								>
-									{{ errors.get('completionDate') }}
-								</div>
+								}
+								@if (
+									errors.has('completionDate') &&
+									f['completionDate'].valid &&
+									f['completionDate'].pristine
+								) {
+									<div class="invalid-feedback d-block">
+										{{ errors.get('completionDate') }}
+									</div>
+								}
 							</div>
 						</div>
 
@@ -175,18 +177,21 @@
 											(errors.has('price') && f['price'].pristine),
 									}"
 								/>
-								<div *ngIf="form.submitted && f['price'].errors" class="invalid-feedback">
-									<div *ngIf="f['price'].errors['required']">Cena brutto faktury jest wymagana</div>
-									<div *ngIf="f['price'].errors['min']">
-										Cena brutto faktury nie może być liczbą ujemną
+								@if (form.submitted && f['price'].errors) {
+									<div class="invalid-feedback">
+										@if (f['price'].errors['required']) {
+											<div>Cena brutto faktury jest wymagana</div>
+										}
+										@if (f['price'].errors['min']) {
+											<div>Cena brutto faktury nie może być liczbą ujemną</div>
+										}
 									</div>
-								</div>
-								<div
-									*ngIf="errors.has('price') && f['price'].valid && f['price'].pristine"
-									class="invalid-feedback d-block"
-								>
-									{{ errors.get('price') }}
-								</div>
+								}
+								@if (errors.has('price') && f['price'].valid && f['price'].pristine) {
+									<div class="invalid-feedback d-block">
+										{{ errors.get('price') }}
+									</div>
+								}
 							</div>
 						</div>
 					</div>
@@ -211,20 +216,21 @@
 											(errors.has('sellerName') && f['sellerName'].pristine),
 									}"
 								/>
-								<div *ngIf="form.submitted && f['sellerName'].errors" class="invalid-feedback">
-									<div *ngIf="f['sellerName'].errors['required']">Nazwa sprzedawcy jest wymagana</div>
-									<div *ngIf="f['sellerName'].errors['maxlength']">
-										Nazwa sprzedawcy nie może przekraczać 65 znaków
+								@if (form.submitted && f['sellerName'].errors) {
+									<div class="invalid-feedback">
+										@if (f['sellerName'].errors['required']) {
+											<div>Nazwa sprzedawcy jest wymagana</div>
+										}
+										@if (f['sellerName'].errors['maxlength']) {
+											<div>Nazwa sprzedawcy nie może przekraczać 65 znaków</div>
+										}
 									</div>
-								</div>
-								<div
-									*ngIf="
-										errors.has('sellerName') && f['sellerName'].valid && f['sellerName'].pristine
-									"
-									class="invalid-feedback d-block"
-								>
-									{{ errors.get('sellerName') }}
-								</div>
+								}
+								@if (errors.has('sellerName') && f['sellerName'].valid && f['sellerName'].pristine) {
+									<div class="invalid-feedback d-block">
+										{{ errors.get('sellerName') }}
+									</div>
+								}
 							</div>
 						</div>
 
@@ -243,20 +249,21 @@
 											(errors.has('sellerNip') && f['sellerNip'].pristine),
 									}"
 								/>
-								<div *ngIf="form.submitted && f['sellerNip'].errors" class="invalid-feedback">
-									<div *ngIf="f['sellerNip'].errors['required']">
-										Numer NIP sprzedawcy jest wymagany
+								@if (form.submitted && f['sellerNip'].errors) {
+									<div class="invalid-feedback">
+										@if (f['sellerNip'].errors['required']) {
+											<div>Numer NIP sprzedawcy jest wymagany</div>
+										}
+										@if (f['sellerNip'].errors['pattern']) {
+											<div>Numer NIP sprzedawcy jest nieprawidłowy</div>
+										}
 									</div>
-									<div *ngIf="f['sellerNip'].errors['pattern']">
-										Numer NIP sprzedawcy jest nieprawidłowy
+								}
+								@if (errors.has('sellerNip') && f['sellerNip'].valid && f['sellerNip'].pristine) {
+									<div class="invalid-feedback d-block">
+										{{ errors.get('sellerNip') }}
 									</div>
-								</div>
-								<div
-									*ngIf="errors.has('sellerNip') && f['sellerNip'].valid && f['sellerNip'].pristine"
-									class="invalid-feedback d-block"
-								>
-									{{ errors.get('sellerNip') }}
-								</div>
+								}
 							</div>
 						</div>
 
@@ -277,20 +284,25 @@
 											(errors.has('sellerAddress.city') && f['sellerCity'].pristine),
 									}"
 								/>
-								<div *ngIf="form.submitted && f['sellerCity'].errors" class="invalid-feedback">
-									<div *ngIf="f['sellerCity'].errors['required']">Miasto jest wymagane</div>
-									<div *ngIf="f['sellerCity'].errors['pattern']">Miasto jest nieprawidłowe</div>
-								</div>
-								<div
-									*ngIf="
-										errors.has('sellerAddress.city') &&
-										f['sellerCity'].valid &&
-										f['sellerCity'].pristine
-									"
-									class="invalid-feedback d-block"
-								>
-									{{ errors.get('sellerAddress.city') }}
-								</div>
+								@if (form.submitted && f['sellerCity'].errors) {
+									<div class="invalid-feedback">
+										@if (f['sellerCity'].errors['required']) {
+											<div>Miasto jest wymagane</div>
+										}
+										@if (f['sellerCity'].errors['pattern']) {
+											<div>Miasto jest nieprawidłowe</div>
+										}
+									</div>
+								}
+								@if (
+									errors.has('sellerAddress.city') &&
+									f['sellerCity'].valid &&
+									f['sellerCity'].pristine
+								) {
+									<div class="invalid-feedback d-block">
+										{{ errors.get('sellerAddress.city') }}
+									</div>
+								}
 							</div>
 						</div>
 
@@ -309,22 +321,25 @@
 											(errors.has('sellerAddress.street') && f['sellerStreet'].pristine),
 									}"
 								/>
-								<div *ngIf="form.submitted && f['sellerStreet'].errors" class="invalid-feedback">
-									<div *ngIf="f['sellerStreet'].errors['required']">Nazwa ulicy jest wymagana</div>
-									<div *ngIf="f['sellerStreet'].errors['pattern']">
-										Nazwa ulicy jest nieprawidłowa
+								@if (form.submitted && f['sellerStreet'].errors) {
+									<div class="invalid-feedback">
+										@if (f['sellerStreet'].errors['required']) {
+											<div>Nazwa ulicy jest wymagana</div>
+										}
+										@if (f['sellerStreet'].errors['pattern']) {
+											<div>Nazwa ulicy jest nieprawidłowa</div>
+										}
 									</div>
-								</div>
-								<div
-									*ngIf="
-										errors.has('sellerAddress.street') &&
-										f['sellerStreet'].valid &&
-										f['sellerStreet'].pristine
-									"
-									class="invalid-feedback d-block"
-								>
-									{{ errors.get('sellerAddress.street') }}
-								</div>
+								}
+								@if (
+									errors.has('sellerAddress.street') &&
+									f['sellerStreet'].valid &&
+									f['sellerStreet'].pristine
+								) {
+									<div class="invalid-feedback d-block">
+										{{ errors.get('sellerAddress.street') }}
+									</div>
+								}
 							</div>
 						</div>
 
@@ -343,22 +358,25 @@
 											(errors.has('sellerAddress.houseNr') && f['sellerHouseNr'].pristine),
 									}"
 								/>
-								<div *ngIf="form.submitted && f['sellerHouseNr'].errors" class="invalid-feedback">
-									<div *ngIf="f['sellerHouseNr'].errors['required']">Numer domu jest wymagany</div>
-									<div *ngIf="f['sellerHouseNr'].errors['pattern']">
-										Numer domu jest nieprawidłowy
+								@if (form.submitted && f['sellerHouseNr'].errors) {
+									<div class="invalid-feedback">
+										@if (f['sellerHouseNr'].errors['required']) {
+											<div>Numer domu jest wymagany</div>
+										}
+										@if (f['sellerHouseNr'].errors['pattern']) {
+											<div>Numer domu jest nieprawidłowy</div>
+										}
 									</div>
-								</div>
-								<div
-									*ngIf="
-										errors.has('sellerAddress.houseNr') &&
-										f['sellerHouseNr'].valid &&
-										f['sellerHouseNr'].pristine
-									"
-									class="invalid-feedback d-block"
-								>
-									{{ errors.get('sellerAddress.houseNr') }}
-								</div>
+								}
+								@if (
+									errors.has('sellerAddress.houseNr') &&
+									f['sellerHouseNr'].valid &&
+									f['sellerHouseNr'].pristine
+								) {
+									<div class="invalid-feedback d-block">
+										{{ errors.get('sellerAddress.houseNr') }}
+									</div>
+								}
 							</div>
 						</div>
 
@@ -377,24 +395,25 @@
 											(errors.has('sellerAddress.flatNr') && f['sellerFlatNr'].pristine),
 									}"
 								/>
-								<div *ngIf="form.submitted && f['sellerFlatNr'].errors" class="invalid-feedback">
-									<div *ngIf="f['sellerFlatNr'].errors['required']">
-										Numer mieszkania jest wymagany
+								@if (form.submitted && f['sellerFlatNr'].errors) {
+									<div class="invalid-feedback">
+										@if (f['sellerFlatNr'].errors['required']) {
+											<div>Numer mieszkania jest wymagany</div>
+										}
+										@if (f['sellerFlatNr'].errors['pattern']) {
+											<div>Numer mieszkania jest nieprawidłowy</div>
+										}
 									</div>
-									<div *ngIf="f['sellerFlatNr'].errors['pattern']">
-										Numer mieszkania jest nieprawidłowy
+								}
+								@if (
+									errors.has('sellerAddress.flatNr') &&
+									f['sellerFlatNr'].valid &&
+									f['sellerFlatNr'].pristine
+								) {
+									<div class="invalid-feedback d-block">
+										{{ errors.get('sellerAddress.flatNr') }}
 									</div>
-								</div>
-								<div
-									*ngIf="
-										errors.has('sellerAddress.flatNr') &&
-										f['sellerFlatNr'].valid &&
-										f['sellerFlatNr'].pristine
-									"
-									class="invalid-feedback d-block"
-								>
-									{{ errors.get('sellerAddress.flatNr') }}
-								</div>
+								}
 							</div>
 						</div>
 
@@ -413,22 +432,25 @@
 											(errors.has('sellerAddress.postcode') && f['sellerPostcode'].pristine),
 									}"
 								/>
-								<div *ngIf="form.submitted && f['sellerPostcode'].errors" class="invalid-feedback">
-									<div *ngIf="f['sellerPostcode'].errors['required']">Kod pocztowy jest wymagany</div>
-									<div *ngIf="f['sellerPostcode'].errors['pattern']">
-										Kod pocztowy jest nieprawidłowy
+								@if (form.submitted && f['sellerPostcode'].errors) {
+									<div class="invalid-feedback">
+										@if (f['sellerPostcode'].errors['required']) {
+											<div>Kod pocztowy jest wymagany</div>
+										}
+										@if (f['sellerPostcode'].errors['pattern']) {
+											<div>Kod pocztowy jest nieprawidłowy</div>
+										}
 									</div>
-								</div>
-								<div
-									*ngIf="
-										errors.has('sellerAddress.postcode') &&
-										f['sellerPostcode'].valid &&
-										f['sellerPostcode'].pristine
-									"
-									class="invalid-feedback d-block"
-								>
-									{{ errors.get('sellerAddress.postcode') }}
-								</div>
+								}
+								@if (
+									errors.has('sellerAddress.postcode') &&
+									f['sellerPostcode'].valid &&
+									f['sellerPostcode'].pristine
+								) {
+									<div class="invalid-feedback d-block">
+										{{ errors.get('sellerAddress.postcode') }}
+									</div>
+								}
 							</div>
 						</div>
 					</div>
@@ -453,18 +475,21 @@
 											(errors.has('buyerName') && f['buyerName'].pristine),
 									}"
 								/>
-								<div *ngIf="form.submitted && f['buyerName'].errors" class="invalid-feedback">
-									<div *ngIf="f['buyerName'].errors['required']">Nazwa kupca jest wymagana</div>
-									<div *ngIf="f['buyerName'].errors['maxlength']">
-										Nazwa kupca nie może przekraczać 65 znaków
+								@if (form.submitted && f['buyerName'].errors) {
+									<div class="invalid-feedback">
+										@if (f['buyerName'].errors['required']) {
+											<div>Nazwa kupca jest wymagana</div>
+										}
+										@if (f['buyerName'].errors['maxlength']) {
+											<div>Nazwa kupca nie może przekraczać 65 znaków</div>
+										}
 									</div>
-								</div>
-								<div
-									*ngIf="errors.has('buyerName') && f['buyerName'].valid && f['buyerName'].pristine"
-									class="invalid-feedback d-block"
-								>
-									{{ errors.get('buyerName') }}
-								</div>
+								}
+								@if (errors.has('buyerName') && f['buyerName'].valid && f['buyerName'].pristine) {
+									<div class="invalid-feedback d-block">
+										{{ errors.get('buyerName') }}
+									</div>
+								}
 							</div>
 						</div>
 
@@ -483,18 +508,21 @@
 											(errors.has('buyerNip') && f['buyerNip'].pristine),
 									}"
 								/>
-								<div *ngIf="form.submitted && f['buyerNip'].errors" class="invalid-feedback">
-									<div *ngIf="f['buyerNip'].errors['required']">Numer NIP kupca jest wymagany</div>
-									<div *ngIf="f['buyerNip'].errors['pattern']">
-										Numer NIP kupca jest nieprawidłowy
+								@if (form.submitted && f['buyerNip'].errors) {
+									<div class="invalid-feedback">
+										@if (f['buyerNip'].errors['required']) {
+											<div>Numer NIP kupca jest wymagany</div>
+										}
+										@if (f['buyerNip'].errors['pattern']) {
+											<div>Numer NIP kupca jest nieprawidłowy</div>
+										}
 									</div>
-								</div>
-								<div
-									*ngIf="errors.has('buyerNip') && f['buyerNip'].valid && f['buyerNip'].pristine"
-									class="invalid-feedback d-block"
-								>
-									{{ errors.get('buyerNip') }}
-								</div>
+								}
+								@if (errors.has('buyerNip') && f['buyerNip'].valid && f['buyerNip'].pristine) {
+									<div class="invalid-feedback d-block">
+										{{ errors.get('buyerNip') }}
+									</div>
+								}
 							</div>
 						</div>
 
@@ -515,20 +543,23 @@
 											(errors.has('buyerAddress.city') && f['buyerCity'].pristine),
 									}"
 								/>
-								<div *ngIf="form.submitted && f['buyerCity'].errors" class="invalid-feedback">
-									<div *ngIf="f['buyerCity'].errors['required']">Miasto jest wymagane</div>
-									<div *ngIf="f['buyerCity'].errors['pattern']">Miasto jest nieprawidłowe</div>
-								</div>
-								<div
-									*ngIf="
-										errors.has('buyerAddress.city') &&
-										f['buyerCity'].valid &&
-										f['buyerCity'].pristine
-									"
-									class="invalid-feedback d-block"
-								>
-									{{ errors.get('buyerAddress.city') }}
-								</div>
+								@if (form.submitted && f['buyerCity'].errors) {
+									<div class="invalid-feedback">
+										@if (f['buyerCity'].errors['required']) {
+											<div>Miasto jest wymagane</div>
+										}
+										@if (f['buyerCity'].errors['pattern']) {
+											<div>Miasto jest nieprawidłowe</div>
+										}
+									</div>
+								}
+								@if (
+									errors.has('buyerAddress.city') && f['buyerCity'].valid && f['buyerCity'].pristine
+								) {
+									<div class="invalid-feedback d-block">
+										{{ errors.get('buyerAddress.city') }}
+									</div>
+								}
 							</div>
 						</div>
 
@@ -547,20 +578,25 @@
 											(errors.has('buyerAddress.street') && f['buyerStreet'].pristine),
 									}"
 								/>
-								<div *ngIf="form.submitted && f['buyerStreet'].errors" class="invalid-feedback">
-									<div *ngIf="f['buyerStreet'].errors['required']">Nazwa ulicy jest wymagana</div>
-									<div *ngIf="f['buyerStreet'].errors['pattern']">Nazwa ulicy jest nieprawidłowa</div>
-								</div>
-								<div
-									*ngIf="
-										errors.has('buyerAddress.street') &&
-										f['buyerStreet'].valid &&
-										f['buyerStreet'].pristine
-									"
-									class="invalid-feedback d-block"
-								>
-									{{ errors.get('buyerAddress.street') }}
-								</div>
+								@if (form.submitted && f['buyerStreet'].errors) {
+									<div class="invalid-feedback">
+										@if (f['buyerStreet'].errors['required']) {
+											<div>Nazwa ulicy jest wymagana</div>
+										}
+										@if (f['buyerStreet'].errors['pattern']) {
+											<div>Nazwa ulicy jest nieprawidłowa</div>
+										}
+									</div>
+								}
+								@if (
+									errors.has('buyerAddress.street') &&
+									f['buyerStreet'].valid &&
+									f['buyerStreet'].pristine
+								) {
+									<div class="invalid-feedback d-block">
+										{{ errors.get('buyerAddress.street') }}
+									</div>
+								}
 							</div>
 						</div>
 
@@ -579,20 +615,25 @@
 											(errors.has('buyerAddress.houseNr') && f['buyerHouseNr'].pristine),
 									}"
 								/>
-								<div *ngIf="form.submitted && f['buyerHouseNr'].errors" class="invalid-feedback">
-									<div *ngIf="f['buyerHouseNr'].errors['required']">Numer domu jest wymagany</div>
-									<div *ngIf="f['buyerHouseNr'].errors['pattern']">Numer domu jest nieprawidłowy</div>
-								</div>
-								<div
-									*ngIf="
-										errors.has('buyerAddress.houseNr') &&
-										f['buyerHouseNr'].valid &&
-										f['buyerHouseNr'].pristine
-									"
-									class="invalid-feedback d-block"
-								>
-									{{ errors.get('buyerAddress.houseNr') }}
-								</div>
+								@if (form.submitted && f['buyerHouseNr'].errors) {
+									<div class="invalid-feedback">
+										@if (f['buyerHouseNr'].errors['required']) {
+											<div>Numer domu jest wymagany</div>
+										}
+										@if (f['buyerHouseNr'].errors['pattern']) {
+											<div>Numer domu jest nieprawidłowy</div>
+										}
+									</div>
+								}
+								@if (
+									errors.has('buyerAddress.houseNr') &&
+									f['buyerHouseNr'].valid &&
+									f['buyerHouseNr'].pristine
+								) {
+									<div class="invalid-feedback d-block">
+										{{ errors.get('buyerAddress.houseNr') }}
+									</div>
+								}
 							</div>
 						</div>
 
@@ -611,24 +652,25 @@
 											(errors.has('buyerAddress.flatNr') && f['buyerFlatNr'].pristine),
 									}"
 								/>
-								<div *ngIf="form.submitted && f['buyerFlatNr'].errors" class="invalid-feedback">
-									<div *ngIf="f['buyerFlatNr'].errors['required']">
-										Numer mieszkania jest wymagany
+								@if (form.submitted && f['buyerFlatNr'].errors) {
+									<div class="invalid-feedback">
+										@if (f['buyerFlatNr'].errors['required']) {
+											<div>Numer mieszkania jest wymagany</div>
+										}
+										@if (f['buyerFlatNr'].errors['pattern']) {
+											<div>Numer mieszkania jest nieprawidłowy</div>
+										}
 									</div>
-									<div *ngIf="f['buyerFlatNr'].errors['pattern']">
-										Numer mieszkania jest nieprawidłowy
+								}
+								@if (
+									errors.has('buyerAddress.flatNr') &&
+									f['buyerFlatNr'].valid &&
+									f['buyerFlatNr'].pristine
+								) {
+									<div class="invalid-feedback d-block">
+										{{ errors.get('buyerAddress.flatNr') }}
 									</div>
-								</div>
-								<div
-									*ngIf="
-										errors.has('buyerAddress.flatNr') &&
-										f['buyerFlatNr'].valid &&
-										f['buyerFlatNr'].pristine
-									"
-									class="invalid-feedback d-block"
-								>
-									{{ errors.get('buyerAddress.flatNr') }}
-								</div>
+								}
 							</div>
 						</div>
 
@@ -647,22 +689,25 @@
 											(errors.has('buyerAddress.postcode') && f['buyerPostcode'].pristine),
 									}"
 								/>
-								<div *ngIf="form.submitted && f['buyerPostcode'].errors" class="invalid-feedback">
-									<div *ngIf="f['buyerPostcode'].errors['required']">Kod pocztowy jest wymagany</div>
-									<div *ngIf="f['buyerPostcode'].errors['pattern']">
-										Kod pocztowy jest nieprawidłowy
+								@if (form.submitted && f['buyerPostcode'].errors) {
+									<div class="invalid-feedback">
+										@if (f['buyerPostcode'].errors['required']) {
+											<div>Kod pocztowy jest wymagany</div>
+										}
+										@if (f['buyerPostcode'].errors['pattern']) {
+											<div>Kod pocztowy jest nieprawidłowy</div>
+										}
 									</div>
-								</div>
-								<div
-									*ngIf="
-										errors.has('buyerAddress.postcode') &&
-										f['buyerPostcode'].valid &&
-										f['buyerPostcode'].pristine
-									"
-									class="invalid-feedback d-block"
-								>
-									{{ errors.get('buyerAddress.postcode') }}
-								</div>
+								}
+								@if (
+									errors.has('buyerAddress.postcode') &&
+									f['buyerPostcode'].valid &&
+									f['buyerPostcode'].pristine
+								) {
+									<div class="invalid-feedback d-block">
+										{{ errors.get('buyerAddress.postcode') }}
+									</div>
+								}
 							</div>
 						</div>
 					</div>
@@ -671,7 +716,7 @@
 					<h5 class="fw-light">Zakupione towary</h5>
 
 					<div class="row m-0">
-						<ng-container *ngFor="let good of f['goods'].value; index as i">
+						@for (good of f['goods'].value; track good; let i = $index) {
 							<div class="col-md-4 mb-2 mb-md-4">
 								<div class="form-group">
 									<label class="fw-bolder" [for]="'ingredient-' + i">Nazwa towaru</label>
@@ -697,20 +742,18 @@
 											[ngClass]="{ 'is-invalid': errors.has('goods[' + i + '].ingredientId') }"
 										/>
 										<datalist [id]="'ingredients-' + i">
-											<option
-												*ngFor="let ingredientInfo of ingredients | keyvalue"
-												[value]="ingredientInfo.value"
-											>
-												{{ ingredientInfo.value }}
-											</option>
+											@for (ingredientInfo of ingredients | keyvalue; track ingredientInfo) {
+												<option [value]="ingredientInfo.value">
+													{{ ingredientInfo.value }}
+												</option>
+											}
 										</datalist>
 									</div>
-									<div
-										*ngIf="errors.has('goods[' + i + '].ingredientId')"
-										class="invalid-feedback d-block"
-									>
-										{{ errors.get('goods[' + i + '].ingredientId') }}
-									</div>
+									@if (errors.has('goods[' + i + '].ingredientId')) {
+										<div class="invalid-feedback d-block">
+											{{ errors.get('goods[' + i + '].ingredientId') }}
+										</div>
+									}
 								</div>
 							</div>
 
@@ -736,21 +779,21 @@
 											[ngClass]="{ 'is-invalid': errors.has('goods[' + i + '].unitId') }"
 										>
 											<option disabled hidden [ngValue]="-1">Wybierz jednostkę</option>
-											<option *ngFor="let unit of units" [ngValue]="unit.id">
-												{{ unit.name }}
-											</option>
+											@for (unit of units; track unit) {
+												<option [ngValue]="unit.id">
+													{{ unit.name }}
+												</option>
+											}
 										</select>
 									</div>
-									<div
-										*ngIf="
-											errors.has('goods[' + i + '].quantity') ||
-											errors.has('goods[' + i + '].unitId')
-										"
-										class="invalid-feedback d-block"
-									>
-										{{ errors.get('goods[' + i + '].quantity') }} <br />
-										{{ errors.get('goods[' + i + '].unitId') }}
-									</div>
+									@if (
+										errors.has('goods[' + i + '].quantity') || errors.has('goods[' + i + '].unitId')
+									) {
+										<div class="invalid-feedback d-block">
+											{{ errors.get('goods[' + i + '].quantity') }} <br />
+											{{ errors.get('goods[' + i + '].unitId') }}
+										</div>
+									}
 								</div>
 							</div>
 
@@ -772,12 +815,11 @@
 										/>
 										<span class="input-group-text">zł</span>
 									</div>
-									<div
-										*ngIf="errors.has('goods[' + i + '].unitNetPrice')"
-										class="invalid-feedback d-block"
-									>
-										{{ errors.get('goods[' + i + '].unitNetPrice') }}
-									</div>
+									@if (errors.has('goods[' + i + '].unitNetPrice')) {
+										<div class="invalid-feedback d-block">
+											{{ errors.get('goods[' + i + '].unitNetPrice') }}
+										</div>
+									}
 								</div>
 							</div>
 
@@ -797,12 +839,11 @@
 										/>
 										<span class="input-group-text">zł</span>
 									</div>
-									<div
-										*ngIf="errors.has('goods[' + i + '].discount')"
-										class="invalid-feedback d-block"
-									>
-										{{ errors.get('goods[' + i + '].discount') }}
-									</div>
+									@if (errors.has('goods[' + i + '].discount')) {
+										<div class="invalid-feedback d-block">
+											{{ errors.get('goods[' + i + '].discount') }}
+										</div>
+									}
 								</div>
 							</div>
 
@@ -823,12 +864,11 @@
 										/>
 										<span class="input-group-text">zł</span>
 									</div>
-									<div
-										*ngIf="errors.has('goods[' + i + '].netPrice')"
-										class="invalid-feedback d-block"
-									>
-										{{ errors.get('goods[' + i + '].netPrice') }}
-									</div>
+									@if (errors.has('goods[' + i + '].netPrice')) {
+										<div class="invalid-feedback d-block">
+											{{ errors.get('goods[' + i + '].netPrice') }}
+										</div>
+									}
 								</div>
 							</div>
 
@@ -847,14 +887,15 @@
 										<option disabled hidden [ngValue]="null">
 											Wybierz typ opodatkowania towaru
 										</option>
-										<option *ngFor="let type of taxTypes" [ngValue]="type">{{ type }}</option>
+										@for (type of taxTypes; track type) {
+											<option [ngValue]="type">{{ type }}</option>
+										}
 									</select>
-									<div
-										*ngIf="errors.has('goods[' + i + '].taxType')"
-										class="invalid-feedback d-block"
-									>
-										{{ errors.get('goods[' + i + '].taxType') }}
-									</div>
+									@if (errors.has('goods[' + i + '].taxType')) {
+										<div class="invalid-feedback d-block">
+											{{ errors.get('goods[' + i + '].taxType') }}
+										</div>
+									}
 								</div>
 							</div>
 
@@ -874,22 +915,23 @@
 										/>
 										<span class="input-group-text">zł</span>
 									</div>
-									<div
-										*ngIf="errors.has('goods[' + i + '].taxPrice')"
-										class="invalid-feedback d-block"
-									>
-										{{ errors.get('goods[' + i + '].taxPrice') }}
-									</div>
+									@if (errors.has('goods[' + i + '].taxPrice')) {
+										<div class="invalid-feedback d-block">
+											{{ errors.get('goods[' + i + '].taxPrice') }}
+										</div>
+									}
 								</div>
 							</div>
 
 							<hr />
-						</ng-container>
-						<div *ngIf="form.submitted && f['goods'].errors" class="invalid-feedback d-block">
-							<div *ngIf="f['goods'].errors['required']">
-								Lista towarów na fakturze nie może być pusta
+						}
+						@if (form.submitted && f['goods'].errors) {
+							<div class="invalid-feedback d-block">
+								@if (f['goods'].errors['required']) {
+									<div>Lista towarów na fakturze nie może być pusta</div>
+								}
 							</div>
-						</div>
+						}
 
 						<div class="d-flex justify-content-center align-items-center mb-2 mb-md-4">
 							<button type="button" class="btn btn-outline-success" (click)="addGoodToInvoice()">
@@ -905,19 +947,25 @@
 						</div>
 					</div>
 
-					<div *ngIf="isSuccessful" class="d-block alert-success mt-2">
-						<div class="d-grid text-center" style="font-size: 1.5rem">Dane zostały zaktualizowane</div>
-					</div>
-
-					<ng-container *ngFor="let key of generalErrorKeys">
-						<div *ngIf="errors.has(key)" class="invalid-feedback d-block text-center">
-							{{ errors.get(key) }}
+					@if (isSuccessful) {
+						<div class="d-block alert-success mt-2">
+							<div class="d-grid text-center" style="font-size: 1.5rem">Dane zostały zaktualizowane</div>
 						</div>
-					</ng-container>
+					}
 
-					<div *ngIf="(form.submitted && form.invalid) || errors.size > 0" class="invalid-feedback d-block">
-						<div class="d-flex justify-content-center align-items-center">Formularz zawiera błędy</div>
-					</div>
+					@for (key of generalErrorKeys; track key) {
+						@if (errors.has(key)) {
+							<div class="invalid-feedback d-block text-center">
+								{{ errors.get(key) }}
+							</div>
+						}
+					}
+
+					@if ((form.submitted && form.invalid) || errors.size > 0) {
+						<div class="invalid-feedback d-block">
+							<div class="d-flex justify-content-center align-items-center">Formularz zawiera błędy</div>
+						</div>
+					}
 				</form>
 			</div>
 		</div>

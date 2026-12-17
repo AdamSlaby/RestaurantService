@@ -161,61 +161,72 @@
 						</tr>
 					</thead>
 					<tbody>
-						<ng-container *ngFor="let dish of dishes; index as j">
-							<tr *ngFor="let info of dish.dishesInfo; index as i">
-								<th
-									*ngIf="i === 0"
-									style="vertical-align: middle"
-									[rowSpan]="dish.dishesInfo.length"
-									scope="rowgroup"
-								>
-									{{ dish.id }}
-								</th>
-								<td>{{ info.name }}</td>
-								<td>{{ info.amount }}</td>
-								<td *ngIf="i === 0" [rowSpan]="dish.dishesInfo.length" style="vertical-align: middle">
-									{{ dish.orderType }}
-								</td>
-								<td *ngIf="i === 0" [rowSpan]="dish.dishesInfo.length" style="vertical-align: middle">
-									{{ dish.orderDate | zonedTime: 'time' }}
-								</td>
-								<td *ngIf="i === 0" style="vertical-align: middle" [rowSpan]="dish.dishesInfo.length">
-									<button
-										type="button"
-										class="icon-button icon-button-row"
-										placement="top"
-										ngbTooltip="Zrealizuj"
-										[attr.aria-label]="'Zrealizuj zamówienie ' + dish.id"
-										(click)="open(content, dish, j)"
-									>
-										<fa-icon style="color: green" [icon]="faCheck" />
-									</button>
-								</td>
-							</tr>
-						</ng-container>
+						@for (dish of dishes; track dish; let j = $index) {
+							@for (info of dish.dishesInfo; track info; let i = $index) {
+								<tr>
+									@if (i === 0) {
+										<th
+											style="vertical-align: middle"
+											[rowSpan]="dish.dishesInfo.length"
+											scope="rowgroup"
+										>
+											{{ dish.id }}
+										</th>
+									}
+									<td>{{ info.name }}</td>
+									<td>{{ info.amount }}</td>
+									@if (i === 0) {
+										<td [rowSpan]="dish.dishesInfo.length" style="vertical-align: middle">
+											{{ dish.orderType }}
+										</td>
+									}
+									@if (i === 0) {
+										<td [rowSpan]="dish.dishesInfo.length" style="vertical-align: middle">
+											{{ dish.orderDate | zonedTime: 'time' }}
+										</td>
+									}
+									@if (i === 0) {
+										<td style="vertical-align: middle" [rowSpan]="dish.dishesInfo.length">
+											<button
+												type="button"
+												class="icon-button icon-button-row"
+												placement="top"
+												ngbTooltip="Zrealizuj"
+												[attr.aria-label]="'Zrealizuj zamówienie ' + dish.id"
+												(click)="open(content, dish, j)"
+											>
+												<fa-icon style="color: green" [icon]="faCheck" />
+											</button>
+										</td>
+									}
+								</tr>
+							}
+						}
 					</tbody>
 				</table>
 			</div>
 		</div>
 	</div>
 
-	<div *ngIf="chartData.length > 0" class="col-xl-6 pb-3">
-		<div id="orderChart" class="bg-white p-2" style="border-radius: 10px; height: 400px">
-			<ngx-charts-line-chart
-				[scheme]="'forest'"
-				[view]="view"
-				[legend]="true"
-				[showXAxisLabel]="true"
-				[showYAxisLabel]="true"
-				[xAxis]="true"
-				[yAxis]="true"
-				[xAxisLabel]="chartData[0].Xlabel"
-				[yAxisLabel]="chartData[0].Ylabel"
-				[timeline]="true"
-				[results]="chartData"
-			/>
+	@if (chartData.length > 0) {
+		<div class="col-xl-6 pb-3">
+			<div id="orderChart" class="bg-white p-2" style="border-radius: 10px; height: 400px">
+				<ngx-charts-line-chart
+					[scheme]="'forest'"
+					[view]="view"
+					[legend]="true"
+					[showXAxisLabel]="true"
+					[showYAxisLabel]="true"
+					[xAxis]="true"
+					[yAxis]="true"
+					[xAxisLabel]="chartData[0].Xlabel"
+					[yAxisLabel]="chartData[0].Ylabel"
+					[timeline]="true"
+					[results]="chartData"
+				/>
+			</div>
 		</div>
-	</div>
+	}
 
 	<ng-template #content let-modal>
 		<div class="modal-header">

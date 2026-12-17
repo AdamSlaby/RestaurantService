@@ -1,4 +1,4 @@
-import { NgClass, NgIf } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AfterViewInit, ChangeDetectorRef, Component, HostListener, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
@@ -19,7 +19,7 @@ const INVALID_CREDENTIALS = 'Hasło lub nazwa użytkownika są nieprawidłowe';
 	templateUrl: './login-page.component.html',
 	styleUrls: ['./login-page.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [HeaderComponent, ReactiveFormsModule, NgClass, NgIf, FooterComponent],
+	imports: [HeaderComponent, ReactiveFormsModule, NgClass, FooterComponent],
 })
 export class LoginPageComponent implements AfterViewInit {
 	innerWidth!: number;

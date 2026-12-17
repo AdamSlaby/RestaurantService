@@ -1,4 +1,4 @@
-import { NgFor, NgIf, CurrencyPipe } from '@angular/common';
+import { CurrencyPipe } from '@angular/common';
 import {
 	AfterViewInit,
 	ChangeDetectorRef,
@@ -35,7 +35,7 @@ import { chosenRestaurantId } from '../../utility/chosen-restaurant';
 	templateUrl: './dashboard.component.html',
 	styleUrls: ['./dashboard.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [FaIconComponent, NgFor, NgIf, NgbTooltip, LineChartModule, CurrencyPipe, ZonedTimePipe],
+	imports: [FaIconComponent, NgbTooltip, LineChartModule, CurrencyPipe, ZonedTimePipe],
 })
 export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 	faClock = faClock;

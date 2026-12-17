@@ -1,4 +1,4 @@
-import { NgClass, NgIf, NgFor, KeyValuePipe } from '@angular/common';
+import { NgClass, KeyValuePipe } from '@angular/common';
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormBuilder, NgForm, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 
@@ -27,17 +27,7 @@ const TAX_RATES: Record<string, number> = { A: 0.23, B: 0.08, C: 0.05, D: 0, E: 
 	styleUrls: ['./invoice-form.component.scss'],
 	providers: [{ provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [
-		FaIconComponent,
-		ReactiveFormsModule,
-		NgClass,
-		NgIf,
-		NgbInputDatepicker,
-		NgFor,
-		NgbTooltip,
-		FormsModule,
-		KeyValuePipe,
-	],
+	imports: [FaIconComponent, ReactiveFormsModule, NgClass, NgbInputDatepicker, NgbTooltip, FormsModule, KeyValuePipe],
 })
 export class InvoiceFormComponent implements OnInit {
 	@ViewChild('form') form!: NgForm;
