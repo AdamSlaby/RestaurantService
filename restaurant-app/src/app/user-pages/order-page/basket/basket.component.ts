@@ -1,5 +1,5 @@
 import { CurrencyPipe, KeyValuePipe } from '@angular/common';
-import { Component, Input, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject, input } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -20,7 +20,7 @@ export class BasketComponent implements OnInit {
 	private basketService = inject(BasketService);
 	private router = inject(Router);
 
-	@Input() dishes!: DishOrderView[];
+	readonly dishes = input.required<DishOrderView[]>();
 	showFormBtn!: boolean;
 	basket: Map<number, Order> = new Map<number, Order>();
 	fullPrice!: number;
@@ -71,7 +71,7 @@ export class BasketComponent implements OnInit {
 	}
 
 	getDishById(id: number): DishOrderView {
-		return this.dishes.filter((dish) => dish.id === id)[0];
+		return this.dishes().filter((dish) => dish.id === id)[0];
 	}
 
 	setFullPrice() {

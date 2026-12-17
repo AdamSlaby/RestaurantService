@@ -1,5 +1,5 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, OnInit, QueryList, ViewChildren, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject, viewChildren } from '@angular/core';
 import { UntypedFormBuilder, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -73,7 +73,7 @@ export class MenuPageComponent implements OnInit {
 	private typeService = inject(TypeService);
 	private unitService = inject(UnitService);
 
-	@ViewChildren(NgbdSortableHeaderDirective) headers!: QueryList<NgbdSortableHeaderDirective>;
+	readonly headers = viewChildren(NgbdSortableHeaderDirective);
 	faPlus = faPlus;
 	faEye = faEye;
 	faPenToSquare = faPenToSquare;
@@ -189,7 +189,7 @@ export class MenuPageComponent implements OnInit {
 		this.pageNr = 1;
 		this.previousPage = 1;
 		this.sortEvent = null;
-		this.headers.forEach((header) => (header.direction = SortDirection.EMPTY));
+		this.headers().forEach((header) => (header.direction = SortDirection.EMPTY));
 		this.getMealList(this.filters);
 	}
 
@@ -216,8 +216,8 @@ export class MenuPageComponent implements OnInit {
 	}
 
 	onSort($event: SortEvent) {
-		this.headers
-			.filter((header) => header.sortable !== $event.column)
+		this.headers()
+			.filter((header) => header.sortable() !== $event.column)
 			.forEach((header) => (header.direction = SortDirection.EMPTY));
 		this.sortEvent = $event;
 		this.getMealList(this.filters);

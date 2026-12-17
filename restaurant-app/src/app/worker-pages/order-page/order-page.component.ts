@@ -1,5 +1,5 @@
 import { NgClass, CurrencyPipe } from '@angular/common';
-import { Component, OnInit, QueryList, ViewChildren, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject, viewChildren } from '@angular/core';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -44,7 +44,7 @@ import { OrderInfoComponent } from '../order-info/order-info.component';
 export class OrderPageComponent implements OnInit {
 	private orderService = inject(OrderService);
 
-	@ViewChildren(NgbdSortableHeaderDirective) headers!: QueryList<NgbdSortableHeaderDirective>;
+	readonly headers = viewChildren(NgbdSortableHeaderDirective);
 	faPlus = faPlus;
 	faEye = faEye;
 	faPenToSquare = faPenToSquare;
@@ -112,13 +112,13 @@ export class OrderPageComponent implements OnInit {
 		this.pageNr = 1;
 		this.previousPage = 1;
 		this.sortEvent = null;
-		this.headers.forEach((header) => (header.direction = SortDirection.EMPTY));
+		this.headers().forEach((header) => (header.direction = SortDirection.EMPTY));
 		this.getOrderList(this.filters);
 	}
 
 	onSort($event: SortEvent) {
-		this.headers
-			.filter((header) => header.sortable !== $event.column)
+		this.headers()
+			.filter((header) => header.sortable() !== $event.column)
 			.forEach((header) => (header.direction = SortDirection.EMPTY));
 		this.sortEvent = $event;
 		this.getOrderList(this.filters);

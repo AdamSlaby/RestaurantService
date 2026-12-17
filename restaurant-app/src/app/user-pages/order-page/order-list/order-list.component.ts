@@ -1,5 +1,5 @@
 import { CurrencyPipe } from '@angular/common';
-import { AfterViewInit, Component, EventEmitter, Input, Output, ChangeDetectionStrategy, inject } from '@angular/core';
+import { AfterViewInit, Component, ChangeDetectionStrategy, inject, input, output } from '@angular/core';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faMinus, faPlus } from '@fortawesome/free-solid-svg-icons';
@@ -19,14 +19,14 @@ import { DishOrderView } from '../../../model/dish/dish-order-view';
 export class OrderListComponent implements AfterViewInit {
 	private mealService = inject(MealService);
 
-	@Input() dishes!: DishOrderView[];
-	@Output() addOrder = new EventEmitter<DishOrderView>();
+	readonly dishes = input.required<DishOrderView[]>();
+	readonly addOrder = output<DishOrderView>();
 	errors: Map<string, string> = new Map<string, string>();
 	faMinus = faMinus;
 	faPlus = faPlus;
 
 	ngAfterViewInit() {
-		const element = document.getElementById('dish-' + (this.dishes.length - 1));
+		const element = document.getElementById('dish-' + (this.dishes().length - 1));
 
 		if (element) {
 			element.classList.remove('border-bottom');

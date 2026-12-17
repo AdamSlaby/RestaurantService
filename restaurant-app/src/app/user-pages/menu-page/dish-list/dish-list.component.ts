@@ -1,5 +1,5 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, input } from '@angular/core';
 
 import { Dish } from '../../../model/dish/dish';
 
@@ -11,6 +11,6 @@ import { Dish } from '../../../model/dish/dish';
 	imports: [CurrencyPipe],
 })
 export class DishListComponent {
-	@Input() dishes!: Dish[];
-	@Input() showBest!: boolean;
+	readonly dishes = input.required<Dish[]>();
+	readonly showBest = input.required<boolean>();
 }

@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject, viewChild } from '@angular/core';
 import { UntypedFormBuilder, FormGroupDirective, Validators, ReactiveFormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -47,7 +47,7 @@ export class ContactComponent implements OnInit {
 	isSuccessful = false;
 	errors: Map<string, string> = new Map<string, string>();
 	restaurantInfo!: RestaurantInfo;
-	@ViewChild(FormGroupDirective) formDirective!: FormGroupDirective;
+	readonly formDirective = viewChild.required(FormGroupDirective);
 
 	contactForm = this.fb.group({
 		firstName: ['', [Validators.required, Validators.pattern(RegexPattern.NAME)]],
@@ -95,7 +95,7 @@ export class ContactComponent implements OnInit {
 			() => {
 				this.loading = false;
 				this.isSuccessful = true;
-				this.formDirective.resetForm({ firstName: '', email: '', phoneNumber: '', subject: '', content: '' });
+				this.formDirective().resetForm({ firstName: '', email: '', phoneNumber: '', subject: '', content: '' });
 			},
 			(error) => {
 				this.errors = new Map(Object.entries(error.error));

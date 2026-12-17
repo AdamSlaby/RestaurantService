@@ -1,12 +1,12 @@
 import {
 	Component,
 	ElementRef,
-	EventEmitter,
 	Input,
-	Output,
-	ViewChild,
 	ChangeDetectionStrategy,
 	inject,
+	output,
+	viewChild,
+	ViewChild,
 } from '@angular/core';
 import { UntypedFormBuilder, NgForm, Validators, ReactiveFormsModule } from '@angular/forms';
 
@@ -31,7 +31,7 @@ export class NewsFormComponent {
 	private newsService = inject(NewsService);
 
 	@ViewChild('form') form!: NgForm;
-	@ViewChild('imageInput') imageInput?: ElementRef<HTMLInputElement>;
+	readonly imageInput = viewChild<ElementRef<HTMLInputElement>>('imageInput');
 	@Input() set newsId(value: any) {
 		this._newsId = value;
 
@@ -54,8 +54,8 @@ export class NewsFormComponent {
 			this.form?.resetForm();
 		}
 	}
-	@Output() closeNewsDetails = new EventEmitter<void>();
-	@Output() saved = new EventEmitter<void>();
+	readonly closeNewsDetails = output<void>();
+	readonly saved = output<void>();
 	faXmark = faXmark;
 	faNewspaper = faNewspaper;
 	_newsId!: any;
@@ -103,8 +103,10 @@ export class NewsFormComponent {
 					this.form.resetForm();
 					this.imageUrl = null;
 
-					if (this.imageInput) {
-						this.imageInput.nativeElement.value = '';
+					const imageInput = this.imageInput();
+
+					if (imageInput) {
+						imageInput.nativeElement.value = '';
 					}
 
 					this.isSuccessful = true;

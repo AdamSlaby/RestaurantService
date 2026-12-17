@@ -1,6 +1,6 @@
 <div class="row m-0">
 	<div class="col-md-3">
-		@if (periodOption) {
+		@if (periodOption()) {
 			<div class="d-grid mb-3">
 				<div class="form-group">
 					<label for="periodSelect">Okres:</label>
@@ -88,7 +88,7 @@
 			</div>
 		}
 
-		@if (chartTypeOption && chartOptionsValues.periodType) {
+		@if (chartTypeOption() && chartOptionsValues.periodType) {
 			<div class="d-grid mb-3">
 				<div class="form-group">
 					<label for="chartType">Typ wykresu</label>
@@ -106,7 +106,7 @@
 			</div>
 		}
 
-		@if (orderTypeOption) {
+		@if (orderTypeOption()) {
 			<div class="d-grid mb-3">
 				<div class="form-group">
 					<label for="orderType">Typ zamówienia</label>

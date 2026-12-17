@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy, inject, viewChild } from '@angular/core';
 import { UntypedFormBuilder, NgForm, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -27,7 +27,7 @@ export class RestaurantComponent implements OnInit {
 	private cd = inject(ChangeDetectorRef);
 	private restaurantService = inject(RestaurantService);
 
-	@ViewChild('form') form!: NgForm;
+	readonly form = viewChild.required<NgForm>('form');
 	faInfo = faInfo;
 	faMinus = faMinus;
 	faPlus = faPlus;
@@ -205,7 +205,7 @@ export class RestaurantComponent implements OnInit {
 			fromHour: null,
 			toHour: null,
 		}));
-		this.form?.resetForm();
+		this.form()?.resetForm();
 		this.restaurantForm.reset();
 	}
 

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy, inject, input, output, viewChild } from '@angular/core';
 import { UntypedFormBuilder, NgForm, Validators, ReactiveFormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -43,11 +43,11 @@ export class EmployeeInfoComponent {
 	private calendar = inject(NgbCalendar);
 	private employeeService = inject(EmployeeService);
 
-	@ViewChild('eventForm', { static: false }) private eventForm: any;
-	@ViewChild('calendar') calendarComponent!: FullCalendarComponent;
-	@ViewChild('form') form!: NgForm;
-	@Input() restaurants!: RestaurantShortInfo[];
-	@Input() workstations!: WorkstationListView[];
+	private readonly eventForm = viewChild<any>('eventForm');
+	readonly calendarComponent = viewChild.required<FullCalendarComponent>('calendar');
+	readonly form = viewChild.required<NgForm>('form');
+	readonly restaurants = input.required<RestaurantShortInfo[]>();
+	readonly workstations = input.required<WorkstationListView[]>();
 	@Input() set employeeId(value: any) {
 		this._employeeId = value;
 
@@ -71,12 +71,12 @@ export class EmployeeInfoComponent {
 			);
 		} else {
 			setTimeout(() => {
-				this.form.resetForm();
+				this.form().resetForm();
 				this.employeeForm.patchValue({ active: true });
 			}, 100);
 		}
 	}
-	@Output() closeEmployeeDetails = new EventEmitter<void>();
+	readonly closeEmployeeDetails = output<void>();
 	faUserCircle = faUserCircle;
 	faXmark = faXmark;
 	_employeeId!: any;
@@ -183,7 +183,7 @@ export class EmployeeInfoComponent {
 
 	private openShiftDialog() {
 		this.scheduleErrors.clear();
-		this.modalService.open(this.eventForm, {});
+		this.modalService.open(this.eventForm(), {});
 	}
 
 	onScheduleFormSubmit(modal: any, scheduleId?: number) {
@@ -296,7 +296,7 @@ export class EmployeeInfoComponent {
 
 		this.employeeService.removeEmployeeSchedule(id).subscribe(
 			() => {
-				this.calendarComponent.getApi().getEventById(id)?.remove();
+				this.calendarComponent().getApi().getEventById(id)?.remove();
 
 				const events = this.calendarOptions.events as any[];
 				const index = events.indexOf(events.filter((el) => el.id === id)[0], 0);
@@ -312,7 +312,7 @@ export class EmployeeInfoComponent {
 
 	editEvent(htmlElement: any) {
 		const id = htmlElement.id.split('-')[1];
-		const event = this.calendarComponent.getApi().getEventById(id);
+		const event = this.calendarComponent().getApi().getEventById(id);
 
 		if (event?.start) {
 			const startDate: NgbDateStruct = {

@@ -1,4 +1,4 @@
-@for (dish of dishes; track dish.id; let i = $index) {
+@for (dish of dishes(); track dish.id; let i = $index) {
 	<div id="dish-{{ i }}" class="row m-0 py-4 border-bottom">
 		<div class="col-md-4">
 			<img class="img-fluid" [src]="dish.imageUrl" alt="dish" />

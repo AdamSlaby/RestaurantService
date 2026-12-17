@@ -6,9 +6,9 @@ import {
 	HostListener,
 	OnDestroy,
 	OnInit,
-	ViewChild,
 	ChangeDetectionStrategy,
 	inject,
+	viewChild,
 } from '@angular/core';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -73,7 +73,7 @@ export class MainNavComponent implements OnInit, AfterViewInit, OnDestroy {
 	private pageNavigation = inject(PageNavigation);
 
 	private readonly subscriptions = new Subscription();
-	@ViewChild('menu') private menu?: ElementRef<HTMLUListElement>;
+	private readonly menu = viewChild<ElementRef<HTMLUListElement>>('menu');
 	faBars = faBars;
 	faXmark = faXmark;
 	faArrowRightFromBracket = faArrowRightFromBracket;
@@ -182,7 +182,7 @@ export class MainNavComponent implements OnInit, AfterViewInit, OnDestroy {
 
 	private setMaxNavWidth() {
 		setTimeout(() => {
-			const ul = this.menu?.nativeElement;
+			const ul = this.menu()?.nativeElement;
 			let maxWidth = 0;
 
 			if (ul) {

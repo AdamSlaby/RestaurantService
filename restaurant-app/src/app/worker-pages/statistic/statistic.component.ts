@@ -8,6 +8,7 @@ import {
 	OnInit,
 	ChangeDetectionStrategy,
 	inject,
+	input,
 } from '@angular/core';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
@@ -54,9 +55,9 @@ export class StatisticComponent implements OnInit, AfterViewInit, OnDestroy {
 		this.generateChart(this._chartName);
 	}
 
-	@Input() periodOption!: boolean;
-	@Input() chartTypeOption!: boolean;
-	@Input() orderTypeOption!: boolean;
+	readonly periodOption = input.required<boolean>();
+	readonly chartTypeOption = input.required<boolean>();
+	readonly orderTypeOption = input.required<boolean>();
 
 	@Input() set defaultChartType(value: ChartType) {
 		if (value !== null) {
@@ -143,7 +144,7 @@ export class StatisticComponent implements OnInit, AfterViewInit, OnDestroy {
 			period: this.chartOptionsValues.period,
 			placeId: chosenRestaurantId(),
 			chartName: chartName,
-			orderType: this.orderTypeOption ? this.chartOptionsValues.orderType : OrderType.ALL,
+			orderType: this.orderTypeOption() ? this.chartOptionsValues.orderType : OrderType.ALL,
 		};
 
 		this.statisticService.getStatistics(options).subscribe(

@@ -1,14 +1,5 @@
 import { KeyValuePipe } from '@angular/common';
-import {
-	Component,
-	EventEmitter,
-	Input,
-	OnInit,
-	Output,
-	ViewChild,
-	ChangeDetectionStrategy,
-	inject,
-} from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy, inject, output, ViewChild } from '@angular/core';
 import { UntypedFormBuilder, NgForm, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -45,8 +36,8 @@ export class InvoiceFormComponent implements OnInit {
 	private unitService = inject(UnitService);
 
 	@ViewChild('form') form!: NgForm;
-	@Output() closeInvoiceDetails = new EventEmitter<void>();
-	@Output() saved = new EventEmitter<void>();
+	readonly closeInvoiceDetails = output<void>();
+	readonly saved = output<void>();
 
 	@Input() set invoiceNr(value: string) {
 		this._invoiceNr = value;

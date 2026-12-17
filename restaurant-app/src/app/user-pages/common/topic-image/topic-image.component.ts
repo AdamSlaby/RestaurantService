@@ -1,4 +1,4 @@
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, input } from '@angular/core';
 
 @Component({
 	selector: 'app-topic-image',
@@ -7,7 +7,7 @@ import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 	changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class TopicImageComponent {
-	@Input() urlImage!: string;
-	@Input() minHeight!: number;
-	@Input() content!: string;
+	readonly urlImage = input.required<string>();
+	readonly minHeight = input.required<number>();
+	readonly content = input.required<string>();
 }

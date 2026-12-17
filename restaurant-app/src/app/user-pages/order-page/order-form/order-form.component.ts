@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { AfterViewInit, Component, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
+import { AfterViewInit, Component, OnInit, ChangeDetectionStrategy, inject, viewChild } from '@angular/core';
 import { UntypedFormBuilder, FormGroupDirective, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
@@ -48,7 +48,7 @@ export class OrderFormComponent implements OnInit, AfterViewInit {
 	errors: Map<string, string> = new Map<string, string>();
 	paymentError: string | null = null;
 	acceptedOrderId: number | null = null;
-	@ViewChild(FormGroupDirective) formDirective!: FormGroupDirective;
+	readonly formDirective = viewChild.required(FormGroupDirective);
 	faMoneyBill1Wave = faMoneyBill1Wave;
 	payment = PaymentMethod;
 	faCreditCard = faCreditCard;
@@ -157,7 +157,7 @@ export class OrderFormComponent implements OnInit, AfterViewInit {
 				} else {
 					this.acceptedOrderId = data;
 					this.basketService.addOrders(new Map());
-					this.formDirective.resetForm({
+					this.formDirective().resetForm({
 						firstName: '',
 						surname: '',
 						email: '',

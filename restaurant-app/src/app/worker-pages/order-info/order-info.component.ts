@@ -1,14 +1,5 @@
 import { CurrencyPipe } from '@angular/common';
-import {
-	Component,
-	EventEmitter,
-	Input,
-	OnInit,
-	Output,
-	ViewChild,
-	ChangeDetectionStrategy,
-	inject,
-} from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy, inject, output, ViewChild } from '@angular/core';
 import { UntypedFormBuilder, NgForm, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -46,8 +37,8 @@ export class OrderInfoComponent implements OnInit {
 
 	@ViewChild('form') onlineForm!: NgForm;
 	@ViewChild('form2') restaurantForm!: NgForm;
-	@Output() closeOrderDetails = new EventEmitter<void>();
-	@Output() saved = new EventEmitter<void>();
+	readonly closeOrderDetails = output<void>();
+	readonly saved = output<void>();
 	@Input() set orderInfo(value: OrderShortInfo | any) {
 		this._orderInfo = null;
 		this.disabled = false;

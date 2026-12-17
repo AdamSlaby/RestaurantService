@@ -1,4 +1,4 @@
-import { Directive, EventEmitter, Input, Output } from '@angular/core';
+import { Directive, Input, input, output } from '@angular/core';
 
 import { SortDirection } from '../model/sort-direction';
 import { SortEvent } from '../model/sort-event';
@@ -17,9 +17,9 @@ import { SortEvent } from '../model/sort-event';
 })
 export class NgbdSortableHeaderDirective {
 	sortDirection = SortDirection;
-	@Input() sortable = '';
+	readonly sortable = input('');
 	@Input() direction: SortDirection = SortDirection.EMPTY;
-	@Output() sort = new EventEmitter<SortEvent>();
+	readonly sort = output<SortEvent>();
 
 	get ariaSort(): string {
 		switch (this.direction) {
@@ -34,7 +34,7 @@ export class NgbdSortableHeaderDirective {
 
 	rotate() {
 		this.direction = this.changeDirection();
-		this.sort.emit({ column: this.sortable, direction: this.direction });
+		this.sort.emit({ column: this.sortable(), direction: this.direction });
 	}
 
 	changeDirection(): SortDirection {

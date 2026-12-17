@@ -1,12 +1,4 @@
-import {
-	ChangeDetectorRef,
-	Component,
-	OnInit,
-	QueryList,
-	ViewChildren,
-	ChangeDetectionStrategy,
-	inject,
-} from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy, inject, viewChildren } from '@angular/core';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -47,7 +39,7 @@ export class EmployeesPageComponent implements OnInit {
 	private restaurantService = inject(RestaurantService);
 	private employeeService = inject(EmployeeService);
 
-	@ViewChildren(NgbdSortableHeaderDirective) headers!: QueryList<NgbdSortableHeaderDirective>;
+	readonly headers = viewChildren(NgbdSortableHeaderDirective);
 	faEye = faEye;
 	faPenToSquare = faPenToSquare;
 	faXmark = faXmark;
@@ -137,8 +129,8 @@ export class EmployeesPageComponent implements OnInit {
 	}
 
 	onSort(event: SortEvent) {
-		this.headers
-			.filter((header) => header.sortable !== event.column)
+		this.headers()
+			.filter((header) => header.sortable() !== event.column)
 			.forEach((header) => (header.direction = SortDirection.EMPTY));
 		this.sortEvent = event;
 
@@ -179,7 +171,7 @@ export class EmployeesPageComponent implements OnInit {
 		this.pageNr = 1;
 		this.previousPage = 1;
 		this.sortEvent = null;
-		this.headers.forEach((header) => (header.direction = SortDirection.EMPTY));
+		this.headers().forEach((header) => (header.direction = SortDirection.EMPTY));
 
 		const filters = this.filters;
 

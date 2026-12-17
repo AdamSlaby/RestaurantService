@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { AfterViewInit, Component, OnInit, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
+import { AfterViewInit, Component, OnInit, ChangeDetectionStrategy, inject, viewChild } from '@angular/core';
 import { UntypedFormBuilder, FormGroupDirective, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
@@ -29,7 +29,7 @@ export class CustomerReservationComponent implements OnInit, AfterViewInit {
 	faClock = faClock;
 	isSuccessful = false;
 	errors: Map<string, string> = new Map<string, string>();
-	@ViewChild(FormGroupDirective) formDirective!: FormGroupDirective;
+	readonly formDirective = viewChild.required(FormGroupDirective);
 	customerForm = this.fb.group({
 		firstName: ['', [Validators.required, Validators.pattern(RegexPattern.NAME)]],
 		surname: ['', [Validators.required, Validators.pattern(RegexPattern.SURNAME)]],
@@ -96,7 +96,7 @@ export class CustomerReservationComponent implements OnInit, AfterViewInit {
 			() => {
 				this.loading = false;
 				this.isSuccessful = true;
-				this.formDirective.resetForm({ firstName: '', surname: '', email: '', phoneNumber: '' });
+				this.formDirective().resetForm({ firstName: '', surname: '', email: '', phoneNumber: '' });
 			},
 			(error) => {
 				this.errors = new Map(
