@@ -1,4 +1,4 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 
 import { Observable } from 'rxjs';
@@ -18,20 +18,14 @@ export class TypeService {
 	private UPDATE_TYPE = `${this.COMMON_URL}/`;
 
 	getAllTypes(): Observable<Type[]> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.get<Type[]>(this.GET_ALL_TYPES, { headers });
+		return this.http.get<Type[]>(this.GET_ALL_TYPES);
 	}
 
 	addType(type: string): Observable<Type> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.post<Type>(this.ADD_TYPE, type, { headers });
+		return this.http.post<Type>(this.ADD_TYPE, type);
 	}
 
 	updateType(type: string, typeId: number): Observable<Type> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.put<Type>(this.UPDATE_TYPE + typeId, type, { headers });
+		return this.http.put<Type>(this.UPDATE_TYPE + typeId, type);
 	}
 }

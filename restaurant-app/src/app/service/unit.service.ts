@@ -1,4 +1,4 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 
 import { Observable } from 'rxjs';
@@ -19,14 +19,10 @@ export class UnitService {
 	private GET_ALL_INVOICE_UNITS = `${this.INVOICE_COMMON_URL}/`;
 
 	getAllUnits(): Observable<Unit[]> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.get<Unit[]>(this.GET_ALL_UNITS, { headers });
+		return this.http.get<Unit[]>(this.GET_ALL_UNITS);
 	}
 
 	getAllInvoiceUnits(): Observable<Unit[]> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.get<Unit[]>(this.GET_ALL_INVOICE_UNITS, { headers });
+		return this.http.get<Unit[]>(this.GET_ALL_INVOICE_UNITS);
 	}
 }

@@ -1,8 +1,9 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 
 import { Observable } from 'rxjs';
 
+import { publicRequest } from '../interceptor/public-request';
 import { Dish } from '../model/dish/dish';
 import { DishOrderView } from '../model/dish/dish-order-view';
 import { MealMenu } from '../model/meal/meal-menu';
@@ -24,28 +25,22 @@ export class MenuService {
 	private REMOVE_MEAL_FROM_MENU = `${this.COMMON_URL}/`;
 
 	getDishesFromMenu(): Observable<Dish[]> {
-		return this.http.get<Dish[]>(this.GET_DISHES_FROM_MENU);
+		return this.http.get<Dish[]>(this.GET_DISHES_FROM_MENU, { context: publicRequest() });
 	}
 
 	getDisheOrderViewsFromMenu(): Observable<DishOrderView[]> {
-		return this.http.get<DishOrderView[]>(this.GET_DISH_ORDER_VIEWS_FROM_MENU);
+		return this.http.get<DishOrderView[]>(this.GET_DISH_ORDER_VIEWS_FROM_MENU, { context: publicRequest() });
 	}
 
 	getAllMenus(): Observable<MenuView[]> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.get<MenuView[]>(this.GET_ALL_MENUS, { headers });
+		return this.http.get<MenuView[]>(this.GET_ALL_MENUS);
 	}
 
 	addMealToMenu(mealMenu: MealMenu): Observable<MealShortView> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.post<MealShortView>(this.ADD_MEAL_TO_MENU, mealMenu, { headers });
+		return this.http.post<MealShortView>(this.ADD_MEAL_TO_MENU, mealMenu);
 	}
 
 	removeMealFromMenu(menuId: number, mealId: number): Observable<any> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.delete<any>(this.REMOVE_MEAL_FROM_MENU + menuId + '?meal=' + mealId, { headers });
+		return this.http.delete<any>(this.REMOVE_MEAL_FROM_MENU + menuId + '?meal=' + mealId);
 	}
 }

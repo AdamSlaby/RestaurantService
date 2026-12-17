@@ -1,8 +1,9 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 
 import { Observable } from 'rxjs';
 
+import { publicRequest } from '../interceptor/public-request';
 import { ActiveOrder } from '../model/order/active-order';
 import { OnlineOrder } from '../model/order/online-order';
 import { OrderFilters } from '../model/order/order-filters';
@@ -28,49 +29,36 @@ export class OrderService {
 	private COMPLETE_ONLINE_ORDER = `${this.COMMON_URL}/online/`;
 
 	getOrderList(filters: OrderFilters): Observable<OrderListView> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.post<OrderListView>(this.GET_ORDER_LIST, filters, { headers });
+		return this.http.post<OrderListView>(this.GET_ORDER_LIST, filters);
 	}
 
 	getOrderInfo(orderId: number, type: string): Observable<OrdersInfo> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.get<OrdersInfo>(this.GET_ORDER_INFO + orderId + '?type=' + type, { headers });
+		return this.http.get<OrdersInfo>(this.GET_ORDER_INFO + orderId + '?type=' + type);
 	}
 
 	getActiveOrders(restaurantId: any): Observable<ActiveOrder[]> {
 		const path = restaurantId ? this.GET_ACTIVE_ORDERS + '?rId=' + restaurantId : this.GET_ACTIVE_ORDERS;
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
 
-		return this.http.get<ActiveOrder[]>(path, { headers });
+		return this.http.get<ActiveOrder[]>(path);
 	}
 
 	addRestaurantOrder(order: RestaurantOrder): Observable<any> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.post<any>(this.ADD_RESTAURANT_ORDER, order, { headers });
+		return this.http.post<any>(this.ADD_RESTAURANT_ORDER, order);
 	}
 
 	reserveOrder(order: OnlineOrder): Observable<number> {
-		return this.http.post<number>(this.RESERVE_ORDER, order);
+		return this.http.post<number>(this.RESERVE_ORDER, order, { context: publicRequest() });
 	}
 
 	updateRestaurantOrder(orderId: number, order: RestaurantOrder): Observable<any> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.patch<any>(this.UPDATE_RESTAURANT_ORDER + orderId, order, { headers });
+		return this.http.patch<any>(this.UPDATE_RESTAURANT_ORDER + orderId, order);
 	}
 
 	completeRestaurantOrder(orderId: number): Observable<any> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.patch<any>(this.COMPLETE_RESTAURANT_ORDER + orderId, orderId, { headers });
+		return this.http.patch<any>(this.COMPLETE_RESTAURANT_ORDER + orderId, orderId);
 	}
 
 	completeOnlineOrder(orderId: number): Observable<any> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.patch<any>(this.COMPLETE_ONLINE_ORDER + orderId, orderId, { headers });
+		return this.http.patch<any>(this.COMPLETE_ONLINE_ORDER + orderId, orderId);
 	}
 }

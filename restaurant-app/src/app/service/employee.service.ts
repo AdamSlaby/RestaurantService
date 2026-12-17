@@ -1,8 +1,9 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 
 import { Observable } from 'rxjs';
 
+import { publicRequest } from '../interceptor/public-request';
 import { Credentials } from '../model/credentials';
 import { Employee } from '../model/employee/employee';
 import { EmployeeFilters } from '../model/employee/employee-filters';
@@ -37,69 +38,50 @@ export class EmployeeService {
 	private GET_WORKSTATIONS = `${this.COMMON_URL}/workstation`;
 
 	getEmployees(filter: EmployeeFilters): Observable<EmployeeListView> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.post<EmployeeListView>(this.GET_EMPLOYEES, filter, { headers });
+		return this.http.post<EmployeeListView>(this.GET_EMPLOYEES, filter);
 	}
 
 	getEmployeeInfo(employeeId: any): Observable<EmployeeInfo> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.get<EmployeeInfo>(this.GET_EMPLOYEE_INFO + employeeId, { headers });
+		return this.http.get<EmployeeInfo>(this.GET_EMPLOYEE_INFO + employeeId);
 	}
 
 	addScheduleForEmployee(schedule: Schedule): Observable<ScheduleInfo> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.post<ScheduleInfo>(this.ADD_SCHEDULE_FOR_EMPLOYEE, schedule, { headers });
+		return this.http.post<ScheduleInfo>(this.ADD_SCHEDULE_FOR_EMPLOYEE, schedule);
 	}
 
 	login(credentials: Credentials): Observable<LoginResponse> {
-		return this.http.post<LoginResponse>(this.LOGIN, credentials);
+		return this.http.post<LoginResponse>(this.LOGIN, credentials, { context: publicRequest() });
 	}
 
 	logout(): Observable<any> {
 		const logoutRequest: LogoutRequest = {
 			refreshToken: this.session.refreshToken(),
 		};
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
 
-		return this.http.post<any>(this.LOGOUT, logoutRequest, { headers });
+		return this.http.post<any>(this.LOGOUT, logoutRequest);
 	}
 
 	addEmployee(employee: Employee): Observable<Credentials> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.post<Credentials>(this.ADD_EMPLOYEE, employee, { headers });
+		return this.http.post<Credentials>(this.ADD_EMPLOYEE, employee);
 	}
 
 	updateEmployeeSchedule(schedule: ScheduleInfo): Observable<ScheduleInfo> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.put<ScheduleInfo>(this.UPDATE_EMPLOYEE_SCHEDULE, schedule, { headers });
+		return this.http.put<ScheduleInfo>(this.UPDATE_EMPLOYEE_SCHEDULE, schedule);
 	}
 
 	updateEmployee(employee: Employee, employeeId: number): Observable<any> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.put<any>(this.UPDATE_EMPLOYEE + employeeId, employee, { headers });
+		return this.http.put<any>(this.UPDATE_EMPLOYEE + employeeId, employee);
 	}
 
 	dismissEmployee(employeeId: number): Observable<any> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.delete<any>(this.DISMISS_EMPLOYEE + employeeId, { headers });
+		return this.http.delete<any>(this.DISMISS_EMPLOYEE + employeeId);
 	}
 
 	removeEmployeeSchedule(scheduleId: number): Observable<any> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.delete<any>(this.REMOVE_EMPLOYEE_SCHEDULE + scheduleId, { headers });
+		return this.http.delete<any>(this.REMOVE_EMPLOYEE_SCHEDULE + scheduleId);
 	}
 
 	getWorkstations(): Observable<WorkstationListView[]> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.get<WorkstationListView[]>(this.GET_WORKSTATIONS, { headers });
+		return this.http.get<WorkstationListView[]>(this.GET_WORKSTATIONS);
 	}
 }

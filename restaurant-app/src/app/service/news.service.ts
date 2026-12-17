@@ -1,8 +1,9 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 
 import { Observable } from 'rxjs';
 
+import { publicRequest } from '../interceptor/public-request';
 import { News } from '../model/news/news';
 import { NewsFilters } from '../model/news/news-filters';
 import { NewsInfo } from '../model/news/news-info';
@@ -25,40 +26,30 @@ export class NewsService {
 	private DELETE_NEWS = `${this.COMMON_URL}/`;
 
 	getNewsInfo(newsId: number): Observable<NewsInfo> {
-		return this.http.get<NewsInfo>(this.GET_NEWS_INFO + newsId);
+		return this.http.get<NewsInfo>(this.GET_NEWS_INFO + newsId, { context: publicRequest() });
 	}
 
 	getNewsClientList(pageNr: number): Observable<NewsInfo[]> {
-		return this.http.get<NewsInfo[]>(this.GET_NEWS_CLIENT + '?pageNr=' + pageNr);
+		return this.http.get<NewsInfo[]>(this.GET_NEWS_CLIENT + '?pageNr=' + pageNr, { context: publicRequest() });
 	}
 
 	getNews(newsId: number): Observable<News> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.get<News>(this.GET_NEWS + newsId, { headers });
+		return this.http.get<News>(this.GET_NEWS + newsId);
 	}
 
 	getNewsList(filters: NewsFilters): Observable<NewsListView> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.post<NewsListView>(this.GET_NEWS_LIST, filters, { headers });
+		return this.http.post<NewsListView>(this.GET_NEWS_LIST, filters);
 	}
 
 	addNews(data: FormData): Observable<any> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.post<any>(this.ADD_NEWS, data, { headers });
+		return this.http.post<any>(this.ADD_NEWS, data);
 	}
 
 	patchNews(data: FormData, newsId: number): Observable<any> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.patch<any>(this.PATCH_NEWS + newsId, data, { headers });
+		return this.http.patch<any>(this.PATCH_NEWS + newsId, data);
 	}
 
 	deleteNews(newsId: number): Observable<any> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.delete<any>(this.DELETE_NEWS + newsId, { headers });
+		return this.http.delete<any>(this.DELETE_NEWS + newsId);
 	}
 }

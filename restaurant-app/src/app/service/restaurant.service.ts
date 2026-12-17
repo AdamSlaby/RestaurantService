@@ -1,8 +1,9 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 
 import { Observable, Subject } from 'rxjs';
 
+import { publicRequest } from '../interceptor/public-request';
 import { Restaurant } from '../model/restaurant/restaurant';
 import { RestaurantInfo } from '../model/restaurant/restaurant-info';
 import { RestaurantShortInfo } from '../model/restaurant/restaurant-short-info';
@@ -29,55 +30,42 @@ export class RestaurantService {
 	readonly restaurantsChanged = new Subject<void>();
 
 	getRestaurantInfo(restaurantId: any): Observable<RestaurantInfo> {
-		return this.http.get<RestaurantInfo>(this.GET_RESTAURANT_INFO + restaurantId);
+		return this.http.get<RestaurantInfo>(this.GET_RESTAURANT_INFO + restaurantId, { context: publicRequest() });
 	}
 
 	getRestaurantShortInfo(restaurantId: any): Observable<RestaurantShortInfo> {
-		return this.http.get<RestaurantShortInfo>(this.GET_RESTAURANT_SHORT_INFO + restaurantId);
-	}
-
-	getTable(seatsNr: number, restaurantId: any): Observable<Table> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.get<Table>(this.GET_TABLE + '?seats=' + seatsNr + '&restaurantId=' + restaurantId, {
-			headers,
+		return this.http.get<RestaurantShortInfo>(this.GET_RESTAURANT_SHORT_INFO + restaurantId, {
+			context: publicRequest(),
 		});
 	}
 
-	getAllTables(restaurantId: any): Observable<number[]> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
+	getTable(seatsNr: number, restaurantId: any): Observable<Table> {
+		return this.http.get<Table>(this.GET_TABLE + '?seats=' + seatsNr + '&restaurantId=' + restaurantId);
+	}
 
-		return this.http.get<number[]>(this.GET_ALL_TABLES + restaurantId, { headers });
+	getAllTables(restaurantId: any): Observable<number[]> {
+		return this.http.get<number[]>(this.GET_ALL_TABLES + restaurantId);
 	}
 
 	getRestaurant(restaurantId: any): Observable<Restaurant> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.get<Restaurant>(this.GET_RESTAURANT + restaurantId, { headers });
+		return this.http.get<Restaurant>(this.GET_RESTAURANT + restaurantId);
 	}
 
 	getAllRestaurants(): Observable<RestaurantShortInfo[]> {
-		return this.http.get<RestaurantShortInfo[]>(this.GET_ALL_RESTAURANTS);
+		return this.http.get<RestaurantShortInfo[]>(this.GET_ALL_RESTAURANTS, { context: publicRequest() });
 	}
 
 	addRestaurant(restaurant: Restaurant): Observable<any> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.post<any>(this.ADD_RESTAURANT, restaurant, { headers });
+		return this.http.post<any>(this.ADD_RESTAURANT, restaurant);
 	}
 
 	updateRestaurant(restaurant: Restaurant, restaurantId: any): Observable<any> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.put<any>(this.UPDATE_RESTAURANT + restaurantId, restaurant, { headers });
+		return this.http.put<any>(this.UPDATE_RESTAURANT + restaurantId, restaurant);
 	}
 
 	removeRestaurantTable(restaurantId: any, tableId: number): Observable<any> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
 		return this.http.delete<any>(
 			this.REMOVE_RESTAURANT_TABLE + '?tableId=' + tableId + '&restaurantId=' + restaurantId,
-			{ headers },
 		);
 	}
 }

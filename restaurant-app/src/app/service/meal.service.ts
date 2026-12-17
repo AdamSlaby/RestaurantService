@@ -1,8 +1,9 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 
 import { Observable } from 'rxjs';
 
+import { publicRequest } from '../interceptor/public-request';
 import { Dish } from '../model/dish/dish';
 import { DishListView } from '../model/dish/dish-list-view';
 import { MealFilters } from '../model/meal/meal-filters';
@@ -28,46 +29,34 @@ export class MealService {
 	private VALIDATE_ORDER = `${this.COMMON_URL}/valid/`;
 
 	getMealInfo(mealId: number): Observable<MealInfo> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.get<MealInfo>(this.GET_MEAL_INFO + mealId, { headers });
+		return this.http.get<MealInfo>(this.GET_MEAL_INFO + mealId);
 	}
 
 	getMeals(filters: MealFilters): Observable<MealListView> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.post<MealListView>(this.GET_MEALS, filters, { headers });
+		return this.http.post<MealListView>(this.GET_MEALS, filters);
 	}
 
 	getAllMeals(): Observable<DishListView[]> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.get<DishListView[]>(this.GET_ALL_MEALS, { headers });
+		return this.http.get<DishListView[]>(this.GET_ALL_MEALS);
 	}
 
 	getBestMeals(): Observable<Dish[]> {
-		return this.http.get<Dish[]>(this.GET_BEST_MEALS);
+		return this.http.get<Dish[]>(this.GET_BEST_MEALS, { context: publicRequest() });
 	}
 
 	addMeal(meal: FormData): Observable<any> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.post<any>(this.ADD_MEAL, meal, { headers });
+		return this.http.post<any>(this.ADD_MEAL, meal);
 	}
 
 	updateMeal(meal: FormData, mealId: number): Observable<any> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.patch<any>(this.UPDATE_MEAL + mealId, meal, { headers });
+		return this.http.patch<any>(this.UPDATE_MEAL + mealId, meal);
 	}
 
 	deleteMeal(mealId: number): Observable<any> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.delete<any>(this.DELETE_MEAL + mealId, { headers });
+		return this.http.delete<any>(this.DELETE_MEAL + mealId);
 	}
 
 	validateOrder(restaurantId: any, order: Order): Observable<any> {
-		return this.http.post<any>(this.VALIDATE_ORDER + restaurantId, order);
+		return this.http.post<any>(this.VALIDATE_ORDER + restaurantId, order, { context: publicRequest() });
 	}
 }

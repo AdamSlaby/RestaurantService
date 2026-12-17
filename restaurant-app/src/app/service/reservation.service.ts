@@ -1,8 +1,9 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 
 import { Observable } from 'rxjs';
 
+import { publicRequest } from '../interceptor/public-request';
 import { AvailableHour } from '../model/reservation/available-hours';
 import { Reservation } from '../model/reservation/reservation';
 import { ReservationInfo } from '../model/reservation/reservation-info';
@@ -23,22 +24,15 @@ export class ReservationService {
 	private DELETE_RESERVATION = `${this.COMMON_URL}/`;
 
 	getReservationInfo(reservationId: number): Observable<ReservationInfo> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.get<ReservationInfo>(this.GET_RESERVATION_INFO + reservationId, { headers });
+		return this.http.get<ReservationInfo>(this.GET_RESERVATION_INFO + reservationId);
 	}
 
 	getReservations(date: Date, restaurantId: any): Observable<ReservationShortInfo[]> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
 		if (!restaurantId) {
-			return this.http.get<ReservationShortInfo[]>(this.GET_RESERVATIONS + `?date=${date.toISOString()}`, {
-				headers,
-			});
+			return this.http.get<ReservationShortInfo[]>(this.GET_RESERVATIONS + `?date=${date.toISOString()}`);
 		} else {
 			return this.http.get<ReservationShortInfo[]>(
 				this.GET_RESERVATIONS + `?date=${date.toISOString()}&restaurant=${restaurantId}`,
-				{ headers },
 			);
 		}
 	}
@@ -46,16 +40,15 @@ export class ReservationService {
 	getAvailableHours(date: Date, peopleNr: number, restaurantId: any): Observable<AvailableHour[]> {
 		return this.http.get<AvailableHour[]>(
 			this.GET_AVAILABLE_HOURS + `?date=${date.toISOString()}&people=${peopleNr}&restaurant=${restaurantId}`,
+			{ context: publicRequest() },
 		);
 	}
 
 	addReservation(reservation: Reservation): Observable<any> {
-		return this.http.post<any>(this.ADD_RESERVATION, reservation);
+		return this.http.post<any>(this.ADD_RESERVATION, reservation, { context: publicRequest() });
 	}
 
 	deleteReservation(reservationId: number): Observable<any> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.delete<any>(this.DELETE_RESERVATION + reservationId, { headers });
+		return this.http.delete<any>(this.DELETE_RESERVATION + reservationId);
 	}
 }

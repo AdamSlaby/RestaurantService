@@ -1,4 +1,4 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 
 import { Observable } from 'rxjs';
@@ -19,20 +19,14 @@ export class SupplyService {
 	private UPDATE_SUPPLY = `${this.COMMON_URL}/`;
 
 	getAllSupplies(restaurantId: any): Observable<SupplyInfo[]> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.get<SupplyInfo[]>(this.GET_ALL_SUPPLIES + restaurantId, { headers });
+		return this.http.get<SupplyInfo[]>(this.GET_ALL_SUPPLIES + restaurantId);
 	}
 
 	addSupply(supply: NewSupply): Observable<SupplyInfo> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.post<SupplyInfo>(this.ADD_SUPPLY, supply, { headers });
+		return this.http.post<SupplyInfo>(this.ADD_SUPPLY, supply);
 	}
 
 	updateSupply(supply: SupplyInfo): Observable<any> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.put<any>(this.UPDATE_SUPPLY, supply, { headers });
+		return this.http.put<any>(this.UPDATE_SUPPLY, supply);
 	}
 }

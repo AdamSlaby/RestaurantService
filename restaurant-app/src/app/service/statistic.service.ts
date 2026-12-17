@@ -1,4 +1,4 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 
 import { Observable } from 'rxjs';
@@ -22,51 +22,44 @@ export class StatisticService {
 	private GET_STATISTICS = `${this.COMMON_URL}/`;
 
 	getTodayIncome(restaurantId: any): Observable<number> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
 		const path = restaurantId ? this.GET_TODAY_INCOME + '?rId=' + restaurantId : this.GET_TODAY_INCOME;
 
-		return this.http.get<number>(path, { headers });
+		return this.http.get<number>(path);
 	}
 
 	getTodayDeliveredOrdersAmount(restaurantId: any): Observable<number> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
 		const path = restaurantId
 			? this.GET_TODAY_DELIVERED_ORDERS_AMOUNT + '?rId=' + restaurantId
 			: this.GET_TODAY_DELIVERED_ORDERS_AMOUNT;
 
-		return this.http.get<number>(path, { headers });
+		return this.http.get<number>(path);
 	}
 
 	getTodayDeliveredMealsAmount(restaurantId: any): Observable<number> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
 		const path = restaurantId
 			? this.GET_TODAY_DELIVERED_MEALS_AMOUNT + '?rId=' + restaurantId
 			: this.GET_TODAY_DELIVERED_MEALS_AMOUNT;
 
-		return this.http.get<number>(path, { headers });
+		return this.http.get<number>(path);
 	}
 
 	getActiveOrdersAmount(restaurantId: any): Observable<number> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
 		const path = restaurantId
 			? this.GET_ACTIVE_ORDERS_AMOUNT + '?rId=' + restaurantId
 			: this.GET_ACTIVE_ORDERS_AMOUNT;
 
-		return this.http.get<number>(path, { headers });
+		return this.http.get<number>(path);
 	}
 
 	getOrderAmountFromHours(restaurantId: any): Observable<Chart> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
 		const path = restaurantId
 			? this.GET_ORDER_AMOUNT_FROM_HOURS + '?rId=' + restaurantId
 			: this.GET_ORDER_AMOUNT_FROM_HOURS;
 
-		return this.http.get<Chart>(path, { headers });
+		return this.http.get<Chart>(path);
 	}
 
 	getStatistics(options: GenerateChartOptions): Observable<Chart> {
-		const headers = new HttpHeaders({ Authorization: 'Bearer ' + localStorage.getItem('accessToken') });
-
-		return this.http.post<Chart>(this.GET_STATISTICS, options, { headers });
+		return this.http.post<Chart>(this.GET_STATISTICS, options);
 	}
 }

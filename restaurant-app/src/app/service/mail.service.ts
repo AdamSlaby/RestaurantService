@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 
 import { Observable } from 'rxjs';
 
+import { publicRequest } from '../interceptor/public-request';
 import { MailInfo } from '../model/mail-info';
 import { API_URL } from './api-url';
 
@@ -16,6 +17,6 @@ export class MailService {
 	private SEND_MAIL = `${this.COMMON_URL}/`;
 
 	sendMail(mailInfo: MailInfo): Observable<any> {
-		return this.http.post<any>(this.SEND_MAIL, mailInfo);
+		return this.http.post<any>(this.SEND_MAIL, mailInfo, { context: publicRequest() });
 	}
 }

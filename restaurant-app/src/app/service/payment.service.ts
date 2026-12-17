@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 
 import { Observable } from 'rxjs';
 
+import { publicRequest } from '../interceptor/public-request';
 import { API_URL } from './api-url';
 
 @Injectable({
@@ -16,10 +17,10 @@ export class PaymentService {
 	private PAY_PAYU = `${this.COMMON_URL}/payu/`;
 
 	payPayPal(orderId: number): Observable<any> {
-		return this.http.get(this.PAY_PAYPAL + orderId, { responseType: 'text' });
+		return this.http.get(this.PAY_PAYPAL + orderId, { responseType: 'text', context: publicRequest() });
 	}
 
 	payPayU(orderId: number): Observable<any> {
-		return this.http.get(this.PAY_PAYU + orderId, { responseType: 'text' });
+		return this.http.get(this.PAY_PAYU + orderId, { responseType: 'text', context: publicRequest() });
 	}
 }
