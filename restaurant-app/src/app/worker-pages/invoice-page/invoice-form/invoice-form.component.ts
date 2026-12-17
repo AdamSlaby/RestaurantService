@@ -294,7 +294,7 @@ export class InvoiceFormComponent implements OnInit {
 
 		if (goods) {
 			const good = goods[index] as GoodView;
-			const rate = good ? TAX_RATES[good.taxType] : undefined;
+			const rate = good?.taxType ? TAX_RATES[good.taxType] : undefined;
 
 			if (rate !== undefined && typeof good.netPrice === 'number') {
 				good.taxPrice = Math.round(good.netPrice * rate * 100) / 100;

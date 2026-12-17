@@ -10,8 +10,8 @@ export interface EmployeeInfo {
 	accountNr: string;
 	salary: number;
 	active: boolean;
-	employmentDate: Date | any;
-	dismissalDate: any;
+	employmentDate: string;
+	dismissalDate: string | null;
 	address: Address;
 	restaurantInfo: RestaurantShortInfo;
 	schedulesInfo: ScheduleInfo[];

@@ -10,7 +10,7 @@ export interface Employee {
 	accountNr: string;
 	salary: number;
 	active: boolean;
-	employmentDate: Date | any;
-	dismissalDate: Date | any;
+	employmentDate: Date | null;
+	dismissalDate: Date | null;
 	address: Address;
 }

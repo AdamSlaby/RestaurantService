@@ -13,6 +13,7 @@ import { LoginResponse } from '../model/login-response';
 import { LogoutRequest } from '../model/logout-request';
 import { Schedule } from '../model/schedule/schedule';
 import { ScheduleInfo } from '../model/schedule/schedule-info';
+import { ScheduleUpdate } from '../model/schedule/schedule-update';
 import { WorkstationListView } from '../model/workstation/workstation-list-view';
 import { API_URL } from './api-url';
 import { SessionService } from './session.service';
@@ -65,7 +66,7 @@ export class EmployeeService {
 		return this.http.post<Credentials>(this.ADD_EMPLOYEE, employee);
 	}
 
-	updateEmployeeSchedule(schedule: ScheduleInfo): Observable<ScheduleInfo> {
+	updateEmployeeSchedule(schedule: ScheduleUpdate): Observable<ScheduleInfo> {
 		return this.http.put<ScheduleInfo>(this.UPDATE_EMPLOYEE_SCHEDULE, schedule);
 	}
 
@@ -77,7 +78,7 @@ export class EmployeeService {
 		return this.http.delete<void>(this.DISMISS_EMPLOYEE + employeeId);
 	}
 
-	removeEmployeeSchedule(scheduleId: number): Observable<void> {
+	removeEmployeeSchedule(scheduleId: string): Observable<void> {
 		return this.http.delete<void>(this.REMOVE_EMPLOYEE_SCHEDULE + scheduleId);
 	}
 

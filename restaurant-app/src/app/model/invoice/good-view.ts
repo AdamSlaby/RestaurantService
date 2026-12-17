@@ -3,12 +3,12 @@ import { TaxType } from './tax-type';
 export interface GoodView {
 	id: number;
 	ingredientId: number;
-	ingredient: string | any;
+	ingredient?: string;
 	quantity: number;
-	unitId: number | any;
+	unitId: number;
 	unitNetPrice: number;
 	discount: number;
 	netPrice: number;
-	taxType: TaxType | any;
+	taxType: TaxType | null;
 	taxPrice: number;
 }

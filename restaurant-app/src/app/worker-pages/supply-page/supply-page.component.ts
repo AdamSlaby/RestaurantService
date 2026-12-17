@@ -1,9 +1,9 @@
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject, TemplateRef } from '@angular/core';
 import { UntypedFormBuilder, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faSearch, faCheck } from '@fortawesome/free-solid-svg-icons';
-import { NgbModal, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal, NgbTooltip, NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 
 import { IngredientService } from 'src/app/service/ingredient.service';
 import { SupplyService } from 'src/app/service/supply.service';
@@ -90,7 +90,7 @@ export class SupplyPageComponent implements OnInit {
 		return this.supplyForm.controls;
 	}
 
-	open(content: any) {
+	open(content: TemplateRef<unknown>) {
 		this.supplyForm.reset();
 		this.errors.clear();
 		this.modalService.open(content, {});
@@ -101,7 +101,7 @@ export class SupplyPageComponent implements OnInit {
 
 		const typed = (this.chosenIngredient ?? '').toLowerCase();
 
-		this.suppliesCopy = this.supplies.filter((el) => el.ingredientName.toLocaleLowerCase().includes(typed));
+		this.suppliesCopy = this.supplies.filter((el) => (el.ingredientName ?? '').toLocaleLowerCase().includes(typed));
 	}
 
 	clearSaveMark() {
@@ -128,7 +128,7 @@ export class SupplyPageComponent implements OnInit {
 		);
 	}
 
-	onIngredientFormSubmit(modal: any) {
+	onIngredientFormSubmit(modal: NgbActiveModal) {
 		this.errors.clear();
 
 		const supply: NewSupply = {

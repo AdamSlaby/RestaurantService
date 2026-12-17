@@ -1,10 +1,19 @@
-import { Component, Input, ChangeDetectionStrategy, inject, input, output, viewChild } from '@angular/core';
+import {
+	Component,
+	Input,
+	ChangeDetectionStrategy,
+	inject,
+	input,
+	output,
+	viewChild,
+	TemplateRef,
+} from '@angular/core';
 import { UntypedFormBuilder, NgForm, Validators, ReactiveFormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faUserCircle, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { FullCalendarComponent, FullCalendarModule } from '@fullcalendar/angular';
-import { CalendarOptions } from '@fullcalendar/core';
+import { CalendarOptions, EventInput } from '@fullcalendar/core';
 import plLocale from '@fullcalendar/core/locales/pl';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import {
@@ -15,6 +24,7 @@ import {
 	NgbTimeStruct,
 	NgbInputDatepicker,
 	NgbTimepicker,
+	NgbActiveModal,
 } from '@ng-bootstrap/ng-bootstrap';
 
 import { ScheduleInfo } from 'src/app/model/schedule/schedule-info';
@@ -25,6 +35,7 @@ import { EmployeeInfo } from '../../model/employee/employee-info';
 import { RegexPattern } from '../../model/regex-pattern';
 import { RestaurantShortInfo } from '../../model/restaurant/restaurant-short-info';
 import { Schedule } from '../../model/schedule/schedule';
+import { ScheduleUpdate } from '../../model/schedule/schedule-update';
 import { WorkstationListView } from '../../model/workstation/workstation-list-view';
 import { EmployeeService } from '../../service/employee.service';
 import { minDateValidator } from '../../validators/min-date-validator';
@@ -43,12 +54,12 @@ export class EmployeeInfoComponent {
 	private calendar = inject(NgbCalendar);
 	private employeeService = inject(EmployeeService);
 
-	private readonly eventForm = viewChild<any>('eventForm');
+	private readonly eventForm = viewChild<TemplateRef<unknown>>('eventForm');
 	readonly calendarComponent = viewChild.required<FullCalendarComponent>('calendar');
 	readonly form = viewChild.required<NgForm>('form');
 	readonly restaurants = input.required<RestaurantShortInfo[]>();
 	readonly workstations = input.required<WorkstationListView[]>();
-	@Input() set employeeId(value: any) {
+	@Input() set employeeId(value: number) {
 		this._employeeId = value;
 
 		if (value !== -1) {
@@ -79,8 +90,8 @@ export class EmployeeInfoComponent {
 	readonly closeEmployeeDetails = output<void>();
 	faUserCircle = faUserCircle;
 	faXmark = faXmark;
-	_employeeId!: any;
-	editScheduleId: any;
+	_employeeId!: number;
+	editScheduleId?: string;
 	errors: Map<string, string> = new Map<string, string>();
 	scheduleErrors: Map<string, string> = new Map<string, string>();
 	loading = false;
@@ -186,11 +197,11 @@ export class EmployeeInfoComponent {
 		this.modalService.open(this.eventForm(), {});
 	}
 
-	onScheduleFormSubmit(modal: any, scheduleId?: number) {
+	onScheduleFormSubmit(modal: NgbActiveModal, scheduleId?: string) {
 		this.scheduleErrors.clear();
 
 		if (this.editScheduleId && scheduleId) {
-			const schedule: ScheduleInfo = {
+			const schedule: ScheduleUpdate = {
 				id: scheduleId,
 				startShift: this.convertNgbDateTimeToDate(
 					this.scheduleForm.get('startShiftDate')?.value,
@@ -232,14 +243,14 @@ export class EmployeeInfoComponent {
 		}
 	}
 
-	editScheduleFromCalendar(schedule: any, id: string, modal: any) {
+	editScheduleFromCalendar(schedule: ScheduleUpdate, id: string, modal: NgbActiveModal) {
 		this.scheduleErrors.clear();
 		this.loading = true;
 		this.employeeService.updateEmployeeSchedule(schedule).subscribe(
 			(data) => {
 				this.loading = false;
 
-				const events = this.calendarOptions.events as any[];
+				const events = this.calendarOptions.events as EventInput[];
 
 				events.splice(events.indexOf(events.filter((el) => el.id === id)[0]), 1);
 				events.push({
@@ -260,7 +271,7 @@ export class EmployeeInfoComponent {
 		);
 	}
 
-	addScheduleTocalendar(schedule: any, id: number) {
+	addScheduleTocalendar(schedule: ScheduleInfo, id: number) {
 		const events = this.calendarOptions.events as object[];
 
 		events.push({
@@ -271,7 +282,7 @@ export class EmployeeInfoComponent {
 		this.calendarOptions.events = Object.assign([], events);
 	}
 
-	addSchedule(schedule: any, modal: any) {
+	addSchedule(schedule: Schedule, modal: NgbActiveModal) {
 		this.scheduleErrors.clear();
 		this.loading = true;
 		this.employeeService.addScheduleForEmployee(schedule).subscribe(
@@ -291,14 +302,14 @@ export class EmployeeInfoComponent {
 		);
 	}
 
-	removeEvent(htmlElement: any) {
+	removeEvent(htmlElement: Element) {
 		const id = htmlElement.id.split('-')[1];
 
 		this.employeeService.removeEmployeeSchedule(id).subscribe(
 			() => {
 				this.calendarComponent().getApi().getEventById(id)?.remove();
 
-				const events = this.calendarOptions.events as any[];
+				const events = this.calendarOptions.events as EventInput[];
 				const index = events.indexOf(events.filter((el) => el.id === id)[0], 0);
 
 				events.splice(index, 1);
@@ -310,7 +321,7 @@ export class EmployeeInfoComponent {
 		);
 	}
 
-	editEvent(htmlElement: any) {
+	editEvent(htmlElement: Element) {
 		const id = htmlElement.id.split('-')[1];
 		const event = this.calendarComponent().getApi().getEventById(id);
 
@@ -434,20 +445,8 @@ export class EmployeeInfoComponent {
 			houseNr: this.employeeInfo?.address?.houseNr,
 			flatNr: this.employeeInfo?.address?.flatNr,
 			postcode: this.employeeInfo?.address?.postcode,
-			employmentDate: this.employeeInfo?.employmentDate
-				? ({
-						year: this.employeeInfo?.employmentDate?.getUTCFullYear(),
-						month: this.employeeInfo?.employmentDate?.getUTCMonth() + 1,
-						day: this.employeeInfo?.employmentDate?.getUTCDate(),
-					} as NgbDateStruct)
-				: null,
-			dismissalDate: this.employeeInfo?.dismissalDate
-				? ({
-						year: this.employeeInfo?.dismissalDate?.getUTCFullYear(),
-						month: this.employeeInfo?.dismissalDate?.getUTCMonth() + 1,
-						day: this.employeeInfo?.dismissalDate?.getUTCDate(),
-					} as NgbDateStruct)
-				: null,
+			employmentDate: EmployeeInfoComponent.calendarDay(this.employeeInfo?.employmentDate),
+			dismissalDate: EmployeeInfoComponent.calendarDay(this.employeeInfo?.dismissalDate),
 			active: this.employeeInfo?.active ?? true,
 			workstation: this.employeeInfo?.shortInfo?.workstationId,
 			salary: this.employeeInfo?.salary,
@@ -455,13 +454,18 @@ export class EmployeeInfoComponent {
 		});
 	}
 
-	private mapDatesToJsDate() {
-		this.employeeInfo.employmentDate = new Date(this.employeeInfo.employmentDate);
-
-		if (this.employeeInfo.dismissalDate !== null) {
-			this.employeeInfo.dismissalDate = new Date(this.employeeInfo.dismissalDate);
+	/** A day the backend sends as text ('2024-03-01'), read in UTC so it is the same day in every timezone. */
+	private static calendarDay(day: string | null | undefined): NgbDateStruct | null {
+		if (!day) {
+			return null;
 		}
 
+		const date = new Date(day);
+
+		return { year: date.getUTCFullYear(), month: date.getUTCMonth() + 1, day: date.getUTCDate() };
+	}
+
+	private mapDatesToJsDate() {
 		this.employeeInfo.schedulesInfo.forEach((el) => {
 			el.startShift = new Date(el.startShift);
 			el.endShift = new Date(el.endShift);

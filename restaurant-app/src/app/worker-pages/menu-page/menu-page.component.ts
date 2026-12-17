@@ -1,5 +1,6 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, OnInit, ChangeDetectionStrategy, inject, viewChildren } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, OnInit, ChangeDetectionStrategy, inject, viewChildren, TemplateRef } from '@angular/core';
 import { UntypedFormBuilder, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -16,6 +17,7 @@ import {
 	NgbCollapse,
 	NgbPagination,
 	NgbTooltip,
+	NgbActiveModal,
 } from '@ng-bootstrap/ng-bootstrap';
 
 import { NgbdSortableHeaderDirective } from 'src/app/directive/ngbd-sortable-header.directive';
@@ -79,10 +81,9 @@ export class MenuPageComponent implements OnInit {
 	faPenToSquare = faPenToSquare;
 	faXmark = faXmark;
 	faMinus = faMinus;
-	error!: any;
 	season = Season;
 	chosenMeal!: string | null;
-	chosenType: any = null;
+	chosenType: number | null = null;
 	previousPage!: number;
 	pageNr!: number;
 	selectedMealId!: number;
@@ -92,7 +93,7 @@ export class MenuPageComponent implements OnInit {
 	removeError: string | null = null;
 	typeName!: string;
 	errors: Map<string, string> = new Map<string, string>();
-	imageUrl: any;
+	imageUrl?: string | null;
 	correctType!: number;
 	meal: MealInfo | null = null;
 	newIngredients: IngredientView[] = [];
@@ -158,7 +159,7 @@ export class MenuPageComponent implements OnInit {
 		return this.mealForm.controls;
 	}
 
-	open(content: any) {
+	open(content: TemplateRef<unknown>) {
 		this.modalService.open(content, {});
 	}
 
@@ -204,14 +205,14 @@ export class MenuPageComponent implements OnInit {
 		);
 	}
 
-	addMeal(modal: any) {
+	addMeal(modal: TemplateRef<unknown>) {
 		this.chosenMealId = -1;
 		this.mealForm.reset();
 		this.newIngredients = [];
 		this.open(modal);
 	}
 
-	addMealType(modal: any) {
+	addMealType(modal: TemplateRef<unknown>) {
 		this.open(modal);
 	}
 
@@ -242,7 +243,7 @@ export class MenuPageComponent implements OnInit {
 		}
 	}
 
-	editMeal(id: number, modal: any) {
+	editMeal(id: number, modal: TemplateRef<unknown>) {
 		this.chosenMealId = id;
 		this.mealService.getMealInfo(this.chosenMealId).subscribe(
 			(data) => {
@@ -261,7 +262,7 @@ export class MenuPageComponent implements OnInit {
 		);
 	}
 
-	removeMeal(modal: any) {
+	removeMeal(modal: NgbActiveModal) {
 		this.mealService.deleteMeal(this.selectedMealId).subscribe(
 			() => {
 				const meals = this.mealList.meals;
@@ -277,7 +278,7 @@ export class MenuPageComponent implements OnInit {
 		);
 	}
 
-	openRemoveModal(id: number, removeMealForm: any) {
+	openRemoveModal(id: number, removeMealForm: TemplateRef<unknown>) {
 		this.selectedMealId = id;
 		this.removeError = null;
 		this.open(removeMealForm);
@@ -381,7 +382,7 @@ export class MenuPageComponent implements OnInit {
 		return true;
 	}
 
-	onMealFormSubmit(modal: any) {
+	onMealFormSubmit(modal: NgbActiveModal) {
 		this.mealData = new FormData();
 		this.errors.clear();
 
@@ -462,10 +463,12 @@ export class MenuPageComponent implements OnInit {
 		}
 	}
 
-	uploadPhoto($event: any) {
-		if ($event.target.files[0]) {
+	uploadPhoto($event: Event) {
+		const file = $event.target instanceof HTMLInputElement ? $event.target.files?.[0] : undefined;
+
+		if (file) {
 			this.mealForm.patchValue({
-				image: $event.target.files[0],
+				image: file,
 			});
 
 			const reader = new FileReader();
@@ -473,7 +476,7 @@ export class MenuPageComponent implements OnInit {
 			reader.onload = () => {
 				this.imageUrl = reader.result as string;
 			};
-			reader.readAsDataURL($event.target.files[0]);
+			reader.readAsDataURL(file);
 		} else {
 			this.mealForm.patchValue({
 				image: null,
@@ -507,22 +510,22 @@ export class MenuPageComponent implements OnInit {
 		ingredients.splice(index, 1);
 	}
 
-	get filters() {
+	get filters(): MealFilters {
 		return {
 			mealName: this.chosenMeal,
 			typeId: this.chosenType,
 			sortEvent: this.sortEvent,
 			pageNr: this.pageNr - 1,
-		} as MealFilters;
+		};
 	}
 
-	private static firstMessage(error: any, fallback: string): string {
+	private static firstMessage(error: HttpErrorResponse, fallback: string): string {
 		const message = error.error ? Object.values(error.error)[0] : undefined;
 
 		return typeof message === 'string' ? message : fallback;
 	}
 
-	private static mealErrors(error: any): Map<string, string> {
+	private static mealErrors(error: HttpErrorResponse): Map<string, string> {
 		return new Map(
 			Object.entries(error.error ?? {}).map(([key, message]) => [
 				key.replace(/^ingredient\[/, 'ingredients['),
