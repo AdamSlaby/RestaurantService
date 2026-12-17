@@ -195,6 +195,18 @@ Rules for the schema and for migrations:
 | S5 | Tests on the real database (decision 8): move the `@DataJpaTest` and `@SpringBootTest` classes that use H2, and the MySQL Testcontainers tests in `order-service`, to one shared PostgreSQL container per module with Flyway switched on; remove H2 and `testcontainers-mysql`. One commit per service | `test(menu): run database tests on postgresql` etc. |
 | S6 | Remove MySQL from `compose.yaml`, `.env.example` and the README. Add the migration rules above to the backend README. Owner smoke test on a database created only by Flyway: empty except for the seed data | `build: remove mysql` |
 
+### Phase G: hardening (owner, 2026-12-17)
+
+Design work the owner wants done before the merge to `master` (decision 6: merge only when all changes are finished). Each area starts with a short analysis and proposal for the owner, then one step per service or concern. Areas that shape the database (G2, G4) are decided before S2, so the Flyway migrations reflect the final design; G1, G3 and G5 can follow phase S.
+
+| Step | Work | Starting points found on 2026-12-17 |
+|---|---|---|
+| G1 | Logging without sensitive data: decide what may be logged (no personal data, credentials, tokens, payment data), a consistent logger and levels, structured messages | `mail-service` logs every RabbitMQ message whole (`log.log(Level.INFO, info)`: customer name, email, phone, address); `restaurant-service` logs whole request objects; 13 log calls print objects; `show-sql: true` in all six JPA services |
+| G2 | Saving files with a proper architecture: one storage abstraction behind an interface (local folder now, object storage later), validation of type and content, not only the extension | `FileUtility` copied in `news-service` and `menu-service`, writing to a local folder; `ImageValidator` checks extension and size only |
+| G3 | Security vulnerabilities: dependency scan (with F3), code review of the attack surface, then fixes | option B (payment start for someone else's order, recorded after the PayPal fixes); upload checks; the OAuth password grant to Keycloak (removed in OAuth 2.1) |
+| G4 | Date and time: one `Clock` per service, explicit time zones (JVM, JDBC, JSON), consistent types (`LocalDateTime` vs `Instant`/`OffsetDateTime`) | 18 × `LocalDateTime.now()`, 5 × `LocalDate.now()` without a `Clock` (order has a `Clock` bean, used 7 times); no time zone configured for JDBC or JVM; statistics periods parsed as RFC 1123 strings |
+| G5 | Remaining hard-coded URLs and settings into configuration behind policies (CLAUDE.md rule) | `IMAGE_URL = "http://localhost:9000/news/image/"` and the same in menu, **stored in the database** with every image; the gateway's CORS origin; the Keycloak `@Value` settings move in F2 |
+
 ### Phase F: close out
 
 | Step | Work | Commit |
