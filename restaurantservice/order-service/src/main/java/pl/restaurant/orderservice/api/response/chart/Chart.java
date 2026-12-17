@@ -1,5 +1,6 @@
 package pl.restaurant.orderservice.api.response.chart;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.*;
 
 import java.util.List;
@@ -14,4 +15,14 @@ public class Chart {
     private String Ylabel;
     private String name;
     private List<ChartData> series;
+
+    @JsonProperty("Xlabel")
+    public String getXlabel() {
+        return Xlabel;
+    }
+
+    @JsonProperty("Ylabel")
+    public String getYlabel() {
+        return Ylabel;
+    }
 }
