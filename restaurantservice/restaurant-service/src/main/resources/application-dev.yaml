@@ -17,6 +17,7 @@ spring:
   rabbitmq:
     addresses: ${RABBITMQ_ADDRESSES}
   jackson:
-    serialization:
-      WRITE_DATES_AS_TIMESTAMPS: false
+    datatype:
+      datetime:
+        write-dates-as-timestamps: false
 
