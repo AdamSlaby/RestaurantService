@@ -1,12 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import {
-	AfterViewInit,
-	ChangeDetectorRef,
-	Component,
-	HostListener,
-	ChangeDetectionStrategy,
-	inject,
-} from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { UntypedFormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 
@@ -29,16 +22,12 @@ const INVALID_CREDENTIALS = 'Hasło lub nazwa użytkownika są nieprawidłowe';
 	changeDetection: ChangeDetectionStrategy.Eager,
 	imports: [HeaderComponent, ReactiveFormsModule, FooterComponent],
 })
-export class LoginPageComponent implements AfterViewInit {
+export class LoginPageComponent {
 	private session = inject(SessionService);
 	private fb = inject(UntypedFormBuilder);
-	private cd = inject(ChangeDetectorRef);
 	private employeeService = inject(EmployeeService);
 	private router = inject(Router);
 
-	innerWidth!: number;
-	innerHeight!: number;
-	sectionHeight!: string;
 	loginResponse!: LoginResponse;
 	loginForm = this.fb.group({
 		username: ['', [notBlankValidator]],
@@ -46,19 +35,6 @@ export class LoginPageComponent implements AfterViewInit {
 	});
 	loading = false;
 	errors: Map<string, string> = new Map<string, string>();
-
-	ngAfterViewInit() {
-		this.innerHeight = window.innerHeight;
-		this.innerWidth = window.innerWidth;
-		this.setSectionHeight();
-	}
-
-	@HostListener('window:resize')
-	onResize() {
-		this.innerHeight = window.innerHeight;
-		this.innerWidth = window.innerWidth;
-		this.setSectionHeight();
-	}
 
 	get f() {
 		return this.loginForm.controls;
@@ -89,26 +65,5 @@ export class LoginPageComponent implements AfterViewInit {
 				this.loading = false;
 			},
 		);
-	}
-
-	setSectionHeight() {
-		if (this.innerHeight > 841 && this.innerWidth > 1500) {
-			const header = document.getElementById('header');
-			const footer = document.getElementById('footer');
-
-			if (header && footer) {
-				this.sectionHeight =
-					Math.ceil(
-						this.innerHeight -
-							(header.getBoundingClientRect().height + footer.getBoundingClientRect().height),
-					) + 'px';
-			} else {
-				this.sectionHeight = 'auto';
-			}
-		} else {
-			this.sectionHeight = 'auto';
-		}
-
-		this.cd.detectChanges();
 	}
 }

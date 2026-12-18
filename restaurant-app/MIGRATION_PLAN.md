@@ -229,6 +229,10 @@ Each step here is hand-written and touches behaviour-sensitive code. Keep them s
 | E6c | Worker pages: actions started from a dialog and logout show every failure inside the dialog and are marked (`errorsShownByPage()`) so the interceptor skips them (a toast behind an open dialog is not announced); the same form fixes; tests | `fix: show worker page errors once, dialogs inside the dialog` |
 | E6d | Remove the remaining `console` calls in components | `refactor: remove console calls` |
 | E7 | Replace DOM measuring (`getElementById`, `window.innerHeight`, resize listeners computing `sectionHeight`) with CSS layout (flex/grid, `min-height: 100dvh`) or `viewChild` where JS is truly needed | `refactor: replace manual layout measuring with css` |
+| E7a | Owner split E7 (survey 2026-12-18). Login page height and order basket height in CSS; drop the last-item border code of the order list and the news feed, which never had an effect. Visual check | `refactor: size the login page and the basket with css` |
+| E7b | Worker shell (`main-nav`): content height, the menu labels' common width (measured 500 ms after start), the collapse by window width, in CSS. Visual check | `refactor(nav): lay out the worker shell with css` |
+| E7c | What is shown by window width in CSS media queries (owner chose this over a `matchMedia` signal): the order page's basket panel or button, the menu's section dots; flow tests resize the test window instead of faking `innerWidth` | `refactor: show width-dependent parts with media queries` |
+| E7d | Skipped (owner): fragment scrolling through the router and the menu's scroll tracking with `IntersectionObserver` measure no layout; maybe at the end of the migration. Chart sizing stays in F2 | none |
 | E8 | Split the four oversized templates/components into child components: `invoice-form`, `order-info`, `employee-info`, `menu-page`. One commit per component | `refactor(invoice): split invoice form into smaller components` etc. |
 
 ### Phase F: zoneless

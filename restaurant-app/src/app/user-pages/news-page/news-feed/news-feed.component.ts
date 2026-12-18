@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { AfterViewInit, Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { NewsService } from 'src/app/service/news.service';
@@ -15,7 +15,7 @@ const NEWS_PAGE_SIZE = 5;
 	changeDetection: ChangeDetectionStrategy.Eager,
 	imports: [RouterLink, DatePipe],
 })
-export class NewsFeedComponent implements OnInit, AfterViewInit {
+export class NewsFeedComponent implements OnInit {
 	private newsService = inject(NewsService);
 
 	newsPage!: number;
@@ -26,12 +26,6 @@ export class NewsFeedComponent implements OnInit, AfterViewInit {
 	ngOnInit(): void {
 		this.pageNr = 0;
 		this.getNewsList();
-	}
-
-	ngAfterViewInit(): void {
-		if (this.newsFeed) {
-			this.removeBorder();
-		}
 	}
 
 	getNewsList() {
@@ -45,7 +39,6 @@ export class NewsFeedComponent implements OnInit, AfterViewInit {
 
 				this.newsFeed.forEach((el) => (el.date = new Date(el.date)));
 				this.isLastPage = data.length < NEWS_PAGE_SIZE;
-				this.removeBorder();
 			},
 			() => undefined,
 		);
@@ -54,14 +47,5 @@ export class NewsFeedComponent implements OnInit, AfterViewInit {
 	loadMore() {
 		this.pageNr++;
 		this.getNewsList();
-	}
-
-	removeBorder() {
-		const id = 'news-' + (this.newsFeed.length - 1).toString();
-		const newsDiv = document.getElementById(id);
-
-		if (newsDiv) {
-			newsDiv.classList.remove('border-bottom');
-		}
 	}
 }

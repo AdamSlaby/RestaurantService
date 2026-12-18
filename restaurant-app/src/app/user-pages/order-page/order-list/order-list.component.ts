@@ -1,5 +1,5 @@
 import { CurrencyPipe } from '@angular/common';
-import { AfterViewInit, Component, ChangeDetectionStrategy, inject, input, output } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, input, output } from '@angular/core';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faMinus, faPlus } from '@fortawesome/free-solid-svg-icons';
@@ -17,7 +17,7 @@ import { ErrorUtility } from '../../../utility/error-utility';
 	changeDetection: ChangeDetectionStrategy.Eager,
 	imports: [FaIconComponent, CurrencyPipe],
 })
-export class OrderListComponent implements AfterViewInit {
+export class OrderListComponent {
 	private mealService = inject(MealService);
 
 	readonly dishes = input.required<DishOrderView[]>();
@@ -25,14 +25,6 @@ export class OrderListComponent implements AfterViewInit {
 	errors: Map<string, string> = new Map<string, string>();
 	faMinus = faMinus;
 	faPlus = faPlus;
-
-	ngAfterViewInit() {
-		const element = document.getElementById('dish-' + (this.dishes().length - 1));
-
-		if (element) {
-			element.classList.remove('border-bottom');
-		}
-	}
 
 	addToBasket(dish: DishOrderView, index: number) {
 		const restaurantId = sessionStorage.getItem('restaurantId');

@@ -1,0 +1,16 @@
+@media (min-width: 1501px) and (min-height: 842px) {
+	:host {
+		display: flex;
+		flex-direction: column;
+		height: 100dvh;
+	}
+
+	section {
+		flex: 1 1 0;
+		min-height: 0;
+	}
+
+	section > .row {
+		height: 100%;
+	}
+}

@@ -39,8 +39,6 @@ export class OrderComponent implements OnInit, OnDestroy {
 
 	orderImgUrl = 'assets/order_image.jpg';
 	innerWidth!: number;
-	innerHeight!: number;
-	heightDif!: string;
 	faBasketShopping = faBasketShopping;
 	dishes!: DishOrderView[];
 	private closeDialogsOnNavigation!: Subscription;
@@ -50,7 +48,6 @@ export class OrderComponent implements OnInit, OnDestroy {
 			.pipe(filter((event) => event instanceof NavigationStart))
 			.subscribe(() => this.modalService.dismissAll());
 		this.innerWidth = window.innerWidth;
-		this.innerHeight = window.innerHeight;
 		this.menuService.getDisheOrderViewsFromMenu().subscribe(
 			(data) => {
 				this.dishes = data;
@@ -71,11 +68,5 @@ export class OrderComponent implements OnInit, OnDestroy {
 	@HostListener('window:resize')
 	onResize() {
 		this.innerWidth = window.innerWidth;
-		this.innerHeight = window.innerHeight;
-		this.setBasketHeight();
-	}
-
-	setBasketHeight() {
-		this.heightDif = this.innerHeight + 'px';
 	}
 }
