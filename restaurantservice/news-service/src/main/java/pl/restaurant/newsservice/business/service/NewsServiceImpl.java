@@ -25,6 +25,8 @@ import pl.restaurant.newsservice.data.repository.NewsRepo;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -92,7 +94,7 @@ public class NewsServiceImpl implements NewsService {
         validateImage(news.getImage());
         if (!serviceClient.isAdminEmployeeExist(news.getEmployeeId()))
             throw new EmployeeNotFoundException();
-        String filename = FileUtility.fileUpload(news.getImage(), path);
+        String filename = uploadImage(news.getImage());
         newsRepo.save(NewsEntity.builder()
                 .employeeId(news.getEmployeeId())
                 .title(news.getTitle())
@@ -110,9 +112,8 @@ public class NewsServiceImpl implements NewsService {
         NewsEntity newsEntity = newsRepo.findById(newsId).orElseThrow(NewsNotFoundException::new);
         if (news.getImage() != null) {
             validateImage(news.getImage());
-            String filename = FileUtility.fileUpload(news.getImage(), path);
-            String[] parts = newsEntity.getImageUrl().split("/");
-            FileUtility.deleteFile(parts[parts.length - 1], path);
+            String filename = uploadImage(news.getImage());
+            deleteImageAfterCommit(newsEntity.getImageUrl());
             newsEntity.setImageUrl(IMAGE_URL + filename);
         }
         newsEntity.setTitle(news.getTitle());
@@ -124,8 +125,7 @@ public class NewsServiceImpl implements NewsService {
     @Transactional
     public void removeNews(Long newsId) {
         NewsEntity newsEntity = newsRepo.findById(newsId).orElseThrow(NewsNotFoundException::new);
-        String[] parts = newsEntity.getImageUrl().split("/");
-        FileUtility.deleteFile(parts[parts.length - 1], path);
+        deleteImageAfterCommit(newsEntity.getImageUrl());
         newsRepo.deleteById(newsId);
     }
 
@@ -146,6 +146,30 @@ public class NewsServiceImpl implements NewsService {
                 throw new ColumnNotFoundException();
             }
         }
+    }
+
+    private String uploadImage(MultipartFile image) {
+        String filename = FileUtility.fileUpload(image, path);
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCompletion(int status) {
+                if (status == STATUS_ROLLED_BACK) {
+                    FileUtility.deleteFile(filename, path);
+                }
+            }
+        });
+        return filename;
+    }
+
+    private void deleteImageAfterCommit(String imageUrl) {
+        String[] parts = imageUrl.split("/");
+        String filename = parts[parts.length - 1];
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                FileUtility.deleteFile(filename, path);
+            }
+        });
     }
 
     private void validateImage(MultipartFile image) {
