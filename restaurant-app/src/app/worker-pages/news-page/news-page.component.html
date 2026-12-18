@@ -1,3 +1,7 @@
+@let list = store.list();
+@let page = store.page();
+@let removeError = store.removeError();
+
 <div id="newsContent" class="row m-0 py-3 px-2">
 	<div class="col-xl-6 pb-3">
 		<div class="bg-white p-2" style="border-radius: 10px">
@@ -69,7 +73,7 @@
 						</tr>
 					</thead>
 					<tbody>
-						@for (news of newsList?.news; track news.id) {
+						@for (news of list?.news; track news.id) {
 							<tr>
 								<th scope="row">{{ news.id }}</th>
 								<td>{{ news.employeeId }}</td>
@@ -113,15 +117,15 @@
 						}
 					</tbody>
 				</table>
-				@if (newsList) {
+				@if (list) {
 					<div class="d-flex justify-content-center align-items-center">
 						<ngb-pagination
-							[collectionSize]="newsList.totalElements"
-							[(page)]="pageNr"
+							[collectionSize]="list.totalElements"
+							[page]="page"
 							[maxSize]="5"
 							[rotate]="true"
 							[boundaryLinks]="true"
-							(pageChange)="loadPage($event)"
+							(pageChange)="store.goToPage($event)"
 						/>
 					</div>
 				}
@@ -133,7 +137,7 @@
 		<app-news-form
 			id="newsForm"
 			(closeNewsDetails)="closeNewsDetails()"
-			(saved)="getNewsList(filters)"
+			(saved)="store.reload()"
 			[newsId]="selectedNewsId"
 		/>
 	}

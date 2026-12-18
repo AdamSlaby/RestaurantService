@@ -1,13 +1,5 @@
 import { DatePipe } from '@angular/common';
-import {
-	ChangeDetectorRef,
-	Component,
-	OnInit,
-	ChangeDetectionStrategy,
-	inject,
-	TemplateRef,
-	viewChildren,
-} from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, TemplateRef, viewChildren } from '@angular/core';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -20,25 +12,21 @@ import {
 	NgbPagination,
 	NgbTooltip,
 } from '@ng-bootstrap/ng-bootstrap';
-import { Subscription } from 'rxjs';
 
 import { NgbDateToDateAdapter } from 'src/app/adapter/datepicker-date-adapter';
-import { NewsFilters } from 'src/app/model/news/news-filters';
-import { NewsService } from 'src/app/service/news.service';
 
 import { NgbdSortableHeaderDirective } from '../../directive/ngbd-sortable-header.directive';
-import { NewsListView } from '../../model/news/news-list-view';
 import { SortDirection } from '../../model/sort-direction';
 import { SortEvent } from '../../model/sort-event';
-import { ErrorUtility } from '../../utility/error-utility';
 import { HtmlUtility } from '../../utility/html-utility';
 import { NewsFormComponent } from '../news-form/news-form.component';
+import { NewsPageStore } from './news-page.store';
 
 @Component({
 	selector: 'app-news-page',
 	templateUrl: './news-page.component.html',
 	styleUrls: ['./news-page.component.scss'],
-	providers: [{ provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }],
+	providers: [{ provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }, NewsPageStore],
 	changeDetection: ChangeDetectionStrategy.Eager,
 	imports: [
 		ReactiveFormsModule,
@@ -52,10 +40,8 @@ import { NewsFormComponent } from '../news-form/news-form.component';
 		DatePipe,
 	],
 })
-export class NewsPageComponent implements OnInit {
-	private listRequest?: Subscription;
-	private cd = inject(ChangeDetectorRef);
-	private newsService = inject(NewsService);
+export class NewsPageComponent {
+	protected readonly store = inject(NewsPageStore);
 	private modalService = inject(NgbModal);
 
 	readonly headers = viewChildren(NgbdSortableHeaderDirective);
@@ -68,31 +54,19 @@ export class NewsPageComponent implements OnInit {
 	chosenEmployeeId?: string | null;
 	chosenDate?: Date | null;
 	selectedNewsId!: number;
-	previousPage!: number;
-	pageNr!: number;
 	showNewsDetails = false;
-	newsList: NewsListView | null = null;
-	sortEvent: SortEvent | null = null;
-	removeError: string | null = null;
-
-	ngOnInit(): void {
-		this.pageNr = 1;
-		this.previousPage = 1;
-		this.getNewsList(this.filters);
-	}
 
 	open(content: TemplateRef<unknown>) {
 		this.modalService.open(content, {});
 	}
 
 	filterNews() {
-		this.pageNr = 1;
-		this.previousPage = 1;
-
-		const filters = this.filters;
-
-		filters.pageNr = 0;
-		this.getNewsList(filters);
+		this.store.search({
+			newsId: this.chosenNewsId,
+			employeeId: this.chosenEmployeeId,
+			title: this.chosenTitle,
+			date: this.chosenDate,
+		});
 	}
 
 	resetFilters() {
@@ -100,38 +74,15 @@ export class NewsPageComponent implements OnInit {
 		this.chosenEmployeeId = null;
 		this.chosenTitle = null;
 		this.chosenDate = null;
-		this.pageNr = 1;
-		this.previousPage = 1;
-		this.sortEvent = null;
 		this.headers().forEach((header) => (header.direction = SortDirection.EMPTY));
-		this.getNewsList(this.filters);
+		this.store.reset();
 	}
 
 	onSort($event: SortEvent) {
 		this.headers()
 			.filter((header) => header.sortable() !== $event.column)
 			.forEach((header) => (header.direction = SortDirection.EMPTY));
-		this.sortEvent = $event;
-		this.getNewsList(this.filters);
-	}
-
-	loadPage(page: number) {
-		const filters = this.filters;
-
-		filters.pageNr = page - 1;
-
-		if (this.previousPage !== this.pageNr) {
-			this.listRequest?.unsubscribe();
-			this.listRequest = this.newsService.getNewsList(filters).subscribe(
-				(data) => {
-					this.previousPage = this.pageNr;
-					this.pageNr = page;
-					this.newsList = data;
-					this.newsList.news.forEach((el) => (el.date = new Date(el.date)));
-				},
-				() => undefined,
-			);
-		}
+		this.store.sortBy($event);
 	}
 
 	editNews(id: number) {
@@ -142,21 +93,15 @@ export class NewsPageComponent implements OnInit {
 		}, 1);
 	}
 
-	removeNews(modal: NgbActiveModal) {
-		this.newsService.deleteNews(this.selectedNewsId).subscribe(
-			() => {
-				modal.close();
-				this.getNewsList(this.filters);
-			},
-			(error) => {
-				this.removeError = ErrorUtility.reason(error, 'Nie udało się usunąć wiadomości.');
-			},
-		);
+	async removeNews(modal: NgbActiveModal) {
+		if (await this.store.remove(this.selectedNewsId)) {
+			modal.close();
+		}
 	}
 
 	openRemoveModal(id: number, removeNewsForm: TemplateRef<unknown>) {
 		this.selectedNewsId = id;
-		this.removeError = null;
+		this.store.clearRemoveError();
 		this.open(removeNewsForm);
 	}
 
@@ -170,27 +115,5 @@ export class NewsPageComponent implements OnInit {
 
 	closeNewsDetails() {
 		this.showNewsDetails = false;
-	}
-
-	getNewsList(filters: NewsFilters) {
-		this.listRequest?.unsubscribe();
-		this.listRequest = this.newsService.getNewsList(filters).subscribe(
-			(data) => {
-				this.newsList = data;
-				this.newsList.news.forEach((el) => (el.date = new Date(el.date)));
-			},
-			() => undefined,
-		);
-	}
-
-	get filters(): NewsFilters {
-		return {
-			newsId: this.chosenNewsId,
-			employeeId: this.chosenEmployeeId,
-			title: this.chosenTitle,
-			date: this.chosenDate,
-			sortEvent: this.sortEvent,
-			pageNr: this.pageNr - 1,
-		};
 	}
 }

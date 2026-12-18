@@ -262,6 +262,25 @@ describe('Worker news page', () => {
 		expect(currentPage()).toBe('1');
 	});
 
+	it("shows the search's results, not an earlier page's answer that arrives after them", async () => {
+		const user = userEvent.setup();
+		const backend = await openNewsPage(25);
+
+		const pageTwo = backend.on('POST', NEWS_LIST).replyLater(200, {
+			totalElements: 25,
+			news: [aNewsShortInfo({ id: 9, title: 'Stara wiadomość' })],
+		});
+
+		await goToPage(user, backend, '2');
+		await user.click(screen.getByRole('button', { name: 'Szukaj' }));
+		await backend.settled();
+		pageTwo.release();
+		await backend.settled();
+
+		expect(screen.queryByRole('cell', { name: 'Nowe menu zimowe' })).toBeInTheDocument();
+		expect(screen.queryByRole('cell', { name: 'Stara wiadomość' })).not.toBeInTheDocument();
+	});
+
 	it('goes back to the first page on Reset', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewsPage(25);
