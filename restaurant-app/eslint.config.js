@@ -92,6 +92,7 @@ module.exports = defineConfig([
 			],
 
 			'@angular-eslint/prefer-inject': 'warn',
+			'@angular-eslint/prefer-host-metadata-property': 'error',
 			'@angular-eslint/directive-selector': ['warn', { type: 'attribute', prefix: 'app', style: 'camelCase' }],
 			'@angular-eslint/component-selector': ['warn', { type: 'element', prefix: 'app', style: 'kebab-case' }],
 			'@angular-eslint/no-empty-lifecycle-method': 'warn',

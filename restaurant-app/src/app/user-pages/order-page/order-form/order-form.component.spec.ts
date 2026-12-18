@@ -52,7 +52,7 @@ const LABELS: Record<keyof FormValues, string> = {
 /** Two portions of żurek in the basket (37 zł, over the minimum), then checkout to the form. */
 async function openOrderFormWithABasket(user: User): Promise<{ backend: FakeBackend; navigation: FakePageNavigation }> {
 	const { backend, navigation } = await renderApp('/order', {
-		windowWidth: 1200,
+		viewportWidth: 1200,
 		replies: (replies) => replies.on('GET', '/menu/dishes/list').reply(200, [ZUREK]),
 	});
 

@@ -2,7 +2,6 @@ import userEvent from '@testing-library/user-event';
 
 import { restoreBody } from './testing/body';
 import { restoreViewport } from './testing/viewport';
-import { restoreWindowWidth } from './testing/window-width';
 
 type Setup = typeof userEvent.setup;
 
@@ -23,7 +22,6 @@ Object.assign(globalThis, { jest: { advanceTimersByTime: (delay: number) => vi.a
 
 afterEach(async () => {
 	vi.useRealTimers();
-	restoreWindowWidth();
 	restoreBody();
 	await restoreViewport();
 });

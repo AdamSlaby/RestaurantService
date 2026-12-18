@@ -1,0 +1,13 @@
+@use 'breakpoints' as bp;
+
+@media (width < bp.$wide) {
+	.basket-panel {
+		display: none;
+	}
+}
+
+@media (width >= bp.$wide) {
+	.basket-button {
+		display: none;
+	}
+}

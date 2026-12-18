@@ -7,38 +7,34 @@
 				<router-outlet />
 			</div>
 		</div>
-		@if (innerWidth < 1200) {
-			<ng-template #content let-modal>
-				<div class="modal-header">
-					<button
-						type="button"
-						class="btn-close"
-						aria-label="Zamknij"
-						(click)="modal.dismiss('Cross click')"
-					></button>
-				</div>
-				<div class="modal-body">
-					<app-basket [dishes]="dishes" />
-				</div>
-			</ng-template>
-
-			<button
-				class="btn btn-grey w-auto position-fixed"
-				style="right: 20px; bottom: 20px; font-size: 20px"
-				(click)="open(content)"
-			>
-				<fa-icon class="me-2" [icon]="faBasketShopping" />Koszyk
-			</button>
-		}
-		@if (innerWidth >= 1200) {
-			<div
-				id="basket"
-				class="col-xl-3 bg-white py-3 overflow-auto sticky-top"
-				style="border-radius: 10px; height: 100vh"
-			>
+		<ng-template #content let-modal>
+			<div class="modal-header">
+				<button
+					type="button"
+					class="btn-close"
+					aria-label="Zamknij"
+					(click)="modal.dismiss('Cross click')"
+				></button>
+			</div>
+			<div class="modal-body">
 				<app-basket [dishes]="dishes" />
 			</div>
-		}
+		</ng-template>
+
+		<button
+			class="basket-button btn btn-grey w-auto position-fixed"
+			style="right: 20px; bottom: 20px; font-size: 20px"
+			(click)="open(content)"
+		>
+			<fa-icon class="me-2" [icon]="faBasketShopping" />Koszyk
+		</button>
+		<div
+			id="basket"
+			class="basket-panel col-xl-3 bg-white py-3 overflow-auto sticky-top"
+			style="border-radius: 10px; height: 100vh"
+		>
+			<app-basket [dishes]="dishes" />
+		</div>
 	</div>
 </section>
 <app-footer />

@@ -1,4 +1,6 @@
-@media (min-width: 1501px) and (min-height: 842px) {
+@use 'breakpoints' as bp;
+
+@media (width > bp.$login-centred-width) and (height > bp.$login-centred-height) {
 	:host {
 		display: flex;
 		flex-direction: column;

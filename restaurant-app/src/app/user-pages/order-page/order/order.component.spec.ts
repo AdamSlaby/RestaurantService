@@ -22,8 +22,8 @@ function dishesToOrder(...dishes: DishOrderView[]): (backend: FakeBackend) => vo
 	return (backend) => backend.on('GET', DISHES).reply(200, dishes);
 }
 
-async function openOrderPage(windowWidth?: number): Promise<FakeBackend> {
-	const { backend } = await renderApp('/order', { windowWidth, replies: dishesToOrder(ZUREK, ROSOL, DORSZ) });
+async function openOrderPage(viewportWidth?: number): Promise<FakeBackend> {
+	const { backend } = await renderApp('/order', { viewportWidth, replies: dishesToOrder(ZUREK, ROSOL, DORSZ) });
 
 	backend.on('POST', VALIDATE_ORDER).reply(200, null);
 
@@ -40,7 +40,7 @@ async function orderDish(user: User, backend: FakeBackend, name: string): Promis
 	await backend.settled();
 }
 
-/** Karma's window is narrower than 1200 px, so the basket opens in a dialog. */
+/** The test window is narrower than 1200 px, so the basket opens in a dialog. */
 async function openBasket(user: User): Promise<ReturnType<typeof within>> {
 	await user.click(screen.getByRole('button', { name: 'Koszyk' }));
 

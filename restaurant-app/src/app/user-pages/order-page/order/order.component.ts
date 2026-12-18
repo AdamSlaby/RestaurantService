@@ -1,12 +1,4 @@
-import {
-	Component,
-	HostListener,
-	OnDestroy,
-	OnInit,
-	ChangeDetectionStrategy,
-	inject,
-	TemplateRef,
-} from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject, TemplateRef } from '@angular/core';
 import { NavigationStart, Router, RouterOutlet } from '@angular/router';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -38,7 +30,6 @@ export class OrderComponent implements OnInit, OnDestroy {
 	private router = inject(Router);
 
 	orderImgUrl = 'assets/order_image.jpg';
-	innerWidth!: number;
 	faBasketShopping = faBasketShopping;
 	dishes!: DishOrderView[];
 	private closeDialogsOnNavigation!: Subscription;
@@ -47,7 +38,6 @@ export class OrderComponent implements OnInit, OnDestroy {
 		this.closeDialogsOnNavigation = this.router.events
 			.pipe(filter((event) => event instanceof NavigationStart))
 			.subscribe(() => this.modalService.dismissAll());
-		this.innerWidth = window.innerWidth;
 		this.menuService.getDisheOrderViewsFromMenu().subscribe(
 			(data) => {
 				this.dishes = data;
@@ -63,10 +53,5 @@ export class OrderComponent implements OnInit, OnDestroy {
 
 	open(content: TemplateRef<unknown>) {
 		this.modalService.open(content, { ariaLabelledBy: 'modal-basic-title' });
-	}
-
-	@HostListener('window:resize')
-	onResize() {
-		this.innerWidth = window.innerWidth;
 	}
 }

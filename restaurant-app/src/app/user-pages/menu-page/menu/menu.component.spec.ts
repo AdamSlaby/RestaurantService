@@ -99,7 +99,7 @@ describe('Menu page', () => {
 	});
 
 	it('offers a button for each menu section in the section navigation', async () => {
-		await renderApp('/menu', { windowWidth: NAVIGATION_FROM_WIDTH, replies: menuWith(aDish()) });
+		await renderApp('/menu', { viewportWidth: NAVIGATION_FROM_WIDTH, replies: menuWith(aDish()) });
 
 		const navigation = within(screen.getByRole('navigation', { name: 'Sekcje menu' }));
 		const sectionsWithButton = SECTIONS.filter((name) => navigation.queryByRole('button', { name }) !== null);
@@ -108,7 +108,7 @@ describe('Menu page', () => {
 	});
 
 	it('leaves out the section navigation in a narrower window', async () => {
-		await renderApp('/menu', { windowWidth: NAVIGATION_FROM_WIDTH - 1, replies: menuWith(aDish()) });
+		await renderApp('/menu', { viewportWidth: NAVIGATION_FROM_WIDTH - 1, replies: menuWith(aDish()) });
 
 		expect(screen.queryByRole('heading', { name: 'Zupy' })).toBeInTheDocument();
 		expect(screen.queryByRole('navigation', { name: 'Sekcje menu' })).not.toBeInTheDocument();

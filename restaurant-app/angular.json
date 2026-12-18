@@ -33,6 +33,7 @@
             "scripts": [],
             "browser": "src/main.ts",
             "stylePreprocessorOptions": {
+              "includePaths": ["src/styles"],
               "sass": {
                 "silenceDeprecations": ["import"]
               }

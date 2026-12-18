@@ -1,12 +1,4 @@
-import {
-	AfterViewInit,
-	ChangeDetectorRef,
-	Component,
-	HostListener,
-	OnInit,
-	ChangeDetectionStrategy,
-	inject,
-} from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 import { MenuService } from 'src/app/service/menu.service';
@@ -29,7 +21,6 @@ export class MenuComponent implements OnInit, AfterViewInit {
 	private cd = inject(ChangeDetectorRef);
 	private menuService = inject(MenuService);
 
-	innerWidth!: number;
 	soupImg = 'assets/soup-image.jpg';
 	mainDishImg = 'assets/main_dish_image.jpg';
 	fishImg = 'assets/fish_image.jpg';
@@ -59,14 +50,6 @@ export class MenuComponent implements OnInit, AfterViewInit {
 				}
 			}, 100);
 		});
-		this.innerWidth = window.innerWidth;
-		this.cd.detectChanges();
-	}
-
-	@HostListener('window:resize')
-	onResize() {
-		this.innerWidth = window.innerWidth;
-		this.cd.detectChanges();
 	}
 
 	getDishes(type: string, colNr: number) {

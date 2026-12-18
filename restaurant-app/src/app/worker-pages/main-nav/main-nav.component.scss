@@ -1,3 +1,5 @@
+@use 'breakpoints' as bp;
+
 .nav-pills .nav-link.active {
 	background-color: white;
 	color: black;
@@ -38,9 +40,9 @@
 	color: inherit;
 }
 
-$wide: '(min-width: 1200.02px)';
-$middle: '(min-width: 760.02px) and (max-width: 1200px)';
-$narrow: '(max-width: 760px)';
+$wide: '(width > #{bp.$wide})';
+$middle: '(#{bp.$worker-menu-narrow} < width <= #{bp.$wide})';
+$narrow: '(width <= #{bp.$worker-menu-narrow})';
 
 @mixin columns($side, $content) {
 	.side-nav {
@@ -131,7 +133,7 @@ $narrow: '(max-width: 760px)';
 	}
 }
 
-@media (max-width: 1199.98px) {
+@media (width < bp.$wide) {
 	.side-nav-panel {
 		padding: 0.25rem;
 	}

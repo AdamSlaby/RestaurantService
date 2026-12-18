@@ -17,7 +17,6 @@ import { FakeBackend } from './fake-backend';
 import { FakePageNavigation } from './fake-page-navigation';
 import { FixedCalendar } from './fixed-calendar';
 import { setViewportWidth } from './viewport';
-import { setWindowWidth } from './window-width';
 
 export interface RenderAppOptions {
 	/** The restaurant the visitor picked on the start page; `null` when none was picked. */
@@ -29,11 +28,6 @@ export interface RenderAppOptions {
 	 * after the default footer reply is declared, so it can override it.
 	 */
 	replies?: (backend: FakeBackend) => void;
-	/**
-	 * The window width in pixels the page sees (`window.innerWidth`); by default the test
-	 * runner's real one, which is narrower than a desktop browser. Restored after each test.
-	 */
-	windowWidth?: number;
 	/**
 	 * The width in pixels of the test window itself, for parts the page shows or hides with CSS
 	 * media queries; by default 785 (`browserViewport` in `angular.json`). Restored after each test.
@@ -71,7 +65,7 @@ const START_PATH = '/test-start';
  */
 export async function renderApp(
 	url: string,
-	{ restaurantId = 1, session, replies, windowWidth, viewportWidth, today }: RenderAppOptions = {},
+	{ restaurantId = 1, session, replies, viewportWidth, today }: RenderAppOptions = {},
 ): Promise<RenderedApp> {
 	localStorage.clear();
 	sessionStorage.clear();
@@ -83,10 +77,6 @@ export async function renderApp(
 	}
 
 	Object.entries(session ?? {}).forEach(([key, value]) => localStorage.setItem(key, value));
-
-	if (windowWidth !== undefined) {
-		setWindowWidth(windowWidth);
-	}
 
 	if (viewportWidth !== undefined) {
 		await setViewportWidth(viewportWidth);
