@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { inject, Service } from '@angular/core';
 
 import { Observable } from 'rxjs';
 
@@ -8,9 +8,7 @@ import { Chart } from '../model/chart/chart';
 import { GenerateChartOptions } from '../model/chart/generate-chart-options';
 import { API_URL } from './api-url';
 
-@Injectable({
-	providedIn: 'root',
-})
+@Service()
 export class StatisticService {
 	private http = inject(HttpClient);
 

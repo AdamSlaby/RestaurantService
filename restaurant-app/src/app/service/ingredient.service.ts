@@ -1,14 +1,12 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { inject, Service } from '@angular/core';
 
 import { Observable } from 'rxjs';
 
 import { IngredientInfo } from '../model/meal/ingredient-info';
 import { API_URL } from './api-url';
 
-@Injectable({
-	providedIn: 'root',
-})
+@Service()
 export class IngredientService {
 	private http = inject(HttpClient);
 

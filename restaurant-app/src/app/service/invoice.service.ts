@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { inject, Service } from '@angular/core';
 
 import { Observable } from 'rxjs';
 
@@ -10,9 +10,7 @@ import { InvoiceListView } from '../model/invoice/invoice-list-view';
 import { InvoiceView } from '../model/invoice/invoice-view';
 import { API_URL } from './api-url';
 
-@Injectable({
-	providedIn: 'root',
-})
+@Service()
 export class InvoiceService {
 	private http = inject(HttpClient);
 

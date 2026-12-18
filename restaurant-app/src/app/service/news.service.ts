@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { inject, Service } from '@angular/core';
 
 import { Observable } from 'rxjs';
 
@@ -11,9 +11,7 @@ import { NewsInfo } from '../model/news/news-info';
 import { NewsListView } from '../model/news/news-list-view';
 import { API_URL } from './api-url';
 
-@Injectable({
-	providedIn: 'root',
-})
+@Service()
 export class NewsService {
 	private http = inject(HttpClient);
 

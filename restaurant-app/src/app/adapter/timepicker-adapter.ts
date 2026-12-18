@@ -1,10 +1,10 @@
-import { Injectable } from '@angular/core';
+import { Service } from '@angular/core';
 
 import { NgbTimeAdapter, NgbTimeStruct } from '@ng-bootstrap/ng-bootstrap';
 
 import { DateUtility } from '../utility/date-utility';
 
-@Injectable()
+@Service({ autoProvided: false })
 export class NgbTimeDateAdapter extends NgbTimeAdapter<Date> {
 	fromModel(value: Date | null): NgbTimeStruct | null {
 		if (!value) {

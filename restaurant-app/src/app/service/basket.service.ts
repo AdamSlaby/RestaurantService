@@ -1,13 +1,11 @@
-import { Injectable } from '@angular/core';
+import { Service } from '@angular/core';
 
 import { BehaviorSubject, Observable } from 'rxjs';
 
 import { DishOrderView } from '../model/dish/dish-order-view';
 import { Order } from '../model/order/order';
 
-@Injectable({
-	providedIn: 'root',
-})
+@Service()
 export class BasketService {
 	private _basket = new Map<number, Order>();
 	private _dishes: DishOrderView[] = [];

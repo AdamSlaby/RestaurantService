@@ -1,4 +1,4 @@
-import { computed, DestroyRef, inject, Injectable, Signal, signal, WritableSignal } from '@angular/core';
+import { computed, DestroyRef, inject, Signal, signal, WritableSignal, Service } from '@angular/core';
 
 import { LoginResponse } from '../model/login-response';
 
@@ -10,9 +10,7 @@ const STORED_KEYS: StoredKey[] = ['accessToken', 'refreshToken', 'role', 'fullNa
  * The logged-in employee's session, kept in localStorage so it survives a reload and is
  * shared by every tab. The only code that reads or writes those keys.
  */
-@Injectable({
-	providedIn: 'root',
-})
+@Service()
 export class SessionService {
 	private readonly stored: Record<StoredKey, WritableSignal<string | null>> = {
 		accessToken: signal(localStorage.getItem('accessToken')),

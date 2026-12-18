@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { inject, Service } from '@angular/core';
 
 import { Observable } from 'rxjs';
 
@@ -7,9 +7,7 @@ import { errorsShownByPage } from '../interceptor/request-kind';
 import { Type } from '../model/meal/type';
 import { API_URL } from './api-url';
 
-@Injectable({
-	providedIn: 'root',
-})
+@Service()
 export class TypeService {
 	private http = inject(HttpClient);
 

@@ -209,6 +209,7 @@ Use the official schematics (`https://angular.dev/reference/migrations`). Run th
 | D5 | Signal inputs, outputs and queries schematics (21 `@Input`, 6 `@Output`, 9 `@ViewChild`) | `refactor: migrate to signal inputs, outputs and queries` |
 | D6 | Convert the 4 class guards to `CanActivateFn` and the interceptor to `HttpInterceptorFn` (`withInterceptors`). No behaviour change yet | `refactor: use functional guards and interceptor` |
 | D7 | Split routes into a public area and a worker (`/admin`) area and lazy-load the worker area and the heavy pages (statistics with ngx-charts, employee info with FullCalendar). The `route-lazy-loading` schematic does the mechanical part | `refactor: lazy load worker area routes` |
+| D8 | Owner, E6a: run after E6. `@Injectable({ providedIn: 'root' })` → Angular 22's `@Service()` with the `service-migration` schematic, then `format` and `lint:fix`. Tool output only; new code uses `@Service()` from E6a on | `refactor: use the service decorator for services` |
 
 ### Phase E: fix the design problems
 

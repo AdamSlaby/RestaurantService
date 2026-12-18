@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { inject, Service } from '@angular/core';
 
 import { Observable } from 'rxjs';
 
@@ -8,9 +8,7 @@ import { NewSupply } from '../model/supply/new-supply';
 import { SupplyInfo } from '../model/supply/supply-info';
 import { API_URL } from './api-url';
 
-@Injectable({
-	providedIn: 'root',
-})
+@Service()
 export class SupplyService {
 	private http = inject(HttpClient);
 

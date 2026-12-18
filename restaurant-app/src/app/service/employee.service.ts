@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { inject, Service } from '@angular/core';
 
 import { Observable } from 'rxjs';
 
@@ -19,9 +19,7 @@ import { WorkstationListView } from '../model/workstation/workstation-list-view'
 import { API_URL } from './api-url';
 import { SessionService } from './session.service';
 
-@Injectable({
-	providedIn: 'root',
-})
+@Service()
 export class EmployeeService {
 	private session = inject(SessionService);
 	private http = inject(HttpClient);
