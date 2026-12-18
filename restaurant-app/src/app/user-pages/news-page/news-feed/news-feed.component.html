@@ -1,7 +1,7 @@
 @if (newsFeed) {
 	<div class="row">
 		@for (news of newsFeed; track news.newsId) {
-			<div class="d-flex col-lg-6 offset-lg-3 my-5 mb-3 border-bottom pb-5">
+			<div class="news d-flex col-lg-6 offset-lg-3 my-5 mb-3 pb-5">
 				<div class="col-4">
 					<img class="img-fluid" src="{{ news.imageUrl }}" alt="" />
 				</div>
