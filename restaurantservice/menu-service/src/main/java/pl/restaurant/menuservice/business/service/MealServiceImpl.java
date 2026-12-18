@@ -118,7 +118,7 @@ public class MealServiceImpl implements MealService {
         MealEntity mealEntity = mealRepo.save(MealMapper.mapObjectToData(meal, type, IMAGE_URL));
         for (int i = 0; i < ingredients.size(); i++)
             ingredientService.addIngredientsForMeal(ingredients, mealEntity, i);
-        String filename = FileUtility.fileUpload(meal.getImage(), path);
+        String filename = uploadImage(meal.getImage());
         mealEntity.setImageUrl(IMAGE_URL + filename);
         mealRepo.save(mealEntity);
     }
@@ -270,10 +270,29 @@ public class MealServiceImpl implements MealService {
 
     private void updateMealImage(Meal meal, MealEntity mealEntity) {
         validateImage(meal.getImage());
-        String filename = FileUtility.fileUpload(meal.getImage(), path);
+        String filename = uploadImage(meal.getImage());
         String[] parts = mealEntity.getImageUrl().split("/");
-        FileUtility.deleteFile(parts[parts.length - 1], path);
+        String oldFilename = parts[parts.length - 1];
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                FileUtility.deleteFile(oldFilename, path);
+            }
+        });
         mealEntity.setImageUrl(IMAGE_URL + filename);
+    }
+
+    private String uploadImage(MultipartFile image) {
+        String filename = FileUtility.fileUpload(image, path);
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCompletion(int status) {
+                if (status == STATUS_ROLLED_BACK) {
+                    FileUtility.deleteFile(filename, path);
+                }
+            }
+        });
+        return filename;
     }
 
     private void validateImage(MultipartFile image) {
