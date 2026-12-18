@@ -1,0 +1,174 @@
+@let errs = errors();
+@let restaurantList = restaurants();
+@let workstationList = workstations();
+
+<hr />
+<h5 class="fw-light">Informacje zawodowe</h5>
+<div class="row m-0">
+	<div class="col-md-4 mb-2 mb-md-4">
+		<div class="form-group">
+			<label class="fw-bolder" for="employmentDate">Data zatrudnienia:</label>
+			<div class="input-group">
+				<input
+					class="form-control"
+					placeholder="yyyy-mm-dd"
+					[class.is-invalid]="
+						(form.submitted && fe['employmentDate'].errors) ||
+						(errs.has('employmentDate') && fe['employmentDate'].pristine)
+					"
+					id="employmentDate"
+					formControlName="employmentDate"
+					ngbDatepicker
+					#d="ngbDatepicker"
+				/>
+				<button
+					class="btn btn-outline-grey calendar"
+					(click)="d.toggle()"
+					type="button"
+					aria-label="Wybierz datę zatrudnienia"
+				></button>
+			</div>
+			@if (form.submitted && fe['employmentDate'].errors) {
+				<div class="invalid-feedback d-block">
+					@if (fe['employmentDate'].errors['required']) {
+						<div>Data zatrudnienia jest wymagana</div>
+					}
+				</div>
+			}
+			@if (errs.has('employmentDate') && fe['employmentDate'].valid && fe['employmentDate'].pristine) {
+				<div class="invalid-feedback d-block">
+					{{ errs.get('employmentDate') }}
+				</div>
+			}
+		</div>
+	</div>
+	<div class="col-md-4 mb-2 mb-md-4">
+		<div class="form-group">
+			<label class="fw-bolder" for="dismissalDate">Data zwolnienia:</label>
+			<div class="input-group">
+				<input
+					class="form-control"
+					placeholder="yyyy-mm-dd"
+					[class.is-invalid]="
+						(form.submitted && fe['dismissalDate'].errors) ||
+						(errs.has('dismissalDate') && fe['dismissalDate'].pristine)
+					"
+					id="dismissalDate"
+					formControlName="dismissalDate"
+					ngbDatepicker
+					#ngd="ngbDatepicker"
+				/>
+				<button
+					class="btn btn-outline-grey calendar"
+					(click)="ngd.toggle()"
+					type="button"
+					aria-label="Wybierz datę zwolnienia"
+				></button>
+			</div>
+			@if (errs.has('dismissalDate') && fe['dismissalDate'].valid && fe['dismissalDate'].pristine) {
+				<div class="invalid-feedback d-block">
+					{{ errs.get('dismissalDate') }}
+				</div>
+			}
+		</div>
+	</div>
+	<div class="col-md-4 mb-2 mb-md-4">
+		<div class="form-group" role="radiogroup" aria-labelledby="activeLabel">
+			<span class="fw-bolder d-inline-block" id="activeLabel">Pracownik aktywny:</span>
+			<div class="form-check">
+				<input class="form-check-input" [value]="true" formControlName="active" type="radio" id="activeYes" />
+				<label class="form-check-label" for="activeYes"> TAK </label>
+			</div>
+			<div class="form-check">
+				<input class="form-check-input" [value]="false" formControlName="active" type="radio" id="activeNo" />
+				<label class="form-check-label" for="activeNo"> NIE </label>
+			</div>
+		</div>
+	</div>
+	<div class="col-md-4 mb-2 mb-md-4">
+		<div class="form-group">
+			<label class="fw-bolder" for="employeeWorkstation">Stanowisko pracy:</label>
+			<select
+				class="form-select"
+				id="employeeWorkstation"
+				[class.is-invalid]="form.submitted && fe['workstation'].errors"
+				formControlName="workstation"
+			>
+				<option disabled hidden [selected]="fe['workstation'].value === null" [ngValue]="null">
+					Wybierz stanowisko pracy
+				</option>
+				@for (workstation of workstationList; track workstation.id) {
+					<option [ngValue]="workstation.id">
+						{{ workstation.name }}
+					</option>
+				}
+			</select>
+			@if (form.submitted && fe['workstation'].errors) {
+				<div class="invalid-feedback">
+					@if (fe['workstation'].errors['required']) {
+						<div>Stanowisko pracy jest wymagane</div>
+					}
+				</div>
+			}
+		</div>
+	</div>
+	<div class="col-md-4 mb-2 mb-md-4">
+		<div class="form-group">
+			<label class="fw-bolder" for="salary">Pensja:</label>
+			<input
+				type="number"
+				placeholder="Podaj pensję pracownika"
+				formControlName="salary"
+				class="form-control"
+				id="salary"
+				[class.is-invalid]="
+					(form.submitted && fe['salary'].errors) || (errs.has('salary') && fe['salary'].pristine)
+				"
+			/>
+			@if (form.submitted && fe['salary'].errors) {
+				<div class="invalid-feedback">
+					@if (fe['salary'].errors['required']) {
+						<div>Pensja jest wymagana</div>
+					}
+					@if (fe['salary'].errors['min']) {
+						<div>Pensja musi być liczbą dodatnią</div>
+					}
+				</div>
+			}
+			@if (errs.has('salary') && fe['salary'].valid && fe['salary'].pristine) {
+				<div class="invalid-feedback d-block">
+					{{ errs.get('salary') }}
+				</div>
+			}
+		</div>
+	</div>
+	<div class="col-md-4 mb-2 mb-md-4">
+		<div class="form-group">
+			<label class="fw-bolder" for="restaurant">Miejsce pracy:</label>
+			<select
+				class="form-select"
+				id="restaurant"
+				[class.is-invalid]="form.submitted && fe['restaurant'].errors"
+				formControlName="restaurant"
+			>
+				<option disabled hidden [selected]="fe['restaurant'].value === null" [ngValue]="null">
+					Wybierz miejsce pracy
+				</option>
+				@for (restaurant of restaurantList; track restaurant.restaurantId) {
+					<option [ngValue]="restaurant.restaurantId">
+						{{ restaurant.city }}, ul {{ restaurant.street }}
+					</option>
+				}
+			</select>
+			@if (form.submitted && fe['restaurant'].errors) {
+				<div class="invalid-feedback d-block">
+					@if (fe['restaurant'].errors['required']) {
+						<div>Miejsce pracy jest wymagane</div>
+					}
+				</div>
+			}
+		</div>
+	</div>
+
+	<ng-content />
+</div>

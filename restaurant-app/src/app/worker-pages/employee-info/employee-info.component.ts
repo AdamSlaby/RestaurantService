@@ -1,62 +1,41 @@
-import {
-	Component,
-	Input,
-	ChangeDetectionStrategy,
-	inject,
-	input,
-	output,
-	viewChild,
-	TemplateRef,
-} from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy, inject, input, output, viewChild } from '@angular/core';
 import { UntypedFormBuilder, NgForm, Validators, ReactiveFormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faUserCircle, faXmark } from '@fortawesome/free-solid-svg-icons';
-import { FullCalendarComponent, FullCalendarModule } from '@fullcalendar/angular';
-import { CalendarOptions, EventInput } from '@fullcalendar/core';
-import plLocale from '@fullcalendar/core/locales/pl';
-import timeGridPlugin from '@fullcalendar/timegrid';
-import {
-	NgbCalendar,
-	NgbDateStruct,
-	NgbModal,
-	NgbTimeStruct,
-	NgbInputDatepicker,
-	NgbTimepicker,
-	NgbActiveModal,
-} from '@ng-bootstrap/ng-bootstrap';
-
-import { ScheduleInfo } from 'src/app/model/schedule/schedule-info';
+import { NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 
 import { Credentials } from '../../model/credentials';
 import { Employee } from '../../model/employee/employee';
 import { EmployeeInfo } from '../../model/employee/employee-info';
 import { RegexPattern } from '../../model/regex-pattern';
 import { RestaurantShortInfo } from '../../model/restaurant/restaurant-short-info';
-import { Schedule } from '../../model/schedule/schedule';
-import { ScheduleUpdate } from '../../model/schedule/schedule-update';
 import { WorkstationListView } from '../../model/workstation/workstation-list-view';
 import { EmployeeService } from '../../service/employee.service';
 import { DateUtility } from '../../utility/date-utility';
 import { ErrorUtility } from '../../utility/error-utility';
-import { minDateValidator } from '../../validators/min-date-validator';
 import { personIdValidator } from '../../validators/pesel-validator';
+import { EmployeeJobComponent } from '../employee-job/employee-job.component';
+import { EmployeePersonalComponent } from '../employee-personal/employee-personal.component';
+import { EmployeeScheduleComponent } from '../employee-schedule/employee-schedule.component';
 
 @Component({
 	selector: 'app-employee-info',
 	templateUrl: './employee-info.component.html',
 	styleUrls: ['./employee-info.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [FaIconComponent, ReactiveFormsModule, NgbInputDatepicker, FullCalendarModule, NgbTimepicker],
+	imports: [
+		FaIconComponent,
+		ReactiveFormsModule,
+		EmployeePersonalComponent,
+		EmployeeJobComponent,
+		EmployeeScheduleComponent,
+	],
 })
 export class EmployeeInfoComponent {
-	private modalService = inject(NgbModal);
 	private fb = inject(UntypedFormBuilder);
-	private calendar = inject(NgbCalendar);
 	private employeeService = inject(EmployeeService);
 
-	private readonly eventForm = viewChild<TemplateRef<unknown>>('eventForm');
-	readonly calendarComponent = viewChild.required<FullCalendarComponent>('calendar');
 	readonly form = viewChild.required<NgForm>('form');
 	readonly restaurants = input.required<RestaurantShortInfo[]>();
 	readonly workstations = input.required<WorkstationListView[]>();
@@ -70,11 +49,6 @@ export class EmployeeInfoComponent {
 					this.mapDatesToJsDate();
 					this.updateEmployeeForm();
 					this.isSuccessful = false;
-					this.calendarOptions.events = [];
-
-					for (const schedule of this.employeeInfo.schedulesInfo) {
-						this.addScheduleTocalendar(schedule, schedule.id);
-					}
 				},
 				() => undefined,
 			);
@@ -89,74 +63,11 @@ export class EmployeeInfoComponent {
 	faUserCircle = faUserCircle;
 	faXmark = faXmark;
 	_employeeId!: number;
-	editScheduleId?: string;
 	errors: Map<string, string> = new Map<string, string>();
-	scheduleErrors: Map<string, string> = new Map<string, string>();
-	scheduleSaveError: string | null = null;
 	loading = false;
-	startDate = this.calendar.getToday();
-	calendarOptions: CalendarOptions = {
-		plugins: [timeGridPlugin],
-		locale: plLocale,
-		initialView: 'timeGridWeek',
-		slotMinTime: '07:00:00',
-		slotMaxTime: '23:00:00',
-		allDaySlot: false,
-		displayEventTime: true,
-		events: [],
-		customButtons: {
-			addEventButton: {
-				text: 'Dodaj godziny pracy',
-				click: () => {
-					this.openNewShift();
-				},
-			},
-		},
-		headerToolbar: {
-			center: 'addEventButton',
-		},
-		eventContent: (event) => {
-			return {
-				html:
-					'<div class="d-block d-md-flex">' +
-					'<span class="position-relative" style="font-size: 16px;">' +
-					event.timeText +
-					'</span>' +
-					'<button type="button" class="editBtn ms-md-4 position-relative" id="edit-' +
-					event.event.id +
-					'"' +
-					' aria-label="Edytuj godziny pracy: ' +
-					event.timeText +
-					'"></button>' +
-					'<button type="button" class="removeBtn ms-md-1 position-relative" id="remove-' +
-					event.event.id +
-					'"' +
-					' aria-label="Usuń godziny pracy: ' +
-					event.timeText +
-					'"></button>' +
-					'</div>',
-			};
-		},
-		eventDidMount: (event) => {
-			const editBtn = event.el.children[0].children[0].children[1];
-
-			editBtn.addEventListener('click', this.editEvent.bind(this, editBtn));
-
-			const removeBtn = event.el.children[0].children[0].children[2];
-
-			removeBtn.addEventListener('click', this.removeEvent.bind(this, removeBtn));
-		},
-	};
-	schedule!: Schedule;
 	employeeInfo!: EmployeeInfo;
 	isSuccessful = false;
 	credentials!: Credentials;
-
-	scheduleForm = this.fb.group({
-		startShiftDate: ['', [Validators.required, minDateValidator(this.calendar)]],
-		startShiftTime: ['', [Validators.required]],
-		endShiftTime: ['', [Validators.required]],
-	});
 
 	employeeForm = this.fb.group({
 		personId: [null, [Validators.required, Validators.pattern(RegexPattern.ID), personIdValidator()]],
@@ -177,171 +88,12 @@ export class EmployeeInfoComponent {
 		restaurant: [null, [Validators.required]],
 	});
 
-	get fs() {
-		return this.scheduleForm.controls;
-	}
-
 	get fe() {
 		return this.employeeForm.controls;
 	}
 
-	openNewShift() {
-		this.editScheduleId = undefined;
-		this.scheduleForm.reset({ startShiftDate: '', startShiftTime: '', endShiftTime: '' });
-		this.openShiftDialog();
-	}
-
-	private openShiftDialog() {
-		this.scheduleErrors.clear();
-		this.scheduleSaveError = null;
-		this.modalService.open(this.eventForm(), {});
-	}
-
-	onScheduleFormSubmit(modal: NgbActiveModal, scheduleId?: string) {
-		this.scheduleErrors.clear();
-		this.scheduleSaveError = null;
-
-		if (this.editScheduleId && scheduleId) {
-			const schedule: ScheduleUpdate = {
-				id: scheduleId,
-				startShift: DateUtility.wallClockAsUtc(
-					this.scheduleForm.get('startShiftDate')?.value,
-					this.scheduleForm.get('startShiftTime')?.value,
-				),
-				endShift: DateUtility.wallClockAsUtc(
-					this.scheduleForm.get('startShiftDate')?.value,
-					this.scheduleForm.get('endShiftTime')?.value,
-				),
-			};
-
-			this.editScheduleFromCalendar(schedule, this.editScheduleId, modal);
-		} else {
-			const schedule: Schedule = {
-				employeeId: this.employeeInfo.shortInfo.id,
-				startShift: DateUtility.wallClockAsUtc(
-					this.scheduleForm.get('startShiftDate')?.value,
-					this.scheduleForm.get('startShiftTime')?.value,
-				),
-				endShift: DateUtility.wallClockAsUtc(
-					this.scheduleForm.get('startShiftDate')?.value,
-					this.scheduleForm.get('endShiftTime')?.value,
-				),
-			};
-
-			this.addSchedule(schedule, modal);
-		}
-	}
-
 	private static utcMidnightOrNull(day: NgbDateStruct | undefined): Date | null {
 		return day !== undefined ? DateUtility.utcMidnightOf(day) : null;
-	}
-
-	editScheduleFromCalendar(schedule: ScheduleUpdate, id: string, modal: NgbActiveModal) {
-		this.scheduleErrors.clear();
-		this.loading = true;
-		this.employeeService.updateEmployeeSchedule(schedule).subscribe(
-			(data) => {
-				this.loading = false;
-
-				const events = this.calendarOptions.events as EventInput[];
-
-				events.splice(events.indexOf(events.filter((el) => el.id === id)[0]), 1);
-				events.push({
-					id: id,
-					start: new Date(data.startShift),
-					end: new Date(data.endShift),
-				});
-				this.calendarOptions.events = Object.assign([], events);
-				this.editScheduleId = undefined;
-				modal.close();
-			},
-			(error) => {
-				this.scheduleErrors = ErrorUtility.fieldErrors(error);
-				this.scheduleSaveError = this.scheduleErrors.size > 0 ? null : 'Nie udało się zapisać godzin pracy.';
-				this.scheduleForm.markAsPristine();
-				this.loading = false;
-			},
-		);
-	}
-
-	addScheduleTocalendar(schedule: ScheduleInfo, id: number) {
-		const events = this.calendarOptions.events as object[];
-
-		events.push({
-			id: id.toString(),
-			start: schedule.startShift,
-			end: schedule.endShift,
-		});
-		this.calendarOptions.events = Object.assign([], events);
-	}
-
-	addSchedule(schedule: Schedule, modal: NgbActiveModal) {
-		this.scheduleErrors.clear();
-		this.loading = true;
-		this.employeeService.addScheduleForEmployee(schedule).subscribe(
-			(data) => {
-				this.loading = false;
-				data.startShift = new Date(data.startShift);
-				data.endShift = new Date(data.endShift);
-				this.addScheduleTocalendar(data, data.id);
-				modal.close();
-			},
-			(error) => {
-				this.scheduleErrors = ErrorUtility.fieldErrors(error);
-				this.scheduleSaveError = this.scheduleErrors.size > 0 ? null : 'Nie udało się zapisać godzin pracy.';
-				this.scheduleForm.markAsPristine();
-				this.loading = false;
-			},
-		);
-	}
-
-	removeEvent(htmlElement: Element) {
-		const id = htmlElement.id.split('-')[1];
-
-		this.employeeService.removeEmployeeSchedule(id).subscribe(
-			() => {
-				this.calendarComponent().getApi().getEventById(id)?.remove();
-
-				const events = this.calendarOptions.events as EventInput[];
-				const index = events.indexOf(events.filter((el) => el.id === id)[0], 0);
-
-				events.splice(index, 1);
-				this.calendarOptions.events = events;
-			},
-			() => undefined,
-		);
-	}
-
-	editEvent(htmlElement: Element) {
-		const id = htmlElement.id.split('-')[1];
-		const event = this.calendarComponent().getApi().getEventById(id);
-
-		if (event?.start) {
-			const startDate = DateUtility.localDayOf(event.start);
-
-			this.scheduleForm.get('startShiftDate')?.setValue(startDate);
-		}
-
-		if (event?.start && event?.end) {
-			const startTime: NgbTimeStruct = {
-				hour: event?.start?.getHours(),
-				minute: event?.start?.getMinutes(),
-				second: event?.start?.getSeconds(),
-			};
-
-			this.scheduleForm.get('startShiftTime')?.setValue(startTime);
-
-			const endTime: NgbTimeStruct = {
-				hour: event?.end?.getHours(),
-				minute: event?.end?.getMinutes(),
-				second: event?.end?.getSeconds(),
-			};
-
-			this.scheduleForm.get('endShiftTime')?.setValue(endTime);
-		}
-
-		this.editScheduleId = id;
-		this.openShiftDialog();
 	}
 
 	onEmployeeFormSubmit() {
