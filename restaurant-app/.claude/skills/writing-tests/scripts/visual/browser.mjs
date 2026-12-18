@@ -1,15 +1,38 @@
 // Helpers for visual-check scenarios: headless Chrome driven through the DevTools protocol,
 // so mouse input is real (hover, :focus-visible, dropdown placement behave as for a user).
-// Run with Node 22 (built-in WebSocket); CHROME_BIN must point to the headless Chrome.
+// Run with the Node version in .nvmrc (built-in WebSocket). Chrome comes from CHROME_BIN, or else the newest
+// chrome-headless-shell installed by @puppeteer/browsers under ~/.cache/chrome-for-testing (non-interactive
+// shells do not read ~/.bashrc, where CHROME_BIN is set).
 import { spawn } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function chromeBinary() {
+	if (process.env.CHROME_BIN) {
+		return process.env.CHROME_BIN;
+	}
+
+	const root = join(homedir(), '.cache', 'chrome-for-testing', 'chrome-headless-shell');
+	const found = (existsSync(root) ? readdirSync(root) : [])
+		.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+		.map((version) => join(root, version, 'chrome-headless-shell-linux64', 'chrome-headless-shell'))
+		.filter((binary) => existsSync(binary))
+		.pop();
+
+	if (!found) {
+		throw new Error(`No Chrome: set CHROME_BIN or install chrome-headless-shell under ${root}`);
+	}
+
+	return found;
+}
 
 /** Opens a page in a fresh headless Chrome of the given window size. */
 export async function openBrowser({ width = 1400, height = 900, port = 9330 } = {}) {
 	const chrome = spawn(
-		process.env.CHROME_BIN,
+		chromeBinary(),
 		[
 			'--headless',
 			'--no-sandbox',

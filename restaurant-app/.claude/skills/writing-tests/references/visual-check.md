@@ -11,8 +11,8 @@ in the repository):
 
 | Tool | What it does |
 |---|---|
-| `serve.py <site dir> <replies.json>` | Serves a build on `:8765` and a fake backend on `:9000` (the app's `BASE_URL`); replies from a JSON file `{"GET": {path: body}, "POST": {...}}`, unknown paths answer `{}` |
-| `browser.mjs` | Headless Chrome through the DevTools protocol: `open` (with session and local storage), `still`, `scrollTo`, `hover`, `click`, `away`, `shot`, `dump`, `close`. Real mouse input, so hover, focus rings and dropdown placement behave as for a user |
+| `serve.py <site dir> <replies.json>` | Serves a build and a fake backend on `:8765`: requests under `/api` (where the app calls its backend, as through the dev proxy and nginx) are answered from a JSON file `{"GET": {path: body}, "POST": {...}, "PUT": …, "PATCH": …, "DELETE": …}` with paths without `/api`; a key with a query string matches only that query, one without matches any; a trailing slash makes no difference; unknown paths answer `{}` |
+| `browser.mjs` | Headless Chrome (from `CHROME_BIN`, otherwise the newest `chrome-headless-shell` under `~/.cache/chrome-for-testing`) through the DevTools protocol: `open` (with session and local storage), `still`, `scrollTo`, `hover`, `click`, `away`, `shot`, `dump`, `close`. Real mouse input, so hover, focus rings and dropdown placement behave as for a user |
 | `png.py` | `diff a b`, `pairs <dir> <before> <after>` (every state, plus style and box differences from the dumps), `crop` (enlarged side-by-side view of a region) |
 
 ## Workflow
@@ -26,7 +26,7 @@ in the repository):
    . ~/.nvm/nvm.sh && nvm use && pnpm exec ng build
    rm -rf $SCRATCH/site-before && cp -r dist/restaurant-app/browser $SCRATCH/site-before
    python3 -I .claude/skills/writing-tests/scripts/visual/serve.py $SCRATCH/site-before $SCRATCH/replies.json &
-   nvm use 22 && node $SCRATCH/scenario.mjs before    # one run per state, see the example
+   SCRATCH=$SCRATCH node $SCRATCH/scenario.mjs before    # from restaurant-app/, one run per state, see the example
    kill %1; git stash pop
    ```
 
@@ -43,7 +43,8 @@ change touches: hover, open dropdowns and tooltips, dialogs, sorted tables, coll
 ## Example scenario (employees page, manager)
 
 ```js
-import {openBrowser} from '/home/adam/RestaurantService/restaurant-app/.claude/skills/writing-tests/scripts/visual/browser.mjs';
+// Run from restaurant-app/, so the tools are found without an absolute path.
+const {openBrowser} = await import(`${process.cwd()}/.claude/skills/writing-tests/scripts/visual/browser.mjs`);
 
 const [label] = process.argv.slice(2);
 const dir = process.env.SCRATCH;
@@ -79,8 +80,7 @@ the last cell", not `button`), so the same scenario runs before and after.
 | Tooltip or dropdown 2 px off | An icon (inline, padding outside its height) became a button (inline-block, 24 px line box); ng-bootstrap places popups from the anchor's box | Give the button the old box: `line-height` equal to the old height (19 px for 16 px text, 11 px for 10 px icons) |
 | Link stretches across its column | A `<button>` shrinks to its text; an `<a>` with `d-flex` (block) fills the width, `w-auto` does not help outside a flex row | `d-table mx-auto` (or keep the flex parent) |
 | Part of the page lands at one of two heights at random | Layout measured on a timer (worker menu: 500 ms) | Compare captures that landed the same way; record it as pre-existing |
-| Lists or panels render empty, only for some requests | `serve.py` strips the trailing slash from request paths (`/menu/type/` is looked up as `/menu/type`), so a reply keyed with the slash is never found and the path answers `{}` | Key every path in `replies.json` without a trailing slash |
-| Page or capture breaks with `ERR_CONNECTION_REFUSED` | A previous `serve.py` still runs on 8765/9000 | `ps -eo pid,args \| grep "[s]erve.py"`, kill it |
+| Page or capture breaks with `ERR_CONNECTION_REFUSED` | A previous `serve.py` still runs on 8765 | `ps -eo pid,args \| grep "[s]erve.py"`, kill it |
 
 Screenshots of the scratchpad disappear between sessions; the tools in `scripts/visual/`
 stay with the skill.
