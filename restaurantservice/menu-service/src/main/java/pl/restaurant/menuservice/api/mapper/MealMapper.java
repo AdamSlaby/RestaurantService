@@ -12,24 +12,25 @@ import java.util.stream.Collectors;
 
 @UtilityClass
 public class MealMapper {
-    public static MealInfo mapDataToInfo(MealEntity mealEntity, List<MealIngredientEntity> ingredients) {
+    public static MealInfo mapDataToInfo(MealEntity mealEntity, List<MealIngredientEntity> ingredients,
+                                         String imageUrl) {
         return MealInfo.builder()
                 .id(mealEntity.getMealId())
                 .name(mealEntity.getName())
                 .typeId(mealEntity.getType().getTypeId())
                 .price(mealEntity.getPrice())
-                .imageUrl(mealEntity.getImageUrl())
+                .imageUrl(imageUrl)
                 .ingredients(ingredients.stream()
                         .map(MealIngredientMapper::mapDataToView)
                         .collect(Collectors.toList()))
                 .build();
     }
 
-    public static MealEntity mapObjectToData(Meal meal, TypeEntity type, String imageUrl) {
+    public static MealEntity mapObjectToData(Meal meal, TypeEntity type, String imageKey) {
         return MealEntity.builder()
                 .name(meal.getName())
                 .price(meal.getPrice())
-                .imageUrl(imageUrl)
+                .imageKey(imageKey)
                 .isBest(false)
                 .type(type)
                 .build();
@@ -50,10 +51,10 @@ public class MealMapper {
                 .build();
     }
 
-    public static DishOrderView mapDataToOrderView(MealEntity meal) {
+    public static DishOrderView mapDataToOrderView(MealEntity meal, String imageUrl) {
         return DishOrderView.builder()
                 .id(meal.getMealId())
-                .imageUrl(meal.getImageUrl())
+                .imageUrl(imageUrl)
                 .name(meal.getName())
                 .type(meal.getType().getName())
                 .ingredients(getIngredientsString(meal))

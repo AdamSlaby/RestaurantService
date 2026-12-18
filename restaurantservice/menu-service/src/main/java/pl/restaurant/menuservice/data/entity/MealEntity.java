@@ -41,8 +41,8 @@ public class MealEntity implements Serializable {
     @Column(precision = 5, scale = 2, nullable = false)
     private BigDecimal price;
 
-    @Column(length = 101, nullable = false)
-    private String imageUrl;
+    @Column(length = 64, nullable = false)
+    private String imageKey;
 
     @Column(nullable = false)
     private boolean isBest;
@@ -63,11 +63,11 @@ public class MealEntity implements Serializable {
         if (o == null || getClass() != o.getClass()) return false;
         MealEntity that = (MealEntity) o;
         return isBest == that.isBest && Objects.equals(mealId, that.mealId) &&
-                Objects.equals(name, that.name) && Objects.equals(price, that.price) && Objects.equals(imageUrl, that.imageUrl);
+                Objects.equals(name, that.name) && Objects.equals(price, that.price) && Objects.equals(imageKey, that.imageKey);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(mealId, name, price, imageUrl, isBest);
+        return Objects.hash(mealId, name, price, imageKey, isBest);
     }
 }

@@ -10,6 +10,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import pl.restaurant.menuservice.api.request.MealMenu;
 import pl.restaurant.menuservice.api.response.Dish;
+import pl.restaurant.menuservice.api.response.DishOrderView;
 import pl.restaurant.menuservice.api.response.MealShortView;
 import pl.restaurant.menuservice.api.response.MenuView;
 import pl.restaurant.menuservice.business.exception.meal.MealAlreadyAddedToMenuException;
@@ -76,6 +77,17 @@ public class MenuServiceTest {
         //then
         assertThat(dishes).hasSize(1);
         assertThat(meal.getName()).isEqualTo(dishes.get(0).getName());
+    }
+
+    @Test
+    public void dishOrderViewsCarryThePublicImageUrl() {
+        //given
+        //when
+        List<DishOrderView> dishes = menuService.getDishOrderViewsFromMenu();
+        MealEntity meal = new ArrayList<>(menuRepo.getBySeason(menuService.getCurrentSeason()).get().getMeals()).get(0);
+        //then
+        assertThat(dishes).hasSize(1);
+        assertThat(dishes.get(0).getImageUrl()).isEqualTo("http://localhost:9000/menu/image/" + meal.getImageKey());
     }
 
     @Test

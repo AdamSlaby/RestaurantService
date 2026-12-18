@@ -1,7 +1,6 @@
 package pl.restaurant.menuservice.business.service;
 
 import tools.jackson.databind.json.JsonMapper;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -23,8 +22,6 @@ import pl.restaurant.menuservice.business.exception.meal.MealOnMenuException;
 import pl.restaurant.menuservice.business.exception.type.TypeNotFoundException;
 import pl.restaurant.menuservice.business.service.client.OrderServiceClient;
 import pl.restaurant.menuservice.business.service.client.SupplyServiceClient;
-import pl.restaurant.menuservice.business.utility.FileUtility;
-import pl.restaurant.menuservice.business.utility.ImageValidator;
 import pl.restaurant.menuservice.data.entity.MealEntity;
 import pl.restaurant.menuservice.data.entity.MealIngredientEntity;
 import pl.restaurant.menuservice.data.entity.TypeEntity;
@@ -33,9 +30,16 @@ import pl.restaurant.menuservice.data.repository.MealRepo;
 import pl.restaurant.menuservice.data.repository.TypeRepo;
 import tools.jackson.core.JacksonException;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
+import pl.restaurant.filestorage.FileStorageException;
+import pl.restaurant.filestorage.FileStoragePolicy;
+import pl.restaurant.filestorage.ImageStore;
+import pl.restaurant.filestorage.RejectedFileException;
+import pl.restaurant.menuservice.business.exception.image.CannotSaveImageException;
+import pl.restaurant.menuservice.business.exception.image.IncorrectImageException;
+import pl.restaurant.menuservice.business.exception.image.IncorrectImageExtensionException;
+import pl.restaurant.menuservice.business.exception.image.InvalidImageSizeException;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -49,10 +53,7 @@ public class MealServiceImpl implements MealService {
     private static final JsonMapper MAPPER = JsonMapper.builderWithJackson2Defaults().build();
     private final static int AMOUNT = 10;
     private final static int BEST_MEALS_AMOUNT = 7;
-    public static final String IMAGE_URL = "http://localhost:9000/menu/image/";
 
-    @Value("${app.file.path}")
-    private String path;
     private MealRepo mealRepo;
     private MealIngredientRepo mealIngredientRepo;
     private IngredientService ingredientService;
@@ -60,11 +61,14 @@ public class MealServiceImpl implements MealService {
     private TypeRepo typeRepo;
     private MenuService menuService;
     private OrderServiceClient orderClient;
+    private ImageStore imageStore;
+    private FileStoragePolicy fileStoragePolicy;
 
     public MealServiceImpl(MealRepo mealRepo, MealIngredientRepo mealIngredientRepo,
                            IngredientService ingredientService, SupplyServiceClient supplyClient,
                            TypeRepo typeRepo,
-                           MenuService menuService, OrderServiceClient orderClient) {
+                           MenuService menuService, OrderServiceClient orderClient,
+                           ImageStore imageStore, FileStoragePolicy fileStoragePolicy) {
         this.mealRepo = mealRepo;
         this.mealIngredientRepo = mealIngredientRepo;
         this.ingredientService = ingredientService;
@@ -72,6 +76,8 @@ public class MealServiceImpl implements MealService {
         this.typeRepo = typeRepo;
         this.menuService = menuService;
         this.orderClient = orderClient;
+        this.imageStore = imageStore;
+        this.fileStoragePolicy = fileStoragePolicy;
     }
 
     @Override
@@ -79,7 +85,8 @@ public class MealServiceImpl implements MealService {
         MealEntity mealEntity = mealRepo.findById(mealId)
                 .orElseThrow(MealNotFoundException::new);
         List<MealIngredientEntity> ingredients = mealIngredientRepo.findByMeal(mealEntity);
-        return MealMapper.mapDataToInfo(mealEntity, ingredients);
+        return MealMapper.mapDataToInfo(mealEntity, ingredients,
+                fileStoragePolicy.publicUrl(mealEntity.getImageKey()));
     }
 
     @Override
@@ -109,15 +116,13 @@ public class MealServiceImpl implements MealService {
         List<Ingredient> ingredients = deserializeStringToList(meal.getIngredients());
         if (mealRepo.existsByName(meal.getName()))
             throw new MealAlreadyExistsException();
-        validateImage(meal.getImage());
+        requireImage(meal.getImage());
+        String imageKey = storeImage(meal.getImage());
         TypeEntity type = typeRepo.findById(meal.getTypeId())
                 .orElseThrow(TypeNotFoundException::new);
-        MealEntity mealEntity = mealRepo.save(MealMapper.mapObjectToData(meal, type, IMAGE_URL));
+        MealEntity mealEntity = mealRepo.save(MealMapper.mapObjectToData(meal, type, imageKey));
         for (int i = 0; i < ingredients.size(); i++)
             ingredientService.addIngredientsForMeal(ingredients, mealEntity, i);
-        String filename = uploadImage(meal.getImage());
-        mealEntity.setImageUrl(IMAGE_URL + filename);
-        mealRepo.save(mealEntity);
     }
 
     @Override
@@ -151,14 +156,7 @@ public class MealServiceImpl implements MealService {
         }
         mealIngredientRepo.deleteAllByMeal(mealEntity);
         mealRepo.delete(mealEntity);
-        String[] parts = mealEntity.getImageUrl().split("/");
-        String filename = parts[parts.length - 1];
-        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-            @Override
-            public void afterCommit() {
-                FileUtility.deleteFile(filename, path);
-            }
-        });
+        imageStore.deleteAfterCommit(mealEntity.getImageKey());
     }
 
     @Override
@@ -253,36 +251,29 @@ public class MealServiceImpl implements MealService {
     }
 
     private void updateMealImage(Meal meal, MealEntity mealEntity) {
-        validateImage(meal.getImage());
-        String filename = uploadImage(meal.getImage());
-        String[] parts = mealEntity.getImageUrl().split("/");
-        String oldFilename = parts[parts.length - 1];
-        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-            @Override
-            public void afterCommit() {
-                FileUtility.deleteFile(oldFilename, path);
-            }
-        });
-        mealEntity.setImageUrl(IMAGE_URL + filename);
+        String imageKey = storeImage(meal.getImage());
+        imageStore.deleteAfterCommit(mealEntity.getImageKey());
+        mealEntity.setImageKey(imageKey);
     }
 
-    private String uploadImage(MultipartFile image) {
-        String filename = FileUtility.fileUpload(image, path);
-        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-            @Override
-            public void afterCompletion(int status) {
-                if (status == STATUS_ROLLED_BACK) {
-                    FileUtility.deleteFile(filename, path);
-                }
-            }
-        });
-        return filename;
+    private void requireImage(MultipartFile image) {
+        if (image == null) {
+            throw new IncorrectImageException();
+        }
     }
 
-    private void validateImage(MultipartFile image) {
-        ImageValidator.validateImageNull(image);
-        ImageValidator.validateImageExtension(image);
-        ImageValidator.validateImageSize(image);
+    private String storeImage(MultipartFile image) {
+        try {
+            return imageStore.storeForTransaction(image.getInputStream());
+        } catch (RejectedFileException ex) {
+            throw switch (ex.reason()) {
+                case EMPTY -> new IncorrectImageException();
+                case TOO_LARGE -> new InvalidImageSizeException();
+                case TYPE_NOT_ALLOWED -> new IncorrectImageExtensionException();
+            };
+        } catch (IOException | FileStorageException ex) {
+            throw new CannotSaveImageException();
+        }
     }
 
     private List<Ingredient> deserializeStringToList(String json) {

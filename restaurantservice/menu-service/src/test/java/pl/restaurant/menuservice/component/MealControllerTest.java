@@ -11,7 +11,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.resttestclient.TestRestTemplate;
@@ -25,10 +24,10 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.multipart.MultipartFile;
+import pl.restaurant.filestorage.FileStoragePolicy;
 import pl.restaurant.menuservice.api.request.Ingredient;
 import pl.restaurant.menuservice.api.request.Meal;
 import pl.restaurant.menuservice.api.request.Order;
-import pl.restaurant.menuservice.business.service.MealServiceImpl;
 import pl.restaurant.menuservice.data.entity.IngredientEntity;
 import pl.restaurant.menuservice.data.entity.MealEntity;
 import pl.restaurant.menuservice.data.entity.MenuEntity;
@@ -43,6 +42,7 @@ import java.net.URI;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -81,8 +81,8 @@ public class MealControllerTest {
     @LocalServerPort
     private int port;
 
-    @Value("${app.file.path}")
-    private String path;
+    @Autowired
+    private FileStoragePolicy fileStoragePolicy;
 
     private URL url;
 
@@ -94,12 +94,13 @@ public class MealControllerTest {
     }
 
     @AfterEach
-    public void clear() {
-        List<MealEntity> all = mealRepo.findAll();
-        if (all.size() > 0) {
-            MealEntity meal = all.get(0);
-            if (meal.getImageUrl().contains(MealServiceImpl.IMAGE_URL))
-                new File(this.path + meal.getImageUrl().split(MealServiceImpl.IMAGE_URL)[1]).deleteOnExit();
+    public void clear() throws IOException {
+        if (Files.isDirectory(fileStoragePolicy.basePath())) {
+            try (var files = Files.list(fileStoragePolicy.basePath())) {
+                for (Path file : files.toList()) {
+                    Files.delete(file);
+                }
+            }
         }
         mealIngredientRepo.deleteAll();
         ingredientRepo.deleteAll();
@@ -242,8 +243,8 @@ public class MealControllerTest {
         //given
         MealEntity meal = getMealEntity("Omlet", "Dania główne");
         String filename = "delete-test-" + System.nanoTime() + ".jpg";
-        meal.setImageUrl(MealServiceImpl.IMAGE_URL + filename);
-        File image = Files.createFile(new File(this.path + filename).toPath()).toFile();
+        meal.setImageKey(filename);
+        File image = storedImage(filename);
         Integer mealId = mealRepo.save(meal).getMealId();
         //when
         ResponseEntity<String> response = restTemplate
@@ -259,8 +260,8 @@ public class MealControllerTest {
         //given
         MealEntity meal = getMealEntity("Omlet", "Dania główne");
         String filename = "delete-test-" + System.nanoTime() + ".jpg";
-        meal.setImageUrl(MealServiceImpl.IMAGE_URL + filename);
-        File image = Files.createFile(new File(this.path + filename).toPath()).toFile();
+        meal.setImageKey(filename);
+        File image = storedImage(filename);
         Integer mealId = mealRepo.save(meal).getMealId();
         TransactionTemplate transaction = new TransactionTemplate(transactionManager);
         Integer menuId = transaction.execute(status -> menuRepo.save(MenuEntity.builder().season("Zima")
@@ -387,5 +388,23 @@ public class MealControllerTest {
         parameters.collectionSizeRange(1, 3);
         parameters.excludeField(FieldPredicates.isAnnotatedWith(GeneratedValue.class));
         return parameters;
+    }
+
+    @Test
+    public void aStoredImageIsServedFromTheMenuImageFolder() throws IOException {
+        //given
+        File image = storedImage("served-by-controller-test.jpg");
+        Files.write(image.toPath(), new byte[]{1, 2, 3});
+        //when
+        ResponseEntity<byte[]> response = restTemplate
+                .getForEntity(this.url + "image/served-by-controller-test.jpg", byte[].class);
+        //then
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).containsExactly(1, 2, 3);
+    }
+
+    private File storedImage(String key) throws IOException {
+        Files.createDirectories(fileStoragePolicy.basePath());
+        return Files.createFile(fileStoragePolicy.basePath().resolve(key)).toFile();
     }
 }

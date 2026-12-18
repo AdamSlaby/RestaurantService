@@ -16,5 +16,6 @@ eureka:
       registerWithEureka: false
 
 app:
-  file:
-    path: ${java.io.tmpdir}/
+  file-storage:
+    base-path: ${java.io.tmpdir}/menu-images-test/
+    public-url-template: http://localhost:9000/menu/image/{key}

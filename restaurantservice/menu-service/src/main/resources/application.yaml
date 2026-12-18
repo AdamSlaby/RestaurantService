@@ -30,3 +30,9 @@ eureka:
 app:
   keycloak:
     client-id: menu-service
+  file-storage:
+    max-size: 5000000B
+    allowed-types:
+      - image/jpeg
+      - image/png
+      - image/webp

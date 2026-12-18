@@ -10,7 +10,6 @@ import pl.restaurant.menuservice.api.request.Ingredient;
 import pl.restaurant.menuservice.api.request.Meal;
 import pl.restaurant.menuservice.business.exception.image.IncorrectImageExtensionException;
 import pl.restaurant.menuservice.business.service.MealService;
-import pl.restaurant.menuservice.business.service.MealServiceImpl;
 import pl.restaurant.menuservice.data.entity.IngredientEntity;
 import pl.restaurant.menuservice.data.entity.MealEntity;
 import pl.restaurant.menuservice.data.entity.MealIngredientEntity;
@@ -115,7 +114,7 @@ public class MealServiceUpdateTest {
         MealEntity meal = mealRepo.save(MealEntity.builder()
                 .name("Omlet")
                 .price(BigDecimal.valueOf(20.5))
-                .imageUrl(MealServiceImpl.IMAGE_URL + "omlet.jpg")
+                .imageKey("omlet.jpg")
                 .isBest(false)
                 .type(type)
                 .build());

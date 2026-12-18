@@ -3,6 +3,7 @@ package pl.restaurant.menuservice.business.service;
 import lombok.AllArgsConstructor;
 import org.apache.commons.lang3.math.NumberUtils;
 import org.springframework.stereotype.Service;
+import pl.restaurant.filestorage.FileStoragePolicy;
 import pl.restaurant.menuservice.api.mapper.MealMapper;
 import pl.restaurant.menuservice.api.mapper.MenuMapper;
 import pl.restaurant.menuservice.api.request.MealMenu;
@@ -28,6 +29,7 @@ public class MenuServiceImpl implements MenuService {
     };
     private MenuRepo menuRepo;
     private MealRepo mealRepo;
+    private FileStoragePolicy fileStoragePolicy;
 
     @Override
     public List<Dish> getDishesFromMenu() {
@@ -55,7 +57,7 @@ public class MenuServiceImpl implements MenuService {
         MenuEntity menu = menuRepo.getBySeason(season)
                 .orElseThrow(MenuNotFoundException::new);
         return menu.getMeals().stream()
-                .map(MealMapper::mapDataToOrderView)
+                .map(meal -> MealMapper.mapDataToOrderView(meal, fileStoragePolicy.publicUrl(meal.getImageKey())))
                 .collect(Collectors.toList());
     }
     @Override
