@@ -1,0 +1,232 @@
+@let key = prefix();
+@let who = party();
+@let errs = errors();
+
+<h5 class="fw-light">{{ heading() }}</h5>
+
+<div class="row m-0">
+	<div class="col-md-4 mb-2 mb-md-4">
+		<div class="form-group">
+			<label class="fw-bolder" [for]="key + 'Name'">Nazwa {{ who }}</label>
+			<input
+				type="text"
+				[placeholder]="'Wpisz nazwę ' + who"
+				[formControlName]="key + 'Name'"
+				class="form-control"
+				[id]="key + 'Name'"
+				maxlength="65"
+				[class.is-invalid]="
+					(form.submitted && f[key + 'Name'].errors) || (errs.has(key + 'Name') && f[key + 'Name'].pristine)
+				"
+			/>
+			@if (form.submitted && f[key + 'Name'].errors) {
+				<div class="invalid-feedback">
+					@if (f[key + 'Name'].errors?.['required']) {
+						<div>Nazwa {{ who }} jest wymagana</div>
+					}
+					@if (f[key + 'Name'].errors?.['maxlength']) {
+						<div>Nazwa {{ who }} nie może przekraczać 65 znaków</div>
+					}
+				</div>
+			}
+			@if (errs.has(key + 'Name') && f[key + 'Name'].valid && f[key + 'Name'].pristine) {
+				<div class="invalid-feedback d-block">
+					{{ errs.get(key + 'Name') }}
+				</div>
+			}
+		</div>
+	</div>
+
+	<div class="col-md-4 mb-2 mb-md-4">
+		<div class="form-group">
+			<label class="fw-bolder" [for]="key + 'Nip'">Numer NIP {{ who }}</label>
+			<input
+				type="text"
+				[placeholder]="'Wpisz numer NIP ' + who"
+				[formControlName]="key + 'Nip'"
+				class="form-control"
+				[id]="key + 'Nip'"
+				[class.is-invalid]="
+					(form.submitted && f[key + 'Nip'].errors) || (errs.has(key + 'Nip') && f[key + 'Nip'].pristine)
+				"
+			/>
+			@if (form.submitted && f[key + 'Nip'].errors) {
+				<div class="invalid-feedback">
+					@if (f[key + 'Nip'].errors?.['required']) {
+						<div>Numer NIP {{ who }} jest wymagany</div>
+					}
+					@if (f[key + 'Nip'].errors?.['pattern']) {
+						<div>Numer NIP {{ who }} jest nieprawidłowy</div>
+					}
+				</div>
+			}
+			@if (errs.has(key + 'Nip') && f[key + 'Nip'].valid && f[key + 'Nip'].pristine) {
+				<div class="invalid-feedback d-block">
+					{{ errs.get(key + 'Nip') }}
+				</div>
+			}
+		</div>
+	</div>
+
+	<h6 class="fw-light">Adres</h6>
+
+	<div class="col-md-4 mb-2 mb-md-4">
+		<div class="form-group">
+			<label class="fw-bolder" [for]="key + 'City'">Miasto</label>
+			<input
+				type="text"
+				placeholder="Wpisz miasto"
+				[formControlName]="key + 'City'"
+				class="form-control"
+				[id]="key + 'City'"
+				[class.is-invalid]="
+					(form.submitted && f[key + 'City'].errors) ||
+					(errs.has(key + 'Address.city') && f[key + 'City'].pristine)
+				"
+			/>
+			@if (form.submitted && f[key + 'City'].errors) {
+				<div class="invalid-feedback">
+					@if (f[key + 'City'].errors?.['required']) {
+						<div>Miasto jest wymagane</div>
+					}
+					@if (f[key + 'City'].errors?.['pattern']) {
+						<div>Miasto jest nieprawidłowe</div>
+					}
+				</div>
+			}
+			@if (errs.has(key + 'Address.city') && f[key + 'City'].valid && f[key + 'City'].pristine) {
+				<div class="invalid-feedback d-block">
+					{{ errs.get(key + 'Address.city') }}
+				</div>
+			}
+		</div>
+	</div>
+
+	<div class="col-md-4 mb-2 mb-md-4">
+		<div class="form-group">
+			<label class="fw-bolder" [for]="key + 'Street'">Ulica:</label>
+			<input
+				type="text"
+				placeholder="Podaj ulicę"
+				[formControlName]="key + 'Street'"
+				class="form-control"
+				[id]="key + 'Street'"
+				[class.is-invalid]="
+					(form.submitted && f[key + 'Street'].errors) ||
+					(errs.has(key + 'Address.street') && f[key + 'Street'].pristine)
+				"
+			/>
+			@if (form.submitted && f[key + 'Street'].errors) {
+				<div class="invalid-feedback">
+					@if (f[key + 'Street'].errors?.['required']) {
+						<div>Nazwa ulicy jest wymagana</div>
+					}
+					@if (f[key + 'Street'].errors?.['pattern']) {
+						<div>Nazwa ulicy jest nieprawidłowa</div>
+					}
+				</div>
+			}
+			@if (errs.has(key + 'Address.street') && f[key + 'Street'].valid && f[key + 'Street'].pristine) {
+				<div class="invalid-feedback d-block">
+					{{ errs.get(key + 'Address.street') }}
+				</div>
+			}
+		</div>
+	</div>
+
+	<div class="col-md-4 mb-2 mb-md-4">
+		<div class="form-group">
+			<label class="fw-bolder" [for]="key + 'HouseNr'">Numer domu:</label>
+			<input
+				type="text"
+				placeholder="Podaj numer domu"
+				[formControlName]="key + 'HouseNr'"
+				class="form-control"
+				[id]="key + 'HouseNr'"
+				[class.is-invalid]="
+					(form.submitted && f[key + 'HouseNr'].errors) ||
+					(errs.has(key + 'Address.houseNr') && f[key + 'HouseNr'].pristine)
+				"
+			/>
+			@if (form.submitted && f[key + 'HouseNr'].errors) {
+				<div class="invalid-feedback">
+					@if (f[key + 'HouseNr'].errors?.['required']) {
+						<div>Numer domu jest wymagany</div>
+					}
+					@if (f[key + 'HouseNr'].errors?.['pattern']) {
+						<div>Numer domu jest nieprawidłowy</div>
+					}
+				</div>
+			}
+			@if (errs.has(key + 'Address.houseNr') && f[key + 'HouseNr'].valid && f[key + 'HouseNr'].pristine) {
+				<div class="invalid-feedback d-block">
+					{{ errs.get(key + 'Address.houseNr') }}
+				</div>
+			}
+		</div>
+	</div>
+
+	<div class="col-md-4 mb-2 mb-md-4">
+		<div class="form-group">
+			<label class="fw-bolder" [for]="key + 'FlatNr'">Numer mieszkania:</label>
+			<input
+				type="text"
+				placeholder="Podaj numer mieszkania"
+				[formControlName]="key + 'FlatNr'"
+				class="form-control"
+				[id]="key + 'FlatNr'"
+				[class.is-invalid]="
+					(form.submitted && f[key + 'FlatNr'].errors) ||
+					(errs.has(key + 'Address.flatNr') && f[key + 'FlatNr'].pristine)
+				"
+			/>
+			@if (form.submitted && f[key + 'FlatNr'].errors) {
+				<div class="invalid-feedback">
+					@if (f[key + 'FlatNr'].errors?.['required']) {
+						<div>Numer mieszkania jest wymagany</div>
+					}
+					@if (f[key + 'FlatNr'].errors?.['pattern']) {
+						<div>Numer mieszkania jest nieprawidłowy</div>
+					}
+				</div>
+			}
+			@if (errs.has(key + 'Address.flatNr') && f[key + 'FlatNr'].valid && f[key + 'FlatNr'].pristine) {
+				<div class="invalid-feedback d-block">
+					{{ errs.get(key + 'Address.flatNr') }}
+				</div>
+			}
+		</div>
+	</div>
+
+	<div class="col-md-4 mb-2 mb-md-4">
+		<div class="form-group">
+			<label class="fw-bolder" [for]="key + 'Postcode'">Kod pocztowy:</label>
+			<input
+				type="text"
+				placeholder="Podaj kod pocztowy"
+				[formControlName]="key + 'Postcode'"
+				class="form-control"
+				[id]="key + 'Postcode'"
+				[class.is-invalid]="
+					(form.submitted && f[key + 'Postcode'].errors) ||
+					(errs.has(key + 'Address.postcode') && f[key + 'Postcode'].pristine)
+				"
+			/>
+			@if (form.submitted && f[key + 'Postcode'].errors) {
+				<div class="invalid-feedback">
+					@if (f[key + 'Postcode'].errors?.['required']) {
+						<div>Kod pocztowy jest wymagany</div>
+					}
+					@if (f[key + 'Postcode'].errors?.['pattern']) {
+						<div>Kod pocztowy jest nieprawidłowy</div>
+					}
+				</div>
+			}
+			@if (errs.has(key + 'Address.postcode') && f[key + 'Postcode'].valid && f[key + 'Postcode'].pristine) {
+				<div class="invalid-feedback d-block">
+					{{ errs.get(key + 'Address.postcode') }}
+				</div>
+			}
+		</div>
+	</div>
+</div>

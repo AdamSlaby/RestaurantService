@@ -1,10 +1,9 @@
-import { KeyValuePipe } from '@angular/common';
 import { Component, Input, OnInit, ChangeDetectionStrategy, inject, output, ViewChild } from '@angular/core';
-import { UntypedFormBuilder, NgForm, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { UntypedFormBuilder, NgForm, Validators, ReactiveFormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faFileInvoice, faXmark, faPlus } from '@fortawesome/free-solid-svg-icons';
-import { NgbDateAdapter, NgbInputDatepicker, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
+import { faFileInvoice, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { NgbDateAdapter, NgbInputDatepicker } from '@ng-bootstrap/ng-bootstrap';
 
 import { Good } from 'src/app/model/invoice/good';
 import { Invoice } from 'src/app/model/invoice/invoice';
@@ -19,8 +18,8 @@ import { Unit } from '../../../model/meal/unit';
 import { RegexPattern } from '../../../model/regex-pattern';
 import { SessionService } from '../../../service/session.service';
 import { ErrorUtility } from '../../../utility/error-utility';
-
-const TAX_RATES: Record<string, number> = { A: 0.23, B: 0.08, C: 0.05, D: 0, E: 0 };
+import { InvoiceGoodsComponent } from '../invoice-goods/invoice-goods.component';
+import { InvoicePartyComponent } from '../invoice-party/invoice-party.component';
 
 @Component({
 	selector: 'app-invoice-form',
@@ -28,7 +27,7 @@ const TAX_RATES: Record<string, number> = { A: 0.23, B: 0.08, C: 0.05, D: 0, E: 
 	styleUrls: ['./invoice-form.component.scss'],
 	providers: [{ provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [FaIconComponent, ReactiveFormsModule, NgbInputDatepicker, NgbTooltip, FormsModule, KeyValuePipe],
+	imports: [FaIconComponent, ReactiveFormsModule, NgbInputDatepicker, InvoicePartyComponent, InvoiceGoodsComponent],
 })
 export class InvoiceFormComponent implements OnInit {
 	private session = inject(SessionService);
@@ -108,14 +107,12 @@ export class InvoiceFormComponent implements OnInit {
 
 	faXmark = faXmark;
 	faFileInvoice = faFileInvoice;
-	faPlus = faPlus;
 	_invoiceNr!: string;
 	invoiceInfo!: InvoiceView;
 	loading = false;
 	isSuccessful = false;
 	units!: Unit[];
 	ingredients!: Map<number, string>;
-	taxTypes = Object.keys(TAX_RATES);
 	errors: Map<string, string> = new Map<string, string>();
 	generalErrorKeys = ['invoiceNr', 'restaurantId', 'ingredientId'];
 	invoiceForm = this.fb.group({
@@ -252,44 +249,5 @@ export class InvoiceFormComponent implements OnInit {
 				taxPrice: el.taxPrice,
 			} as Good;
 		});
-	}
-
-	removeGoodFromInvoice(index: number) {
-		const goods = this.invoiceForm.get('goods')?.value;
-
-		goods.splice(index, 1);
-		this.invoiceForm.get('goods')?.setValue(goods);
-	}
-
-	addGoodToInvoice() {
-		const goods = this.invoiceForm.get('goods')?.value;
-
-		goods.push({
-			id: -1,
-			ingredientId: -1,
-			ingredient: '',
-			quantity: 0,
-			unitId: -1,
-			unit: null,
-			unitNetPrice: 0,
-			taxType: null,
-			taxPrice: 0,
-			netPrice: 0,
-			discount: 0,
-		} as GoodView);
-		this.invoiceForm.get('goods')?.setValue(goods);
-	}
-
-	calculateTaxPrice(index: number) {
-		const goods = this.invoiceForm.get('goods')?.value;
-
-		if (goods) {
-			const good = goods[index] as GoodView;
-			const rate = good?.taxType ? TAX_RATES[good.taxType] : undefined;
-
-			if (rate !== undefined && typeof good.netPrice === 'number') {
-				good.taxPrice = Math.round(good.netPrice * rate * 100) / 100;
-			}
-		}
 	}
 }
