@@ -170,13 +170,13 @@ describe('Worker navigation', () => {
 	it('shows the title of the page that is open', async () => {
 		await openDashboardAs('manager');
 
-		expect(screen.queryByText('Panel główny', { selector: 'span' })).toBeInTheDocument();
+		expect(screen.queryByRole('heading', { level: 1, name: 'Panel główny' })).toBeInTheDocument();
 	});
 
 	it('shows the dashboard title also at /admin, where the login page sends the employee', async () => {
 		await openDashboardAs('manager', '1', '/admin');
 
-		expect(screen.queryByText('Panel główny', { selector: 'span' })).toBeInTheDocument();
+		expect(screen.queryByRole('heading', { level: 1, name: 'Panel główny' })).toBeInTheDocument();
 	});
 
 	it("shows the employee's name in the wide menu", async () => {
