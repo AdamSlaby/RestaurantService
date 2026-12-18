@@ -1,10 +1,12 @@
-import { NotificationService } from './notification.service';
+import { TestBed } from '@angular/core/testing';
 
-describe('NotificationService', () => {
-	let notifications: NotificationService;
+import { NotificationStore } from './notification.store';
+
+describe('NotificationStore', () => {
+	let notifications: InstanceType<typeof NotificationStore>;
 
 	beforeEach(() => {
-		notifications = new NotificationService();
+		notifications = TestBed.inject(NotificationStore);
 	});
 
 	describe('notices', () => {

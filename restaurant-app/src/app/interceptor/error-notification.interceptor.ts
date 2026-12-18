@@ -3,7 +3,7 @@ import { inject } from '@angular/core';
 
 import { catchError, throwError } from 'rxjs';
 
-import { NotificationService } from '../service/notification.service';
+import { NotificationStore } from '../store/notification.store';
 import { ERRORS_SHOWN_BY_PAGE, REQUEST_KIND } from './request-kind';
 
 const LOAD_FAILED = 'Nie udało się wczytać danych. Spróbuj ponownie później.';
@@ -15,7 +15,7 @@ const ACTION_FAILED = 'Nie udało się zapisać zmian. Spróbuj ponownie.';
  * requests marked `errorsShownByPage()` are reported by their page.
  */
 export const errorNotificationInterceptor: HttpInterceptorFn = (request, next) => {
-	const notifications = inject(NotificationService);
+	const notifications = inject(NotificationStore);
 
 	return next(request).pipe(
 		catchError((error: unknown) => {

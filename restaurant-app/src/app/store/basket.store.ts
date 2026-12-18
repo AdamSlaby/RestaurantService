@@ -1,0 +1,98 @@
+import { computed } from '@angular/core';
+
+import { patchState, signalStore, withComputed, withMethods, withProps, withState } from '@ngrx/signals';
+
+import { DishOrderView } from '../model/dish/dish-order-view';
+import { Order } from '../model/order/order';
+
+interface BasketState {
+	/** The ordered dishes by dish id, each at its amount and the price of that amount. */
+	basket: ReadonlyMap<number, Order>;
+	/** The dishes the customer can order from the current menu. */
+	dishes: readonly DishOrderView[];
+}
+
+/** The unit price an order was added at, kept when its amount changes. */
+function unitPrice(order: Order): number {
+	return order.price / order.amount;
+}
+
+/** The customer's basket on the order page; every change gives a new basket, so readers of the signal see it. */
+export const BasketStore = signalStore(
+	{ providedIn: 'root' },
+	withState<BasketState>({ basket: new Map(), dishes: [] }),
+	withProps(() => ({
+		/** The delivery fee added to every order, in zł. */
+		deliveryFee: 5,
+		/** The lowest price, delivery fee included, an order can be placed at, in zł. */
+		minimumOrder: 30,
+	})),
+	withComputed(({ basket, deliveryFee, minimumOrder }) => {
+		const fullPrice = computed(
+			() => [...basket().values()].reduce((sum, order) => sum + order.price, 0) + deliveryFee,
+		);
+
+		return {
+			/** The ordered dishes' price with the delivery fee. */
+			fullPrice,
+			belowMinimum: computed(() => fullPrice() < minimumOrder),
+		};
+	}),
+	withMethods((store) => {
+		const withOrder = (dishId: number, order: Order | null): void => {
+			const basket = new Map(store.basket());
+
+			if (order === null) {
+				basket.delete(dishId);
+			} else {
+				basket.set(dishId, order);
+			}
+
+			patchState(store, { basket });
+		};
+
+		return {
+			setDishes(dishes: readonly DishOrderView[]): void {
+				patchState(store, { dishes });
+			},
+			/** Adds the dish's amount, to its existing order at the unit price already in the basket. */
+			addOrder(dish: DishOrderView): void {
+				const order = store.basket().get(dish.id);
+
+				withOrder(
+					dish.id,
+					order
+						? {
+								...order,
+								amount: order.amount + dish.amount,
+								price: order.price + dish.amount * unitPrice(order),
+							}
+						: { dishId: dish.id, name: dish.name, amount: dish.amount, price: dish.price * dish.amount },
+				);
+			},
+			addPortion(dishId: number): void {
+				const order = store.basket().get(dishId);
+
+				if (order) {
+					withOrder(dishId, { ...order, amount: order.amount + 1, price: order.price + unitPrice(order) });
+				}
+			},
+			/** Takes one portion off the order, or the whole order when it has one portion. */
+			removePortion(dishId: number): void {
+				const order = store.basket().get(dishId);
+
+				if (order) {
+					withOrder(
+						dishId,
+						order.amount === 1
+							? null
+							: { ...order, amount: order.amount - 1, price: order.price - unitPrice(order) },
+					);
+				}
+			},
+			empty(): void {
+				patchState(store, { basket: new Map() });
+			},
+		};
+	}),
+);

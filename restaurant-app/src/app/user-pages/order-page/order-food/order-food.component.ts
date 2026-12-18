@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, untracked } from '@angular/core';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -15,7 +15,7 @@ import {
 } from '@ng-bootstrap/ng-bootstrap';
 
 import { DishOrderView } from '../../../model/dish/dish-order-view';
-import { BasketService } from '../../../service/basket.service';
+import { BasketStore } from '../../../store/basket.store';
 import { OrderListComponent } from '../order-list/order-list.component';
 
 @Component({
@@ -39,7 +39,7 @@ import { OrderListComponent } from '../order-list/order-list.component';
 })
 export class OrderFoodComponent {
 	private modalService = inject(NgbModal);
-	private basketService = inject(BasketService);
+	private basketStore = inject(BasketStore);
 
 	showSearchInput = false;
 	searchPhrase = '';
@@ -50,9 +50,9 @@ export class OrderFoodComponent {
 	dishes: DishOrderView[] = [];
 
 	constructor() {
-		this.basketService.dishes$.subscribe((dishes) => {
-			this.dishes = [...dishes];
-			this.getDishesByType('Zupy');
+		effect(() => {
+			this.dishes = [...this.basketStore.dishes()];
+			untracked(() => this.getDishesByType('Zupy'));
 		});
 	}
 
@@ -79,6 +79,6 @@ export class OrderFoodComponent {
 	}
 
 	addOrder(dish: DishOrderView) {
-		this.basketService.addOrder(dish);
+		this.basketStore.addOrder(dish);
 	}
 }

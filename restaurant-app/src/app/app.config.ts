@@ -8,7 +8,6 @@ import { routes } from './app.routes';
 import { authTokenInterceptor } from './interceptor/auth-token.interceptor';
 import { errorNotificationInterceptor } from './interceptor/error-notification.interceptor';
 import { tokenExpirationInterceptor } from './interceptor/token-expiration.interceptor';
-import { BasketService } from './service/basket.service';
 
 export const appInterceptors: HttpInterceptorFn[] = [
 	authTokenInterceptor,
@@ -26,6 +25,5 @@ export const appConfig: ApplicationConfig = {
 		provideHttpClient(withXhr(), withInterceptors(appInterceptors)),
 		{ provide: LOCALE_ID, useValue: 'pl-PL' },
 		provideAnimations(),
-		BasketService,
 	],
 };

@@ -15,8 +15,8 @@ import { OnlineOrder } from '../../../model/order/online-order';
 import { Order } from '../../../model/order/order';
 import { PaymentMethod } from '../../../model/payment-method';
 import { RegexPattern } from '../../../model/regex-pattern';
-import { BasketService } from '../../../service/basket.service';
 import { PageNavigation } from '../../../service/page-navigation';
+import { BasketStore } from '../../../store/basket.store';
 import { ErrorUtility } from '../../../utility/error-utility';
 
 const FORM_FIELDS_BY_BACKEND_FIELD: Record<string, string> = {
@@ -40,7 +40,7 @@ const PAYMENT_ERROR = 'Nie udało się przejść do płatności. Spróbuj ponown
 export class OrderFormComponent implements OnInit, AfterViewInit {
 	private fb = inject(UntypedFormBuilder);
 	private route = inject(ActivatedRoute);
-	private basketService = inject(BasketService);
+	private basketStore = inject(BasketStore);
 	private orderService = inject(OrderService);
 	private restaurantService = inject(RestaurantService);
 	private paymentService = inject(PaymentService);
@@ -107,7 +107,7 @@ export class OrderFormComponent implements OnInit, AfterViewInit {
 
 		const orders: Order[] = [];
 
-		this.basketService.basket.forEach((el) => orders.push(el));
+		this.basketStore.basket().forEach((el) => orders.push(el));
 
 		const onlineOrder: OnlineOrder = {
 			name: this.orderForm.get('firstName')?.value,
@@ -153,7 +153,7 @@ export class OrderFormComponent implements OnInit, AfterViewInit {
 					);
 				} else {
 					this.acceptedOrderId = data;
-					this.basketService.addOrders(new Map());
+					this.basketStore.empty();
 					this.formDirective().resetForm({
 						firstName: '',
 						surname: '',

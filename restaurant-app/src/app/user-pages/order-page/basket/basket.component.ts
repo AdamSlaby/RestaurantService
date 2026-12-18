@@ -7,7 +7,7 @@ import { faMinus, faPlus, faBasketShopping } from '@fortawesome/free-solid-svg-i
 
 import { DishOrderView } from '../../../model/dish/dish-order-view';
 import { Order } from '../../../model/order/order';
-import { BasketService } from '../../../service/basket.service';
+import { BasketStore } from '../../../store/basket.store';
 
 @Component({
 	selector: 'app-basket',
@@ -17,15 +17,11 @@ import { BasketService } from '../../../service/basket.service';
 	imports: [FaIconComponent, RouterLink, CurrencyPipe, KeyValuePipe],
 })
 export class BasketComponent implements OnInit {
-	private basketService = inject(BasketService);
+	protected readonly store = inject(BasketStore);
 	private router = inject(Router);
 
 	readonly dishes = input.required<DishOrderView[]>();
 	showFormBtn!: boolean;
-	basket: Map<number, Order> = new Map<number, Order>();
-	fullPrice!: number;
-	minimalPrice!: number;
-	deliveryFee = 5;
 	faMinus = faMinus;
 	faPlus = faPlus;
 	faBasketShopping = faBasketShopping;
@@ -33,54 +29,24 @@ export class BasketComponent implements OnInit {
 	constructor() {
 		const router = this.router;
 
-		this.basketService.basket$.subscribe((map) => {
-			this.basket = new Map<number, Order>(map);
-			this.setFullPrice();
-		});
 		router.events.subscribe(() => {
 			this.showFormBtn = !this.router.url.includes('order/customer');
 		});
 	}
 
 	ngOnInit(): void {
-		this.minimalPrice = 30.0;
 		this.showFormBtn = !this.router.url.includes('order/customer');
 	}
 
 	addDish(order: Order) {
-		const price = order.price / order.amount;
-
-		order.amount++;
-		order.price += price;
-		this.setFullPrice();
-		this.basketService.addOrders(this.basket);
+		this.store.addPortion(order.dishId);
 	}
 
 	removeDish(order: Order) {
-		if (order.amount === 1) {
-			this.basket.delete(order.dishId);
-		} else {
-			const price = order.price / order.amount;
-
-			order.amount--;
-			order.price -= price;
-		}
-
-		this.setFullPrice();
-		this.basketService.addOrders(this.basket);
+		this.store.removePortion(order.dishId);
 	}
 
 	getDishById(id: number): DishOrderView {
 		return this.dishes().filter((dish) => dish.id === id)[0];
-	}
-
-	setFullPrice() {
-		let sum = 0;
-
-		for (const order of this.basket.values()) {
-			sum += order.price;
-		}
-
-		this.fullPrice = sum + this.deliveryFee;
 	}
 }

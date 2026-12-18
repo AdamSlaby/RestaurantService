@@ -1,3 +1,7 @@
+@let basket = store.basket();
+@let fullPrice = store.fullPrice();
+@let belowMinimum = store.belowMinimum();
+
 <h4 class="text-grey pb-3 border-bottom text-center">Zamówienie</h4>
 @for (order of basket | keyvalue; track order.key) {
 	<div class="py-3 border-bottom">
@@ -48,17 +52,17 @@
 <div>
 	@if (basket.size > 0) {
 		<div class="mt-4">
-			@if (fullPrice < minimalPrice) {
+			@if (belowMinimum) {
 				<div class="bg-info text-center py-2 mb-2" style="border-radius: 10px">
 					Minimalna wartość zamówienia z dostawą wynosi
-					{{ minimalPrice }} zł (brakuje
-					{{ minimalPrice - fullPrice | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}). Dodaj dania
-					do koszyka.
+					{{ store.minimumOrder }} zł (brakuje
+					{{ store.minimumOrder - fullPrice | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}). Dodaj
+					dania do koszyka.
 				</div>
 			}
 			<span class="float-start fw-bolder">Dostawa</span>
 			<span class="float-end fw-bolder">
-				{{ deliveryFee | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}
+				{{ store.deliveryFee | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}
 			</span>
 			<div style="clear: both" class="mb-2"></div>
 			<span class="float-start fw-bolder">Razem</span>
@@ -71,7 +75,7 @@
 	@if (basket.size > 0 && showFormBtn) {
 		<div class="d-grid gap-2">
 			<button
-				[disabled]="fullPrice < minimalPrice"
+				[disabled]="belowMinimum"
 				[routerLink]="['/order/customer']"
 				fragment="orderForm"
 				class="btn btn-outline-grey"

@@ -10,7 +10,7 @@ import { filter } from 'rxjs/operators';
 import { MenuService } from 'src/app/service/menu.service';
 
 import { DishOrderView } from '../../../model/dish/dish-order-view';
-import { BasketService } from '../../../service/basket.service';
+import { BasketStore } from '../../../store/basket.store';
 import { FooterComponent } from '../../common/footer/footer.component';
 import { HeaderComponent } from '../../common/header/header.component';
 import { TopicImageComponent } from '../../common/topic-image/topic-image.component';
@@ -25,7 +25,7 @@ import { BasketComponent } from '../basket/basket.component';
 })
 export class OrderComponent implements OnInit, OnDestroy {
 	private modalService = inject(NgbModal);
-	private basketService = inject(BasketService);
+	private basketStore = inject(BasketStore);
 	private menuService = inject(MenuService);
 	private router = inject(Router);
 
@@ -41,7 +41,7 @@ export class OrderComponent implements OnInit, OnDestroy {
 		this.menuService.getDisheOrderViewsFromMenu().subscribe(
 			(data) => {
 				this.dishes = data;
-				this.basketService.addDishes(this.dishes);
+				this.basketStore.setDishes(this.dishes);
 			},
 			() => undefined,
 		);

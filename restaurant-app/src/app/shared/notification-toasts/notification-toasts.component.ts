@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
 import { NgbToast } from '@ng-bootstrap/ng-bootstrap';
 
-import { NotificationService } from '../../service/notification.service';
+import { NotificationStore } from '../../store/notification.store';
 
 @Component({
 	selector: 'app-notification-toasts',
@@ -11,6 +11,6 @@ import { NotificationService } from '../../service/notification.service';
 	imports: [NgbToast],
 })
 export class NotificationToastsComponent {
-	protected readonly notifications = inject(NotificationService);
+	protected readonly notifications = inject(NotificationStore);
 	protected readonly hideAfter = 8000;
 }
