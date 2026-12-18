@@ -37,7 +37,7 @@
 						<form
 							[formGroup]="restaurantForm"
 							#form="ngForm"
-							(ngSubmit)="getInvalidControl() && !restaurantForm.invalid && onRestaurantFormSubmit()"
+							(ngSubmit)="!restaurantForm.invalid && onRestaurantFormSubmit()"
 						>
 							<div class="row m-0">
 								<div class="col-md-6">

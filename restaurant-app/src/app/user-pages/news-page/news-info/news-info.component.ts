@@ -30,9 +30,7 @@ export class NewsInfoComponent implements OnInit, AfterViewInit {
 				this.news = data;
 				this.news.date = new Date(this.news.date);
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 	}
 

@@ -36,9 +36,7 @@ export class FooterComponent implements OnInit {
 					el.toHour = new Date(el.toHour);
 				});
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 	}
 }

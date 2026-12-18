@@ -77,9 +77,7 @@ export class OrderPageComponent implements OnInit {
 			(data) => {
 				this.orderList = data;
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 	}
 
@@ -149,9 +147,7 @@ export class OrderPageComponent implements OnInit {
 					this.pageNr = page;
 					this.orderList = data;
 				},
-				(error) => {
-					console.error(error);
-				},
+				() => undefined,
 			);
 		}
 	}

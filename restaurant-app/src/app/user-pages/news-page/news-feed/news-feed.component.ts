@@ -45,12 +45,9 @@ export class NewsFeedComponent implements OnInit, AfterViewInit {
 
 				this.newsFeed.forEach((el) => (el.date = new Date(el.date)));
 				this.isLastPage = data.length < NEWS_PAGE_SIZE;
-				console.log(data);
 				this.removeBorder();
 			},
-			(errror) => {
-				console.error(errror);
-			},
+			() => undefined,
 		);
 	}
 

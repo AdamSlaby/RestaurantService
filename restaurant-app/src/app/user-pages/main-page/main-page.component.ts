@@ -29,9 +29,7 @@ export class MainPageComponent implements OnInit {
 			(data) => {
 				this.bestDishes = data;
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 	}
 }

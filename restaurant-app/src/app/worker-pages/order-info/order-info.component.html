@@ -29,7 +29,7 @@
 					<form
 						[formGroup]="onlineOrderForm"
 						#form="ngForm"
-						(ngSubmit)="getInvalidControl() && !onlineOrderForm.invalid && onOnlineOrderFormSubmit()"
+						(ngSubmit)="!onlineOrderForm.invalid && onOnlineOrderFormSubmit()"
 					>
 						<h5>Dane klienta</h5>
 						<div class="row m-0">

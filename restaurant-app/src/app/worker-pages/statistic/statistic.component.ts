@@ -156,7 +156,6 @@ export class StatisticComponent implements OnInit, AfterViewInit, OnDestroy {
 			(error) => {
 				this.chartData = null;
 				this.errors = ErrorUtility.fieldErrors(error);
-				console.error(error);
 			},
 		);
 	}

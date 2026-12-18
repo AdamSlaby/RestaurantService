@@ -56,9 +56,7 @@ export class OrderComponent implements OnInit, OnDestroy {
 				this.dishes = data;
 				this.basketService.addDishes(this.dishes);
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 	}
 

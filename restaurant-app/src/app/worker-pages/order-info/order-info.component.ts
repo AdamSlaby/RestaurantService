@@ -128,9 +128,7 @@ export class OrderInfoComponent implements OnInit {
 			(data) => {
 				this.dishes = data;
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 
 		const restaurantId = this.session.chosenRestaurant();
@@ -140,17 +138,13 @@ export class OrderInfoComponent implements OnInit {
 				this.availableCities = [];
 				this.availableCities.push(data.city);
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 		this.restaurantService.getAllTables(restaurantId).subscribe(
 			(data) => {
 				this.tables = data;
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 	}
 
@@ -169,18 +163,6 @@ export class OrderInfoComponent implements OnInit {
 
 	closeComponent() {
 		this.closeOrderDetails.emit();
-	}
-
-	getInvalidControl() {
-		const controls = this.fo;
-
-		for (const name in controls) {
-			if (controls[name].invalid) {
-				console.log(controls[name]);
-			}
-		}
-
-		return true;
 	}
 
 	onOnlineOrderFormSubmit() {
@@ -226,7 +208,6 @@ export class OrderInfoComponent implements OnInit {
 					this.onlineOrderForm.markAsPristine();
 					this.loading = false;
 					this.isSuccessful = false;
-					console.error(error);
 				},
 			);
 		}
@@ -252,9 +233,7 @@ export class OrderInfoComponent implements OnInit {
 						orders: this._orderInfo.orders,
 					});
 				},
-				(error) => {
-					console.error(error);
-				},
+				() => undefined,
 			);
 		} else {
 			this.orderService.getOrderInfo(value.id, value.type).subscribe(
@@ -265,9 +244,7 @@ export class OrderInfoComponent implements OnInit {
 						tableId: this._orderInfo.tableId,
 					});
 				},
-				(error) => {
-					console.error(error);
-				},
+				() => undefined,
 			);
 		}
 	}
@@ -312,7 +289,6 @@ export class OrderInfoComponent implements OnInit {
 						? new Map([['order', ErrorUtility.reason(error, 'Nie udało się dodać dania.')]])
 						: new Map<string, string>();
 					this.loading = false;
-					console.error(error);
 				},
 			);
 		}
@@ -363,7 +339,6 @@ export class OrderInfoComponent implements OnInit {
 					this.restaurantOrderForm.markAsPristine();
 					this.loading = false;
 					this.isSuccessful = false;
-					console.error(error);
 				},
 			);
 		} else if (this._orderInfo !== null) {
@@ -379,7 +354,6 @@ export class OrderInfoComponent implements OnInit {
 					this.restaurantOrderForm.markAsPristine();
 					this.loading = false;
 					this.isSuccessful = false;
-					console.error(error);
 				},
 			);
 		}

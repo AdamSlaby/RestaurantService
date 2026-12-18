@@ -44,9 +44,7 @@ export class MenuComponent implements OnInit, AfterViewInit {
 			(data) => {
 				this.menu = data;
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 	}
 

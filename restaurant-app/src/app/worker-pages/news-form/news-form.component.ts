@@ -48,9 +48,7 @@ export class NewsFormComponent {
 						content: this.newsInfo.info.content,
 					});
 				},
-				(error) => {
-					console.error(error);
-				},
+				() => undefined,
 			);
 		} else {
 			this.newsForm.reset();
@@ -114,7 +112,6 @@ export class NewsFormComponent {
 					this.newsForm.markAsPristine();
 					this.loading = false;
 					this.isSuccessful = false;
-					console.error(error);
 				},
 			);
 		} else {
@@ -129,7 +126,6 @@ export class NewsFormComponent {
 					this.newsForm.markAsPristine();
 					this.loading = false;
 					this.isSuccessful = false;
-					console.error(error);
 				},
 			);
 		}
@@ -137,18 +133,6 @@ export class NewsFormComponent {
 
 	closeComponent() {
 		this.closeNewsDetails.emit();
-	}
-
-	getInvalidControl() {
-		const controls = this.f;
-
-		for (const name in controls) {
-			if (controls[name].invalid) {
-				console.log(controls[name]);
-			}
-		}
-
-		return true;
 	}
 
 	uploadPhoto($event: Event) {
@@ -170,7 +154,5 @@ export class NewsFormComponent {
 				image: null,
 			});
 		}
-
-		console.log(this.newsForm.get('image')?.value);
 	}
 }

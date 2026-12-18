@@ -77,26 +77,20 @@ export class EmployeesPageComponent implements OnInit {
 			(data) => {
 				this.restaurants = data;
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 		this.employeeService.getWorkstations().subscribe(
 			(data) => {
 				this.workstations = data;
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 		this.listRequest?.unsubscribe();
 		this.listRequest = this.employeeService.getEmployees(this.filters).subscribe(
 			(data) => {
 				this.employeesList = data;
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 	}
 
@@ -131,9 +125,7 @@ export class EmployeesPageComponent implements OnInit {
 					this.pageNr = page;
 					this.employeesList = data;
 				},
-				(error) => {
-					console.error(error);
-				},
+				() => undefined,
 			);
 		}
 	}
@@ -155,9 +147,7 @@ export class EmployeesPageComponent implements OnInit {
 			(data) => {
 				this.employeesList = data;
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 	}
 
@@ -173,9 +163,7 @@ export class EmployeesPageComponent implements OnInit {
 			(data) => {
 				this.employeesList = data;
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 	}
 
@@ -196,9 +184,7 @@ export class EmployeesPageComponent implements OnInit {
 			(data) => {
 				this.employeesList = data;
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 	}
 
@@ -226,7 +212,6 @@ export class EmployeesPageComponent implements OnInit {
 			},
 			(error) => {
 				this.dismissError = ErrorUtility.reason(error, 'Nie udało się zwolnić pracownika.');
-				console.error(error);
 			},
 		);
 	}

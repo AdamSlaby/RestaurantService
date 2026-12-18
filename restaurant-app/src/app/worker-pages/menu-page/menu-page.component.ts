@@ -130,18 +130,14 @@ export class MenuPageComponent implements OnInit {
 			(data) => {
 				this.types = data;
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 
 		this.unitService.getAllUnits().subscribe(
 			(data) => {
 				this.units = data;
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 	}
 
@@ -153,9 +149,7 @@ export class MenuPageComponent implements OnInit {
 					el.mealMap = new Map<string, MealShortView[]>(Object.entries(el.mealMap));
 				});
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 	}
 
@@ -172,9 +166,7 @@ export class MenuPageComponent implements OnInit {
 			(data) => {
 				this.ingredients = data;
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 	}
 
@@ -204,9 +196,7 @@ export class MenuPageComponent implements OnInit {
 			(data) => {
 				this.mealList = data;
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 	}
 
@@ -243,9 +233,7 @@ export class MenuPageComponent implements OnInit {
 					this.pageNr = page;
 					this.mealList = data;
 				},
-				(error) => {
-					console.error(error);
-				},
+				() => undefined,
 			);
 		}
 	}
@@ -264,9 +252,7 @@ export class MenuPageComponent implements OnInit {
 				});
 				this.open(modal);
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 	}
 
@@ -281,7 +267,6 @@ export class MenuPageComponent implements OnInit {
 			},
 			(error) => {
 				this.removeError = ErrorUtility.reason(error, 'Nie udało się usunąć posiłku.');
-				console.error(error);
 			},
 		);
 	}
@@ -314,8 +299,6 @@ export class MenuPageComponent implements OnInit {
 				if (ErrorUtility.isRejection(error)) {
 					this.menuErrors[season + type] = ErrorUtility.reason(error, 'Nie udało się usunąć posiłku z menu.');
 				}
-
-				console.error(error);
 			},
 		);
 	}
@@ -338,8 +321,6 @@ export class MenuPageComponent implements OnInit {
 				if (ErrorUtility.isRejection(error)) {
 					this.menuErrors[season + type] = ErrorUtility.reason(error, 'Nie udało się dodać posiłku do menu.');
 				}
-
-				console.error(error);
 			},
 		);
 	}
@@ -352,7 +333,6 @@ export class MenuPageComponent implements OnInit {
 			},
 			(error) => {
 				this.errors = MenuPageComponent.typeErrors(error, '');
-				console.error(error);
 			},
 		);
 	}
@@ -366,21 +346,8 @@ export class MenuPageComponent implements OnInit {
 			},
 			(error) => {
 				this.errors = MenuPageComponent.typeErrors(error, index.toString());
-				console.error(error);
 			},
 		);
-	}
-
-	getInvalidControl() {
-		const controls = this.f;
-
-		for (const name in controls) {
-			if (controls[name].invalid) {
-				console.log(controls[name]);
-			}
-		}
-
-		return true;
 	}
 
 	onMealFormSubmit(modal: NgbActiveModal) {
@@ -442,7 +409,6 @@ export class MenuPageComponent implements OnInit {
 					this.mealSaveError = this.errors.size > 0 ? null : 'Nie udało się zapisać posiłku.';
 					this.mealForm.markAsPristine();
 					this.loading = false;
-					console.error(error);
 				},
 			);
 		} else {
@@ -461,7 +427,6 @@ export class MenuPageComponent implements OnInit {
 					this.mealSaveError = this.errors.size > 0 ? null : 'Nie udało się zapisać posiłku.';
 					this.mealForm.markAsPristine();
 					this.loading = false;
-					console.error(error);
 				},
 			);
 		}

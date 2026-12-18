@@ -129,9 +129,7 @@ export class NewsPageComponent implements OnInit {
 					this.newsList = data;
 					this.newsList.news.forEach((el) => (el.date = new Date(el.date)));
 				},
-				(error) => {
-					console.error(error);
-				},
+				() => undefined,
 			);
 		}
 	}
@@ -152,7 +150,6 @@ export class NewsPageComponent implements OnInit {
 			},
 			(error) => {
 				this.removeError = ErrorUtility.reason(error, 'Nie udało się usunąć wiadomości.');
-				console.error(error);
 			},
 		);
 	}
@@ -181,11 +178,8 @@ export class NewsPageComponent implements OnInit {
 			(data) => {
 				this.newsList = data;
 				this.newsList.news.forEach((el) => (el.date = new Date(el.date)));
-				console.log(data);
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 	}
 

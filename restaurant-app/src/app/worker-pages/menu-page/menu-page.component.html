@@ -435,11 +435,7 @@
 		<button type="button" class="btn-close" aria-label="Zamknij" (click)="modal.dismiss()"></button>
 	</div>
 	<div class="modal-body overflow-auto" style="max-height: 80vh">
-		<form
-			[formGroup]="mealForm"
-			#form="ngForm"
-			(ngSubmit)="getInvalidControl() && !mealForm.invalid && onMealFormSubmit(modal)"
-		>
+		<form [formGroup]="mealForm" #form="ngForm" (ngSubmit)="!mealForm.invalid && onMealFormSubmit(modal)">
 			@if (meal?.imageUrl && chosenMealId !== -1) {
 				<div class="form-group mb-3">
 					<img

@@ -28,7 +28,7 @@
 				<form
 					[formGroup]="employeeForm"
 					#form="ngForm"
-					(ngSubmit)="getInvalidControl() && !employeeForm.invalid && onEmployeeFormSubmit()"
+					(ngSubmit)="!employeeForm.invalid && onEmployeeFormSubmit()"
 				>
 					<div class="row m-0">
 						<div class="col-md-4 mb-2 mb-md-4">

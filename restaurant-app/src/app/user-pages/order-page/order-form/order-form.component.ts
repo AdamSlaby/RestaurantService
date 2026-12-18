@@ -79,9 +79,7 @@ export class OrderFormComponent implements OnInit, AfterViewInit {
 				this.availableCities = [];
 				this.availableCities.push(data.city);
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 	}
 
@@ -142,7 +140,6 @@ export class OrderFormComponent implements OnInit, AfterViewInit {
 						},
 						(error) => {
 							this.paymentError = this.paymentErrorMessage(error);
-							console.error(error);
 						},
 					);
 				} else if (onlineOrder.paymentMethod === PaymentMethod.PAYU) {
@@ -152,7 +149,6 @@ export class OrderFormComponent implements OnInit, AfterViewInit {
 						},
 						(error) => {
 							this.paymentError = this.paymentErrorMessage(error);
-							console.error(error);
 						},
 					);
 				} else {
@@ -178,7 +174,6 @@ export class OrderFormComponent implements OnInit, AfterViewInit {
 				this.orderForm.markAsPristine();
 				this.loading = false;
 				this.isSuccessful = false;
-				console.error(error);
 			},
 		);
 	}

@@ -53,9 +53,7 @@ export class InvoiceFormComponent implements OnInit {
 					this.ingredients = new Map<number, string>();
 					Object.entries(data).forEach((value) => this.ingredients.set(Number.parseInt(value[0]), value[1]));
 				},
-				(error) => {
-					console.error(error);
-				},
+				() => undefined,
 			);
 			this.invoiceForm.reset({ goods: [] });
 		} else {
@@ -78,9 +76,7 @@ export class InvoiceFormComponent implements OnInit {
 								(el) => (el.ingredient = this.ingredients.get(el.ingredientId)),
 							);
 						},
-						(error) => {
-							console.error(error);
-						},
+						() => undefined,
 					);
 
 					this.invoiceForm.patchValue({
@@ -105,9 +101,7 @@ export class InvoiceFormComponent implements OnInit {
 						goods: this.invoiceInfo.goods,
 					});
 				},
-				(error) => {
-					console.error(error);
-				},
+				() => undefined,
 			);
 		}
 	}
@@ -151,9 +145,7 @@ export class InvoiceFormComponent implements OnInit {
 			(data) => {
 				this.units = data;
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 	}
 
@@ -217,7 +209,6 @@ export class InvoiceFormComponent implements OnInit {
 					this.invoiceForm.markAsPristine();
 					this.loading = false;
 					this.isSuccessful = false;
-					console.error(error);
 				},
 			);
 		} else {
@@ -234,7 +225,6 @@ export class InvoiceFormComponent implements OnInit {
 					this.invoiceForm.markAsPristine();
 					this.loading = false;
 					this.isSuccessful = false;
-					console.error(error);
 				},
 			);
 		}

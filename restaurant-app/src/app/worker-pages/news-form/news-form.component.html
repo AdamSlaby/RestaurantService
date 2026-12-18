@@ -29,11 +29,7 @@
 				</div>
 			</div>
 			<div class="col-xl-9">
-				<form
-					[formGroup]="newsForm"
-					#form="ngForm"
-					(ngSubmit)="getInvalidControl() && !newsForm.invalid && onNewsFormSubmit()"
-				>
+				<form [formGroup]="newsForm" #form="ngForm" (ngSubmit)="!newsForm.invalid && onNewsFormSubmit()">
 					@if (this._newsId !== -1 && this.newsInfo) {
 						<div class="form-group mb-2 mb-md-4">
 							<span>Twórca: {{ this.newsInfo.employeeName }}</span>

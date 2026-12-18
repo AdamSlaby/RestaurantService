@@ -118,13 +118,7 @@ export class MainNavComponent implements OnInit, AfterViewInit, OnDestroy {
 				.pipe(
 					startWith(undefined),
 					switchMap(() =>
-						this.restaurantService.getAllRestaurants().pipe(
-							catchError((error) => {
-								console.error(error);
-
-								return of(this.restaurants ?? []);
-							}),
-						),
+						this.restaurantService.getAllRestaurants().pipe(catchError(() => of(this.restaurants ?? []))),
 					),
 				)
 				.subscribe((data) => (this.restaurants = data)),
@@ -251,10 +245,7 @@ export class MainNavComponent implements OnInit, AfterViewInit, OnDestroy {
 	logout() {
 		this.employeeService.logout().subscribe(
 			() => this.endSession(),
-			(error) => {
-				console.error(error);
-				this.endSession();
-			},
+			() => this.endSession(),
 		);
 	}
 

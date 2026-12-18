@@ -68,23 +68,17 @@ export class SupplyPageComponent implements OnInit {
 						this.supplies.forEach((el) => (el.ingredientName = this.ingredients.get(el.ingredientId)));
 						this.suppliesCopy = [...this.supplies];
 					},
-					(error) => {
-						console.error(error);
-					},
+					() => undefined,
 				);
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 
 		this.unitService.getAllInvoiceUnits().subscribe(
 			(data) => {
 				this.units = data;
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 	}
 
@@ -123,7 +117,6 @@ export class SupplyPageComponent implements OnInit {
 				this.saveStatus = 'Zapisano: ' + supply.ingredientName;
 			},
 			(error) => {
-				console.error(error);
 				this.errors = new Map(
 					[...ErrorUtility.fieldErrors(error)].map(([field, message]) => [
 						field + supply.ingredientId,
@@ -158,7 +151,6 @@ export class SupplyPageComponent implements OnInit {
 				this.saveError = this.errors.size > 0 ? null : 'Nie udało się dodać składnika.';
 				this.supplyForm.markAsPristine();
 				this.loading = false;
-				console.error(error);
 			},
 		);
 	}

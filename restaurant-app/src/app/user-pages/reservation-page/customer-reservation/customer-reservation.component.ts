@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { AfterViewInit, Component, OnInit, ChangeDetectionStrategy, inject, viewChild } from '@angular/core';
+import { AfterViewInit, Component, ChangeDetectionStrategy, inject, viewChild } from '@angular/core';
 import { UntypedFormBuilder, FormGroupDirective, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
@@ -19,7 +19,7 @@ import { ErrorUtility } from '../../../utility/error-utility';
 	changeDetection: ChangeDetectionStrategy.Eager,
 	imports: [FaIconComponent, ReactiveFormsModule, RouterLink, DatePipe],
 })
-export class CustomerReservationComponent implements OnInit, AfterViewInit {
+export class CustomerReservationComponent implements AfterViewInit {
 	private route = inject(ActivatedRoute);
 	private fb = inject(UntypedFormBuilder);
 	private reservationService = inject(ReservationService);
@@ -37,10 +37,6 @@ export class CustomerReservationComponent implements OnInit, AfterViewInit {
 		email: ['', [Validators.required, Validators.email]],
 		phoneNumber: ['', [Validators.required, Validators.pattern(RegexPattern.PHONE)]],
 	});
-
-	ngOnInit(): void {
-		console.log(this.getTables());
-	}
 
 	ngAfterViewInit() {
 		this.route.fragment.subscribe((fragment) => {
@@ -104,7 +100,6 @@ export class CustomerReservationComponent implements OnInit, AfterViewInit {
 				this.customerForm.markAsPristine();
 				this.loading = false;
 				this.isSuccessful = false;
-				console.error(error);
 			},
 		);
 	}

@@ -69,9 +69,7 @@ export class ContactComponent implements OnInit {
 					el.toHour = new Date(el.toHour);
 				});
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 	}
 
@@ -103,7 +101,6 @@ export class ContactComponent implements OnInit {
 				this.contactForm.markAsPristine();
 				this.loading = false;
 				this.isSuccessful = false;
-				console.error(error);
 			},
 		);
 	}

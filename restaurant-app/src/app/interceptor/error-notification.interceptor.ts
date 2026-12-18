@@ -22,7 +22,6 @@ export const errorNotificationInterceptor: HttpInterceptorFn = (request, next) =
 			const text = messageFor(request, error);
 
 			if (text !== null) {
-				console.error(error);
 				notifications.show(text);
 			}
 

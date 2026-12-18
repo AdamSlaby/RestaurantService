@@ -95,9 +95,7 @@ export class DateReservationComponent implements OnInit, AfterViewInit {
 					this.availableHours = data;
 					this.availableHours.forEach((el) => (el.hour = new Date(el.hour)));
 				},
-				(error) => {
-					console.error(error);
-				},
+				() => undefined,
 			);
 	}
 

@@ -73,8 +73,7 @@ export class RestaurantComponent implements OnInit {
 				this.loading = false;
 				this.updateRestaurantFormValues();
 			},
-			(error) => {
-				console.error(error);
+			() => {
 				this.loading = false;
 			},
 		);
@@ -82,18 +81,6 @@ export class RestaurantComponent implements OnInit {
 
 	get f() {
 		return this.restaurantForm.controls;
-	}
-
-	getInvalidControl() {
-		const controls = this.f;
-
-		for (const name in controls) {
-			if (controls[name].invalid) {
-				console.log(controls[name]);
-			}
-		}
-
-		return true;
 	}
 
 	updateRestaurantFormValues() {
@@ -147,7 +134,6 @@ export class RestaurantComponent implements OnInit {
 					this.restaurantForm.markAsPristine();
 					this.loading = false;
 					this.isSuccessful = false;
-					console.error(error);
 				},
 			);
 		} else {
@@ -161,7 +147,6 @@ export class RestaurantComponent implements OnInit {
 					this.restaurantForm.markAsPristine();
 					this.loading = false;
 					this.isSuccessful = false;
-					console.error(error);
 				},
 			);
 		}
@@ -174,9 +159,7 @@ export class RestaurantComponent implements OnInit {
 			() => {
 				this.tables.splice(index, 1);
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 	}
 
@@ -186,9 +169,7 @@ export class RestaurantComponent implements OnInit {
 				this.tables.push(data);
 				this.seatsAmount = null;
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 	}
 

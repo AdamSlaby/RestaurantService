@@ -87,7 +87,6 @@ export class LoginPageComponent implements AfterViewInit {
 						: ErrorUtility.fieldErrors(error);
 				this.loginForm.markAsPristine();
 				this.loading = false;
-				console.error(error);
 			},
 		);
 	}

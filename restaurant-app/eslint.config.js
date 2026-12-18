@@ -47,7 +47,7 @@ module.exports = defineConfig([
 			],
 
 			eqeqeq: ['warn', 'always'],
-			'no-console': ['warn', { allow: ['error'] }],
+			'no-console': 'warn',
 			'id-length': ['warn', { min: 3, properties: 'never', exceptions: ['i', 'j', 'x', 'y', 'dx', 'dy', '_'] }],
 			'max-depth': ['warn', 3],
 			'max-lines': ['warn', { max: 400, skipBlankLines: true, skipComments: true }],

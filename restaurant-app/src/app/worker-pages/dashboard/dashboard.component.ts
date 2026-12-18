@@ -78,17 +78,13 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 				this.chartData = [];
 				this.chartData.push(data);
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 		this.orderService.getActiveOrders(restaurantId).subscribe(
 			(data) => {
 				this.dishes = data;
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 		this.getDailyIncome();
 		this.getDailyOrdersAmount();
@@ -136,9 +132,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 				this.income = data;
 				this.lastUpdateTime = new Date();
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 	}
 
@@ -149,9 +143,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 			(data) => {
 				this.ordersAmount = data;
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 	}
 
@@ -162,9 +154,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 			(data) => {
 				this.mealsAmount = data;
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 	}
 
@@ -175,9 +165,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 			(data) => {
 				this.activeOrdersAmount = data;
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 	}
 
@@ -195,7 +183,6 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 			},
 			(error) => {
 				this.completionError = ErrorUtility.reason(error, 'Nie udało się zrealizować zamówienia.');
-				console.error(error);
 			},
 		);
 	}

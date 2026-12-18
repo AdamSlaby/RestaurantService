@@ -45,7 +45,6 @@ export class OrderListComponent implements AfterViewInit {
 				this.errors = new Map(
 					[...ErrorUtility.fieldErrors(error)].map(([field, message]) => [field + index, message]),
 				);
-				console.error(error);
 			},
 		);
 	}

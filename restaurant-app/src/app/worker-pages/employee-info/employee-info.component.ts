@@ -71,15 +71,12 @@ export class EmployeeInfoComponent {
 					this.updateEmployeeForm();
 					this.isSuccessful = false;
 					this.calendarOptions.events = [];
-					console.log(this.employeeInfo.schedulesInfo);
 
 					for (const schedule of this.employeeInfo.schedulesInfo) {
 						this.addScheduleTocalendar(schedule, schedule.id);
 					}
 				},
-				(error) => {
-					console.error(error);
-				},
+				() => undefined,
 			);
 		} else {
 			setTimeout(() => {
@@ -263,7 +260,6 @@ export class EmployeeInfoComponent {
 				this.scheduleSaveError = this.scheduleErrors.size > 0 ? null : 'Nie udało się zapisać godzin pracy.';
 				this.scheduleForm.markAsPristine();
 				this.loading = false;
-				console.error(error);
 			},
 		);
 	}
@@ -295,7 +291,6 @@ export class EmployeeInfoComponent {
 				this.scheduleSaveError = this.scheduleErrors.size > 0 ? null : 'Nie udało się zapisać godzin pracy.';
 				this.scheduleForm.markAsPristine();
 				this.loading = false;
-				console.error(error);
 			},
 		);
 	}
@@ -313,9 +308,7 @@ export class EmployeeInfoComponent {
 				events.splice(index, 1);
 				this.calendarOptions.events = events;
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 	}
 
@@ -391,7 +384,6 @@ export class EmployeeInfoComponent {
 					this.employeeForm.markAsPristine();
 					this.loading = false;
 					this.isSuccessful = false;
-					console.error(error);
 				},
 			);
 		} else {
@@ -405,22 +397,9 @@ export class EmployeeInfoComponent {
 					this.employeeForm.markAsPristine();
 					this.loading = false;
 					this.isSuccessful = false;
-					console.error(error);
 				},
 			);
 		}
-	}
-
-	getInvalidControl() {
-		const controls = this.fe;
-
-		for (const name in controls) {
-			if (controls[name].invalid) {
-				console.log(controls[name]);
-			}
-		}
-
-		return true;
 	}
 
 	closeComponent() {

@@ -72,9 +72,7 @@ export class InvoicesComponent implements OnInit {
 				this.invoiceList = data;
 				this.invoiceList.invoices.forEach((el) => (el.date = new Date(el.date)));
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 	}
 
@@ -137,9 +135,7 @@ export class InvoicesComponent implements OnInit {
 					this.invoiceList = data;
 					this.invoiceList.invoices.forEach((el) => (el.date = new Date(el.date)));
 				},
-				(error) => {
-					console.error(error);
-				},
+				() => undefined,
 			);
 		}
 	}

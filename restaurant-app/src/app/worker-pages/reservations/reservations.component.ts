@@ -78,9 +78,7 @@ export class ReservationsComponent implements OnInit {
 				});
 				this.applyFilters();
 			},
-			(error) => {
-				console.error(error);
-			},
+			() => undefined,
 		);
 	}
 
@@ -95,7 +93,6 @@ export class ReservationsComponent implements OnInit {
 			},
 			(error) => {
 				this.detailsError = ErrorUtility.reason(error, 'Nie udało się wczytać detali rezerwacji.');
-				console.error(error);
 			},
 		);
 	}
@@ -122,7 +119,6 @@ export class ReservationsComponent implements OnInit {
 			},
 			(error) => {
 				this.removalError = ErrorUtility.reason(error, 'Nie udało się usunąć rezerwacji.');
-				console.error(error);
 			},
 		);
 	}
