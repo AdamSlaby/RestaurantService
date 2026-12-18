@@ -6,7 +6,7 @@ import { Router } from '@angular/router';
 import { Credentials } from '../../model/credentials';
 import { LoginResponse } from '../../model/login-response';
 import { EmployeeService } from '../../service/employee.service';
-import { SessionService } from '../../service/session.service';
+import { SessionStore } from '../../store/session.store';
 import { FooterComponent } from '../../user-pages/common/footer/footer.component';
 import { HeaderComponent } from '../../user-pages/common/header/header.component';
 import { ErrorUtility } from '../../utility/error-utility';
@@ -23,7 +23,7 @@ const INVALID_CREDENTIALS = 'Hasło lub nazwa użytkownika są nieprawidłowe';
 	imports: [HeaderComponent, ReactiveFormsModule, FooterComponent],
 })
 export class LoginPageComponent {
-	private session = inject(SessionService);
+	private session = inject(SessionStore);
 	private fb = inject(UntypedFormBuilder);
 	private employeeService = inject(EmployeeService);
 	private router = inject(Router);

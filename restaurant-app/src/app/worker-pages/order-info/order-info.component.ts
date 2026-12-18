@@ -20,7 +20,7 @@ import { RestaurantOrderInfo } from '../../model/order/restaurant-order-info';
 import { PaymentMethod } from '../../model/payment-method';
 import { RegexPattern } from '../../model/regex-pattern';
 import { ZonedTimePipe } from '../../pipe/zoned-time.pipe';
-import { SessionService } from '../../service/session.service';
+import { SessionStore } from '../../store/session.store';
 import { ErrorUtility } from '../../utility/error-utility';
 import { MapperUtility } from '../../utility/mapper-utility';
 import { OrderCustomerComponent } from '../order-customer/order-customer.component';
@@ -41,7 +41,7 @@ import { OrderDishesComponent } from '../order-dishes/order-dishes.component';
 	],
 })
 export class OrderInfoComponent implements OnInit {
-	private session = inject(SessionService);
+	private session = inject(SessionStore);
 	private fb = inject(UntypedFormBuilder);
 	private mealService = inject(MealService);
 	private orderService = inject(OrderService);

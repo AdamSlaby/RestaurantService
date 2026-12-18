@@ -1,4 +1,4 @@
-/** A logged-in employee's session, as `SessionService` stores it in localStorage. */
+/** A logged-in employee's session, as `SessionStore` stores it in localStorage. */
 export interface StoredSession {
 	accessToken: string;
 	refreshToken: string;

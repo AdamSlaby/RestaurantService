@@ -17,7 +17,7 @@ import { NgbCalendar } from '@ng-bootstrap/ng-bootstrap';
 import { NewsService } from 'src/app/service/news.service';
 
 import { News } from '../../model/news/news';
-import { SessionService } from '../../service/session.service';
+import { SessionStore } from '../../store/session.store';
 import { ErrorUtility } from '../../utility/error-utility';
 
 @Component({
@@ -28,7 +28,7 @@ import { ErrorUtility } from '../../utility/error-utility';
 	imports: [FaIconComponent, ReactiveFormsModule],
 })
 export class NewsFormComponent {
-	private session = inject(SessionService);
+	private session = inject(SessionStore);
 	private calendar = inject(NgbCalendar);
 	private fb = inject(UntypedFormBuilder);
 	private newsService = inject(NewsService);

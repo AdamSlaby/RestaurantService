@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { aLoginResponse } from '../../testing/builders/login-response';
 import { aSession, StoredSession } from '../../testing/builders/session';
 import { contentsOf } from '../../testing/storage';
-import { SessionService } from './session.service';
+import { SessionStore } from './session.store';
 
 function store(values: Partial<StoredSession>): void {
 	Object.entries(values).forEach(([key, value]) => localStorage.setItem(key, value ?? ''));
@@ -13,7 +13,7 @@ function changedInOtherTab(key: string | null, newValue: string | null): void {
 	window.dispatchEvent(new StorageEvent('storage', { key, newValue, storageArea: localStorage }));
 }
 
-describe('SessionService', () => {
+describe('SessionStore', () => {
 	beforeEach(() => {
 		localStorage.clear();
 		sessionStorage.clear();
@@ -25,7 +25,7 @@ describe('SessionService', () => {
 		it('restores the session stored by an earlier page', () => {
 			store(aSession({ accessToken: 'token-7', role: 'admin', fullName: 'Anna Nowak', employeeId: '7' }));
 
-			const session = TestBed.inject(SessionService);
+			const session = TestBed.inject(SessionStore);
 
 			expect([session.accessToken(), session.role(), session.fullName(), session.employeeId()]).toEqual([
 				'token-7',
@@ -36,7 +36,7 @@ describe('SessionService', () => {
 		});
 
 		it('has nobody logged in when nothing is stored', () => {
-			const session = TestBed.inject(SessionService);
+			const session = TestBed.inject(SessionStore);
 
 			expect(session.isLoggedIn()).toBe(false);
 		});
@@ -46,7 +46,7 @@ describe('SessionService', () => {
 		it('gives the stored restaurant', () => {
 			store(aSession({ restaurantId: '3' }));
 
-			const session = TestBed.inject(SessionService);
+			const session = TestBed.inject(SessionStore);
 
 			expect(session.chosenRestaurant()).toBe('3');
 		});
@@ -61,7 +61,7 @@ describe('SessionService', () => {
 			it(`gives null for ${name}`, () => {
 				store(stored);
 
-				const session = TestBed.inject(SessionService);
+				const session = TestBed.inject(SessionStore);
 
 				expect(session.chosenRestaurant()).toBeNull();
 			});
@@ -70,7 +70,7 @@ describe('SessionService', () => {
 
 	describe('start', () => {
 		it('stores the session the backend returned after login, ids as text', () => {
-			const session = TestBed.inject(SessionService);
+			const session = TestBed.inject(SessionStore);
 
 			session.start(aLoginResponse({ accessToken: 'token-1', role: 'waiter', restaurantId: 2, employeeId: 5 }));
 
@@ -85,7 +85,7 @@ describe('SessionService', () => {
 		});
 
 		it('logs the employee in at once', () => {
-			const session = TestBed.inject(SessionService);
+			const session = TestBed.inject(SessionStore);
 
 			session.start(aLoginResponse({ role: 'waiter', restaurantId: 2 }));
 
@@ -97,7 +97,7 @@ describe('SessionService', () => {
 		it('stores the chosen restaurant and shows it at once', () => {
 			store(aSession({ restaurantId: '1' }));
 
-			const session = TestBed.inject(SessionService);
+			const session = TestBed.inject(SessionStore);
 
 			session.chooseRestaurant('2');
 
@@ -107,7 +107,7 @@ describe('SessionService', () => {
 		it('stores all restaurants ("Wszystkie") as "null"', () => {
 			store(aSession({ restaurantId: '1' }));
 
-			const session = TestBed.inject(SessionService);
+			const session = TestBed.inject(SessionStore);
 
 			session.chooseRestaurant(null);
 
@@ -119,7 +119,7 @@ describe('SessionService', () => {
 		it('removes the stored session', () => {
 			store(aSession());
 
-			const session = TestBed.inject(SessionService);
+			const session = TestBed.inject(SessionStore);
 
 			session.end();
 
@@ -129,7 +129,7 @@ describe('SessionService', () => {
 		it('logs the employee out at once', () => {
 			store(aSession());
 
-			const session = TestBed.inject(SessionService);
+			const session = TestBed.inject(SessionStore);
 
 			session.end();
 
@@ -140,7 +140,7 @@ describe('SessionService', () => {
 			store(aSession());
 			localStorage.setItem('other', 'kept');
 
-			const session = TestBed.inject(SessionService);
+			const session = TestBed.inject(SessionStore);
 
 			session.end();
 
@@ -152,7 +152,7 @@ describe('SessionService', () => {
 		it('follows a restaurant chosen in another tab', () => {
 			store(aSession({ restaurantId: '1' }));
 
-			const session = TestBed.inject(SessionService);
+			const session = TestBed.inject(SessionStore);
 
 			changedInOtherTab('restaurantId', '4');
 
@@ -160,7 +160,7 @@ describe('SessionService', () => {
 		});
 
 		it('follows a login in another tab', () => {
-			const session = TestBed.inject(SessionService);
+			const session = TestBed.inject(SessionStore);
 
 			changedInOtherTab('accessToken', 'token-2');
 
@@ -170,7 +170,7 @@ describe('SessionService', () => {
 		it('follows another tab that cleared the storage', () => {
 			store(aSession());
 
-			const session = TestBed.inject(SessionService);
+			const session = TestBed.inject(SessionStore);
 
 			changedInOtherTab(null, null);
 
@@ -180,7 +180,7 @@ describe('SessionService', () => {
 		it('ignores changes to the tab-only session storage', () => {
 			store(aSession());
 
-			const session = TestBed.inject(SessionService);
+			const session = TestBed.inject(SessionStore);
 
 			window.dispatchEvent(
 				new StorageEvent('storage', { key: 'accessToken', newValue: null, storageArea: sessionStorage }),

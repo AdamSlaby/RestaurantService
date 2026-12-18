@@ -30,7 +30,7 @@ import { StatisticService } from 'src/app/service/statistic.service';
 import { Chart } from '../../model/chart/chart';
 import { ActiveOrder } from '../../model/order/active-order';
 import { ZonedTimePipe } from '../../pipe/zoned-time.pipe';
-import { SessionService } from '../../service/session.service';
+import { SessionStore } from '../../store/session.store';
 import { ErrorUtility } from '../../utility/error-utility';
 
 @Component({
@@ -41,7 +41,7 @@ import { ErrorUtility } from '../../utility/error-utility';
 	imports: [FaIconComponent, NgbTooltip, LineChartModule, CurrencyPipe, ZonedTimePipe],
 })
 export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
-	private session = inject(SessionService);
+	private session = inject(SessionStore);
 	private modalService = inject(NgbModal);
 	private orderService = inject(OrderService);
 	private zone = inject(NgZone);

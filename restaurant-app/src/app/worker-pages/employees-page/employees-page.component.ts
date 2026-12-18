@@ -23,7 +23,7 @@ import { SortEvent } from '../../model/sort-event';
 import { WorkstationListView } from '../../model/workstation/workstation-list-view';
 import { EmployeeService } from '../../service/employee.service';
 import { RestaurantService } from '../../service/restaurant.service';
-import { SessionService } from '../../service/session.service';
+import { SessionStore } from '../../store/session.store';
 import { ErrorUtility } from '../../utility/error-utility';
 import { HtmlUtility } from '../../utility/html-utility';
 import { EmployeeInfoComponent } from '../employee-info/employee-info.component';
@@ -45,7 +45,7 @@ import { EmployeeInfoComponent } from '../employee-info/employee-info.component'
 })
 export class EmployeesPageComponent implements OnInit {
 	private listRequest?: Subscription;
-	private session = inject(SessionService);
+	private session = inject(SessionStore);
 	private cd = inject(ChangeDetectorRef);
 	private modalService = inject(NgbModal);
 	private restaurantService = inject(RestaurantService);

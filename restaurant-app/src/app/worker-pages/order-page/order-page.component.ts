@@ -18,7 +18,7 @@ import { OrderListView } from '../../model/order/order-list-view';
 import { OrderShortInfo } from '../../model/order/order-short-info';
 import { SortEvent } from '../../model/sort-event';
 import { ZonedTimePipe } from '../../pipe/zoned-time.pipe';
-import { SessionService } from '../../service/session.service';
+import { SessionStore } from '../../store/session.store';
 import { HtmlUtility } from '../../utility/html-utility';
 import { OrderInfoComponent } from '../order-info/order-info.component';
 
@@ -44,7 +44,7 @@ import { OrderInfoComponent } from '../order-info/order-info.component';
 })
 export class OrderPageComponent implements OnInit {
 	private listRequest?: Subscription;
-	private session = inject(SessionService);
+	private session = inject(SessionStore);
 	private orderService = inject(OrderService);
 
 	readonly headers = viewChildren(NgbdSortableHeaderDirective);

@@ -16,7 +16,7 @@ import { GoodView } from '../../../model/invoice/good-view';
 import { InvoiceView } from '../../../model/invoice/invoice-view';
 import { Unit } from '../../../model/meal/unit';
 import { RegexPattern } from '../../../model/regex-pattern';
-import { SessionService } from '../../../service/session.service';
+import { SessionStore } from '../../../store/session.store';
 import { ErrorUtility } from '../../../utility/error-utility';
 import { InvoiceGoodsComponent } from '../invoice-goods/invoice-goods.component';
 import { InvoicePartyComponent } from '../invoice-party/invoice-party.component';
@@ -30,7 +30,7 @@ import { InvoicePartyComponent } from '../invoice-party/invoice-party.component'
 	imports: [FaIconComponent, ReactiveFormsModule, NgbInputDatepicker, InvoicePartyComponent, InvoiceGoodsComponent],
 })
 export class InvoiceFormComponent implements OnInit {
-	private session = inject(SessionService);
+	private session = inject(SessionStore);
 	private fb = inject(UntypedFormBuilder);
 	private invoiceService = inject(InvoiceService);
 	private ingredientService = inject(IngredientService);

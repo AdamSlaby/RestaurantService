@@ -12,7 +12,7 @@ import { NgbDateToDateAdapter } from '../../adapter/datepicker-date-adapter';
 import { ReservationInfo } from '../../model/reservation/reservation-info';
 import { ReservationShortInfo } from '../../model/reservation/reservation-short-info';
 import { PhonePipe } from '../../pipe/phone.pipe';
-import { SessionService } from '../../service/session.service';
+import { SessionStore } from '../../store/session.store';
 import { DateUtility } from '../../utility/date-utility';
 import { ErrorUtility } from '../../utility/error-utility';
 
@@ -25,7 +25,7 @@ import { ErrorUtility } from '../../utility/error-utility';
 	imports: [NgbInputDatepicker, ReactiveFormsModule, FormsModule, FaIconComponent, NgbTooltip, DatePipe, PhonePipe],
 })
 export class ReservationsComponent implements OnInit {
-	private session = inject(SessionService);
+	private session = inject(SessionStore);
 	private modalService = inject(NgbModal);
 	private fb = inject(UntypedFormBuilder);
 	private reservationService = inject(ReservationService);

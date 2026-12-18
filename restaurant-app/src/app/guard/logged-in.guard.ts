@@ -1,8 +1,8 @@
 import { inject } from '@angular/core';
 import { CanMatchFn, Router } from '@angular/router';
 
-import { SessionService } from '../service/session.service';
+import { SessionStore } from '../store/session.store';
 
 /** Lets the worker area match, and its code load, only for a logged-in employee. */
 export const loggedInGuard: CanMatchFn = () =>
-	inject(SessionService).isLoggedIn() || inject(Router).createUrlTree(['/login']);
+	inject(SessionStore).isLoggedIn() || inject(Router).createUrlTree(['/login']);

@@ -11,7 +11,7 @@ import { Restaurant, RestaurantOpeningHour } from '../../model/restaurant/restau
 import { Table } from '../../model/table';
 import { DayPipe } from '../../pipe/day.pipe';
 import { RestaurantService } from '../../service/restaurant.service';
-import { SessionService } from '../../service/session.service';
+import { SessionStore } from '../../store/session.store';
 import { DateUtility } from '../../utility/date-utility';
 import { ErrorUtility } from '../../utility/error-utility';
 
@@ -24,7 +24,7 @@ import { ErrorUtility } from '../../utility/error-utility';
 	imports: [FaIconComponent, ReactiveFormsModule, NgbTimepicker, FormsModule, DayPipe],
 })
 export class RestaurantComponent implements OnInit {
-	private session = inject(SessionService);
+	private session = inject(SessionStore);
 	private fb = inject(UntypedFormBuilder);
 	private cd = inject(ChangeDetectorRef);
 	private restaurantService = inject(RestaurantService);

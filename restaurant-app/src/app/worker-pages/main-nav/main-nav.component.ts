@@ -32,7 +32,7 @@ import { catchError, startWith, switchMap } from 'rxjs/operators';
 import { RestaurantShortInfo } from '../../model/restaurant/restaurant-short-info';
 import { EmployeeService } from '../../service/employee.service';
 import { RestaurantService } from '../../service/restaurant.service';
-import { SessionService } from '../../service/session.service';
+import { SessionStore } from '../../store/session.store';
 
 @Component({
 	selector: 'app-main-nav',
@@ -55,7 +55,7 @@ import { SessionService } from '../../service/session.service';
 	],
 })
 export class MainNavComponent implements OnInit, OnDestroy {
-	private session = inject(SessionService);
+	private session = inject(SessionStore);
 	private router = inject(Router);
 	private restaurantService = inject(RestaurantService);
 	private employeeService = inject(EmployeeService);

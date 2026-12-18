@@ -10,7 +10,7 @@ import { DishListView } from '../../model/dish/dish-list-view';
 import { Order } from '../../model/order/order';
 import { OrderInfo } from '../../model/order/order-info';
 import { MealService } from '../../service/meal.service';
-import { SessionService } from '../../service/session.service';
+import { SessionStore } from '../../store/session.store';
 import { ErrorUtility } from '../../utility/error-utility';
 
 /** An order's dishes, kept in the parent form's `orders` control, with the row that adds a dish after a stock check. */
@@ -23,7 +23,7 @@ import { ErrorUtility } from '../../utility/error-utility';
 })
 export class OrderDishesComponent {
 	protected readonly form = inject(FormGroupDirective);
-	private session = inject(SessionService);
+	private session = inject(SessionStore);
 	private mealService = inject(MealService);
 
 	readonly dishes = input.required<DishListView[]>();

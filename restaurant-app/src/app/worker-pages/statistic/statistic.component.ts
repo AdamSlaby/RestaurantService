@@ -26,7 +26,7 @@ import { ChartType } from '../../model/chart/chart-type';
 import { OrderType } from '../../model/order-type';
 import { PeriodType } from '../../model/period-type';
 import { MonthPipe } from '../../pipe/month.pipe';
-import { SessionService } from '../../service/session.service';
+import { SessionStore } from '../../store/session.store';
 import { DateUtility } from '../../utility/date-utility';
 import { ErrorUtility } from '../../utility/error-utility';
 
@@ -47,7 +47,7 @@ import { ErrorUtility } from '../../utility/error-utility';
 	],
 })
 export class StatisticComponent implements OnInit, AfterViewInit, OnDestroy {
-	private session = inject(SessionService);
+	private session = inject(SessionStore);
 	private zone = inject(NgZone);
 	private cd = inject(ChangeDetectorRef);
 	private statisticService = inject(StatisticService);

@@ -16,7 +16,7 @@ import { InvoiceService } from 'src/app/service/invoice.service';
 import { NgbdSortableHeaderDirective as NgbdSortableHeaderDirective_1 } from '../../../directive/ngbd-sortable-header.directive';
 import { InvoiceListView } from '../../../model/invoice/invoice-list-view';
 import { SortEvent } from '../../../model/sort-event';
-import { SessionService } from '../../../service/session.service';
+import { SessionStore } from '../../../store/session.store';
 import { HtmlUtility } from '../../../utility/html-utility';
 import { InvoiceFormComponent } from '../invoice-form/invoice-form.component';
 
@@ -41,7 +41,7 @@ import { InvoiceFormComponent } from '../invoice-form/invoice-form.component';
 })
 export class InvoicesComponent implements OnInit {
 	private listRequest?: Subscription;
-	private session = inject(SessionService);
+	private session = inject(SessionStore);
 	private invoiceService = inject(InvoiceService);
 
 	readonly headers = viewChildren(NgbdSortableHeaderDirective);

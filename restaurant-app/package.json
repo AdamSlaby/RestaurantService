@@ -36,6 +36,7 @@
     "@fullcalendar/core": "^6.1.22",
     "@fullcalendar/timegrid": "^6.1.22",
     "@ng-bootstrap/ng-bootstrap": "^21.0.0",
+    "@ngrx/signals": "22.0.1",
     "@popperjs/core": "^2.11.8",
     "@swimlane/ngx-charts": "^25.0.4",
     "bootstrap": "^5.3.9",

@@ -16,12 +16,12 @@ import { Schedule } from '../model/schedule/schedule';
 import { ScheduleInfo } from '../model/schedule/schedule-info';
 import { ScheduleUpdate } from '../model/schedule/schedule-update';
 import { WorkstationListView } from '../model/workstation/workstation-list-view';
+import { SessionStore } from '../store/session.store';
 import { API_URL } from './api-url';
-import { SessionService } from './session.service';
 
 @Service()
 export class EmployeeService {
-	private session = inject(SessionService);
+	private session = inject(SessionStore);
 	private http = inject(HttpClient);
 
 	private COMMON_URL = `${API_URL}/employee`;

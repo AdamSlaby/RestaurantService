@@ -4,12 +4,12 @@ import { Router } from '@angular/router';
 
 import { catchError, throwError } from 'rxjs';
 
-import { SessionService } from '../service/session.service';
+import { SessionStore } from '../store/session.store';
 import { PUBLIC_REQUEST } from './public-request';
 
 export const tokenExpirationInterceptor: HttpInterceptorFn = (request, next) => {
 	const router = inject(Router);
-	const session = inject(SessionService);
+	const session = inject(SessionStore);
 
 	return next(request).pipe(
 		catchError((err: HttpErrorResponse) => {

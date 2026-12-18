@@ -1,10 +1,10 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 
-import { SessionService } from '../service/session.service';
+import { SessionStore } from '../store/session.store';
 
 export const authenticationGuard: CanActivateFn = (route) => {
-	const session = inject(SessionService);
+	const session = inject(SessionStore);
 	const toLogin = inject(Router).createUrlTree(['/login']);
 
 	if (session.isLoggedIn()) {

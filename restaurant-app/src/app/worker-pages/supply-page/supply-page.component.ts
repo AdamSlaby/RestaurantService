@@ -12,7 +12,7 @@ import { UnitService } from 'src/app/service/unit.service';
 import { Unit } from '../../model/meal/unit';
 import { NewSupply } from '../../model/supply/new-supply';
 import { SupplyInfo } from '../../model/supply/supply-info';
-import { SessionService } from '../../service/session.service';
+import { SessionStore } from '../../store/session.store';
 import { ErrorUtility } from '../../utility/error-utility';
 
 @Component({
@@ -23,7 +23,7 @@ import { ErrorUtility } from '../../utility/error-utility';
 	imports: [ReactiveFormsModule, FormsModule, FaIconComponent, NgbTooltip],
 })
 export class SupplyPageComponent implements OnInit {
-	private session = inject(SessionService);
+	private session = inject(SessionStore);
 	private modalService = inject(NgbModal);
 	private fb = inject(UntypedFormBuilder);
 	private supplyService = inject(SupplyService);
