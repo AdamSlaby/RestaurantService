@@ -35,8 +35,8 @@ public class NewsEntity implements Serializable {
     @Column(length = 2501, nullable = false)
     private String content;
 
-    @Column(length = 101, nullable = false)
-    private String imageUrl;
+    @Column(length = 64, nullable = false)
+    private String imageKey;
 
     @Column(nullable = false)
     private LocalDate publishedDate;

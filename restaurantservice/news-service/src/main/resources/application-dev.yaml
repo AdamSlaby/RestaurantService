@@ -17,5 +17,6 @@ spring:
 
 
 app:
-  file:
-    path: ${IMAGES_PATH:../../images/}
+  file-storage:
+    base-path: ${IMAGES_PATH:../../images/}news/
+    public-url-template: ${PUBLIC_URL:http://localhost:9000}/news/image/{key}

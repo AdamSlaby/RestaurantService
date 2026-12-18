@@ -1,18 +1,21 @@
 package pl.restaurant.newsservice.business.configuration;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import pl.restaurant.filestorage.FileStoragePolicy;
 
 @Configuration
 public class WebConfiguration implements WebMvcConfigurer {
-    @Value("${app.file.path}")
-    private String path;
+    private final FileStoragePolicy fileStoragePolicy;
+
+    public WebConfiguration(FileStoragePolicy fileStoragePolicy) {
+        this.fileStoragePolicy = fileStoragePolicy;
+    }
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         registry.addResourceHandler("/image/**")
-                .addResourceLocations("file:" + path);
+                .addResourceLocations("file:" + fileStoragePolicy.basePath().toAbsolutePath().normalize() + "/");
     }
 }

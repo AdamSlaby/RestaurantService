@@ -5,7 +5,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import pl.restaurant.newsservice.api.response.NewsInfo;
 import pl.restaurant.newsservice.api.response.NewsShortInfo;
 import pl.restaurant.newsservice.data.entity.NewsEntity;
 
@@ -15,19 +14,8 @@ import java.util.Optional;
 
 public interface NewsRepo extends JpaRepository<NewsEntity, Long> {
 
-    @Query("select new pl.restaurant.newsservice.api.response." +
-            "NewsInfo(n.newsId, n.imageUrl, n.title, n.content, n.publishedDate) " +
-            "from NewsEntity n " +
-            "where n.newsId = :nId")
-    Optional<NewsInfo> getNewsInfoById(@Param("nId") Long newsId);
-
     @Query("select n.employeeId from NewsEntity n where n.newsId = :nId")
     Optional<Long> getNewsEmployeeId(@Param("nId") Long newsId);
-
-    @Query("select new pl.restaurant.newsservice.api.response." +
-            "NewsInfo(n.newsId, n.imageUrl, n.title, n.content, n.publishedDate) " +
-            "from NewsEntity n")
-    Page<NewsInfo> getNewsList(Pageable pageable);
 
     @Query("select new pl.restaurant.newsservice.api.response" +
             ".NewsShortInfo(n.newsId, n.employeeId, n.title, n.publishedDate) " +

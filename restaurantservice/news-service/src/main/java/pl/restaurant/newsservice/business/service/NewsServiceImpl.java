@@ -1,7 +1,6 @@
 package pl.restaurant.newsservice.business.service;
 
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -15,18 +14,23 @@ import pl.restaurant.newsservice.api.response.News;
 import pl.restaurant.newsservice.api.response.NewsInfo;
 import pl.restaurant.newsservice.api.response.NewsListView;
 import pl.restaurant.newsservice.api.response.NewsShortInfo;
+import pl.restaurant.filestorage.FileStorageException;
+import pl.restaurant.filestorage.FileStoragePolicy;
+import pl.restaurant.filestorage.ImageStore;
+import pl.restaurant.filestorage.RejectedFileException;
+import pl.restaurant.newsservice.business.exception.CannotSaveImageException;
 import pl.restaurant.newsservice.business.exception.ColumnNotFoundException;
 import pl.restaurant.newsservice.business.exception.EmployeeNotFoundException;
+import pl.restaurant.newsservice.business.exception.IncorrectImageException;
+import pl.restaurant.newsservice.business.exception.IncorrectImageExtensionException;
+import pl.restaurant.newsservice.business.exception.InvalidImageSizeException;
 import pl.restaurant.newsservice.business.exception.NewsNotFoundException;
-import pl.restaurant.newsservice.business.utility.FileUtility;
-import pl.restaurant.newsservice.business.utility.ImageValidator;
 import pl.restaurant.newsservice.data.entity.NewsEntity;
 import pl.restaurant.newsservice.data.repository.NewsRepo;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
+import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -35,28 +39,30 @@ import java.util.List;
 public class NewsServiceImpl implements NewsService {
     private static final int CLIENT_PAGE_AMOUNT = 5;
     private static final int USER_PAGE_AMOUNT = 10;
-    public static final String IMAGE_URL = "http://localhost:9000/news/image/";
 
-    @Value("${app.file.path}")
-    private String path;
     private final NewsRepo newsRepo;
     private final EmployeeServiceClient serviceClient;
+    private final ImageStore imageStore;
+    private final FileStoragePolicy fileStoragePolicy;
 
-    public NewsServiceImpl(NewsRepo newsRepo, EmployeeServiceClient serviceClient) {
+    public NewsServiceImpl(NewsRepo newsRepo, EmployeeServiceClient serviceClient, ImageStore imageStore,
+                           FileStoragePolicy fileStoragePolicy) {
         this.newsRepo = newsRepo;
         this.serviceClient = serviceClient;
+        this.imageStore = imageStore;
+        this.fileStoragePolicy = fileStoragePolicy;
     }
 
     @Override
     public NewsInfo getNewsInfo(Long newsId) {
-        return newsRepo.getNewsInfoById(newsId).orElseThrow(NewsNotFoundException::new);
+        return newsRepo.findById(newsId).map(this::toNewsInfo).orElseThrow(NewsNotFoundException::new);
     }
 
     @Override
     public List<NewsInfo> getNews(Integer pageNr) {
         Pageable pageable = PageRequest.of(pageNr, CLIENT_PAGE_AMOUNT,
                 Sort.by(Sort.Direction.DESC, "publishedDate"));
-        List<NewsInfo> content = newsRepo.getNewsList(pageable).getContent();
+        List<NewsInfo> content = newsRepo.findAll(pageable).map(this::toNewsInfo).getContent();
         content.forEach(el -> {
                     int index = el.getContent().indexOf(".", 200);
                     if (index >= 200)
@@ -67,7 +73,7 @@ public class NewsServiceImpl implements NewsService {
 
     @Override
     public News getNewsDetails(Long newsId, HttpServletRequest request) {
-        NewsInfo info = newsRepo.getNewsInfoById(newsId).orElseThrow(NewsNotFoundException::new);
+        NewsInfo info = newsRepo.findById(newsId).map(this::toNewsInfo).orElseThrow(NewsNotFoundException::new);
         String fullName = serviceClient.getEmployeeFullName(request.getHeader("Authorization"), newsRepo
                 .getNewsEmployeeId(newsId)
                 .orElseThrow(NewsNotFoundException::new));
@@ -91,15 +97,15 @@ public class NewsServiceImpl implements NewsService {
     @Override
     @Transactional
     public void createNews(NewsRequest news) {
-        validateImage(news.getImage());
+        requireImage(news.getImage());
+        String imageKey = storeImage(news.getImage());
         if (!serviceClient.isAdminEmployeeExist(news.getEmployeeId()))
             throw new EmployeeNotFoundException();
-        String filename = uploadImage(news.getImage());
         newsRepo.save(NewsEntity.builder()
                 .employeeId(news.getEmployeeId())
                 .title(news.getTitle())
                 .content(news.getContent())
-                .imageUrl(IMAGE_URL + filename)
+                .imageKey(imageKey)
                 .publishedDate(LocalDate.now())
                 .build());
     }
@@ -111,10 +117,9 @@ public class NewsServiceImpl implements NewsService {
             throw new EmployeeNotFoundException();
         NewsEntity newsEntity = newsRepo.findById(newsId).orElseThrow(NewsNotFoundException::new);
         if (news.getImage() != null) {
-            validateImage(news.getImage());
-            String filename = uploadImage(news.getImage());
-            deleteImageAfterCommit(newsEntity.getImageUrl());
-            newsEntity.setImageUrl(IMAGE_URL + filename);
+            String imageKey = storeImage(news.getImage());
+            imageStore.deleteAfterCommit(newsEntity.getImageKey());
+            newsEntity.setImageKey(imageKey);
         }
         newsEntity.setTitle(news.getTitle());
         newsEntity.setContent(news.getContent());
@@ -125,7 +130,7 @@ public class NewsServiceImpl implements NewsService {
     @Transactional
     public void removeNews(Long newsId) {
         NewsEntity newsEntity = newsRepo.findById(newsId).orElseThrow(NewsNotFoundException::new);
-        deleteImageAfterCommit(newsEntity.getImageUrl());
+        imageStore.deleteAfterCommit(newsEntity.getImageKey());
         newsRepo.deleteById(newsId);
     }
 
@@ -148,33 +153,28 @@ public class NewsServiceImpl implements NewsService {
         }
     }
 
-    private String uploadImage(MultipartFile image) {
-        String filename = FileUtility.fileUpload(image, path);
-        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-            @Override
-            public void afterCompletion(int status) {
-                if (status == STATUS_ROLLED_BACK) {
-                    FileUtility.deleteFile(filename, path);
-                }
-            }
-        });
-        return filename;
+    private NewsInfo toNewsInfo(NewsEntity news) {
+        return new NewsInfo(news.getNewsId(), fileStoragePolicy.publicUrl(news.getImageKey()), news.getTitle(),
+                news.getContent(), news.getPublishedDate());
     }
 
-    private void deleteImageAfterCommit(String imageUrl) {
-        String[] parts = imageUrl.split("/");
-        String filename = parts[parts.length - 1];
-        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-            @Override
-            public void afterCommit() {
-                FileUtility.deleteFile(filename, path);
-            }
-        });
+    private void requireImage(MultipartFile image) {
+        if (image == null) {
+            throw new IncorrectImageException();
+        }
     }
 
-    private void validateImage(MultipartFile image) {
-        ImageValidator.validateImageNull(image);
-        ImageValidator.validateImageExtension(image);
-        ImageValidator.validateImageSize(image);
+    private String storeImage(MultipartFile image) {
+        try {
+            return imageStore.storeForTransaction(image.getInputStream());
+        } catch (RejectedFileException ex) {
+            throw switch (ex.reason()) {
+                case EMPTY -> new IncorrectImageException();
+                case TOO_LARGE -> new InvalidImageSizeException();
+                case TYPE_NOT_ALLOWED -> new IncorrectImageExtensionException();
+            };
+        } catch (IOException | FileStorageException ex) {
+            throw new CannotSaveImageException();
+        }
     }
 }

@@ -14,6 +14,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
+import pl.restaurant.filestorage.FileStoragePolicy;
 import pl.restaurant.newsservice.api.response.News;
 import pl.restaurant.newsservice.api.response.NewsInfo;
 import pl.restaurant.newsservice.business.service.EmployeeServiceClient;
@@ -22,6 +23,8 @@ import pl.restaurant.newsservice.data.repository.NewsRepo;
 
 import java.net.URI;
 import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -42,6 +45,9 @@ public class NewsControllerTest {
 
     @MockitoBean
     private EmployeeServiceClient client;
+
+    @Autowired
+    private FileStoragePolicy fileStoragePolicy;
 
     @LocalServerPort
     private int port;
@@ -127,5 +133,23 @@ public class NewsControllerTest {
         parameters.stringLengthRange(10, 10);
         parameters.collectionSizeRange(1, 3);
         return parameters;
+    }
+
+    @Test
+    public void aStoredImageIsServedFromTheNewsImageFolder() throws Exception {
+        //given
+        Files.createDirectories(fileStoragePolicy.basePath());
+        Path image = fileStoragePolicy.basePath().resolve("served-by-controller-test.jpg");
+        Files.write(image, new byte[]{1, 2, 3});
+        try {
+            //when
+            ResponseEntity<byte[]> response = restTemplate
+                    .getForEntity(this.url + "image/served-by-controller-test.jpg", byte[].class);
+            //then
+            assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+            assertThat(response.getBody()).containsExactly(1, 2, 3);
+        } finally {
+            Files.delete(image);
+        }
     }
 }

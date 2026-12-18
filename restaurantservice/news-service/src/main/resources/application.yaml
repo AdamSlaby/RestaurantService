@@ -32,3 +32,9 @@ eureka:
 app:
   keycloak:
     client-id: news-service
+  file-storage:
+    max-size: 5000000B
+    allowed-types:
+      - image/jpeg
+      - image/png
+      - image/webp

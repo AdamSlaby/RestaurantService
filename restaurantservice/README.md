@@ -68,10 +68,10 @@ The init script creates the databases and users only on an empty volume. After c
 Each from `restaurantservice/`, in a shell that has loaded `.env`:
 
 ```
-./mvnw -pl news-service spring-boot:run
+./mvnw -pl news-service -am spring-boot:run
 ```
 
-`spring-boot:run` starts a service in its module folder, which is where the default `IMAGES_PATH` (`../../images/`) points to the shared image folder.
+`-am` builds the shared libraries under `shared/` that a service depends on; they have no application of their own and skip `spring-boot:run`. A service starts in its module folder, which is where the default `IMAGES_PATH` (`../../images/`) points to the image folder; each service that stores images keeps them in its own subfolder (`news/`, `menu/`). `PUBLIC_URL` is the address the browser reaches the gateway at; image URLs in responses start with it.
 
 ## Build and test
 

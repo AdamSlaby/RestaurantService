@@ -17,5 +17,6 @@ eureka:
 
 
 app:
-  file:
-    path: ${java.io.tmpdir}/
+  file-storage:
+    base-path: ${java.io.tmpdir}/news-images-test/
+    public-url-template: http://localhost:9000/news/image/{key}
