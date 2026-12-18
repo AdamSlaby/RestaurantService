@@ -2,7 +2,6 @@ package pl.restaurant.menuservice.business.service;
 
 import tools.jackson.databind.json.JsonMapper;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.ApplicationContext;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -59,20 +58,18 @@ public class MealServiceImpl implements MealService {
     private IngredientService ingredientService;
     private SupplyServiceClient supplyClient;
     private TypeRepo typeRepo;
-    private ApplicationContext applicationContext;
     private MenuService menuService;
     private OrderServiceClient orderClient;
 
     public MealServiceImpl(MealRepo mealRepo, MealIngredientRepo mealIngredientRepo,
                            IngredientService ingredientService, SupplyServiceClient supplyClient,
-                           TypeRepo typeRepo, ApplicationContext applicationContext,
+                           TypeRepo typeRepo,
                            MenuService menuService, OrderServiceClient orderClient) {
         this.mealRepo = mealRepo;
         this.mealIngredientRepo = mealIngredientRepo;
         this.ingredientService = ingredientService;
         this.supplyClient = supplyClient;
         this.typeRepo = typeRepo;
-        this.applicationContext = applicationContext;
         this.menuService = menuService;
         this.orderClient = orderClient;
     }
@@ -124,18 +121,14 @@ public class MealServiceImpl implements MealService {
     }
 
     @Override
+    @Transactional
     public void updateMeal(Integer mealId, Meal meal) {
         List<Ingredient> ingredients = deserializeStringToList(meal.getIngredients());
         MealEntity mealEntity = mealRepo.findById(mealId)
                 .orElseThrow(MealNotFoundException::new);
         if (mealRepo.existsByName(meal.getName()) && !mealEntity.getName().equals(meal.getName()))
             throw new MealAlreadyExistsException();
-        getMealServiceProxy().removeIngredientsFromMeal(mealEntity);
-        getMealServiceProxy().updateMeal(mealEntity, meal, ingredients);
-    }
-
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void updateMeal(MealEntity mealEntity, Meal meal, List<Ingredient> ingredients) {
+        mealIngredientRepo.deleteAllByMeal(mealEntity);
         TypeEntity type = typeRepo.findById(meal.getTypeId())
                 .orElseThrow(TypeNotFoundException::new);
         mealEntity.setName(meal.getName());
@@ -146,11 +139,6 @@ public class MealServiceImpl implements MealService {
         if (meal.getImage() != null)
             updateMealImage(meal, mealEntity);
         mealRepo.save(mealEntity);
-    }
-
-    @Transactional
-    public void removeIngredientsFromMeal(MealEntity mealEntity) {
-        mealIngredientRepo.deleteAllByMeal(mealEntity);
     }
 
     @Override
@@ -262,10 +250,6 @@ public class MealServiceImpl implements MealService {
                 throw new ColumnNotFoundException();
             }
         }
-    }
-
-    private MealServiceImpl getMealServiceProxy() {
-        return applicationContext.getBean(this.getClass());
     }
 
     private void updateMealImage(Meal meal, MealEntity mealEntity) {
