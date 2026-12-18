@@ -1,0 +1,317 @@
+@let mealInfo = meal();
+@let typeList = types();
+@let unitList = units();
+@let ingredientList = ingredients();
+
+<div class="modal-header">
+	<h4 class="modal-title">Dodaj/Edytuj posiłek</h4>
+	<button type="button" class="btn-close" aria-label="Zamknij" (click)="modal().dismiss()"></button>
+</div>
+<div class="modal-body overflow-auto" style="max-height: 80vh">
+	<form [formGroup]="mealForm" #form="ngForm" (ngSubmit)="!mealForm.invalid && onMealFormSubmit()">
+		@if (mealInfo?.imageUrl && chosenMealId !== -1) {
+			<div class="form-group mb-3">
+				<img
+					class="img-fluid"
+					[src]="$safeNavigationMigration(mealInfo?.imageUrl)"
+					alt="Aktualne zdjęcie posiłku"
+				/>
+			</div>
+		}
+
+		<div class="form-group mb-3">
+			<label for="type" class="form-label">Typ posiłku</label>
+			<select
+				class="form-select"
+				id="type"
+				formControlName="type"
+				[class.is-invalid]="(form.submitted && f['type'].errors) || (errors.has('type') && f['type'].pristine)"
+			>
+				<option
+					disabled
+					hidden
+					[selected]="$safeNavigationMigration(mealForm.get('type')?.value) === null"
+					[ngValue]="null"
+				>
+					Wybierz typ posiłku
+				</option>
+				@for (type of typeList; track type.id) {
+					<option [ngValue]="type.id">{{ type.name.toString() }}</option>
+				}
+			</select>
+			@if (form.submitted && f['type'].errors) {
+				<div class="invalid-feedback">
+					@if (f['type'].errors['required']) {
+						<div>Typ posiłku jest wymagany</div>
+					}
+				</div>
+			}
+		</div>
+
+		<div class="form-group mb-3">
+			<label for="name" class="form-label">Nazwa posiłku</label>
+			<input
+				type="text"
+				placeholder="Wpisz nazwę posiłku"
+				formControlName="name"
+				class="form-control"
+				id="name"
+				maxlength="30"
+				[class.is-invalid]="(form.submitted && f['name'].errors) || (errors.has('name') && f['name'].pristine)"
+			/>
+			@if (form.submitted && f['name'].errors) {
+				<div class="invalid-feedback">
+					@if (f['name'].errors['required']) {
+						<div>Nazwa posiłku jest wymagana</div>
+					}
+					@if (f['name'].errors['maxlength']) {
+						<div>Nazwa posiłku jest za długa. Może mieć maksymalnie 30 znaków.</div>
+					}
+				</div>
+			}
+			@if (errors.has('name') && f['name'].valid && f['name'].pristine) {
+				<div class="invalid-feedback d-block">
+					{{ errors.get('name') }}
+				</div>
+			}
+		</div>
+		<div class="form-group mb-3">
+			<label for="price" class="form-label">Cena posiłku</label>
+			<div class="input-group">
+				<input
+					type="number"
+					placeholder="Wpisz cenę posiłku"
+					formControlName="price"
+					class="form-control"
+					id="price"
+					[class.is-invalid]="
+						(form.submitted && f['price'].errors) || (errors.has('price') && f['price'].pristine)
+					"
+				/>
+				<span class="input-group-text" id="basic-addon2">zł</span>
+			</div>
+			@if (form.submitted && f['price'].errors) {
+				<div class="invalid-feedback d-block">
+					@if (f['price'].errors['required']) {
+						<div>Cena posiłku jest wymagana</div>
+					}
+					@if (f['price'].errors['min']) {
+						<div>Cena posiłku musi być liczbą dodatnią</div>
+					}
+				</div>
+			}
+			@if (errors.has('price') && f['price'].valid && f['price'].pristine) {
+				<div class="invalid-feedback d-block">
+					{{ errors.get('price') }}
+				</div>
+			}
+		</div>
+
+		<div class="form-group mb-3">
+			<label for="image" class="form-label">Zdjęcie posiłku</label>
+			<input
+				class="form-control"
+				type="file"
+				placeholder="Wgraj zdjęcię posiłku"
+				[class.is-invalid]="
+					(form.submitted && f['image'].errors) || (errors.has('image') && f['image'].pristine)
+				"
+				(change)="uploadPhoto($event)"
+				accept=".jpeg,.jpg"
+				id="image"
+			/>
+			@if ($safeNavigationMigration(mealForm.get('image')?.value) !== null) {
+				<span class="mt-3 d-block">Podgląd</span>
+				<img [src]="imageUrl" alt="Podgląd wybranego zdjęcia" class="img-fluid" width="200" height="100" />
+			}
+			@if (form.submitted && f['image'].errors) {
+				<div class="invalid-feedback d-block">
+					@if (f['image'].errors['required']) {
+						<div>Zdjęcie posiłku jest wymagane</div>
+					}
+				</div>
+			}
+			@if (errors.has('image') && f['image'].valid && f['image'].pristine) {
+				<div class="invalid-feedback d-block">
+					{{ errors.get('image') }}
+				</div>
+			}
+		</div>
+
+		<h5>Składniki:</h5>
+		@if (this.chosenMealId !== -1) {
+			@for (ingredient of mealInfo?.ingredients; track ingredient.id; let i = $index) {
+				<div class="form-group mb-3">
+					<div class="input-group">
+						<button
+							class="btn btn-outline-danger"
+							type="button"
+							(click)="removeExistingIngredient(ingredient)"
+							[attr.aria-label]="'Usuń składnik ' + (i + 1)"
+						>
+							<fa-icon [icon]="faMinus" />
+						</button>
+						<input
+							class="form-control"
+							type="text"
+							[(ngModel)]="ingredient.name"
+							[ngModelOptions]="{ standalone: true }"
+							[class.is-invalid]="errors.has('ingredients[' + i + '].name')"
+							placeholder="Wpisz nazwę składnika"
+							list="ingredients"
+						/>
+						<datalist id="ingredients">
+							@for (ingredientInfo of ingredientList; track ingredientInfo.id) {
+								<option>{{ ingredientInfo.name }}</option>
+							}
+						</datalist>
+						@if (errors.has('ingredients[' + i + '].name')) {
+							<div class="invalid-feedback d-block">
+								{{ errors.get('ingredients[' + i + '].name') }}
+							</div>
+						}
+					</div>
+
+					<div class="input-group mt-2">
+						<input
+							class="form-control"
+							type="number"
+							[(ngModel)]="ingredient.amount"
+							[class.is-invalid]="errors.has('ingredients[' + i + '].amount')"
+							[ngModelOptions]="{ standalone: true }"
+							placeholder="Wpisz ilość składnika"
+						/>
+						<select
+							class="form-select"
+							[(ngModel)]="ingredient.unit.id"
+							[ngModelOptions]="{ standalone: true }"
+							[class.is-invalid]="errors.has('ingredients[' + i + '].unit')"
+							aria-label="Jednostka"
+						>
+							<option disabled hidden [selected]="ingredient.unit === null" [ngValue]="null">
+								Wybierz miarę
+							</option>
+							@for (unit of unitList; track unit.id) {
+								<option [ngValue]="unit.id">{{ unit.name }}</option>
+							}
+						</select>
+					</div>
+					@if (errors.has('ingredients[' + i + '].unit') || errors.has('ingredients[' + i + '].amount')) {
+						<div class="invalid-feedback d-block">
+							{{ errors.get('ingredients[' + i + '].unit') }} <br />
+							{{ errors.get('ingredients[' + i + '].amount') }}
+						</div>
+					}
+				</div>
+			}
+		}
+
+		@for (ingredient of newIngredients; track ingredient; let i = $index) {
+			<div class="form-group mb-3">
+				<div class="input-group">
+					<button
+						class="btn btn-outline-danger"
+						type="button"
+						(click)="removeIngredient(ingredient)"
+						[attr.aria-label]="
+							'Usuń składnik ' +
+							(i + 1 + (chosenMealId !== -1 ? (mealInfo?.ingredients?.length ?? 0) : 0))
+						"
+					>
+						<fa-icon [icon]="faMinus" />
+					</button>
+					<input
+						class="form-control"
+						type="text"
+						[(ngModel)]="ingredient.name"
+						[ngModelOptions]="{ standalone: true }"
+						placeholder="Wpisz nazwę składnika"
+						[size]="ingredientList.length"
+						autocomplete="off"
+						[class.is-invalid]="
+							errors.has('ingredients[' + (i + (mealInfo?.ingredients?.length ?? 0)) + '].name')
+						"
+						list="newIngredients"
+					/>
+					<datalist id="newIngredients">
+						@for (ingredientInfo of ingredientList; track ingredientInfo.id) {
+							<option>{{ ingredientInfo.name }}</option>
+						}
+					</datalist>
+					@if (errors.has('ingredients[' + (i + (mealInfo?.ingredients?.length ?? 0)) + '].name')) {
+						<div class="invalid-feedback d-block">
+							{{ errors.get('ingredients[' + (i + (mealInfo?.ingredients?.length ?? 0)) + '].name') }}
+						</div>
+					}
+				</div>
+
+				<div class="input-group mt-2">
+					<input
+						class="form-control"
+						type="number"
+						[(ngModel)]="ingredient.amount"
+						[ngModelOptions]="{ standalone: true }"
+						[class.is-invalid]="
+							errors.has('ingredients[' + (i + (mealInfo?.ingredients?.length ?? 0)) + '].amount')
+						"
+						placeholder="Wpisz ilość składnika"
+					/>
+					<select
+						class="form-select"
+						[(ngModel)]="ingredient.unit"
+						[ngModelOptions]="{ standalone: true }"
+						[class.is-invalid]="
+							errors.has('ingredients[' + (i + (mealInfo?.ingredients?.length ?? 0)) + '].unit')
+						"
+						aria-label="Jednostka"
+					>
+						<option disabled hidden [selected]="ingredient.unit === null" [ngValue]="null">
+							Wybierz miarę
+						</option>
+						@for (unit of unitList; track unit.id) {
+							<option [ngValue]="unit">{{ unit.name }}</option>
+						}
+					</select>
+				</div>
+				@if (
+					errors.has('ingredients[' + (i + (mealInfo?.ingredients?.length ?? 0)) + '].amount') ||
+					errors.has('ingredients[' + (i + (mealInfo?.ingredients?.length ?? 0)) + '].unit')
+				) {
+					<div class="invalid-feedback d-block">
+						{{ errors.get('ingredients[' + (i + (mealInfo?.ingredients?.length ?? 0)) + '].amount') }}
+						<br />
+						{{ errors.get('ingredients[' + (i + (mealInfo?.ingredients?.length ?? 0)) + '].unit') }}
+					</div>
+				}
+			</div>
+		}
+
+		<div class="form-group mb-3">
+			<div class="d-flex justify-content-center align-items-center">
+				<button
+					type="button"
+					(click)="addMealIngredient()"
+					class="btn btn-outline-success"
+					aria-label="Dodaj składnik"
+				>
+					<fa-icon [icon]="faPlus" />
+				</button>
+			</div>
+		</div>
+
+		<div class="form-group">
+			<div class="d-grid">
+				<button class="btn btn-outline-grey" [disabled]="loading">Zapisz</button>
+			</div>
+		</div>
+
+		@if ((form.submitted && form.invalid) || errors.size > 0) {
+			<div class="invalid-feedback d-block">
+				<div class="d-flex justify-content-center align-items-center">Formularz zawiera błędy</div>
+			</div>
+		}
+		@if (mealSaveError) {
+			<div class="invalid-feedback d-block text-center" role="alert">{{ mealSaveError }}</div>
+		}
+	</form>
+</div>

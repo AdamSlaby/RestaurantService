@@ -1,0 +1,57 @@
+@let menuView = menu();
+@let typeList = types();
+
+<div class="bg-white p-2" style="border-radius: 10px">
+	<h4 class="text-center">{{ heading() }}</h4>
+	@if (menuView && typeList) {
+		<div ngbAccordion>
+			@for (type of typeList; track type.id; let i = $index) {
+				<div ngbAccordionItem [collapsed]="!firstOpen() || i !== 0">
+					<div ngbAccordionHeader>
+						<button ngbAccordionButton>{{ type.name }}</button>
+					</div>
+					<div ngbAccordionCollapse>
+						<div ngbAccordionBody>
+							<ng-template>
+								@for (dish of menuView.mealMap.get(type.name); track dish.id) {
+									<div class="pb-2">
+										<button
+											type="button"
+											class="icon-button d-inline-block me-2"
+											[attr.aria-label]="'Usuń z menu: ' + dish.name"
+											(click)="removeMealFromMenu(type.name, dish.id)"
+										>
+											<fa-icon [icon]="faMinus" />
+										</button>
+										<span class="d-inline-block">{{ dish.name }}</span>
+									</div>
+								}
+								<div class="input-group mb-2">
+									<input
+										[(ngModel)]="dishes[type.name]"
+										type="text"
+										class="form-control"
+										placeholder="Nazwa lub id potrawy"
+									/>
+									<button
+										(click)="addMealToMenu(type.name)"
+										class="btn btn-outline-grey"
+										type="button"
+										[attr.aria-label]="'Dodaj do menu: ' + type.name"
+									>
+										<fa-icon [icon]="faPlus" />
+									</button>
+								</div>
+								@if (menuErrors[type.name]) {
+									<div class="invalid-feedback d-block">
+										{{ menuErrors[type.name] }}
+									</div>
+								}
+							</ng-template>
+						</div>
+					</div>
+				</div>
+			}
+		</div>
+	}
+</div>
