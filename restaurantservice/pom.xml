@@ -12,6 +12,7 @@
     <modules>
         <module>eureka</module>
         <module>gateway</module>
+        <module>shared</module>
         <module>mail-service</module>
         <module>news-service</module>
         <module>restaurant-service</module>
