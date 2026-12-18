@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 
 import { aRestaurantDetails, anOpeningHours } from '../../../testing/builders/restaurant-details';
 import { aRestaurantShortInfo } from '../../../testing/builders/restaurant-short-info';
+import { aServerError } from '../../../testing/builders/server-error';
 import { aSession } from '../../../testing/builders/session';
 import { FakeBackend } from '../../../testing/fake-backend';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
@@ -294,6 +295,18 @@ describe('Restaurant page', () => {
 		await save(user, backend);
 
 		expect(screen.queryByText('Numer domu jest zbyt długi')).toBeInTheDocument();
+	});
+
+	it("shows only the general message, not the form's error summary, when the server fails", async () => {
+		const user = userEvent.setup();
+		const backend = await openRestaurantPage();
+
+		backend.on('PUT', UPDATE).reply(500, aServerError());
+
+		await save(user, backend);
+
+		expect(screen.getByRole('alert')).toHaveTextContent('Nie udało się zapisać zmian. Spróbuj ponownie.');
+		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeInTheDocument();
 	});
 
 	it('shows the form error and no confirmation when the backend rejects the restaurant', async () => {

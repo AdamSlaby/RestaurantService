@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
+import { aServerError } from '../../../testing/builders/server-error';
 import { aSession } from '../../../testing/builders/session';
 import { answerDashboard } from '../../../testing/dashboard';
 import { FakeBackend } from '../../../testing/fake-backend';
@@ -115,5 +116,36 @@ describe('Dashboard', () => {
 		await user.click(screen.getByRole('button', { name: 'Zrealizuj zamówienie 13' }));
 
 		expect(await screen.findByRole('dialog', { name: 'Czy zrealizować zamówienie 13?' })).toBeInTheDocument();
+	});
+
+	it("shows the backend's reason in the dialog when it refuses to complete the order", async () => {
+		const user = userEvent.setup();
+		const backend = await openManagerDashboard();
+
+		backend.on('PATCH', '/order/restaurant/13').reply(400, { orderId: 'Zamówienie zostało już zrealizowane' });
+
+		await user.click(screen.getByRole('button', { name: 'Zrealizuj zamówienie 13' }));
+		await user.click(screen.getByRole('button', { name: 'Tak' }));
+		await backend.settled();
+
+		expect(within(screen.getByRole('dialog')).getByRole('alert')).toHaveTextContent(
+			'Zamówienie zostało już zrealizowane',
+		);
+	});
+
+	it("shows its own message in the dialog, not the server's or the general one, when the server fails to complete the order", async () => {
+		const user = userEvent.setup();
+		const backend = await openManagerDashboard();
+
+		backend.on('PATCH', '/order/online/12').reply(500, aServerError());
+
+		await user.click(screen.getByRole('button', { name: 'Zrealizuj zamówienie 12' }));
+		await user.click(screen.getByRole('button', { name: 'Tak' }));
+		await backend.settled();
+
+		expect(within(screen.getByRole('dialog')).getByRole('alert')).toHaveTextContent(
+			'Nie udało się zrealizować zamówienia.',
+		);
+		expect(screen.queryByText('Nie udało się zapisać zmian. Spróbuj ponownie.')).not.toBeInTheDocument();
 	});
 });

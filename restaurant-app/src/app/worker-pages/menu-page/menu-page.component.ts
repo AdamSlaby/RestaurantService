@@ -43,6 +43,7 @@ import { Type } from '../../model/meal/type';
 import { Unit } from '../../model/meal/unit';
 import { MenuView } from '../../model/menu-view';
 import { SortEvent } from '../../model/sort-event';
+import { ErrorUtility } from '../../utility/error-utility';
 
 @Component({
 	selector: 'app-menu-page',
@@ -93,6 +94,7 @@ export class MenuPageComponent implements OnInit {
 	menuErrors: Record<string, string> = {};
 	sortEvent: SortEvent | null = null;
 	removeError: string | null = null;
+	mealSaveError: string | null = null;
 	typeName!: string;
 	errors: Map<string, string> = new Map<string, string>();
 	imageUrl?: string | null;
@@ -210,6 +212,7 @@ export class MenuPageComponent implements OnInit {
 
 	addMeal(modal: TemplateRef<unknown>) {
 		this.chosenMealId = -1;
+		this.mealSaveError = null;
 		this.mealForm.reset();
 		this.newIngredients = [];
 		this.open(modal);
@@ -249,6 +252,7 @@ export class MenuPageComponent implements OnInit {
 
 	editMeal(id: number, modal: TemplateRef<unknown>) {
 		this.chosenMealId = id;
+		this.mealSaveError = null;
 		this.mealService.getMealInfo(this.chosenMealId).subscribe(
 			(data) => {
 				this.meal = data;
@@ -276,7 +280,7 @@ export class MenuPageComponent implements OnInit {
 				modal.close();
 			},
 			(error) => {
-				this.removeError = MenuPageComponent.firstMessage(error, 'Nie udało się usunąć posiłku.');
+				this.removeError = ErrorUtility.reason(error, 'Nie udało się usunąć posiłku.');
 				console.error(error);
 			},
 		);
@@ -307,10 +311,10 @@ export class MenuPageComponent implements OnInit {
 				}
 			},
 			(error) => {
-				this.menuErrors[season + type] = MenuPageComponent.firstMessage(
-					error,
-					'Nie udało się usunąć posiłku z menu.',
-				);
+				if (ErrorUtility.isRejection(error)) {
+					this.menuErrors[season + type] = ErrorUtility.reason(error, 'Nie udało się usunąć posiłku z menu.');
+				}
+
 				console.error(error);
 			},
 		);
@@ -331,10 +335,10 @@ export class MenuPageComponent implements OnInit {
 				this.loadMenus();
 			},
 			(error) => {
-				this.menuErrors[season + type] = MenuPageComponent.firstMessage(
-					error,
-					'Nie udało się dodać posiłku do menu.',
-				);
+				if (ErrorUtility.isRejection(error)) {
+					this.menuErrors[season + type] = ErrorUtility.reason(error, 'Nie udało się dodać posiłku do menu.');
+				}
+
 				console.error(error);
 			},
 		);
@@ -347,7 +351,7 @@ export class MenuPageComponent implements OnInit {
 				this.types.push(data);
 			},
 			(error) => {
-				this.errors = new Map(Object.entries(error.error));
+				this.errors = MenuPageComponent.typeErrors(error, '');
 				console.error(error);
 			},
 		);
@@ -361,15 +365,8 @@ export class MenuPageComponent implements OnInit {
 				this.correctType = index;
 			},
 			(error) => {
-				this.errors = new Map(Object.entries(error.error));
+				this.errors = MenuPageComponent.typeErrors(error, index.toString());
 				console.error(error);
-
-				const copy = new Map<string, string>(this.errors);
-
-				copy.forEach((v, k) => {
-					this.errors.set(k + index, v);
-					this.errors.delete(k);
-				});
 			},
 		);
 	}
@@ -389,6 +386,7 @@ export class MenuPageComponent implements OnInit {
 	onMealFormSubmit(modal: NgbActiveModal) {
 		this.mealData = new FormData();
 		this.errors.clear();
+		this.mealSaveError = null;
 
 		let resultArr: IngredientView[];
 
@@ -441,6 +439,7 @@ export class MenuPageComponent implements OnInit {
 				},
 				(error) => {
 					this.errors = MenuPageComponent.mealErrors(error);
+					this.mealSaveError = this.errors.size > 0 ? null : 'Nie udało się zapisać posiłku.';
 					this.mealForm.markAsPristine();
 					this.loading = false;
 					console.error(error);
@@ -459,6 +458,7 @@ export class MenuPageComponent implements OnInit {
 				},
 				(error) => {
 					this.errors = MenuPageComponent.mealErrors(error);
+					this.mealSaveError = this.errors.size > 0 ? null : 'Nie udało się zapisać posiłku.';
 					this.mealForm.markAsPristine();
 					this.loading = false;
 					console.error(error);
@@ -523,17 +523,18 @@ export class MenuPageComponent implements OnInit {
 		};
 	}
 
-	private static firstMessage(error: HttpErrorResponse, fallback: string): string {
-		const message = error.error ? Object.values(error.error)[0] : undefined;
+	private static typeErrors(error: HttpErrorResponse, suffix: string): Map<string, string> {
+		const errors = ErrorUtility.fieldErrors(error);
+		const messages = errors.size > 0 ? errors : new Map([['type', 'Nie udało się zapisać typu.']]);
 
-		return typeof message === 'string' ? message : fallback;
+		return new Map([...messages].map(([field, message]) => [field + suffix, message]));
 	}
 
 	private static mealErrors(error: HttpErrorResponse): Map<string, string> {
 		return new Map(
-			Object.entries(error.error ?? {}).map(([key, message]) => [
-				key.replace(/^ingredient\[/, 'ingredients['),
-				message as string,
+			[...ErrorUtility.fieldErrors(error)].map(([field, message]) => [
+				field.replace(/^ingredient\[/, 'ingredients['),
+				message,
 			]),
 		);
 	}

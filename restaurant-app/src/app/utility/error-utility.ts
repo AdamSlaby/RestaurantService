@@ -20,4 +20,9 @@ export class ErrorUtility {
 				.map(([field, message]) => [formFields[field] ?? field, message]),
 		);
 	}
+
+	/** The backend's reason for a refusal (its first message), or `fallback` for any other failure. */
+	public static reason(error: unknown, fallback: string): string {
+		return ErrorUtility.fieldErrors(error).values().next().value ?? fallback;
+	}
 }

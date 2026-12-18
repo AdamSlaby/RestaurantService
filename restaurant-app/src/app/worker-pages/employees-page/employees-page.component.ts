@@ -24,6 +24,7 @@ import { WorkstationListView } from '../../model/workstation/workstation-list-vi
 import { EmployeeService } from '../../service/employee.service';
 import { RestaurantService } from '../../service/restaurant.service';
 import { SessionService } from '../../service/session.service';
+import { ErrorUtility } from '../../utility/error-utility';
 import { HtmlUtility } from '../../utility/html-utility';
 import { EmployeeInfoComponent } from '../employee-info/employee-info.component';
 
@@ -224,9 +225,7 @@ export class EmployeesPageComponent implements OnInit {
 				this.filterEmployees();
 			},
 			(error) => {
-				const message = error.error ? Object.values(error.error)[0] : undefined;
-
-				this.dismissError = typeof message === 'string' ? message : 'Nie udało się zwolnić pracownika.';
+				this.dismissError = ErrorUtility.reason(error, 'Nie udało się zwolnić pracownika.');
 				console.error(error);
 			},
 		);

@@ -14,6 +14,7 @@ import { ReservationShortInfo } from '../../model/reservation/reservation-short-
 import { PhonePipe } from '../../pipe/phone.pipe';
 import { SessionService } from '../../service/session.service';
 import { DateUtility } from '../../utility/date-utility';
+import { ErrorUtility } from '../../utility/error-utility';
 
 @Component({
 	selector: 'app-reservations',
@@ -93,7 +94,7 @@ export class ReservationsComponent implements OnInit {
 				this.open(reservationView, 'reservation-details-title');
 			},
 			(error) => {
-				this.detailsError = this.messageOf(error, 'Nie udało się wczytać detali rezerwacji.');
+				this.detailsError = ErrorUtility.reason(error, 'Nie udało się wczytać detali rezerwacji.');
 				console.error(error);
 			},
 		);
@@ -120,7 +121,7 @@ export class ReservationsComponent implements OnInit {
 				modal.close();
 			},
 			(error) => {
-				this.removalError = this.messageOf(error, 'Nie udało się usunąć rezerwacji.');
+				this.removalError = ErrorUtility.reason(error, 'Nie udało się usunąć rezerwacji.');
 				console.error(error);
 			},
 		);
@@ -143,11 +144,5 @@ export class ReservationsComponent implements OnInit {
 		this.reservationsCopy = this.reservations.filter(
 			(el) => (!tableId || el.tableIds.includes(tableId)) && (!reservationId || el.id === reservationId),
 		);
-	}
-
-	private messageOf(error: { error?: unknown }, fallback: string): string {
-		const message = error.error && typeof error.error === 'object' ? Object.values(error.error)[0] : undefined;
-
-		return typeof message === 'string' ? message : fallback;
 	}
 }

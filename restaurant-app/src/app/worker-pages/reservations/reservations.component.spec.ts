@@ -7,6 +7,7 @@ import {
 	ReservationShortInfoReply,
 } from '../../../testing/builders/reservation';
 import { aRestaurantShortInfo } from '../../../testing/builders/restaurant-short-info';
+import { aServerError } from '../../../testing/builders/server-error';
 import { aSession, StoredSession } from '../../../testing/builders/session';
 import { FakeBackend } from '../../../testing/fake-backend';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
@@ -245,6 +246,22 @@ describe('Worker reservations page', () => {
 		).toBeInTheDocument();
 	});
 
+	it("shows its own message in the dialog, not the server's or the general one, when the server fails the removal", async () => {
+		const user = userEvent.setup();
+		const backend = await openReservationsPage();
+
+		backend.on('DELETE', '/restaurant/reservation/8').reply(500, aServerError());
+
+		await user.click(screen.getByRole('button', { name: 'Usuń rezerwację 8' }));
+		await user.click(screen.getByRole('button', { name: 'Tak' }));
+		await backend.settled();
+
+		expect(within(screen.getByRole('dialog')).getByRole('alert')).toHaveTextContent(
+			'Nie udało się usunąć rezerwacji.',
+		);
+		expect(screen.queryByText('Nie udało się zapisać zmian. Spróbuj ponownie.')).not.toBeInTheDocument();
+	});
+
 	it('takes only the removed reservation out of the full list when it is removed while filtered', async () => {
 		const user = userEvent.setup();
 		const backend = await openReservationsPage();
@@ -337,6 +354,19 @@ describe('Worker reservations page', () => {
 
 		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 		expect(screen.queryByText('Rezerwacja o podanym identyfikatorze nie istnieje')).toBeInTheDocument();
+	});
+
+	it("shows only its own message above the list when the server fails to load a reservation's details", async () => {
+		const user = userEvent.setup();
+		const backend = await openReservationsPage();
+
+		backend.on('GET', '/restaurant/reservation/info/8').reply(500, aServerError());
+
+		await viewDetails(user, backend, 8);
+
+		const messages = screen.getAllByRole('alert').map((alert) => alert.textContent?.trim());
+
+		expect(messages).toEqual(['Nie udało się wczytać detali rezerwacji.']);
 	});
 
 	it('separates several tables with a comma and a space', async () => {

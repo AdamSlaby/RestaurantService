@@ -74,4 +74,33 @@ describe('ErrorUtility', () => {
 			});
 		});
 	});
+
+	describe('reason', () => {
+		it("returns the backend's first message for a refusal", () => {
+			const error = anErrorResponse(400, { orderId: 'Zamówienie zostało już zrealizowane', order: 'Inny powód' });
+
+			const result = ErrorUtility.reason(error, 'Nie udało się zrealizować zamówienia.');
+
+			expect(result).toBe('Zamówienie zostało już zrealizowane');
+		});
+
+		it('returns the fallback for a server error, whatever its body says', () => {
+			const error = anErrorResponse(500, {
+				timestamp: '2026-12-18T10:00:00.000+00:00',
+				message: 'Connection refused',
+			});
+
+			const result = ErrorUtility.reason(error, 'Nie udało się zrealizować zamówienia.');
+
+			expect(result).toBe('Nie udało się zrealizować zamówienia.');
+		});
+
+		it('returns the fallback for a refusal without a message', () => {
+			const error = anErrorResponse(404, null);
+
+			const result = ErrorUtility.reason(error, 'Nie udało się zrealizować zamówienia.');
+
+			expect(result).toBe('Nie udało się zrealizować zamówienia.');
+		});
+	});
 });

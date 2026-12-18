@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 
 import { aMealInfo, aMealShortInfo, aMenuView, anIngredientView } from '../../../testing/builders/meal';
 import { aRestaurantShortInfo } from '../../../testing/builders/restaurant-short-info';
+import { aServerError } from '../../../testing/builders/server-error';
 import { aSession } from '../../../testing/builders/session';
 import { answerDashboard } from '../../../testing/dashboard';
 import { FakeBackend } from '../../../testing/fake-backend';
@@ -554,6 +555,18 @@ describe('Menu management page', () => {
 		expect(dialog().queryByText('Nie udało się usunąć posiłku.')).toBeInTheDocument();
 	});
 
+	it("shows its own message in the dialog, not the server's or the general one, when the server fails the removal", async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage();
+
+		backend.on('DELETE', '/menu/meal/1').reply(500, aServerError());
+
+		await confirmRemoval(user, backend);
+
+		expect(dialog().getByRole('alert')).toHaveTextContent('Nie udało się usunąć posiłku.');
+		expect(screen.queryByText('Nie udało się zapisać zmian. Spróbuj ponownie.')).not.toBeInTheDocument();
+	});
+
 	it('opens the removal dialog without the message of an earlier refusal', async () => {
 		const user = userEvent.setup();
 		const backend = await openMenuPage();
@@ -706,6 +719,20 @@ describe('Menu management page', () => {
 		expect(dialog().queryByText('Formularz zawiera błędy')).toBeInTheDocument();
 	});
 
+	it('shows its own message in the dialog, not the general one or the form summary, when the server fails to save a meal', async () => {
+		const user = userEvent.setup();
+		const backend = await openNewMealDialog(user);
+
+		backend.on('POST', ADD_MEAL).reply(500, aServerError());
+
+		await fillMeal(user, NEW_MEAL);
+		await saveMeal(user, backend);
+
+		expect(dialog().getByRole('alert')).toHaveTextContent('Nie udało się zapisać posiłku.');
+		expect(dialog().queryByText('Formularz zawiera błędy')).not.toBeInTheDocument();
+		expect(screen.queryByText('Nie udało się zapisać zmian. Spróbuj ponownie.')).not.toBeInTheDocument();
+	});
+
 	it('closes the meal dialog with its close button and sends nothing', async () => {
 		const user = userEvent.setup();
 		const backend = await openMealDialog(user);
@@ -844,6 +871,19 @@ describe('Menu management page', () => {
 		expect(dialog().queryByText('Typ posiłku o podanej nazwie już istnieje')).toBeInTheDocument();
 	});
 
+	it('shows its own message under the type, not the general one, when the server fails to rename it', async () => {
+		const user = userEvent.setup();
+		const backend = await openTypesDialog(user);
+
+		backend.on('PUT', '/menu/type/1').reply(500, aServerError());
+
+		await user.click(dialog().getByRole('button', { name: 'Zmień nazwę typu: Zupy' }));
+		await backend.settled();
+
+		expect(dialog().getByRole('alert')).toHaveTextContent('Nie udało się zapisać typu.');
+		expect(screen.queryByText('Nie udało się zapisać zmian. Spróbuj ponownie.')).not.toBeInTheDocument();
+	});
+
 	it('sends a new meal type to the backend', async () => {
 		const user = userEvent.setup();
 		const backend = await openTypesDialog(user);
@@ -881,6 +921,20 @@ describe('Menu management page', () => {
 		await backend.settled();
 
 		expect(dialog().queryByText('Typ posiłku o podanej nazwie już istnieje')).toBeInTheDocument();
+	});
+
+	it('shows its own message in the dialog, not the general one, when the server fails to add a type', async () => {
+		const user = userEvent.setup();
+		const backend = await openTypesDialog(user);
+
+		backend.on('POST', TYPES).reply(500, aServerError());
+
+		await user.type(dialog().getByPlaceholderText('Wpisz nazwę nowego typu'), 'Napoje');
+		await user.click(dialog().getByRole('button', { name: 'Dodaj typ' }));
+		await backend.settled();
+
+		expect(dialog().getByRole('alert')).toHaveTextContent('Nie udało się zapisać typu.');
+		expect(screen.queryByText('Nie udało się zapisać zmian. Spróbuj ponownie.')).not.toBeInTheDocument();
 	});
 
 	it("lists each season's meals under their types", async () => {
@@ -961,7 +1015,18 @@ describe('Menu management page', () => {
 		]).toEqual([true, false]);
 	});
 
-	it('shows a general message when an addition fails without a reason', async () => {
+	it('shows a general message in the panel when the backend refuses an addition without a reason', async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage();
+
+		backend.on('POST', MENU).reply(400, null);
+
+		await addToMenu(user, backend, 'Menu zimowe', 'Zupy', 'Barszcz');
+
+		expect(panel('Menu zimowe', 'Zupy').queryByText('Nie udało się dodać posiłku do menu.')).toBeInTheDocument();
+	});
+
+	it('shows only the general message, not one in the panel, when the server fails an addition', async () => {
 		const user = userEvent.setup();
 		const backend = await openMenuPage();
 
@@ -969,7 +1034,10 @@ describe('Menu management page', () => {
 
 		await addToMenu(user, backend, 'Menu zimowe', 'Zupy', 'Barszcz');
 
-		expect(panel('Menu zimowe', 'Zupy').queryByText('Nie udało się dodać posiłku do menu.')).toBeInTheDocument();
+		expect(screen.getByRole('alert')).toHaveTextContent('Nie udało się zapisać zmian. Spróbuj ponownie.');
+		expect(
+			panel('Menu zimowe', 'Zupy').queryByText('Nie udało się dodać posiłku do menu.'),
+		).not.toBeInTheDocument();
 	});
 
 	it("lists a meal added from another type's panel under its own type", async () => {
@@ -1003,7 +1071,20 @@ describe('Menu management page', () => {
 		).toBeInTheDocument();
 	});
 
-	it('shows a general message in the panel when a removal from a menu fails without a reason', async () => {
+	it('shows a general message in the panel when the backend refuses a removal from a menu without a reason', async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage();
+
+		backend.on('DELETE', '/menu/1?meal=1').reply(400, null);
+		await openPanel(user, 'Menu zimowe', 'Zupy');
+
+		await user.click(panel('Menu zimowe', 'Zupy').getByRole('button', { name: 'Usuń z menu: Żurek' }));
+		await backend.settled();
+
+		expect(panel('Menu zimowe', 'Zupy').queryByText('Nie udało się usunąć posiłku z menu.')).toBeInTheDocument();
+	});
+
+	it('shows only the general message, not one in the panel, when the server fails a removal from a menu', async () => {
 		const user = userEvent.setup();
 		const backend = await openMenuPage();
 
@@ -1013,7 +1094,10 @@ describe('Menu management page', () => {
 		await user.click(panel('Menu zimowe', 'Zupy').getByRole('button', { name: 'Usuń z menu: Żurek' }));
 		await backend.settled();
 
-		expect(panel('Menu zimowe', 'Zupy').queryByText('Nie udało się usunąć posiłku z menu.')).toBeInTheDocument();
+		expect(screen.getByRole('alert')).toHaveTextContent('Nie udało się zapisać zmian. Spróbuj ponownie.');
+		expect(
+			panel('Menu zimowe', 'Zupy').queryByText('Nie udało się usunąć posiłku z menu.'),
+		).not.toBeInTheDocument();
 	});
 
 	it("opens the winter menu's first panel on every visit", async () => {

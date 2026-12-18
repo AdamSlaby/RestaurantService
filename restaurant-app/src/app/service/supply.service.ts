@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 
 import { Observable } from 'rxjs';
 
+import { errorsShownByPage } from '../interceptor/request-kind';
 import { NewSupply } from '../model/supply/new-supply';
 import { SupplyInfo } from '../model/supply/supply-info';
 import { API_URL } from './api-url';
@@ -23,7 +24,7 @@ export class SupplyService {
 	}
 
 	addSupply(supply: NewSupply): Observable<SupplyInfo> {
-		return this.http.post<SupplyInfo>(this.ADD_SUPPLY, supply);
+		return this.http.post<SupplyInfo>(this.ADD_SUPPLY, supply, { context: errorsShownByPage() });
 	}
 
 	updateSupply(supply: SupplyInfo): Observable<void> {

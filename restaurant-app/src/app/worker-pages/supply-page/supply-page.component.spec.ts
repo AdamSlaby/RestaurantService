@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
 import { aRestaurantShortInfo } from '../../../testing/builders/restaurant-short-info';
+import { aServerError } from '../../../testing/builders/server-error';
 import { aSession } from '../../../testing/builders/session';
 import { aSupply } from '../../../testing/builders/supply';
 import { FakeBackend } from '../../../testing/fake-backend';
@@ -364,6 +365,22 @@ describe('Supply page', () => {
 		expect(
 			within(screen.getByRole('dialog')).queryByText('Jednostka o podanej nazwie nie istnieje'),
 		).toBeInTheDocument();
+	});
+
+	it('shows its own message in the dialog, not the general one or the form summary, when the server fails to add an ingredient', async () => {
+		const user = userEvent.setup();
+		const backend = await openSupplyPage();
+
+		backend.on('POST', ADD_SUPPLY).reply(500, aServerError());
+
+		const dialog = await openAddDialog(user);
+
+		await fillNewIngredient(user, BURAKI);
+		await saveDialog(user, backend);
+
+		expect(dialog.getByRole('alert')).toHaveTextContent('Nie udało się dodać składnika.');
+		expect(dialog.queryByText('Formularz zawiera błędy')).not.toBeInTheDocument();
+		expect(screen.queryByText('Nie udało się zapisać zmian. Spróbuj ponownie.')).not.toBeInTheDocument();
 	});
 
 	it('sends a new ingredient once when Zapisz is clicked twice in quick succession', async () => {

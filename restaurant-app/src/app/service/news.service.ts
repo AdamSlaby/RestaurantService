@@ -4,7 +4,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { publicRequest } from '../interceptor/public-request';
-import { loadRequest } from '../interceptor/request-kind';
+import { errorsShownByPage, loadRequest } from '../interceptor/request-kind';
 import { News } from '../model/news/news';
 import { NewsFilters } from '../model/news/news-filters';
 import { NewsInfo } from '../model/news/news-info';
@@ -51,6 +51,6 @@ export class NewsService {
 	}
 
 	deleteNews(newsId: number): Observable<void> {
-		return this.http.delete<void>(this.DELETE_NEWS + newsId);
+		return this.http.delete<void>(this.DELETE_NEWS + newsId, { context: errorsShownByPage() });
 	}
 }

@@ -116,6 +116,18 @@ describe('Login page', () => {
 		expect(screen.queryByText('Hasło lub nazwa użytkownika są nieprawidłowe')).toBeInTheDocument();
 	});
 
+	it('shows the general message when the login fails on the server without an error body', async () => {
+		const user = userEvent.setup();
+		const { backend } = await renderApp('/login');
+
+		backend.on('POST', LOGIN).reply(502, null);
+
+		await submitLoginForm(user, 'jkowalski', 'tajne-haslo');
+		await backend.settled();
+
+		expect(screen.getByRole('alert')).toHaveTextContent('Nie udało się zapisać zmian. Spróbuj ponownie.');
+	});
+
 	it('stays on the login page when the backend rejects the credentials', async () => {
 		const user = userEvent.setup();
 		const { backend, url } = await renderApp('/login');

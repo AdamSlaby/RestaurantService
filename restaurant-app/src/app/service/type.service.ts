@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 
 import { Observable } from 'rxjs';
 
+import { errorsShownByPage } from '../interceptor/request-kind';
 import { Type } from '../model/meal/type';
 import { API_URL } from './api-url';
 
@@ -22,10 +23,10 @@ export class TypeService {
 	}
 
 	addType(type: string): Observable<Type> {
-		return this.http.post<Type>(this.ADD_TYPE, type);
+		return this.http.post<Type>(this.ADD_TYPE, type, { context: errorsShownByPage() });
 	}
 
 	updateType(type: string, typeId: number): Observable<Type> {
-		return this.http.put<Type>(this.UPDATE_TYPE + typeId, type);
+		return this.http.put<Type>(this.UPDATE_TYPE + typeId, type, { context: errorsShownByPage() });
 	}
 }

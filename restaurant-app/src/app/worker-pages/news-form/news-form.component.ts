@@ -18,6 +18,7 @@ import { NewsService } from 'src/app/service/news.service';
 
 import { News } from '../../model/news/news';
 import { SessionService } from '../../service/session.service';
+import { ErrorUtility } from '../../utility/error-utility';
 
 @Component({
 	selector: 'app-news-form',
@@ -109,7 +110,7 @@ export class NewsFormComponent {
 					this.saved.emit();
 				},
 				(error) => {
-					this.errors = new Map(Object.entries(error.error));
+					this.errors = ErrorUtility.fieldErrors(error);
 					this.newsForm.markAsPristine();
 					this.loading = false;
 					this.isSuccessful = false;
@@ -124,7 +125,7 @@ export class NewsFormComponent {
 					this.saved.emit();
 				},
 				(error) => {
-					this.errors = new Map(Object.entries(error.error));
+					this.errors = ErrorUtility.fieldErrors(error);
 					this.newsForm.markAsPristine();
 					this.loading = false;
 					this.isSuccessful = false;

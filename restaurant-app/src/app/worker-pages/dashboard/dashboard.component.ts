@@ -31,6 +31,7 @@ import { Chart } from '../../model/chart/chart';
 import { ActiveOrder } from '../../model/order/active-order';
 import { ZonedTimePipe } from '../../pipe/zoned-time.pipe';
 import { SessionService } from '../../service/session.service';
+import { ErrorUtility } from '../../utility/error-utility';
 
 @Component({
 	selector: 'app-dashboard',
@@ -62,6 +63,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 	lastUpdateTime!: Date;
 	chosenDish!: ActiveOrder;
 	chosenDishIndex!: number;
+	completionError: string | null = null;
 	view!: [number, number];
 	chartData: Chart[] = [];
 	dishes!: ActiveOrder[];
@@ -122,6 +124,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 	open(content: TemplateRef<unknown>, dish: ActiveOrder, index: number) {
 		this.chosenDish = dish;
 		this.chosenDishIndex = index;
+		this.completionError = null;
 		this.modalService.open(content, { ariaLabelledBy: 'modal-basic-title' });
 	}
 
@@ -179,27 +182,22 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 	}
 
 	completeOrder(modal: NgbActiveModal) {
-		if (this.chosenDish.orderType === 'Online') {
-			this.orderService.completeOnlineOrder(this.chosenDish.id).subscribe(
-				() => {
-					this.dishes.splice(this.chosenDishIndex, 1);
-					modal.close();
-				},
-				(error) => {
-					console.error(error);
-				},
-			);
-		} else {
-			this.orderService.completeRestaurantOrder(this.chosenDish.id).subscribe(
-				() => {
-					this.dishes.splice(this.chosenDishIndex, 1);
-					modal.close();
-				},
-				(error) => {
-					console.error(error);
-				},
-			);
-		}
+		const completion =
+			this.chosenDish.orderType === 'Online'
+				? this.orderService.completeOnlineOrder(this.chosenDish.id)
+				: this.orderService.completeRestaurantOrder(this.chosenDish.id);
+
+		this.completionError = null;
+		completion.subscribe(
+			() => {
+				this.dishes.splice(this.chosenDishIndex, 1);
+				modal.close();
+			},
+			(error) => {
+				this.completionError = ErrorUtility.reason(error, 'Nie udało się zrealizować zamówienia.');
+				console.error(error);
+			},
+		);
 	}
 
 	ngOnDestroy() {

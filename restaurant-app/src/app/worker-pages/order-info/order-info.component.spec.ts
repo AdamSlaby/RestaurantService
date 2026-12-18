@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 
 import { anOnlineOrderInfo, anOrderShortInfo, aRestaurantOrderInfo } from '../../../testing/builders/order';
 import { aRestaurantShortInfo } from '../../../testing/builders/restaurant-short-info';
+import { aServerError } from '../../../testing/builders/server-error';
 import { aSession } from '../../../testing/builders/session';
 import { FakeBackend } from '../../../testing/fake-backend';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
@@ -434,7 +435,18 @@ describe('Order details', () => {
 		expect(screen.queryByText(NO_STOCK)).toBeInTheDocument();
 	});
 
-	it('shows a general message when the stock check fails without a reason', async () => {
+	it('shows a general message when the stock check refuses a dish without a reason', async () => {
+		const user = userEvent.setup();
+		const backend = await openRestaurantOrder(user);
+
+		backend.on('POST', VALIDATE).reply(400, null);
+
+		await addDish(user, backend, '1', '2');
+
+		expect(screen.queryByText('Nie udało się dodać dania.')).toBeInTheDocument();
+	});
+
+	it('shows only the general message, not one under the dishes, when the stock check fails on the server', async () => {
 		const user = userEvent.setup();
 		const backend = await openRestaurantOrder(user);
 
@@ -442,7 +454,8 @@ describe('Order details', () => {
 
 		await addDish(user, backend, '1', '2');
 
-		expect(screen.queryByText('Nie udało się dodać dania.')).toBeInTheDocument();
+		expect(screen.getByRole('alert')).toHaveTextContent('Nie udało się zapisać zmian. Spróbuj ponownie.');
+		expect(screen.queryByText('Nie udało się dodać dania.')).not.toBeInTheDocument();
 	});
 
 	it('adds a dish typed by its name', async () => {
@@ -533,6 +546,21 @@ describe('Order details', () => {
 
 		expect(screen.queryByText('Formularz zawiera błędy')).toBeInTheDocument();
 		expect(screen.queryByText('Zamówienie zostało zapisane')).not.toBeInTheDocument();
+	});
+
+	it("shows only the general message, not the form's error summary, when the server fails to save a new restaurant order", async () => {
+		const user = userEvent.setup();
+		const backend = await openNewOrder(user, 'na miejscu');
+
+		backend.on('POST', VALIDATE).reply(200, null);
+		backend.on('POST', ADD_RESTAURANT_ORDER).reply(500, aServerError());
+
+		await chooseTable(user, 'Stolik nr 2');
+		await addDish(user, backend, '1', '2');
+		await save(user, backend);
+
+		expect(screen.getByRole('alert')).toHaveTextContent('Nie udało się zapisać zmian. Spróbuj ponownie.');
+		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeInTheDocument();
 	});
 
 	it('empties the new restaurant order and keeps the confirmation once it is saved', async () => {

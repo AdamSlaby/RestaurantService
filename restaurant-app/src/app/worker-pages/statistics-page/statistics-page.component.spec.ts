@@ -345,4 +345,16 @@ describe('Statistics page', () => {
 		expect(screen.queryByRole('heading', { name: CHART.name })).not.toBeInTheDocument();
 		expect(screen.queryByRole('figure')).not.toBeInTheDocument();
 	});
+
+	it('shows the general message when the statistics fail on the server without an error body', async () => {
+		const user = userEvent.setup();
+		const backend = await openStatisticsPage();
+
+		backend.on('POST', STATISTICS).reply(502, null);
+
+		await choosePeriod(user, 'Miesiąc');
+		await generate(user, backend);
+
+		expect(screen.getByRole('alert')).toHaveTextContent('Nie udało się wczytać danych. Spróbuj ponownie później.');
+	});
 });

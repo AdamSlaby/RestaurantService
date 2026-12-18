@@ -13,6 +13,7 @@ import { Unit } from '../../model/meal/unit';
 import { NewSupply } from '../../model/supply/new-supply';
 import { SupplyInfo } from '../../model/supply/supply-info';
 import { SessionService } from '../../service/session.service';
+import { ErrorUtility } from '../../utility/error-utility';
 
 @Component({
 	selector: 'app-supply-page',
@@ -40,6 +41,7 @@ export class SupplyPageComponent implements OnInit {
 	saveStatus = '';
 	ingredients!: Map<number, string>;
 	errors: Map<string, string> = new Map<string, string>();
+	saveError: string | null = null;
 	units!: Unit[];
 	supplyForm = this.fb.group({
 		ingredientName: ['', [Validators.required]],
@@ -93,6 +95,7 @@ export class SupplyPageComponent implements OnInit {
 	open(content: TemplateRef<unknown>) {
 		this.supplyForm.reset();
 		this.errors.clear();
+		this.saveError = null;
 		this.modalService.open(content, {});
 	}
 
@@ -122,7 +125,10 @@ export class SupplyPageComponent implements OnInit {
 			(error) => {
 				console.error(error);
 				this.errors = new Map(
-					Object.entries(error.error ?? {}).map(([k, v]) => [k + supply.ingredientId, v as string]),
+					[...ErrorUtility.fieldErrors(error)].map(([field, message]) => [
+						field + supply.ingredientId,
+						message,
+					]),
 				);
 			},
 		);
@@ -130,6 +136,7 @@ export class SupplyPageComponent implements OnInit {
 
 	onIngredientFormSubmit(modal: NgbActiveModal) {
 		this.errors.clear();
+		this.saveError = null;
 
 		const supply: NewSupply = {
 			restaurantId: this.session.chosenRestaurant(),
@@ -147,9 +154,8 @@ export class SupplyPageComponent implements OnInit {
 				modal.close();
 			},
 			(error) => {
-				this.errors = new Map(
-					Object.entries(error.error ?? {}).map(([k, v]) => [k === 'unitId' ? 'unit' : k, v as string]),
-				);
+				this.errors = ErrorUtility.fieldErrors(error, { unitId: 'unit' });
+				this.saveError = this.errors.size > 0 ? null : 'Nie udało się dodać składnika.';
 				this.supplyForm.markAsPristine();
 				this.loading = false;
 				console.error(error);

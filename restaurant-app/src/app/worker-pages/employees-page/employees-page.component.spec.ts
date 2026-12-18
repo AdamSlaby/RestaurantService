@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
 import { aRestaurantShortInfo } from '../../../testing/builders/restaurant-short-info';
+import { aServerError } from '../../../testing/builders/server-error';
 import { aSession } from '../../../testing/builders/session';
 import { FakeBackend } from '../../../testing/fake-backend';
 import { currentPage, pageEntry } from '../../../testing/pagination';
@@ -357,5 +358,21 @@ describe('Employees page', () => {
 		await backend.settled();
 
 		expect(within(screen.getByRole('dialog')).queryByText('Nie udało się zwolnić pracownika.')).toBeInTheDocument();
+	});
+
+	it("shows its own message in the dialog, not the server's or the general one, when the server fails the dismissal", async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeesPage();
+
+		backend.on('DELETE', '/employee/dismiss/1').reply(500, aServerError());
+
+		await user.click(screen.getByRole('button', { name: 'Zwolnij: Jan Kowalski' }));
+		await user.click(screen.getByRole('button', { name: 'Tak' }));
+		await backend.settled();
+
+		expect(within(screen.getByRole('dialog')).getByRole('alert')).toHaveTextContent(
+			'Nie udało się zwolnić pracownika.',
+		);
+		expect(screen.queryByText('Nie udało się zapisać zmian. Spróbuj ponownie.')).not.toBeInTheDocument();
 	});
 });

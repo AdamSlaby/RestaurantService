@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 
 import { aNews, aNewsShortInfo } from '../../../testing/builders/news-info';
 import { aRestaurantShortInfo } from '../../../testing/builders/restaurant-short-info';
+import { aServerError } from '../../../testing/builders/server-error';
 import { aSession } from '../../../testing/builders/session';
 import { FakeBackend } from '../../../testing/fake-backend';
 import { currentPage, pageEntry } from '../../../testing/pagination';
@@ -368,6 +369,20 @@ describe('Worker news page', () => {
 		await confirmRemoval(user, backend);
 
 		expect(within(screen.getByRole('dialog')).queryByText('Nie udało się usunąć wiadomości.')).toBeInTheDocument();
+	});
+
+	it("shows its own message in the dialog, not the server's or the general one, when the server fails the removal", async () => {
+		const user = userEvent.setup();
+		const backend = await openNewsPage();
+
+		backend.on('DELETE', '/news/1').reply(500, aServerError());
+
+		await confirmRemoval(user, backend);
+
+		expect(within(screen.getByRole('dialog')).getByRole('alert')).toHaveTextContent(
+			'Nie udało się usunąć wiadomości.',
+		);
+		expect(screen.queryByText('Nie udało się zapisać zmian. Spróbuj ponownie.')).not.toBeInTheDocument();
 	});
 
 	it('opens the removal dialog without the message of an earlier refusal', async () => {

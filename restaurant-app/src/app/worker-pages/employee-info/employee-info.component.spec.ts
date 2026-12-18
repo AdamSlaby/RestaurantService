@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 
 import { anEmployeeInfo, aShift, EmployeeInfoReply } from '../../../testing/builders/employee-info';
 import { aRestaurantShortInfo } from '../../../testing/builders/restaurant-short-info';
+import { aServerError } from '../../../testing/builders/server-error';
 import { aSession } from '../../../testing/builders/session';
 import { FakeBackend } from '../../../testing/fake-backend';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
@@ -633,6 +634,18 @@ describe('Employee details', () => {
 		expect(screen.queryByRole('heading', { name: 'Informacje na temat pracownika' })).not.toBeInTheDocument();
 		expect(screen.queryByRole('heading', { name: 'Lista pracowników' })).toBeInTheDocument();
 	});
+
+	it("shows only the general message, not the form's error summary, when the server fails to save the employee", async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeeDetails(user);
+
+		backend.on('PUT', UPDATE_EMPLOYEE).reply(500, aServerError());
+
+		await save(user, backend);
+
+		expect(screen.getByRole('alert')).toHaveTextContent('Nie udało się zapisać zmian. Spróbuj ponownie.');
+		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeInTheDocument();
+	});
 });
 
 describe('Employee schedule', () => {
@@ -723,6 +736,20 @@ describe('Employee schedule', () => {
 
 		expect(shiftDialog().queryByText('Formularz zawiera błędy')).toBeInTheDocument();
 		expect(screen.getAllByText('Formularz zawiera błędy').length).toBe(1);
+	});
+
+	it('shows its own message in the dialog, not the general one or the form summary, when the server fails to save a shift', async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeeDetails(user);
+
+		backend.on('POST', ADD_SHIFT).reply(500, aServerError());
+
+		await user.click(screen.getByRole('button', { name: 'Dodaj godziny pracy' }));
+		await submitShift(user, backend, { date: TODAY, start: '08:00', end: '12:30' });
+
+		expect(shiftDialog().getByRole('alert')).toHaveTextContent('Nie udało się zapisać godzin pracy.');
+		expect(shiftDialog().queryByText('Formularz zawiera błędy')).not.toBeInTheDocument();
+		expect(screen.queryByText('Nie udało się zapisać zmian. Spróbuj ponownie.')).not.toBeInTheDocument();
 	});
 
 	it("opens the shift dialog without the employee form's errors", async () => {

@@ -4,7 +4,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { publicRequest } from '../interceptor/public-request';
-import { loadRequest } from '../interceptor/request-kind';
+import { errorsShownByPage, loadRequest } from '../interceptor/request-kind';
 import { Dish } from '../model/dish/dish';
 import { DishListView } from '../model/dish/dish-list-view';
 import { MealFilters } from '../model/meal/meal-filters';
@@ -46,15 +46,15 @@ export class MealService {
 	}
 
 	addMeal(meal: FormData): Observable<void> {
-		return this.http.post<void>(this.ADD_MEAL, meal);
+		return this.http.post<void>(this.ADD_MEAL, meal, { context: errorsShownByPage() });
 	}
 
 	updateMeal(meal: FormData, mealId: number): Observable<void> {
-		return this.http.patch<void>(this.UPDATE_MEAL + mealId, meal);
+		return this.http.patch<void>(this.UPDATE_MEAL + mealId, meal, { context: errorsShownByPage() });
 	}
 
 	deleteMeal(mealId: number): Observable<void> {
-		return this.http.delete<void>(this.DELETE_MEAL + mealId);
+		return this.http.delete<void>(this.DELETE_MEAL + mealId, { context: errorsShownByPage() });
 	}
 
 	validateOrder(restaurantId: string | null, order: Order): Observable<void> {

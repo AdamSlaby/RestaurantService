@@ -29,6 +29,7 @@ import { PaymentMethod } from '../../model/payment-method';
 import { RegexPattern } from '../../model/regex-pattern';
 import { ZonedTimePipe } from '../../pipe/zoned-time.pipe';
 import { SessionService } from '../../service/session.service';
+import { ErrorUtility } from '../../utility/error-utility';
 import { MapperUtility } from '../../utility/mapper-utility';
 
 @Component({
@@ -221,7 +222,7 @@ export class OrderInfoComponent implements OnInit {
 					this.saved.emit();
 				},
 				(error) => {
-					this.errors = new Map(Object.entries(error.error));
+					this.errors = ErrorUtility.fieldErrors(error);
 					this.onlineOrderForm.markAsPristine();
 					this.loading = false;
 					this.isSuccessful = false;
@@ -307,11 +308,9 @@ export class OrderInfoComponent implements OnInit {
 					this.selectedDishAmount = null;
 				},
 				(error) => {
-					const message = error.error ? Object.values(error.error)[0] : undefined;
-
-					this.errors = new Map([
-						['order', typeof message === 'string' ? message : 'Nie udało się dodać dania.'],
-					]);
+					this.errors = ErrorUtility.isRejection(error)
+						? new Map([['order', ErrorUtility.reason(error, 'Nie udało się dodać dania.')]])
+						: new Map<string, string>();
 					this.loading = false;
 					console.error(error);
 				},
@@ -360,7 +359,7 @@ export class OrderInfoComponent implements OnInit {
 					this.saved.emit();
 				},
 				(error) => {
-					this.errors = new Map(Object.entries(error.error));
+					this.errors = ErrorUtility.fieldErrors(error);
 					this.restaurantOrderForm.markAsPristine();
 					this.loading = false;
 					this.isSuccessful = false;
@@ -376,7 +375,7 @@ export class OrderInfoComponent implements OnInit {
 					this.saved.emit();
 				},
 				(error) => {
-					this.errors = new Map(Object.entries(error.error));
+					this.errors = ErrorUtility.fieldErrors(error);
 					this.restaurantOrderForm.markAsPristine();
 					this.loading = false;
 					this.isSuccessful = false;

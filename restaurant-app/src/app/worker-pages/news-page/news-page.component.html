@@ -150,7 +150,7 @@
 			<button type="button" class="btn btn-outline-danger" (click)="modal.close()">Anuluj</button>
 		</div>
 		@if (removeError) {
-			<div class="invalid-feedback d-block text-center mt-3">{{ removeError }}</div>
+			<div class="invalid-feedback d-block text-center mt-3" role="alert">{{ removeError }}</div>
 		}
 	</div>
 </ng-template>

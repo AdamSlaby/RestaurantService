@@ -4,6 +4,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { publicRequest } from '../interceptor/public-request';
+import { errorsShownByPage } from '../interceptor/request-kind';
 import { AvailableHour } from '../model/reservation/available-hours';
 import { Reservation } from '../model/reservation/reservation';
 import { ReservationInfo } from '../model/reservation/reservation-info';
@@ -24,7 +25,9 @@ export class ReservationService {
 	private DELETE_RESERVATION = `${this.COMMON_URL}/`;
 
 	getReservationInfo(reservationId: number): Observable<ReservationInfo> {
-		return this.http.get<ReservationInfo>(this.GET_RESERVATION_INFO + reservationId);
+		return this.http.get<ReservationInfo>(this.GET_RESERVATION_INFO + reservationId, {
+			context: errorsShownByPage(),
+		});
 	}
 
 	getReservations(date: Date, restaurantId: string | null): Observable<ReservationShortInfo[]> {
@@ -49,6 +52,6 @@ export class ReservationService {
 	}
 
 	deleteReservation(reservationId: number): Observable<void> {
-		return this.http.delete<void>(this.DELETE_RESERVATION + reservationId);
+		return this.http.delete<void>(this.DELETE_RESERVATION + reservationId, { context: errorsShownByPage() });
 	}
 }

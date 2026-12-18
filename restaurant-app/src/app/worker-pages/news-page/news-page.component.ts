@@ -30,6 +30,7 @@ import { NgbdSortableHeaderDirective } from '../../directive/ngbd-sortable-heade
 import { NewsListView } from '../../model/news/news-list-view';
 import { SortDirection } from '../../model/sort-direction';
 import { SortEvent } from '../../model/sort-event';
+import { ErrorUtility } from '../../utility/error-utility';
 import { HtmlUtility } from '../../utility/html-utility';
 import { NewsFormComponent } from '../news-form/news-form.component';
 
@@ -150,9 +151,7 @@ export class NewsPageComponent implements OnInit {
 				this.getNewsList(this.filters);
 			},
 			(error) => {
-				const message = error.error ? Object.values(error.error)[0] : undefined;
-
-				this.removeError = typeof message === 'string' ? message : 'Nie udało się usunąć wiadomości.';
+				this.removeError = ErrorUtility.reason(error, 'Nie udało się usunąć wiadomości.');
 				console.error(error);
 			},
 		);

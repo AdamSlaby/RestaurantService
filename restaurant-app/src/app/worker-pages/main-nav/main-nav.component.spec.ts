@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
+import { aServerError } from '../../../testing/builders/server-error';
 import { aSession } from '../../../testing/builders/session';
 import { answerDashboard } from '../../../testing/dashboard';
 import { expectNoUnansweredRequests, renderApp, RenderedApp } from '../../../testing/render-app';
@@ -213,6 +214,20 @@ describe('Worker navigation', () => {
 
 		expect(contentsOf(localStorage)).toEqual({});
 		expect(url()).toBe('/login');
+	});
+
+	it('shows no message when the backend cannot log out, as the session ends anyway', async () => {
+		const user = userEvent.setup();
+		const { backend, url } = await openDashboardAs('manager');
+
+		backend.on('POST', '/employee/logout').reply(500, aServerError());
+
+		await user.click(screen.getByRole('button', { name: 'Konto: Jan Kowalski' }));
+		await user.click(screen.getByRole('button', { name: 'Wyloguj się' }));
+		await backend.settled();
+
+		expect(url()).toBe('/login');
+		expect(screen.queryByText('Nie udało się zapisać zmian. Spróbuj ponownie.')).not.toBeInTheDocument();
 	});
 
 	it('opens the login page when the logout is rejected as an expired session', async () => {

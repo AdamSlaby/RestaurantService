@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 
 import { aGood, anInvoice, anInvoiceShortInfo, InvoiceViewReply } from '../../../../testing/builders/invoice';
 import { aRestaurantShortInfo } from '../../../../testing/builders/restaurant-short-info';
+import { aServerError } from '../../../../testing/builders/server-error';
 import { aSession, StoredSession } from '../../../../testing/builders/session';
 import { FakeBackend } from '../../../../testing/fake-backend';
 import { expectNoUnansweredRequests, renderApp } from '../../../../testing/render-app';
@@ -737,6 +738,19 @@ describe('Invoice form', () => {
 
 		expect(field('nr')).toHaveValue(OTHER_NR);
 		expect(screen.queryByText('Dane zostały zaktualizowane')).not.toBeInTheDocument();
+	});
+
+	it("shows only the general message, not the form's error summary, when the server fails", async () => {
+		const user = userEvent.setup();
+		const backend = await openInvoicesPage();
+
+		backend.on('PUT', INVOICE).reply(500, aServerError());
+		await openInvoice(user, backend);
+
+		await save(user, backend);
+
+		expect(screen.getByRole('alert')).toHaveTextContent('Nie udało się zapisać zmian. Spróbuj ponownie.');
+		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeInTheDocument();
 	});
 
 	it("drops the backend's message when another invoice is opened", async () => {

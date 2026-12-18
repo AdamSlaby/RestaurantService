@@ -376,7 +376,7 @@
 			<button type="button" class="btn btn-outline-danger" (click)="modal.close()">Anuluj</button>
 		</div>
 		@if (removeError) {
-			<div class="invalid-feedback d-block text-center mt-3">{{ removeError }}</div>
+			<div class="invalid-feedback d-block text-center mt-3" role="alert">{{ removeError }}</div>
 		}
 	</div>
 </ng-template>
@@ -406,7 +406,7 @@
 				</button>
 			</div>
 			@if (errors.has('type' + i)) {
-				<div class="invalid-feedback d-block">
+				<div class="invalid-feedback d-block" role="alert">
 					<div class="d-flex justify-content-center align-items-center">
 						{{ errors.get('type' + i) }}
 					</div>
@@ -420,7 +420,7 @@
 			</button>
 		</div>
 		@if (errors.has('type')) {
-			<div class="invalid-feedback d-block">
+			<div class="invalid-feedback d-block" role="alert">
 				<div class="d-flex justify-content-center align-items-center">
 					{{ errors.get('type') }}
 				</div>
@@ -744,6 +744,9 @@
 				<div class="invalid-feedback d-block">
 					<div class="d-flex justify-content-center align-items-center">Formularz zawiera błędy</div>
 				</div>
+			}
+			@if (mealSaveError) {
+				<div class="invalid-feedback d-block text-center" role="alert">{{ mealSaveError }}</div>
 			}
 		</form>
 	</div>

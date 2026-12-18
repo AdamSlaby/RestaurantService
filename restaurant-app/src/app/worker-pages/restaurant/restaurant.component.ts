@@ -13,6 +13,7 @@ import { DayPipe } from '../../pipe/day.pipe';
 import { RestaurantService } from '../../service/restaurant.service';
 import { SessionService } from '../../service/session.service';
 import { DateUtility } from '../../utility/date-utility';
+import { ErrorUtility } from '../../utility/error-utility';
 
 @Component({
 	selector: 'app-restaurant',
@@ -142,7 +143,7 @@ export class RestaurantComponent implements OnInit {
 					this.restaurantService.restaurantsChanged.next();
 				},
 				(error) => {
-					this.errors = new Map(Object.entries(error.error));
+					this.errors = ErrorUtility.fieldErrors(error);
 					this.restaurantForm.markAsPristine();
 					this.loading = false;
 					this.isSuccessful = false;
@@ -156,7 +157,7 @@ export class RestaurantComponent implements OnInit {
 					this.isSuccessful = true;
 				},
 				(error) => {
-					this.errors = new Map(Object.entries(error.error));
+					this.errors = ErrorUtility.fieldErrors(error);
 					this.restaurantForm.markAsPristine();
 					this.loading = false;
 					this.isSuccessful = false;

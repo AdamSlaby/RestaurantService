@@ -18,6 +18,7 @@ import { InvoiceView } from '../../../model/invoice/invoice-view';
 import { Unit } from '../../../model/meal/unit';
 import { RegexPattern } from '../../../model/regex-pattern';
 import { SessionService } from '../../../service/session.service';
+import { ErrorUtility } from '../../../utility/error-utility';
 
 const TAX_RATES: Record<string, number> = { A: 0.23, B: 0.08, C: 0.05, D: 0, E: 0 };
 
@@ -212,7 +213,7 @@ export class InvoiceFormComponent implements OnInit {
 					this.saved.emit();
 				},
 				(error) => {
-					this.errors = new Map(Object.entries(error.error));
+					this.errors = ErrorUtility.fieldErrors(error);
 					this.invoiceForm.markAsPristine();
 					this.loading = false;
 					this.isSuccessful = false;
@@ -229,7 +230,7 @@ export class InvoiceFormComponent implements OnInit {
 					this.saved.emit();
 				},
 				(error) => {
-					this.errors = new Map(Object.entries(error.error));
+					this.errors = ErrorUtility.fieldErrors(error);
 					this.invoiceForm.markAsPristine();
 					this.loading = false;
 					this.isSuccessful = false;

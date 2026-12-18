@@ -28,6 +28,7 @@ import { PeriodType } from '../../model/period-type';
 import { MonthPipe } from '../../pipe/month.pipe';
 import { SessionService } from '../../service/session.service';
 import { DateUtility } from '../../utility/date-utility';
+import { ErrorUtility } from '../../utility/error-utility';
 
 @Component({
 	selector: 'app-statistic',
@@ -154,7 +155,7 @@ export class StatisticComponent implements OnInit, AfterViewInit, OnDestroy {
 			},
 			(error) => {
 				this.chartData = null;
-				this.errors = new Map(Object.entries(error.error));
+				this.errors = ErrorUtility.fieldErrors(error);
 				console.error(error);
 			},
 		);

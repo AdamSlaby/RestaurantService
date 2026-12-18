@@ -4,7 +4,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { publicRequest } from '../interceptor/public-request';
-import { loadRequest } from '../interceptor/request-kind';
+import { errorsShownByPage, loadRequest } from '../interceptor/request-kind';
 import { Credentials } from '../model/credentials';
 import { Employee } from '../model/employee/employee';
 import { EmployeeFilters } from '../model/employee/employee-filters';
@@ -48,7 +48,7 @@ export class EmployeeService {
 	}
 
 	addScheduleForEmployee(schedule: Schedule): Observable<ScheduleInfo> {
-		return this.http.post<ScheduleInfo>(this.ADD_SCHEDULE_FOR_EMPLOYEE, schedule);
+		return this.http.post<ScheduleInfo>(this.ADD_SCHEDULE_FOR_EMPLOYEE, schedule, { context: errorsShownByPage() });
 	}
 
 	login(credentials: Credentials): Observable<LoginResponse> {
@@ -60,7 +60,7 @@ export class EmployeeService {
 			refreshToken: this.session.refreshToken(),
 		};
 
-		return this.http.post<void>(this.LOGOUT, logoutRequest);
+		return this.http.post<void>(this.LOGOUT, logoutRequest, { context: errorsShownByPage() });
 	}
 
 	addEmployee(employee: Employee): Observable<Credentials> {
@@ -68,7 +68,7 @@ export class EmployeeService {
 	}
 
 	updateEmployeeSchedule(schedule: ScheduleUpdate): Observable<ScheduleInfo> {
-		return this.http.put<ScheduleInfo>(this.UPDATE_EMPLOYEE_SCHEDULE, schedule);
+		return this.http.put<ScheduleInfo>(this.UPDATE_EMPLOYEE_SCHEDULE, schedule, { context: errorsShownByPage() });
 	}
 
 	updateEmployee(employee: Employee, employeeId: number): Observable<void> {
@@ -76,7 +76,7 @@ export class EmployeeService {
 	}
 
 	dismissEmployee(employeeId: number): Observable<void> {
-		return this.http.delete<void>(this.DISMISS_EMPLOYEE + employeeId);
+		return this.http.delete<void>(this.DISMISS_EMPLOYEE + employeeId, { context: errorsShownByPage() });
 	}
 
 	removeEmployeeSchedule(scheduleId: string): Observable<void> {

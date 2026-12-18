@@ -704,6 +704,9 @@
 					<div class="d-flex justify-content-center align-items-center">Formularz zawiera błędy</div>
 				</div>
 			}
+			@if (scheduleSaveError) {
+				<div class="invalid-feedback d-block text-center" role="alert">{{ scheduleSaveError }}</div>
+			}
 		</form>
 	</div>
 </ng-template>

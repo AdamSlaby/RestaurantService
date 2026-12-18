@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 
 import { aNews, aNewsShortInfo } from '../../../testing/builders/news-info';
 import { aRestaurantShortInfo } from '../../../testing/builders/restaurant-short-info';
+import { aServerError } from '../../../testing/builders/server-error';
 import { aSession } from '../../../testing/builders/session';
 import { FakeBackend } from '../../../testing/fake-backend';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
@@ -239,6 +240,18 @@ describe('News form', () => {
 
 		expect(screen.queryByText('Formularz zawiera błędy')).toBeInTheDocument();
 		expect(screen.queryByText('Dane zostały zaktualizowane')).not.toBeInTheDocument();
+	});
+
+	it("shows only the general message, not the form's error summary, when the server fails", async () => {
+		const user = userEvent.setup();
+		const backend = await openNewsDetails(user);
+
+		backend.on('PATCH', UPDATE_NEWS).reply(500, aServerError());
+
+		await save(user, backend);
+
+		expect(screen.getByRole('alert')).toHaveTextContent('Nie udało się zapisać zmian. Spróbuj ponownie.');
+		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeInTheDocument();
 	});
 
 	it('closes the details and keeps the news list', async () => {

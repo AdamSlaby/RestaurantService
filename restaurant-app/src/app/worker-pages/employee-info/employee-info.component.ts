@@ -38,6 +38,7 @@ import { ScheduleUpdate } from '../../model/schedule/schedule-update';
 import { WorkstationListView } from '../../model/workstation/workstation-list-view';
 import { EmployeeService } from '../../service/employee.service';
 import { DateUtility } from '../../utility/date-utility';
+import { ErrorUtility } from '../../utility/error-utility';
 import { minDateValidator } from '../../validators/min-date-validator';
 import { personIdValidator } from '../../validators/pesel-validator';
 
@@ -94,6 +95,7 @@ export class EmployeeInfoComponent {
 	editScheduleId?: string;
 	errors: Map<string, string> = new Map<string, string>();
 	scheduleErrors: Map<string, string> = new Map<string, string>();
+	scheduleSaveError: string | null = null;
 	loading = false;
 	startDate = this.calendar.getToday();
 	calendarOptions: CalendarOptions = {
@@ -194,11 +196,13 @@ export class EmployeeInfoComponent {
 
 	private openShiftDialog() {
 		this.scheduleErrors.clear();
+		this.scheduleSaveError = null;
 		this.modalService.open(this.eventForm(), {});
 	}
 
 	onScheduleFormSubmit(modal: NgbActiveModal, scheduleId?: string) {
 		this.scheduleErrors.clear();
+		this.scheduleSaveError = null;
 
 		if (this.editScheduleId && scheduleId) {
 			const schedule: ScheduleUpdate = {
@@ -255,7 +259,8 @@ export class EmployeeInfoComponent {
 				modal.close();
 			},
 			(error) => {
-				this.scheduleErrors = new Map(Object.entries(error.error));
+				this.scheduleErrors = ErrorUtility.fieldErrors(error);
+				this.scheduleSaveError = this.scheduleErrors.size > 0 ? null : 'Nie udało się zapisać godzin pracy.';
 				this.scheduleForm.markAsPristine();
 				this.loading = false;
 				console.error(error);
@@ -286,7 +291,8 @@ export class EmployeeInfoComponent {
 				modal.close();
 			},
 			(error) => {
-				this.scheduleErrors = new Map(Object.entries(error.error));
+				this.scheduleErrors = ErrorUtility.fieldErrors(error);
+				this.scheduleSaveError = this.scheduleErrors.size > 0 ? null : 'Nie udało się zapisać godzin pracy.';
 				this.scheduleForm.markAsPristine();
 				this.loading = false;
 				console.error(error);
@@ -381,7 +387,7 @@ export class EmployeeInfoComponent {
 					this.credentials = data;
 				},
 				(error) => {
-					this.errors = new Map(Object.entries(error.error));
+					this.errors = ErrorUtility.fieldErrors(error);
 					this.employeeForm.markAsPristine();
 					this.loading = false;
 					this.isSuccessful = false;
@@ -395,7 +401,7 @@ export class EmployeeInfoComponent {
 					this.isSuccessful = true;
 				},
 				(error) => {
-					this.errors = new Map(Object.entries(error.error));
+					this.errors = ErrorUtility.fieldErrors(error);
 					this.employeeForm.markAsPristine();
 					this.loading = false;
 					this.isSuccessful = false;

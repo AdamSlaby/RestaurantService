@@ -4,7 +4,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { publicRequest } from '../interceptor/public-request';
-import { loadRequest } from '../interceptor/request-kind';
+import { errorsShownByPage, loadRequest } from '../interceptor/request-kind';
 import { ActiveOrder } from '../model/order/active-order';
 import { OnlineOrder } from '../model/order/online-order';
 import { OrderFilters } from '../model/order/order-filters';
@@ -56,10 +56,12 @@ export class OrderService {
 	}
 
 	completeRestaurantOrder(orderId: number): Observable<void> {
-		return this.http.patch<void>(this.COMPLETE_RESTAURANT_ORDER + orderId, orderId);
+		return this.http.patch<void>(this.COMPLETE_RESTAURANT_ORDER + orderId, orderId, {
+			context: errorsShownByPage(),
+		});
 	}
 
 	completeOnlineOrder(orderId: number): Observable<void> {
-		return this.http.patch<void>(this.COMPLETE_ONLINE_ORDER + orderId, orderId);
+		return this.http.patch<void>(this.COMPLETE_ONLINE_ORDER + orderId, orderId, { context: errorsShownByPage() });
 	}
 }

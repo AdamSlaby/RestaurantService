@@ -16,6 +16,7 @@ import { EmployeeService } from '../../service/employee.service';
 import { SessionService } from '../../service/session.service';
 import { FooterComponent } from '../../user-pages/common/footer/footer.component';
 import { HeaderComponent } from '../../user-pages/common/header/header.component';
+import { ErrorUtility } from '../../utility/error-utility';
 import { notBlankValidator } from '../../validators/not-blank-validator';
 
 /** The same for a wrong username and a wrong password, so the page does not tell which one exists. */
@@ -83,7 +84,7 @@ export class LoginPageComponent implements AfterViewInit {
 				this.errors =
 					error.status === 401
 						? new Map([['password', INVALID_CREDENTIALS]])
-						: new Map(Object.entries(error.error));
+						: ErrorUtility.fieldErrors(error);
 				this.loginForm.markAsPristine();
 				this.loading = false;
 				console.error(error);
