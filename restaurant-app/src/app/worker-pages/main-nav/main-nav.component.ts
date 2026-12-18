@@ -1,15 +1,4 @@
-import {
-	AfterViewInit,
-	ChangeDetectorRef,
-	Component,
-	ElementRef,
-	HostListener,
-	OnDestroy,
-	OnInit,
-	ChangeDetectionStrategy,
-	inject,
-	viewChild,
-} from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
@@ -50,6 +39,7 @@ import { SessionService } from '../../service/session.service';
 	templateUrl: './main-nav.component.html',
 	styleUrls: ['./main-nav.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
+	host: { '(window:resize)': 'collapseMenu()' },
 	imports: [
 		RouterLink,
 		RouterLinkActive,
@@ -64,15 +54,13 @@ import { SessionService } from '../../service/session.service';
 		RouterOutlet,
 	],
 })
-export class MainNavComponent implements OnInit, AfterViewInit, OnDestroy {
+export class MainNavComponent implements OnInit, OnDestroy {
 	private session = inject(SessionService);
-	private cd = inject(ChangeDetectorRef);
 	private router = inject(Router);
 	private restaurantService = inject(RestaurantService);
 	private employeeService = inject(EmployeeService);
 
 	private readonly subscriptions = new Subscription();
-	private readonly menu = viewChild<ElementRef<HTMLUListElement>>('menu');
 	faBars = faBars;
 	faXmark = faXmark;
 	faArrowRightFromBracket = faArrowRightFromBracket;
@@ -88,12 +76,7 @@ export class MainNavComponent implements OnInit, AfterViewInit, OnDestroy {
 	faFileInvoice = faFileInvoice;
 	faCalendarDays = faCalendarDays;
 	contentHeader!: string;
-	isCollapsed!: boolean;
-	isNavCollapsed!: boolean;
-	innerWidth!: number;
-	innerHeight!: number;
-	contentHeight!: number;
-	navItemWidth!: number;
+	isNavCollapsed = false;
 	restaurantId: string | null = null;
 	outletKey = 0;
 	restaurants!: RestaurantShortInfo[];
@@ -109,9 +92,6 @@ export class MainNavComponent implements OnInit, AfterViewInit, OnDestroy {
 	}
 
 	ngOnInit(): void {
-		this.isNavCollapsed = true;
-		this.innerWidth = window.innerWidth;
-		this.innerHeight = window.innerHeight;
 		this.restaurantId = this.session.chosenRestaurant();
 		this.subscriptions.add(
 			this.restaurantService.restaurantsChanged
@@ -129,72 +109,12 @@ export class MainNavComponent implements OnInit, AfterViewInit, OnDestroy {
 		this.subscriptions.unsubscribe();
 	}
 
-	ngAfterViewInit() {
-		this.showMenu();
-		this.setContentHeight();
-		this.setMaxNavWidth();
-	}
-
-	@HostListener('window:resize')
-	onResize() {
-		this.innerWidth = window.innerWidth;
-		this.innerHeight = window.innerHeight;
-		this.resizeMenu();
-		this.setContentHeight();
-	}
-
-	private setContentHeight() {
-		const header = document.getElementById('header');
-
-		if (header) {
-			this.contentHeight = Math.floor(this.innerHeight - header.getBoundingClientRect().height - 1);
-			this.cd.detectChanges();
-		}
+	collapseMenu() {
+		this.isNavCollapsed = true;
 	}
 
 	showMenu() {
 		this.isNavCollapsed = !this.isNavCollapsed;
-
-		if (this.innerWidth > 1200) {
-			this.isCollapsed = this.isNavCollapsed;
-		} else {
-			if (this.isNavCollapsed) {
-				this.isCollapsed = true;
-			} else {
-				this.isCollapsed = true;
-			}
-		}
-
-		this.cd.detectChanges();
-	}
-
-	private resizeMenu() {
-		this.isNavCollapsed = true;
-		this.isCollapsed = this.isNavCollapsed;
-	}
-
-	private setMaxNavWidth() {
-		setTimeout(() => {
-			const ul = this.menu()?.nativeElement;
-			let maxWidth = 0;
-
-			if (ul) {
-				const children = ul.children;
-
-				for (let i = 0; i < children.length; i++) {
-					const span = children[i].children[0].children[1];
-
-					if (span) {
-						if (maxWidth < span.getBoundingClientRect().width) {
-							maxWidth = span.getBoundingClientRect().width;
-						}
-					}
-				}
-			}
-
-			this.navItemWidth = Math.ceil(maxWidth);
-			this.cd.detectChanges();
-		}, 500);
 	}
 
 	private static getHeader(url: string): string {

@@ -40,10 +40,10 @@ async function openDashboardAs(
 	role: string,
 	restaurantId = '1',
 	path = '/admin/dashboard',
-	windowWidth?: number,
+	viewportWidth?: number,
 ): Promise<RenderedApp> {
 	return renderApp(path, {
-		windowWidth,
+		viewportWidth,
 		session: aSession({
 			role,
 			restaurantId,
@@ -182,7 +182,14 @@ describe('Worker navigation', () => {
 	it("shows the employee's name in the wide menu", async () => {
 		await openDashboardAs('manager', '1', '/admin/dashboard', 1300);
 
-		expect(screen.queryByText('Jan Kowalski')).toBeInTheDocument();
+		expect(screen.getByText('Jan Kowalski')).toBeVisible();
+	});
+
+	it("shows only the account icon, not the employee's name, in a narrow window", async () => {
+		await openDashboardAs('manager', '1', '/admin/dashboard', 1000);
+
+		expect(screen.getByRole('button', { name: 'Konto: Jan Kowalski' })).toBeVisible();
+		expect(screen.getByText('Jan Kowalski')).not.toBeVisible();
 	});
 
 	it('logs out with the refresh token and opens the login page', async () => {

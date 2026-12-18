@@ -16,6 +16,7 @@ import { StoredSession } from './builders/session';
 import { FakeBackend } from './fake-backend';
 import { FakePageNavigation } from './fake-page-navigation';
 import { FixedCalendar } from './fixed-calendar';
+import { setViewportWidth } from './viewport';
 import { setWindowWidth } from './window-width';
 
 export interface RenderAppOptions {
@@ -33,6 +34,11 @@ export interface RenderAppOptions {
 	 * runner's real one, which is narrower than a desktop browser. Restored after each test.
 	 */
 	windowWidth?: number;
+	/**
+	 * The width in pixels of the test window itself, for parts the page shows or hides with CSS
+	 * media queries; by default 785 (`browserViewport` in `angular.json`). Restored after each test.
+	 */
+	viewportWidth?: number;
 	/** "Today" for ng-bootstrap's calendar (datepickers); by default the real date. */
 	today?: NgbDateStruct;
 }
@@ -65,7 +71,7 @@ const START_PATH = '/test-start';
  */
 export async function renderApp(
 	url: string,
-	{ restaurantId = 1, session, replies, windowWidth, today }: RenderAppOptions = {},
+	{ restaurantId = 1, session, replies, windowWidth, viewportWidth, today }: RenderAppOptions = {},
 ): Promise<RenderedApp> {
 	localStorage.clear();
 	sessionStorage.clear();
@@ -80,6 +86,10 @@ export async function renderApp(
 
 	if (windowWidth !== undefined) {
 		setWindowWidth(windowWidth);
+	}
+
+	if (viewportWidth !== undefined) {
+		await setViewportWidth(viewportWidth);
 	}
 
 	const backend = await FakeBackend.start();

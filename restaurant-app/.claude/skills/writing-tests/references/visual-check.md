@@ -79,7 +79,8 @@ the last cell", not `button`), so the same scenario runs before and after.
 | Focus ring only in "after" | A script `click()` gives focus without a pointer, so Chrome shows `:focus-visible` | Use `click()` from `browser.mjs` (real mouse events); mouse clicks show no ring |
 | Tooltip or dropdown 2 px off | An icon (inline, padding outside its height) became a button (inline-block, 24 px line box); ng-bootstrap places popups from the anchor's box | Give the button the old box: `line-height` equal to the old height (19 px for 16 px text, 11 px for 10 px icons) |
 | Link stretches across its column | A `<button>` shrinks to its text; an `<a>` with `d-flex` (block) fills the width, `w-auto` does not help outside a flex row | `d-table mx-auto` (or keep the flex parent) |
-| Part of the page lands at one of two heights at random | Layout measured on a timer (worker menu: 500 ms) | Compare captures that landed the same way; record it as pre-existing |
+| Part of the page lands at one of two heights at random | Layout measured on a timer (the worker menu's labels until E7b: 500 ms) | Compare captures that landed the same way; record it as pre-existing |
+| Differences only in a few text rows of the dashboard | Its cards show the current time ("Stan na godzinę 13:22"), which can change minute between two captures | Check the differing rows (a crop) and say so; or compare a page without a clock |
 | Page or capture breaks with `ERR_CONNECTION_REFUSED` | A previous `serve.py` still runs on 8765 | `ps -eo pid,args \| grep "[s]erve.py"`, kill it |
 
 Screenshots of the scratchpad disappear between sessions; the tools in `scripts/visual/`

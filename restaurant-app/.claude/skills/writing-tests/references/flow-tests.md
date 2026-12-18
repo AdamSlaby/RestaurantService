@@ -71,6 +71,7 @@ Options:
 | `today` | the real date | "Today" for ng-bootstrap's calendar (`NgbCalendar.getToday`, via `src/testing/fixed-calendar.ts`), for pages with a datepicker: `{year: 2026, month: 12, day: 10}` |
 | `replies` | none | `backend => { backend.on(...)... }` for requests the page sends **while it opens**; declared before navigation |
 | `windowWidth` | the test viewport's (785 px, `browserViewport` in `angular.json`) | The `window.innerWidth` the page sees, for parts a page shows or hides by width in code (the menu's section navigation from 800 px). Only `innerWidth` changes, not layout or media queries; `src/test.ts` restores it after every test |
+| `viewportWidth` | 785 px | Resizes the test window itself (Vitest's `page.viewport`, height 600), for parts a page shows or hides with CSS media queries (the worker shell's menu labels from 1200 px); assert with `toBeVisible()`, as the hidden part stays in the page. Waits for the window's `resize` event before the app starts, and the setup file restores the size after the test, also waiting, so a late `resize` cannot reach the next test (the worker shell collapses its menu on every resize) |
 
 The footer of public pages loads the restaurant's details on every page; `renderApp`
 declares that reply, and `replies` can override it.
@@ -479,3 +480,4 @@ click passed even when nothing happened. Use the Vitest globals (`describe`, `it
 | E2 | Done: the session lives in `SessionService` (signals, persisted under the same `localStorage` keys). Owner decided: the `session` option still writes `localStorage` before the app starts, like a reload with a stored session, so worker flow tests also prove the service restores it; specs keep asserting storage contents after login, logout and a 401 |
 | E3 | Done: `authTokenInterceptor` (first in `appInterceptors`) adds the bearer token to every `/api` request that is not marked public (`publicRequest()` context); a 401 ends the session for every request not marked public. Assert the token through `request.headers['Authorization']` (`undefined` for public requests) |
 | E4 | Done: in-app navigation is router navigation (`url()`); `pageLoads` only for the payment redirects; `lazyRoutesLoaded` for `canMatch` on `admin` |
+| E7b | Done: `viewportWidth` resizes the real test window for parts shown by media queries; `windowWidth` (fakes `innerWidth`) stays for the order page and the menu until E7c moves them to media queries |

@@ -1,88 +1,62 @@
-<section class="container-fluid p-0 d-inline-block h-100">
+<section class="shell container-fluid p-0 d-inline-block h-100" [class.nav-collapsed]="isNavCollapsed">
 	<div class="row m-0 h-100">
-		<div
-			id="sideNav"
-			class="px-0"
-			[class.d-none]="isNavCollapsed && innerWidth <= 1200"
-			[class.col-1]="
-				(!isNavCollapsed && innerWidth <= 1200 && innerWidth > 760) ||
-				(isNavCollapsed && innerWidth > 1200 && innerWidth > 760)
-			"
-			[class.col-2]="(!isNavCollapsed && innerWidth > 1200) || innerWidth <= 760"
-			style="transition: 0.5s"
-		>
-			<nav
-				[class.p-4]="innerWidth > 1200"
-				[class.p-1]="innerWidth < 1200"
-				class="d-flex flex-column flex-shrink-0 text-white bg-grey h-100"
-			>
+		<div class="side-nav px-0">
+			<nav class="side-nav-panel d-flex flex-column flex-shrink-0 text-white bg-grey h-100">
 				<a class="d-flex justify-content-center align-items-center" routerLink="/admin/dashboard">
-					@if (!isCollapsed) {
-						<img class="img-fluid" src="assets/restaurantIcon.jpg" alt="Panel główny" />
-					}
-					@if (isCollapsed) {
-						<img class="img-fluid" src="assets/icon.jpg" alt="Panel główny" />
-					}
+					<img class="logo-wide img-fluid" src="assets/restaurantIcon.jpg" alt="Panel główny" />
+					<img class="logo-narrow img-fluid" src="assets/icon.jpg" alt="Panel główny" />
 				</a>
 				<hr />
-				<ul #menu class="nav nav-pills flex-column mb-auto active">
+				<ul class="menu-list nav nav-pills flex-column mb-auto active">
 					<li class="nav-item">
 						<a
 							aria-label="Panel główny"
-							class="nav-link d-flex justify-content-center align-items-center"
+							class="menu-link nav-link"
 							style="font-size: 18px"
 							routerLink="/admin/dashboard"
 							routerLinkActive="active"
 						>
-							<fa-icon class="me-1" [icon]="faHouseChimney" />
-							@if (!isCollapsed) {
-								<span [style.width.px]="navItemWidth" class="text-uppercase">Panel główny</span>
-							}
+							<fa-icon class="menu-icon me-1" [icon]="faHouseChimney" />
+							<span class="label text-uppercase">Panel główny</span>
 						</a>
 					</li>
 					@if (isAdmin()) {
 						<li class="nav-item">
 							<a
 								aria-label="Restauracja"
-								class="nav-link d-flex justify-content-center align-items-center"
+								class="menu-link nav-link"
 								style="font-size: 18px"
 								routerLink="/admin/restaurant"
 								routerLinkActive="active"
 							>
-								<fa-icon class="me-1" [icon]="faInfo" />
-								@if (!isCollapsed) {
-									<span [style.width.px]="navItemWidth" class="text-uppercase">Restauracja</span>
-								}
+								<fa-icon class="menu-icon me-1" [icon]="faInfo" />
+								<span class="label text-uppercase">Restauracja</span>
 							</a>
 						</li>
 					}
 					<li class="nav-item">
 						<a
 							aria-label="Zamówienia"
-							class="nav-link d-flex justify-content-center align-items-center"
+							class="menu-link nav-link"
 							style="font-size: 18px"
 							routerLink="/admin/orders"
 							routerLinkActive="active"
 						>
-							<fa-icon class="me-1" [icon]="faCartShopping" />
-							@if (!isCollapsed) {
-								<span [style.width.px]="navItemWidth" class="text-uppercase">Zamówienia</span>
-							}
+							<fa-icon class="menu-icon me-1" [icon]="faCartShopping" />
+							<span class="label text-uppercase">Zamówienia</span>
 						</a>
 					</li>
 					@if (isNotWaiter()) {
 						<li class="nav-item">
 							<a
 								aria-label="Rezerwacje"
-								class="nav-link d-flex justify-content-center align-items-center"
+								class="menu-link nav-link"
 								style="font-size: 18px"
 								routerLink="/admin/reservations"
 								routerLinkActive="active"
 							>
-								<fa-icon class="me-1" [icon]="faCalendarDays" />
-								@if (!isCollapsed) {
-									<span [style.width.px]="navItemWidth" class="text-uppercase">Rezerwacje</span>
-								}
+								<fa-icon class="menu-icon me-1" [icon]="faCalendarDays" />
+								<span class="label text-uppercase">Rezerwacje</span>
 							</a>
 						</li>
 					}
@@ -90,15 +64,13 @@
 						<li class="nav-item">
 							<a
 								aria-label="Pracownicy"
-								class="nav-link d-flex justify-content-center align-items-center"
+								class="menu-link nav-link"
 								style="font-size: 18px"
 								routerLink="/admin/employees"
 								routerLinkActive="active"
 							>
-								<fa-icon class="me-1" [icon]="faPeopleGroup" />
-								@if (!isCollapsed) {
-									<span [style.width.px]="navItemWidth" class="text-uppercase">Pracownicy</span>
-								}
+								<fa-icon class="menu-icon me-1" [icon]="faPeopleGroup" />
+								<span class="label text-uppercase">Pracownicy</span>
 							</a>
 						</li>
 					}
@@ -106,15 +78,13 @@
 						<li class="nav-item">
 							<a
 								aria-label="Faktury"
-								class="nav-link d-flex justify-content-center align-items-center"
+								class="menu-link nav-link"
 								style="font-size: 18px"
 								routerLink="/admin/invoices"
 								routerLinkActive="active"
 							>
-								<fa-icon class="me-1" [icon]="faFileInvoice" />
-								@if (!isCollapsed) {
-									<span [style.width.px]="navItemWidth" class="text-uppercase">Faktury</span>
-								}
+								<fa-icon class="menu-icon me-1" [icon]="faFileInvoice" />
+								<span class="label text-uppercase">Faktury</span>
 							</a>
 						</li>
 					}
@@ -122,15 +92,13 @@
 						<li class="nav-item">
 							<a
 								aria-label="Zaopatrzenie"
-								class="nav-link d-flex justify-content-center align-items-center"
+								class="menu-link nav-link"
 								style="font-size: 18px"
 								routerLink="/admin/supply"
 								routerLinkActive="active"
 							>
-								<fa-icon class="me-1" [icon]="faBoxesStacked" />
-								@if (!isCollapsed) {
-									<span [style.width.px]="navItemWidth" class="text-uppercase">Zaopatrzenie</span>
-								}
+								<fa-icon class="menu-icon me-1" [icon]="faBoxesStacked" />
+								<span class="label text-uppercase">Zaopatrzenie</span>
 							</a>
 						</li>
 					}
@@ -138,15 +106,13 @@
 						<li class="nav-item">
 							<a
 								aria-label="Aktualności"
-								class="nav-link d-flex justify-content-center align-items-center"
+								class="menu-link nav-link"
 								style="font-size: 18px"
 								routerLink="/admin/news"
 								routerLinkActive="active"
 							>
-								<fa-icon class="me-1" [icon]="faNewspaper" />
-								@if (!isCollapsed) {
-									<span [style.width.px]="navItemWidth" class="text-uppercase">Aktualności</span>
-								}
+								<fa-icon class="menu-icon me-1" [icon]="faNewspaper" />
+								<span class="label text-uppercase">Aktualności</span>
 							</a>
 						</li>
 					}
@@ -154,15 +120,13 @@
 						<li class="nav-item">
 							<a
 								aria-label="Menu"
-								class="nav-link d-flex justify-content-center align-items-center"
+								class="menu-link nav-link"
 								style="font-size: 18px"
 								routerLink="/admin/menu"
 								routerLinkActive="active"
 							>
-								<fa-icon class="me-1" [icon]="faUtensils" />
-								@if (!isCollapsed) {
-									<span [style.width.px]="navItemWidth" class="text-uppercase">Menu</span>
-								}
+								<fa-icon class="menu-icon me-1" [icon]="faUtensils" />
+								<span class="label text-uppercase">Menu</span>
 							</a>
 						</li>
 					}
@@ -170,15 +134,13 @@
 						<li class="nav-item">
 							<a
 								aria-label="Statystyki"
-								class="nav-link d-flex justify-content-center align-items-center"
+								class="menu-link nav-link"
 								style="font-size: 18px"
 								routerLink="/admin/statistics"
 								routerLinkActive="active"
 							>
-								<fa-icon class="me-1" [icon]="faChartLine" />
-								@if (!isCollapsed) {
-									<span [style.width.px]="navItemWidth" class="text-uppercase">Statystyki</span>
-								}
+								<fa-icon class="menu-icon me-1" [icon]="faChartLine" />
+								<span class="label text-uppercase">Statystyki</span>
 							</a>
 						</li>
 					}
@@ -194,9 +156,7 @@
 							[attr.aria-label]="'Konto: ' + getFullName()"
 						>
 							<fa-icon class="me-2" [icon]="faUser" />
-							@if (!isCollapsed) {
-								<span>{{ getFullName() }}</span>
-							}
+							<span class="label">{{ getFullName() }}</span>
 						</button>
 						<div class="text-start w-auto" ngbDropdownMenu aria-labelledby="userDropdown">
 							<button (click)="logout()" ngbDropdownItem>
@@ -208,58 +168,49 @@
 				</div>
 			</nav>
 		</div>
-		<div
-			id="content"
-			class="px-0"
-			style="background-color: #f1f1f1"
-			[class.col-12]="isNavCollapsed && innerWidth <= 1200"
-			[class.col-11]="
-				(!isNavCollapsed && innerWidth <= 1200 && innerWidth > 760) ||
-				(isNavCollapsed && innerWidth > 1200 && innerWidth > 760)
-			"
-			[class.col-10]="(!isNavCollapsed && innerWidth > 1200) || innerWidth <= 760"
-			[style.transition]="innerWidth > 1200 ? '0.5s' : '0s'"
-		>
-			<div id="header" class="py-3 m-0">
-				<div class="float-start px-2">
-					<button
-						type="button"
-						class="menu-toggle ps-3 me-2"
-						(click)="showMenu()"
-						style="font-size: 26px"
-						[attr.aria-label]="isNavCollapsed ? 'Pokaż menu' : 'Ukryj menu'"
-						[attr.aria-expanded]="!isNavCollapsed"
-					>
-						<fa-icon [icon]="isNavCollapsed ? faBars : faXmark" />
-					</button>
-					<h1 class="page-title">{{ contentHeader }}</h1>
-				</div>
-
-				@if (isAdmin()) {
-					<div class="float-end" style="padding-right: 36px">
-						<select
-							class="form-select"
-							aria-label="Restauracja"
-							[(ngModel)]="restaurantId"
-							(ngModelChange)="changeRestaurantId()"
+		<div class="content px-0" style="background-color: #f1f1f1">
+			<div class="content-column">
+				<div class="py-3 m-0">
+					<div class="float-start px-2">
+						<button
+							type="button"
+							class="menu-toggle ps-3 me-2"
+							(click)="showMenu()"
+							style="font-size: 26px"
+							[attr.aria-label]="isNavCollapsed ? 'Pokaż menu' : 'Ukryj menu'"
+							[attr.aria-expanded]="!isNavCollapsed"
 						>
-							@for (restaurant of restaurants; track restaurant.restaurantId) {
-								<option [ngValue]="restaurant.restaurantId.toString()">
-									{{ restaurant.city }}, ul. {{ restaurant.street }}
-								</option>
-							}
-							<option [ngValue]="null">Wszystkie</option>
-						</select>
+							<fa-icon [icon]="isNavCollapsed ? faBars : faXmark" />
+						</button>
+						<h1 class="page-title">{{ contentHeader }}</h1>
 					</div>
-				}
 
-				<div style="clear: both"></div>
-			</div>
-			<hr class="my-0" />
-			<div class="overflow-auto" [style.height.px]="contentHeight">
-				@for (key of [outletKey]; track key) {
-					<router-outlet />
-				}
+					@if (isAdmin()) {
+						<div class="float-end" style="padding-right: 36px">
+							<select
+								class="form-select"
+								aria-label="Restauracja"
+								[(ngModel)]="restaurantId"
+								(ngModelChange)="changeRestaurantId()"
+							>
+								@for (restaurant of restaurants; track restaurant.restaurantId) {
+									<option [ngValue]="restaurant.restaurantId.toString()">
+										{{ restaurant.city }}, ul. {{ restaurant.street }}
+									</option>
+								}
+								<option [ngValue]="null">Wszystkie</option>
+							</select>
+						</div>
+					}
+
+					<div style="clear: both"></div>
+				</div>
+				<hr class="my-0" />
+				<div class="content-scroll">
+					@for (key of [outletKey]; track key) {
+						<router-outlet />
+					}
+				</div>
 			</div>
 		</div>
 	</div>
