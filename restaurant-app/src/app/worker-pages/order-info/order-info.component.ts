@@ -1,17 +1,9 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, Input, OnInit, ChangeDetectionStrategy, inject, output, ViewChild } from '@angular/core';
-import {
-	AbstractControl,
-	UntypedFormBuilder,
-	NgForm,
-	Validators,
-	ReactiveFormsModule,
-	FormsModule,
-} from '@angular/forms';
+import { UntypedFormBuilder, NgForm, Validators, ReactiveFormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCartShopping, faXmark } from '@fortawesome/free-solid-svg-icons';
-import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 
 import { MealService } from 'src/app/service/meal.service';
 import { OrderService } from 'src/app/service/order.service';
@@ -31,13 +23,22 @@ import { ZonedTimePipe } from '../../pipe/zoned-time.pipe';
 import { SessionService } from '../../service/session.service';
 import { ErrorUtility } from '../../utility/error-utility';
 import { MapperUtility } from '../../utility/mapper-utility';
+import { OrderCustomerComponent } from '../order-customer/order-customer.component';
+import { OrderDishesComponent } from '../order-dishes/order-dishes.component';
 
 @Component({
 	selector: 'app-order-info',
 	templateUrl: './order-info.component.html',
 	styleUrls: ['./order-info.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [FaIconComponent, ReactiveFormsModule, NgbTooltip, FormsModule, CurrencyPipe, ZonedTimePipe],
+	imports: [
+		FaIconComponent,
+		ReactiveFormsModule,
+		CurrencyPipe,
+		ZonedTimePipe,
+		OrderCustomerComponent,
+		OrderDishesComponent,
+	],
 })
 export class OrderInfoComponent implements OnInit {
 	private session = inject(SessionService);
@@ -98,8 +99,6 @@ export class OrderInfoComponent implements OnInit {
 	isSuccessful = false;
 	faXmark = faXmark;
 	faCartShopping = faCartShopping;
-	selectedDishId!: string;
-	selectedDishAmount: number | null = null;
 	availableCities: string[] = [];
 	errors: Map<string, string> = new Map<string, string>();
 	tables!: number[];
@@ -247,60 +246,6 @@ export class OrderInfoComponent implements OnInit {
 				() => undefined,
 			);
 		}
-	}
-
-	removeDish(index: number, controls: Record<string, AbstractControl>) {
-		controls['orders'].value.splice(index, 1);
-		controls['orders'].setValue(controls['orders'].value);
-	}
-
-	addDish(controls: Record<string, AbstractControl>) {
-		this.errors.clear();
-
-		const typed = (this.selectedDishId ?? '').toString().trim();
-		const dish = this.dishes.find((el) => el.id.toString() === typed || el.name === typed);
-
-		if (!dish) {
-			this.errors.set('order', 'Nie znaleziono dania o podanej nazwie lub identyfikatorze.');
-		} else {
-			const restaurantId = this.session.chosenRestaurant();
-
-			this.loading = true;
-
-			const order = this.mapDishToOrder(dish);
-
-			this.mealService.validateOrder(restaurantId, order).subscribe(
-				() => {
-					this.loading = false;
-					controls['orders'].value.push({
-						dishId: order.dishId,
-						name: order.name,
-						amount: order.amount,
-						price: order.price,
-						isNew: true,
-					} as OrderInfo);
-					controls['orders'].setValue(controls['orders'].value);
-
-					this.selectedDishId = '';
-					this.selectedDishAmount = null;
-				},
-				(error) => {
-					this.errors = ErrorUtility.isRejection(error)
-						? new Map([['order', ErrorUtility.reason(error, 'Nie udało się dodać dania.')]])
-						: new Map<string, string>();
-					this.loading = false;
-				},
-			);
-		}
-	}
-
-	mapDishToOrder(dish: DishListView): Order {
-		return {
-			dishId: dish.id,
-			amount: this.selectedDishAmount,
-			name: dish.name,
-			price: dish.price * (this.selectedDishAmount ?? 0),
-		} as Order;
 	}
 
 	onRestaurantOrderFormSubmit() {

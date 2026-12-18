@@ -1,0 +1,97 @@
+@let errs = errors();
+
+<hr class="mt-0 mb-2 mb-md-4" />
+<h5>Zamówienie</h5>
+
+<div class="row m-0">
+	<table class="table table-striped table-hover text-center overflow-auto">
+		<thead>
+			<tr>
+				<th scope="col">ID</th>
+				<th scope="col">Nazwa</th>
+				<th scope="col">Ilość</th>
+				<th scope="col">Cena</th>
+				@if (removable()) {
+					<th scope="col">Opcje</th>
+				}
+			</tr>
+		</thead>
+		<tbody>
+			@for (order of f['orders'].value; track order; let i = $index) {
+				<tr>
+					<th scope="row">{{ order.dishId }}</th>
+					<td>{{ order.name }}</td>
+					<td>
+						{{ order.amount }}
+					</td>
+					<td>
+						{{ order.price | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}
+					</td>
+					@if (removable()) {
+						<td>
+							<button
+								type="button"
+								class="icon-button icon-button-row text-danger"
+								placement="top"
+								ngbTooltip="Usuń"
+								[attr.aria-label]="'Usuń: ' + order.name"
+								(click)="removeDish(i)"
+							>
+								<fa-icon [icon]="faXmark" />
+							</button>
+						</td>
+					}
+				</tr>
+			}
+		</tbody>
+	</table>
+	@if (form.submitted && f['orders'].errors) {
+		<div class="invalid-feedback d-block">
+			@if (f['orders'].errors['required']) {
+				<div>Lista zamówionych potraw nie może być pusta</div>
+			}
+		</div>
+	}
+	@if (errs.has('orders') && f['orders'].valid && f['orders'].pristine) {
+		<div class="invalid-feedback d-block">
+			{{ errs.get('orders') }}
+		</div>
+	}
+
+	@if (addable()) {
+		<div class="form-group mb-2 mb-md-4">
+			<div class="input-group">
+				<input
+					type="text"
+					placeholder="Wpisz nazwę posiłku"
+					[(ngModel)]="selectedDishId"
+					[ngModelOptions]="{ standalone: true }"
+					[class.is-invalid]="errs.has('order')"
+					class="form-control"
+					[attr.list]="listId()"
+				/>
+				<datalist [id]="listId()">
+					@for (dish of dishes(); track dish.id) {
+						<option [value]="dish.id">
+							{{ dish.name }}
+						</option>
+					}
+				</datalist>
+				<input
+					type="number"
+					placeholder="Wpisz ilość"
+					[(ngModel)]="selectedDishAmount"
+					[ngModelOptions]="{ standalone: true }"
+					[class.is-invalid]="errs.has('order')"
+					class="form-control"
+				/>
+				@if (errs.has('order')) {
+					<div class="invalid-feedback d-block">
+						{{ errs.get('order') }}
+					</div>
+				}
+				<button (click)="addDish()" class="btn btn-outline-grey" type="button">Dodaj</button>
+			</div>
+		</div>
+	}
+</div>
