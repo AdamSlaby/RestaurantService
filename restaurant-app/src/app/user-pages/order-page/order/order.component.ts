@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject, TemplateRef } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, TemplateRef } from '@angular/core';
 import { NavigationStart, Router, RouterOutlet } from '@angular/router';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -17,7 +17,6 @@ import { BasketComponent } from '../basket/basket.component';
 	selector: 'app-order',
 	templateUrl: './order.component.html',
 	styleUrls: ['./order.component.scss'],
-	changeDetection: ChangeDetectionStrategy.Eager,
 	imports: [HeaderComponent, TopicImageComponent, RouterOutlet, BasketComponent, FaIconComponent, FooterComponent],
 })
 export class OrderComponent implements OnInit, OnDestroy {

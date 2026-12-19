@@ -1,5 +1,5 @@
 import { CurrencyPipe, KeyValuePipe } from '@angular/common';
-import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 
@@ -14,7 +14,6 @@ import { BasketStore } from '../../../store/basket.store';
 	selector: 'app-basket',
 	templateUrl: './basket.component.html',
 	styleUrls: ['./basket.component.scss'],
-	changeDetection: ChangeDetectionStrategy.Eager,
 	imports: [FaIconComponent, RouterLink, CurrencyPipe, KeyValuePipe],
 })
 export class BasketComponent {

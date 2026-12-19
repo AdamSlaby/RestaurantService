@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -21,7 +21,6 @@ import { OrderFoodStore } from './order-food.store';
 	templateUrl: './order-food.component.html',
 	styleUrls: ['./order-food.component.scss'],
 	providers: [OrderFoodStore],
-	changeDetection: ChangeDetectionStrategy.Eager,
 	imports: [
 		NgbNav,
 		FaIconComponent,

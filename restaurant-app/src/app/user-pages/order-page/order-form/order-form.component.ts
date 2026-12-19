@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ChangeDetectionStrategy, inject, viewChild } from '@angular/core';
+import { AfterViewInit, Component, inject, viewChild } from '@angular/core';
 import { FormBuilder, FormGroupDirective, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
@@ -15,7 +15,6 @@ import { OrderFormStore } from './order-form.store';
 	templateUrl: './order-form.component.html',
 	styleUrls: ['./order-form.component.scss'],
 	providers: [OrderFormStore],
-	changeDetection: ChangeDetectionStrategy.Eager,
 	imports: [ReactiveFormsModule, FaIconComponent, RouterLink],
 })
 export class OrderFormComponent implements AfterViewInit {
