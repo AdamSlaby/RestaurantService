@@ -146,8 +146,10 @@ async removeItem(modal: NgbActiveModal): Promise<void> {
   emptying it for a new one); read the store inside, do the work in `untracked`.
 - A template reads each store signal once, at the top, with `@let` under the store's own
   name (`@let list = store.list();`), and plain store properties (`withProps`) directly
-  (`store.minimumOrder`). The `@let` lines draw `template/no-call-expression` warnings
-  (its allow-list is empty); that is expected until the owner decides the rule.
+  (`store.minimumOrder`). A template calls no method that computes something (a filter,
+  a lookup, a split into columns): that is a `withComputed` in the store. No lint rule
+  checks this (`template/no-call-expression` cannot tell a signal read from a method
+  call and is off), so it is checked in review.
 
 ## OnPush
 
