@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { AfterViewInit, Component, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 import { FooterComponent } from '../../common/footer/footer.component';
@@ -12,7 +12,6 @@ import { MenuPageStore } from './menu-page.store';
 	templateUrl: './menu.component.html',
 	styleUrls: ['./menu.component.scss'],
 	providers: [MenuPageStore],
-	changeDetection: ChangeDetectionStrategy.OnPush,
 	imports: [HeaderComponent, TopicImageComponent, DishListComponent, FooterComponent],
 })
 export class MenuComponent implements AfterViewInit {

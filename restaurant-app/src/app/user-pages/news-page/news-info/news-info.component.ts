@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { AfterViewInit, Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { AfterViewInit, Component, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { NewsInfoStore } from './news-info.store';
@@ -9,7 +9,6 @@ import { NewsInfoStore } from './news-info.store';
 	templateUrl: './news-info.component.html',
 	styleUrls: ['./news-info.component.scss'],
 	providers: [NewsInfoStore],
-	changeDetection: ChangeDetectionStrategy.OnPush,
 	imports: [RouterLink, DatePipe],
 })
 export class NewsInfoComponent implements AfterViewInit {

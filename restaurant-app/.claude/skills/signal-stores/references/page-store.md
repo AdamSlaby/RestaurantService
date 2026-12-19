@@ -120,7 +120,6 @@ The page component keeps only drafts, toggles and DOM state:
 	selector: 'app-items-page',
 	templateUrl: './items-page.component.html',
 	providers: [ItemsPageStore],
-	changeDetection: ChangeDetectionStrategy.OnPush,
 	imports: [/* ... */],
 })
 export class ItemsPageComponent {

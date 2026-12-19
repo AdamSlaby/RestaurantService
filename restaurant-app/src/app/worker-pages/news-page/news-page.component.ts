@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, ChangeDetectionStrategy, inject, TemplateRef, viewChildren } from '@angular/core';
+import { Component, inject, TemplateRef, viewChildren } from '@angular/core';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -27,7 +27,6 @@ import { NewsPageStore } from './news-page.store';
 	templateUrl: './news-page.component.html',
 	styleUrls: ['./news-page.component.scss'],
 	providers: [{ provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }, NewsPageStore],
-	changeDetection: ChangeDetectionStrategy.OnPush,
 	imports: [
 		ReactiveFormsModule,
 		FormsModule,

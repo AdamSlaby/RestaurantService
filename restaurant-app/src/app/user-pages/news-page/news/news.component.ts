@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
 import { FooterComponent } from '../../common/footer/footer.component';
@@ -9,7 +9,6 @@ import { TopicImageComponent } from '../../common/topic-image/topic-image.compon
 	selector: 'app-news',
 	templateUrl: './news.component.html',
 	styleUrls: ['./news.component.scss'],
-	changeDetection: ChangeDetectionStrategy.OnPush,
 	imports: [HeaderComponent, TopicImageComponent, RouterOutlet, FooterComponent],
 })
 export class NewsComponent {

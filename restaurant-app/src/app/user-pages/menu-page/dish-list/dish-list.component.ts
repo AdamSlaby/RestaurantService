@@ -1,5 +1,5 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, ChangeDetectionStrategy, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 import { Dish } from '../../../model/dish/dish';
 
@@ -7,7 +7,6 @@ import { Dish } from '../../../model/dish/dish';
 	selector: 'app-dish-list',
 	templateUrl: './dish-list.component.html',
 	styleUrls: ['./dish-list.component.scss'],
-	changeDetection: ChangeDetectionStrategy.OnPush,
 	imports: [CurrencyPipe],
 })
 export class DishListComponent {

@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, ChangeDetectionStrategy, inject, viewChild } from '@angular/core';
+import { Component, inject, viewChild } from '@angular/core';
 import { FormBuilder, FormGroupDirective, Validators, ReactiveFormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -18,7 +18,6 @@ import { ContactPageStore } from './contact-page.store';
 	templateUrl: './contact.component.html',
 	styleUrls: ['./contact.component.scss'],
 	providers: [ContactPageStore],
-	changeDetection: ChangeDetectionStrategy.OnPush,
 	imports: [
 		HeaderComponent,
 		TopicImageComponent,

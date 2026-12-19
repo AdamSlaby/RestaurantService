@@ -161,7 +161,9 @@ async removeItem(modal: NgbActiveModal): Promise<void> {
 
 ## OnPush
 
-A component gets `ChangeDetectionStrategy.OnPush` once everything its template reads is
+OnPush is Angular's default, so a component is OnPush when it has no `changeDetection` at
+all; never write `ChangeDetectionStrategy.OnPush`. A component still marked
+`ChangeDetectionStrategy.Eager` loses that line once everything its template reads is
 a signal, an input, or changed by an event in its own view. Before switching, list every
 write that happens outside such an event (subscriptions, timers, `FileReader`, promise
 continuations) and make each one a signal or a store change. An OnPush parent stops

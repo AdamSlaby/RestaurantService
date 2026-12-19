@@ -1,15 +1,4 @@
-import {
-	Component,
-	ElementRef,
-	ChangeDetectionStrategy,
-	effect,
-	inject,
-	input,
-	output,
-	signal,
-	untracked,
-	viewChild,
-} from '@angular/core';
+import { Component, ElementRef, effect, inject, input, output, signal, untracked, viewChild } from '@angular/core';
 import { FormBuilder, FormGroupDirective, Validators, ReactiveFormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -22,7 +11,6 @@ import { NewsFormStore } from './news-form.store';
 	templateUrl: './news-form.component.html',
 	styleUrls: ['./news-form.component.scss'],
 	providers: [NewsFormStore],
-	changeDetection: ChangeDetectionStrategy.OnPush,
 	imports: [FaIconComponent, ReactiveFormsModule],
 })
 export class NewsFormComponent {
