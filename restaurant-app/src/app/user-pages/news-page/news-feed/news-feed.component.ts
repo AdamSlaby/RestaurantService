@@ -9,7 +9,7 @@ import { NewsFeedStore } from './news-feed.store';
 	templateUrl: './news-feed.component.html',
 	styleUrls: ['./news-feed.component.scss'],
 	providers: [NewsFeedStore],
-	changeDetection: ChangeDetectionStrategy.Eager,
+	changeDetection: ChangeDetectionStrategy.OnPush,
 	imports: [RouterLink, DatePipe],
 })
 export class NewsFeedComponent {

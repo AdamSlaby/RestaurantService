@@ -9,7 +9,7 @@ import { NewsInfoStore } from './news-info.store';
 	templateUrl: './news-info.component.html',
 	styleUrls: ['./news-info.component.scss'],
 	providers: [NewsInfoStore],
-	changeDetection: ChangeDetectionStrategy.Eager,
+	changeDetection: ChangeDetectionStrategy.OnPush,
 	imports: [RouterLink, DatePipe],
 })
 export class NewsInfoComponent implements AfterViewInit {

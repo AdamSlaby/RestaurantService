@@ -9,7 +9,7 @@ import { TopicImageComponent } from '../../common/topic-image/topic-image.compon
 	selector: 'app-news',
 	templateUrl: './news.component.html',
 	styleUrls: ['./news.component.scss'],
-	changeDetection: ChangeDetectionStrategy.Eager,
+	changeDetection: ChangeDetectionStrategy.OnPush,
 	imports: [HeaderComponent, TopicImageComponent, RouterOutlet, FooterComponent],
 })
 export class NewsComponent {
