@@ -7,7 +7,7 @@ import { Dish } from '../../../model/dish/dish';
 	selector: 'app-dish-list',
 	templateUrl: './dish-list.component.html',
 	styleUrls: ['./dish-list.component.scss'],
-	changeDetection: ChangeDetectionStrategy.Eager,
+	changeDetection: ChangeDetectionStrategy.OnPush,
 	imports: [CurrencyPipe],
 })
 export class DishListComponent {

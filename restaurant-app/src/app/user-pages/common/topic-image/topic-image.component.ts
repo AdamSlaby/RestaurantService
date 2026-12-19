@@ -4,7 +4,7 @@ import { Component, ChangeDetectionStrategy, input } from '@angular/core';
 	selector: 'app-topic-image',
 	templateUrl: './topic-image.component.html',
 	styleUrls: ['./topic-image.component.scss'],
-	changeDetection: ChangeDetectionStrategy.Eager,
+	changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TopicImageComponent {
 	readonly urlImage = input.required<string>();

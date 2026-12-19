@@ -1,3 +1,4 @@
+@let info = store.info();
 <footer class="container-fluid" id="footer">
 	<div class="row" style="background-color: #333333">
 		<div class="col-xl-2 offset-xl-3 me-lg-5">
@@ -8,10 +9,10 @@
 				Cras pharetra mauris tortor, nec egestas massa bibendum vitae.
 			</p>
 		</div>
-		@if (restaurantInfo) {
+		@if (info) {
 			<div class="col-xl-2 me-lg-5">
 				<span class="d-flex text-uppercase text-light pt-4 mb-3" style="font-size: 18px">godziny otwarcia</span>
-				@for (hour of restaurantInfo.openingHours; track hour.hourId) {
+				@for (hour of info.openingHours; track hour.hourId) {
 					<div class="d-inline-block text-black text-capitalize">{{ hour.weekDayNr | day }}</div>
 					<div class="d-inline-block text-white float-end me-5">
 						{{ hour.fromHour | date: 'HH:mm' }} -
@@ -21,30 +22,30 @@
 				}
 			</div>
 		}
-		@if (restaurantInfo) {
+		@if (info) {
 			<div class="col-xl-2 pb-3">
 				<span class="d-flex text-uppercase text-light pt-4 mb-3" style="font-size: 18px">kontakt</span>
 				<div class="text-black text-capitalize mb-1">adres</div>
 				<div class="text-white text-capitalize mb-1">
 					<fa-icon class="pe-1" [icon]="faLocationDot" />
-					ul. {{ restaurantInfo.address.street }} {{ restaurantInfo.address.houseNr }}
-					@if (restaurantInfo.address.flatNr.length > 0) {
-						/ {{ restaurantInfo.address.flatNr }}
+					ul. {{ info.address.street }} {{ info.address.houseNr }}
+					@if (info.address.flatNr.length > 0) {
+						/ {{ info.address.flatNr }}
 					}
 				</div>
 				<div class="text-white text-capitalize mb-1">
 					<fa-icon class="pe-1" [icon]="faCity" />
-					{{ restaurantInfo.address.postcode }} {{ restaurantInfo.address.city }}
+					{{ info.address.postcode }} {{ info.address.city }}
 				</div>
 				<div class="text-black text-capitalize mb-1">telefon</div>
 				<div class="text-white mb-1">
 					<fa-icon class="pe-1" [icon]="faPhone" />
-					{{ restaurantInfo.phoneNr | phone: 'PL' }}
+					{{ info.phoneNr | phone: 'PL' }}
 				</div>
 				<div class="text-black text-capitalize mb-1">email</div>
 				<div class="text-white mb-1">
 					<fa-icon class="pe-1" [icon]="faEnvelope" />
-					{{ restaurantInfo.email }}
+					{{ info.email }}
 				</div>
 			</div>
 		}

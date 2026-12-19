@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectorRef, Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { AfterViewInit, Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 import { FooterComponent } from '../../common/footer/footer.component';
@@ -12,13 +12,12 @@ import { MenuPageStore } from './menu-page.store';
 	templateUrl: './menu.component.html',
 	styleUrls: ['./menu.component.scss'],
 	providers: [MenuPageStore],
-	changeDetection: ChangeDetectionStrategy.Eager,
+	changeDetection: ChangeDetectionStrategy.OnPush,
 	imports: [HeaderComponent, TopicImageComponent, DishListComponent, FooterComponent],
 })
 export class MenuComponent implements AfterViewInit {
 	protected readonly store = inject(MenuPageStore);
 	private route = inject(ActivatedRoute);
-	private cd = inject(ChangeDetectorRef);
 
 	soupImg = 'assets/soup-image.jpg';
 	mainDishImg = 'assets/main_dish_image.jpg';
@@ -26,7 +25,7 @@ export class MenuComponent implements AfterViewInit {
 	saladImg = 'assets/salad-image.jpg';
 	dessertImg = 'assets/dessert_image.jpg';
 	beverageImg = 'assets/beverage-picture.jpg';
-	activeFragment!: string;
+	readonly activeFragment = signal<string | null>(null);
 
 	ngAfterViewInit() {
 		this.route.fragment.subscribe((fragment) => {
@@ -35,7 +34,7 @@ export class MenuComponent implements AfterViewInit {
 			setTimeout(() => {
 				if (element && fragment) {
 					element.scrollIntoView();
-					this.activeFragment = fragment;
+					this.activeFragment.set(fragment);
 				}
 			}, 100);
 		});
@@ -50,8 +49,7 @@ export class MenuComponent implements AfterViewInit {
 				window.scrollY >= window.scrollY + image.getBoundingClientRect().top &&
 				window.scrollY < window.scrollY + content.getBoundingClientRect().bottom
 			) {
-				this.activeFragment = fragment;
-				this.cd.detectChanges();
+				this.activeFragment.set(fragment);
 			}
 		}
 	}

@@ -4,6 +4,7 @@
 @let salads = store.salads();
 @let desserts = store.desserts();
 @let beverages = store.beverages();
+@let active = activeFragment();
 <app-header />
 <section class="container-fluid">
 	<app-topic-image id="soup" [urlImage]="soupImg" [minHeight]="600" content="Zupy" />
@@ -67,8 +68,8 @@
 			id="soupLink"
 			class="btn btn-outline-grey p-2 position-fixed"
 			aria-label="Zupy"
-			[class.active]="activeFragment === 'soup'"
-			[attr.aria-current]="activeFragment === 'soup' ? 'true' : null"
+			[class.active]="active === 'soup'"
+			[attr.aria-current]="active === 'soup' ? 'true' : null"
 			(click)="scrollToSection('soup')"
 			style="top: 41vh; right: 30px"
 		></button>
@@ -77,8 +78,8 @@
 			id="mainDishLink"
 			class="btn p-2 position-fixed"
 			aria-label="Dania główne"
-			[class.active]="activeFragment === 'main-dish'"
-			[attr.aria-current]="activeFragment === 'main-dish' ? 'true' : null"
+			[class.active]="active === 'main-dish'"
+			[attr.aria-current]="active === 'main-dish' ? 'true' : null"
 			(click)="scrollToSection('main-dish')"
 			style="top: 44vh; right: 30px"
 		></button>
@@ -87,8 +88,8 @@
 			id="fishLink"
 			class="btn p-2 position-fixed"
 			aria-label="Ryby"
-			[class.active]="activeFragment === 'fish'"
-			[attr.aria-current]="activeFragment === 'fish' ? 'true' : null"
+			[class.active]="active === 'fish'"
+			[attr.aria-current]="active === 'fish' ? 'true' : null"
 			(click)="scrollToSection('fish')"
 			style="top: 47vh; right: 30px"
 		></button>
@@ -97,8 +98,8 @@
 			id="saladLink"
 			class="btn p-2 position-fixed"
 			aria-label="Sałatki"
-			[class.active]="activeFragment === 'salad'"
-			[attr.aria-current]="activeFragment === 'salad' ? 'true' : null"
+			[class.active]="active === 'salad'"
+			[attr.aria-current]="active === 'salad' ? 'true' : null"
 			(click)="scrollToSection('salad')"
 			style="top: 50vh; right: 30px"
 		></button>
@@ -107,8 +108,8 @@
 			id="dessertLink"
 			class="btn p-2 position-fixed"
 			aria-label="Desery"
-			[class.active]="activeFragment === 'dessert'"
-			[attr.aria-current]="activeFragment === 'dessert' ? 'true' : null"
+			[class.active]="active === 'dessert'"
+			[attr.aria-current]="active === 'dessert' ? 'true' : null"
 			(click)="scrollToSection('dessert')"
 			style="top: 53vh; right: 30px"
 		></button>
@@ -117,8 +118,8 @@
 			id="beverageLink"
 			class="btn p-2 position-fixed"
 			aria-label="Napoje"
-			[class.active]="activeFragment === 'beverage'"
-			[attr.aria-current]="activeFragment === 'beverage' ? 'true' : null"
+			[class.active]="active === 'beverage'"
+			[attr.aria-current]="active === 'beverage' ? 'true' : null"
 			(click)="scrollToSection('beverage')"
 			style="top: 56vh; right: 30px"
 		></button>
