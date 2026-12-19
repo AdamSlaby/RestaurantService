@@ -1,5 +1,7 @@
 package pl.restaurant.time.autoconfigure;
 
+import jakarta.validation.Validator;
+import jakarta.validation.constraints.Future;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
@@ -10,6 +12,7 @@ import pl.restaurant.time.BusinessTime;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 
@@ -51,6 +54,18 @@ class TimeAutoConfigurationTest {
             assertThat(context.getBean(Clock.class)).isSameAs(FixedClock.CLOCK);
             assertThat(context.getBean(BusinessTime.class).now()).isEqualTo(Instant.parse("2026-12-18T17:30:00Z"));
         });
+    }
+
+    @Test
+    void validatesFutureDatesAgainstTheRestaurantsClock() {
+        runner.withPropertyValues("app.time.zone=Europe/Warsaw").withUserConfiguration(FixedClock.class).run(context -> {
+            Validator validator = context.getBean(Validator.class);
+            assertThat(validator.validate(new Booking(LocalDateTime.parse("2026-12-18T19:00:00")))).isEmpty();
+            assertThat(validator.validate(new Booking(LocalDateTime.parse("2026-12-18T18:00:00")))).hasSize(1);
+        });
+    }
+
+    record Booking(@Future LocalDateTime slot) {
     }
 
     @Configuration(proxyBeanMethods = false)
