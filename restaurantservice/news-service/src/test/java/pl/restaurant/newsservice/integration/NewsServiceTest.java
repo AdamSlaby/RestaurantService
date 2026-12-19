@@ -20,6 +20,7 @@ import pl.restaurant.newsservice.business.service.EmployeeServiceClient;
 import pl.restaurant.newsservice.business.service.NewsService;
 import pl.restaurant.newsservice.data.entity.NewsEntity;
 import pl.restaurant.newsservice.data.repository.NewsRepo;
+import pl.restaurant.time.BusinessTime;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -29,7 +30,6 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
@@ -50,6 +50,9 @@ public class NewsServiceTest {
 
     @Autowired
     private FileStoragePolicy fileStoragePolicy;
+
+    @Autowired
+    private BusinessTime businessTime;
 
     @Autowired
     private NewsRepo newsRepo;
@@ -80,7 +83,7 @@ public class NewsServiceTest {
         assertThat(newsEntity.getEmployeeId()).isEqualTo(1L);
         assertThat(newsEntity.getImageKey()).matches("[0-9a-f-]{36}\\.jpg");
         assertThat(storedFiles()).containsExactly(stored(newsEntity));
-        assertThat(newsEntity.getPublishedDate()).isEqualTo(LocalDate.now());
+        assertThat(newsEntity.getPublishedDate()).isEqualTo(businessTime.today());
     }
 
     @Test

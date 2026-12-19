@@ -27,11 +27,11 @@ import pl.restaurant.newsservice.business.exception.InvalidImageSizeException;
 import pl.restaurant.newsservice.business.exception.NewsNotFoundException;
 import pl.restaurant.newsservice.data.entity.NewsEntity;
 import pl.restaurant.newsservice.data.repository.NewsRepo;
+import pl.restaurant.time.BusinessTime;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.transaction.annotation.Transactional;
 import java.io.IOException;
-import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -44,13 +44,15 @@ public class NewsServiceImpl implements NewsService {
     private final EmployeeServiceClient serviceClient;
     private final ImageStore imageStore;
     private final FileStoragePolicy fileStoragePolicy;
+    private final BusinessTime businessTime;
 
     public NewsServiceImpl(NewsRepo newsRepo, EmployeeServiceClient serviceClient, ImageStore imageStore,
-                           FileStoragePolicy fileStoragePolicy) {
+                           FileStoragePolicy fileStoragePolicy, BusinessTime businessTime) {
         this.newsRepo = newsRepo;
         this.serviceClient = serviceClient;
         this.imageStore = imageStore;
         this.fileStoragePolicy = fileStoragePolicy;
+        this.businessTime = businessTime;
     }
 
     @Override
@@ -106,7 +108,7 @@ public class NewsServiceImpl implements NewsService {
                 .title(news.getTitle())
                 .content(news.getContent())
                 .imageKey(imageKey)
-                .publishedDate(LocalDate.now())
+                .publishedDate(businessTime.today())
                 .build());
     }
 
