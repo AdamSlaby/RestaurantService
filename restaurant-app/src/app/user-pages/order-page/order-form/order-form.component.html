@@ -1,3 +1,7 @@
+@let cities = store.cities();
+@let errors = store.errors();
+@let paymentError = store.paymentError();
+@let acceptedOrderId = store.acceptedOrderId();
 <h2 id="orderForm" class="text-center mb-4">Formularz zamówienia</h2>
 <form class="px-2" [formGroup]="orderForm" #form="ngForm" (ngSubmit)="!orderForm.invalid && onSubmit()">
 	<h5>Dane klienta</h5>
@@ -124,7 +128,7 @@
 			formControlName="city"
 		>
 			<option [selected]="f['city'].value === ''" ngValue="">Wybierz miasto</option>
-			@for (city of availableCities; track city) {
+			@for (city of cities; track city) {
 				<option [ngValue]="city">{{ city }}</option>
 			}
 		</select>

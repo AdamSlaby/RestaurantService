@@ -1,63 +1,34 @@
-import { HttpErrorResponse } from '@angular/common/http';
-import { AfterViewInit, Component, OnInit, ChangeDetectionStrategy, inject, viewChild } from '@angular/core';
-import { UntypedFormBuilder, FormGroupDirective, Validators, ReactiveFormsModule } from '@angular/forms';
+import { AfterViewInit, Component, ChangeDetectionStrategy, inject, viewChild } from '@angular/core';
+import { FormBuilder, FormGroupDirective, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faPaypal } from '@fortawesome/free-brands-svg-icons';
 import { faCreditCard, faMoneyBill1Wave } from '@fortawesome/free-solid-svg-icons';
 
-import { OrderService } from 'src/app/service/order.service';
-import { PaymentService } from 'src/app/service/payment.service';
-import { RestaurantService } from 'src/app/service/restaurant.service';
-
-import { OnlineOrder } from '../../../model/order/online-order';
-import { Order } from '../../../model/order/order';
 import { PaymentMethod } from '../../../model/payment-method';
 import { RegexPattern } from '../../../model/regex-pattern';
-import { PageNavigation } from '../../../service/page-navigation';
-import { BasketStore } from '../../../store/basket.store';
-import { ErrorUtility } from '../../../utility/error-utility';
-
-const FORM_FIELDS_BY_BACKEND_FIELD: Record<string, string> = {
-	phoneNr: 'phoneNumber',
-	'address.city': 'city',
-	'address.street': 'street',
-	'address.houseNr': 'houseNr',
-	'address.flatNr': 'flatNr',
-	'address.postcode': 'postcode',
-};
-
-const PAYMENT_ERROR = 'Nie udało się przejść do płatności. Spróbuj ponownie.';
+import { OrderFormStore } from './order-form.store';
 
 @Component({
 	selector: 'app-order-form',
 	templateUrl: './order-form.component.html',
 	styleUrls: ['./order-form.component.scss'],
+	providers: [OrderFormStore],
 	changeDetection: ChangeDetectionStrategy.Eager,
 	imports: [ReactiveFormsModule, FaIconComponent, RouterLink],
 })
-export class OrderFormComponent implements OnInit, AfterViewInit {
-	private fb = inject(UntypedFormBuilder);
+export class OrderFormComponent implements AfterViewInit {
+	protected readonly store = inject(OrderFormStore);
+	private fb = inject(FormBuilder);
 	private route = inject(ActivatedRoute);
-	private basketStore = inject(BasketStore);
-	private orderService = inject(OrderService);
-	private restaurantService = inject(RestaurantService);
-	private paymentService = inject(PaymentService);
-	private pageNavigation = inject(PageNavigation);
 
-	errors: Map<string, string> = new Map<string, string>();
-	paymentError: string | null = null;
-	acceptedOrderId: number | null = null;
 	readonly formDirective = viewChild.required(FormGroupDirective);
 	faMoneyBill1Wave = faMoneyBill1Wave;
 	payment = PaymentMethod;
 	faCreditCard = faCreditCard;
 	faPaypal = faPaypal;
-	loading = false;
-	isSuccessful = true;
-	availableCities: string[] = [];
-	orderForm = this.fb.group({
+	orderForm = this.fb.nonNullable.group({
 		firstName: ['', [Validators.required, Validators.pattern(RegexPattern.NAME)]],
 		surname: ['', [Validators.required, Validators.pattern(RegexPattern.SURNAME)]],
 		email: ['', [Validators.required, Validators.email]],
@@ -67,21 +38,9 @@ export class OrderFormComponent implements OnInit, AfterViewInit {
 		houseNr: ['', [Validators.required, Validators.pattern(RegexPattern.HOUSE_NR)]],
 		flatNr: ['', [Validators.required, Validators.pattern(RegexPattern.FLAT_NR)]],
 		postcode: ['', [Validators.required, Validators.pattern(RegexPattern.POSTCODE)]],
-		floor: [''],
-		paymentMethod: [this.payment.PAYPAL, [Validators.required]],
+		floor: this.fb.nonNullable.control<number | '' | null>(''),
+		paymentMethod: [PaymentMethod.PAYPAL, [Validators.required]],
 	});
-
-	ngOnInit(): void {
-		const restaurantId = sessionStorage.getItem('restaurantId');
-
-		this.restaurantService.getRestaurantShortInfo(restaurantId).subscribe(
-			(data) => {
-				this.availableCities = [];
-				this.availableCities.push(data.city);
-			},
-			() => undefined,
-		);
-	}
 
 	ngAfterViewInit() {
 		this.route.fragment.subscribe(() => {
@@ -99,97 +58,23 @@ export class OrderFormComponent implements OnInit, AfterViewInit {
 		return this.orderForm.controls;
 	}
 
-	onSubmit() {
-		this.errors.clear();
-		this.paymentError = null;
-		this.acceptedOrderId = null;
-		this.loading = true;
-
-		const orders: Order[] = [];
-
-		this.basketStore.basket().forEach((el) => orders.push(el));
-
-		const onlineOrder: OnlineOrder = {
-			name: this.orderForm.get('firstName')?.value,
-			surname: this.orderForm.get('surname')?.value,
-			email: this.orderForm.get('email')?.value,
-			phoneNr: this.orderForm.get('phoneNumber')?.value,
-			floor: this.orderForm.get('floor')?.value,
-			paymentMethod: this.orderForm.get('paymentMethod')?.value,
-			restaurantId: sessionStorage.getItem('restaurantId'),
-			address: {
-				city: this.orderForm.get('city')?.value,
-				street: this.orderForm.get('street')?.value,
-				houseNr: this.orderForm.get('houseNr')?.value,
-				flatNr: this.orderForm.get('flatNr')?.value,
-				postcode: this.orderForm.get('postcode')?.value,
-			},
-			orders: orders,
-		};
-
-		this.loading = true;
-		this.orderService.reserveOrder(onlineOrder).subscribe(
-			(data) => {
-				this.loading = false;
-				this.isSuccessful = true;
-
-				if (onlineOrder.paymentMethod === PaymentMethod.PAYPAL) {
-					this.paymentService.payPayPal(data).subscribe(
-						(link) => {
-							this.pageNavigation.assign(link);
-						},
-						(error) => {
-							this.paymentError = this.paymentErrorMessage(error);
-						},
-					);
-				} else if (onlineOrder.paymentMethod === PaymentMethod.PAYU) {
-					this.paymentService.payPayU(data).subscribe(
-						(link) => {
-							this.pageNavigation.assign(link);
-						},
-						(error) => {
-							this.paymentError = this.paymentErrorMessage(error);
-						},
-					);
-				} else {
-					this.acceptedOrderId = data;
-					this.basketStore.empty();
-					this.formDirective().resetForm({
-						firstName: '',
-						surname: '',
-						email: '',
-						phoneNumber: '',
-						city: '',
-						street: '',
-						houseNr: '',
-						flatNr: '',
-						postcode: '',
-						floor: '',
-						paymentMethod: this.payment.PAYPAL,
-					});
-				}
-			},
-			(error) => {
-				this.errors = ErrorUtility.fieldErrors(error, FORM_FIELDS_BY_BACKEND_FIELD);
-				this.orderForm.markAsPristine();
-				this.loading = false;
-				this.isSuccessful = false;
-			},
-		);
-	}
-
-	private paymentErrorMessage(error: HttpErrorResponse): string | null {
-		if (!ErrorUtility.isRejection(error)) {
-			return null;
-		}
-
-		try {
-			const body = typeof error.error === 'string' ? JSON.parse(error.error) : error.error;
-			const message = body ? Object.values(body)[0] : undefined;
-
-			return typeof message === 'string' ? message : PAYMENT_ERROR;
-		} catch {
-			return PAYMENT_ERROR;
+	async onSubmit(): Promise<void> {
+		if (await this.store.place(this.orderForm.getRawValue())) {
+			this.formDirective().resetForm({
+				firstName: '',
+				surname: '',
+				email: '',
+				phoneNumber: '',
+				city: '',
+				street: '',
+				houseNr: '',
+				flatNr: '',
+				postcode: '',
+				floor: '',
+				paymentMethod: PaymentMethod.PAYPAL,
+			});
+		} else {
+			this.orderForm.markAsPristine();
 		}
 	}
 }
