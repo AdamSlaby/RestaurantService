@@ -30,6 +30,8 @@ eureka:
 app:
   keycloak:
     client-id: menu-service
+  time:
+    zone: Europe/Warsaw
   file-storage:
     max-size: 5000000B
     allowed-types:

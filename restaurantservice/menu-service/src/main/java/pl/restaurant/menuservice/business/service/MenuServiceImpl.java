@@ -15,8 +15,8 @@ import pl.restaurant.menuservice.data.entity.MealEntity;
 import pl.restaurant.menuservice.data.entity.MenuEntity;
 import pl.restaurant.menuservice.data.repository.MealRepo;
 import pl.restaurant.menuservice.data.repository.MenuRepo;
+import pl.restaurant.time.BusinessTime;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -30,6 +30,7 @@ public class MenuServiceImpl implements MenuService {
     private MenuRepo menuRepo;
     private MealRepo mealRepo;
     private FileStoragePolicy fileStoragePolicy;
+    private BusinessTime businessTime;
 
     @Override
     public List<Dish> getDishesFromMenu() {
@@ -98,6 +99,6 @@ public class MenuServiceImpl implements MenuService {
     }
 
     public String getCurrentSeason() {
-        return SEASONS[LocalDate.now().getMonth().getValue() - 1];
+        return SEASONS[businessTime.today().getMonthValue() - 1];
     }
 }
