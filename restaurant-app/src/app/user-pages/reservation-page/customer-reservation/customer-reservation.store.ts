@@ -5,6 +5,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { Reservation } from '../../../model/reservation/reservation';
 import { ReservationService } from '../../../service/reservation.service';
+import { VisitorStore } from '../../../store/visitor.store';
 import { ErrorUtility } from '../../../utility/error-utility';
 
 /** What the customer filled in on the reservation form. */
@@ -38,11 +39,11 @@ export const CustomerReservationStore = signalStore(
 		date: sessionStorage.getItem('date') ?? new Date().toUTCString(),
 		tables: tablesFromSession(),
 	})),
-	withMethods((store, reservationService = inject(ReservationService)) => ({
+	withMethods((store, reservationService = inject(ReservationService), visitor = inject(VisitorStore)) => ({
 		/** Sends the reservation; false, with the backend's reasons in `errors`, when it fails. */
 		send(draft: CustomerDraft): Promise<boolean> {
 			const reservation: Reservation = {
-				restaurantId: sessionStorage.getItem('restaurantId'),
+				restaurantId: visitor.restaurantId(),
 				name: draft.firstName,
 				surname: draft.surname,
 				email: draft.email,

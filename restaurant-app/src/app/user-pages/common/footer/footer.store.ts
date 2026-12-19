@@ -6,6 +6,7 @@ import { catchError, EMPTY, pipe, switchMap, tap } from 'rxjs';
 
 import { RestaurantInfo } from '../../../model/restaurant/restaurant-info';
 import { RestaurantService } from '../../../service/restaurant.service';
+import { VisitorStore } from '../../../store/visitor.store';
 
 interface FooterState {
 	info: RestaurantInfo | null;
@@ -25,11 +26,11 @@ function withDates(info: RestaurantInfo): RestaurantInfo {
 /** The public pages' footer: the chosen restaurant's address, contact and opening hours. */
 export const FooterStore = signalStore(
 	withState<FooterState>({ info: null }),
-	withMethods((store, restaurantService = inject(RestaurantService)) => ({
+	withMethods((store, restaurantService = inject(RestaurantService), visitor = inject(VisitorStore)) => ({
 		load: rxMethod<void>(
 			pipe(
 				switchMap(() =>
-					restaurantService.getRestaurantInfo(sessionStorage.getItem('restaurantId')).pipe(
+					restaurantService.getRestaurantInfo(visitor.restaurantId()).pipe(
 						tap((info) => patchState(store, { info: withDates(info) })),
 						catchError(() => EMPTY),
 					),

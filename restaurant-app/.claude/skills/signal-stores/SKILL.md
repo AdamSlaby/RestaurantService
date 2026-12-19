@@ -30,6 +30,18 @@ or raise it with the owner.
 A page or child store is created with its component and destroyed with it, so it starts
 clean every time the page opens. Components never hold shared state themselves.
 
+## Browser storage
+
+- Only a shared store touches `localStorage` or `sessionStorage`. No component, page
+  store, guard or service calls them. Each stored value belongs to one shared store, which
+  reads it once when it is created, writes it on every change and keeps the key and the
+  parsing to itself; everything else reads the store's signal.
+- Store only what should survive a reload: the employee's login (`localStorage`, shared
+  by the tabs, followed across them with the `storage` event) and the visitor's chosen
+  restaurant (`sessionStorage`, one tab).
+- A draft that several routed steps share (a booking made in two steps) is not stored: it
+  lives in memory in a store the steps share, and is cleared when the flow is finished.
+
 ## What goes where
 
 The store holds:

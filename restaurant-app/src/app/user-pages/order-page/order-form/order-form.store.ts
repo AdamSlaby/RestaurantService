@@ -12,6 +12,7 @@ import { PageNavigation } from '../../../service/page-navigation';
 import { PaymentService } from '../../../service/payment.service';
 import { RestaurantService } from '../../../service/restaurant.service';
 import { BasketStore } from '../../../store/basket.store';
+import { VisitorStore } from '../../../store/visitor.store';
 import { ErrorUtility } from '../../../utility/error-utility';
 
 const FORM_FIELDS_BY_BACKEND_FIELD: Record<string, string> = {
@@ -73,7 +74,7 @@ function paymentPage(service: PaymentService, orderId: number, method: PaymentMe
 }
 
 /** The order the backend reserves: the customer, the delivery address and the basket's dishes. */
-function onlineOrder(draft: OrderDraft, orders: Order[]): OnlineOrder {
+function onlineOrder(draft: OrderDraft, orders: Order[], restaurantId: string | null): OnlineOrder {
 	return {
 		name: draft.firstName,
 		surname: draft.surname,
@@ -81,7 +82,7 @@ function onlineOrder(draft: OrderDraft, orders: Order[]): OnlineOrder {
 		phoneNr: draft.phoneNumber,
 		floor: draft.floor,
 		paymentMethod: draft.paymentMethod,
-		restaurantId: sessionStorage.getItem('restaurantId'),
+		restaurantId,
 		address: {
 			city: draft.city,
 			street: draft.street,
@@ -102,6 +103,7 @@ export const OrderFormStore = signalStore(
 		const paymentService = inject(PaymentService);
 		const pageNavigation = inject(PageNavigation);
 		const basket = inject(BasketStore);
+		const visitor = inject(VisitorStore);
 		const pay = (orderId: number, method: PaymentMethod): Promise<boolean> =>
 			firstValueFrom(paymentPage(paymentService, orderId, method)).then(
 				(link) => {
@@ -127,7 +129,7 @@ export const OrderFormStore = signalStore(
 			loadCities: rxMethod<void>(
 				pipe(
 					switchMap(() =>
-						restaurantService.getRestaurantShortInfo(sessionStorage.getItem('restaurantId')).pipe(
+						restaurantService.getRestaurantShortInfo(visitor.restaurantId()).pipe(
 							tap((info) => patchState(store, { cities: [info.city] })),
 							catchError(() => EMPTY),
 						),
@@ -139,7 +141,7 @@ export const OrderFormStore = signalStore(
 			 * accepted to be paid on delivery (the basket is emptied); false otherwise, with the reasons in state.
 			 */
 			place(draft: OrderDraft): Promise<boolean> {
-				const order = onlineOrder(draft, [...basket.basket().values()]);
+				const order = onlineOrder(draft, [...basket.basket().values()], visitor.restaurantId());
 
 				patchState(store, { errors: new Map<string, string>(), paymentError: null, acceptedOrderId: null });
 

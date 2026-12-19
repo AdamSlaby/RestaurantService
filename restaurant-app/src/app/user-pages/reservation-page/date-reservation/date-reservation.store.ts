@@ -7,6 +7,7 @@ import { catchError, EMPTY, pipe, switchMap, tap } from 'rxjs';
 
 import { AvailableHour } from '../../../model/reservation/available-hours';
 import { ReservationService } from '../../../service/reservation.service';
+import { VisitorStore } from '../../../store/visitor.store';
 import { DateUtility } from '../../../utility/date-utility';
 
 /** The largest party chosen with a button; larger ones are picked from the group list. */
@@ -53,11 +54,11 @@ export const DateReservationStore = signalStore(
 	withComputed(({ guests, groupGuests }) => ({
 		people: computed(() => guests() ?? groupGuests()),
 	})),
-	withMethods((store, reservationService = inject(ReservationService)) => {
+	withMethods((store, reservationService = inject(ReservationService), visitor = inject(VisitorStore)) => {
 		const loadHours = rxMethod<HoursRequest>(
 			pipe(
 				switchMap(({ moment, people }) =>
-					reservationService.getAvailableHours(moment, people, sessionStorage.getItem('restaurantId')).pipe(
+					reservationService.getAvailableHours(moment, people, visitor.restaurantId()).pipe(
 						tap((hours) =>
 							patchState(store, { hours: hours.map((hour) => ({ ...hour, hour: new Date(hour.hour) })) }),
 						),
