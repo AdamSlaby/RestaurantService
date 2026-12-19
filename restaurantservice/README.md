@@ -22,7 +22,7 @@ set -a; . ./.env; set +a
 
 ## Local infrastructure
 
-`compose.yaml` runs MySQL (the six service databases and `keycloakdb`, each with its own user from `.env`) and Keycloak 26.
+`compose.yaml` runs MySQL (the six service databases and `keycloakdb`, each with its own user from `.env`) and Keycloak 26. It also runs PostgreSQL 18, which replaces MySQL service by service during the move to PostgreSQL: one database `restaurant` with a schema per service (`news`, `restaurant`, `employee`, `menu`, `supply`, `orders`), each owned by that service's role (the same `*_DB_USERNAME` and `*_DB_PASSWORD` as for MySQL), which can reach no other schema; and a database `keycloak` for Keycloak, owned by the role in `KEYCLOAK_DB_USERNAME`. The superuser's password is `POSTGRES_PASSWORD`; `POSTGRES_PORT` (default 5432) is the local port.
 
 First start, with an empty MySQL volume:
 
@@ -56,7 +56,7 @@ Later starts:
 docker compose up -d
 ```
 
-The init script creates the databases and users only on an empty volume. After changing a database user or password in `.env`, recreate the volume with `docker compose down -v` and restore Keycloak again.
+The init scripts create the databases, schemas and users only on an empty volume. After changing a database user or password in `.env`, recreate the volumes with `docker compose down -v` and restore Keycloak again.
 
 ## Start order
 
