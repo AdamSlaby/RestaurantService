@@ -18,7 +18,7 @@ import { ContactPageStore } from './contact-page.store';
 	templateUrl: './contact.component.html',
 	styleUrls: ['./contact.component.scss'],
 	providers: [ContactPageStore],
-	changeDetection: ChangeDetectionStrategy.Eager,
+	changeDetection: ChangeDetectionStrategy.OnPush,
 	imports: [
 		HeaderComponent,
 		TopicImageComponent,
