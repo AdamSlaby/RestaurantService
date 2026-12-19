@@ -35,6 +35,8 @@ export interface RenderAppOptions {
 	viewportWidth?: number;
 	/** "Today" for ng-bootstrap's calendar (datepickers); by default the real date. */
 	today?: NgbDateStruct;
+	/** The instant `new Date()` and `Date.now()` give, for pages that read the clock themselves; by default the real one. */
+	now?: Date;
 }
 
 export interface RenderedApp {
@@ -65,12 +67,18 @@ const START_PATH = '/test-start';
  */
 export async function renderApp(
 	url: string,
-	{ restaurantId = 1, session, replies, viewportWidth, today }: RenderAppOptions = {},
+	{ restaurantId = 1, session, replies, viewportWidth, today, now }: RenderAppOptions = {},
 ): Promise<RenderedApp> {
 	localStorage.clear();
 	sessionStorage.clear();
 
-	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+	vi.useFakeTimers({
+		toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', ...(now ? (['Date'] as const) : [])],
+	});
+
+	if (now) {
+		vi.setSystemTime(now);
+	}
 
 	if (restaurantId !== null) {
 		sessionStorage.setItem('restaurantId', String(restaurantId));

@@ -14,14 +14,10 @@ import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-a
 
 type User = ReturnType<typeof userEvent.setup>;
 
-/** Today's local calendar day as the page sends it: UTC midnight of that day. */
-function todayAsSent(): string {
-	const now = new Date();
-
-	return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())).toISOString();
-}
-
-const TODAYS_RESERVATIONS = `/restaurant/reservation/list?date=${todayAsSent()}&restaurant=1`;
+/** 15 December 2026 in Warsaw, New York and Auckland alike. */
+const NOW = new Date('2026-12-15T08:00:00Z');
+const ALL_RESTAURANTS_RESERVATIONS = '/restaurant/reservation/list?date=2026-12-15T00:00:00.000Z';
+const TODAYS_RESERVATIONS = '/restaurant/reservation/list?date=2026-12-15T00:00:00.000Z&restaurant=1';
 const PICKED_DAYS_RESERVATIONS = '/restaurant/reservation/list?date=2026-12-20T00:00:00.000Z&restaurant=1';
 const MANAGER = aSession({ role: 'manager', restaurantId: '1' });
 
@@ -45,6 +41,7 @@ async function openReservationsPage(
 ): Promise<FakeBackend> {
 	const { backend } = await renderApp('/admin/reservations', {
 		session,
+		now: NOW,
 		replies: (replies) => {
 			replies.on('GET', '/restaurant/').reply(200, [aRestaurantShortInfo()]);
 			replies.on('GET', TODAYS_RESERVATIONS).reply(200, reservations);
@@ -331,13 +328,14 @@ describe('Worker reservations page', () => {
 	it('asks for nothing and asks to choose a restaurant when an admin sees all restaurants', async () => {
 		const { backend } = await renderApp('/admin/reservations', {
 			session: aSession({ role: 'admin', restaurantId: 'null' }),
+			now: NOW,
 			replies: (replies) => {
 				replies.on('GET', '/restaurant/').reply(200, [aRestaurantShortInfo()]);
-				replies.on('GET', `/restaurant/reservation/list?date=${todayAsSent()}`).reply(200, [EVENING]);
+				replies.on('GET', ALL_RESTAURANTS_RESERVATIONS).reply(200, [EVENING]);
 			},
 		});
 
-		expect(backend.requests('GET', `/restaurant/reservation/list?date=${todayAsSent()}`)).toEqual([]);
+		expect(backend.requests('GET', ALL_RESTAURANTS_RESERVATIONS)).toEqual([]);
 		expect(screen.queryByText('Wybierz restaurację z listy u góry, aby zobaczyć rezerwacje.')).toBeInTheDocument();
 		expect(shownIds()).toEqual([]);
 	});

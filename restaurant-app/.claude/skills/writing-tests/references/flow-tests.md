@@ -128,8 +128,12 @@ expect(bodies).toEqual([{username: 'jkowalski', password: 'tajne-haslo'}]);
 ## Fake timers (from C1c)
 
 Flow tests run on a fake clock: `renderApp` calls `vi.useFakeTimers()` for `setTimeout`
-and `setInterval` (not `Date`: some specs compute days from the real date), and the
-setup file switches real timers back on after every test. The app's own timers (scroll
+and `setInterval`, and the setup file switches real timers back on after every test.
+`Date` is faked only when the test passes `now`: a page that reads `new Date()` itself
+(today's list, a "now" line) is opened with `now` at a fixed instant, never on the real
+clock. Pick an instant that is the same local day in Warsaw, New York and Auckland
+(05:00 to 11:00 UTC), so one expected request or heading holds in every zone, and make
+any day the test picks a different one. `today` only fixes ng-bootstrap's calendar. The app's own timers (scroll
 and focus timers, the 500 ms menu measurement) cost no wall time.
 
 - `settled()` moves the clock in 10 ms steps until no request or navigation is
