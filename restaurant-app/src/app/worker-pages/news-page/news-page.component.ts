@@ -27,7 +27,7 @@ import { NewsPageStore } from './news-page.store';
 	templateUrl: './news-page.component.html',
 	styleUrls: ['./news-page.component.scss'],
 	providers: [{ provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }, NewsPageStore],
-	changeDetection: ChangeDetectionStrategy.Eager,
+	changeDetection: ChangeDetectionStrategy.OnPush,
 	imports: [
 		ReactiveFormsModule,
 		FormsModule,

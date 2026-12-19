@@ -22,7 +22,7 @@ import { NewsFormStore } from './news-form.store';
 	templateUrl: './news-form.component.html',
 	styleUrls: ['./news-form.component.scss'],
 	providers: [NewsFormStore],
-	changeDetection: ChangeDetectionStrategy.Eager,
+	changeDetection: ChangeDetectionStrategy.OnPush,
 	imports: [FaIconComponent, ReactiveFormsModule],
 })
 export class NewsFormComponent {
