@@ -84,6 +84,10 @@ calls the load with `store.request()` once more (after a change made elsewhere).
 Not `rxResource`/`httpResource`: a resource has no value while its parameters reload, so
 tables and pagination would vanish on every search, sort and page change.
 
+**A list nothing decides** (the whole menu, loaded once): the same `rxMethod`, typed
+`<void>`, started by `store.load()` in `onInit`; the state starts as an empty list, so
+the template needs no null case.
+
 **One item by id from an input:** an `rxMethod<number>` that records the id and loads it
 with `switchMap`; the component passes its input signal once:
 `this.store.show(this.itemId)`. A "new item" id clears the loaded item and loads nothing.

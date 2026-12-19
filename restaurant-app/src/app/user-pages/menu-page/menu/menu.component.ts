@@ -1,25 +1,24 @@
-import { AfterViewInit, ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
-import { MenuService } from 'src/app/service/menu.service';
-
-import { Dish } from '../../../model/dish/dish';
 import { FooterComponent } from '../../common/footer/footer.component';
 import { HeaderComponent } from '../../common/header/header.component';
 import { TopicImageComponent } from '../../common/topic-image/topic-image.component';
 import { DishListComponent } from '../dish-list/dish-list.component';
+import { MenuPageStore } from './menu-page.store';
 
 @Component({
 	selector: 'app-menu',
 	templateUrl: './menu.component.html',
 	styleUrls: ['./menu.component.scss'],
+	providers: [MenuPageStore],
 	changeDetection: ChangeDetectionStrategy.Eager,
 	imports: [HeaderComponent, TopicImageComponent, DishListComponent, FooterComponent],
 })
-export class MenuComponent implements OnInit, AfterViewInit {
+export class MenuComponent implements AfterViewInit {
+	protected readonly store = inject(MenuPageStore);
 	private route = inject(ActivatedRoute);
 	private cd = inject(ChangeDetectorRef);
-	private menuService = inject(MenuService);
 
 	soupImg = 'assets/soup-image.jpg';
 	mainDishImg = 'assets/main_dish_image.jpg';
@@ -27,17 +26,7 @@ export class MenuComponent implements OnInit, AfterViewInit {
 	saladImg = 'assets/salad-image.jpg';
 	dessertImg = 'assets/dessert_image.jpg';
 	beverageImg = 'assets/beverage-picture.jpg';
-	menu!: Dish[];
 	activeFragment!: string;
-
-	ngOnInit(): void {
-		this.menuService.getDishesFromMenu().subscribe(
-			(data) => {
-				this.menu = data;
-			},
-			() => undefined,
-		);
-	}
 
 	ngAfterViewInit() {
 		this.route.fragment.subscribe((fragment) => {
@@ -50,19 +39,6 @@ export class MenuComponent implements OnInit, AfterViewInit {
 				}
 			}, 100);
 		});
-	}
-
-	getDishes(type: string, colNr: number) {
-		if (this.menu) {
-			const dishes = this.menu.filter((el) => el.type === type);
-			const amountInCol = Math.ceil(dishes.length / 2.0);
-			const firstIndex = colNr * amountInCol;
-			const secondIndex = firstIndex + amountInCol;
-
-			return dishes.slice(firstIndex, secondIndex);
-		}
-
-		return [];
 	}
 
 	isSectionActive(fragment: string) {
