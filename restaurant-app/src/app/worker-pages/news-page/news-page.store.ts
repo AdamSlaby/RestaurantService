@@ -76,18 +76,21 @@ export const NewsPageStore = signalStore(
 				patchState(store, { removeError: null });
 			},
 			/** Removes the news item and loads the list again; false, with the reason in `removeError`, when it fails. */
-			async remove(newsId: number): Promise<boolean> {
-				try {
-					await firstValueFrom(newsService.deleteNews(newsId));
-				} catch (error) {
-					patchState(store, { removeError: ErrorUtility.reason(error, 'Nie udało się usunąć wiadomości.') });
+			remove(newsId: number): Promise<boolean> {
+				return firstValueFrom(newsService.deleteNews(newsId)).then(
+					() => {
+						load(store.request());
 
-					return false;
-				}
+						return true;
+					},
+					(error: unknown) => {
+						patchState(store, {
+							removeError: ErrorUtility.reason(error, 'Nie udało się usunąć wiadomości.'),
+						});
 
-				load(store.request());
-
-				return true;
+						return false;
+					},
+				);
 			},
 		};
 	}),

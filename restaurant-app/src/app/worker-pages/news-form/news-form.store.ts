@@ -57,7 +57,7 @@ export const NewsFormStore = signalStore(
 			),
 		),
 		/** Sends the draft as a new item or as a change of the shown one; false, with the reasons in `errors`, when it fails. */
-		async save(draft: NewsDraft): Promise<boolean> {
+		save(draft: NewsDraft): Promise<boolean> {
 			const data = new FormData();
 
 			data.set('employeeId', session.employeeId() || '');
@@ -70,19 +70,20 @@ export const NewsFormStore = signalStore(
 			data.set('content', draft.content);
 			patchState(store, { errors: new Map<string, string>(), saving: true });
 
-			try {
-				await firstValueFrom(
-					store.isNew() ? newsService.addNews(data) : newsService.patchNews(data, store.newsId()),
-				);
-			} catch (error) {
-				patchState(store, { errors: ErrorUtility.fieldErrors(error), saving: false, saved: false });
+			return firstValueFrom(
+				store.isNew() ? newsService.addNews(data) : newsService.patchNews(data, store.newsId()),
+			).then(
+				() => {
+					patchState(store, { saving: false, saved: true });
 
-				return false;
-			}
+					return true;
+				},
+				(error: unknown) => {
+					patchState(store, { errors: ErrorUtility.fieldErrors(error), saving: false, saved: false });
 
-			patchState(store, { saving: false, saved: true });
-
-			return true;
+					return false;
+				},
+			);
 		},
 	})),
 );
