@@ -1,4 +1,8 @@
-@for (dish of dishes(); track dish.id; let i = $index) {
+@let amounts = food.amounts();
+@let refusal = store.refusal();
+@for (dish of dishes(); track dish.id) {
+	@let amount = amounts.get(dish.id) ?? dish.amount;
+	@let errors = refusal?.dishId === dish.id ? refusal.errors : null;
 	<div class="dish row m-0 py-4">
 		<div class="col-md-4">
 			<img class="img-fluid" [src]="dish.imageUrl" alt="dish" />
@@ -9,20 +13,20 @@
 		</div>
 		<div class="col-md-3">
 			<span class="d-block pb-3 text-center">
-				{{ dish.price * dish.amount | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}
+				{{ dish.price * amount | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}
 			</span>
 			<div class="pb-3 d-flex justify-content-center align-items-center">
 				<button
-					(click)="removeDish(dish)"
-					[disabled]="dish.amount === 1"
+					(click)="food.removePortion(dish)"
+					[disabled]="amount === 1"
 					class="btn btn-outline-grey"
 					[attr.aria-label]="'Zmniejsz ilość: ' + dish.name"
 				>
 					<fa-icon [icon]="faMinus" />
 				</button>
-				<span style="cursor: auto" class="btn">{{ dish.amount }}</span>
+				<span style="cursor: auto" class="btn">{{ amount }}</span>
 				<button
-					(click)="addDish(dish)"
+					(click)="food.addPortion(dish)"
 					class="btn btn-outline-grey"
 					[attr.aria-label]="'Zwiększ ilość: ' + dish.name"
 				>
@@ -31,17 +35,17 @@
 			</div>
 			<div class="d-flex justify-content-center align-items-center">
 				<button
-					(click)="addToBasket(dish, i)"
+					(click)="store.order(dish, amount)"
 					class="btn btn-outline-grey"
 					[attr.aria-label]="'Zamów: ' + dish.name"
 				>
 					Zamów
 				</button>
 			</div>
-			@if (errors.has('order' + i) || errors.has('message' + i)) {
+			@if (errors?.has('order') || errors?.has('message')) {
 				<div class="invalid-feedback d-block">
-					{{ errors.get('order' + i) }}
-					{{ errors.get('message' + i) }}
+					{{ errors?.get('order') }}
+					{{ errors?.get('message') }}
 				</div>
 			}
 		</div>

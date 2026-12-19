@@ -1,67 +1,70 @@
+@let tab = store.tab();
+@let shown = store.shown();
 <div>
 	<ul
 		ngbNav
-		[(activeId)]="activeId"
+		[activeId]="tab"
+		(activeIdChange)="store.showTab($event)"
 		#nav="ngbNav"
 		class="nav-pills sticky-top bg-white border-bottom border-top py-2"
 	>
-		@if (!showSearchInput) {
+		@if (!showSearchInput()) {
 			<li>
 				<button type="button" class="search-toggle" aria-label="Szukaj" (click)="onSearchClick()">
 					<fa-icon style="font-size: 24px" [icon]="faMagnifyingGlass" />
 				</button>
 			</li>
 		}
-		@if (!showSearchInput) {
+		@if (!showSearchInput()) {
 			<li [ngbNavItem]="0">
-				<a href="" (click)="getDishesByType('Zupy')" ngbNavLink>Zupy</a>
+				<a href="" ngbNavLink>Zupy</a>
 				<ng-template ngbNavContent>
-					<app-order-list (addOrder)="addOrder($event)" [dishes]="searchedDishes" />
+					<app-order-list [dishes]="shown" />
 				</ng-template>
 			</li>
 		}
-		@if (!showSearchInput) {
+		@if (!showSearchInput()) {
 			<li [ngbNavItem]="1">
-				<a href="" (click)="getDishesByType('Dania główne')" ngbNavLink>Dania główne</a>
+				<a href="" ngbNavLink>Dania główne</a>
 				<ng-template ngbNavContent>
-					<app-order-list (addOrder)="addOrder($event)" [dishes]="searchedDishes" />
+					<app-order-list [dishes]="shown" />
 				</ng-template>
 			</li>
 		}
-		@if (!showSearchInput) {
+		@if (!showSearchInput()) {
 			<li [ngbNavItem]="2">
-				<a href="" (click)="getDishesByType('Ryby')" ngbNavLink>Ryby</a>
+				<a href="" ngbNavLink>Ryby</a>
 				<ng-template ngbNavContent>
-					<app-order-list (addOrder)="addOrder($event)" [dishes]="searchedDishes" />
+					<app-order-list [dishes]="shown" />
 				</ng-template>
 			</li>
 		}
-		@if (!showSearchInput) {
+		@if (!showSearchInput()) {
 			<li [ngbNavItem]="3">
-				<a href="" (click)="getDishesByType('Sałatki')" ngbNavLink>Sałatki</a>
+				<a href="" ngbNavLink>Sałatki</a>
 				<ng-template ngbNavContent>
-					<app-order-list (addOrder)="addOrder($event)" [dishes]="searchedDishes" />
+					<app-order-list [dishes]="shown" />
 				</ng-template>
 			</li>
 		}
-		@if (!showSearchInput) {
+		@if (!showSearchInput()) {
 			<li [ngbNavItem]="4">
-				<a href="" (click)="getDishesByType('Desery')" ngbNavLink>Desery</a>
+				<a href="" ngbNavLink>Desery</a>
 				<ng-template ngbNavContent>
-					<app-order-list (addOrder)="addOrder($event)" [dishes]="searchedDishes" />
+					<app-order-list [dishes]="shown" />
 				</ng-template>
 			</li>
 		}
-		@if (!showSearchInput) {
+		@if (!showSearchInput()) {
 			<li [ngbNavItem]="5">
-				<a href="" (click)="getDishesByType('Napoje')" ngbNavLink>Napoje</a>
+				<a href="" ngbNavLink>Napoje</a>
 				<ng-template ngbNavContent>
-					<app-order-list (addOrder)="addOrder($event)" [dishes]="searchedDishes" />
+					<app-order-list [dishes]="shown" />
 				</ng-template>
 			</li>
 		}
 
-		@if (showSearchInput) {
+		@if (showSearchInput()) {
 			<li class="w-100">
 				<div class="input-group">
 					<div class="input-group-prepend">
@@ -94,9 +97,9 @@
 		}
 	</ul>
 	<div [ngbNavOutlet]="nav"></div>
-	@if (showSearchInput) {
+	@if (showSearchInput()) {
 		<div>
-			<app-order-list (addOrder)="addOrder($event)" [dishes]="searchedDishes" />
+			<app-order-list [dishes]="shown" />
 		</div>
 	}
 </div>

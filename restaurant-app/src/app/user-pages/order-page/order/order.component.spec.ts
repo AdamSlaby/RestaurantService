@@ -109,6 +109,19 @@ describe('Order page', () => {
 		expect(screen.queryByRole('textbox', { name: 'Szukaj' })).not.toBeInTheDocument();
 	});
 
+	it('shows the soups again when the search is closed, whichever tab was chosen before', async () => {
+		const user = userEvent.setup();
+
+		await openOrderPage();
+
+		await user.click(screen.getByRole('tab', { name: 'Ryby' }));
+		await user.click(screen.getByRole('button', { name: 'Szukaj' }));
+		await user.type(screen.getByRole('textbox', { name: 'Szukaj' }), 'dor');
+		await user.click(screen.getByRole('button', { name: 'Zamknij wyszukiwanie' }));
+
+		expect(listedDishes()).toEqual(['Żurek', 'Rosół']);
+	});
+
 	it('shows the soups when the page opens', async () => {
 		await openOrderPage();
 
@@ -236,6 +249,34 @@ describe('Order page', () => {
 		await orderDish(user, backend, 'Żurek');
 
 		expect(screen.getByRole('alert')).toHaveTextContent('Nie udało się zapisać zmian. Spróbuj ponownie.');
+	});
+
+	it('keeps the portions chosen for a dish when another tab is chosen and back', async () => {
+		const user = userEvent.setup();
+
+		await openOrderPage();
+
+		await user.click(screen.getByRole('button', { name: 'Zwiększ ilość: Żurek' }));
+		await user.click(screen.getByRole('tab', { name: 'Ryby' }));
+		await user.click(screen.getByRole('tab', { name: 'Zupy' }));
+
+		expect(screen.queryByText('37,00 zł')).toBeInTheDocument();
+	});
+
+	it('keeps the reason for a refusal next to the refused dish when the search results change', async () => {
+		const user = userEvent.setup();
+		const backend = await openOrderPage();
+
+		backend.on('POST', VALIDATE_ORDER).reply(400, { message: 'Brak składników do przygotowania dania' });
+		await user.click(screen.getByRole('button', { name: 'Szukaj' }));
+		await user.type(screen.getByRole('textbox', { name: 'Szukaj' }), 'żur');
+		await orderDish(user, backend, 'Żurek');
+
+		await user.clear(screen.getByRole('textbox', { name: 'Szukaj' }));
+		await user.type(screen.getByRole('textbox', { name: 'Szukaj' }), 'ros');
+
+		expect(listedDishes()).toEqual(['Rosół']);
+		expect(screen.queryByText('Brak składników do przygotowania dania')).not.toBeInTheDocument();
 	});
 
 	it('adds up the portions when the same dish is ordered again', async () => {
