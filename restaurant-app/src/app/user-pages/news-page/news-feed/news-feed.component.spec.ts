@@ -7,6 +7,7 @@ import { expectNoUnansweredRequests, renderApp } from '../../../../testing/rende
 
 const FIRST_PAGE = '/news/list/info?pageNr=0';
 const SECOND_PAGE = '/news/list/info?pageNr=1';
+const THIRD_PAGE = '/news/list/info?pageNr=2';
 
 async function openNewsList(...news: ReturnType<typeof aNewsInfo>[]): Promise<FakeBackend> {
 	const { backend } = await renderApp('/news', {
@@ -109,6 +110,27 @@ describe('News list', () => {
 		);
 
 		expect(titles).toEqual(['Aktualność 1', 'Wigilia w restauracji']);
+	});
+
+	it('adds pages asked for one after another in page order, also when an earlier one answers later', async () => {
+		const user = userEvent.setup();
+		const backend = await openNewsList(...aFullPage(1));
+		const second = backend.on('GET', SECOND_PAGE).replyLater(200, aFullPage(6));
+
+		backend.on('GET', THIRD_PAGE).reply(200, [aNewsInfo({ newsId: 11, title: 'Wigilia w restauracji' })]);
+
+		await user.click(screen.getByRole('button', { name: 'Wczytaj więcej' }));
+		await user.click(screen.getByRole('button', { name: 'Wczytaj więcej' }));
+		await backend.settled();
+		second.release();
+		await backend.settled();
+
+		const titles = screen
+			.queryAllByRole('link')
+			.map((link) => link.textContent?.trim())
+			.filter((name) => name === 'Aktualność 5' || name === 'Aktualność 6' || name === 'Wigilia w restauracji');
+
+		expect(titles).toEqual(['Aktualność 5', 'Aktualność 6', 'Wigilia w restauracji']);
 	});
 
 	it('offers no more news after a page with fewer than five items', async () => {

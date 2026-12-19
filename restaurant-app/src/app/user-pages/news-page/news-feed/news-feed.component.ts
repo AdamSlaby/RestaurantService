@@ -1,51 +1,17 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { NewsService } from 'src/app/service/news.service';
-
-import { NewsInfo } from '../../../model/news/news-info';
-
-const NEWS_PAGE_SIZE = 5;
+import { NewsFeedStore } from './news-feed.store';
 
 @Component({
 	selector: 'app-news-feed',
 	templateUrl: './news-feed.component.html',
 	styleUrls: ['./news-feed.component.scss'],
+	providers: [NewsFeedStore],
 	changeDetection: ChangeDetectionStrategy.Eager,
 	imports: [RouterLink, DatePipe],
 })
-export class NewsFeedComponent implements OnInit {
-	private newsService = inject(NewsService);
-
-	newsPage!: number;
-	pageNr!: number;
-	newsFeed!: NewsInfo[];
-	isLastPage = false;
-
-	ngOnInit(): void {
-		this.pageNr = 0;
-		this.getNewsList();
-	}
-
-	getNewsList() {
-		this.newsService.getNewsClientList(this.pageNr).subscribe(
-			(data) => {
-				if (this.newsFeed) {
-					this.newsFeed = this.newsFeed.concat(data);
-				} else {
-					this.newsFeed = data;
-				}
-
-				this.newsFeed.forEach((el) => (el.date = new Date(el.date)));
-				this.isLastPage = data.length < NEWS_PAGE_SIZE;
-			},
-			() => undefined,
-		);
-	}
-
-	loadMore() {
-		this.pageNr++;
-		this.getNewsList();
-	}
+export class NewsFeedComponent {
+	protected readonly store = inject(NewsFeedStore);
 }

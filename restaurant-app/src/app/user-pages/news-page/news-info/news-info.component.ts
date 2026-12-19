@@ -1,37 +1,23 @@
 import { DatePipe } from '@angular/common';
-import { AfterViewInit, Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { AfterViewInit, Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
-import { NewsService } from 'src/app/service/news.service';
-
-import { NewsInfo } from '../../../model/news/news-info';
+import { NewsInfoStore } from './news-info.store';
 
 @Component({
 	selector: 'app-news-info',
 	templateUrl: './news-info.component.html',
 	styleUrls: ['./news-info.component.scss'],
+	providers: [NewsInfoStore],
 	changeDetection: ChangeDetectionStrategy.Eager,
 	imports: [RouterLink, DatePipe],
 })
-export class NewsInfoComponent implements OnInit, AfterViewInit {
+export class NewsInfoComponent implements AfterViewInit {
+	protected readonly store = inject(NewsInfoStore);
 	private route = inject(ActivatedRoute);
-	private newsService = inject(NewsService);
-
-	newsId!: number;
-	news!: NewsInfo;
 
 	constructor() {
-		this.route.params.subscribe((params) => (this.newsId = params['id']));
-	}
-
-	ngOnInit(): void {
-		this.newsService.getNewsInfo(this.newsId).subscribe(
-			(data) => {
-				this.news = data;
-				this.news.date = new Date(this.news.date);
-			},
-			() => undefined,
-		);
+		this.store.show(Number(this.route.snapshot.params['id']));
 	}
 
 	ngAfterViewInit() {

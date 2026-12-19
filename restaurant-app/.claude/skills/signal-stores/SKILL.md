@@ -88,6 +88,14 @@ tables and pagination would vanish on every search, sort and page change.
 `<void>`, started by `store.load()` in `onInit`; the state starts as an empty list, so
 the template needs no null case.
 
+**A list that grows** ("load more" adds the next page below): the state holds the pages
+loaded so far and the next page number. A `loadMore()` method moves the number on and
+passes the page to an `rxMethod<number>` with `concatMap`, not a `request` signal: a
+signal would merge two quick clicks into one change, `switchMap` would drop the earlier
+page, and `mergeMap` would add pages in the order they answer. Its test clicks twice,
+holds the first answer back with `replyLater` and expects the pages in order; run it
+against `switchMap` and `mergeMap` in the mutation check.
+
 **One item by id from an input:** an `rxMethod<number>` that records the id and loads it
 with `switchMap`; the component passes its input signal once:
 `this.store.show(this.itemId)`. A "new item" id clears the loaded item and loads nothing.
