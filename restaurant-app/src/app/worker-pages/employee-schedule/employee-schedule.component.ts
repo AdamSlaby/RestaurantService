@@ -48,15 +48,7 @@ export class EmployeeScheduleComponent {
 	startDate = this.calendar.getToday();
 
 	constructor() {
-		effect(() => {
-			const shifts = this.shifts();
-
-			this.calendarOptions.events = [];
-
-			for (const schedule of shifts) {
-				this.addScheduleTocalendar(schedule, schedule.id);
-			}
-		});
+		this.showShiftsInCalendar();
 	}
 	calendarOptions: CalendarOptions = {
 		plugins: [timeGridPlugin],
@@ -266,5 +258,17 @@ export class EmployeeScheduleComponent {
 
 		this.editScheduleId = id;
 		this.openShiftDialog();
+	}
+
+	private showShiftsInCalendar(): void {
+		effect(() => {
+			const shifts = this.shifts();
+
+			this.calendarOptions.events = [];
+
+			for (const schedule of shifts) {
+				this.addScheduleTocalendar(schedule, schedule.id);
+			}
+		});
 	}
 }

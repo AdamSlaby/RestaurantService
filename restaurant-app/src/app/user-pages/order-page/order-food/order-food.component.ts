@@ -50,10 +50,7 @@ export class OrderFoodComponent {
 	dishes: DishOrderView[] = [];
 
 	constructor() {
-		effect(() => {
-			this.dishes = [...this.basketStore.dishes()];
-			untracked(() => this.getDishesByType('Zupy'));
-		});
+		this.showDishesFromBasket();
 	}
 
 	onSearchClick() {
@@ -80,5 +77,12 @@ export class OrderFoodComponent {
 
 	addOrder(dish: DishOrderView) {
 		this.basketStore.addOrder(dish);
+	}
+
+	private showDishesFromBasket(): void {
+		effect(() => {
+			this.dishes = [...this.basketStore.dishes()];
+			untracked(() => this.getDishesByType('Zupy'));
+		});
 	}
 }

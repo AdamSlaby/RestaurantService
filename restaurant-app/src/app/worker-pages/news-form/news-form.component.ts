@@ -45,18 +45,8 @@ export class NewsFormComponent {
 
 	constructor() {
 		this.store.show(this.newsId);
-		effect(() => {
-			const news = this.store.news();
-
-			if (news) {
-				untracked(() => this.newsForm.patchValue({ title: news.info.title, content: news.info.content }));
-			}
-		});
-		effect(() => {
-			if (this.store.isNew()) {
-				untracked(() => this.empty());
-			}
-		});
+		this.fillFormWithLoadedNews();
+		this.emptyFormForNewNews();
 	}
 
 	get f() {
@@ -109,6 +99,24 @@ export class NewsFormComponent {
 				image: null,
 			});
 		}
+	}
+
+	private fillFormWithLoadedNews(): void {
+		effect(() => {
+			const news = this.store.news();
+
+			if (news) {
+				untracked(() => this.newsForm.patchValue({ title: news.info.title, content: news.info.content }));
+			}
+		});
+	}
+
+	private emptyFormForNewNews(): void {
+		effect(() => {
+			if (this.store.isNew()) {
+				untracked(() => this.empty());
+			}
+		});
 	}
 
 	private empty(): void {
