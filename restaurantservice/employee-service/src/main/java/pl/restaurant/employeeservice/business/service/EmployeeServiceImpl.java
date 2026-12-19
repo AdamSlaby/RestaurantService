@@ -31,8 +31,8 @@ import pl.restaurant.employeeservice.data.repository.AddressRepo;
 import pl.restaurant.employeeservice.data.repository.EmployeeRepo;
 import pl.restaurant.employeeservice.data.repository.ScheduleRepo;
 import pl.restaurant.employeeservice.data.repository.WorkstationRepo;
+import pl.restaurant.time.BusinessTime;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -51,6 +51,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     private WorkstationRepo workstationRepo;
     private LoginService loginService;
     private KeycloakService keycloakService;
+    private BusinessTime businessTime;
 
     @Override
     public EmployeeListView getEmployees(EmployeeFilters filter) {
@@ -69,7 +70,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     public EmployeeInfo getEmployeeInfo(Long employeeId) {
         EmployeeEntity employee = employeeRepo.findById(employeeId)
                 .orElseThrow(EmployeeNotFoundException::new);
-        LocalDateTime dateTime = LocalDateTime.now().withHour(1);
+        LocalDateTime dateTime = businessTime.localNow().withHour(1);
         List<ScheduleInfo> schedules = scheduleRepo.getSchedulesFromDate(dateTime, employee.getEmployeeId());
         RestaurantShortInfo restaurantInfo = restaurantServiceClient
                 .getRestaurantShortInfo(employee.getRestaurantId());
@@ -193,7 +194,7 @@ public class EmployeeServiceImpl implements EmployeeService {
         EmployeeEntity employee = employeeRepo.findById(employeeId)
                 .orElseThrow(EmployeeNotFoundException::new);
         employee.setActive(false);
-        employee.setDismissalDate(LocalDate.now());
+        employee.setDismissalDate(businessTime.today());
         employeeRepo.save(employee);
         if (isKeycloakUser(employee.getWorkstation())) {
             keycloakService.getUser(CredentialsGenerator

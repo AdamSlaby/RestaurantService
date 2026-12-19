@@ -33,6 +33,7 @@ import pl.restaurant.employeeservice.data.repository.AddressRepo;
 import pl.restaurant.employeeservice.data.repository.EmployeeRepo;
 import pl.restaurant.employeeservice.data.repository.ScheduleRepo;
 import pl.restaurant.employeeservice.data.repository.WorkstationRepo;
+import pl.restaurant.time.BusinessTime;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -63,6 +64,9 @@ public class EmployeeServiceTest {
 
     @Autowired
     private WorkstationRepo workstationRepo;
+
+    @Autowired
+    private BusinessTime businessTime;
 
     @MockitoBean
     private KeycloakService keycloakService;
@@ -118,7 +122,7 @@ public class EmployeeServiceTest {
         EmployeeEntity updatedEmployee = employeeRepo.findById(employeeId).get();
         //then
         assertNotNull(updatedEmployee);
-        assertThat(updatedEmployee.getDismissalDate()).isEqualTo(LocalDate.now());
+        assertThat(updatedEmployee.getDismissalDate()).isEqualTo(businessTime.today());
         assertFalse(updatedEmployee.isActive());
     }
 

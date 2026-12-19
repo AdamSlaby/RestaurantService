@@ -26,3 +26,5 @@ eureka:
 app:
   keycloak:
     client-id: employee-service
+  time:
+    zone: Europe/Warsaw
