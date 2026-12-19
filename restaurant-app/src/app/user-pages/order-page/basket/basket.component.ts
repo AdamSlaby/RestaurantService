@@ -1,11 +1,12 @@
 import { CurrencyPipe, KeyValuePipe } from '@angular/common';
-import { Component, OnInit, ChangeDetectionStrategy, inject, input } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faMinus, faPlus, faBasketShopping } from '@fortawesome/free-solid-svg-icons';
+import { map } from 'rxjs';
 
-import { DishOrderView } from '../../../model/dish/dish-order-view';
 import { Order } from '../../../model/order/order';
 import { BasketStore } from '../../../store/basket.store';
 
@@ -16,27 +17,17 @@ import { BasketStore } from '../../../store/basket.store';
 	changeDetection: ChangeDetectionStrategy.Eager,
 	imports: [FaIconComponent, RouterLink, CurrencyPipe, KeyValuePipe],
 })
-export class BasketComponent implements OnInit {
+export class BasketComponent {
 	protected readonly store = inject(BasketStore);
 	private router = inject(Router);
 
-	readonly dishes = input.required<DishOrderView[]>();
-	showFormBtn!: boolean;
+	/** "Przejdź do kasy" is offered everywhere but on the order form itself. */
+	readonly showFormBtn = toSignal(this.router.events.pipe(map(() => this.notOnOrderForm())), {
+		initialValue: this.notOnOrderForm(),
+	});
 	faMinus = faMinus;
 	faPlus = faPlus;
 	faBasketShopping = faBasketShopping;
-
-	constructor() {
-		const router = this.router;
-
-		router.events.subscribe(() => {
-			this.showFormBtn = !this.router.url.includes('order/customer');
-		});
-	}
-
-	ngOnInit(): void {
-		this.showFormBtn = !this.router.url.includes('order/customer');
-	}
 
 	addDish(order: Order) {
 		this.store.addPortion(order.dishId);
@@ -46,7 +37,7 @@ export class BasketComponent implements OnInit {
 		this.store.removePortion(order.dishId);
 	}
 
-	getDishById(id: number): DishOrderView {
-		return this.dishes().filter((dish) => dish.id === id)[0];
+	private notOnOrderForm(): boolean {
+		return !this.router.url.includes('order/customer');
 	}
 }

@@ -293,6 +293,20 @@ describe('Order page', () => {
 		expect(screen.queryByRole('heading', { name: 'Formularz zamówienia' })).toBeInTheDocument();
 	});
 
+	it('no longer offers checkout in the basket once the order form is open', async () => {
+		const user = userEvent.setup();
+		const backend = await openOrderPage(1201);
+
+		backend.on('GET', '/restaurant/short/1').reply(200, aRestaurantShortInfo());
+		await orderDish(user, backend, 'Żurek');
+		await orderDish(user, backend, 'Rosół');
+
+		await user.click(screen.getByRole('button', { name: 'Przejdź do kasy' }));
+		await backend.settled();
+
+		expect(screen.queryByRole('button', { name: 'Przejdź do kasy' })).not.toBeInTheDocument();
+	});
+
 	it('closes the basket dialog when checkout is chosen in it', async () => {
 		const user = userEvent.setup();
 		const backend = await openOrderPage();

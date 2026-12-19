@@ -1,7 +1,21 @@
 import { TestBed } from '@angular/core/testing';
 
+import { Observable, of, throwError } from 'rxjs';
+
 import { aDishOrderView } from '../../testing/builders/dish-order-view';
+import { DishOrderView } from '../model/dish/dish-order-view';
+import { MenuService } from '../service/menu.service';
 import { BasketStore } from './basket.store';
+
+/** A basket whose menu answers each load with what `menu` gives. */
+function aBasketWithMenu(menu: () => Observable<DishOrderView[]>): InstanceType<typeof BasketStore> {
+	TestBed.resetTestingModule();
+	TestBed.configureTestingModule({
+		providers: [{ provide: MenuService, useValue: { getDisheOrderViewsFromMenu: menu } }],
+	});
+
+	return TestBed.inject(BasketStore);
+}
 
 describe('BasketStore', () => {
 	let basket: InstanceType<typeof BasketStore>;
@@ -145,16 +159,39 @@ describe('BasketStore', () => {
 		});
 	});
 
-	describe('setDishes', () => {
-		it('replaces the dish list', () => {
+	describe('loadDishes', () => {
+		it('takes the dishes of the current menu', () => {
 			const dishes = [
 				aDishOrderView({ id: 1, name: 'Pierogi ruskie' }),
 				aDishOrderView({ id: 2, name: 'Żurek' }),
 			];
+			const store = aBasketWithMenu(() => of(dishes));
 
-			basket.setDishes(dishes);
+			store.loadDishes();
 
-			expect(basket.dishes()).toEqual(dishes);
+			expect(store.dishes()).toEqual(dishes);
+		});
+
+		it('loads the menu again after a load that failed', () => {
+			const dishes = [aDishOrderView({ id: 2, name: 'Żurek' })];
+			const answers = [throwError(() => new Error('offline')), of(dishes)];
+			const store = aBasketWithMenu(() => answers.shift() ?? of([]));
+
+			store.loadDishes();
+			store.loadDishes();
+
+			expect(store.dishes()).toEqual(dishes);
+		});
+	});
+
+	describe('dishById', () => {
+		it('finds a dish of the menu by its id', () => {
+			const zurek = aDishOrderView({ id: 2, name: 'Żurek' });
+			const store = aBasketWithMenu(() => of([aDishOrderView({ id: 1 }), zurek]));
+
+			store.loadDishes();
+
+			expect(store.dishById().get(2)).toEqual(zurek);
 		});
 	});
 });

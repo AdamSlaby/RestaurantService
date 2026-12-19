@@ -1,9 +1,12 @@
-import { computed } from '@angular/core';
+import { computed, inject } from '@angular/core';
 
 import { patchState, signalStore, withComputed, withMethods, withProps, withState } from '@ngrx/signals';
+import { rxMethod } from '@ngrx/signals/rxjs-interop';
+import { catchError, EMPTY, pipe, switchMap, tap } from 'rxjs';
 
 import { DishOrderView } from '../model/dish/dish-order-view';
 import { Order } from '../model/order/order';
+import { MenuService } from '../service/menu.service';
 
 interface BasketState {
 	/** The ordered dishes by dish id, each at its amount and the price of that amount. */
@@ -27,18 +30,20 @@ export const BasketStore = signalStore(
 		/** The lowest price, delivery fee included, an order can be placed at, in zł. */
 		minimumOrder: 30,
 	})),
-	withComputed(({ basket, deliveryFee, minimumOrder }) => {
+	withComputed(({ basket, dishes, deliveryFee, minimumOrder }) => {
 		const fullPrice = computed(
 			() => [...basket().values()].reduce((sum, order) => sum + order.price, 0) + deliveryFee,
 		);
 
 		return {
+			/** The menu's dishes by id, for showing an order's dish. */
+			dishById: computed(() => new Map(dishes().map((dish) => [dish.id, dish]))),
 			/** The ordered dishes' price with the delivery fee. */
 			fullPrice,
 			belowMinimum: computed(() => fullPrice() < minimumOrder),
 		};
 	}),
-	withMethods((store) => {
+	withMethods((store, menuService = inject(MenuService)) => {
 		const withOrder = (dishId: number, order: Order | null): void => {
 			const basket = new Map(store.basket());
 
@@ -52,9 +57,17 @@ export const BasketStore = signalStore(
 		};
 
 		return {
-			setDishes(dishes: readonly DishOrderView[]): void {
-				patchState(store, { dishes });
-			},
+			/** Loads the dishes of the current menu. */
+			loadDishes: rxMethod<void>(
+				pipe(
+					switchMap(() =>
+						menuService.getDisheOrderViewsFromMenu().pipe(
+							tap((dishes) => patchState(store, { dishes })),
+							catchError(() => EMPTY),
+						),
+					),
+				),
+			),
 			/** Adds the dish's amount, to its existing order at the unit price already in the basket. */
 			addOrder(dish: DishOrderView): void {
 				const order = store.basket().get(dish.id);

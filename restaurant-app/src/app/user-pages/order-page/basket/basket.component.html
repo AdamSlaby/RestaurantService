@@ -1,13 +1,14 @@
 @let basket = store.basket();
 @let fullPrice = store.fullPrice();
 @let belowMinimum = store.belowMinimum();
+@let dishById = store.dishById();
 
 <h4 class="text-grey pb-3 border-bottom text-center">Zamówienie</h4>
 @for (order of basket | keyvalue; track order.key) {
 	<div class="py-3 border-bottom">
 		<div class="pb-2">
 			<span class="float-start pe-2">{{ order.value.amount }}x</span>
-			<span>{{ getDishById(order.value.dishId).name }}</span>
+			<span>{{ dishById.get(order.value.dishId)?.name }}</span>
 			<span class="float-end">
 				{{ order.value.price | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}
 			</span>
@@ -15,7 +16,7 @@
 		</div>
 		<div>
 			<div style="font-size: 13px" class="float-start fw-light ps-3">
-				{{ getDishById(order.value.dishId).ingredients }}
+				{{ dishById.get(order.value.dishId)?.ingredients }}
 			</div>
 			<div class="float-end">
 				<button
@@ -23,7 +24,7 @@
 					(click)="removeDish(order.value)"
 					class="plus-minus me-1"
 					style="font-size: 10px"
-					[attr.aria-label]="'Zmniejsz ilość w koszyku: ' + getDishById(order.value.dishId).name"
+					[attr.aria-label]="'Zmniejsz ilość w koszyku: ' + dishById.get(order.value.dishId)?.name"
 				>
 					<fa-icon [icon]="faMinus" />
 				</button>
@@ -32,7 +33,7 @@
 					(click)="addDish(order.value)"
 					class="plus-minus me-2"
 					style="font-size: 10px"
-					[attr.aria-label]="'Zwiększ ilość w koszyku: ' + getDishById(order.value.dishId).name"
+					[attr.aria-label]="'Zwiększ ilość w koszyku: ' + dishById.get(order.value.dishId)?.name"
 				>
 					<fa-icon [icon]="faPlus" />
 				</button>
@@ -72,7 +73,7 @@
 			<div style="clear: both" class="mb-4"></div>
 		</div>
 	}
-	@if (basket.size > 0 && showFormBtn) {
+	@if (basket.size > 0 && showFormBtn()) {
 		<div class="d-grid gap-2">
 			<button
 				[disabled]="belowMinimum"

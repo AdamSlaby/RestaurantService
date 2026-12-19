@@ -7,9 +7,6 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
 
-import { MenuService } from 'src/app/service/menu.service';
-
-import { DishOrderView } from '../../../model/dish/dish-order-view';
 import { BasketStore } from '../../../store/basket.store';
 import { FooterComponent } from '../../common/footer/footer.component';
 import { HeaderComponent } from '../../common/header/header.component';
@@ -26,25 +23,17 @@ import { BasketComponent } from '../basket/basket.component';
 export class OrderComponent implements OnInit, OnDestroy {
 	private modalService = inject(NgbModal);
 	private basketStore = inject(BasketStore);
-	private menuService = inject(MenuService);
 	private router = inject(Router);
 
 	orderImgUrl = 'assets/order_image.jpg';
 	faBasketShopping = faBasketShopping;
-	dishes!: DishOrderView[];
 	private closeDialogsOnNavigation!: Subscription;
 
 	ngOnInit(): void {
 		this.closeDialogsOnNavigation = this.router.events
 			.pipe(filter((event) => event instanceof NavigationStart))
 			.subscribe(() => this.modalService.dismissAll());
-		this.menuService.getDisheOrderViewsFromMenu().subscribe(
-			(data) => {
-				this.dishes = data;
-				this.basketStore.setDishes(this.dishes);
-			},
-			() => undefined,
-		);
+		this.basketStore.loadDishes();
 	}
 
 	ngOnDestroy(): void {
