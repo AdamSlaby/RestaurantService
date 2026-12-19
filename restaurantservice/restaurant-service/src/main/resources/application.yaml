@@ -26,3 +26,5 @@ eureka:
 app:
   keycloak:
     client-id: restaurant-service
+  time:
+    zone: Europe/Warsaw

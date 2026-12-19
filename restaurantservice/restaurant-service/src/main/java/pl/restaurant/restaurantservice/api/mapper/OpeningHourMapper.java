@@ -13,13 +13,13 @@ import java.util.stream.Collectors;
 
 @UtilityClass
 public class OpeningHourMapper {
-    public List<OpeningHour> mapDataToObject(Collection<OpeningHourEntity> hours) {
+    public List<OpeningHour> mapDataToObject(Collection<OpeningHourEntity> hours, LocalDate today) {
         return hours.stream()
                 .map(el -> OpeningHour.builder()
                     .hourId(el.getHourId())
                     .weekDayNr(el.getWeekDayNr())
-                    .fromHour(el.getFromHour().atDate(LocalDate.now()))
-                    .toHour(el.getToHour().atDate(LocalDate.now()))
+                    .fromHour(el.getFromHour().atDate(today))
+                    .toHour(el.getToHour().atDate(today))
                     .build()).collect(Collectors.toList());
     }
 

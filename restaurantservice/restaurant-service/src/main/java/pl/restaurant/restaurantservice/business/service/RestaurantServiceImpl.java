@@ -15,6 +15,7 @@ import pl.restaurant.restaurantservice.business.exception.RestaurantNotFoundExce
 import pl.restaurant.restaurantservice.business.exception.TableNotFoundException;
 import pl.restaurant.restaurantservice.data.entity.*;
 import pl.restaurant.restaurantservice.data.repository.*;
+import pl.restaurant.time.BusinessTime;
 
 import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
@@ -31,12 +32,14 @@ public class RestaurantServiceImpl implements RestaurantService {
     private TableRepo tableRepo;
     private RestaurantTableEntityRepo restaurantTableRepo;
     private TableService tableService;
+    private BusinessTime businessTime;
     @Override
     @Transactional
     public RestaurantInfo getRestaurantInfo(Long id) {
         RestaurantEntity restaurantEntity = restaurantRepo.findById(id)
                 .orElseThrow(RestaurantNotFoundException::new);
-        List<OpeningHour> hours = OpeningHourMapper.mapDataToObject(openingHourRepo.getHoursByRestaurant(id));
+        List<OpeningHour> hours = OpeningHourMapper.mapDataToObject(openingHourRepo.getHoursByRestaurant(id),
+                businessTime.today());
         log.log(Level.INFO, hours.toString());
         return RestaurantMapper.mapRestaurantToInfo(restaurantEntity, hours);
     }
@@ -78,7 +81,8 @@ public class RestaurantServiceImpl implements RestaurantService {
         RestaurantEntity restaurantEntity = restaurantRepo
                 .findById(id)
                 .orElseThrow(RestaurantNotFoundException::new);
-        List<OpeningHour> hours = OpeningHourMapper.mapDataToObject(openingHourRepo.getHoursByRestaurant(id));
+        List<OpeningHour> hours = OpeningHourMapper.mapDataToObject(openingHourRepo.getHoursByRestaurant(id),
+                businessTime.today());
         return RestaurantMapper.mapDataToObject(restaurantEntity, hours);
     }
 

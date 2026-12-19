@@ -22,6 +22,7 @@ import pl.restaurant.restaurantservice.data.repository.ReservationRepo;
 import pl.restaurant.restaurantservice.data.repository.ReservationTableRepo;
 import pl.restaurant.restaurantservice.data.repository.RestaurantRepo;
 import pl.restaurant.restaurantservice.data.repository.RestaurantTableEntityRepo;
+import pl.restaurant.time.BusinessTime;
 
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
@@ -40,6 +41,7 @@ public class ReservationServiceImpl implements ReservationService {
     private RestaurantTableEntityRepo restaurantTableRepo;
     private RabbitTemplate rabbitTemplate;
     private RestaurantRepo restaurantRepo;
+    private BusinessTime businessTime;
 
     @Override
     public ReservationInfo getReservationInfo(Long reservationId) {
@@ -97,7 +99,7 @@ public class ReservationServiceImpl implements ReservationService {
     public void deleteReservation(Long reservationId) {
         LocalDateTime fromHour = reservationRepo.getReservationFromHour(reservationId)
                 .orElseThrow(ReservationNotFoundException::new);
-        if (LocalDateTime.now().isAfter(fromHour))
+        if (businessTime.localNow().isAfter(fromHour))
             throw new CannotDeleteReservationException();
         reservationTableRepo.deleteAllByReservationId(reservationId);
         reservationRepo.deleteById(reservationId);
