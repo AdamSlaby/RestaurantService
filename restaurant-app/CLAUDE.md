@@ -11,6 +11,13 @@ agreement in its section 1) and `MIGRATION_PROGRESS.md` (what is done, decided a
 found), run `git log --oneline -15` and `git status`, and continue from the first step
 not marked done. One step at a time; stop after each step for the owner's review.
 
+## State
+
+For any work on state (a page's loading, filters, sorting, paging, saving or removing,
+a shared store, an effect, switching a component to OnPush), use the `signal-stores`
+skill in `.claude/skills/signal-stores`. It holds the approved store shapes and the rules
+of what goes into a store and what stays in the component.
+
 ## Effects
 
 Each `effect()` lives in its own private method named for what it keeps in step with
