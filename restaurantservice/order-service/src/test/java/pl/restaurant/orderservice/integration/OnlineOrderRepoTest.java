@@ -25,7 +25,8 @@ import pl.restaurant.orderservice.data.entity.AddressEntity;
 import pl.restaurant.orderservice.data.entity.OnlineOrderEntity;
 import pl.restaurant.orderservice.data.repository.OnlineOrderRepo;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -45,10 +46,10 @@ public class OnlineOrderRepoTest extends MysqlTest {
 
     @BeforeEach
     public void fillDatabase() {
-        this.orderId = orderRepo.save(getOnlineOrder(1L, LocalDateTime.now(), true)).getOrderId();
-        orderRepo.save(getOnlineOrder(2L, LocalDateTime.now(), false));
-        orderRepo.save(getOnlineOrder(1L, LocalDateTime.now().plusHours(3), false));
-        orderRepo.save(getOnlineOrder(2L, LocalDateTime.now().minusHours(3), false));
+        this.orderId = orderRepo.save(getOnlineOrder(1L, Instant.now(), true)).getOrderId();
+        orderRepo.save(getOnlineOrder(2L, Instant.now(), false));
+        orderRepo.save(getOnlineOrder(1L, Instant.now().plus(3, ChronoUnit.HOURS), false));
+        orderRepo.save(getOnlineOrder(2L, Instant.now().minus(3, ChronoUnit.HOURS), false));
     }
 
     @Test
@@ -83,8 +84,8 @@ public class OnlineOrderRepoTest extends MysqlTest {
     public void getDeliveredOrdersByDateSuccess() {
         //given
         Pageable pageable = PageRequest.of(0, 10);
-        LocalDateTime from = LocalDateTime.now().minusHours(1);
-        LocalDateTime to = LocalDateTime.now().plusHours(1);
+        Instant from = Instant.now().minus(1, ChronoUnit.HOURS);
+        Instant to = Instant.now().plus(1, ChronoUnit.HOURS);
         //when
         Page<OrderShortInfo> page = orderRepo
                 .getDeliveredOrders(null, null, from, to, null, pageable);
@@ -102,7 +103,7 @@ public class OnlineOrderRepoTest extends MysqlTest {
         //when
         Page<OrderShortInfo> page = orderRepo
                 .getDeliveredOrders(null, null, null, null, isCompleted, pageable);
-        LocalDateTime deliveryDate = orderRepo.findById(page.getContent().get(0).getId()).get().getDeliveryDate();
+        Instant deliveryDate = orderRepo.findById(page.getContent().get(0).getId()).get().getDeliveryDate();
         //then
         assertThat(page.getContent()).hasSize(1);
         assertNotNull(deliveryDate);
@@ -114,8 +115,8 @@ public class OnlineOrderRepoTest extends MysqlTest {
         Pageable pageable = PageRequest.of(0, 10);
         Long restaurantId = 1L;
 
-        LocalDateTime from = LocalDateTime.now().minusHours(1);
-        LocalDateTime to = LocalDateTime.now().plusHours(1);
+        Instant from = Instant.now().minus(1, ChronoUnit.HOURS);
+        Instant to = Instant.now().plus(1, ChronoUnit.HOURS);
         //when
         Page<OrderShortInfo> page = orderRepo
                 .getDeliveredOrders(restaurantId, null, from, to, null, pageable);
@@ -131,8 +132,8 @@ public class OnlineOrderRepoTest extends MysqlTest {
     public void getDeliveredOrdersByAllParametersSuccess() {
         //given
         Pageable pageable = PageRequest.of(0, 10);
-        LocalDateTime from = LocalDateTime.now().minusHours(1);
-        LocalDateTime to = LocalDateTime.now().plusHours(1);
+        Instant from = Instant.now().minus(1, ChronoUnit.HOURS);
+        Instant to = Instant.now().plus(1, ChronoUnit.HOURS);
         Long restaurantId = 1L;
         boolean isCompleted = true;
         //when
@@ -159,7 +160,7 @@ public class OnlineOrderRepoTest extends MysqlTest {
         assertThat(page.getContent()).hasSize(4);
     }
 
-    private OnlineOrderEntity getOnlineOrder(Long restaurantId, LocalDateTime from, Boolean isCompleted) {
+    private OnlineOrderEntity getOnlineOrder(Long restaurantId, Instant from, Boolean isCompleted) {
         EasyRandom generator = new EasyRandom(getParameters());
         OnlineOrderEntity order = generator.nextObject(OnlineOrderEntity.class);
         order.setRestaurantId(restaurantId);

@@ -6,6 +6,11 @@ spring:
   jackson:
     deserialization:
       fail-on-null-for-primitives: false
+  jpa:
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
   security:
     oauth2:
       resourceserver:
@@ -35,3 +40,5 @@ management:
 app:
   keycloak:
     client-id: order-service
+  time:
+    zone: Europe/Warsaw

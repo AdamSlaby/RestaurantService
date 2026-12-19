@@ -33,8 +33,11 @@ import java.math.BigDecimal;
 import java.net.URI;
 import java.net.URL;
 import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -47,13 +50,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 @AutoConfigureTestRestTemplate
 @Import(StatisticControllerTest.FixedClockConfiguration.class)
 public class StatisticControllerTest extends MysqlTest {
+    private static final ZoneId WARSAW = ZoneId.of("Europe/Warsaw");
+
     @TestConfiguration
     static class FixedClockConfiguration {
         @Bean
         @Primary
         public Clock fixedClock() {
-            ZoneId zone = ZoneId.systemDefault();
-            return Clock.fixed(LocalDateTime.of(2026, 6, 15, 12, 30).atZone(zone).toInstant(), zone);
+            return Clock.fixed(LocalDateTime.of(2026, 6, 15, 12, 30).atZone(WARSAW).toInstant(), ZoneOffset.UTC);
         }
     }
 
@@ -83,21 +87,21 @@ public class StatisticControllerTest extends MysqlTest {
     @BeforeEach
     public void setUp() throws Exception {
         //online order
-        OnlineOrderEntity online = onlineOrderRepo.save(getOnlineOrder(1L, LocalDateTime.now(clock)));
+        OnlineOrderEntity online = onlineOrderRepo.save(getOnlineOrder(1L, clock.instant()));
         onlineOrderMealRepo.save(getOnlineMeal(online.getOrderId(), 1, online));
-        OnlineOrderEntity online2 = onlineOrderRepo.save(getOnlineOrder(1L, LocalDateTime.now(clock).minusDays(1)));
+        OnlineOrderEntity online2 = onlineOrderRepo.save(getOnlineOrder(1L, clock.instant().minus(1, ChronoUnit.DAYS)));
         onlineOrderMealRepo.save(getOnlineMeal(online2.getOrderId(), 2, online2));
-        OnlineOrderEntity online3 = onlineOrderRepo.save(getOnlineOrder(2L, LocalDateTime.now(clock)));
+        OnlineOrderEntity online3 = onlineOrderRepo.save(getOnlineOrder(2L, clock.instant()));
         onlineOrderMealRepo.save(getOnlineMeal(online3.getOrderId(), 5, online3));
         //restaurant order
-        RestaurantOrderEntity rest1 = restaurantOrderRepo.save(getRestaurantOrder(1L, LocalDateTime.now(clock)));
+        RestaurantOrderEntity rest1 = restaurantOrderRepo.save(getRestaurantOrder(1L, clock.instant()));
         restaurantOrderMealRepo.save(getRestaurantMeal(rest1.getOrderId(), 3, rest1));
-        RestaurantOrderEntity rest2 = restaurantOrderRepo.save(getRestaurantOrder(1L, LocalDateTime.now(clock).minusDays(1)));
+        RestaurantOrderEntity rest2 = restaurantOrderRepo.save(getRestaurantOrder(1L, clock.instant().minus(1, ChronoUnit.DAYS)));
         restaurantOrderMealRepo.save(getRestaurantMeal(rest2.getOrderId(), 4, rest2));
-        RestaurantOrderEntity rest3 = restaurantOrderRepo.save(getRestaurantOrder(2L, LocalDateTime.now(clock).minusDays(1)));
+        RestaurantOrderEntity rest3 = restaurantOrderRepo.save(getRestaurantOrder(2L, clock.instant().minus(1, ChronoUnit.DAYS)));
         restaurantOrderMealRepo.save(getRestaurantMeal(rest3.getOrderId(), 6, rest3));
         //restaurant active order
-        RestaurantOrderEntity restaurantOrder = getRestaurantOrder(2L, LocalDateTime.now(clock));
+        RestaurantOrderEntity restaurantOrder = getRestaurantOrder(2L, clock.instant());
         restaurantOrder.setDeliveryDate(null);
         RestaurantOrderEntity rest4 = restaurantOrderRepo.save(restaurantOrder);
         restaurantOrderMealRepo.save(getRestaurantMeal(rest4.getOrderId(), 6, rest4));
@@ -264,7 +268,7 @@ public class StatisticControllerTest extends MysqlTest {
     @Test
     public void getOrderAmountFromHoursSuccess() {
         //given
-        int hour = LocalDateTime.now(clock).getHour();
+        int hour = 12;
         Long restaurantId = 1L;
         int orders = 2;
         //when
@@ -282,7 +286,7 @@ public class StatisticControllerTest extends MysqlTest {
     @Test
     public void getOrderAmountFromHoursFromAllRestaurantsSuccess() {
         //given
-        int hour = LocalDateTime.now(clock).getHour();
+        int hour = 12;
         int orders = 4;
         //when
         ResponseEntity<Chart> response = restTemplate
@@ -311,7 +315,7 @@ public class StatisticControllerTest extends MysqlTest {
         assertThat(list).hasSize(0);
     }
 
-    private OnlineOrderEntity getOnlineOrder(Long restaurantId, LocalDateTime from) {
+    private OnlineOrderEntity getOnlineOrder(Long restaurantId, Instant from) {
         EasyRandom generator = new EasyRandom(getParameters());
         OnlineOrderEntity order = generator.nextObject(OnlineOrderEntity.class);
         order.setRestaurantId(restaurantId);
@@ -332,14 +336,14 @@ public class StatisticControllerTest extends MysqlTest {
                 .build();
     }
 
-    private RestaurantOrderEntity getRestaurantOrder(Long restaurantId, LocalDateTime date) {
+    private RestaurantOrderEntity getRestaurantOrder(Long restaurantId, Instant date) {
         EasyRandom generator = new EasyRandom(getParameters());
         RestaurantOrderEntity restaurantOrder = generator.nextObject(RestaurantOrderEntity.class);
         restaurantOrder.setRestaurantId(restaurantId);
         restaurantOrder.setPrice(BigDecimal.valueOf(20));
         restaurantOrder.setTableId(1L);
         restaurantOrder.setOrderDate(date);
-        restaurantOrder.setDeliveryDate(LocalDateTime.now(clock));
+        restaurantOrder.setDeliveryDate(clock.instant());
         restaurantOrder.setMeals(null);
         return restaurantOrder;
     }

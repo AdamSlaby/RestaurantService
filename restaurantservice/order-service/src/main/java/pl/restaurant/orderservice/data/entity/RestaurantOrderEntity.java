@@ -15,7 +15,7 @@ import jakarta.persistence.Table;
 import java.io.Serial;
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.Set;
 
 @Entity
@@ -40,12 +40,12 @@ public class RestaurantOrderEntity implements Serializable {
     private Long tableId;
 
     @Column(nullable = false)
-    private LocalDateTime orderDate;
+    private Instant orderDate;
 
     @Column(precision = 7, scale = 2, nullable = false)
     private BigDecimal price;
 
-    private LocalDateTime deliveryDate;
+    private Instant deliveryDate;
 
     @OneToMany(mappedBy = "order", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private Set<RestaurantOrderMealEntity> meals;

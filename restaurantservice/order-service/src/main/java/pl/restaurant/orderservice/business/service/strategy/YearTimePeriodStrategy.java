@@ -2,20 +2,20 @@ package pl.restaurant.orderservice.business.service.strategy;
 
 import pl.restaurant.orderservice.api.request.GenerateChartOptions;
 import pl.restaurant.orderservice.business.service.statistic.Time;
+import pl.restaurant.time.BusinessTime;
 
-import java.time.LocalDateTime;
-import java.time.temporal.TemporalAdjusters;
+import java.time.LocalDate;
 
 public class YearTimePeriodStrategy implements TimePeriodStrategy {
+    private final BusinessTime businessTime;
+
+    public YearTimePeriodStrategy(BusinessTime businessTime) {
+        this.businessTime = businessTime;
+    }
+
     @Override
     public Time calculateTimePeriod(GenerateChartOptions data) {
-        Time time = new Time();
-        int year = Integer.parseInt(data.getPeriod());
-        LocalDateTime dateTime = LocalDateTime.now();
-        time.setFrom(dateTime.withYear(year).withMonth(1).withDayOfMonth(1)
-                .withHour(0).withMinute(0).withSecond(0));
-        time.setTo(dateTime.withYear(year).withMonth(12).with(TemporalAdjusters.lastDayOfMonth())
-                .withHour(23).withMinute(59).withSecond(59));
-        return time;
+        LocalDate first = LocalDate.of(Integer.parseInt(data.getPeriod()), 1, 1);
+        return new Time(businessTime.startOf(first), businessTime.startOf(first.plusYears(1)).minusSeconds(1));
     }
 }

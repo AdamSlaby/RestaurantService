@@ -20,7 +20,7 @@ import jakarta.persistence.Table;
 import java.io.Serial;
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.Set;
 
 @Entity
@@ -56,9 +56,9 @@ public class OnlineOrderEntity implements Serializable {
     private Integer floor;
 
     @Column(nullable = false)
-    private LocalDateTime orderDate;
+    private Instant orderDate;
 
-    private LocalDateTime timeToPaid;
+    private Instant timeToPaid;
 
     @Column(nullable = false)
     private boolean isPaid;
@@ -69,7 +69,7 @@ public class OnlineOrderEntity implements Serializable {
     @Column(length = 36)
     private String paymentKey;
 
-    private LocalDateTime deliveryDate;
+    private Instant deliveryDate;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

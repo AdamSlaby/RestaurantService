@@ -25,10 +25,11 @@ import pl.restaurant.orderservice.data.entity.RestaurantOrderEntity;
 import pl.restaurant.orderservice.data.entity.RestaurantOrderMealEntity;
 import pl.restaurant.orderservice.data.repository.RestaurantOrderMealRepo;
 import pl.restaurant.orderservice.data.repository.RestaurantOrderRepo;
+import pl.restaurant.time.BusinessTime;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -42,6 +43,9 @@ import static org.mockito.Mockito.when;
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 public class RestaurantOrderServiceTest extends MysqlTest {
+    @Autowired
+    private BusinessTime businessTime;
+
     @Autowired
     private RestaurantOrderService service;
 
@@ -87,7 +91,7 @@ public class RestaurantOrderServiceTest extends MysqlTest {
         //then
         assertThat(all).hasSize(1);
         assertNull(all.get(0).getDeliveryDate());
-        assertThat(all.get(0).getOrderDate().toLocalDate()).isEqualTo(LocalDate.now());
+        assertThat(LocalDate.ofInstant(all.get(0).getOrderDate(), businessTime.zone())).isEqualTo(businessTime.today());
         assertNotNull(all.get(0).getOrderId());
         assertThat(meals).hasSize(1);
         assertThat(meals.get(0).getId().getOrderId()).isEqualTo(all.get(0).getOrderId());
@@ -122,7 +126,7 @@ public class RestaurantOrderServiceTest extends MysqlTest {
         //given
         RestaurantOrder order = getRestaurantOrder();
         order.setPrice(BigDecimal.ZERO);
-        Long orderId = orderRepo.save(RestaurantOrderMapper.mapObjectToData(order)).getOrderId();
+        Long orderId = orderRepo.save(RestaurantOrderMapper.mapObjectToData(order, Instant.now())).getOrderId();
         BigDecimal newPrice = BigDecimal.valueOf(40);
         order.setPrice(newPrice);
         //when
@@ -142,7 +146,7 @@ public class RestaurantOrderServiceTest extends MysqlTest {
         //given
         RestaurantOrder order = getRestaurantOrder();
         order.setPrice(BigDecimal.ZERO);
-        orderRepo.save(RestaurantOrderMapper.mapObjectToData(order));
+        orderRepo.save(RestaurantOrderMapper.mapObjectToData(order, Instant.now()));
         BigDecimal newPrice = BigDecimal.valueOf(40);
         order.setPrice(newPrice);
         //when
@@ -157,8 +161,8 @@ public class RestaurantOrderServiceTest extends MysqlTest {
         //given
         RestaurantOrder order = getRestaurantOrder();
         order.setPrice(BigDecimal.ZERO);
-        RestaurantOrderEntity restaurantOrder = RestaurantOrderMapper.mapObjectToData(order);
-        restaurantOrder.setDeliveryDate(LocalDateTime.now());
+        RestaurantOrderEntity restaurantOrder = RestaurantOrderMapper.mapObjectToData(order, Instant.now());
+        restaurantOrder.setDeliveryDate(Instant.now());
         Long orderId = orderRepo.save(restaurantOrder).getOrderId();
         BigDecimal newPrice = BigDecimal.valueOf(40);
         order.setPrice(newPrice);
@@ -174,7 +178,7 @@ public class RestaurantOrderServiceTest extends MysqlTest {
         //given
         RestaurantOrder order = getRestaurantOrder();
         order.setPrice(BigDecimal.ZERO);
-        Long orderId = orderRepo.save(RestaurantOrderMapper.mapObjectToData(order)).getOrderId();
+        Long orderId = orderRepo.save(RestaurantOrderMapper.mapObjectToData(order, Instant.now())).getOrderId();
         BigDecimal newPrice = BigDecimal.valueOf(40);
         order.setPrice(newPrice);
         //when
@@ -189,7 +193,7 @@ public class RestaurantOrderServiceTest extends MysqlTest {
         //given
         RestaurantOrder order = getRestaurantOrder();
         order.setPrice(BigDecimal.ZERO);
-        Long orderId = orderRepo.save(RestaurantOrderMapper.mapObjectToData(order)).getOrderId();
+        Long orderId = orderRepo.save(RestaurantOrderMapper.mapObjectToData(order, Instant.now())).getOrderId();
         //when
         service.completeOrder(orderId);
         List<RestaurantOrderEntity> all = orderRepo.findAll();
@@ -202,7 +206,7 @@ public class RestaurantOrderServiceTest extends MysqlTest {
         //given
         RestaurantOrder order = getRestaurantOrder();
         order.setPrice(BigDecimal.ZERO);
-        Long orderId = orderRepo.save(RestaurantOrderMapper.mapObjectToData(order)).getOrderId();
+        Long orderId = orderRepo.save(RestaurantOrderMapper.mapObjectToData(order, Instant.now())).getOrderId();
         //when
         //then
         assertThrows(OrderNotFoundException.class, () -> service.completeOrder(-1L));

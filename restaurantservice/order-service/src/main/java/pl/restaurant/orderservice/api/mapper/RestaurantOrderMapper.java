@@ -11,7 +11,7 @@ import pl.restaurant.orderservice.data.entity.OrderMealId;
 import pl.restaurant.orderservice.data.entity.RestaurantOrderEntity;
 import pl.restaurant.orderservice.data.entity.RestaurantOrderMealEntity;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.stream.Collectors;
 
 import static pl.restaurant.orderservice.business.service.order.RestaurantOrderServiceImpl.RESTAURANT_TYPE;
@@ -43,11 +43,11 @@ public class RestaurantOrderMapper {
                 .build();
     }
 
-    public static RestaurantOrderEntity mapObjectToData(RestaurantOrder order) {
+    public static RestaurantOrderEntity mapObjectToData(RestaurantOrder order, Instant now) {
         return RestaurantOrderEntity.builder()
                 .restaurantId(order.getRestaurantId())
                 .tableId(order.getTableId())
-                .orderDate(LocalDateTime.now())
+                .orderDate(now)
                 .price(order.getPrice())
                 .deliveryDate(null)
                 .build();

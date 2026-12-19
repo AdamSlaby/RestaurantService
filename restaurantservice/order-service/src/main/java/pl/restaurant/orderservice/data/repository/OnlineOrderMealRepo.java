@@ -9,7 +9,7 @@ import pl.restaurant.orderservice.business.model.MealAmount;
 import pl.restaurant.orderservice.data.entity.OnlineOrderMealEntity;
 import pl.restaurant.orderservice.data.entity.OrderMealId;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
@@ -24,8 +24,8 @@ public interface OnlineOrderMealRepo extends JpaRepository<OnlineOrderMealEntity
             "(:rId is null or o.order.restaurantId = :rId) " +
             "group by o.mealName")
     List<ChartData> getDishAmountChart(@Param("rId") Long restaurantId,
-                                       @Param("from") LocalDateTime from,
-                                       @Param("to") LocalDateTime to);
+                                       @Param("from") Instant from,
+                                       @Param("to") Instant to);
 
     @Query("select new pl.restaurant.orderservice.api.response.chart.ChartData(o.mealName , sum(o.price)) " +
             "from OnlineOrderMealEntity o where o.order.orderDate > :from and " +
@@ -33,8 +33,8 @@ public interface OnlineOrderMealRepo extends JpaRepository<OnlineOrderMealEntity
             "(:rId is null or o.order.restaurantId = :rId) " +
             "group by o.mealName")
     List<ChartData> getDishIncomeChart(@Param("rId") Long restaurantId,
-                                       @Param("from") LocalDateTime from,
-                                       @Param("to") LocalDateTime to);
+                                       @Param("from") Instant from,
+                                       @Param("to") Instant to);
 
     @Query("select new pl.restaurant.orderservice.business.model." +
             "MealAmount(o.id.mealId, sum(o.quantity)) " +
@@ -42,14 +42,14 @@ public interface OnlineOrderMealRepo extends JpaRepository<OnlineOrderMealEntity
             "where o.order.isPaid = true and " +
             "o.order.orderDate <= :to and o.order.orderDate >= :from " +
             "group by o.id.mealId")
-    List<MealAmount> getMealsAmount(@Param("from") LocalDateTime from,
-                                    @Param("to") LocalDateTime to);
+    List<MealAmount> getMealsAmount(@Param("from") Instant from,
+                                    @Param("to") Instant to);
 
     @Query("select sum(o.quantity) from OnlineOrderMealEntity o " +
             "where o.order.orderDate > :from and " +
             "o.order.orderDate <= :to and o.order.deliveryDate is not null and " +
             "(:rId is null or o.order.restaurantId = :rId)")
     Integer getTodayDeliveredMealsAmount(@Param("rId") Long restaurantId,
-                                         @Param("from") LocalDateTime from,
-                                         @Param("to") LocalDateTime to);
+                                         @Param("from") Instant from,
+                                         @Param("to") Instant to);
 }

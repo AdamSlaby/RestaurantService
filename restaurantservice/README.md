@@ -73,6 +73,8 @@ Each from `restaurantservice/`, in a shell that has loaded `.env`:
 
 `-am` builds the shared libraries under `shared/` that a service depends on; they have no application of their own and skip `spring-boot:run`. A service starts in its module folder, which is where the default `IMAGES_PATH` (`../../images/`) points to the image folder; each service that stores images keeps them in its own subfolder (`news/`, `menu/`). `PUBLIC_URL` is the address the browser reaches the gateway at; image URLs in responses start with it.
 
+The services run in UTC and decide "today" in the business zone (`app.time.zone`, `Europe/Warsaw`). `spring-boot:run` and the tests start the JVM with `-Duser.timezone=UTC` in the services that use the shared time module; when starting a jar by hand, pass `-Duser.timezone=UTC` as well. A service that is not in UTC logs a warning at start.
+
 ## Build and test
 
 ```

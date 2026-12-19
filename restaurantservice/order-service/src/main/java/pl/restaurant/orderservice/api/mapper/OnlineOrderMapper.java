@@ -7,7 +7,8 @@ import pl.restaurant.orderservice.api.response.*;
 import pl.restaurant.orderservice.data.entity.*;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -49,9 +50,10 @@ public class OnlineOrderMapper {
                 .build();
     }
 
-    public static OnlineOrderEntity mapObjectToData(OnlineOrder order, BigDecimal price, AddressEntity address) {
-        LocalDateTime timeToPaid = order.getPaymentMethod() == PaymentMethod.PAYPAL ||
-                order.getPaymentMethod() == PaymentMethod.PAYU ? LocalDateTime.now().plusMinutes(TIME_TO_PAID) : null;
+    public static OnlineOrderEntity mapObjectToData(OnlineOrder order, BigDecimal price, AddressEntity address,
+                                                    Instant now) {
+        Instant timeToPaid = order.getPaymentMethod() == PaymentMethod.PAYPAL ||
+                order.getPaymentMethod() == PaymentMethod.PAYU ? now.plus(Duration.ofMinutes(TIME_TO_PAID)) : null;
         boolean isPaid = order.getPaymentMethod() != PaymentMethod.PAYPAL &&
                 order.getPaymentMethod() != PaymentMethod.PAYU;
         return OnlineOrderEntity.builder()
@@ -61,7 +63,7 @@ public class OnlineOrderMapper {
                 .email(order.getEmail())
                 .phoneNr(order.getPhoneNr())
                 .floor(order.getFloor())
-                .orderDate(LocalDateTime.now())
+                .orderDate(now)
                 .timeToPaid(timeToPaid)
                 .isPaid(isPaid)
                 .deliveryDate(null)

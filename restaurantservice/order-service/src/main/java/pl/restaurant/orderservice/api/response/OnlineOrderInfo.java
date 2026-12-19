@@ -5,7 +5,7 @@ import pl.restaurant.orderservice.api.request.Address;
 import pl.restaurant.orderservice.data.entity.PaymentMethod;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 
 @Getter
@@ -22,9 +22,9 @@ public class OnlineOrderInfo {
     private String phoneNr;
     private Address address;
     private Integer floor;
-    private LocalDateTime orderDate;
+    private Instant orderDate;
     private boolean isPaid;
-    private LocalDateTime deliveryDate;
+    private Instant deliveryDate;
     private PaymentMethod paymentMethod;
     private List<OrderInfo> orders;
     private BigDecimal price;

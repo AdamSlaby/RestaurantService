@@ -9,15 +9,16 @@ import pl.restaurant.orderservice.business.service.statistic.StatisticService;
 
 import jakarta.validation.Valid;
 import java.math.BigDecimal;
-import java.time.Clock;
-import java.time.LocalDateTime;
+import pl.restaurant.time.BusinessTime;
+
+import java.time.Instant;
 
 @RestController
 @RequestMapping("/statistic")
 @AllArgsConstructor
 public class StatisticController {
     private StatisticService statisticService;
-    private Clock clock;
+    private BusinessTime businessTime;
 
     @GetMapping("/income")
     public BigDecimal getTodayIncome(@RequestParam(value = "rId", required = false) Long restaurantId) {
@@ -41,8 +42,8 @@ public class StatisticController {
 
     @GetMapping("/hours")
     public Chart getOrderAmountFromHours(@RequestParam(value = "rId", required = false) Long restaurantId) {
-        LocalDateTime from = LocalDateTime.now(clock).withHour(0).withMinute(0).withSecond(0);
-        LocalDateTime to = LocalDateTime.now(clock);
+        Instant from = businessTime.startOf(businessTime.today());
+        Instant to = businessTime.now();
         return statisticService.getOrderAmountFromHours(restaurantId, from, to, OrderType.ALL);
     }
 

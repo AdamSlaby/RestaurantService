@@ -20,7 +20,8 @@ import pl.restaurant.orderservice.data.repository.OnlineOrderRepo;
 import pl.restaurant.orderservice.data.repository.RestaurantOrderRepo;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -34,7 +35,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 class DishesAmountChartTest extends MysqlTest {
-    private static final LocalDateTime START = LocalDateTime.now().withNano(0).minusHours(5);
+    private static final Instant START = Instant.now().truncatedTo(ChronoUnit.SECONDS).minus(5, ChronoUnit.HOURS);
 
     @Autowired
     private OnlineOrderRepo onlineOrderRepo;
@@ -59,24 +60,24 @@ class DishesAmountChartTest extends MysqlTest {
 
     @Test
     void onlineOrdersCountedByDishesPerOrder() {
-        List<ChartData> chart = onlineOrderRepo.getOrdersAmountWithDishesAmountChart(1L, START.minusDays(1),
-                START.plusDays(1));
+        List<ChartData> chart = onlineOrderRepo.getOrdersAmountWithDishesAmountChart(1L, START.minus(1, ChronoUnit.DAYS),
+                START.plus(1, ChronoUnit.DAYS));
 
         assertThat(asMap(chart)).isEqualTo(Map.of("1", 1L, "2", 2L));
     }
 
     @Test
     void onlineOrdersAverageMinutesByDishesPerOrder() {
-        List<ChartData> chart = onlineOrderRepo.getAvgCompletionTimeWithDishesAmountChart(1L, START.minusDays(1),
-                START.plusDays(1));
+        List<ChartData> chart = onlineOrderRepo.getAvgCompletionTimeWithDishesAmountChart(1L, START.minus(1, ChronoUnit.DAYS),
+                START.plus(1, ChronoUnit.DAYS));
 
         assertThat(asMap(chart)).isEqualTo(Map.of("1", 30L, "2", 75L));
     }
 
     @Test
     void restaurantOrdersCountedByDishesPerOrder() {
-        List<ChartData> chart = restaurantOrderRepo.getOrdersAmountWithDishesAmountChart(1L, START.minusDays(1),
-                START.plusDays(1));
+        List<ChartData> chart = restaurantOrderRepo.getOrdersAmountWithDishesAmountChart(1L, START.minus(1, ChronoUnit.DAYS),
+                START.plus(1, ChronoUnit.DAYS));
 
         assertThat(asMap(chart)).isEqualTo(Map.of("1", 1L, "3", 1L));
     }
@@ -84,7 +85,7 @@ class DishesAmountChartTest extends MysqlTest {
     @Test
     void restaurantOrdersAverageMinutesByDishesPerOrder() {
         List<ChartData> chart = restaurantOrderRepo.getAvgCompletionTimeWithDishesAmountChart(null,
-                START.minusDays(1), START.plusDays(1));
+                START.minus(1, ChronoUnit.DAYS), START.plus(1, ChronoUnit.DAYS));
 
         assertThat(asMap(chart)).isEqualTo(Map.of("1", 20L, "3", 40L));
     }
@@ -101,7 +102,7 @@ class DishesAmountChartTest extends MysqlTest {
                 .email("anna@example.test")
                 .phoneNr("123456789")
                 .orderDate(START)
-                .deliveryDate(minutesToDeliver == null ? null : START.plusMinutes(minutesToDeliver))
+                .deliveryDate(minutesToDeliver == null ? null : START.plus(minutesToDeliver, ChronoUnit.MINUTES))
                 .isPaid(paid)
                 .paymentMethod(PaymentMethod.CASH)
                 .price(new BigDecimal("20.00"))
@@ -122,7 +123,7 @@ class DishesAmountChartTest extends MysqlTest {
                 .restaurantId(1L)
                 .tableId(1L)
                 .orderDate(START)
-                .deliveryDate(minutesToDeliver == null ? null : START.plusMinutes(minutesToDeliver))
+                .deliveryDate(minutesToDeliver == null ? null : START.plus(minutesToDeliver, ChronoUnit.MINUTES))
                 .price(new BigDecimal("20.00"))
                 .build();
         Set<RestaurantOrderMealEntity> meals = new HashSet<>();

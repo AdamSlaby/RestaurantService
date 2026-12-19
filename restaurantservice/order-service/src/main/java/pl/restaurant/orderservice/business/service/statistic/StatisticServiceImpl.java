@@ -12,9 +12,10 @@ import pl.restaurant.orderservice.business.service.strategy.DayTimePeriodStrateg
 import pl.restaurant.orderservice.business.service.strategy.MonthTimePeriodStrategy;
 import pl.restaurant.orderservice.business.service.strategy.TimePeriodStrategyContext;
 import pl.restaurant.orderservice.business.service.strategy.YearTimePeriodStrategy;
+import pl.restaurant.time.BusinessTime;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,6 +25,7 @@ import java.util.stream.Collectors;
 @AllArgsConstructor
 public class StatisticServiceImpl implements StatisticService {
     private OrderService orderService;
+    private BusinessTime businessTime;
 
     @Override
     public BigDecimal getTodayIncome(Long restaurantId) {
@@ -46,13 +48,15 @@ public class StatisticServiceImpl implements StatisticService {
     }
 
     @Override
-    public Chart getOrderAmountFromHours(Long restaurantId, LocalDateTime from, LocalDateTime to, OrderType type) {
-        List<LocalDateTime> orders = orderService.getOrderAmountFromHours(restaurantId, from, to, type);
+    public Chart getOrderAmountFromHours(Long restaurantId, Instant from, Instant to, OrderType type) {
+        List<Instant> orders = orderService.getOrderAmountFromHours(restaurantId, from, to, type);
         Map<Integer, Integer> map = new LinkedHashMap<>();
         for (int i = 8; i <= 20; i++)
             map.put(i, 0);
-        for (LocalDateTime time : orders)
-            map.put(time.getHour(), (map.get(time.getHour()) == null ? 0 : map.get(time.getHour())) + 1);
+        for (Instant time : orders) {
+            int hour = time.atZone(businessTime.zone()).getHour();
+            map.put(hour, (map.get(hour) == null ? 0 : map.get(hour)) + 1);
+        }
         return Chart.builder()
                 .Xlabel("Godzina")
                 .Ylabel("Liczba zamówień")
@@ -169,11 +173,11 @@ public class StatisticServiceImpl implements StatisticService {
     private Time setTime(GenerateChartOptions data) {
         TimePeriodStrategyContext context = new TimePeriodStrategyContext();
         if (data.getPeriodType() == PeriodType.DAY)
-            context.setStrategy(new DayTimePeriodStrategy());
+            context.setStrategy(new DayTimePeriodStrategy(businessTime));
         else if (data.getPeriodType() == PeriodType.MONTH)
-            context.setStrategy(new MonthTimePeriodStrategy());
+            context.setStrategy(new MonthTimePeriodStrategy(businessTime));
         else if (data.getPeriodType() == PeriodType.YEAR)
-            context.setStrategy(new YearTimePeriodStrategy());
+            context.setStrategy(new YearTimePeriodStrategy(businessTime));
         return context.execute(data);
     }
 }

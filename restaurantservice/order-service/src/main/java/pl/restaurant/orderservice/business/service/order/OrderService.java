@@ -10,7 +10,7 @@ import pl.restaurant.orderservice.api.response.chart.OrderType;
 import pl.restaurant.orderservice.business.service.statistic.Time;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
@@ -31,7 +31,7 @@ public interface OrderService {
 
     Integer getActiveOrdersAmount(Long restaurantId);
 
-    List<LocalDateTime> getOrderAmountFromHours(Long restaurantId, LocalDateTime from, LocalDateTime to, OrderType type);
+    List<Instant> getOrderAmountFromHours(Long restaurantId, Instant from, Instant to, OrderType type);
 
     Map<OrderType, Long> getCompareOrderChart(Time time, GenerateChartOptions data);
 

@@ -33,8 +33,12 @@ import pl.restaurant.orderservice.data.entity.PaymentMethod;
 import pl.restaurant.orderservice.data.repository.AddressRepo;
 import pl.restaurant.orderservice.data.repository.OnlineOrderMealRepo;
 import pl.restaurant.orderservice.data.repository.OnlineOrderRepo;
+import pl.restaurant.time.BusinessTime;
 
 import java.math.BigDecimal;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
@@ -56,6 +60,7 @@ public class OnlineOrderServiceImpl implements OnlineOrderService {
     private RabbitTemplate rabbitTemplate;
     private ApplicationContext applicationContext;
     private LoginService loginService;
+    private BusinessTime businessTime;
 
     @Override
     public OnlineOrderEntity getOrder(Long orderId) {
@@ -74,11 +79,12 @@ public class OnlineOrderServiceImpl implements OnlineOrderService {
     @Override
     public Page<OrderShortInfo> getOrderList(OrderFilters filters, Pageable pageable) {
         LocalDateTime orderDate = filters.getOrderDate();
-        LocalDateTime from = null;
-        LocalDateTime to = null;
+        Instant from = null;
+        Instant to = null;
         if (orderDate != null) {
-            from = orderDate.withHour(0).withMinute(0).withSecond(0);
-            to = orderDate.withHour(23).withMinute(59).withSecond(59);
+            LocalDate day = orderDate.toLocalDate();
+            from = businessTime.startOf(day);
+            to = businessTime.startOf(day.plusDays(1)).minusSeconds(1);
         }
         if (filters.getIsCompleted() != null && filters.getIsCompleted())
             return orderRepo.getDeliveredOrders(filters.getRestaurantId(), filters.getOrderId(), from, to,
@@ -128,7 +134,7 @@ public class OnlineOrderServiceImpl implements OnlineOrderService {
             price = price.add(fee == null ? BigDecimal.ZERO : fee);
             AddressEntity address = addressRepo.save(AddressMapper.mapObjectToData(onlineOrder.getAddress()));
             OnlineOrderEntity onlineOrderEntity = orderRepo
-                    .save(OnlineOrderMapper.mapObjectToData(onlineOrder, price, address));
+                    .save(OnlineOrderMapper.mapObjectToData(onlineOrder, price, address, businessTime.now()));
             Set<OnlineOrderMealEntity> meals = new HashSet<>();
             for (Order order : onlineOrder.getOrders())
                 meals.add(mealRepo.save(OnlineOrderMapper.mapOrderToData(order, onlineOrderEntity)));
@@ -197,36 +203,36 @@ public class OnlineOrderServiceImpl implements OnlineOrderService {
             throw new CannotCompleteOrderException();
         else
             order.setPaid(true);
-        order.setDeliveryDate(LocalDateTime.now());
+        order.setDeliveryDate(businessTime.now());
         orderRepo.save(order);
     }
 
     @Override
-    public BigDecimal getTodayIncome(Long restaurantId, LocalDateTime from, LocalDateTime to) {
+    public BigDecimal getTodayIncome(Long restaurantId, Instant from, Instant to) {
         BigDecimal income = orderRepo.getTodayIncome(restaurantId, from, to);
         return income == null ? BigDecimal.ZERO : income;
     }
 
     @Override
-    public Integer getTodayDeliveredOrders(Long restaurantId, LocalDateTime from, LocalDateTime to) {
+    public Integer getTodayDeliveredOrders(Long restaurantId, Instant from, Instant to) {
         Integer amount = orderRepo.getTodayDeliveredOrders(restaurantId, from, to);
         return amount == null ? 0 : amount;
     }
 
     @Override
-    public Integer getTodayDeliveredMealsAmount(Long restaurantId, LocalDateTime from, LocalDateTime to) {
+    public Integer getTodayDeliveredMealsAmount(Long restaurantId, Instant from, Instant to) {
         Integer amount = mealRepo.getTodayDeliveredMealsAmount(restaurantId, from, to);
         return amount == null ? 0 : amount;
     }
 
     @Override
-    public Integer getActiveOrdersAmount(Long restaurantId, LocalDateTime from, LocalDateTime to) {
+    public Integer getActiveOrdersAmount(Long restaurantId, Instant from, Instant to) {
         Integer amount = orderRepo.getActiveOrdersAmount(restaurantId, from, to);
         return amount == null ? 0 : amount;
     }
 
     @Override
-    public List<LocalDateTime> getOrderAmountFromHours(Long restaurantId, LocalDateTime from, LocalDateTime to) {
+    public List<Instant> getOrderAmountFromHours(Long restaurantId, Instant from, Instant to) {
         return orderRepo.getOrderAmountFromHours(restaurantId, from, to);
     }
 
@@ -275,8 +281,8 @@ public class OnlineOrderServiceImpl implements OnlineOrderService {
     //method will be invoked every 30 minutes (1000 milis * 60 sec * 30 min = 1800000 milis)
     @Scheduled(fixedRate = 1800000)
     public void checkIfOrderWasPaid() {
-        LocalDateTime from = LocalDateTime.now().minusHours(1);
-        LocalDateTime to = LocalDateTime.now().withHour(23).withMinute(59).withSecond(59);
+        Instant from = businessTime.now().minus(Duration.ofHours(1));
+        Instant to = businessTime.startOf(businessTime.today().plusDays(1)).minusSeconds(1);
         List<OnlineOrderEntity> orders = orderRepo.getOrdersByDate(from, to);
         for (OnlineOrderEntity order : orders) {
             if (isOrderUnpaid(order))
@@ -289,9 +295,9 @@ public class OnlineOrderServiceImpl implements OnlineOrderService {
     }
 
     private boolean isOrderUnpaid(OnlineOrderEntity order) {
-        LocalDateTime now = LocalDateTime.now();
+        Instant now = businessTime.now();
         if (order.getTimeToPaid() != null)
-            return (now.compareTo(order.getTimeToPaid()) >= 0 && !order.isPaid());
+            return (!now.isBefore(order.getTimeToPaid()) && !order.isPaid());
         else
             return false;
     }

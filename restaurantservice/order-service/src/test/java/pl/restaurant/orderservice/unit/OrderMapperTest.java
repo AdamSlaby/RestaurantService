@@ -7,13 +7,20 @@ import jakarta.validation.Validator;
 import org.junit.jupiter.api.Test;
 import pl.restaurant.orderservice.api.mapper.OnlineOrderMapper;
 import pl.restaurant.orderservice.api.mapper.OrderMapper;
+import pl.restaurant.orderservice.api.mapper.RestaurantOrderMapper;
+import pl.restaurant.orderservice.api.request.OnlineOrder;
 import pl.restaurant.orderservice.api.request.Order;
+import pl.restaurant.orderservice.api.request.RestaurantOrder;
 import pl.restaurant.orderservice.api.response.OrderInfo;
+import pl.restaurant.orderservice.data.entity.OnlineOrderEntity;
 import pl.restaurant.orderservice.data.entity.OnlineOrderMealEntity;
 import pl.restaurant.orderservice.data.entity.OrderMealId;
+import pl.restaurant.orderservice.data.entity.PaymentMethod;
+import pl.restaurant.orderservice.data.entity.RestaurantOrderEntity;
 import pl.restaurant.orderservice.data.entity.RestaurantOrderMealEntity;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -77,5 +84,45 @@ public class OrderMapperTest {
         parameters.stringLengthRange(3, 3);
         parameters.collectionSizeRange(1, 1);
         return parameters;
+    }
+
+    @Test
+    public void aNewOnlineOrderPaidOnlineIsStampedWithTheMomentAndGetsAPaymentDeadline() {
+        //given
+        Instant now = Instant.parse("2026-10-25T00:45:00Z");
+        OnlineOrder order = new OnlineOrder();
+        order.setPaymentMethod(PaymentMethod.PAYU);
+        //when
+        OnlineOrderEntity entity = OnlineOrderMapper.mapObjectToData(order, BigDecimal.TEN, null, now);
+        //then
+        assertThat(entity.getOrderDate()).isEqualTo(now);
+        assertThat(entity.getTimeToPaid()).isEqualTo(Instant.parse("2026-10-25T01:15:00Z"));
+        assertThat(entity.isPaid()).isFalse();
+    }
+
+    @Test
+    public void aNewOnlineOrderPaidInCashHasNoPaymentDeadline() {
+        //given
+        Instant now = Instant.parse("2026-12-18T17:30:00Z");
+        OnlineOrder order = new OnlineOrder();
+        order.setPaymentMethod(PaymentMethod.CASH);
+        //when
+        OnlineOrderEntity entity = OnlineOrderMapper.mapObjectToData(order, BigDecimal.TEN, null, now);
+        //then
+        assertThat(entity.getOrderDate()).isEqualTo(now);
+        assertThat(entity.getTimeToPaid()).isNull();
+        assertThat(entity.isPaid()).isTrue();
+    }
+
+    @Test
+    public void aNewRestaurantOrderIsStampedWithTheMoment() {
+        //given
+        Instant now = Instant.parse("2026-12-18T17:30:00Z");
+        //when
+        RestaurantOrderEntity entity = RestaurantOrderMapper.mapObjectToData(
+                RestaurantOrder.builder().restaurantId(1L).tableId(2L).price(BigDecimal.TEN).build(), now);
+        //then
+        assertThat(entity.getOrderDate()).isEqualTo(now);
+        assertThat(entity.getDeliveryDate()).isNull();
     }
 }

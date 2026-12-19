@@ -6,7 +6,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 @Getter
 @Setter
@@ -16,10 +16,10 @@ public class OrderShortInfo {
     private Long id;
     private String type;
     private BigDecimal price;
-    private LocalDateTime orderDate;
+    private Instant orderDate;
     private boolean isCompleted;
 
-    public OrderShortInfo(Long id, String type, BigDecimal price, LocalDateTime orderDate, LocalDateTime dateTime) {
+    public OrderShortInfo(Long id, String type, BigDecimal price, Instant orderDate, Instant dateTime) {
         this.id = id;
         this.type = type;
         this.price = price;

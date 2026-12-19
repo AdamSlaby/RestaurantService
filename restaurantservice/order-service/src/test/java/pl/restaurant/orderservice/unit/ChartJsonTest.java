@@ -6,9 +6,11 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import pl.restaurant.orderservice.api.controller.StatisticController;
 import pl.restaurant.orderservice.api.response.chart.Chart;
 import pl.restaurant.orderservice.business.service.statistic.StatisticService;
+import pl.restaurant.time.ClockBusinessTime;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
+import java.time.ZoneId;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -25,7 +27,8 @@ class ChartJsonTest {
         when(service.getOrderAmountFromHours(any(), any(), any(), any())).thenReturn(Chart.builder()
                 .Xlabel("Godzina").Ylabel("Liczba zamówień").name("Liczba zamówień w zależności od godziny")
                 .series(List.of()).build());
-        MockMvc mvc = MockMvcBuilders.standaloneSetup(new StatisticController(service, Clock.systemDefaultZone())).build();
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(new StatisticController(service,
+                new ClockBusinessTime(Clock.systemUTC(), () -> ZoneId.of("Europe/Warsaw")))).build();
 
         String json = new String(mvc.perform(get("/statistic/hours")).andReturn().getResponse().getContentAsByteArray(),
                 StandardCharsets.UTF_8);
