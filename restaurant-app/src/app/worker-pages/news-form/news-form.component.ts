@@ -1,134 +1,89 @@
 import {
 	Component,
 	ElementRef,
-	Input,
 	ChangeDetectionStrategy,
+	effect,
 	inject,
+	input,
 	output,
+	signal,
+	untracked,
 	viewChild,
-	ViewChild,
 } from '@angular/core';
-import { UntypedFormBuilder, NgForm, Validators, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormGroupDirective, Validators, ReactiveFormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faXmark, faNewspaper } from '@fortawesome/free-solid-svg-icons';
-import { NgbCalendar } from '@ng-bootstrap/ng-bootstrap';
 
-import { NewsService } from 'src/app/service/news.service';
-
-import { News } from '../../model/news/news';
-import { SessionStore } from '../../store/session.store';
-import { ErrorUtility } from '../../utility/error-utility';
+import { NewsFormStore } from './news-form.store';
 
 @Component({
 	selector: 'app-news-form',
 	templateUrl: './news-form.component.html',
 	styleUrls: ['./news-form.component.scss'],
+	providers: [NewsFormStore],
 	changeDetection: ChangeDetectionStrategy.Eager,
 	imports: [FaIconComponent, ReactiveFormsModule],
 })
 export class NewsFormComponent {
-	private session = inject(SessionStore);
-	private calendar = inject(NgbCalendar);
-	private fb = inject(UntypedFormBuilder);
-	private newsService = inject(NewsService);
+	protected readonly store = inject(NewsFormStore);
+	private fb = inject(FormBuilder);
 
-	@ViewChild('form') form!: NgForm;
+	readonly form = viewChild(FormGroupDirective);
 	readonly imageInput = viewChild<ElementRef<HTMLInputElement>>('imageInput');
-	@Input() set newsId(value: number) {
-		this._newsId = value;
-
-		if (value !== -1) {
-			this.newsService.getNews(this._newsId).subscribe(
-				(data) => {
-					this.newsInfo = data;
-					this.newsInfo.info.date = new Date(this.newsInfo.info.date);
-					this.newsForm.patchValue({
-						title: this.newsInfo.info.title,
-						content: this.newsInfo.info.content,
-					});
-				},
-				() => undefined,
-			);
-		} else {
-			this.newsForm.reset();
-			this.form?.resetForm();
-		}
-	}
+	readonly newsId = input.required<number>();
 	readonly closeNewsDetails = output<void>();
 	readonly saved = output<void>();
 	faXmark = faXmark;
 	faNewspaper = faNewspaper;
-	_newsId!: number;
-	errors: Map<string, string> = new Map<string, string>();
-	loading = false;
-	minDate = this.calendar.getToday();
-	newsInfo!: News;
-	isSuccessful = false;
-	imageUrl?: string | null;
-	news: FormData = new FormData();
+	readonly imageUrl = signal<string | null>(null);
 	newsForm = this.fb.group({
-		image: [null],
-		title: ['', [Validators.required, Validators.maxLength(200)]],
-		content: ['', [Validators.required, Validators.maxLength(2500)]],
+		image: this.fb.control<File | null>(null),
+		title: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(200)]),
+		content: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(2500)]),
 	});
+
+	constructor() {
+		this.store.show(this.newsId);
+		effect(() => {
+			const news = this.store.news();
+
+			if (news) {
+				untracked(() => this.newsForm.patchValue({ title: news.info.title, content: news.info.content }));
+			}
+		});
+		effect(() => {
+			if (this.store.isNew()) {
+				untracked(() => this.empty());
+			}
+		});
+	}
 
 	get f() {
 		return this.newsForm.controls;
 	}
 
-	onNewsFormSubmit() {
-		this.news = new FormData();
-		this.errors.clear();
+	async onNewsFormSubmit() {
+		const isNew = this.store.isNew();
 
-		this.news.set('employeeId', this.session.employeeId() || '');
+		if (!(await this.store.save(this.newsForm.getRawValue()))) {
+			this.newsForm.markAsPristine();
 
-		if (this.newsForm.get('image')?.value) {
-			this.news.set('image', this.newsForm.get('image')?.value);
+			return;
 		}
 
-		this.news.set('title', this.newsForm.get('title')?.value);
-		this.news.set('content', this.newsForm.get('content')?.value);
-		this.loading = true;
+		if (isNew) {
+			this.form()?.resetForm();
+			this.imageUrl.set(null);
 
-		if (this._newsId === -1) {
-			this.newsService.addNews(this.news).subscribe(
-				() => {
-					this.loading = false;
-					this.form.resetForm();
-					this.imageUrl = null;
+			const imageInput = this.imageInput();
 
-					const imageInput = this.imageInput();
-
-					if (imageInput) {
-						imageInput.nativeElement.value = '';
-					}
-
-					this.isSuccessful = true;
-					this.saved.emit();
-				},
-				(error) => {
-					this.errors = ErrorUtility.fieldErrors(error);
-					this.newsForm.markAsPristine();
-					this.loading = false;
-					this.isSuccessful = false;
-				},
-			);
-		} else {
-			this.newsService.patchNews(this.news, this._newsId).subscribe(
-				() => {
-					this.loading = false;
-					this.isSuccessful = true;
-					this.saved.emit();
-				},
-				(error) => {
-					this.errors = ErrorUtility.fieldErrors(error);
-					this.newsForm.markAsPristine();
-					this.loading = false;
-					this.isSuccessful = false;
-				},
-			);
+			if (imageInput) {
+				imageInput.nativeElement.value = '';
+			}
 		}
+
+		this.saved.emit();
 	}
 
 	closeComponent() {
@@ -146,13 +101,23 @@ export class NewsFormComponent {
 			const reader = new FileReader();
 
 			reader.onload = () => {
-				this.imageUrl = reader.result as string;
+				this.imageUrl.set(typeof reader.result === 'string' ? reader.result : null);
 			};
 			reader.readAsDataURL(file);
 		} else {
 			this.newsForm.patchValue({
 				image: null,
 			});
+		}
+	}
+
+	private empty(): void {
+		const directive = this.form();
+
+		if (directive?.form) {
+			directive.resetForm();
+		} else {
+			this.newsForm.reset();
 		}
 	}
 }

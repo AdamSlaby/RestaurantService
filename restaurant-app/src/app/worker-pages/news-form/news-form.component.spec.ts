@@ -15,14 +15,12 @@ const ADD_NEWS = '/news/';
 const UPDATE_NEWS = '/news/1';
 const PICTURE = new File(['jpg'], 'zima.jpg', { type: 'image/jpeg' });
 
-async function openNewsPage(): Promise<FakeBackend> {
+async function openNewsPage(news = [aNewsShortInfo({ id: 1, title: 'Nowe menu zimowe' })]): Promise<FakeBackend> {
 	const { backend } = await renderApp('/admin/news', {
 		session: aSession({ role: 'admin', restaurantId: 'null', employeeId: '4' }),
 		replies: (replies) => {
 			replies.on('GET', '/restaurant/').reply(200, [aRestaurantShortInfo()]);
-			replies
-				.on('POST', NEWS_LIST)
-				.reply(200, { totalElements: 1, news: [aNewsShortInfo({ id: 1, title: 'Nowe menu zimowe' })] });
+			replies.on('POST', NEWS_LIST).reply(200, { totalElements: news.length, news });
 		},
 	});
 
@@ -114,6 +112,29 @@ describe('News form', () => {
 			(screen.getByLabelText('Treść wiadomości') as HTMLTextAreaElement).value,
 		]).toEqual(['Nowe menu zimowe', 'Od poniedziałku nowe dania.']);
 		expect(screen.queryByText('Twórca: Anna Nowak')).toBeInTheDocument();
+	});
+
+	it("shows the chosen news item, not an earlier one's answer that arrives after it", async () => {
+		const user = userEvent.setup();
+		const backend = await openNewsPage([
+			aNewsShortInfo({ id: 1, title: 'Nowe menu zimowe' }),
+			aNewsShortInfo({ id: 2, title: 'Koncert w sobotę' }),
+		]);
+
+		const first = backend
+			.on('GET', '/news/details/1')
+			.replyLater(200, aNews({ info: { newsId: 1, title: 'Nowe menu zimowe', content: 'Od poniedziałku.' } }));
+
+		backend
+			.on('GET', '/news/details/2')
+			.reply(200, aNews({ info: { newsId: 2, title: 'Koncert w sobotę', content: 'Zapraszamy o 20:00.' } }));
+		await user.click(screen.getByRole('button', { name: 'Edytuj: Nowe menu zimowe' }));
+		await user.click(screen.getByRole('button', { name: 'Edytuj: Koncert w sobotę' }));
+		await backend.settled();
+		first.release();
+		await backend.settled();
+
+		expect((screen.getByLabelText('Tytuł') as HTMLInputElement).value).toBe('Koncert w sobotę');
 	});
 
 	RULES.forEach((rule) => {
