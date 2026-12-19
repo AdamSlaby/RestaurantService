@@ -51,8 +51,9 @@ const dir = process.env.SCRATCH;
 const ACTION = i => `document.querySelectorAll('app-employees-page tbody tr')[0].querySelectorAll('td:last-child > *')[${i}]`;
 const MANAGER = {accessToken: 't', refreshToken: 'r', role: 'manager', fullName: 'Jan Kowalski', restaurantId: '1', employeeId: '1'};
 
+let port = 9400;
 for (const state of ['table', 'hover-action', 'dialog']) {
-  const b = await openBrowser({width: 1400});
+  const b = await openBrowser({width: 1400, port: port++});
   await b.open('http://127.0.0.1:8765', '/admin/employees', {session: {restaurantId: '1'}, local: MANAGER});
   await b.waitFor("document.querySelectorAll('app-employees-page tbody tr').length === 3");
   await b.still();
@@ -83,6 +84,7 @@ the last cell", not `button`), so the same scenario runs before and after.
 | Differences only in a few text rows of the dashboard | Its cards show the current time ("Stan na godzinę 13:22"), which can change minute between two captures | Check the differing rows (a crop) and say so; or compare a page without a clock |
 | `TypeError: Cannot read properties of undefined (reading 'result')` from `evaluate` or `waitFor` | The expression returned a DOM element, which the DevTools protocol cannot send back by value, so it answered with an error | Return a primitive: `!!document.querySelector(…)`, a count, a string |
 | A click does nothing (no dialog, no validation messages) on a worker page | The element lies below the window inside the worker shell's scroll area; a real mouse click at its off-screen centre hits nothing | `scrollIntoView({ block: 'center', behavior: 'instant' })` on the element first, then `click`; for a full-page shot of a worker page set the scroll area's `flex` to `none` and its column's `height` to `auto` |
+| Some captures of the narrow window come out at the wide window's size (1400 × 900 instead of 800 × 900), at random | `close()` does not wait for Chrome to exit, so the next `openBrowser` on the same debugging port attaches to the previous Chrome, which is still closing, with its window size | Give every `openBrowser` its own port (`openBrowser({width, port: port++})`, starting at 9400); check the sizes of the captures before comparing |
 | Page or capture breaks with `ERR_CONNECTION_REFUSED` | A previous `serve.py` still runs on 8765 | `ps -eo pid,args \| grep "[s]erve.py"`, kill it |
 
 Screenshots of the scratchpad disappear between sessions; the tools in `scripts/visual/`
