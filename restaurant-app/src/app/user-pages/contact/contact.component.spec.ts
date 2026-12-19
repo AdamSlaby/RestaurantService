@@ -186,6 +186,21 @@ describe('Contact page', () => {
 		expect(screen.queryByText('Wiadomość została wysłana')).toBeInTheDocument();
 	});
 
+	it('shows that the message is being sent until the backend answers', async () => {
+		const user = userEvent.setup();
+		const backend = await openContactPage();
+		const answer = backend.on('POST', SEND_MAIL).replyLater(200, null);
+
+		await sendMessage(user, backend, VALID);
+
+		const whileSending = screen.queryByText('Wysyłanie...') !== null;
+
+		answer.release();
+		await backend.settled();
+
+		expect([whileSending, screen.queryByText('Wysyłanie...') !== null]).toEqual([true, false]);
+	});
+
 	it('clears the form without error messages once the message is sent', async () => {
 		const user = userEvent.setup();
 		const backend = await openContactPage();
