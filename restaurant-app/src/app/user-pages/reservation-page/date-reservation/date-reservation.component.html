@@ -1,3 +1,8 @@
+@let guests = store.guests();
+@let groupGuests = store.groupGuests();
+@let day = store.day();
+@let moment = store.moment();
+@let hours = store.hours();
 <div class="row my-5">
 	<div class="col-xl-6 offset-xl-3" id="form">
 		<h2 class="text-center mb-4">Zarezerwuj stolik już dzisiaj</h2>
@@ -10,9 +15,9 @@
 				<div class="">
 					@for (number of guestsNumberArray; track number) {
 						<button
-							[class.active]="selectedGuestsNumber === number"
-							[attr.aria-pressed]="selectedGuestsNumber === number"
-							(click)="selectButton(number)"
+							[class.active]="guests === number"
+							[attr.aria-pressed]="guests === number"
+							(click)="store.chooseGuests(number)"
 							class="d-inline-block btn btn-outline-grey px-4 me-2 mb-2"
 						>
 							{{ number }}
@@ -25,12 +30,12 @@
 						id="groupGuests"
 						class="p-1 bg-white"
 						style="border-radius: 5px"
-						(change)="onGroupChange()"
-						[(ngModel)]="selectedGroupGuests"
+						[ngModel]="groupGuests"
+						(ngModelChange)="store.chooseGroup($event)"
 					>
-						<option [selected]="!selectedGroupGuests" [ngValue]="undefined"></option>
+						<option [selected]="!groupGuests" [ngValue]="null"></option>
 						@for (number of guestsGroupNumberArray; track number) {
-							<option [selected]="selectedGroupGuests === number" [ngValue]="number">
+							<option [selected]="groupGuests === number" [ngValue]="number">
 								{{ number }}
 							</option>
 						}
@@ -38,23 +43,23 @@
 				</div>
 			</div>
 			<div class="pt-2 row m-0 mt-5">
-				@if (selectedGuestsNumber || selectedGroupGuests) {
+				@if (guests || groupGuests) {
 					<div style="font-size: 20px" class="pb-2 col-xl-6 d-inline-block">
 						<span class="mb-2 d-block"><fa-icon class="me-2" [icon]="faCalendar" /> Wybierz datę</span>
 						<ngb-datepicker
 							[minDate]="today"
-							[(ngModel)]="selectedDay"
-							[startDate]="selectedDay"
-							(dateSelect)="onDateSelect($event)"
+							[ngModel]="day"
+							[startDate]="day ?? calendarToday"
+							(dateSelect)="store.pickDay($event)"
 							class="d-inline-block w-auto"
 							#d
 						/>
 					</div>
 				}
-				@if ((selectedGuestsNumber || selectedGroupGuests) && selectedDate && availableHours) {
+				@if ((guests || groupGuests) && moment && hours) {
 					<div style="font-size: 20px" class="pb-2 col-xl-6 d-inline-block">
 						<span class="mb-2 d-flex"><fa-icon class="me-2" [icon]="faClock" /> Wybierz czas</span>
-						@for (hour of availableHours; track hour) {
+						@for (hour of hours; track hour) {
 							<button type="button" (click)="hourClick(hour)" class="btn btn-outline-grey me-2 mb-2">
 								{{ hour.hour | date: 'HH:mm' }}
 							</button>

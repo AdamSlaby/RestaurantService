@@ -1,18 +1,20 @@
+@let sent = store.sent();
+@let errors = store.errors();
 <div class="row my-5">
 	<div class="col-xl-6 offset-xl-3" id="customerForm">
 		<h2 class="text-center mb-4">Podaj swoje dane</h2>
 		<div class="text-center">
 			<span class="pe-2">
 				<fa-icon class="me-2" [icon]="faCalendar" />
-				{{ getDate() | date: 'fullDate' : 'UTC' : 'pl-PL' }}
+				{{ store.date | date: 'fullDate' : 'UTC' : 'pl-PL' }}
 			</span>
 			<span class="pe-2">
 				<fa-icon class="me-2" [icon]="faClock" />
-				{{ getDate() | date: 'HH:mm' : 'UTC' : 'pl' }}
+				{{ store.date | date: 'HH:mm' : 'UTC' : 'pl' }}
 			</span>
 			<span class="pe-2">
 				<fa-icon class="me-2" [icon]="faUserGroup" />
-				{{ getPeopleNr() }}
+				{{ store.peopleNr }}
 			</span>
 		</div>
 		<form [formGroup]="customerForm" #form="ngForm" (ngSubmit)="!customerForm.invalid && onSubmit()">
@@ -137,7 +139,7 @@
 				</div>
 			</div>
 
-			@if (isSuccessful) {
+			@if (sent) {
 				<div class="d-block alert-success">
 					<div class="d-grid text-center mt-2" style="font-size: 1.5rem">
 						Termin został zarezerwowany. Potwierdzenie znajduje się na podanej skrzynce pocztowej.

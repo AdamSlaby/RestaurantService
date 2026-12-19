@@ -1,38 +1,36 @@
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, effect, inject, untracked } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { RestaurantShortInfo } from '../../model/restaurant/restaurant-short-info';
-import { RestaurantService } from '../../service/restaurant.service';
+import { RestaurantPageStore } from './restaurant-page.store';
 
 @Component({
 	selector: 'app-restaurant',
 	templateUrl: './restaurant-page.component.html',
 	styleUrls: ['./restaurant-page.component.scss'],
-	changeDetection: ChangeDetectionStrategy.Eager,
+	providers: [RestaurantPageStore],
 	imports: [],
 })
-export class RestaurantPageComponent implements OnInit {
+export class RestaurantPageComponent {
+	protected readonly store = inject(RestaurantPageStore);
 	private router = inject(Router);
-	private restaurantService = inject(RestaurantService);
 
-	restaurants!: RestaurantShortInfo[];
-
-	ngOnInit(): void {
-		this.restaurantService.getAllRestaurants().subscribe(
-			(data) => {
-				this.restaurants = data;
-
-				if (this.restaurants.length === 1) {
-					sessionStorage.setItem('restaurantId', this.restaurants[0].restaurantId + '');
-					this.router.navigateByUrl('/main-site');
-				}
-			},
-			() => undefined,
-		);
+	constructor() {
+		this.chooseTheOnlyRestaurant();
 	}
 
 	chooseRestaurant(restaurant: RestaurantShortInfo) {
-		sessionStorage.setItem('restaurantId', restaurant.restaurantId + '');
+		this.store.choose(restaurant);
 		this.router.navigateByUrl('/main-site');
+	}
+
+	private chooseTheOnlyRestaurant(): void {
+		effect(() => {
+			const restaurants = this.store.restaurants();
+
+			if (restaurants.length === 1) {
+				untracked(() => this.chooseRestaurant(restaurants[0]));
+			}
+		});
 	}
 }

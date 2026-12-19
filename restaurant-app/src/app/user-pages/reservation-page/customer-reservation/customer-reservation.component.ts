@@ -1,37 +1,31 @@
 import { DatePipe } from '@angular/common';
-import { AfterViewInit, Component, ChangeDetectionStrategy, inject, viewChild } from '@angular/core';
-import { UntypedFormBuilder, FormGroupDirective, Validators, ReactiveFormsModule } from '@angular/forms';
+import { AfterViewInit, Component, inject, viewChild } from '@angular/core';
+import { FormBuilder, FormGroupDirective, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faUserGroup, faCalendar, faClock } from '@fortawesome/free-solid-svg-icons';
 
-import { ReservationService } from 'src/app/service/reservation.service';
-
 import { RegexPattern } from '../../../model/regex-pattern';
-import { Reservation } from '../../../model/reservation/reservation';
-import { ErrorUtility } from '../../../utility/error-utility';
+import { CustomerReservationStore } from './customer-reservation.store';
 
 @Component({
 	selector: 'app-customer-reservation',
 	templateUrl: './customer-reservation.component.html',
 	styleUrls: ['./customer-reservation.component.scss'],
-	changeDetection: ChangeDetectionStrategy.Eager,
+	providers: [CustomerReservationStore],
 	imports: [FaIconComponent, ReactiveFormsModule, RouterLink, DatePipe],
 })
 export class CustomerReservationComponent implements AfterViewInit {
+	protected readonly store = inject(CustomerReservationStore);
 	private route = inject(ActivatedRoute);
-	private fb = inject(UntypedFormBuilder);
-	private reservationService = inject(ReservationService);
+	private fb = inject(FormBuilder);
 
-	loading = false;
 	faUserGroup = faUserGroup;
 	faCalendar = faCalendar;
 	faClock = faClock;
-	isSuccessful = false;
-	errors: Map<string, string> = new Map<string, string>();
 	readonly formDirective = viewChild.required(FormGroupDirective);
-	customerForm = this.fb.group({
+	customerForm = this.fb.nonNullable.group({
 		firstName: ['', [Validators.required, Validators.pattern(RegexPattern.NAME)]],
 		surname: ['', [Validators.required, Validators.pattern(RegexPattern.SURNAME)]],
 		email: ['', [Validators.required, Validators.email]],
@@ -52,55 +46,11 @@ export class CustomerReservationComponent implements AfterViewInit {
 		return this.customerForm.controls;
 	}
 
-	getPeopleNr() {
-		const peopleNr = sessionStorage.getItem('peopleNr');
-
-		return peopleNr ? peopleNr : '0';
-	}
-
-	getDate(): string {
-		const date = sessionStorage.getItem('date');
-
-		return date ? date : new Date().toUTCString();
-	}
-
-	getTables(): number[] {
-		const tables = sessionStorage.getItem('tables');
-
-		if (tables) {
-			return JSON.parse(tables);
+	async onSubmit(): Promise<void> {
+		if (await this.store.send(this.customerForm.getRawValue())) {
+			this.formDirective().resetForm({ firstName: '', surname: '', email: '', phoneNumber: '' });
+		} else {
+			this.customerForm.markAsPristine();
 		}
-
-		return [];
-	}
-
-	onSubmit() {
-		this.errors.clear();
-
-		const reservation: Reservation = {
-			restaurantId: sessionStorage.getItem('restaurantId'),
-			name: this.customerForm.get('firstName')?.value,
-			surname: this.customerForm.get('surname')?.value,
-			email: this.customerForm.get('email')?.value,
-			phoneNr: this.customerForm.get('phoneNumber')?.value.replaceAll(' ', ''),
-			fromHour: new Date(this.getDate()),
-			peopleNr: Number.parseInt(this.getPeopleNr()),
-			tableIds: this.getTables(),
-		};
-
-		this.loading = true;
-		this.reservationService.addReservation(reservation).subscribe(
-			() => {
-				this.loading = false;
-				this.isSuccessful = true;
-				this.formDirective().resetForm({ firstName: '', surname: '', email: '', phoneNumber: '' });
-			},
-			(error) => {
-				this.errors = ErrorUtility.fieldErrors(error, { phoneNr: 'phoneNumber' });
-				this.customerForm.markAsPristine();
-				this.loading = false;
-				this.isSuccessful = false;
-			},
-		);
 	}
 }

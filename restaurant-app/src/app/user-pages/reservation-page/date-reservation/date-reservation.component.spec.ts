@@ -83,6 +83,48 @@ describe('Reservation date step', () => {
 		expect(screen.queryByText('2')).toBeInTheDocument();
 	});
 
+	it("shows the hours of the day picked last, not an earlier day's answer that arrives after them", async () => {
+		const user = userEvent.setup();
+		const { backend } = await renderApp('/reservation', { today: TODAY });
+		const first = backend
+			.on('GET', hoursPath(15, 2))
+			.replyLater(200, [{ hour: '2026-12-15T17:00:00', tables: [3] }]);
+
+		backend.on('GET', hoursPath(16, 2)).reply(200, [{ hour: '2026-12-16T19:00:00', tables: [4] }]);
+
+		await user.click(screen.getByRole('button', { name: '2' }));
+		await user.click(screen.getByRole('gridcell', { name: 'wtorek, 15 grudnia 2026' }));
+		await user.click(screen.getByRole('gridcell', { name: 'środa, 16 grudnia 2026' }));
+		await backend.settled();
+		first.release();
+		await backend.settled();
+
+		const hours = ['17:00', '19:00'].filter((name) => screen.queryByRole('button', { name }) !== null);
+
+		expect(hours).toEqual(['19:00']);
+	});
+
+	it('shows the group chosen before when the customer comes back from the customer step', async () => {
+		const user = userEvent.setup();
+		const { backend } = await renderApp('/reservation', { today: TODAY });
+
+		backend.on('GET', hoursPath(15, 12)).reply(200, [{ hour: '2026-12-15T17:00:00', tables: [3, 4] }]);
+		await user.selectOptions(
+			screen.getByRole('combobox', { name: 'Grupa osób' }),
+			screen.getByRole('option', { name: '12' }),
+		);
+		await user.click(screen.getByRole('gridcell', { name: 'wtorek, 15 grudnia 2026' }));
+		await backend.settled();
+		await user.click(screen.getByRole('button', { name: '17:00' }));
+		await backend.settled();
+
+		await user.click(screen.getByRole('link', { name: /Wróć/ }));
+		await backend.settled();
+
+		expect(screen.getByRole('option', { name: '12', selected: true })).toBeInTheDocument();
+		expect(screen.queryAllByRole('button', { pressed: true })).toEqual([]);
+	});
+
 	it('names the group-size list after its label', async () => {
 		await renderApp('/reservation', { today: TODAY });
 
