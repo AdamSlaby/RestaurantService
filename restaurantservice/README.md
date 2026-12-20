@@ -58,6 +58,25 @@ docker compose up -d
 
 The init scripts create the databases, schemas and users only on an empty volume. After changing a database user or password in `.env`, recreate the volumes with `docker compose down -v` and restore Keycloak again.
 
+## Sample data
+
+Sample restaurants, meals, news, employees and orders are kept as a backup outside the repository: a folder with `restaurant.dump` (the six service schemas, including Flyway's history) and the image folders `images/menu/` and `images/news/`. No row of it is committed.
+
+Restore it into a fresh PostgreSQL volume, before the services start for the first time, in a shell that has loaded `.env`:
+
+```
+docker compose up -d postgres
+dev/restore-sample-data.sh <backup folder>
+```
+
+The script refuses to run when the service schemas already hold tables. Each schema's tables end up owned by that service's role from `.env`, whatever the role was called where the backup was made, and the images are copied into `IMAGES_PATH` (files already there are kept). A backup made at an older schema version is brought up to date by each service's Flyway on its next start.
+
+To keep the current state as a new backup, into a new or empty folder:
+
+```
+dev/backup-sample-data.sh <backup folder>
+```
+
 ## Start order
 
 1. `docker compose up -d`
