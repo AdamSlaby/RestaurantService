@@ -212,6 +212,26 @@ describe('Restaurant page', () => {
 		]);
 	});
 
+	it('sends an opening time changed in its picker', async () => {
+		const user = userEvent.setup();
+		const backend = await openRestaurantPage();
+		const opening = within(screen.getByRole('group', { name: 'Poniedziałek: otwarcie' }));
+
+		backend.on('PUT', UPDATE).reply(200, null);
+		await user.clear(opening.getByRole('textbox', { name: 'Hours' }));
+		await user.type(opening.getByRole('textbox', { name: 'Hours' }), '9');
+		await user.clear(opening.getByRole('textbox', { name: 'Minutes' }));
+		await user.type(opening.getByRole('textbox', { name: 'Minutes' }), '45');
+		await user.tab();
+		await save(user, backend);
+
+		const monday = backend
+			.requests('PUT', UPDATE)
+			.map((request) => (request.body as { openingHours: { fromHour: string }[] }).openingHours[0].fromHour);
+
+		expect(monday.map((time) => time.slice(11))).toEqual(['09:45:00.000Z']);
+	});
+
 	it("fills the form with the restaurant's contact, online sale details and address", async () => {
 		await openRestaurantPage();
 
@@ -390,6 +410,20 @@ describe('Restaurant page', () => {
 		await user.click(screen.getByRole('button', { name: 'Edytuj dane restauracji' }));
 
 		expect([valueOf('E-mail:'), valueOf('Miasto:')]).toEqual(['krakow@restauracja.example', 'Kraków']);
+	});
+
+	it("goes back to the restaurant's saved data, not the data first loaded, from a new restaurant", async () => {
+		const user = userEvent.setup();
+		const backend = await openRestaurantPage();
+
+		backend.on('PUT', UPDATE).reply(200, null);
+		await retype(user, 'E-mail:', 'kontakt@restauracja.example');
+		await save(user, backend);
+		await startNewRestaurant(user);
+
+		await user.click(screen.getByRole('button', { name: 'Edytuj dane restauracji' }));
+
+		expect(valueOf('E-mail:')).toBe('kontakt@restauracja.example');
 	});
 
 	it("shows the backend's message under the opening hour it rejects", async () => {

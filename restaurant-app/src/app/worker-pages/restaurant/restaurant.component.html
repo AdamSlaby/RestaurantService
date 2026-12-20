@@ -1,3 +1,11 @@
+@let restaurantChosen = store.restaurantChosen();
+@let isNew = store.isNew();
+@let tables = store.tables();
+@let busy = store.busy();
+@let saved = store.saved();
+@let errors = store.errors();
+@let hoursWithErrors = store.hoursWithErrors();
+@let hours = openingHours();
 <div id="supplyContent" class="row m-0 py-3 px-2">
 	<div class="col-12 pb-3">
 		<div class="bg-white p-2" style="border-radius: 10px">
@@ -27,12 +35,12 @@
 					</div>
 				</div>
 				<div class="col-xl-9 mt-4">
-					@if (!restaurantChosen && !newRestaurant) {
+					@if (!restaurantChosen && !isNew) {
 						<p class="text-center">
 							Wybierz restaurację z listy u góry, aby zobaczyć jej dane, albo dodaj nową restaurację.
 						</p>
 					}
-					@if (restaurantChosen || newRestaurant) {
+					@if (restaurantChosen || isNew) {
 						<h5 class="fw-light">Kontakt</h5>
 						<form
 							[formGroup]="restaurantForm"
@@ -369,9 +377,9 @@
 							<hr class="mt-0 mb-2 mb-md-4" />
 							<h5 class="fw-light">Godziny otwarcia</h5>
 
-							@if (openingHours) {
+							@if (hours) {
 								<div class="row m-0">
-									@for (hour of openingHours; track hour; let i = $index) {
+									@for (hour of hours; track hour.weekDayNr; let i = $index) {
 										<div class="col-md-6 mb-2 mb-md-4">
 											<span class="fw-bolder d-inline-block" [id]="'openingDay' + i"
 												>{{ i + 1 | day }}:</span
@@ -388,7 +396,8 @@
 												>
 													<ngb-timepicker
 														[ngModelOptions]="{ standalone: true }"
-														[(ngModel)]="openingHours[i].fromHour"
+														[ngModel]="hour.fromHour"
+														(ngModelChange)="changeHour(i, { fromHour: $event })"
 													/>
 												</div>
 												<div class="mx-2 text-center" style="font-size: 2rem; height: 114px">
@@ -403,11 +412,12 @@
 												>
 													<ngb-timepicker
 														[ngModelOptions]="{ standalone: true }"
-														[(ngModel)]="openingHours[i].toHour"
+														[ngModel]="hour.toHour"
+														(ngModelChange)="changeHour(i, { toHour: $event })"
 													/>
 												</div>
 											</div>
-											@if (isErrorsContainsOpeningHour(i)) {
+											@if (hoursWithErrors.has(i)) {
 												<div class="invalid-feedback d-block">
 													{{ errors.get('openingHours[' + i + '].fromHour') }}
 													{{ errors.get('openingHours[' + i + '].toHour') }}
@@ -424,7 +434,7 @@
 							<h5 class="fw-light">Stoliki w restauracji</h5>
 
 							<div class="row m-0">
-								@for (table of tables; track table.id; let i = $index) {
+								@for (table of tables; track table.id) {
 									<div class="col-md-6 mb-2 mb-md-4">
 										<div class="d-flex">
 											<div
@@ -441,7 +451,7 @@
 												<button
 													type="button"
 													class="btn btn-outline-danger"
-													(click)="removeTable(i)"
+													(click)="removeTable(table.id)"
 													[attr.aria-label]="'Usuń stolik nr ' + table.id"
 													style="border-bottom-left-radius: 0; border-top-left-radius: 0"
 												>
@@ -474,11 +484,11 @@
 
 							<div class="form-group">
 								<div class="d-flex justify-content-center align-items-center">
-									<button class="btn btn-outline-grey" [disabled]="loading">Zapisz</button>
+									<button class="btn btn-outline-grey" [disabled]="busy">Zapisz</button>
 								</div>
 							</div>
 
-							@if (isSuccessful) {
+							@if (saved) {
 								<div class="d-block alert-success">
 									<div class="d-grid text-center mt-2" style="font-size: 1.5rem">
 										Dane zostały zaktualizowane

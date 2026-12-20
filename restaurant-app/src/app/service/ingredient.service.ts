@@ -18,7 +18,7 @@ export class IngredientService {
 		return this.http.get<IngredientInfo[]>(this.GET_ALL_INGREDIENTS);
 	}
 
-	getAllIngredientsMap(): Observable<Map<number, string>> {
-		return this.http.get<Map<number, string>>(this.GET_ALL_INGREDIENTS_MAP);
+	getAllIngredientsMap(): Observable<Record<string, string>> {
+		return this.http.get<Record<string, string>>(this.GET_ALL_INGREDIENTS_MAP);
 	}
 }

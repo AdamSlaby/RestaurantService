@@ -154,6 +154,21 @@ describe('Worker reservations page', () => {
 		expect(shownIds()).toEqual(['8']);
 	});
 
+	it("shows the last picked day's reservations, not an earlier day's answer that arrives after them", async () => {
+		const user = userEvent.setup();
+		const backend = await openReservationsPage();
+		const earlier = backend.on('GET', PICKED_DAYS_RESERVATIONS).replyLater(200, [EVENING]);
+
+		backend.on('GET', '/restaurant/reservation/list?date=2026-12-21T00:00:00.000Z&restaurant=1').reply(200, [LATE]);
+
+		await pickDay(user, backend, '2026-12-20');
+		await pickDay(user, backend, '2026-12-21');
+		earlier.release();
+		await backend.settled();
+
+		expect(shownIds()).toEqual(['9']);
+	});
+
 	it('shows only the reservations of the typed table', async () => {
 		const user = userEvent.setup();
 
@@ -171,6 +186,18 @@ describe('Worker reservations page', () => {
 
 		await user.type(screen.getByPlaceholderText('Wpisz identyfikator rezerwacji'), '9');
 
+		expect(shownIds()).toEqual(['9']);
+	});
+
+	it('empties the id filter when a table is typed', async () => {
+		const user = userEvent.setup();
+
+		await openReservationsPage();
+
+		await user.type(screen.getByPlaceholderText('Wpisz identyfikator rezerwacji'), '8');
+		await user.type(screen.getByPlaceholderText('Wpisz numer stolika'), '4');
+
+		expect(screen.getByPlaceholderText('Wpisz identyfikator rezerwacji')).not.toHaveValue();
 		expect(shownIds()).toEqual(['9']);
 	});
 

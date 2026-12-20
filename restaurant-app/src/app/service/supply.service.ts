@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 
 import { errorsShownByPage } from '../interceptor/request-kind';
 import { NewSupply } from '../model/supply/new-supply';
-import { SupplyInfo } from '../model/supply/supply-info';
+import { SupplyChange, SupplyInfo } from '../model/supply/supply-info';
 import { API_URL } from './api-url';
 
 @Service()
@@ -25,7 +25,7 @@ export class SupplyService {
 		return this.http.post<SupplyInfo>(this.ADD_SUPPLY, supply, { context: errorsShownByPage() });
 	}
 
-	updateSupply(supply: SupplyInfo): Observable<void> {
+	updateSupply(supply: SupplyChange): Observable<void> {
 		return this.http.put<void>(this.UPDATE_SUPPLY, supply);
 	}
 }

@@ -1,3 +1,13 @@
+@let restaurantChosen = store.restaurantChosen();
+@let shown = store.shown();
+@let units = store.units();
+@let nameFilter = store.nameFilter();
+@let savedSupplyId = store.savedSupplyId();
+@let saveStatus = store.saveStatus();
+@let saving = store.saving();
+@let errors = store.errors();
+@let saveError = store.saveError();
+@let drafts = rowDrafts();
 <div id="supplyContent" class="row m-0 py-3 px-2">
 	<div class="col-12 pb-3">
 		<div class="bg-white p-2" style="border-radius: 10px">
@@ -10,8 +20,8 @@
 							<input
 								type="text"
 								class="form-control"
-								[(ngModel)]="chosenIngredient"
-								(ngModelChange)="filterIngredientList()"
+								[ngModel]="nameFilter"
+								(ngModelChange)="store.filterByName($event)"
 								placeholder="Wpisz nazwę składnika"
 							/>
 							<span class="input-group-text">
@@ -41,7 +51,7 @@
 							</tr>
 						</thead>
 						<tbody>
-							@for (supply of suppliesCopy; track supply.ingredientId; let i = $index) {
+							@for (supply of shown; track supply.ingredientId) {
 								<tr>
 									<th scope="row">{{ supply.ingredientId }}</th>
 									<td>{{ supply.ingredientName }}</td>
@@ -52,8 +62,8 @@
 											placeholder="Ilość składnika"
 											[attr.aria-label]="'Ilość: ' + supply.ingredientName"
 											[class.is-valid]="savedSupplyId === supply.ingredientId"
-											[(ngModel)]="supply.quantity"
-											(ngModelChange)="clearSaveMark()"
+											[ngModel]="(drafts.get(supply.ingredientId) ?? supply).quantity"
+											(ngModelChange)="changeRow(supply, { quantity: $event })"
 										/>
 										@if (errors.has('quantity' + supply.ingredientId)) {
 											<div class="invalid-feedback d-block">
@@ -64,8 +74,8 @@
 									<td>
 										<select
 											class="form-select"
-											[(ngModel)]="supply.unitId"
-											(ngModelChange)="clearSaveMark()"
+											[ngModel]="(drafts.get(supply.ingredientId) ?? supply).unitId"
+											(ngModelChange)="changeRow(supply, { unitId: $event })"
 											[attr.aria-label]="'Jednostka miary: ' + supply.ingredientName"
 										>
 											@for (unit of units; track unit.id) {
@@ -85,7 +95,7 @@
 											placement="top"
 											ngbTooltip="Zapisz"
 											[attr.aria-label]="'Zapisz: ' + supply.ingredientName"
-											(click)="saveSupplyState(i)"
+											(click)="saveSupplyState(supply)"
 										>
 											<fa-icon [icon]="faCheck" />
 										</button>
@@ -195,7 +205,7 @@
 
 			<div class="form-group">
 				<div class="d-flex justify-content-center align-items-center">
-					<button class="btn btn-outline-grey" [disabled]="loading">Zapisz</button>
+					<button class="btn btn-outline-grey" [disabled]="saving">Zapisz</button>
 				</div>
 			</div>
 

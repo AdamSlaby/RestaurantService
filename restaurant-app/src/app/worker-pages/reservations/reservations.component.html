@@ -1,7 +1,14 @@
+@let day = store.day();
+@let restaurantChosen = store.restaurantChosen();
+@let shown = store.shown();
+@let tableId = store.tableId();
+@let reservationId = store.reservationId();
+@let detailsError = store.detailsError();
+@let removalError = store.removalError();
 <div id="reservationContent" class="row m-0 py-3 px-2">
 	<div class="col-12 pb-3">
 		<div class="bg-white p-2" style="border-radius: 10px">
-			<h4 class="text-center">Lista rezerwacji z: {{ selectedDate | date: 'longDate' : '+0000' : 'pl-PL' }}</h4>
+			<h4 class="text-center">Lista rezerwacji z: {{ day | date: 'longDate' : '+0000' : 'pl-PL' }}</h4>
 
 			@if (!restaurantChosen) {
 				<p class="text-center">Wybierz restaurację z listy u góry, aby zobaczyć rezerwacje.</p>
@@ -16,7 +23,7 @@
 							class="form-control"
 							ngbDatepicker
 							#d="ngbDatepicker"
-							[ngModel]="selectedDate"
+							[ngModel]="day"
 							(ngModelChange)="dayChanged($event)"
 							placeholder="yyyy-mm-dd"
 							aria-label="Dzień rezerwacji"
@@ -35,8 +42,8 @@
 						<input
 							type="number"
 							class="form-control"
-							[(ngModel)]="selectedTableId"
-							(ngModelChange)="filterByTableId()"
+							[ngModel]="tableId"
+							(ngModelChange)="store.filterByTable($event)"
 							placeholder="Wpisz numer stolika"
 						/>
 						<span class="input-group-text">
@@ -50,8 +57,8 @@
 						<input
 							type="number"
 							class="form-control"
-							[(ngModel)]="selectedReservationId"
-							(ngModelChange)="filterByReservationId()"
+							[ngModel]="reservationId"
+							(ngModelChange)="store.filterById($event)"
 							placeholder="Wpisz identyfikator rezerwacji"
 						/>
 						<span class="input-group-text">
@@ -76,10 +83,10 @@
 							</tr>
 						</thead>
 						<tbody>
-							@for (reservation of reservationsCopy; track reservation.id) {
+							@for (reservation of shown; track reservation.id) {
 								<tr>
 									<th scope="row">{{ reservation.id }}</th>
-									<td>{{ reservation.tableIds.join(', ') }}</td>
+									<td>{{ reservation.tables }}</td>
 									<td>
 										{{ reservation.fromHour | date: 'HH:mm' }}
 									</td>
@@ -125,50 +132,54 @@
 		<h4 class="modal-title" id="reservation-details-title">Detale rezerwacji</h4>
 		<button type="button" class="btn-close" aria-label="Zamknij" (click)="modal.dismiss('Cross click')"></button>
 	</div>
-	<div class="modal-body">
-		<div class="form-group">
-			<span class="d-inline-block">Identyfikator rezerwacji</span>
-			<span class="form-control">{{ reservation.id }}</span>
-		</div>
+	@let details = store.details();
+	@let detailsTables = store.detailsTables();
+	@if (details) {
+		<div class="modal-body">
+			<div class="form-group">
+				<span class="d-inline-block">Identyfikator rezerwacji</span>
+				<span class="form-control">{{ details.id }}</span>
+			</div>
 
-		<div class="form-group">
-			<span class="d-inline-block">Numer stolika</span>
-			<span class="form-control">{{ reservation.tableIds.join(', ') }}</span>
-		</div>
+			<div class="form-group">
+				<span class="d-inline-block">Numer stolika</span>
+				<span class="form-control">{{ detailsTables }}</span>
+			</div>
 
-		<div class="form-group">
-			<span class="d-inline-block">Rezerwacja od godziny:</span>
-			<span class="form-control">
-				{{ reservation.fromHour | date: 'HH:mm' }}
-			</span>
-		</div>
+			<div class="form-group">
+				<span class="d-inline-block">Rezerwacja od godziny:</span>
+				<span class="form-control">
+					{{ details.fromHour | date: 'HH:mm' }}
+				</span>
+			</div>
 
-		<div class="form-group">
-			<span class="d-inline-block">Rezerwacja do godziny:</span>
-			<span class="form-control">
-				{{ reservation.toHour | date: 'HH:mm' }}
-			</span>
-		</div>
+			<div class="form-group">
+				<span class="d-inline-block">Rezerwacja do godziny:</span>
+				<span class="form-control">
+					{{ details.toHour | date: 'HH:mm' }}
+				</span>
+			</div>
 
-		<div class="form-group">
-			<span class="d-inline-block">Imię i nazwisko klienta:</span>
-			<span class="form-control"> {{ reservation.name }} {{ reservation.surname }} </span>
-		</div>
+			<div class="form-group">
+				<span class="d-inline-block">Imię i nazwisko klienta:</span>
+				<span class="form-control"> {{ details.name }} {{ details.surname }} </span>
+			</div>
 
-		<div class="form-group">
-			<span class="d-inline-block">Numer telefonu:</span>
-			<span class="form-control">
-				{{ reservation.phoneNr | phone: 'PL' }}
-			</span>
-		</div>
+			<div class="form-group">
+				<span class="d-inline-block">Numer telefonu:</span>
+				<span class="form-control">
+					{{ details.phoneNr | phone: 'PL' }}
+				</span>
+			</div>
 
-		<div class="form-group">
-			<span class="d-inline-block">Adres email:</span>
-			<span class="form-control">
-				{{ reservation.email }}
-			</span>
+			<div class="form-group">
+				<span class="d-inline-block">Adres email:</span>
+				<span class="form-control">
+					{{ details.email }}
+				</span>
+			</div>
 		</div>
-	</div>
+	}
 </ng-template>
 
 <ng-template #removeReservationModal let-modal>
