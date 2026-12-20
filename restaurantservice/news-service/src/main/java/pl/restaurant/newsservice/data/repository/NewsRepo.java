@@ -17,13 +17,14 @@ public interface NewsRepo extends JpaRepository<NewsEntity, Long> {
     @Query("select n.employeeId from NewsEntity n where n.newsId = :nId")
     Optional<Long> getNewsEmployeeId(@Param("nId") Long newsId);
 
-    @Query("select new pl.restaurant.newsservice.api.response" +
-            ".NewsShortInfo(n.newsId, n.employeeId, n.title, n.publishedDate) " +
-            "from NewsEntity n " +
-            "where (:nId is null or n.newsId = :nId) and " +
-            "(:eId is null or n.employeeId = :eId) and " +
-            "(:date is null or n.publishedDate = :date) and " +
-            "(:title is null or n.title like %:title%)")
+    @Query("""
+            select new pl.restaurant.newsservice.api.response.NewsShortInfo(n.newsId, n.employeeId, n.title, n.publishedDate)
+            from NewsEntity n
+            where (:nId is null or n.newsId = :nId)
+              and (:eId is null or n.employeeId = :eId)
+              and (cast(:date as LocalDate) is null or n.publishedDate = :date)
+              and (:title is null or n.title like %:title%)
+            """)
     Page<NewsShortInfo> getNews(@Param("nId") Long newsId,
                                 @Param("eId") Long employeeId,
                                 @Param("title") String title,
