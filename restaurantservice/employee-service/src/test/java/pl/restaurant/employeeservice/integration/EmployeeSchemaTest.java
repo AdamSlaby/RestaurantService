@@ -56,14 +56,27 @@ class EmployeeSchemaTest {
                 String.class)).containsExactly("address", "employee", "flyway_schema_history", "schedule", "workstation");
         assertThat(jdbcTemplate.queryForList(
                 "select version from employee.flyway_schema_history where success and version is not null order by installed_rank",
-                String.class)).containsExactly("1");
+                String.class)).containsExactly("1", "2");
+    }
+
+    @Test
+    void theSeedHoldsTheTenWorkstationsAndNewOnesGetTheNextId() {
+        assertThat(jdbcTemplate.queryForList(
+                "select workstation_id || ' ' || name from employee.workstation order by workstation_id", String.class))
+                .containsExactly("1 Szef kuchni", "2 Menedżer", "3 Administrator", "4 Zastępca szefa kuchni",
+                        "5 Kucharz", "6 Asystent kucharzy", "7 Zespół sprzątający", "8 Kelner", "9 Recepcjonista",
+                        "10 Kierownik kuchni");
+        WorkstationEntity extra = new WorkstationEntity();
+        extra.setName("Sommelier");
+        WorkstationEntity saved = workstationRepo.save(extra);
+
+        assertThat(saved.getWorkstationId()).isEqualTo(11);
+        workstationRepo.delete(saved);
     }
 
     @Test
     void shiftsAndDatesAreStoredAndReadBackUnchanged() {
-        WorkstationEntity cookStation = new WorkstationEntity();
-        cookStation.setName("Kucharz");
-        WorkstationEntity workstation = workstationRepo.save(cookStation);
+        WorkstationEntity workstation = workstationRepo.findById(5).orElseThrow();
         Employee employee = Employee.builder()
                 .restaurantId(1L).name("Marek").surname("Kowalski").phoneNr("300 300 300")
                 .pesel("06222157267").accountNr("72109024025463152737292491").salary(BigDecimal.valueOf(3000))
@@ -85,6 +98,5 @@ class EmployeeSchemaTest {
                 String.class, saved.getEmployeeId())).isEqualTo("2026-01-01");
         scheduleRepo.deleteAll();
         employeeRepo.deleteAll();
-        workstationRepo.deleteAll();
     }
 }
