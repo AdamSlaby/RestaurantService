@@ -19,6 +19,7 @@ import pl.restaurant.menuservice.data.entity.MealEntity;
 import pl.restaurant.menuservice.data.entity.TypeEntity;
 import pl.restaurant.menuservice.data.repository.MealRepo;
 import pl.restaurant.menuservice.data.repository.TypeRepo;
+import pl.restaurant.testdatabase.PostgresTest;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -41,7 +42,7 @@ import static org.mockito.Mockito.doThrow;
 
 @SpringBootTest
 @ActiveProfiles("test")
-public class MealServiceImageTest {
+public class MealServiceImageTest extends PostgresTest {
     private static final String ONE_PIXEL_WEBP = "UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==";
 
     @Autowired
@@ -62,7 +63,6 @@ public class MealServiceImageTest {
     @AfterEach
     public void clear() throws IOException {
         mealRepo.deleteAll();
-        typeRepo.deleteAll();
         for (Path file : storedFiles()) {
             Files.delete(file);
         }
@@ -183,8 +183,7 @@ public class MealServiceImageTest {
     }
 
     private TypeEntity type() {
-        return typeRepo.findByName("Dania główne")
-                .orElseGet(() -> typeRepo.save(TypeEntity.builder().name("Dania główne").build()));
+        return typeRepo.findByName("Dania główne").orElseThrow();
     }
 
     private Path stored(String key) {

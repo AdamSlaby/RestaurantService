@@ -14,6 +14,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import pl.restaurant.menuservice.business.service.IngredientService;
 import pl.restaurant.menuservice.business.service.TypeService;
 import pl.restaurant.menuservice.business.service.UnitService;
+import pl.restaurant.testdatabase.PostgresTest;
 
 import java.util.stream.Stream;
 
@@ -23,7 +24,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-class TrailingSlashPathsTest {
+class TrailingSlashPathsTest extends PostgresTest {
     @Autowired
     private MockMvc mvc;
 

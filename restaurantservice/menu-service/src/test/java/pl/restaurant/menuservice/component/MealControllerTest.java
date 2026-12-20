@@ -34,6 +34,7 @@ import pl.restaurant.menuservice.data.entity.MenuEntity;
 import pl.restaurant.menuservice.data.entity.TypeEntity;
 import pl.restaurant.menuservice.data.entity.UnitEntity;
 import pl.restaurant.menuservice.data.repository.*;
+import pl.restaurant.testdatabase.PostgresTest;
 import tools.jackson.core.JacksonException;
 
 import java.io.*;
@@ -53,7 +54,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 @AutoConfigureTestRestTemplate
-public class MealControllerTest {
+public class MealControllerTest extends PostgresTest {
     @Autowired
     private TestRestTemplate restTemplate;
 
@@ -104,8 +105,6 @@ public class MealControllerTest {
         }
         mealIngredientRepo.deleteAll();
         ingredientRepo.deleteAll();
-        unitRepo.deleteAll();
-        typeRepo.deleteAll();
         mealRepo.deleteAll();
     }
 
@@ -368,17 +367,11 @@ public class MealControllerTest {
     }
 
     private UnitEntity getUnit(String unit) {
-        Optional<UnitEntity> optUnit = unitRepo.findByName(unit);
-        return optUnit.orElseGet(() -> unitRepo.save(UnitEntity.builder()
-                .name(unit)
-                .build()));
+        return unitRepo.findByName(unit).orElseThrow();
     }
 
     private TypeEntity getTypeEntity(String typeName) {
-        Optional<TypeEntity> optType = typeRepo.findByName(typeName);
-        return optType.orElseGet(() -> typeRepo.save(TypeEntity.builder()
-                .name(typeName)
-                .build()));
+        return typeRepo.findByName(typeName).orElseThrow();
     }
 
     @SuppressWarnings("unchecked")

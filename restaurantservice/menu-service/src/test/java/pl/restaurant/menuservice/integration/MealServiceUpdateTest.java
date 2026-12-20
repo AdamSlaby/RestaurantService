@@ -21,6 +21,7 @@ import pl.restaurant.menuservice.data.repository.MealIngredientRepo;
 import pl.restaurant.menuservice.data.repository.MealRepo;
 import pl.restaurant.menuservice.data.repository.TypeRepo;
 import pl.restaurant.menuservice.data.repository.UnitRepo;
+import pl.restaurant.testdatabase.PostgresTest;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.math.BigDecimal;
@@ -33,7 +34,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest
 @ActiveProfiles("test")
-public class MealServiceUpdateTest {
+public class MealServiceUpdateTest extends PostgresTest {
     private static final JsonMapper MAPPER = JsonMapper.builder().build();
 
     @Autowired
@@ -59,15 +60,13 @@ public class MealServiceUpdateTest {
         mealIngredientRepo.deleteAll();
         mealRepo.deleteAll();
         ingredientRepo.deleteAll();
-        unitRepo.deleteAll();
-        typeRepo.deleteAll();
     }
 
     @Test
     public void updateMealThatFailsKeepsTheMealsIngredients() {
         //given
-        TypeEntity type = typeRepo.save(TypeEntity.builder().name("Dania główne").build());
-        UnitEntity unit = unitRepo.save(UnitEntity.builder().name("g").build());
+        TypeEntity type = typeRepo.findByName("Dania główne").orElseThrow();
+        UnitEntity unit = unitRepo.findByName("g").orElseThrow();
         IngredientEntity eggs = ingredientRepo.save(new IngredientEntity("Jajka"));
         MealEntity meal = savedMealWithIngredient(type, eggs, unit, BigDecimal.valueOf(40));
         Meal update = update(type, ingredient(eggs, unit, BigDecimal.valueOf(50)))
@@ -84,8 +83,8 @@ public class MealServiceUpdateTest {
     @Test
     public void updateMealCanKeepAnIngredientWithANewQuantity() {
         //given
-        TypeEntity type = typeRepo.save(TypeEntity.builder().name("Dania główne").build());
-        UnitEntity unit = unitRepo.save(UnitEntity.builder().name("g").build());
+        TypeEntity type = typeRepo.findByName("Dania główne").orElseThrow();
+        UnitEntity unit = unitRepo.findByName("g").orElseThrow();
         IngredientEntity eggs = ingredientRepo.save(new IngredientEntity("Jajka"));
         MealEntity meal = savedMealWithIngredient(type, eggs, unit, BigDecimal.valueOf(40));
         //when
@@ -98,8 +97,8 @@ public class MealServiceUpdateTest {
     @Test
     public void updateMealReplacesTheIngredients() {
         //given
-        TypeEntity type = typeRepo.save(TypeEntity.builder().name("Dania główne").build());
-        UnitEntity unit = unitRepo.save(UnitEntity.builder().name("g").build());
+        TypeEntity type = typeRepo.findByName("Dania główne").orElseThrow();
+        UnitEntity unit = unitRepo.findByName("g").orElseThrow();
         IngredientEntity eggs = ingredientRepo.save(new IngredientEntity("Jajka"));
         IngredientEntity milk = ingredientRepo.save(new IngredientEntity("Mleko"));
         MealEntity meal = savedMealWithIngredient(type, eggs, unit, BigDecimal.valueOf(40));

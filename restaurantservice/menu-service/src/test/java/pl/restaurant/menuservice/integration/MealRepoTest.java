@@ -16,6 +16,7 @@ import pl.restaurant.menuservice.data.entity.MealEntity;
 import pl.restaurant.menuservice.data.entity.TypeEntity;
 import pl.restaurant.menuservice.data.repository.MealRepo;
 import pl.restaurant.menuservice.data.repository.TypeRepo;
+import pl.restaurant.testdatabase.PostgresTest;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.GeneratedValue;
@@ -24,14 +25,13 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @DataJpaTest
 @ActiveProfiles("test")
-public class MealRepoTest {
+public class MealRepoTest extends PostgresTest {
     @Autowired
     private MealRepo mealRepo;
 
@@ -142,10 +142,7 @@ public class MealRepoTest {
     }
 
     private TypeEntity getTypeEntity(String typeName) {
-        Optional<TypeEntity> optType = typeRepo.findByName(typeName);
-        return optType.orElseGet(() -> typeRepo.save(TypeEntity.builder()
-                .name(typeName)
-                .build()));
+        return typeRepo.findByName(typeName).orElseThrow();
     }
 
     @SuppressWarnings("unchecked")

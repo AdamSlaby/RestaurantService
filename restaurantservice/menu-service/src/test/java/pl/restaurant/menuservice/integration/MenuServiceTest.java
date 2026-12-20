@@ -24,6 +24,7 @@ import pl.restaurant.menuservice.data.entity.TypeEntity;
 import pl.restaurant.menuservice.data.repository.MealRepo;
 import pl.restaurant.menuservice.data.repository.MenuRepo;
 import pl.restaurant.menuservice.data.repository.TypeRepo;
+import pl.restaurant.testdatabase.PostgresTest;
 
 import java.math.BigDecimal;
 import java.util.*;
@@ -34,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @ActiveProfiles("test")
-public class MenuServiceTest {
+public class MenuServiceTest extends PostgresTest {
     @Autowired
     private MenuService menuService;
 
@@ -234,10 +235,7 @@ public class MenuServiceTest {
     }
 
     private TypeEntity getTypeEntity(String typeName) {
-        Optional<TypeEntity> optType = typeRepo.findByName(typeName);
-        return optType.orElseGet(() -> typeRepo.save(TypeEntity.builder()
-                .name(typeName)
-                .build()));
+        return typeRepo.findByName(typeName).orElseThrow();
     }
 
     private EasyRandomParameters getParameters() {

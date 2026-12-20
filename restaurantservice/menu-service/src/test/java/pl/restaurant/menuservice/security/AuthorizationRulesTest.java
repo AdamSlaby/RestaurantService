@@ -23,6 +23,7 @@ import pl.restaurant.menuservice.business.service.MealService;
 import pl.restaurant.menuservice.business.service.MenuService;
 import pl.restaurant.menuservice.business.service.TypeService;
 import pl.restaurant.menuservice.business.service.UnitService;
+import pl.restaurant.testdatabase.PostgresTest;
 
 import java.util.Arrays;
 import java.util.List;
@@ -38,17 +39,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @AutoConfigureMockMvc
 @ActiveProfiles("dev")
 @TestPropertySource(properties = {
-        "spring.datasource.url=jdbc:h2:mem:authorization",
-        "spring.datasource.driver-class-name=org.h2.Driver",
-        "spring.datasource.username=sa",
-        "spring.datasource.password=",
-        "spring.flyway.enabled=false",
-        "spring.jpa.hibernate.ddl-auto=create-drop",
-        "spring.jpa.properties.hibernate.hbm2ddl.create_namespaces=true",
         "eureka.client.enabled=false",
         "spring.cloud.service-registry.auto-registration.enabled=false"
 })
-class AuthorizationRulesTest {
+class AuthorizationRulesTest extends PostgresTest {
     private static final List<String> ROLES = Arrays.stream(Role.values()).map(Role::toString).collect(Collectors.toList());
 
     @Autowired
