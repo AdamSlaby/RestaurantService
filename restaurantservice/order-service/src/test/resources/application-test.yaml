@@ -9,13 +9,17 @@ spring:
       auto-registration:
         enabled: false
   datasource:
-    driver-class-name: com.mysql.cj.jdbc.Driver
     hikari:
       max-lifetime: 2000
+  flyway:
+    enabled: false
   jpa:
-    generate-ddl: true
     hibernate:
       ddl-auto: create-drop
+    properties:
+      hibernate:
+        hbm2ddl:
+          create_namespaces: true
 
 eureka:
   client:

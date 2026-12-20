@@ -26,7 +26,7 @@ public interface OnlineOrderRepo extends JpaRepository<OnlineOrderEntity, Long> 
             "from OnlineOrderEntity o " +
             "where (:rId is null or o.restaurantId = :rId) and " +
             "(:oId is null or o.orderId = :oId) and " +
-            "(:from is null or (o.orderDate > :from and o.orderDate < :to)) and " +
+            "(cast(:from as Instant) is null or (o.orderDate > :from and o.orderDate < :to)) and " +
             "(:done is null or o.deliveryDate is not null)")
     Page<OrderShortInfo> getDeliveredOrders(@Param("rId") Long restaurantId,
                                             @Param("oId") Long orderId,
@@ -40,7 +40,7 @@ public interface OnlineOrderRepo extends JpaRepository<OnlineOrderEntity, Long> 
             "from OnlineOrderEntity o " +
             "where (:rId is null or o.restaurantId = :rId) and " +
             "(:oId is null or o.orderId = :oId) and " +
-            "(:from is null or (o.orderDate > :from and o.orderDate < :to)) and " +
+            "(cast(:from as Instant) is null or (o.orderDate > :from and o.orderDate < :to)) and " +
             "(:done is null or o.deliveryDate is null)")
     Page<OrderShortInfo> getNotDeliveredOrders(@Param("rId") Long restaurantId,
                                             @Param("oId") Long orderId,

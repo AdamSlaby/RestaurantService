@@ -34,7 +34,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @DataJpaTest
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-class DishesAmountChartTest extends MysqlTest {
+class DishesAmountChartTest extends PostgresTest {
     private static final Instant START = Instant.now().truncatedTo(ChronoUnit.SECONDS).minus(5, ChronoUnit.HOURS);
 
     @Autowired

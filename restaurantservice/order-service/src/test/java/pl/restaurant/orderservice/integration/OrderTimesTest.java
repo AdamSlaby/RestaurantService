@@ -46,7 +46,7 @@ import static org.mockito.Mockito.when;
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Import(OrderTimesTest.ClockConfiguration.class)
-public class OrderTimesTest extends MysqlTest {
+public class OrderTimesTest extends PostgresTest {
 
     @TestConfiguration
     static class ClockConfiguration {
@@ -171,8 +171,9 @@ public class OrderTimesTest extends MysqlTest {
 
         assertThat(restaurantOrderRepo.findById(firstId).orElseThrow().getOrderDate()).isEqualTo(first);
         assertThat(restaurantOrderRepo.findById(secondId).orElseThrow().getOrderDate()).isEqualTo(second);
-        assertThat(jdbcTemplate.queryForList("select cast(order_date as char) from restaurant_order order by order_date",
-                String.class)).containsExactly("2026-10-25 00:30:00.123000", "2026-10-25 01:30:00.123000");
+        assertThat(jdbcTemplate.queryForList("select to_char(order_date at time zone 'UTC', 'YYYY-MM-DD HH24:MI:SS.US') "
+                + "from orders.restaurant_order order by order_date", String.class))
+                .containsExactly("2026-10-25 00:30:00.123000", "2026-10-25 01:30:00.123000");
     }
 
     private RestaurantOrderEntity deliveredRestaurantOrder(Instant orderDate) {

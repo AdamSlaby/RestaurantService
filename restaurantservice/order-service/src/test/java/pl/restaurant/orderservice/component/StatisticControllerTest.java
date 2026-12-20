@@ -27,7 +27,7 @@ import pl.restaurant.orderservice.data.repository.OnlineOrderMealRepo;
 import pl.restaurant.orderservice.data.repository.OnlineOrderRepo;
 import pl.restaurant.orderservice.data.repository.RestaurantOrderMealRepo;
 import pl.restaurant.orderservice.data.repository.RestaurantOrderRepo;
-import pl.restaurant.orderservice.integration.MysqlTest;
+import pl.restaurant.orderservice.integration.PostgresTest;
 
 import java.math.BigDecimal;
 import java.net.URI;
@@ -49,7 +49,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @AutoConfigureTestRestTemplate
 @Import(StatisticControllerTest.FixedClockConfiguration.class)
-public class StatisticControllerTest extends MysqlTest {
+public class StatisticControllerTest extends PostgresTest {
     private static final ZoneId WARSAW = ZoneId.of("Europe/Warsaw");
 
     @TestConfiguration

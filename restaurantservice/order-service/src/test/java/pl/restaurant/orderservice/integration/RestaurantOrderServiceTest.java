@@ -42,7 +42,7 @@ import static org.mockito.Mockito.when;
 @SpringBootTest
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-public class RestaurantOrderServiceTest extends MysqlTest {
+public class RestaurantOrderServiceTest extends PostgresTest {
     @Autowired
     private BusinessTime businessTime;
 

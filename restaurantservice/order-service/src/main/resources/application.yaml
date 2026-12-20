@@ -7,10 +7,15 @@ spring:
     deserialization:
       fail-on-null-for-primitives: false
   jpa:
+    hibernate:
+      ddl-auto: validate
     properties:
       hibernate:
+        default_schema: orders
         jdbc:
           time_zone: UTC
+  flyway:
+    default-schema: orders
   security:
     oauth2:
       resourceserver:
