@@ -13,6 +13,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.test.context.ActiveProfiles;
 import pl.restaurant.employeeservice.api.response.EmployeeShortInfo;
 import pl.restaurant.employeeservice.data.entity.EmployeeEntity;
 import pl.restaurant.employeeservice.data.entity.WorkstationEntity;
@@ -25,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @SuppressWarnings("removal")
 @DataJpaTest
+@ActiveProfiles("test")
 public class EmployeeRepoTest {
     @Autowired
     private EmployeeRepo repo;
