@@ -23,11 +23,11 @@ import pl.restaurant.supplyservice.data.entity.SupplyEntity;
 import pl.restaurant.supplyservice.data.entity.UnitEntity;
 import pl.restaurant.supplyservice.data.repository.SupplyRepo;
 import pl.restaurant.supplyservice.data.repository.UnitRepo;
+import pl.restaurant.testdatabase.PostgresTest;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -37,7 +37,7 @@ import static org.mockito.Mockito.when;
 
 @SpringBootTest
 @ActiveProfiles("test")
-public class SupplyServiceTest {
+public class SupplyServiceTest extends PostgresTest {
     @Autowired
     private SupplyService supplyService;
 
@@ -55,9 +55,6 @@ public class SupplyServiceTest {
 
     @BeforeEach
     public void fillDatabase() {
-        unitRepo.save(getUnit("kg"));
-        unitRepo.save(getUnit("dag"));
-        unitRepo.save(getUnit("g"));
         supplyRepo.save(getSupply(1, 1));
         supplyRepo.save(getSupply(1, 2));
         supplyRepo.save(getSupply(1, 3));
@@ -66,7 +63,6 @@ public class SupplyServiceTest {
     @AfterEach
     public void clear() {
         supplyRepo.deleteAll();
-        unitRepo.deleteAll();
     }
 
     @Test
@@ -167,10 +163,7 @@ public class SupplyServiceTest {
     }
 
     private UnitEntity getUnit(String name) {
-        Optional<UnitEntity> unit = unitRepo.findByName(name);
-        return unit.orElseGet(() -> unitRepo.save(UnitEntity.builder()
-                .name(name)
-                .build()));
+        return unitRepo.findByName(name).orElseThrow();
     }
 
     private OrderValidation getOrderValidation(BigDecimal quantity) {

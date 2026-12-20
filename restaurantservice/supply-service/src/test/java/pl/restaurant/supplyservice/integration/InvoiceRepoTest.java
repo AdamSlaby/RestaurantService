@@ -13,6 +13,7 @@ import org.springframework.test.context.ActiveProfiles;
 import pl.restaurant.supplyservice.api.response.InvoiceShortInfo;
 import pl.restaurant.supplyservice.data.entity.InvoiceEntity;
 import pl.restaurant.supplyservice.data.repository.InvoiceRepo;
+import pl.restaurant.testdatabase.PostgresTest;
 
 import java.time.LocalDate;
 
@@ -20,7 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @DataJpaTest
 @ActiveProfiles("test")
-public class InvoiceRepoTest {
+public class InvoiceRepoTest extends PostgresTest {
     @Autowired
     private InvoiceRepo invoiceRepo;
 

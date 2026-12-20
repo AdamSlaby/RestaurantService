@@ -31,6 +31,7 @@ import pl.restaurant.supplyservice.data.entity.UnitEntity;
 import pl.restaurant.supplyservice.data.repository.InvoiceRepo;
 import pl.restaurant.supplyservice.data.repository.SupplyRepo;
 import pl.restaurant.supplyservice.data.repository.UnitRepo;
+import pl.restaurant.testdatabase.PostgresTest;
 
 import java.math.BigDecimal;
 import java.net.URI;
@@ -48,7 +49,7 @@ import static org.mockito.Mockito.when;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 @AutoConfigureTestRestTemplate
-public class InvoiceControllerTest {
+public class InvoiceControllerTest extends PostgresTest {
     @Autowired
     private TestRestTemplate restTemplate;
 
@@ -74,9 +75,6 @@ public class InvoiceControllerTest {
 
     @BeforeEach
     public void setUp() throws Exception {
-        unitRepo.save(getUnit("kg"));
-        unitRepo.save(getUnit("dag"));
-        unitRepo.save(getUnit("g"));
         supplyRepo.save(getSupply(1, 1));
         supplyRepo.save(getSupply(1, 2));
         supplyRepo.save(getSupply(1, 3));
@@ -86,7 +84,6 @@ public class InvoiceControllerTest {
     @AfterEach
     public void clear() {
         supplyRepo.deleteAll();
-        unitRepo.deleteAll();
         invoiceRepo.deleteAll();
     }
 
@@ -279,10 +276,7 @@ public class InvoiceControllerTest {
     }
 
     private UnitEntity getUnit(String name) {
-        Optional<UnitEntity> unit = unitRepo.findByName(name);
-        return unit.orElseGet(() -> unitRepo.save(UnitEntity.builder()
-                .name(name)
-                .build()));
+        return unitRepo.findByName(name).orElseThrow();
     }
 
     private EasyRandomParameters getParameters() {

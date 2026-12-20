@@ -3,12 +3,10 @@ package pl.restaurant.supplyservice.integration;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 import pl.restaurant.supplyservice.api.request.TaxType;
 import pl.restaurant.supplyservice.api.response.InvoiceShortInfo;
 import pl.restaurant.supplyservice.business.calculator.CalculateUnitCreator;
@@ -19,6 +17,7 @@ import pl.restaurant.supplyservice.data.entity.UnitEntity;
 import pl.restaurant.supplyservice.data.repository.GoodRepo;
 import pl.restaurant.supplyservice.data.repository.InvoiceRepo;
 import pl.restaurant.supplyservice.data.repository.UnitRepo;
+import pl.restaurant.testdatabase.PostgresTest;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -26,19 +25,9 @@ import java.time.LocalDate;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@SpringBootTest(properties = {
-        "spring.flyway.enabled=true",
-        "spring.jpa.hibernate.ddl-auto=validate",
-        "spring.jpa.properties.hibernate.hbm2ddl.create_namespaces=false"})
+@SpringBootTest
 @ActiveProfiles("test")
-class SupplySchemaTest {
-    @ServiceConnection
-    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:18");
-
-    static {
-        POSTGRES.start();
-    }
-
+class SupplySchemaTest extends PostgresTest {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
