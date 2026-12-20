@@ -1,3 +1,9 @@
+@let saved = store.saved();
+@let credentials = store.credentials();
+@let errors = store.errors();
+@let employee = store.employee();
+@let employeeId = store.employeeId();
+@let isNew = store.isNew();
 <div class="pb-3">
 	<div class="bg-white p-2" style="border-radius: 10px">
 		<div class="d-flex justify-content-between align-items-center">
@@ -38,7 +44,7 @@
 							</div>
 						</div>
 
-						@if (isSuccessful) {
+						@if (saved) {
 							<div class="d-block alert-success mt-2">
 								<div class="d-grid text-center" style="font-size: 1.5rem">
 									Dane zostały zaktualizowane
@@ -61,8 +67,8 @@
 						}
 					</app-employee-job>
 				</form>
-				@if (_employeeId !== -1) {
-					<app-employee-schedule [employeeId]="_employeeId" [shifts]="employeeInfo?.schedulesInfo ?? []" />
+				@if (!isNew) {
+					<app-employee-schedule [employeeId]="employeeId" [shifts]="employee?.schedulesInfo ?? []" />
 				}
 			</div>
 		</div>

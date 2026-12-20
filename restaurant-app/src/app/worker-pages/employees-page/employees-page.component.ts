@@ -1,38 +1,22 @@
-import {
-	ChangeDetectorRef,
-	Component,
-	OnInit,
-	ChangeDetectionStrategy,
-	inject,
-	TemplateRef,
-	viewChildren,
-} from '@angular/core';
+import { Component, inject, TemplateRef, viewChildren } from '@angular/core';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faEye, faPenToSquare, faUserPlus, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { NgbActiveModal, NgbModal, NgbPagination, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
-import { Subscription } from 'rxjs';
 
 import { NgbdSortableHeaderDirective } from '../../directive/ngbd-sortable-header.directive';
-import { EmployeeFilters } from '../../model/employee/employee-filters';
-import { EmployeeListView } from '../../model/employee/employee-list-view';
-import { RestaurantShortInfo } from '../../model/restaurant/restaurant-short-info';
 import { SortDirection } from '../../model/sort-direction';
 import { SortEvent } from '../../model/sort-event';
-import { WorkstationListView } from '../../model/workstation/workstation-list-view';
-import { EmployeeService } from '../../service/employee.service';
-import { RestaurantService } from '../../service/restaurant.service';
-import { SessionStore } from '../../store/session.store';
-import { ErrorUtility } from '../../utility/error-utility';
 import { HtmlUtility } from '../../utility/html-utility';
 import { EmployeeInfoComponent } from '../employee-info/employee-info.component';
+import { EmployeesPageStore } from './employees-page.store';
 
 @Component({
 	selector: 'app-employees-page',
 	templateUrl: './employees-page.component.html',
 	styleUrls: ['./employees-page.component.scss'],
-	changeDetection: ChangeDetectionStrategy.Eager,
+	providers: [EmployeesPageStore],
 	imports: [
 		ReactiveFormsModule,
 		FormsModule,
@@ -43,56 +27,21 @@ import { EmployeeInfoComponent } from '../employee-info/employee-info.component'
 		EmployeeInfoComponent,
 	],
 })
-export class EmployeesPageComponent implements OnInit {
-	private listRequest?: Subscription;
-	private session = inject(SessionStore);
-	private cd = inject(ChangeDetectorRef);
+export class EmployeesPageComponent {
+	protected readonly store = inject(EmployeesPageStore);
 	private modalService = inject(NgbModal);
-	private restaurantService = inject(RestaurantService);
-	private employeeService = inject(EmployeeService);
 
 	readonly headers = viewChildren(NgbdSortableHeaderDirective);
 	faEye = faEye;
 	faPenToSquare = faPenToSquare;
 	faXmark = faXmark;
 	faUserPlus = faUserPlus;
-	previousPage!: number;
-	restaurants!: RestaurantShortInfo[];
-	pageNr!: number;
 	selectedEmployeeId = -1;
 	showEmployeeDetails = false;
 	chosenWorkstation: number | null = null;
 	chosenEmployeeId?: string | null;
 	chosenSurname?: string | null;
 	chosenActive: boolean | null = true;
-	workstations!: WorkstationListView[];
-	employeesList!: EmployeeListView;
-	sortEvent: SortEvent | null = null;
-	dismissError: string | null = null;
-
-	ngOnInit(): void {
-		this.pageNr = 1;
-		this.previousPage = 1;
-		this.restaurantService.getAllRestaurants().subscribe(
-			(data) => {
-				this.restaurants = data;
-			},
-			() => undefined,
-		);
-		this.employeeService.getWorkstations().subscribe(
-			(data) => {
-				this.workstations = data;
-			},
-			() => undefined,
-		);
-		this.listRequest?.unsubscribe();
-		this.listRequest = this.employeeService.getEmployees(this.filters).subscribe(
-			(data) => {
-				this.employeesList = data;
-			},
-			() => undefined,
-		);
-	}
 
 	open(content: TemplateRef<unknown>) {
 		this.modalService.open(content, {});
@@ -108,26 +57,8 @@ export class EmployeesPageComponent implements OnInit {
 
 	openDismissModal(id: number, dismissEmployeeForm: TemplateRef<unknown>) {
 		this.selectedEmployeeId = id;
-		this.dismissError = null;
+		this.store.clearDismissError();
 		this.open(dismissEmployeeForm);
-	}
-
-	loadPage(page: number) {
-		const filters = this.filters;
-
-		filters.pageNr = page - 1;
-
-		if (this.previousPage !== this.pageNr) {
-			this.listRequest?.unsubscribe();
-			this.listRequest = this.employeeService.getEmployees(filters).subscribe(
-				(data) => {
-					this.previousPage = this.pageNr;
-					this.pageNr = page;
-					this.employeesList = data;
-				},
-				() => undefined,
-			);
-		}
 	}
 
 	closeEmployeeDetails() {
@@ -138,33 +69,16 @@ export class EmployeesPageComponent implements OnInit {
 		this.headers()
 			.filter((header) => header.sortable() !== event.column)
 			.forEach((header) => (header.direction = SortDirection.EMPTY));
-		this.sortEvent = event;
-
-		const filters = this.filters;
-
-		this.listRequest?.unsubscribe();
-		this.listRequest = this.employeeService.getEmployees(filters).subscribe(
-			(data) => {
-				this.employeesList = data;
-			},
-			() => undefined,
-		);
+		this.store.sortBy(event);
 	}
 
 	filterEmployees() {
-		this.pageNr = 1;
-		this.previousPage = 1;
-
-		const filters = this.filters;
-
-		filters.pageNr = 0;
-		this.listRequest?.unsubscribe();
-		this.listRequest = this.employeeService.getEmployees(filters).subscribe(
-			(data) => {
-				this.employeesList = data;
-			},
-			() => undefined,
-		);
+		this.store.search({
+			employeeId: this.chosenEmployeeId,
+			surname: this.chosenSurname,
+			workstationId: this.chosenWorkstation,
+			active: this.chosenActive,
+		});
 	}
 
 	resetFilters() {
@@ -172,28 +86,8 @@ export class EmployeesPageComponent implements OnInit {
 		this.chosenEmployeeId = null;
 		this.chosenSurname = null;
 		this.chosenWorkstation = null;
-		this.pageNr = 1;
-		this.previousPage = 1;
-		this.sortEvent = null;
 		this.headers().forEach((header) => (header.direction = SortDirection.EMPTY));
-
-		const filters = this.filters;
-
-		this.listRequest?.unsubscribe();
-		this.listRequest = this.employeeService.getEmployees(filters).subscribe(
-			(data) => {
-				this.employeesList = data;
-			},
-			() => undefined,
-		);
-	}
-
-	getWorkstationById(id: number): string {
-		if (this.workstations) {
-			return this.workstations.filter((el) => el.id === id)[0].name.toString();
-		}
-
-		return '';
+		this.store.reset();
 	}
 
 	addNewEmployee() {
@@ -204,27 +98,9 @@ export class EmployeesPageComponent implements OnInit {
 		}, 1);
 	}
 
-	dismissEmployee(dismissEmployeeForm: NgbActiveModal) {
-		this.employeeService.dismissEmployee(this.selectedEmployeeId).subscribe(
-			() => {
-				dismissEmployeeForm.close();
-				this.filterEmployees();
-			},
-			(error) => {
-				this.dismissError = ErrorUtility.reason(error, 'Nie udało się zwolnić pracownika.');
-			},
-		);
-	}
-
-	get filters(): EmployeeFilters {
-		return {
-			restaurantId: this.session.chosenRestaurant(),
-			employeeId: this.chosenEmployeeId,
-			surname: this.chosenSurname,
-			workstationId: this.chosenWorkstation,
-			active: this.chosenActive,
-			sortEvent: this.sortEvent,
-			pageNr: this.pageNr - 1,
-		};
+	async dismissEmployee(modal: NgbActiveModal): Promise<void> {
+		if (await this.store.dismiss(this.selectedEmployeeId)) {
+			modal.close();
+		}
 	}
 }

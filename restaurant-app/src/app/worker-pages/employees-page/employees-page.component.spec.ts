@@ -263,6 +263,24 @@ describe('Employees page', () => {
 		expect(currentPage()).toBe('1');
 	});
 
+	it("shows the search's results, not an earlier page's answer that arrives after them", async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeesPage(25);
+		const pageTwo = backend.on('POST', EMPLOYEES).replyLater(200, {
+			totalElements: 25,
+			employees: [{ id: 9, name: 'Ewa', surname: 'Stara', workstationId: 1 }],
+		});
+
+		await goToPage(user, backend, '2');
+		await user.click(screen.getByRole('button', { name: 'Szukaj' }));
+		await backend.settled();
+		pageTwo.release();
+		await backend.settled();
+
+		expect(screen.queryByRole('row', { name: /Kowalski/ })).toBeInTheDocument();
+		expect(screen.queryByRole('row', { name: /Stara/ })).not.toBeInTheDocument();
+	});
+
 	it('goes back to the state the page opened in on Reset', async () => {
 		const user = userEvent.setup();
 		const backend = await openEmployeesPage(25);

@@ -403,6 +403,20 @@ describe('Employee details', () => {
 		expect(screen.queryByRole('radio', { name: 'TAK', checked: true })).toBeInTheDocument();
 	});
 
+	it("keeps a new employee's form empty when an earlier employee's details arrive after it was opened", async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeesPage();
+		const earlier = backend.on('GET', '/employee/info/1').replyLater(200, anEmployeeInfo());
+
+		await user.click(screen.getByRole('button', { name: 'Edytuj: Jan Kowalski' }));
+		await user.click(screen.getByRole('button', { name: 'Dodaj nowego pracownika' }));
+		await backend.settled();
+		earlier.release();
+		await backend.settled();
+
+		expect((screen.getByLabelText('Imię') as HTMLInputElement).value).toBe('');
+	});
+
 	it('shows the employment and dismissal days the backend sends', async () => {
 		const user = userEvent.setup();
 

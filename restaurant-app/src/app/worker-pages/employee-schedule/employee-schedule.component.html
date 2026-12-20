@@ -1,7 +1,9 @@
+@let scheduleErrors = store.errors();
+@let scheduleSaveError = store.saveError();
 <hr />
 <h5 class="fw-light">Harmonogram</h5>
 <div class="row m-0">
-	<full-calendar #calendar [options]="calendarOptions" />
+	<full-calendar [options]="calendarOptions()" />
 </div>
 
 <ng-template #eventForm let-modal>
@@ -13,7 +15,7 @@
 		<form
 			[formGroup]="scheduleForm"
 			#form="ngForm"
-			(ngSubmit)="!scheduleForm.invalid && onScheduleFormSubmit(modal, editScheduleId)"
+			(ngSubmit)="!scheduleForm.invalid && onScheduleFormSubmit(modal, editScheduleId())"
 		>
 			<div class="form-group mb-3">
 				<label for="startShift">Data rozpoczęcia</label>

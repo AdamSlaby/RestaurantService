@@ -1,3 +1,9 @@
+@let list = store.list();
+@let page = store.page();
+@let restaurants = store.restaurants();
+@let workstations = store.workstations();
+@let workstationNames = store.workstationNames();
+@let dismissError = store.dismissError();
 <div id="employeesContent" class="row m-0 py-3 px-2">
 	<div class="col-xl-6 pb-3">
 		<div class="bg-white p-2" style="border-radius: 10px">
@@ -63,15 +69,15 @@
 							<th scope="col">Opcje</th>
 						</tr>
 					</thead>
-					@if (employeesList) {
+					@if (list) {
 						<tbody>
-							@for (employee of employeesList.employees; track employee.id) {
+							@for (employee of list.employees; track employee.id) {
 								<tr>
 									<th scope="row">{{ employee.id }}</th>
 									<td>{{ employee.surname }}</td>
 									<td>{{ employee.name }}</td>
 									<td>
-										{{ getWorkstationById(employee.workstationId) }}
+										{{ workstationNames.get(employee.workstationId) }}
 									</td>
 									<td>
 										<button
@@ -112,15 +118,15 @@
 						</tbody>
 					}
 				</table>
-				@if (employeesList) {
+				@if (list) {
 					<div class="d-flex justify-content-center align-items-center">
 						<ngb-pagination
-							[collectionSize]="employeesList.totalElements"
-							[(page)]="pageNr"
+							[collectionSize]="list.totalElements"
+							[page]="page"
 							[maxSize]="5"
 							[rotate]="true"
 							[boundaryLinks]="true"
-							(pageChange)="loadPage($event)"
+							(pageChange)="store.goToPage($event)"
 						/>
 					</div>
 				}

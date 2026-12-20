@@ -1,12 +1,13 @@
-import { Component, ChangeDetectionStrategy, effect, inject, input, viewChild, TemplateRef } from '@angular/core';
-import { UntypedFormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
+import { Component, computed, inject, input, signal, viewChild, TemplateRef } from '@angular/core';
+import { FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 
-import { FullCalendarComponent, FullCalendarModule } from '@fullcalendar/angular';
-import { CalendarOptions, EventInput } from '@fullcalendar/core';
+import { FullCalendarModule } from '@fullcalendar/angular';
+import { CalendarOptions } from '@fullcalendar/core';
 import plLocale from '@fullcalendar/core/locales/pl';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import {
 	NgbCalendar,
+	NgbDateStruct,
 	NgbModal,
 	NgbTimeStruct,
 	NgbInputDatepicker,
@@ -17,40 +18,35 @@ import {
 import { Schedule } from '../../model/schedule/schedule';
 import { ScheduleInfo } from '../../model/schedule/schedule-info';
 import { ScheduleUpdate } from '../../model/schedule/schedule-update';
-import { EmployeeService } from '../../service/employee.service';
 import { DateUtility } from '../../utility/date-utility';
-import { ErrorUtility } from '../../utility/error-utility';
 import { minDateValidator } from '../../validators/min-date-validator';
+import { EmployeeScheduleStore } from './employee-schedule.store';
 
 /** An employee's shifts in a week calendar, with the dialog that adds or edits a shift. */
 @Component({
 	selector: 'app-employee-schedule',
 	templateUrl: './employee-schedule.component.html',
 	styleUrls: ['./employee-schedule.component.scss'],
-	changeDetection: ChangeDetectionStrategy.Eager,
+	providers: [EmployeeScheduleStore],
 	imports: [ReactiveFormsModule, NgbInputDatepicker, NgbTimepicker, FullCalendarModule],
 })
 export class EmployeeScheduleComponent {
+	protected readonly store = inject(EmployeeScheduleStore);
 	private modalService = inject(NgbModal);
-	private fb = inject(UntypedFormBuilder);
+	private fb = inject(FormBuilder);
 	private calendar = inject(NgbCalendar);
-	private employeeService = inject(EmployeeService);
 
 	private readonly eventForm = viewChild<TemplateRef<unknown>>('eventForm');
-	readonly calendarComponent = viewChild.required<FullCalendarComponent>('calendar');
 	readonly employeeId = input.required<number>();
 	/** The employee's shifts as loaded with the employee; the calendar shows them again whenever they change. */
 	readonly shifts = input.required<ScheduleInfo[]>();
 
-	editScheduleId?: string;
-	scheduleErrors: Map<string, string> = new Map<string, string>();
-	scheduleSaveError: string | null = null;
+	/** The shift the dialog changes; undefined while it adds a new one. */
+	readonly editScheduleId = signal<string | undefined>(undefined);
 	startDate = this.calendar.getToday();
 
-	constructor() {
-		this.showShiftsInCalendar();
-	}
-	calendarOptions: CalendarOptions = {
+	/** The calendar's settings and buttons; the events come from the store. */
+	private readonly calendarSettings: CalendarOptions = {
 		plugins: [timeGridPlugin],
 		locale: plLocale,
 		initialView: 'timeGridWeek',
@@ -58,7 +54,6 @@ export class EmployeeScheduleComponent {
 		slotMaxTime: '23:00:00',
 		allDaySlot: false,
 		displayEventTime: true,
-		events: [],
 		customButtons: {
 			addEventButton: {
 				text: 'Dodaj godziny pracy',
@@ -102,173 +97,83 @@ export class EmployeeScheduleComponent {
 			removeBtn.addEventListener('click', this.removeEvent.bind(this, removeBtn));
 		},
 	};
+	readonly calendarOptions = computed((): CalendarOptions => ({
+		...this.calendarSettings,
+		events: this.store.events(),
+	}));
 	scheduleForm = this.fb.group({
-		startShiftDate: ['', [Validators.required, minDateValidator(this.calendar)]],
-		startShiftTime: ['', [Validators.required]],
-		endShiftTime: ['', [Validators.required]],
+		startShiftDate: this.fb.control<NgbDateStruct | null>(null, [
+			Validators.required,
+			minDateValidator(this.calendar),
+		]),
+		startShiftTime: this.fb.control<NgbTimeStruct | null>(null, [Validators.required]),
+		endShiftTime: this.fb.control<NgbTimeStruct | null>(null, [Validators.required]),
 	});
+
+	constructor() {
+		this.store.follow(this.shifts);
+	}
 
 	get fs() {
 		return this.scheduleForm.controls;
 	}
 
 	openNewShift() {
-		this.editScheduleId = undefined;
-		this.scheduleForm.reset({ startShiftDate: '', startShiftTime: '', endShiftTime: '' });
+		this.editScheduleId.set(undefined);
+		this.scheduleForm.reset({ startShiftDate: null, startShiftTime: null, endShiftTime: null });
 		this.openShiftDialog();
 	}
 
-	private openShiftDialog() {
-		this.scheduleErrors.clear();
-		this.scheduleSaveError = null;
-		this.modalService.open(this.eventForm(), {});
-	}
+	async onScheduleFormSubmit(modal: NgbActiveModal, scheduleId?: string): Promise<void> {
+		const { startShiftDate, startShiftTime, endShiftTime } = this.scheduleForm.getRawValue();
 
-	onScheduleFormSubmit(modal: NgbActiveModal, scheduleId?: string) {
-		this.scheduleErrors.clear();
-		this.scheduleSaveError = null;
+		if (!startShiftDate || !startShiftTime || !endShiftTime) {
+			return;
+		}
 
-		if (this.editScheduleId && scheduleId) {
-			const schedule: ScheduleUpdate = {
-				id: scheduleId,
-				startShift: DateUtility.wallClockAsUtc(
-					this.scheduleForm.get('startShiftDate')?.value,
-					this.scheduleForm.get('startShiftTime')?.value,
-				),
-				endShift: DateUtility.wallClockAsUtc(
-					this.scheduleForm.get('startShiftDate')?.value,
-					this.scheduleForm.get('endShiftTime')?.value,
-				),
-			};
+		const startShift = DateUtility.wallClockAsUtc(startShiftDate, startShiftTime);
+		const endShift = DateUtility.wallClockAsUtc(startShiftDate, endShiftTime);
+		const saved =
+			this.editScheduleId() && scheduleId
+				? await this.store.change({ id: scheduleId, startShift, endShift } satisfies ScheduleUpdate)
+				: await this.store.add({ employeeId: this.employeeId(), startShift, endShift } satisfies Schedule);
 
-			this.editScheduleFromCalendar(schedule, this.editScheduleId, modal);
+		if (saved) {
+			this.editScheduleId.set(undefined);
+			modal.close();
 		} else {
-			const schedule: Schedule = {
-				employeeId: this.employeeId(),
-				startShift: DateUtility.wallClockAsUtc(
-					this.scheduleForm.get('startShiftDate')?.value,
-					this.scheduleForm.get('startShiftTime')?.value,
-				),
-				endShift: DateUtility.wallClockAsUtc(
-					this.scheduleForm.get('startShiftDate')?.value,
-					this.scheduleForm.get('endShiftTime')?.value,
-				),
-			};
-
-			this.addSchedule(schedule, modal);
+			this.scheduleForm.markAsPristine();
 		}
 	}
 
-	editScheduleFromCalendar(schedule: ScheduleUpdate, id: string, modal: NgbActiveModal) {
-		this.scheduleErrors.clear();
-		this.employeeService.updateEmployeeSchedule(schedule).subscribe(
-			(data) => {
-				const events = this.calendarOptions.events as EventInput[];
-
-				events.splice(events.indexOf(events.filter((el) => el.id === id)[0]), 1);
-				events.push({
-					id: id,
-					start: new Date(data.startShift),
-					end: new Date(data.endShift),
-				});
-				this.calendarOptions.events = Object.assign([], events);
-				this.editScheduleId = undefined;
-				modal.close();
-			},
-			(error) => {
-				this.scheduleErrors = ErrorUtility.fieldErrors(error);
-				this.scheduleSaveError = this.scheduleErrors.size > 0 ? null : 'Nie udało się zapisać godzin pracy.';
-				this.scheduleForm.markAsPristine();
-			},
-		);
-	}
-
-	addScheduleTocalendar(schedule: ScheduleInfo, id: number) {
-		const events = this.calendarOptions.events as object[];
-
-		events.push({
-			id: id.toString(),
-			start: schedule.startShift,
-			end: schedule.endShift,
-		});
-		this.calendarOptions.events = Object.assign([], events);
-	}
-
-	addSchedule(schedule: Schedule, modal: NgbActiveModal) {
-		this.scheduleErrors.clear();
-		this.employeeService.addScheduleForEmployee(schedule).subscribe(
-			(data) => {
-				data.startShift = new Date(data.startShift);
-				data.endShift = new Date(data.endShift);
-				this.addScheduleTocalendar(data, data.id);
-				modal.close();
-			},
-			(error) => {
-				this.scheduleErrors = ErrorUtility.fieldErrors(error);
-				this.scheduleSaveError = this.scheduleErrors.size > 0 ? null : 'Nie udało się zapisać godzin pracy.';
-				this.scheduleForm.markAsPristine();
-			},
-		);
-	}
-
 	removeEvent(htmlElement: Element) {
-		const id = htmlElement.id.split('-')[1];
-
-		this.employeeService.removeEmployeeSchedule(id).subscribe(
-			() => {
-				this.calendarComponent().getApi().getEventById(id)?.remove();
-
-				const events = this.calendarOptions.events as EventInput[];
-				const index = events.indexOf(events.filter((el) => el.id === id)[0], 0);
-
-				events.splice(index, 1);
-				this.calendarOptions.events = events;
-			},
-			() => undefined,
-		);
+		void this.store.remove(htmlElement.id.split('-')[1]);
 	}
 
 	editEvent(htmlElement: Element) {
 		const id = htmlElement.id.split('-')[1];
-		const event = this.calendarComponent().getApi().getEventById(id);
+		const shift = this.store.shifts().find((candidate) => candidate.id.toString() === id);
 
-		if (event?.start) {
-			const startDate = DateUtility.localDayOf(event.start);
+		if (shift) {
+			const timeOf = (date: Date): NgbTimeStruct => ({
+				hour: date.getHours(),
+				minute: date.getMinutes(),
+				second: date.getSeconds(),
+			});
 
-			this.scheduleForm.get('startShiftDate')?.setValue(startDate);
+			this.scheduleForm.setValue({
+				startShiftDate: DateUtility.localDayOf(shift.startShift),
+				startShiftTime: timeOf(shift.startShift),
+				endShiftTime: timeOf(shift.endShift),
+			});
 		}
 
-		if (event?.start && event?.end) {
-			const startTime: NgbTimeStruct = {
-				hour: event?.start?.getHours(),
-				minute: event?.start?.getMinutes(),
-				second: event?.start?.getSeconds(),
-			};
-
-			this.scheduleForm.get('startShiftTime')?.setValue(startTime);
-
-			const endTime: NgbTimeStruct = {
-				hour: event?.end?.getHours(),
-				minute: event?.end?.getMinutes(),
-				second: event?.end?.getSeconds(),
-			};
-
-			this.scheduleForm.get('endShiftTime')?.setValue(endTime);
-		}
-
-		this.editScheduleId = id;
+		this.editScheduleId.set(id);
 		this.openShiftDialog();
 	}
 
-	private showShiftsInCalendar(): void {
-		effect(() => {
-			const shifts = this.shifts();
-
-			this.calendarOptions.events = [];
-
-			for (const schedule of shifts) {
-				this.addScheduleTocalendar(schedule, schedule.id);
-			}
-		});
+	private openShiftDialog() {
+		this.store.clearErrors();
+		this.modalService.open(this.eventForm(), {});
 	}
 }
