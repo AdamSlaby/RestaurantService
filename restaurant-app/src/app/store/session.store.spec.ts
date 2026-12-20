@@ -68,6 +68,34 @@ describe('SessionStore', () => {
 		});
 	});
 
+	describe('workerRestaurant', () => {
+		it("gives the logged-in worker's chosen restaurant", () => {
+			store(aSession({ restaurantId: '3' }));
+
+			const session = TestBed.inject(SessionStore);
+
+			expect(session.workerRestaurant()).toEqual({ id: '3' });
+		});
+
+		it('gives all restaurants for an admin who chose "Wszystkie"', () => {
+			store(aSession({ role: 'admin', restaurantId: 'null' }));
+
+			const session = TestBed.inject(SessionStore);
+
+			expect(session.workerRestaurant()).toEqual({ id: null });
+		});
+
+		it('gives nothing once the session ends', () => {
+			store(aSession({ restaurantId: '3' }));
+
+			const session = TestBed.inject(SessionStore);
+
+			session.end();
+
+			expect(session.workerRestaurant()).toBeNull();
+		});
+	});
+
 	describe('start', () => {
 		it('stores the session the backend returned after login, ids as text', () => {
 			const session = TestBed.inject(SessionStore);

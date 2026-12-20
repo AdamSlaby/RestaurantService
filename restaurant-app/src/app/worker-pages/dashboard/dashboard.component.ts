@@ -1,15 +1,5 @@
 import { CurrencyPipe } from '@angular/common';
-import {
-	AfterViewInit,
-	ChangeDetectorRef,
-	Component,
-	NgZone,
-	OnInit,
-	ChangeDetectionStrategy,
-	OnDestroy,
-	inject,
-	TemplateRef,
-} from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, inject, signal, TemplateRef } from '@angular/core';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import {
@@ -24,29 +14,20 @@ import {
 import { NgbModal, NgbTooltip, NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { LineChartModule } from '@swimlane/ngx-charts';
 
-import { OrderService } from 'src/app/service/order.service';
-import { StatisticService } from 'src/app/service/statistic.service';
-
-import { Chart } from '../../model/chart/chart';
 import { ActiveOrder } from '../../model/order/active-order';
 import { ZonedTimePipe } from '../../pipe/zoned-time.pipe';
-import { SessionStore } from '../../store/session.store';
-import { ErrorUtility } from '../../utility/error-utility';
+import { DashboardStore } from './dashboard.store';
 
 @Component({
 	selector: 'app-dashboard',
 	templateUrl: './dashboard.component.html',
 	styleUrls: ['./dashboard.component.scss'],
-	changeDetection: ChangeDetectionStrategy.Eager,
+	providers: [DashboardStore],
 	imports: [FaIconComponent, NgbTooltip, LineChartModule, CurrencyPipe, ZonedTimePipe],
 })
-export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
-	private session = inject(SessionStore);
+export class DashboardComponent implements AfterViewInit, OnDestroy {
+	protected readonly store = inject(DashboardStore);
 	private modalService = inject(NgbModal);
-	private orderService = inject(OrderService);
-	private zone = inject(NgZone);
-	private cd = inject(ChangeDetectorRef);
-	private statisticService = inject(StatisticService);
 
 	faClock = faClock;
 	faCoins = faCoins;
@@ -56,52 +37,17 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 	faHourglassStart = faHourglassStart;
 	faCheck = faCheck;
 	observer!: ResizeObserver;
-	income!: number;
-	ordersAmount!: number;
-	mealsAmount!: number;
-	activeOrdersAmount!: number;
-	lastUpdateTime!: Date;
-	chosenDish!: ActiveOrder;
-	chosenDishIndex!: number;
-	completionError: string | null = null;
-	view!: [number, number];
-	chartData: Chart[] = [];
-	dishes!: ActiveOrder[];
-
-	ngOnInit(): void {
-		this.lastUpdateTime = new Date();
-
-		const restaurantId = this.session.chosenRestaurant();
-
-		this.statisticService.getOrderAmountFromHours(restaurantId).subscribe(
-			(data) => {
-				this.chartData = [];
-				this.chartData.push(data);
-			},
-			() => undefined,
-		);
-		this.orderService.getActiveOrders(restaurantId).subscribe(
-			(data) => {
-				this.dishes = data;
-			},
-			() => undefined,
-		);
-		this.getDailyIncome();
-		this.getDailyOrdersAmount();
-		this.getDailyMealsAmount();
-		this.getDailyActiveOrdersAmount();
-	}
+	/** The order picked for the completion dialog. */
+	readonly chosenOrder = signal<ActiveOrder | null>(null);
+	/** The chart's size; its width follows the chart's box. */
+	readonly view = signal<[number, number]>([0, 400]);
 
 	ngAfterViewInit() {
 		const orderChart = document.getElementById('orderChart');
 
-		this.view = [this.getElementWidth(orderChart), 400];
-		this.cd.detectChanges();
+		this.view.set([this.getElementWidth(orderChart), 400]);
 		this.observer = new ResizeObserver((entries) => {
-			this.zone.run(() => {
-				this.view = [entries[0].contentRect.width, 400];
-				this.cd.detectChanges();
-			});
+			this.view.set([entries[0].contentRect.width, 400]);
 		});
 
 		if (orderChart) {
@@ -117,74 +63,18 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 		}
 	}
 
-	open(content: TemplateRef<unknown>, dish: ActiveOrder, index: number) {
-		this.chosenDish = dish;
-		this.chosenDishIndex = index;
-		this.completionError = null;
+	open(content: TemplateRef<unknown>, order: ActiveOrder) {
+		this.chosenOrder.set(order);
+		this.store.clearCompletionError();
 		this.modalService.open(content, { ariaLabelledBy: 'modal-basic-title' });
 	}
 
-	getDailyIncome() {
-		const restaurantId = this.session.chosenRestaurant();
+	async completeOrder(modal: NgbActiveModal): Promise<void> {
+		const order = this.chosenOrder();
 
-		this.statisticService.getTodayIncome(restaurantId).subscribe(
-			(data) => {
-				this.income = data;
-				this.lastUpdateTime = new Date();
-			},
-			() => undefined,
-		);
-	}
-
-	getDailyOrdersAmount() {
-		const restaurantId = this.session.chosenRestaurant();
-
-		this.statisticService.getTodayDeliveredOrdersAmount(restaurantId).subscribe(
-			(data) => {
-				this.ordersAmount = data;
-			},
-			() => undefined,
-		);
-	}
-
-	getDailyMealsAmount() {
-		const restaurantId = this.session.chosenRestaurant();
-
-		this.statisticService.getTodayDeliveredMealsAmount(restaurantId).subscribe(
-			(data) => {
-				this.mealsAmount = data;
-			},
-			() => undefined,
-		);
-	}
-
-	getDailyActiveOrdersAmount() {
-		const restaurantId = this.session.chosenRestaurant();
-
-		this.statisticService.getActiveOrdersAmount(restaurantId).subscribe(
-			(data) => {
-				this.activeOrdersAmount = data;
-			},
-			() => undefined,
-		);
-	}
-
-	completeOrder(modal: NgbActiveModal) {
-		const completion =
-			this.chosenDish.orderType === 'Online'
-				? this.orderService.completeOnlineOrder(this.chosenDish.id)
-				: this.orderService.completeRestaurantOrder(this.chosenDish.id);
-
-		this.completionError = null;
-		completion.subscribe(
-			() => {
-				this.dishes.splice(this.chosenDishIndex, 1);
-				modal.close();
-			},
-			(error) => {
-				this.completionError = ErrorUtility.reason(error, 'Nie udało się zrealizować zamówienia.');
-			},
-		);
+		if (order && (await this.store.complete(order))) {
+			modal.close();
+		}
 	}
 
 	ngOnDestroy() {

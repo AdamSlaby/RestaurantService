@@ -1,4 +1,8 @@
-<section class="shell container-fluid p-0 d-inline-block h-100" [class.nav-collapsed]="isNavCollapsed">
+@let restaurants = store.restaurants();
+@let isAdmin = store.isAdmin();
+@let isNotWaiter = store.isNotWaiter();
+@let fullName = store.fullName();
+<section class="shell container-fluid p-0 d-inline-block h-100" [class.nav-collapsed]="isNavCollapsed()">
 	<div class="row m-0 h-100">
 		<div class="side-nav px-0">
 			<nav class="side-nav-panel d-flex flex-column flex-shrink-0 text-white bg-grey h-100">
@@ -20,7 +24,7 @@
 							<span class="label text-uppercase">Panel główny</span>
 						</a>
 					</li>
-					@if (isAdmin()) {
+					@if (isAdmin) {
 						<li class="nav-item">
 							<a
 								aria-label="Restauracja"
@@ -46,7 +50,7 @@
 							<span class="label text-uppercase">Zamówienia</span>
 						</a>
 					</li>
-					@if (isNotWaiter()) {
+					@if (isNotWaiter) {
 						<li class="nav-item">
 							<a
 								aria-label="Rezerwacje"
@@ -60,7 +64,7 @@
 							</a>
 						</li>
 					}
-					@if (isNotWaiter()) {
+					@if (isNotWaiter) {
 						<li class="nav-item">
 							<a
 								aria-label="Pracownicy"
@@ -74,7 +78,7 @@
 							</a>
 						</li>
 					}
-					@if (isNotWaiter()) {
+					@if (isNotWaiter) {
 						<li class="nav-item">
 							<a
 								aria-label="Faktury"
@@ -88,7 +92,7 @@
 							</a>
 						</li>
 					}
-					@if (isNotWaiter()) {
+					@if (isNotWaiter) {
 						<li class="nav-item">
 							<a
 								aria-label="Zaopatrzenie"
@@ -102,7 +106,7 @@
 							</a>
 						</li>
 					}
-					@if (isAdmin()) {
+					@if (isAdmin) {
 						<li class="nav-item">
 							<a
 								aria-label="Aktualności"
@@ -116,7 +120,7 @@
 							</a>
 						</li>
 					}
-					@if (isAdmin()) {
+					@if (isAdmin) {
 						<li class="nav-item">
 							<a
 								aria-label="Menu"
@@ -130,7 +134,7 @@
 							</a>
 						</li>
 					}
-					@if (isNotWaiter()) {
+					@if (isNotWaiter) {
 						<li class="nav-item">
 							<a
 								aria-label="Statystyki"
@@ -153,10 +157,10 @@
 							class="user-toggle text-white"
 							id="userDropdown"
 							ngbDropdownToggle
-							[attr.aria-label]="'Konto: ' + getFullName()"
+							[attr.aria-label]="'Konto: ' + fullName"
 						>
 							<fa-icon class="me-2" [icon]="faUser" />
-							<span class="label">{{ getFullName() }}</span>
+							<span class="label">{{ fullName }}</span>
 						</button>
 						<div class="text-start w-auto" ngbDropdownMenu aria-labelledby="userDropdown">
 							<button (click)="logout()" ngbDropdownItem>
@@ -177,21 +181,21 @@
 							class="menu-toggle ps-3 me-2"
 							(click)="showMenu()"
 							style="font-size: 26px"
-							[attr.aria-label]="isNavCollapsed ? 'Pokaż menu' : 'Ukryj menu'"
-							[attr.aria-expanded]="!isNavCollapsed"
+							[attr.aria-label]="isNavCollapsed() ? 'Pokaż menu' : 'Ukryj menu'"
+							[attr.aria-expanded]="!isNavCollapsed()"
 						>
-							<fa-icon [icon]="isNavCollapsed ? faBars : faXmark" />
+							<fa-icon [icon]="isNavCollapsed() ? faBars : faXmark" />
 						</button>
-						<h1 class="page-title">{{ contentHeader }}</h1>
+						<h1 class="page-title">{{ contentHeader() }}</h1>
 					</div>
 
-					@if (isAdmin()) {
+					@if (isAdmin) {
 						<div class="float-end" style="padding-right: 36px">
 							<select
 								class="form-select"
 								aria-label="Restauracja"
-								[(ngModel)]="restaurantId"
-								(ngModelChange)="changeRestaurantId()"
+								[ngModel]="session.chosenRestaurant()"
+								(ngModelChange)="changeRestaurant($event)"
 							>
 								@for (restaurant of restaurants; track restaurant.restaurantId) {
 									<option [ngValue]="restaurant.restaurantId.toString()">

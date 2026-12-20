@@ -1,69 +1,38 @@
-import { HttpErrorResponse } from '@angular/common/http';
-import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
-import { UntypedFormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
+import { Component, inject } from '@angular/core';
+import { FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 
-import { Credentials } from '../../model/credentials';
-import { LoginResponse } from '../../model/login-response';
-import { EmployeeService } from '../../service/employee.service';
-import { SessionStore } from '../../store/session.store';
 import { FooterComponent } from '../../user-pages/common/footer/footer.component';
 import { HeaderComponent } from '../../user-pages/common/header/header.component';
-import { ErrorUtility } from '../../utility/error-utility';
 import { notBlankValidator } from '../../validators/not-blank-validator';
-
-/** The same for a wrong username and a wrong password, so the page does not tell which one exists. */
-const INVALID_CREDENTIALS = 'Hasło lub nazwa użytkownika są nieprawidłowe';
+import { LoginPageStore } from './login-page.store';
 
 @Component({
 	selector: 'app-login-page',
 	templateUrl: './login-page.component.html',
 	styleUrls: ['./login-page.component.scss'],
-	changeDetection: ChangeDetectionStrategy.Eager,
+	providers: [LoginPageStore],
 	imports: [HeaderComponent, ReactiveFormsModule, FooterComponent],
 })
 export class LoginPageComponent {
-	private session = inject(SessionStore);
-	private fb = inject(UntypedFormBuilder);
-	private employeeService = inject(EmployeeService);
+	protected readonly store = inject(LoginPageStore);
+	private fb = inject(FormBuilder);
 	private router = inject(Router);
 
-	loginResponse!: LoginResponse;
-	loginForm = this.fb.group({
+	loginForm = this.fb.nonNullable.group({
 		username: ['', [notBlankValidator]],
 		password: ['', [Validators.required]],
 	});
-	loading = false;
-	errors: Map<string, string> = new Map<string, string>();
 
 	get f() {
 		return this.loginForm.controls;
 	}
 
-	onSubmit() {
-		this.errors.clear();
-
-		const credentials: Credentials = {
-			username: this.loginForm.get('username')?.value,
-			password: this.loginForm.get('password')?.value,
-		};
-
-		this.loading = true;
-		this.employeeService.login(credentials).subscribe(
-			(data) => {
-				this.loading = false;
-				this.loginResponse = data;
-				this.session.start(this.loginResponse);
-				void this.router.navigateByUrl('/admin');
-			},
-			(error: HttpErrorResponse) => {
-				this.errors =
-					error.status === 401
-						? new Map([['password', INVALID_CREDENTIALS]])
-						: ErrorUtility.fieldErrors(error);
-				this.loginForm.markAsPristine();
-				this.loading = false;
-			},
-		);
+	async onSubmit(): Promise<void> {
+		if (await this.store.logIn(this.loginForm.getRawValue())) {
+			void this.router.navigateByUrl('/admin');
+		} else {
+			this.loginForm.markAsPristine();
+		}
 	}
 }

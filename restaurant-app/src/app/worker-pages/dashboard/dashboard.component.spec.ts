@@ -118,6 +118,24 @@ describe('Dashboard', () => {
 		expect(await screen.findByRole('dialog', { name: 'Czy zrealizować zamówienie 13?' })).toBeInTheDocument();
 	});
 
+	it('takes a completed online order off the list and closes the dialog', async () => {
+		const user = userEvent.setup();
+		const backend = await openManagerDashboard();
+
+		backend.on('PATCH', '/order/online/12').reply(200, null);
+
+		await user.click(screen.getByRole('button', { name: 'Zrealizuj zamówienie 12' }));
+		await user.click(screen.getByRole('button', { name: 'Tak' }));
+		await backend.settled();
+
+		const listed = ['Zrealizuj zamówienie 12', 'Zrealizuj zamówienie 13'].filter(
+			(name) => screen.queryByRole('button', { name }) !== null,
+		);
+
+		expect(listed).toEqual(['Zrealizuj zamówienie 13']);
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+	});
+
 	it("shows the backend's reason in the dialog when it refuses to complete the order", async () => {
 		const user = userEvent.setup();
 		const backend = await openManagerDashboard();

@@ -1,4 +1,5 @@
-import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
@@ -26,18 +27,16 @@ import {
 	NgbDropdownButtonItem,
 	NgbDropdownItem,
 } from '@ng-bootstrap/ng-bootstrap';
-import { of, Subscription } from 'rxjs';
-import { catchError, startWith, switchMap } from 'rxjs/operators';
+import { map } from 'rxjs';
 
-import { RestaurantShortInfo } from '../../model/restaurant/restaurant-short-info';
-import { EmployeeService } from '../../service/employee.service';
-import { RestaurantService } from '../../service/restaurant.service';
 import { SessionStore } from '../../store/session.store';
+import { MainNavStore } from './main-nav.store';
 
 @Component({
 	selector: 'app-main-nav',
 	templateUrl: './main-nav.component.html',
 	styleUrls: ['./main-nav.component.scss'],
+	providers: [MainNavStore],
 	changeDetection: ChangeDetectionStrategy.Eager,
 	host: { '(window:resize)': 'collapseMenu()' },
 	imports: [
@@ -54,13 +53,11 @@ import { SessionStore } from '../../store/session.store';
 		RouterOutlet,
 	],
 })
-export class MainNavComponent implements OnInit, OnDestroy {
-	private session = inject(SessionStore);
+export class MainNavComponent {
+	protected readonly store = inject(MainNavStore);
+	protected readonly session = inject(SessionStore);
 	private router = inject(Router);
-	private restaurantService = inject(RestaurantService);
-	private employeeService = inject(EmployeeService);
 
-	private readonly subscriptions = new Subscription();
 	faBars = faBars;
 	faXmark = faXmark;
 	faArrowRightFromBracket = faArrowRightFromBracket;
@@ -75,46 +72,19 @@ export class MainNavComponent implements OnInit, OnDestroy {
 	faInfo = faInfo;
 	faFileInvoice = faFileInvoice;
 	faCalendarDays = faCalendarDays;
-	contentHeader!: string;
-	isNavCollapsed = false;
-	restaurantId: string | null = null;
+	/** The page title, from the address. */
+	readonly contentHeader = toSignal(this.router.events.pipe(map(() => MainNavComponent.getHeader(this.router.url))), {
+		initialValue: MainNavComponent.getHeader(this.router.url),
+	});
+	readonly isNavCollapsed = signal(false);
 	outletKey = 0;
-	restaurants!: RestaurantShortInfo[];
-
-	constructor() {
-		this.subscriptions.add(
-			this.router.events.subscribe(() => {
-				const url = this.router.url;
-
-				this.contentHeader = MainNavComponent.getHeader(url);
-			}),
-		);
-	}
-
-	ngOnInit(): void {
-		this.restaurantId = this.session.chosenRestaurant();
-		this.subscriptions.add(
-			this.restaurantService.restaurantsChanged
-				.pipe(
-					startWith(undefined),
-					switchMap(() =>
-						this.restaurantService.getAllRestaurants().pipe(catchError(() => of(this.restaurants ?? []))),
-					),
-				)
-				.subscribe((data) => (this.restaurants = data)),
-		);
-	}
-
-	ngOnDestroy(): void {
-		this.subscriptions.unsubscribe();
-	}
 
 	collapseMenu() {
-		this.isNavCollapsed = true;
+		this.isNavCollapsed.set(true);
 	}
 
 	showMenu() {
-		this.isNavCollapsed = !this.isNavCollapsed;
+		this.isNavCollapsed.update((collapsed) => !collapsed);
 	}
 
 	private static getHeader(url: string): string {
@@ -145,36 +115,14 @@ export class MainNavComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	changeRestaurantId() {
-		this.session.chooseRestaurant(this.restaurantId);
+	changeRestaurant(restaurantId: string | null) {
+		this.session.chooseRestaurant(restaurantId);
 		this.outletKey++;
 	}
 
-	isAdmin() {
-		return this.session.role() === 'admin';
-	}
-
-	isNotWaiter() {
-		return this.session.role() !== 'waiter';
-	}
-
-	getFullName() {
-		return this.session.fullName();
-	}
-
-	logout() {
-		this.employeeService.logout().subscribe(
-			() => this.endSession(),
-			() => this.endSession(),
-		);
-	}
-
-	private endSession() {
-		if (!this.session.isLoggedIn()) {
-			return;
+	async logout(): Promise<void> {
+		if (await this.store.logOut()) {
+			void this.router.navigateByUrl('/login', { replaceUrl: true });
 		}
-
-		this.session.end();
-		void this.router.navigateByUrl('/login', { replaceUrl: true });
 	}
 }

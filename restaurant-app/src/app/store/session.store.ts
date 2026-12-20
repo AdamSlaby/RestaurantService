@@ -14,6 +14,11 @@ interface SessionState {
 	_restaurantId: string | null;
 }
 
+/** What a worker page loads its data for: one restaurant, or all of them with `id` null. */
+export interface WorkerRestaurant {
+	id: string | null;
+}
+
 /** The localStorage key of each part of the state. */
 const STORAGE_KEYS: Record<keyof SessionState, string> = {
 	accessToken: 'accessToken',
@@ -51,15 +56,27 @@ function readStorage(): SessionState {
 export const SessionStore = signalStore(
 	{ providedIn: 'root' },
 	withState(readStorage),
-	withComputed(({ accessToken, _restaurantId }) => ({
-		isLoggedIn: computed(() => accessToken() !== null),
+	withComputed(({ accessToken, _restaurantId }) => {
+		const isLoggedIn = computed(() => accessToken() !== null);
 		/** The restaurant the worker pages show, or null when an admin sees all restaurants ("Wszystkie"). */
-		chosenRestaurant: computed(() => {
+		const chosenRestaurant = computed(() => {
 			const stored = _restaurantId();
 
 			return stored === null || stored === '' || stored === 'null' ? null : stored;
-		}),
-	})),
+		});
+
+		return {
+			isLoggedIn,
+			chosenRestaurant,
+			/**
+			 * What a worker page loads its data for: the chosen restaurant (`id` null for all of them),
+			 * or null once the session ends, so a page still open while logging out sends nothing.
+			 */
+			workerRestaurant: computed((): WorkerRestaurant | null =>
+				isLoggedIn() ? { id: chosenRestaurant() } : null,
+			),
+		};
+	}),
 	withMethods((store) => {
 		const write = (changes: Partial<SessionState>): void => {
 			for (const key of STATE_KEYS.filter((stateKey) => stateKey in changes)) {

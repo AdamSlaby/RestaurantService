@@ -1,3 +1,11 @@
+@let income = store.income();
+@let ordersAmount = store.ordersAmount();
+@let mealsAmount = store.mealsAmount();
+@let activeOrdersAmount = store.activeOrdersAmount();
+@let lastUpdateTime = store.lastUpdateTime();
+@let chartData = store.chart();
+@let dishes = store.activeOrders();
+@let completionError = store.completionError();
 <div class="row m-0 px-2 py-3">
 	<div class="col-lg-6 col-xl-3 pb-3">
 		<div class="bg-white p-2" style="border-radius: 10px">
@@ -26,7 +34,7 @@
 					type="button"
 					class="icon-button"
 					aria-label="Zaktualizuj: Dzisiejszy dochód"
-					(click)="getDailyIncome()"
+					(click)="store.refresh('income')"
 				>
 					<fa-icon class="me-2" [icon]="faArrowsRotate" />
 					<span>Zaktualizuj</span>
@@ -62,7 +70,7 @@
 					type="button"
 					class="icon-button"
 					aria-label="Zaktualizuj: Obsłużone zamówienia"
-					(click)="getDailyOrdersAmount()"
+					(click)="store.refresh('ordersAmount')"
 				>
 					<fa-icon class="me-2" [icon]="faArrowsRotate" />
 					<span>Zaktualizuj</span>
@@ -98,7 +106,7 @@
 					type="button"
 					class="icon-button"
 					aria-label="Zaktualizuj: Wydane potrawy"
-					(click)="getDailyMealsAmount()"
+					(click)="store.refresh('mealsAmount')"
 				>
 					<fa-icon class="me-2" [icon]="faArrowsRotate" />
 					<span>Zaktualizuj</span>
@@ -134,7 +142,7 @@
 					type="button"
 					class="icon-button"
 					aria-label="Zaktualizuj: Aktywne zamówienia"
-					(click)="getDailyActiveOrdersAmount()"
+					(click)="store.refresh('activeOrdersAmount')"
 				>
 					<fa-icon class="me-2" [icon]="faArrowsRotate" />
 					<span>Zaktualizuj</span>
@@ -161,7 +169,7 @@
 						</tr>
 					</thead>
 					<tbody>
-						@for (dish of dishes; track dish.id; let j = $index) {
+						@for (dish of dishes; track dish.id) {
 							@for (info of dish.dishesInfo; track info; let i = $index) {
 								<tr>
 									@if (i === 0) {
@@ -193,7 +201,7 @@
 												placement="top"
 												ngbTooltip="Zrealizuj"
 												[attr.aria-label]="'Zrealizuj zamówienie ' + dish.id"
-												(click)="open(content, dish, j)"
+												(click)="open(content, dish)"
 											>
 												<fa-icon style="color: green" [icon]="faCheck" />
 											</button>
@@ -213,7 +221,7 @@
 			<div id="orderChart" class="bg-white p-2" style="border-radius: 10px; height: 400px">
 				<ngx-charts-line-chart
 					[scheme]="'forest'"
-					[view]="view"
+					[view]="view()"
 					[legend]="true"
 					[showXAxisLabel]="true"
 					[showYAxisLabel]="true"
@@ -230,7 +238,7 @@
 
 	<ng-template #content let-modal>
 		<div class="modal-header">
-			<h4 class="modal-title" id="modal-basic-title">Czy zrealizować zamówienie {{ chosenDish.id }}?</h4>
+			<h4 class="modal-title" id="modal-basic-title">Czy zrealizować zamówienie {{ chosenOrder()?.id }}?</h4>
 			<button type="button" class="btn-close" aria-label="Zamknij" (click)="modal.dismiss()"></button>
 		</div>
 		<div class="modal-body">
