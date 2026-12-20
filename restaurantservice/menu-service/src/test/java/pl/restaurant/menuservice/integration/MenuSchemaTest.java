@@ -1,0 +1,75 @@
+package pl.restaurant.menuservice.integration;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
+import org.testcontainers.postgresql.PostgreSQLContainer;
+import pl.restaurant.menuservice.data.entity.MealEntity;
+import pl.restaurant.menuservice.data.entity.MenuEntity;
+import pl.restaurant.menuservice.data.entity.TypeEntity;
+import pl.restaurant.menuservice.data.repository.MealRepo;
+import pl.restaurant.menuservice.data.repository.MenuRepo;
+import pl.restaurant.menuservice.data.repository.TypeRepo;
+
+import java.math.BigDecimal;
+import java.util.HashSet;
+import java.util.Set;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+@SpringBootTest(properties = {
+        "spring.flyway.enabled=true",
+        "spring.jpa.hibernate.ddl-auto=validate",
+        "spring.jpa.properties.hibernate.hbm2ddl.create_namespaces=false"})
+@ActiveProfiles("test")
+class MenuSchemaTest {
+    @ServiceConnection
+    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:18");
+
+    static {
+        POSTGRES.start();
+    }
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private TypeRepo typeRepo;
+
+    @Autowired
+    private MealRepo mealRepo;
+
+    @Autowired
+    private MenuRepo menuRepo;
+
+    @Test
+    void theMigrationsCreateTheMenuSchemaThatTheEntitiesExpect() {
+        assertThat(jdbcTemplate.queryForList(
+                "select table_name from information_schema.tables where table_schema = 'menu' order by table_name",
+                String.class)).containsExactly("flyway_schema_history", "ingredient", "meal", "meal_ingredient", "menu",
+                "menu_meal", "type", "unit");
+        assertThat(jdbcTemplate.queryForList(
+                "select version from menu.flyway_schema_history where success and version is not null order by installed_rank",
+                String.class)).containsExactly("1");
+    }
+
+    @Test
+    void aMealOnAMenuIsStoredAndReadBack() {
+        TypeEntity type = typeRepo.save(TypeEntity.builder().name("Zupy").build());
+        MealEntity meal = MealEntity.builder().name("Pomidorowa").price(new BigDecimal("12.50"))
+                .imageKey("pomidorowa.jpg").isBest(false).type(type).build();
+        MenuEntity menu = menuRepo.save(MenuEntity.builder().season("Zima").meals(new HashSet<>(Set.of(meal))).build());
+        Integer mealId = mealRepo.findByName("Pomidorowa").orElseThrow().getMealId();
+
+        assertThat(menuRepo.getBySeason("Zima").orElseThrow().getMeals()).extracting(MealEntity::getName)
+                .containsExactly("Pomidorowa");
+        assertThat(jdbcTemplate.queryForObject("select price::text from menu.meal where meal_id = ?", String.class,
+                mealId)).isEqualTo("12.50");
+        menuRepo.deleteById(menu.getMenuId());
+        mealRepo.deleteAll();
+        typeRepo.deleteAll();
+    }
+}
