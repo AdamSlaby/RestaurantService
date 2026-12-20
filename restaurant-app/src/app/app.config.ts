@@ -2,7 +2,7 @@ import '@angular/common/locales/global/pl';
 import { HttpInterceptorFn, provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { ApplicationConfig, LOCALE_ID, provideZoneChangeDetection } from '@angular/core';
 import { provideAnimations } from '@angular/platform-browser/animations';
-import { provideRouter, withInMemoryScrolling } from '@angular/router';
+import { provideRouter, withAutoCleanupInjectors, withInMemoryScrolling } from '@angular/router';
 
 import { routes } from './app.routes';
 import { authTokenInterceptor } from './interceptor/auth-token.interceptor';
@@ -21,6 +21,7 @@ export const appConfig: ApplicationConfig = {
 		provideRouter(
 			routes,
 			withInMemoryScrolling({ scrollPositionRestoration: 'enabled', anchorScrolling: 'enabled' }),
+			withAutoCleanupInjectors(),
 		),
 		provideHttpClient(withXhr(), withInterceptors(appInterceptors)),
 		{ provide: LOCALE_ID, useValue: 'pl-PL' },

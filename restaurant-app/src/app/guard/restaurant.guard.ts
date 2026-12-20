@@ -3,12 +3,5 @@ import { CanActivateFn, Router } from '@angular/router';
 
 import { VisitorStore } from '../store/visitor.store';
 
-export const restaurantGuard: CanActivateFn = () => {
-	if (!inject(VisitorStore).restaurantId()) {
-		inject(Router).navigateByUrl('/');
-
-		return false;
-	} else {
-		return true;
-	}
-};
+export const restaurantGuard: CanActivateFn = () =>
+	Boolean(inject(VisitorStore).restaurantId()) || inject(Router).parseUrl('/');

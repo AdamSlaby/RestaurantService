@@ -16,6 +16,7 @@ import { OrderFormComponent } from './user-pages/order-page/order-form/order-for
 import { OrderComponent } from './user-pages/order-page/order/order.component';
 import { CustomerReservationComponent } from './user-pages/reservation-page/customer-reservation/customer-reservation.component';
 import { DateReservationComponent } from './user-pages/reservation-page/date-reservation/date-reservation.component';
+import { ReservationDraftStore } from './user-pages/reservation-page/reservation-draft.store';
 import { ReservationComponent } from './user-pages/reservation-page/reservation/reservation.component';
 import { RestaurantPageComponent } from './user-pages/restaurant-page/restaurant-page.component';
 import { LoginPageComponent } from './worker-pages/login-page/login-page.component';
@@ -60,6 +61,7 @@ export const routes: Routes = [
 		path: 'reservation',
 		component: ReservationComponent,
 		canActivate: [restaurantGuard],
+		providers: [ReservationDraftStore],
 		children: [
 			{
 				path: '',

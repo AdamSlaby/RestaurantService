@@ -26,6 +26,7 @@ or raise it with the owner.
 | Shared store | State several pages read: the session, the basket, notifications | `{ providedIn: 'root' }` in `signalStore(...)` | `src/app/store/`, named `…Store` |
 | Page store | What one page loads and everything that decides it | In the page component's `providers` | Next to the page, `<page>.store.ts` |
 | Child store | A child component that loads or saves on its own (a detail form inside a list page) | In the child component's `providers` | Next to the child |
+| Flow store | A draft several routed steps share (a booking made in two steps) | In the parent route's `providers`, so the steps and the route's guards share it; destroyed when the route is left | Next to the flow's pages |
 
 A page or child store is created with its component and destroyed with it, so it starts
 clean every time the page opens. Components never hold shared state themselves.
@@ -40,7 +41,9 @@ clean every time the page opens. Components never hold shared state themselves.
   by the tabs, followed across them with the `storage` event) and the visitor's chosen
   restaurant (`sessionStorage`, one tab).
 - A draft that several routed steps share (a booking made in two steps) is not stored: it
-  lives in memory in a store the steps share, and is cleared when the flow is finished.
+  lives in memory in a flow store, and is cleared when the flow is finished. The router
+  destroys a route's injector once the route is left (`withAutoCleanupInjectors()`), so a
+  visitor who leaves the flow, or reloads, starts it again.
 
 ## What goes where
 

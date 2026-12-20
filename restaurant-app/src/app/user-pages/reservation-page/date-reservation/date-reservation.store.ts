@@ -9,6 +9,7 @@ import { AvailableHour } from '../../../model/reservation/available-hours';
 import { ReservationService } from '../../../service/reservation.service';
 import { VisitorStore } from '../../../store/visitor.store';
 import { DateUtility } from '../../../utility/date-utility';
+import { ReservationDraftStore } from '../reservation-draft.store';
 
 /** The largest party chosen with a button; larger ones are picked from the group list. */
 const LARGEST_BUTTON_PARTY = 10;
@@ -31,12 +32,11 @@ interface HoursRequest {
 	people: number;
 }
 
-/** What an earlier visit to this step kept in the tab's session: the guests and the chosen moment. */
-function fromSession(): DateReservationState {
-	const people = sessionStorage.getItem('peopleNr');
-	const date = sessionStorage.getItem('date');
-	const number = people ? parseInt(people) : null;
-	const moment = date ? new Date(date) : null;
+/** The guests and the moment chosen earlier, when the visitor comes back from the customer step. */
+function fromDraft(): DateReservationState {
+	const draft = inject(ReservationDraftStore);
+	const number = draft.people();
+	const moment = draft.moment();
 	const day = moment ? DateUtility.calendarDayOf(moment) : null;
 
 	return {
@@ -50,11 +50,15 @@ function fromSession(): DateReservationState {
 
 /** The reservation's first step: how many guests, which day and which of its free hours. */
 export const DateReservationStore = signalStore(
-	withState<DateReservationState>(fromSession),
+	withState<DateReservationState>(fromDraft),
 	withComputed(({ guests, groupGuests }) => ({
 		people: computed(() => guests() ?? groupGuests()),
 	})),
-	withMethods((store, reservationService = inject(ReservationService), visitor = inject(VisitorStore)) => {
+	withMethods((store) => {
+		const reservationService = inject(ReservationService);
+		const visitor = inject(VisitorStore);
+		const draft = inject(ReservationDraftStore);
+
 		const loadHours = rxMethod<HoursRequest>(
 			pipe(
 				switchMap(({ moment, people }) =>
@@ -91,17 +95,16 @@ export const DateReservationStore = signalStore(
 			/** Keeps the guests, the chosen hour of the picked day and its tables for the customer step. */
 			chooseHour(hour: AvailableHour): void {
 				const moment = store.moment();
+				const people = store.people();
 
-				if (moment === null) {
+				if (moment === null || people === null) {
 					return;
 				}
 
 				const chosen = new Date(moment);
 
 				chosen.setHours(hour.hour.getHours(), hour.hour.getMinutes());
-				sessionStorage.setItem('peopleNr', String(store.people()));
-				sessionStorage.setItem('date', new Date(DateUtility.getUtcDAte(chosen)).toISOString());
-				sessionStorage.setItem('tables', JSON.stringify(hour.tables));
+				draft.keep(people, new Date(DateUtility.getUtcDAte(chosen)), hour.tables);
 			},
 		};
 	}),

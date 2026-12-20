@@ -143,6 +143,35 @@ describe('Reservation customer step', () => {
 		).toBeInTheDocument();
 	});
 
+	it('starts the next reservation on an empty date step once one is confirmed', async () => {
+		const user = userEvent.setup();
+		const backend = await openCustomerStep(user);
+
+		backend.on('POST', RESERVE).reply(200, null);
+		await reserve(user, backend, VALID);
+
+		await user.click(screen.getByRole('button', { name: 'Nawigacja' }));
+		await user.click(screen.getByRole('link', { name: 'rezerwacja' }));
+		await backend.settled();
+
+		expect(screen.queryByRole('heading', { name: 'Zarezerwuj stolik już dzisiaj' })).toBeInTheDocument();
+		expect(screen.queryAllByRole('button', { pressed: true })).toEqual([]);
+	});
+
+	it('starts an empty reservation after the visitor leaves the reservation pages and comes back', async () => {
+		const user = userEvent.setup();
+		const backend = await openCustomerStep(user);
+
+		await user.click(screen.getByRole('button', { name: 'Nawigacja' }));
+		await user.click(screen.getByRole('link', { name: 'kontakt' }));
+		await backend.settled();
+		await user.click(screen.getByRole('button', { name: 'Nawigacja' }));
+		await user.click(screen.getByRole('link', { name: 'rezerwacja' }));
+		await backend.settled();
+
+		expect(screen.queryAllByRole('button', { pressed: true })).toEqual([]);
+	});
+
 	it('clears the form without error messages once the reservation is confirmed', async () => {
 		const user = userEvent.setup();
 		const backend = await openCustomerStep(user);
