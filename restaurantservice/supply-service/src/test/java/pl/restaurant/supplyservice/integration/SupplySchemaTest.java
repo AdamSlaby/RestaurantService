@@ -5,10 +5,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import pl.restaurant.supplyservice.api.request.TaxType;
+import pl.restaurant.supplyservice.api.response.InvoiceShortInfo;
 import pl.restaurant.supplyservice.business.calculator.CalculateUnitCreator;
 import pl.restaurant.supplyservice.data.entity.AddressEntity;
 import pl.restaurant.supplyservice.data.entity.GoodEntity;
@@ -93,6 +95,27 @@ class SupplySchemaTest {
                 .hasMessageContaining("good_tax_type_ck");
         goodRepo.deleteAll();
         invoiceRepo.deleteAll();
+    }
+
+    @Test
+    void theInvoiceListCanBeFilteredByInvoiceDate() {
+        invoiceRepo.save(invoice("FV/1/2026", "2026-12-18"));
+        invoiceRepo.save(invoice("FV/2/2026", "2026-12-19"));
+
+        assertThat(invoiceRepo.getInvoiceList(null, LocalDate.parse("2026-12-19"), null, null, PageRequest.of(0, 10)))
+                .extracting(InvoiceShortInfo::getNr).containsExactly("FV/2/2026");
+        assertThat(invoiceRepo.getInvoiceList(null, null, null, null, PageRequest.of(0, 10)))
+                .extracting(InvoiceShortInfo::getNr).containsExactlyInAnyOrder("FV/1/2026", "FV/2/2026");
+        invoiceRepo.deleteAll();
+    }
+
+    private static InvoiceEntity invoice(String nr, String date) {
+        return InvoiceEntity.builder()
+                .restaurantId(1L).invoiceNr(nr).date(LocalDate.parse(date))
+                .completionDate(LocalDate.parse(date)).price(new BigDecimal("123.00"))
+                .sellerName("Hurtownia").sellerNip("1234567890").sellerAddress(address())
+                .buyerName("Restauracja").buyerNip("0987654321").buyerAddress(address())
+                .build();
     }
 
     private static AddressEntity address() {
