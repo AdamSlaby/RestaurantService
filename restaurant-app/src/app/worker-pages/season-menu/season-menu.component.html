@@ -1,5 +1,6 @@
 @let menuView = menu();
 @let typeList = types();
+@let errors = store.errors();
 
 <div class="bg-white p-2" style="border-radius: 10px">
 	<h4 class="text-center">{{ heading() }}</h4>
@@ -42,9 +43,9 @@
 										<fa-icon [icon]="faPlus" />
 									</button>
 								</div>
-								@if (menuErrors[type.name]) {
+								@if (errors.has(type.name)) {
 									<div class="invalid-feedback d-block">
-										{{ menuErrors[type.name] }}
+										{{ errors.get(type.name) }}
 									</div>
 								}
 							</ng-template>

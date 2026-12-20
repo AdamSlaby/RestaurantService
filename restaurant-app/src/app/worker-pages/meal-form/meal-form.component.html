@@ -2,6 +2,11 @@
 @let typeList = types();
 @let unitList = units();
 @let ingredientList = ingredients();
+@let errors = store.errors();
+@let mealSaveError = store.saveError();
+@let saving = store.saving();
+@let existing = existingIngredients();
+@let added = newIngredients();
 
 <div class="modal-header">
 	<h4 class="modal-title">Dodaj/Edytuj posiłek</h4>
@@ -122,7 +127,7 @@
 			/>
 			@if ($safeNavigationMigration(mealForm.get('image')?.value) !== null) {
 				<span class="mt-3 d-block">Podgląd</span>
-				<img [src]="imageUrl" alt="Podgląd wybranego zdjęcia" class="img-fluid" width="200" height="100" />
+				<img [src]="imageUrl()" alt="Podgląd wybranego zdjęcia" class="img-fluid" width="200" height="100" />
 			}
 			@if (form.submitted && f['image'].errors) {
 				<div class="invalid-feedback d-block">
@@ -140,7 +145,7 @@
 
 		<h5>Składniki:</h5>
 		@if (this.chosenMealId !== -1) {
-			@for (ingredient of mealInfo?.ingredients; track ingredient.id; let i = $index) {
+			@for (ingredient of existing; track ingredient.id; let i = $index) {
 				<div class="form-group mb-3">
 					<div class="input-group">
 						<button
@@ -206,17 +211,14 @@
 			}
 		}
 
-		@for (ingredient of newIngredients; track ingredient; let i = $index) {
+		@for (ingredient of added; track ingredient; let i = $index) {
 			<div class="form-group mb-3">
 				<div class="input-group">
 					<button
 						class="btn btn-outline-danger"
 						type="button"
 						(click)="removeIngredient(ingredient)"
-						[attr.aria-label]="
-							'Usuń składnik ' +
-							(i + 1 + (chosenMealId !== -1 ? (mealInfo?.ingredients?.length ?? 0) : 0))
-						"
+						[attr.aria-label]="'Usuń składnik ' + (i + 1 + (chosenMealId !== -1 ? existing.length : 0))"
 					>
 						<fa-icon [icon]="faMinus" />
 					</button>
@@ -228,9 +230,7 @@
 						placeholder="Wpisz nazwę składnika"
 						[size]="ingredientList.length"
 						autocomplete="off"
-						[class.is-invalid]="
-							errors.has('ingredients[' + (i + (mealInfo?.ingredients?.length ?? 0)) + '].name')
-						"
+						[class.is-invalid]="errors.has('ingredients[' + (i + existing.length) + '].name')"
 						list="newIngredients"
 					/>
 					<datalist id="newIngredients">
@@ -238,9 +238,9 @@
 							<option>{{ ingredientInfo.name }}</option>
 						}
 					</datalist>
-					@if (errors.has('ingredients[' + (i + (mealInfo?.ingredients?.length ?? 0)) + '].name')) {
+					@if (errors.has('ingredients[' + (i + existing.length) + '].name')) {
 						<div class="invalid-feedback d-block">
-							{{ errors.get('ingredients[' + (i + (mealInfo?.ingredients?.length ?? 0)) + '].name') }}
+							{{ errors.get('ingredients[' + (i + existing.length) + '].name') }}
 						</div>
 					}
 				</div>
@@ -251,18 +251,14 @@
 						type="number"
 						[(ngModel)]="ingredient.amount"
 						[ngModelOptions]="{ standalone: true }"
-						[class.is-invalid]="
-							errors.has('ingredients[' + (i + (mealInfo?.ingredients?.length ?? 0)) + '].amount')
-						"
+						[class.is-invalid]="errors.has('ingredients[' + (i + existing.length) + '].amount')"
 						placeholder="Wpisz ilość składnika"
 					/>
 					<select
 						class="form-select"
 						[(ngModel)]="ingredient.unit"
 						[ngModelOptions]="{ standalone: true }"
-						[class.is-invalid]="
-							errors.has('ingredients[' + (i + (mealInfo?.ingredients?.length ?? 0)) + '].unit')
-						"
+						[class.is-invalid]="errors.has('ingredients[' + (i + existing.length) + '].unit')"
 						aria-label="Jednostka"
 					>
 						<option disabled hidden [selected]="ingredient.unit === null" [ngValue]="null">
@@ -274,13 +270,13 @@
 					</select>
 				</div>
 				@if (
-					errors.has('ingredients[' + (i + (mealInfo?.ingredients?.length ?? 0)) + '].amount') ||
-					errors.has('ingredients[' + (i + (mealInfo?.ingredients?.length ?? 0)) + '].unit')
+					errors.has('ingredients[' + (i + existing.length) + '].amount') ||
+					errors.has('ingredients[' + (i + existing.length) + '].unit')
 				) {
 					<div class="invalid-feedback d-block">
-						{{ errors.get('ingredients[' + (i + (mealInfo?.ingredients?.length ?? 0)) + '].amount') }}
+						{{ errors.get('ingredients[' + (i + existing.length) + '].amount') }}
 						<br />
-						{{ errors.get('ingredients[' + (i + (mealInfo?.ingredients?.length ?? 0)) + '].unit') }}
+						{{ errors.get('ingredients[' + (i + existing.length) + '].unit') }}
 					</div>
 				}
 			</div>
@@ -301,7 +297,7 @@
 
 		<div class="form-group">
 			<div class="d-grid">
-				<button class="btn btn-outline-grey" [disabled]="loading">Zapisz</button>
+				<button class="btn btn-outline-grey" [disabled]="saving">Zapisz</button>
 			</div>
 		</div>
 

@@ -452,6 +452,24 @@ describe('Menu management page', () => {
 		expect(currentPage()).toBe('1');
 	});
 
+	it("shows the search's results, not an earlier page's answer that arrives after them", async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage(25);
+		const pageTwo = backend.on('POST', MEAL_LIST).replyLater(200, {
+			totalElements: 25,
+			meals: [aMealShortInfo({ id: 9, name: 'Stary bigos' })],
+		});
+
+		await goToPage(user, backend, '2');
+		await user.click(screen.getByRole('button', { name: 'Szukaj' }));
+		await backend.settled();
+		pageTwo.release();
+		await backend.settled();
+
+		expect(screen.queryByRole('row', { name: /Żurek/ })).toBeInTheDocument();
+		expect(screen.queryByRole('row', { name: /Stary bigos/ })).not.toBeInTheDocument();
+	});
+
 	it('goes back to the first page on Reset', async () => {
 		const user = userEvent.setup();
 		const backend = await openMenuPage(25);
@@ -857,6 +875,33 @@ describe('Menu management page', () => {
 		await backend.settled();
 
 		expect(backend.requests('PUT', '/menu/type/1').map((request) => request.body)).toEqual(['Zupy i kremy']);
+	});
+
+	it('keeps the type filter as it was while a type name is only typed, not saved', async () => {
+		const user = userEvent.setup();
+
+		await openTypesDialog(user);
+
+		await user.type(dialog().getAllByPlaceholderText('Wpisz nazwę typu')[0], ' i kremy');
+
+		const filter = within(screen.getByRole('combobox', { name: 'Typ', hidden: true }));
+
+		expect(filter.queryByRole('option', { name: 'Zupy i kremy', hidden: true })).not.toBeInTheDocument();
+	});
+
+	it('shows a renamed type in the type filter once the backend accepts the name', async () => {
+		const user = userEvent.setup();
+		const backend = await openTypesDialog(user);
+
+		backend.on('PUT', '/menu/type/1').reply(200, null);
+
+		await user.type(dialog().getAllByPlaceholderText('Wpisz nazwę typu')[0], ' i kremy');
+		await user.click(dialog().getByRole('button', { name: 'Zmień nazwę typu: Zupy i kremy' }));
+		await backend.settled();
+
+		const filter = within(screen.getByRole('combobox', { name: 'Typ', hidden: true }));
+
+		expect(filter.queryByRole('option', { name: 'Zupy i kremy', hidden: true })).toBeInTheDocument();
 	});
 
 	it("shows the backend's message under a type it refuses to rename", async () => {

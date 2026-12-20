@@ -1,3 +1,14 @@
+@let list = store.list();
+@let page = store.page();
+@let types = store.types();
+@let units = store.units();
+@let ingredients = store.ingredients();
+@let meal = store.meal();
+@let menuBySeason = store.menuBySeason();
+@let removeError = store.removeError();
+@let errors = store.typeErrors();
+@let correctType = store.renamedType();
+@let typeDrafts = this.typeDrafts();
 <div id="menuContent" class="row m-0 py-3 px-2">
 	<div class="col-xl-6 pb-3">
 		<div class="bg-white p-2" style="border-radius: 10px">
@@ -53,15 +64,15 @@
 							<th scope="col">Opcje</th>
 						</tr>
 					</thead>
-					@if (mealList) {
+					@if (list) {
 						<tbody>
-							@for (meal of mealList.meals; track meal.id) {
+							@for (row of list.meals; track row.id) {
 								<tr>
-									<th scope="row">{{ meal.id }}</th>
-									<td>{{ meal.type.toString() }}</td>
-									<td>{{ meal.name }}</td>
+									<th scope="row">{{ row.id }}</th>
+									<td>{{ row.type.toString() }}</td>
+									<td>{{ row.name }}</td>
 									<td>
-										{{ meal.price | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}
+										{{ row.price | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}
 									</td>
 									<td>
 										<button
@@ -69,8 +80,8 @@
 											class="icon-button icon-button-row me-2 text-info"
 											placement="top"
 											ngbTooltip="Zobacz pełne informacje"
-											[attr.aria-label]="'Zobacz pełne informacje: ' + meal.name"
-											(click)="editMeal(meal.id, mealFormModal)"
+											[attr.aria-label]="'Zobacz pełne informacje: ' + row.name"
+											(click)="editMeal(row.id, mealFormModal)"
 										>
 											<fa-icon [icon]="faEye" />
 										</button>
@@ -79,8 +90,8 @@
 											class="icon-button icon-button-row me-2 text-warning"
 											placement="top"
 											ngbTooltip="Edytuj"
-											[attr.aria-label]="'Edytuj: ' + meal.name"
-											(click)="editMeal(meal.id, mealFormModal)"
+											[attr.aria-label]="'Edytuj: ' + row.name"
+											(click)="editMeal(row.id, mealFormModal)"
 										>
 											<fa-icon [icon]="faPenToSquare" />
 										</button>
@@ -89,8 +100,8 @@
 											class="icon-button icon-button-row text-danger"
 											placement="top"
 											ngbTooltip="Usuń"
-											[attr.aria-label]="'Usuń: ' + meal.name"
-											(click)="openRemoveModal(meal.id, removeMealForm)"
+											[attr.aria-label]="'Usuń: ' + row.name"
+											(click)="openRemoveModal(row.id, removeMealForm)"
 										>
 											<fa-icon [icon]="faXmark" />
 										</button>
@@ -100,15 +111,15 @@
 						</tbody>
 					}
 				</table>
-				@if (mealList) {
+				@if (list) {
 					<div class="d-flex justify-content-center align-items-center">
 						<ngb-pagination
-							[collectionSize]="mealList.totalElements"
-							[(page)]="pageNr"
+							[collectionSize]="list.totalElements"
+							[page]="page"
 							[maxSize]="5"
 							[rotate]="true"
 							[boundaryLinks]="true"
-							(pageChange)="loadPage($event)"
+							(pageChange)="store.goToPage($event)"
 						/>
 					</div>
 				}
@@ -119,37 +130,49 @@
 	<div class="col-xl-3 col-lg-6 pb-3">
 		<app-season-menu
 			heading="Menu zimowe"
-			[menu]="getMenuBySeason(season.WINTER.toString())"
+			[menu]="menuBySeason.get(season.WINTER.toString())"
+			(removed)="
+				store.takeOffMenu(menuBySeason.get(season.WINTER.toString())?.id ?? -1, $event.type, $event.mealId)
+			"
 			[types]="types"
 			[firstOpen]="true"
-			(changed)="loadMenus()"
+			(changed)="store.loadMenus()"
 		/>
 	</div>
 
 	<div class="col-xl-3 col-lg-6 pb-3">
 		<app-season-menu
 			heading="Menu wiosenne"
-			[menu]="getMenuBySeason(season.SPRING.toString())"
+			[menu]="menuBySeason.get(season.SPRING.toString())"
+			(removed)="
+				store.takeOffMenu(menuBySeason.get(season.SPRING.toString())?.id ?? -1, $event.type, $event.mealId)
+			"
 			[types]="types"
-			(changed)="loadMenus()"
+			(changed)="store.loadMenus()"
 		/>
 	</div>
 
 	<div class="col-xl-3 col-lg-6 pb-3">
 		<app-season-menu
 			heading="Menu letnie"
-			[menu]="getMenuBySeason(season.SUMMER.toString())"
+			[menu]="menuBySeason.get(season.SUMMER.toString())"
+			(removed)="
+				store.takeOffMenu(menuBySeason.get(season.SUMMER.toString())?.id ?? -1, $event.type, $event.mealId)
+			"
 			[types]="types"
-			(changed)="loadMenus()"
+			(changed)="store.loadMenus()"
 		/>
 	</div>
 
 	<div class="col-xl-3 col-lg-6 pb-3">
 		<app-season-menu
 			heading="Menu jesienne"
-			[menu]="getMenuBySeason(season.AUTUMN.toString())"
+			[menu]="menuBySeason.get(season.AUTUMN.toString())"
+			(removed)="
+				store.takeOffMenu(menuBySeason.get(season.AUTUMN.toString())?.id ?? -1, $event.type, $event.mealId)
+			"
 			[types]="types"
-			(changed)="loadMenus()"
+			(changed)="store.loadMenus()"
 		/>
 	</div>
 </div>
@@ -179,7 +202,8 @@
 		@for (type of types; track type.id; let i = $index) {
 			<div class="input-group mb-2">
 				<input
-					[(ngModel)]="type.name"
+					[ngModel]="typeDrafts.get(type.id) ?? type.name"
+					(ngModelChange)="draftTypeName(type, $event)"
 					type="text"
 					[class.is-valid]="correctType === i"
 					class="form-control"
@@ -189,7 +213,7 @@
 					(click)="editType(type, i)"
 					class="btn btn-outline-grey"
 					type="button"
-					[attr.aria-label]="'Zmień nazwę typu: ' + type.name"
+					[attr.aria-label]="'Zmień nazwę typu: ' + (typeDrafts.get(type.id) ?? type.name)"
 				>
 					<fa-icon [icon]="faPenToSquare" />
 				</button>
@@ -226,6 +250,6 @@
 		[types]="types"
 		[units]="units"
 		[ingredients]="ingredients"
-		(saved)="onMealSaved()"
+		(saved)="store.reloadAfterSave()"
 	/>
 </ng-template>

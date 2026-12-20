@@ -8,7 +8,7 @@ import { Dish } from '../model/dish/dish';
 import { DishOrderView } from '../model/dish/dish-order-view';
 import { MealMenu } from '../model/meal/meal-menu';
 import { MealShortView } from '../model/meal/meal-short-view';
-import { MenuView } from '../model/menu-view';
+import { MenuViewReply } from '../model/menu-view';
 import { API_URL } from './api-url';
 
 @Service()
@@ -30,8 +30,8 @@ export class MenuService {
 		return this.http.get<DishOrderView[]>(this.GET_DISH_ORDER_VIEWS_FROM_MENU, { context: publicRequest() });
 	}
 
-	getAllMenus(): Observable<MenuView[]> {
-		return this.http.get<MenuView[]>(this.GET_ALL_MENUS);
+	getAllMenus(): Observable<MenuViewReply[]> {
+		return this.http.get<MenuViewReply[]>(this.GET_ALL_MENUS);
 	}
 
 	addMealToMenu(mealMenu: MealMenu): Observable<MealShortView> {
