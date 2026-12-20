@@ -9,6 +9,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import pl.restaurant.supplyservice.api.request.TaxType;
+import pl.restaurant.supplyservice.business.calculator.CalculateUnitCreator;
 import pl.restaurant.supplyservice.data.entity.AddressEntity;
 import pl.restaurant.supplyservice.data.entity.GoodEntity;
 import pl.restaurant.supplyservice.data.entity.InvoiceEntity;
@@ -55,12 +56,25 @@ class SupplySchemaTest {
                 String.class)).containsExactly("address", "flyway_schema_history", "good", "invoice", "supply", "unit");
         assertThat(jdbcTemplate.queryForList(
                 "select version from supply.flyway_schema_history where success and version is not null order by installed_rank",
-                String.class)).containsExactly("1");
+                String.class)).containsExactly("1", "2");
+    }
+
+    @Test
+    void theSeedHoldsTheUnitsTheConvertersKnowAndNewOnesGetTheNextId() {
+        assertThat(jdbcTemplate.queryForList("select unit_id || ' ' || name from supply.unit order by unit_id",
+                String.class)).containsExactly("1 kg", "2 dag", "3 g", "4 l", "5 ml");
+        for (UnitEntity seeded : unitRepo.findAll()) {
+            assertThat(new CalculateUnitCreator().create(seeded, seeded)).isNotNull();
+        }
+        UnitEntity unit = unitRepo.save(UnitEntity.builder().name("szt").build());
+
+        assertThat(unit.getUnitId()).isEqualTo(6);
+        unitRepo.delete(unit);
     }
 
     @Test
     void anInvoiceWithAGoodIsStoredAndOnlyKnownTaxTypesAreAccepted() {
-        UnitEntity unit = unitRepo.save(UnitEntity.builder().name("kg").build());
+        UnitEntity unit = unitRepo.findById(1).orElseThrow();
         InvoiceEntity invoice = invoiceRepo.save(InvoiceEntity.builder()
                 .restaurantId(1L).invoiceNr("FV/1/2026").date(LocalDate.parse("2026-12-18"))
                 .completionDate(LocalDate.parse("2026-12-19")).price(new BigDecimal("123.00"))
@@ -79,7 +93,6 @@ class SupplySchemaTest {
                 .hasMessageContaining("good_tax_type_ck");
         goodRepo.deleteAll();
         invoiceRepo.deleteAll();
-        unitRepo.deleteAll();
     }
 
     private static AddressEntity address() {
