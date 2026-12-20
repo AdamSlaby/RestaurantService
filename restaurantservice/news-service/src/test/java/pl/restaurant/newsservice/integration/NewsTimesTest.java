@@ -17,6 +17,7 @@ import pl.restaurant.newsservice.business.service.EmployeeServiceClient;
 import pl.restaurant.newsservice.business.service.NewsService;
 import pl.restaurant.newsservice.config.MutableClock;
 import pl.restaurant.newsservice.data.repository.NewsRepo;
+import pl.restaurant.testdatabase.PostgresTest;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -36,7 +37,7 @@ import static org.mockito.Mockito.when;
 @SpringBootTest
 @ActiveProfiles("test")
 @Import(NewsTimesTest.ClockConfiguration.class)
-public class NewsTimesTest {
+public class NewsTimesTest extends PostgresTest {
 
     @TestConfiguration
     static class ClockConfiguration {

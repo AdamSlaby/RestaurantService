@@ -21,6 +21,7 @@ import pl.restaurant.newsservice.business.service.NewsService;
 import pl.restaurant.newsservice.data.entity.NewsEntity;
 import pl.restaurant.newsservice.data.repository.NewsRepo;
 import pl.restaurant.time.BusinessTime;
+import pl.restaurant.testdatabase.PostgresTest;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -42,7 +43,7 @@ import static org.mockito.Mockito.when;
 
 @SpringBootTest
 @ActiveProfiles("test")
-public class NewsServiceTest {
+public class NewsServiceTest extends PostgresTest {
     private static final String ONE_PIXEL_WEBP = "UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==";
 
     @Autowired

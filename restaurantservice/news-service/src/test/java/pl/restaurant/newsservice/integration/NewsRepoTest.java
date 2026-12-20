@@ -13,6 +13,7 @@ import org.springframework.test.context.ActiveProfiles;
 import pl.restaurant.newsservice.api.response.NewsShortInfo;
 import pl.restaurant.newsservice.data.entity.NewsEntity;
 import pl.restaurant.newsservice.data.repository.NewsRepo;
+import pl.restaurant.testdatabase.PostgresTest;
 
 import java.time.LocalDate;
 
@@ -21,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @DataJpaTest
 @ActiveProfiles("test")
-public class NewsRepoTest {
+public class NewsRepoTest extends PostgresTest {
     @Autowired
     private NewsRepo newsRepo;
 

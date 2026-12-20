@@ -20,6 +20,7 @@ import pl.restaurant.newsservice.api.response.NewsInfo;
 import pl.restaurant.newsservice.business.service.EmployeeServiceClient;
 import pl.restaurant.newsservice.data.entity.NewsEntity;
 import pl.restaurant.newsservice.data.repository.NewsRepo;
+import pl.restaurant.testdatabase.PostgresTest;
 
 import java.net.URI;
 import java.net.URL;
@@ -36,7 +37,7 @@ import static org.mockito.Mockito.when;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 @AutoConfigureTestRestTemplate
-public class NewsControllerTest {
+public class NewsControllerTest extends PostgresTest {
     @Autowired
     private TestRestTemplate restTemplate;
 
