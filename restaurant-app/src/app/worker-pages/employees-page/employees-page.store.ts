@@ -1,6 +1,14 @@
-import { computed, inject } from '@angular/core';
+import { computed, inject, linkedSignal } from '@angular/core';
 
-import { patchState, signalStore, withComputed, withHooks, withMethods, withState } from '@ngrx/signals';
+import {
+	patchState,
+	signalStore,
+	withComputed,
+	withHooks,
+	withLinkedState,
+	withMethods,
+	withState,
+} from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { catchError, EMPTY, filter, firstValueFrom, pipe, switchMap, tap } from 'rxjs';
 
@@ -25,8 +33,6 @@ export interface EmployeeSearch {
 interface EmployeesPageState {
 	filters: EmployeeSearch;
 	sort: SortEvent | null;
-	/** The page shown, counted from 1 as the pagination shows it. */
-	page: number;
 	list: EmployeeListView | null;
 	restaurants: RestaurantShortInfo[];
 	workstations: WorkstationListView[];
@@ -42,12 +48,15 @@ export const EmployeesPageStore = signalStore(
 	withState<EmployeesPageState>({
 		filters: OPENING_FILTERS,
 		sort: null,
-		page: 1,
 		list: null,
 		restaurants: [],
 		workstations: [],
 		dismissError: null,
 	}),
+	withLinkedState(() => ({
+		/** The page shown, counted from 1 as the pagination shows it; the first page again when another restaurant is chosen. */
+		page: linkedSignal({ source: inject(SessionStore).chosenRestaurant, computation: () => 1 }),
+	})),
 	withComputed(({ filters, sort, page, workstations }, session = inject(SessionStore)) => ({
 		/** What the list request sends; any change loads the list again. Null once the session ends. */
 		request: computed((): EmployeeFilters | null => {

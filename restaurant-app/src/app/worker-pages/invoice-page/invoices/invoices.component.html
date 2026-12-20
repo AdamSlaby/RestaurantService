@@ -114,7 +114,7 @@
 		</div>
 	</div>
 
-	@if (showInvoiceDetails) {
+	@if (showInvoiceDetails()) {
 		<app-invoice-form
 			id="invoiceInfo"
 			(closeInvoiceDetails)="closeInvoiceDetails()"

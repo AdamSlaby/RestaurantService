@@ -1,3 +1,8 @@
+@let chartData = store.chart();
+@let series = store.series();
+@let selectedChartType = store.shownType();
+@let errors = store.errors();
+@let chartView = view();
 <div class="row m-0">
 	<div class="col-md-3">
 		@if (periodOption()) {
@@ -125,20 +130,18 @@
 		}
 
 		<div class="d-grid mb-3">
-			<button class="btn btn-outline-grey" (click)="generateChart(_chartName)" type="button">
-				Generuj wykres
-			</button>
+			<button class="btn btn-outline-grey" (click)="generateChart()" type="button">Generuj wykres</button>
 		</div>
 	</div>
 
 	<div id="chart" class="col-md-9">
-		<h4 class="text-center">{{ this.chartData?.name }}</h4>
+		<h4 class="text-center">{{ chartData?.name }}</h4>
 		@if (chartData) {
 			<div role="figure" [attr.aria-label]="selectedChartType + ': ' + chartData.name">
 				@if (selectedChartType === chartType.VERTICAL_BAR_CHART && chartData) {
 					<ngx-charts-bar-vertical
-						[view]="view"
-						[results]="mapDataToBarOrPieChartData(chartData)"
+						[view]="chartView"
+						[results]="series"
 						[xAxis]="true"
 						[yAxis]="true"
 						[legend]="true"
@@ -151,7 +154,7 @@
 
 				@if (selectedChartType === chartType.GROUPED_VERTICAL_BAR_CHART && chartData) {
 					<ngx-charts-bar-vertical-2d
-						[view]="view"
+						[view]="chartView"
 						[results]="chartData"
 						[xAxis]="true"
 						[yAxis]="true"
@@ -166,7 +169,7 @@
 				@if (selectedChartType === chartType.AREA_CHART && chartData) {
 					<ngx-charts-line-chart
 						[scheme]="'forest'"
-						[view]="view"
+						[view]="chartView"
 						[legend]="true"
 						[showXAxisLabel]="true"
 						[showYAxisLabel]="true"
@@ -181,8 +184,8 @@
 
 				@if (selectedChartType === chartType.PIE_CHART && chartData) {
 					<ngx-charts-pie-chart
-						[view]="view"
-						[results]="mapDataToBarOrPieChartData(chartData)"
+						[view]="chartView"
+						[results]="series"
 						[legend]="true"
 						[legendPosition]="position.Right"
 						[labels]="true"

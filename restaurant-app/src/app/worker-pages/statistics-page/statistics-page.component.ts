@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component } from '@angular/core';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { CHART_LABELS, ChartName } from '../../model/chart/chart-name';
@@ -10,65 +10,61 @@ import { StatisticComponent } from '../statistic/statistic.component';
 	selector: 'app-statistics-page',
 	templateUrl: './statistics-page.component.html',
 	styleUrls: ['./statistics-page.component.scss'],
-	changeDetection: ChangeDetectionStrategy.Eager,
 	imports: [ReactiveFormsModule, FormsModule, StatisticComponent],
 })
-export class StatisticsPageComponent implements OnInit {
-	chartOptions!: ChartOptions[];
+export class StatisticsPageComponent {
 	chartId = 0;
 	charts = Object.values(ChartName);
 	chartLabels = CHART_LABELS;
-
-	ngOnInit(): void {
-		this.chartOptions = [
-			{
-				defaultChartType: ChartType.PIE_CHART,
-				periodOption: true,
-				orderTypeOption: false,
-				chartTypeOption: true,
-			},
-			{
-				defaultChartType: ChartType.PIE_CHART,
-				periodOption: true,
-				orderTypeOption: false,
-				chartTypeOption: true,
-			},
-			{
-				defaultChartType: ChartType.VERTICAL_BAR_CHART,
-				periodOption: true,
-				orderTypeOption: false,
-				chartTypeOption: true,
-			},
-			{
-				defaultChartType: ChartType.AREA_CHART,
-				periodOption: true,
-				orderTypeOption: true,
-				chartTypeOption: false,
-			},
-			{
-				defaultChartType: ChartType.VERTICAL_BAR_CHART,
-				periodOption: true,
-				orderTypeOption: true,
-				chartTypeOption: true,
-			},
-			{
-				defaultChartType: ChartType.VERTICAL_BAR_CHART,
-				periodOption: true,
-				orderTypeOption: true,
-				chartTypeOption: true,
-			},
-			{
-				defaultChartType: ChartType.VERTICAL_BAR_CHART,
-				periodOption: true,
-				orderTypeOption: true,
-				chartTypeOption: false,
-			},
-			{
-				defaultChartType: ChartType.VERTICAL_BAR_CHART,
-				periodOption: true,
-				orderTypeOption: true,
-				chartTypeOption: true,
-			},
-		];
-	}
+	/** Each chart's options, in the order of the chart list. */
+	readonly chartOptions: ChartOptions[] = [
+		{
+			defaultChartType: ChartType.PIE_CHART,
+			periodOption: true,
+			orderTypeOption: false,
+			chartTypeOption: true,
+		},
+		{
+			defaultChartType: ChartType.PIE_CHART,
+			periodOption: true,
+			orderTypeOption: false,
+			chartTypeOption: true,
+		},
+		{
+			defaultChartType: ChartType.VERTICAL_BAR_CHART,
+			periodOption: true,
+			orderTypeOption: false,
+			chartTypeOption: true,
+		},
+		{
+			defaultChartType: ChartType.AREA_CHART,
+			periodOption: true,
+			orderTypeOption: true,
+			chartTypeOption: false,
+		},
+		{
+			defaultChartType: ChartType.VERTICAL_BAR_CHART,
+			periodOption: true,
+			orderTypeOption: true,
+			chartTypeOption: true,
+		},
+		{
+			defaultChartType: ChartType.VERTICAL_BAR_CHART,
+			periodOption: true,
+			orderTypeOption: true,
+			chartTypeOption: true,
+		},
+		{
+			defaultChartType: ChartType.VERTICAL_BAR_CHART,
+			periodOption: true,
+			orderTypeOption: true,
+			chartTypeOption: false,
+		},
+		{
+			defaultChartType: ChartType.VERTICAL_BAR_CHART,
+			periodOption: true,
+			orderTypeOption: true,
+			chartTypeOption: true,
+		},
+	];
 }

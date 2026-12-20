@@ -7,6 +7,7 @@ import { aSession } from '../../../testing/builders/session';
 import { FakeBackend } from '../../../testing/fake-backend';
 import { currentPage, pageEntry } from '../../../testing/pagination';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
+import { ADMIN_IN_KRAKOW, chooseGdansk, TWO_RESTAURANTS } from '../../../testing/worker-restaurant';
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -412,5 +413,55 @@ describe('Worker orders page', () => {
 
 		expect(screen.queryByRole('heading', { name: 'Dane klienta' })).not.toBeInTheDocument();
 		expect(screen.queryByRole('heading', { name: 'Lista dokonanych zamówień' })).toBeInTheDocument();
+	});
+
+	it('asks for the orders again for the restaurant an admin chooses', async () => {
+		const user = userEvent.setup();
+		const { backend } = await renderApp('/admin/orders', {
+			session: ADMIN_IN_KRAKOW,
+			replies: (replies) => {
+				replies.on('GET', '/restaurant/').reply(200, TWO_RESTAURANTS);
+				replies.on('POST', ORDER_LIST).reply(200, { totalElements: 0, orders: [] });
+			},
+		});
+
+		await chooseGdansk(user, backend);
+
+		expect(bodies(backend).map((body) => (body as { restaurantId: unknown }).restaurantId)).toEqual(['1', '2']);
+	});
+
+	it('starts again at the first page for the restaurant an admin chooses', async () => {
+		const user = userEvent.setup();
+		const { backend } = await renderApp('/admin/orders', {
+			session: ADMIN_IN_KRAKOW,
+			replies: (replies) => {
+				replies.on('GET', '/restaurant/').reply(200, TWO_RESTAURANTS);
+				replies.on('POST', ORDER_LIST).reply(200, { totalElements: 25, orders: [] });
+			},
+		});
+
+		await goToPage(user, backend, '2');
+		await chooseGdansk(user, backend);
+
+		expect([lastBody(backend), currentPage()]).toEqual([{ ...OPEN_REQUEST, restaurantId: '2', pageNr: 0 }, '1']);
+	});
+
+	it('closes the open order details when an admin chooses another restaurant', async () => {
+		const user = userEvent.setup();
+		const { backend } = await renderApp('/admin/orders', {
+			session: ADMIN_IN_KRAKOW,
+			replies: (replies) => {
+				replies.on('GET', '/restaurant/').reply(200, TWO_RESTAURANTS);
+				replies.on('POST', ORDER_LIST).reply(200, { totalElements: 0, orders: [] });
+				replies.on('GET', '/menu/meal/all').reply(200, []);
+				replies.on('GET', '/restaurant/short/1').reply(200, aRestaurantShortInfo());
+				replies.on('GET', '/restaurant/tables/1').reply(200, [1]);
+			},
+		});
+
+		await openNewRestaurantOrder(user, backend);
+		await chooseGdansk(user, backend);
+
+		expect(screen.queryByRole('heading', { name: 'Detale zamówienia', level: 4 })).not.toBeInTheDocument();
 	});
 });

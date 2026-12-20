@@ -7,6 +7,7 @@ import { aSession } from '../../../../testing/builders/session';
 import { FakeBackend } from '../../../../testing/fake-backend';
 import { currentPage, pageEntry } from '../../../../testing/pagination';
 import { expectNoUnansweredRequests, renderApp } from '../../../../testing/render-app';
+import { ADMIN_IN_KRAKOW, chooseGdansk, TWO_RESTAURANTS } from '../../../../testing/worker-restaurant';
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -313,5 +314,55 @@ describe('Invoices page', () => {
 
 		expect(screen.queryByRole('heading', { name: 'Detale faktury' })).not.toBeInTheDocument();
 		expect(screen.queryByRole('heading', { name: 'Lista faktur' })).toBeInTheDocument();
+	});
+
+	it('asks for the invoices again for the restaurant an admin chooses', async () => {
+		const user = userEvent.setup();
+		const { backend } = await renderApp('/admin/invoices', {
+			session: ADMIN_IN_KRAKOW,
+			replies: (replies) => {
+				replies.on('GET', '/restaurant/').reply(200, TWO_RESTAURANTS);
+				replies.on('POST', INVOICE_LIST).reply(200, { totalElements: 0, invoices: [] });
+			},
+		});
+
+		await chooseGdansk(user, backend);
+
+		expect(bodies(backend).map((body) => (body as { restaurantId: unknown }).restaurantId)).toEqual(['1', '2']);
+	});
+
+	it('starts again at the first page for the restaurant an admin chooses', async () => {
+		const user = userEvent.setup();
+		const { backend } = await renderApp('/admin/invoices', {
+			session: ADMIN_IN_KRAKOW,
+			replies: (replies) => {
+				replies.on('GET', '/restaurant/').reply(200, TWO_RESTAURANTS);
+				replies.on('POST', INVOICE_LIST).reply(200, { totalElements: 25, invoices: [] });
+			},
+		});
+
+		await goToPage(user, backend, '2');
+		await chooseGdansk(user, backend);
+
+		expect([lastBody(backend), currentPage()]).toEqual([{ ...OPEN_REQUEST, restaurantId: '2', pageNr: 0 }, '1']);
+	});
+
+	it('closes the open invoice details when an admin chooses another restaurant', async () => {
+		const user = userEvent.setup();
+		const { backend } = await renderApp('/admin/invoices', {
+			session: ADMIN_IN_KRAKOW,
+			replies: (replies) => {
+				replies.on('GET', '/restaurant/').reply(200, TWO_RESTAURANTS);
+				replies.on('POST', INVOICE_LIST).reply(200, { totalElements: 0, invoices: [] });
+				replies.on('GET', '/menu/ingredient/map').reply(200, {});
+				replies.on('GET', '/supply/unit/').reply(200, []);
+			},
+		});
+
+		await user.click(screen.getByRole('button', { name: 'Dodaj nową fakturę' }));
+		await backend.settled();
+		await chooseGdansk(user, backend);
+
+		expect(screen.queryByRole('heading', { name: 'Detale faktury' })).not.toBeInTheDocument();
 	});
 });

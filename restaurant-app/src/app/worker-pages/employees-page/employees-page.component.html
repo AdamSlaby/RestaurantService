@@ -134,7 +134,7 @@
 		</div>
 	</div>
 
-	@if (showEmployeeDetails) {
+	@if (showEmployeeDetails()) {
 		<app-employee-info
 			id="employeeInfo"
 			(closeEmployeeDetails)="closeEmployeeDetails()"

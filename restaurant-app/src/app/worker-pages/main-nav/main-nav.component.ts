@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -37,7 +37,6 @@ import { MainNavStore } from './main-nav.store';
 	templateUrl: './main-nav.component.html',
 	styleUrls: ['./main-nav.component.scss'],
 	providers: [MainNavStore],
-	changeDetection: ChangeDetectionStrategy.Eager,
 	host: { '(window:resize)': 'collapseMenu()' },
 	imports: [
 		RouterLink,
@@ -77,7 +76,6 @@ export class MainNavComponent {
 		initialValue: MainNavComponent.getHeader(this.router.url),
 	});
 	readonly isNavCollapsed = signal(false);
-	outletKey = 0;
 
 	collapseMenu() {
 		this.isNavCollapsed.set(true);
@@ -117,7 +115,6 @@ export class MainNavComponent {
 
 	changeRestaurant(restaurantId: string | null) {
 		this.session.chooseRestaurant(restaurantId);
-		this.outletKey++;
 	}
 
 	async logout(): Promise<void> {

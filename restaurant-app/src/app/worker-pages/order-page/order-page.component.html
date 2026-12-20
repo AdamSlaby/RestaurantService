@@ -142,7 +142,7 @@
 		</div>
 	</div>
 
-	@if (showOrderDetails) {
+	@if (showOrderDetails()) {
 		<app-order-info
 			id="orderForm"
 			(closeOrderDetails)="closeOrderDetails()"

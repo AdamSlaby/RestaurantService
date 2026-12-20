@@ -1,5 +1,5 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, inject, viewChildren } from '@angular/core';
+import { Component, inject, linkedSignal, viewChildren } from '@angular/core';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -11,6 +11,7 @@ import { SortDirection } from 'src/app/model/sort-direction';
 
 import { NgbdSortableHeaderDirective } from '../../../directive/ngbd-sortable-header.directive';
 import { SortEvent } from '../../../model/sort-event';
+import { SessionStore } from '../../../store/session.store';
 import { HtmlUtility } from '../../../utility/html-utility';
 import { InvoiceFormComponent } from '../invoice-form/invoice-form.component';
 import { InvoicesStore } from './invoices.store';
@@ -43,7 +44,11 @@ export class InvoicesComponent {
 	chosenInvoice = '';
 	chosenInvoiceDate?: Date | null;
 	chosenSellerName = '';
-	showInvoiceDetails = false;
+	/** Whether the details panel is open; it closes when another restaurant is chosen. */
+	readonly showInvoiceDetails = linkedSignal({
+		source: inject(SessionStore).chosenRestaurant,
+		computation: () => false,
+	});
 	selectedInvoiceNr = '';
 
 	filterInvoices() {
@@ -74,12 +79,12 @@ export class InvoicesComponent {
 	}
 
 	closeInvoiceDetails() {
-		this.showInvoiceDetails = false;
+		this.showInvoiceDetails.set(false);
 	}
 
 	private showDetails(nr: string): void {
 		this.selectedInvoiceNr = nr;
-		this.showInvoiceDetails = true;
+		this.showInvoiceDetails.set(true);
 		setTimeout(() => {
 			HtmlUtility.scrollIntoView('invoiceInfo');
 		}, 50);

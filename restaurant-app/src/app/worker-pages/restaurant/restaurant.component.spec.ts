@@ -7,6 +7,7 @@ import { aServerError } from '../../../testing/builders/server-error';
 import { aSession } from '../../../testing/builders/session';
 import { FakeBackend } from '../../../testing/fake-backend';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
+import { ADMIN_IN_KRAKOW, chooseGdansk, TWO_RESTAURANTS } from '../../../testing/worker-restaurant';
 
 async function openRestaurantPage(details = aRestaurantDetails()): Promise<FakeBackend> {
 	const { backend } = await renderApp('/admin/restaurant', {
@@ -543,5 +544,24 @@ describe('Restaurant page', () => {
 
 		expect(screen.queryByLabelText('E-mail:')).toBeInTheDocument();
 		expect(screen.getByRole('button', { name: 'Edytuj dane restauracji' })).toBeDisabled();
+	});
+
+	it('shows the data of the restaurant an admin chooses', async () => {
+		const user = userEvent.setup();
+		const { backend } = await renderApp('/admin/restaurant', {
+			session: ADMIN_IN_KRAKOW,
+			replies: (replies) => {
+				replies.on('GET', '/restaurant/').reply(200, TWO_RESTAURANTS);
+				replies.on('GET', '/restaurant/details/1').reply(200, aRestaurantDetails());
+			},
+		});
+
+		backend
+			.on('GET', '/restaurant/details/2')
+			.reply(200, aRestaurantDetails({ restaurantId: 2, email: 'gdansk@restauracja.example' }));
+
+		await chooseGdansk(user, backend);
+
+		expect(valueOf('E-mail:')).toBe('gdansk@restauracja.example');
 	});
 });

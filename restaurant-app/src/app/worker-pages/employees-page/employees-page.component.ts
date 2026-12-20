@@ -1,4 +1,4 @@
-import { Component, inject, TemplateRef, viewChildren } from '@angular/core';
+import { Component, inject, linkedSignal, TemplateRef, viewChildren } from '@angular/core';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -8,6 +8,7 @@ import { NgbActiveModal, NgbModal, NgbPagination, NgbTooltip } from '@ng-bootstr
 import { NgbdSortableHeaderDirective } from '../../directive/ngbd-sortable-header.directive';
 import { SortDirection } from '../../model/sort-direction';
 import { SortEvent } from '../../model/sort-event';
+import { SessionStore } from '../../store/session.store';
 import { HtmlUtility } from '../../utility/html-utility';
 import { EmployeeInfoComponent } from '../employee-info/employee-info.component';
 import { EmployeesPageStore } from './employees-page.store';
@@ -37,7 +38,11 @@ export class EmployeesPageComponent {
 	faXmark = faXmark;
 	faUserPlus = faUserPlus;
 	selectedEmployeeId = -1;
-	showEmployeeDetails = false;
+	/** Whether the details panel is open; it closes when another restaurant is chosen. */
+	readonly showEmployeeDetails = linkedSignal({
+		source: inject(SessionStore).chosenRestaurant,
+		computation: () => false,
+	});
 	chosenWorkstation: number | null = null;
 	chosenEmployeeId?: string | null;
 	chosenSurname?: string | null;
@@ -48,7 +53,7 @@ export class EmployeesPageComponent {
 	}
 
 	editEmployee(id: number) {
-		this.showEmployeeDetails = true;
+		this.showEmployeeDetails.set(true);
 		this.selectedEmployeeId = id;
 		setTimeout(() => {
 			HtmlUtility.scrollIntoView('employeeInfo');
@@ -62,7 +67,7 @@ export class EmployeesPageComponent {
 	}
 
 	closeEmployeeDetails() {
-		this.showEmployeeDetails = false;
+		this.showEmployeeDetails.set(false);
 	}
 
 	onSort(event: SortEvent) {
@@ -91,7 +96,7 @@ export class EmployeesPageComponent {
 	}
 
 	addNewEmployee() {
-		this.showEmployeeDetails = true;
+		this.showEmployeeDetails.set(true);
 		this.selectedEmployeeId = -1;
 		setTimeout(() => {
 			HtmlUtility.scrollIntoView('employeeInfo');

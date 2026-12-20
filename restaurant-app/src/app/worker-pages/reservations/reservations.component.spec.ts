@@ -11,6 +11,7 @@ import { aServerError } from '../../../testing/builders/server-error';
 import { aSession, StoredSession } from '../../../testing/builders/session';
 import { FakeBackend } from '../../../testing/fake-backend';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
+import { ADMIN_IN_KRAKOW, chooseGdansk, TWO_RESTAURANTS } from '../../../testing/worker-restaurant';
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -18,6 +19,7 @@ type User = ReturnType<typeof userEvent.setup>;
 const NOW = new Date('2026-12-15T08:00:00Z');
 const ALL_RESTAURANTS_RESERVATIONS = '/restaurant/reservation/list?date=2026-12-15T00:00:00.000Z';
 const TODAYS_RESERVATIONS = '/restaurant/reservation/list?date=2026-12-15T00:00:00.000Z&restaurant=1';
+const GDANSK_RESERVATIONS = '/restaurant/reservation/list?date=2026-12-15T00:00:00.000Z&restaurant=2';
 const PICKED_DAYS_RESERVATIONS = '/restaurant/reservation/list?date=2026-12-20T00:00:00.000Z&restaurant=1';
 const MANAGER = aSession({ role: 'manager', restaurantId: '1' });
 
@@ -402,5 +404,23 @@ describe('Worker reservations page', () => {
 				.getAllByRole('cell')[0]
 				.textContent?.trim(),
 		).toBe('1, 2');
+	});
+
+	it("asks for the day's reservations again for the restaurant an admin chooses", async () => {
+		const user = userEvent.setup();
+		const { backend } = await renderApp('/admin/reservations', {
+			session: ADMIN_IN_KRAKOW,
+			now: NOW,
+			replies: (replies) => {
+				replies.on('GET', '/restaurant/').reply(200, TWO_RESTAURANTS);
+				replies.on('GET', TODAYS_RESERVATIONS).reply(200, [EVENING]);
+			},
+		});
+
+		backend.on('GET', GDANSK_RESERVATIONS).reply(200, [LATE]);
+
+		await chooseGdansk(user, backend);
+
+		expect([backend.requests('GET', GDANSK_RESERVATIONS).length, shownIds()]).toEqual([1, ['9']]);
 	});
 });

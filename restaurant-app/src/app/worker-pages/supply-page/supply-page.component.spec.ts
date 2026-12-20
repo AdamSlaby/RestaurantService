@@ -7,6 +7,7 @@ import { aSession } from '../../../testing/builders/session';
 import { aSupply } from '../../../testing/builders/supply';
 import { FakeBackend } from '../../../testing/fake-backend';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
+import { ADMIN_IN_KRAKOW, chooseGdansk, TWO_RESTAURANTS } from '../../../testing/worker-restaurant';
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -395,5 +396,24 @@ describe('Supply page', () => {
 		await backend.settled();
 
 		expect(backend.requests('POST', ADD_SUPPLY).length).toBe(1);
+	});
+
+	it('asks for the stock again for the restaurant an admin chooses', async () => {
+		const user = userEvent.setup();
+		const { backend } = await renderApp('/admin/supply', {
+			session: ADMIN_IN_KRAKOW,
+			replies: (replies) => {
+				replies.on('GET', '/restaurant/').reply(200, TWO_RESTAURANTS);
+				replies.on('GET', SUPPLIES).reply(200, [aSupply({ ingredientId: 1 })]);
+				replies.on('GET', '/menu/ingredient/map').reply(200, { 1: 'Mąka', 2: 'Ziemniaki' });
+				replies.on('GET', '/supply/unit/').reply(200, [{ id: 1, name: 'kg' }]);
+			},
+		});
+
+		backend.on('GET', '/supply/list/2').reply(200, [aSupply({ restaurantId: 2, ingredientId: 2 })]);
+
+		await chooseGdansk(user, backend);
+
+		expect(rows().map((row) => row[1])).toEqual(['Ziemniaki']);
 	});
 });

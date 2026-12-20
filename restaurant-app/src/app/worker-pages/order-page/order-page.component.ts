@@ -1,5 +1,5 @@
 import { NgClass, CurrencyPipe } from '@angular/common';
-import { Component, inject, viewChildren } from '@angular/core';
+import { Component, inject, linkedSignal, viewChildren } from '@angular/core';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -13,6 +13,7 @@ import { NgbdSortableHeaderDirective } from '../../directive/ngbd-sortable-heade
 import { OrderShortInfo } from '../../model/order/order-short-info';
 import { SortEvent } from '../../model/sort-event';
 import { ZonedTimePipe } from '../../pipe/zoned-time.pipe';
+import { SessionStore } from '../../store/session.store';
 import { HtmlUtility } from '../../utility/html-utility';
 import { OrderInfoComponent } from '../order-info/order-info.component';
 import { OrderPageStore } from './order-page.store';
@@ -48,7 +49,11 @@ export class OrderPageComponent {
 	chosenDate?: Date | null;
 	isCompleted: boolean | null = null;
 	selectedOrder: OrderShortInfo | 'Online' | 'Restaurant' = 'Online';
-	showOrderDetails = false;
+	/** Whether the details panel is open; it closes when another restaurant is chosen. */
+	readonly showOrderDetails = linkedSignal({
+		source: inject(SessionStore).chosenRestaurant,
+		computation: () => false,
+	});
 
 	filterOrders() {
 		this.store.search({
@@ -87,11 +92,11 @@ export class OrderPageComponent {
 	}
 
 	closeOrderDetails() {
-		this.showOrderDetails = false;
+		this.showOrderDetails.set(false);
 	}
 
 	private showDetails(order: OrderShortInfo | 'Online' | 'Restaurant'): void {
-		this.showOrderDetails = true;
+		this.showOrderDetails.set(true);
 		this.selectedOrder = order;
 		setTimeout(() => {
 			HtmlUtility.scrollIntoView('orderForm');

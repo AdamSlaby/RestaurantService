@@ -5,6 +5,7 @@ import { aRestaurantShortInfo } from '../../../testing/builders/restaurant-short
 import { aSession, StoredSession } from '../../../testing/builders/session';
 import { FakeBackend } from '../../../testing/fake-backend';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
+import { ADMIN_IN_KRAKOW, chooseGdansk, TWO_RESTAURANTS } from '../../../testing/worker-restaurant';
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -190,6 +191,20 @@ describe('Statistics page', () => {
 		).toBeInTheDocument();
 	});
 
+	it("shows the chart chosen last, not an earlier chart's answer that arrives after it", async () => {
+		const user = userEvent.setup();
+		const backend = await openStatisticsPage();
+		const earlier = backend.on('POST', STATISTICS).replyLater(200, { ...CHART, name: 'Wcześniejszy wykres' });
+
+		await chooseChart(user, backend, ORDERS_BY_HOUR);
+		backend.on('POST', STATISTICS).reply(200, { ...CHART, name: 'Późniejszy wykres' });
+		await chooseChart(user, backend, DISHES_SOLD);
+		earlier.release();
+		await backend.settled();
+
+		expect(screen.getByRole('heading', { level: 4 })).toHaveTextContent('Późniejszy wykres');
+	});
+
 	it('asks for a chart when it is chosen', async () => {
 		const user = userEvent.setup();
 		const backend = await openStatisticsPage();
@@ -356,5 +371,20 @@ describe('Statistics page', () => {
 		await generate(user, backend);
 
 		expect(screen.getByRole('alert')).toHaveTextContent('Nie udało się wczytać danych. Spróbuj ponownie później.');
+	});
+
+	it('asks for the chart again for the restaurant an admin chooses', async () => {
+		const user = userEvent.setup();
+		const { backend } = await renderApp('/admin/statistics', {
+			session: ADMIN_IN_KRAKOW,
+			replies: (replies) => {
+				replies.on('GET', '/restaurant/').reply(200, TWO_RESTAURANTS);
+				replies.on('POST', STATISTICS).reply(200, CHART);
+			},
+		});
+
+		await chooseGdansk(user, backend);
+
+		expect(requests(backend).map((request) => request.placeId)).toEqual(['1', '2']);
 	});
 });

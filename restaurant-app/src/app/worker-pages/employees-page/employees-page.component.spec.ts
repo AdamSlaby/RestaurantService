@@ -7,6 +7,7 @@ import { aSession } from '../../../testing/builders/session';
 import { FakeBackend } from '../../../testing/fake-backend';
 import { currentPage, pageEntry } from '../../../testing/pagination';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
+import { ADMIN_IN_KRAKOW, chooseGdansk, TWO_RESTAURANTS } from '../../../testing/worker-restaurant';
 
 const EMPLOYEES = '/employee/list';
 
@@ -392,5 +393,55 @@ describe('Employees page', () => {
 			'Nie udało się zwolnić pracownika.',
 		);
 		expect(screen.queryByText('Nie udało się zapisać zmian. Spróbuj ponownie.')).not.toBeInTheDocument();
+	});
+
+	it('asks for the employees again for the restaurant an admin chooses', async () => {
+		const user = userEvent.setup();
+		const { backend } = await renderApp('/admin/employees', {
+			session: ADMIN_IN_KRAKOW,
+			replies: (replies) => {
+				replies.on('GET', '/restaurant/').reply(200, TWO_RESTAURANTS);
+				replies.on('GET', '/employee/workstation').reply(200, []);
+				replies.on('POST', EMPLOYEES).reply(200, { totalElements: 0, employees: [] });
+			},
+		});
+
+		await chooseGdansk(user, backend);
+
+		expect(bodies(backend).map((body) => (body as { restaurantId: unknown }).restaurantId)).toEqual(['1', '2']);
+	});
+
+	it('starts again at the first page for the restaurant an admin chooses', async () => {
+		const user = userEvent.setup();
+		const { backend } = await renderApp('/admin/employees', {
+			session: ADMIN_IN_KRAKOW,
+			replies: (replies) => {
+				replies.on('GET', '/restaurant/').reply(200, TWO_RESTAURANTS);
+				replies.on('GET', '/employee/workstation').reply(200, []);
+				replies.on('POST', EMPLOYEES).reply(200, { totalElements: 25, employees: [] });
+			},
+		});
+
+		await goToPage(user, backend, '2');
+		await chooseGdansk(user, backend);
+
+		expect([lastBody(backend), currentPage()]).toEqual([{ ...FIRST_REQUEST, restaurantId: '2' }, '1']);
+	});
+
+	it('closes the open employee details when an admin chooses another restaurant', async () => {
+		const user = userEvent.setup();
+		const { backend } = await renderApp('/admin/employees', {
+			session: ADMIN_IN_KRAKOW,
+			replies: (replies) => {
+				replies.on('GET', '/restaurant/').reply(200, TWO_RESTAURANTS);
+				replies.on('GET', '/employee/workstation').reply(200, []);
+				replies.on('POST', EMPLOYEES).reply(200, { totalElements: 0, employees: [] });
+			},
+		});
+
+		await user.click(screen.getByRole('button', { name: 'Dodaj nowego pracownika' }));
+		await chooseGdansk(user, backend);
+
+		expect(screen.queryByRole('heading', { name: 'Informacje na temat pracownika' })).not.toBeInTheDocument();
 	});
 });
