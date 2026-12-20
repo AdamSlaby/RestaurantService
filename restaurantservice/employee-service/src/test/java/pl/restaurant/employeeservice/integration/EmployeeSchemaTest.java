@@ -3,10 +3,8 @@ package pl.restaurant.employeeservice.integration;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 import pl.restaurant.employeeservice.api.mapper.AddressMapper;
 import pl.restaurant.employeeservice.api.mapper.EmployeeMapper;
 import pl.restaurant.employeeservice.api.request.Address;
@@ -17,6 +15,7 @@ import pl.restaurant.employeeservice.data.entity.WorkstationEntity;
 import pl.restaurant.employeeservice.data.repository.EmployeeRepo;
 import pl.restaurant.employeeservice.data.repository.ScheduleRepo;
 import pl.restaurant.employeeservice.data.repository.WorkstationRepo;
+import pl.restaurant.testdatabase.PostgresTest;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -24,19 +23,9 @@ import java.time.LocalDateTime;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest(properties = {
-        "spring.flyway.enabled=true",
-        "spring.jpa.hibernate.ddl-auto=validate",
-        "spring.jpa.properties.hibernate.hbm2ddl.create_namespaces=false"})
+@SpringBootTest
 @ActiveProfiles("test")
-class EmployeeSchemaTest {
-    @ServiceConnection
-    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:18");
-
-    static {
-        POSTGRES.start();
-    }
-
+class EmployeeSchemaTest extends PostgresTest {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 

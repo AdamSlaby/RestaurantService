@@ -27,6 +27,7 @@ import pl.restaurant.employeeservice.data.entity.WorkstationEntity;
 import pl.restaurant.employeeservice.data.repository.EmployeeRepo;
 import pl.restaurant.employeeservice.data.repository.ScheduleRepo;
 import pl.restaurant.employeeservice.data.repository.WorkstationRepo;
+import pl.restaurant.testdatabase.PostgresTest;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -41,7 +42,7 @@ import static org.mockito.Mockito.when;
 @SpringBootTest
 @ActiveProfiles("test")
 @Import(EmployeeTimesTest.ClockConfiguration.class)
-public class EmployeeTimesTest {
+public class EmployeeTimesTest extends PostgresTest {
 
     @TestConfiguration
     static class ClockConfiguration {
@@ -79,7 +80,6 @@ public class EmployeeTimesTest {
     void clear() {
         scheduleRepo.deleteAll();
         employeeRepo.deleteAll();
-        workstationRepo.deleteAll();
     }
 
     @ParameterizedTest(name = "at {0} the shift list starts after {1} 01:mm and holds {2}")
@@ -119,9 +119,7 @@ public class EmployeeTimesTest {
     }
 
     private EmployeeEntity cook() {
-        WorkstationEntity cookStation = new WorkstationEntity();
-        cookStation.setName("Kucharz");
-        WorkstationEntity workstation = workstationRepo.save(cookStation);
+        WorkstationEntity workstation = seededWorkstation("Kucharz");
         Employee employee = Employee.builder()
                 .restaurantId(1L).name("Marek").surname("Kowalski").phoneNr("300 300 300")
                 .pesel("06222157267").accountNr("72109024025463152737292491").salary(BigDecimal.valueOf(3000))
@@ -136,5 +134,11 @@ public class EmployeeTimesTest {
     private void shift(EmployeeEntity employee, LocalDateTime start) {
         scheduleRepo.save(ScheduleEntity.builder().employee(employee).startShift(start).endShift(start.plusHours(8))
                 .build());
+    }
+
+    private WorkstationEntity seededWorkstation(String name) {
+        return workstationRepo.findAll().stream()
+                .filter(workstation -> workstation.getName().equals(name))
+                .findFirst().orElseThrow();
     }
 }

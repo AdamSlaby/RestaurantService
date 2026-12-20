@@ -26,6 +26,7 @@ import pl.restaurant.employeeservice.data.entity.EmployeeEntity;
 import pl.restaurant.employeeservice.data.entity.WorkstationEntity;
 import pl.restaurant.employeeservice.data.repository.EmployeeRepo;
 import pl.restaurant.employeeservice.data.repository.WorkstationRepo;
+import pl.restaurant.testdatabase.PostgresTest;
 
 import java.math.BigDecimal;
 import java.net.URI;
@@ -41,7 +42,7 @@ import static org.mockito.Mockito.when;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 @AutoConfigureTestRestTemplate
-public class EmployeeControllerTest {
+public class EmployeeControllerTest extends PostgresTest {
     @Autowired
     private TestRestTemplate restTemplate;
 
@@ -164,12 +165,7 @@ public class EmployeeControllerTest {
     }
 
     private WorkstationEntity getWorkstation(String role) {
-        EasyRandom easyRandom = new EasyRandom(getParameters());
-        WorkstationEntity workstationEntity = easyRandom.nextObject(WorkstationEntity.class);
-        workstationEntity.setName(role);
-        workstationEntity.setEmployees(null);
-        workstationEntity.setWorkstationId(null);
-        return workstationRepo.save(workstationEntity);
+        return seededWorkstation(role);
     }
 
     private AddressEntity getAddress() {
@@ -190,5 +186,11 @@ public class EmployeeControllerTest {
         parameters.stringLengthRange(3, 3);
         parameters.collectionSizeRange(1, 1);
         return parameters;
+    }
+
+    private WorkstationEntity seededWorkstation(String name) {
+        return workstationRepo.findAll().stream()
+                .filter(workstation -> workstation.getName().equals(name))
+                .findFirst().orElseThrow();
     }
 }

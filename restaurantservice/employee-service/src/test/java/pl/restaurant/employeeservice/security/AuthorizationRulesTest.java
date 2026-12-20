@@ -20,6 +20,7 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
 import pl.restaurant.employeeservice.business.configuration.Role;
 import pl.restaurant.employeeservice.business.service.EmployeeService;
 import pl.restaurant.employeeservice.business.service.WorkstationService;
+import pl.restaurant.testdatabase.PostgresTest;
 
 import java.util.Arrays;
 import java.util.List;
@@ -35,19 +36,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @AutoConfigureMockMvc
 @ActiveProfiles("dev")
 @TestPropertySource(properties = {
-        "spring.datasource.url=jdbc:h2:mem:authorization",
-        "spring.datasource.driver-class-name=org.h2.Driver",
-        "spring.datasource.username=sa",
-        "spring.datasource.password=",
-        "spring.flyway.enabled=false",
-        "spring.jpa.hibernate.ddl-auto=create-drop",
-        "spring.jpa.properties.hibernate.hbm2ddl.create_namespaces=true",
         "app.keycloak.client-secret=test",
         "app.keycloak.password=test",
         "eureka.client.enabled=false",
         "spring.cloud.service-registry.auto-registration.enabled=false"
 })
-class AuthorizationRulesTest {
+class AuthorizationRulesTest extends PostgresTest {
     private static final List<String> ROLES = Arrays.stream(Role.values()).map(Role::toString).collect(Collectors.toList());
 
     @Autowired

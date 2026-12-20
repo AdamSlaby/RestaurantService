@@ -19,6 +19,7 @@ import pl.restaurant.employeeservice.data.entity.EmployeeEntity;
 import pl.restaurant.employeeservice.data.entity.WorkstationEntity;
 import pl.restaurant.employeeservice.data.repository.EmployeeRepo;
 import pl.restaurant.employeeservice.data.repository.WorkstationRepo;
+import pl.restaurant.testdatabase.PostgresTest;
 
 import java.math.BigDecimal;
 
@@ -27,7 +28,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SuppressWarnings("removal")
 @DataJpaTest
 @ActiveProfiles("test")
-public class EmployeeRepoTest {
+public class EmployeeRepoTest extends PostgresTest {
     @Autowired
     private EmployeeRepo repo;
 

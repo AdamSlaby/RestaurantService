@@ -34,6 +34,7 @@ import pl.restaurant.employeeservice.data.repository.EmployeeRepo;
 import pl.restaurant.employeeservice.data.repository.ScheduleRepo;
 import pl.restaurant.employeeservice.data.repository.WorkstationRepo;
 import pl.restaurant.time.BusinessTime;
+import pl.restaurant.testdatabase.PostgresTest;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -49,7 +50,7 @@ import static org.mockito.Mockito.when;
 @SuppressWarnings("removal")
 @SpringBootTest
 @ActiveProfiles("test")
-public class EmployeeServiceTest {
+public class EmployeeServiceTest extends PostgresTest {
     @Autowired
     private EmployeeService employeeService;
 
@@ -187,11 +188,7 @@ public class EmployeeServiceTest {
     }
 
     private Integer getWorkstationId(String role) {
-        EasyRandom easyRandom = new EasyRandom(getParameters());
-        WorkstationEntity workstationEntity = easyRandom.nextObject(WorkstationEntity.class);
-        workstationEntity.setName(role);
-        workstationEntity.setEmployees(null);
-        return workstationRepo.save(workstationEntity).getWorkstationId();
+        return seededWorkstation(role).getWorkstationId();
     }
     
     private Address getAddress() {
@@ -206,5 +203,11 @@ public class EmployeeServiceTest {
         parameters.collectionSizeRange(1, 1);
         parameters.excludeField(FieldPredicates.isAnnotatedWith(GeneratedValue.class));
         return parameters;
+    }
+
+    private WorkstationEntity seededWorkstation(String name) {
+        return workstationRepo.findAll().stream()
+                .filter(workstation -> workstation.getName().equals(name))
+                .findFirst().orElseThrow();
     }
 }
