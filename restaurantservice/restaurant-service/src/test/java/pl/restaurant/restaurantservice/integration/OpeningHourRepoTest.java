@@ -19,10 +19,11 @@ import pl.restaurant.restaurantservice.data.entity.OpeningHourEntity;
 import pl.restaurant.restaurantservice.data.entity.RestaurantEntity;
 import pl.restaurant.restaurantservice.data.repository.OpeningHourRepo;
 import pl.restaurant.restaurantservice.data.repository.RestaurantRepo;
+import pl.restaurant.testdatabase.PostgresTest;
 
 @DataJpaTest
 @ActiveProfiles("test")
-public class OpeningHourRepoTest {
+public class OpeningHourRepoTest extends PostgresTest {
     @Autowired
     OpeningHourRepo repo;
 

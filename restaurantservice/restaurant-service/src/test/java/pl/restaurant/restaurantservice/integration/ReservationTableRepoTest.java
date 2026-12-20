@@ -28,10 +28,11 @@ import pl.restaurant.restaurantservice.data.repository.ReservationTableRepo;
 import pl.restaurant.restaurantservice.data.repository.RestaurantRepo;
 import pl.restaurant.restaurantservice.data.repository.RestaurantTableEntityRepo;
 import pl.restaurant.restaurantservice.data.repository.TableRepo;
+import pl.restaurant.testdatabase.PostgresTest;
 
 @DataJpaTest
 @ActiveProfiles("test")
-public class ReservationTableRepoTest {
+public class ReservationTableRepoTest extends PostgresTest {
     @Autowired
     ReservationTableRepo repo;
 

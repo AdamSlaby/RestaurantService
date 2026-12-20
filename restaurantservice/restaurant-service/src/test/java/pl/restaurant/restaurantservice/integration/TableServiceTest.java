@@ -13,10 +13,11 @@ import org.springframework.test.context.ActiveProfiles;
 import pl.restaurant.restaurantservice.business.service.TableServiceImpl;
 import pl.restaurant.restaurantservice.data.entity.FoodTableEntity;
 import pl.restaurant.restaurantservice.data.repository.TableRepo;
+import pl.restaurant.testdatabase.PostgresTest;
 
 @SpringBootTest
 @ActiveProfiles("test")
-public class TableServiceTest {
+public class TableServiceTest extends PostgresTest {
     @Autowired
     TableServiceImpl tableService;
 

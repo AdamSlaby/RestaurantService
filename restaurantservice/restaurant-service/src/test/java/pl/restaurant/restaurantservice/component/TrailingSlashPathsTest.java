@@ -12,6 +12,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import pl.restaurant.restaurantservice.business.service.ReservationService;
+import pl.restaurant.testdatabase.PostgresTest;
 
 import java.util.stream.Stream;
 
@@ -21,7 +22,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-class TrailingSlashPathsTest {
+class TrailingSlashPathsTest extends PostgresTest {
     @Autowired
     private MockMvc mvc;
 

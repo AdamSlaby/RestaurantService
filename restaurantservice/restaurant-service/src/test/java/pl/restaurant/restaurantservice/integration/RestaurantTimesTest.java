@@ -24,6 +24,7 @@ import pl.restaurant.restaurantservice.data.entity.RestaurantEntity;
 import pl.restaurant.restaurantservice.data.repository.OpeningHourRepo;
 import pl.restaurant.restaurantservice.data.repository.ReservationRepo;
 import pl.restaurant.restaurantservice.data.repository.RestaurantRepo;
+import pl.restaurant.testdatabase.PostgresTest;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -37,7 +38,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @SpringBootTest
 @ActiveProfiles("test")
 @Import(RestaurantTimesTest.ClockConfiguration.class)
-public class RestaurantTimesTest {
+public class RestaurantTimesTest extends PostgresTest {
 
     @TestConfiguration
     static class ClockConfiguration {

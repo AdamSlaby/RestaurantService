@@ -4,15 +4,6 @@ server:
 spring:
   application:
     name: RESTAURANT-SERVICE
-  flyway:
-    enabled: false
-  jpa:
-    hibernate:
-      ddl-auto: create-drop
-    properties:
-      hibernate:
-        hbm2ddl:
-          create_namespaces: true
   cloud:
     service-registry:
       auto-registration:

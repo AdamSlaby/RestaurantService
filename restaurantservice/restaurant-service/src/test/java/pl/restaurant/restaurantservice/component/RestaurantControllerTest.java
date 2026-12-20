@@ -33,6 +33,7 @@ import pl.restaurant.restaurantservice.data.entity.AddressEntity;
 import pl.restaurant.restaurantservice.data.entity.RestaurantEntity;
 import pl.restaurant.restaurantservice.data.repository.AddressRepo;
 import pl.restaurant.restaurantservice.data.repository.RestaurantRepo;
+import pl.restaurant.testdatabase.PostgresTest;
 
 import java.math.BigDecimal;
 import java.net.URI;
@@ -49,7 +50,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
 @AutoConfigureTestRestTemplate
-public class RestaurantControllerTest {
+public class RestaurantControllerTest extends PostgresTest {
     @LocalServerPort
     private int port;
 

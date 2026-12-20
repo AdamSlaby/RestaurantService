@@ -3,10 +3,8 @@ package pl.restaurant.restaurantservice.integration;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 import pl.restaurant.restaurantservice.data.entity.AddressEntity;
 import pl.restaurant.restaurantservice.data.entity.OpeningHourEntity;
 import pl.restaurant.restaurantservice.data.entity.ReservationEntity;
@@ -14,6 +12,7 @@ import pl.restaurant.restaurantservice.data.entity.RestaurantEntity;
 import pl.restaurant.restaurantservice.data.repository.OpeningHourRepo;
 import pl.restaurant.restaurantservice.data.repository.ReservationRepo;
 import pl.restaurant.restaurantservice.data.repository.RestaurantRepo;
+import pl.restaurant.testdatabase.PostgresTest;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -21,19 +20,9 @@ import java.time.LocalTime;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest(properties = {
-        "spring.flyway.enabled=true",
-        "spring.jpa.hibernate.ddl-auto=validate",
-        "spring.jpa.properties.hibernate.hbm2ddl.create_namespaces=false"})
+@SpringBootTest
 @ActiveProfiles("test")
-class RestaurantSchemaTest {
-    @ServiceConnection
-    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:18");
-
-    static {
-        POSTGRES.start();
-    }
-
+class RestaurantSchemaTest extends PostgresTest {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
