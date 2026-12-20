@@ -333,6 +333,22 @@ describe('Worker orders page', () => {
 		expect(currentPage()).toBe('1');
 	});
 
+	it("shows the search's results, not an earlier page's answer that arrives after them", async () => {
+		const user = userEvent.setup();
+		const backend = await openOrdersPage(25);
+		const pageTwo = backend
+			.on('POST', ORDER_LIST)
+			.replyLater(200, { totalElements: 25, orders: [anOrderShortInfo({ id: 9 })] });
+
+		await goToPage(user, backend, '2');
+		await search(user, backend);
+		pageTwo.release();
+		await backend.settled();
+
+		expect(screen.queryByRole('button', { name: 'Zobacz detale zamówienia 1' })).toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Zobacz detale zamówienia 9' })).not.toBeInTheDocument();
+	});
+
 	it('goes back to the first page on Reset', async () => {
 		const user = userEvent.setup();
 		const backend = await openOrdersPage(25);
@@ -345,6 +361,23 @@ describe('Worker orders page', () => {
 
 		expect(lastBody(backend)).toEqual({ ...OPEN_REQUEST, orderId: null, orderDate: null, pageNr: 0 });
 		expect(currentPage()).toBe('1');
+	});
+
+	it('keeps the chosen order type on Reset', async () => {
+		const user = userEvent.setup();
+		const backend = await openOrdersPage();
+
+		await choose(user, 'Typ zamówienia', 'Na miejscu');
+		await user.click(screen.getByRole('button', { name: 'Reset' }));
+		await backend.settled();
+
+		expect(lastBody(backend)).toEqual({
+			...OPEN_REQUEST,
+			type: 'Restaurant',
+			orderId: null,
+			orderDate: null,
+			pageNr: 0,
+		});
 	});
 
 	it('stops sorting and clears the sort arrow on Reset', async () => {

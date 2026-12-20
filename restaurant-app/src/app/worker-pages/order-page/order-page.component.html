@@ -1,3 +1,6 @@
+@let list = store.list();
+@let page = store.page();
+@let restaurantChosen = store.restaurantChosen();
 <div id="orderContent" class="row m-0 py-3 px-2">
 	<div class="col-xl-6 pb-3">
 		<div class="bg-white p-2" style="border-radius: 10px">
@@ -81,9 +84,9 @@
 							<th scope="col">Opcje</th>
 						</tr>
 					</thead>
-					@if (orderList) {
+					@if (list) {
 						<tbody>
-							@for (order of orderList.orders; track order.id) {
+							@for (order of list.orders; track order.id) {
 								<tr>
 									<th scope="row">{{ order.id }}</th>
 									<td>{{ order.type }}</td>
@@ -123,15 +126,15 @@
 						</tbody>
 					}
 				</table>
-				@if (orderList) {
+				@if (list) {
 					<div class="d-flex justify-content-center align-items-center">
 						<ngb-pagination
-							[collectionSize]="orderList.totalElements"
-							[(page)]="pageNr"
+							[collectionSize]="list.totalElements"
+							[page]="page"
 							[maxSize]="5"
 							[rotate]="true"
 							[boundaryLinks]="true"
-							(pageChange)="loadPage($event)"
+							(pageChange)="store.goToPage($event)"
 						/>
 					</div>
 				}
@@ -143,8 +146,8 @@
 		<app-order-info
 			id="orderForm"
 			(closeOrderDetails)="closeOrderDetails()"
-			(saved)="getOrderList(filters)"
-			[orderInfo]="selectedOrder"
+			(saved)="store.reload()"
+			[order]="selectedOrder"
 		/>
 	}
 </div>

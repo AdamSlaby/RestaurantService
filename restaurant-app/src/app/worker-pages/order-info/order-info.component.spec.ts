@@ -367,6 +367,20 @@ describe('Order details', () => {
 		expect(dishRows()).toEqual([['Pierogi ruskie', '1', '24,00 zł']]);
 	});
 
+	it('keeps a new restaurant order empty when the order opened before it arrives after it', async () => {
+		const user = userEvent.setup();
+		const backend = await openOrdersPage();
+		const earlier = backend.on('GET', '/order/info/2?type=Restaurant').replyLater(200, aRestaurantOrderInfo());
+
+		await user.click(screen.getByRole('button', { name: 'Zobacz detale zamówienia 2' }));
+		await user.click(screen.getByRole('button', { name: 'Dodaj nowe zamówienie na miejscu' }));
+		earlier.release();
+		await backend.settled();
+
+		expect(screen.getByRole('combobox', { name: 'Numer stolika:' })).toHaveDisplayValue(/Wybierz numer stolika/);
+		expect(dishRows()).toEqual([]);
+	});
+
 	it('checks a dish added to a restaurant order against the stock', async () => {
 		const user = userEvent.setup();
 		const backend = await openRestaurantOrder(user);
@@ -422,6 +436,20 @@ describe('Order details', () => {
 		expect(shownUnder('Data realizacji zamówienia:')).toBe('14 gru 2026, 20:00');
 		expect(screen.queryByRole('button', { name: 'Zapisz' })).not.toBeInTheDocument();
 		expect(screen.queryByRole('button', { name: 'Dodaj' })).not.toBeInTheDocument();
+	});
+
+	it('locks the table of a completed restaurant order', async () => {
+		const user = userEvent.setup();
+		const backend = await openOrdersPage();
+
+		backend
+			.on('GET', '/order/info/3?type=Restaurant')
+			.reply(200, aRestaurantOrderInfo({ id: 3, deliveryDate: '2026-12-14T19:00:00' }));
+
+		await user.click(screen.getByRole('button', { name: 'Zobacz detale zamówienia 3' }));
+		await backend.settled();
+
+		expect(screen.getByRole('combobox', { name: 'Numer stolika:' })).toBeDisabled();
 	});
 
 	it('shows why the stock check refuses a dish', async () => {

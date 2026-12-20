@@ -1,3 +1,13 @@
+@let details = store.order();
+@let isNew = store.isNew();
+@let isOnline = store.isOnline();
+@let readOnly = store.readOnly();
+@let paid = store.paid();
+@let busy = store.busy();
+@let orderSaved = store.saved();
+@let errors = store.errors();
+@let cities = store.cities();
+@let tables = store.tables();
 <div class="pb-3">
 	<div class="bg-white p-2" style="border-radius: 10px">
 		<div class="d-flex justify-content-between align-items-center">
@@ -25,13 +35,13 @@
 				</div>
 			</div>
 			<div class="col-xl-9">
-				@if (showOnlineForm) {
+				@if (isOnline) {
 					<form
 						[formGroup]="onlineOrderForm"
 						#form="ngForm"
 						(ngSubmit)="!onlineOrderForm.invalid && onOnlineOrderFormSubmit()"
 					>
-						<app-order-customer [cities]="availableCities" [errors]="errors" />
+						<app-order-customer [cities]="cities" [errors]="errors" />
 
 						<hr class="mt-0 mb-2 mb-md-4" />
 						<h5>Płatność</h5>
@@ -42,7 +52,7 @@
 								<span style="font-size: 1rem">{{ fo['paymentMethod'].value }}</span>
 							</div>
 
-							@if (!newOrder && _orderInfo) {
+							@if (!isNew && details) {
 								<div class="mb-2 mb-md-4 col-md-6">
 									<span class="d-block">Stan realizacji płatności:</span>
 									<span style="font-size: 1rem">{{ paid ? 'Zapłacone' : 'Niezapłacone' }}</span>
@@ -50,75 +60,66 @@
 							}
 						</div>
 
-						@if (!newOrder) {
+						@if (!isNew) {
 							<hr class="mt-0 mb-2 mb-md-4" />
 							<h5>Detale zamówienia</h5>
 
 							<div class="row m-0">
-								@if (_orderInfo) {
+								@if (details) {
 									<div class="mb-2 mb-md-4 col-md-6">
 										<span class="d-block">Data zamówienia:</span>
 										<span id="orderDate">
-											{{ _orderInfo.orderDate | zonedTime }}
+											{{ details.orderDate | zonedTime }}
 										</span>
 									</div>
 								}
 
-								@if (_orderInfo) {
+								@if (details) {
 									<div class="mb-2 mb-md-4 col-md-6">
 										<span class="d-block">Data realizacji zamówienia:</span>
 										<span id="deliveryDate">
-											@if (_orderInfo.deliveryDate !== null) {
-												{{ _orderInfo.deliveryDate | zonedTime }}
+											@if (details.deliveryDate !== null) {
+												{{ details.deliveryDate | zonedTime }}
 											}
-											@if (_orderInfo.deliveryDate === null) {
+											@if (details.deliveryDate === null) {
 												Brak
 											}
 										</span>
 									</div>
 								}
 
-								@if (_orderInfo) {
+								@if (details) {
 									<div class="mb-2 mb-md-4 col-md-6">
 										<span class="d-block">Całkowity koszt zamówienia:</span>
 										<span id="price">
-											{{
-												_orderInfo.price | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL'
-											}}
+											{{ details.price | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}
 										</span>
 									</div>
 								}
 
-								@if (_orderInfo) {
+								@if (details) {
 									<div class="mb-2 mb-md-4 col-md-6">
 										<span class="d-block">Lokal zamówienia:</span>
 										<span id="restaurant">
-											{{ _orderInfo.restaurantInfo.city }}, ul.
-											{{ _orderInfo.restaurantInfo.street }}
+											{{ details.restaurantInfo.city }}, ul.
+											{{ details.restaurantInfo.street }}
 										</span>
 									</div>
 								}
 							</div>
 						}
 
-						<app-order-dishes
-							[dishes]="dishes"
-							[removable]="_orderInfo === null"
-							[addable]="!paid"
-							listId="dishes"
-							[errors]="errors"
-							(checking)="loading = $event"
-						/>
+						<app-order-dishes [removable]="details === null" [addable]="!paid" listId="dishes" />
 
 						<div class="form-group">
 							<div class="d-grid">
-								@if (!disabled) {
-									<button class="btn btn-outline-grey" [disabled]="loading">Zapisz</button>
+								@if (!readOnly) {
+									<button class="btn btn-outline-grey" [disabled]="busy">Zapisz</button>
 								}
 							</div>
 						</div>
 
-						@if (isSuccessful) {
+						@if (orderSaved) {
 							<div class="d-block alert-success mt-2">
 								<div class="d-grid text-center" style="font-size: 1.5rem">
 									Zamówienie zostało zapisane
@@ -136,7 +137,7 @@
 					</form>
 				}
 
-				@if (!showOnlineForm) {
+				@if (!isOnline) {
 					<form
 						[formGroup]="restaurantOrderForm"
 						#form2="ngForm"
@@ -146,12 +147,12 @@
 						<h5>Detale zamówienia</h5>
 
 						<div class="row m-0">
-							@if (!newOrder) {
-								@if (_orderInfo) {
+							@if (!isNew) {
+								@if (details) {
 									<div class="mb-2 mb-md-4 col-md-6">
 										<span class="d-block">Data zamówienia:</span>
 										<span id="restaurantOrderDate">
-											{{ _orderInfo.orderDate | zonedTime }}
+											{{ details.orderDate | zonedTime }}
 										</span>
 									</div>
 								}
@@ -159,32 +160,30 @@
 								<div class="mb-2 mb-md-4 col-md-6">
 									<span class="d-block">Data realizacji zamówienia:</span>
 									<span id="restaurantDeliveryDate">
-										@if (_orderInfo && _orderInfo.deliveryDate !== null) {
-											{{ _orderInfo.deliveryDate | zonedTime }}
+										@if (details && details.deliveryDate !== null) {
+											{{ details.deliveryDate | zonedTime }}
 										}
-										@if (_orderInfo && _orderInfo.deliveryDate === null) {
+										@if (details && details.deliveryDate === null) {
 											Brak
 										}
 									</span>
 								</div>
 
-								@if (_orderInfo) {
+								@if (details) {
 									<div class="mb-2 mb-md-4 col-md-6">
 										<span class="d-block">Całkowity koszt zamówienia:</span>
 										<span id="restaurantPrice">
-											{{
-												_orderInfo.price | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL'
-											}}
+											{{ details.price | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}
 										</span>
 									</div>
 								}
 
-								@if (_orderInfo) {
+								@if (details) {
 									<div class="mb-2 mb-md-4 col-md-6">
 										<span class="d-block">Lokal zamówienia:</span>
 										<span id="_restaurant">
-											{{ _orderInfo.restaurantInfo.city }}, ul.
-											{{ _orderInfo.restaurantInfo.street }}
+											{{ details.restaurantInfo.city }}, ul.
+											{{ details.restaurantInfo.street }}
 										</span>
 									</div>
 								}
@@ -198,7 +197,7 @@
 									[class.is-invalid]="form2.submitted && fr['tableId'].errors"
 									formControlName="tableId"
 								>
-									<option disabled hidden [selected]="!fr['tableId'].value" ngValue="">
+									<option disabled hidden [selected]="!fr['tableId'].value" [ngValue]="null">
 										Wybierz numer stolika
 									</option>
 									@for (tableId of tables; track tableId) {
@@ -219,23 +218,20 @@
 						</div>
 
 						<app-order-dishes
-							[dishes]="dishes"
-							[removable]="_orderInfo === null"
-							[addable]="_orderInfo === null || _orderInfo.deliveryDate === null"
+							[removable]="details === null"
+							[addable]="details === null || details.deliveryDate === null"
 							listId="_dishes"
-							[errors]="errors"
-							(checking)="loading = $event"
 						/>
 
 						<div class="form-group">
 							<div class="d-grid">
-								@if (!disabled) {
-									<button class="btn btn-outline-grey" [disabled]="loading">Zapisz</button>
+								@if (!readOnly) {
+									<button class="btn btn-outline-grey" [disabled]="busy">Zapisz</button>
 								}
 							</div>
 						</div>
 
-						@if (isSuccessful) {
+						@if (orderSaved) {
 							<div class="d-block alert-success mt-2">
 								<div class="d-grid text-center" style="font-size: 1.5rem">
 									Zamówienie zostało zapisane

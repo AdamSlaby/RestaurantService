@@ -77,7 +77,7 @@ export const EmployeesPageStore = signalStore(
 		);
 
 		return {
-			load,
+			_load: load,
 			_loadRestaurants: rxMethod<void>(
 				pipe(
 					switchMap(() =>
@@ -141,7 +141,7 @@ export const EmployeesPageStore = signalStore(
 		onInit(store): void {
 			store._loadRestaurants();
 			store._loadWorkstations();
-			store.load(store.request);
+			store._load(store.request);
 		},
 	}),
 );

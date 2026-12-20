@@ -10,7 +10,7 @@ import { DishListView } from '../model/dish/dish-list-view';
 import { MealFilters } from '../model/meal/meal-filters';
 import { MealInfo } from '../model/meal/meal-info';
 import { MealListView } from '../model/meal/meal-list-view';
-import { Order } from '../model/order/order';
+import { DishCheck } from '../model/order/dish-check';
 import { API_URL } from './api-url';
 
 @Service()
@@ -55,7 +55,7 @@ export class MealService {
 		return this.http.delete<void>(this.DELETE_MEAL + mealId, { context: errorsShownByPage() });
 	}
 
-	validateOrder(restaurantId: string | null, order: Order): Observable<void> {
+	validateOrder(restaurantId: string | null, order: DishCheck): Observable<void> {
 		return this.http.post<void>(this.VALIDATE_ORDER + restaurantId, order, { context: publicRequest() });
 	}
 }

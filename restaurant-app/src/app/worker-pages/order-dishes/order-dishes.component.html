@@ -1,4 +1,5 @@
-@let errs = errors();
+@let errs = store.errors();
+@let dishes = store.dishes();
 
 <hr class="mt-0 mb-2 mb-md-4" />
 <h5>Zamówienie</h5>
@@ -71,7 +72,7 @@
 					[attr.list]="listId()"
 				/>
 				<datalist [id]="listId()">
-					@for (dish of dishes(); track dish.id) {
+					@for (dish of dishes; track dish.id) {
 						<option [value]="dish.id">
 							{{ dish.name }}
 						</option>
