@@ -241,6 +241,22 @@ describe('Invoices page', () => {
 		expect(currentPage()).toBe('1');
 	});
 
+	it("shows the search's results, not an earlier page's answer that arrives after them", async () => {
+		const user = userEvent.setup();
+		const backend = await openInvoicesPage(25);
+		const pageTwo = backend
+			.on('POST', INVOICE_LIST)
+			.replyLater(200, { totalElements: 25, invoices: [anInvoiceShortInfo({ nr: 'FV/99/2025' })] });
+
+		await goToPage(user, backend, '2');
+		await search(user, backend);
+		pageTwo.release();
+		await backend.settled();
+
+		expect(screen.queryByRole('rowheader', { name: 'FV/12/2026' })).toBeInTheDocument();
+		expect(screen.queryByRole('rowheader', { name: 'FV/99/2025' })).not.toBeInTheDocument();
+	});
+
 	it('goes back to the first page on Reset', async () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage(25);

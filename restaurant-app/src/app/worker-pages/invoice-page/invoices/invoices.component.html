@@ -1,3 +1,6 @@
+@let list = store.list();
+@let page = store.page();
+@let restaurantChosen = store.restaurantChosen();
 <div id="invoicesContent" class="row m-0 py-3 px-2">
 	<div class="col-xl-6 pb-3">
 		<div class="bg-white p-2" style="border-radius: 10px">
@@ -58,9 +61,9 @@
 							<th scope="col">Opcje</th>
 						</tr>
 					</thead>
-					@if (invoiceList) {
+					@if (list) {
 						<tbody>
-							@for (invoice of invoiceList.invoices; track invoice) {
+							@for (invoice of list.invoices; track invoice) {
 								<tr>
 									<th scope="row">{{ invoice.nr }}</th>
 									<td>{{ invoice.date | date: 'longDate' : '+0000' : 'pl-PL' }}</td>
@@ -95,15 +98,15 @@
 						</tbody>
 					}
 				</table>
-				@if (invoiceList) {
+				@if (list) {
 					<div class="d-flex justify-content-center align-items-center">
 						<ngb-pagination
-							[collectionSize]="invoiceList.totalElements"
-							[(page)]="pageNr"
+							[collectionSize]="list.totalElements"
+							[page]="page"
 							[maxSize]="5"
 							[rotate]="true"
 							[boundaryLinks]="true"
-							(pageChange)="loadPage($event)"
+							(pageChange)="store.goToPage($event)"
 						/>
 					</div>
 				}
@@ -115,7 +118,7 @@
 		<app-invoice-form
 			id="invoiceInfo"
 			(closeInvoiceDetails)="closeInvoiceDetails()"
-			(saved)="getInvoiceList(filters)"
+			(saved)="store.reload()"
 			[invoiceNr]="selectedInvoiceNr"
 		/>
 	}

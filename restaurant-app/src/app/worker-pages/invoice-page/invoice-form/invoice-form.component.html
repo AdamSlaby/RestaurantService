@@ -1,3 +1,10 @@
+@let invoice = store.invoice();
+@let isNew = store.isNew();
+@let names = store.names();
+@let units = store.units();
+@let saving = store.saving();
+@let invoiceSaved = store.saved();
+@let errors = store.errors();
 <div class="pb-3">
 	<div class="bg-white p-2" style="border-radius: 10px">
 		<div class="d-flex justify-content-between align-items-center">
@@ -63,13 +70,13 @@
 							</div>
 						</div>
 
-						@if (invoiceInfo && invoiceInfo.restaurantInfo && _invoiceNr !== '') {
+						@if (invoice && invoice.restaurantInfo && !isNew) {
 							<div class="col-md-4 mb-2 mb-md-4">
 								<div class="form-group">
 									<span class="fw-bolder d-inline-block">Lokal</span>
 									<span class="form-control">
-										{{ invoiceInfo.restaurantInfo.city }}, ul
-										{{ invoiceInfo.restaurantInfo.street }}
+										{{ invoice.restaurantInfo.city }}, ul
+										{{ invoice.restaurantInfo.street }}
 									</span>
 								</div>
 							</div>
@@ -198,15 +205,15 @@
 					<app-invoice-party heading="Kupiec" party="kupca" prefix="buyer" [errors]="errors" />
 
 					<hr />
-					<app-invoice-goods [ingredients]="ingredients" [units]="units" [errors]="errors" />
+					<app-invoice-goods [ingredients]="names" [units]="units" [errors]="errors" />
 
 					<div class="form-group">
 						<div class="d-flex justify-content-center align-items-center">
-							<button class="btn btn-outline-grey" [disabled]="loading">Zapisz</button>
+							<button class="btn btn-outline-grey" [disabled]="saving">Zapisz</button>
 						</div>
 					</div>
 
-					@if (isSuccessful) {
+					@if (invoiceSaved) {
 						<div class="d-block alert-success mt-2">
 							<div class="d-grid text-center" style="font-size: 1.5rem">Dane zostały zaktualizowane</div>
 						</div>

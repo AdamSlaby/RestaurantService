@@ -1,149 +1,72 @@
-import { Component, Input, OnInit, ChangeDetectionStrategy, inject, output, ViewChild } from '@angular/core';
-import { UntypedFormBuilder, NgForm, Validators, ReactiveFormsModule } from '@angular/forms';
+import { Component, effect, inject, input, output, untracked, viewChild } from '@angular/core';
+import { FormBuilder, FormGroupDirective, Validators, ReactiveFormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faFileInvoice, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { NgbDateAdapter, NgbInputDatepicker } from '@ng-bootstrap/ng-bootstrap';
 
-import { Good } from 'src/app/model/invoice/good';
-import { Invoice } from 'src/app/model/invoice/invoice';
-import { IngredientService } from 'src/app/service/ingredient.service';
-import { InvoiceService } from 'src/app/service/invoice.service';
-import { UnitService } from 'src/app/service/unit.service';
-
 import { NgbDateToDateAdapter } from '../../../adapter/datepicker-date-adapter';
 import { GoodView } from '../../../model/invoice/good-view';
-import { InvoiceView } from '../../../model/invoice/invoice-view';
-import { Unit } from '../../../model/meal/unit';
 import { RegexPattern } from '../../../model/regex-pattern';
-import { SessionStore } from '../../../store/session.store';
-import { ErrorUtility } from '../../../utility/error-utility';
 import { InvoiceGoodsComponent } from '../invoice-goods/invoice-goods.component';
 import { InvoicePartyComponent } from '../invoice-party/invoice-party.component';
+import { InvoiceFormStore } from './invoice-form.store';
 
 @Component({
 	selector: 'app-invoice-form',
 	templateUrl: './invoice-form.component.html',
 	styleUrls: ['./invoice-form.component.scss'],
-	providers: [{ provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }],
-	changeDetection: ChangeDetectionStrategy.Eager,
+	providers: [InvoiceFormStore, { provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }],
 	imports: [FaIconComponent, ReactiveFormsModule, NgbInputDatepicker, InvoicePartyComponent, InvoiceGoodsComponent],
 })
-export class InvoiceFormComponent implements OnInit {
-	private session = inject(SessionStore);
-	private fb = inject(UntypedFormBuilder);
-	private invoiceService = inject(InvoiceService);
-	private ingredientService = inject(IngredientService);
-	private unitService = inject(UnitService);
+export class InvoiceFormComponent {
+	protected readonly store = inject(InvoiceFormStore);
+	private fb = inject(FormBuilder);
 
-	@ViewChild('form') form!: NgForm;
+	readonly form = viewChild<FormGroupDirective>('form');
+	readonly invoiceNr = input.required<string>();
 	readonly closeInvoiceDetails = output<void>();
 	readonly saved = output<void>();
 
-	@Input() set invoiceNr(value: string) {
-		this._invoiceNr = value;
-		this.errors = new Map<string, string>();
-		this.isSuccessful = false;
-		this.form?.resetForm();
-
-		if (value === '') {
-			this.ingredientService.getAllIngredientsMap().subscribe(
-				(data) => {
-					this.ingredients = new Map<number, string>();
-					Object.entries(data).forEach((value) => this.ingredients.set(Number.parseInt(value[0]), value[1]));
-				},
-				() => undefined,
-			);
-			this.invoiceForm.reset({ goods: [] });
-		} else {
-			this.invoiceService.getInvoice(value).subscribe(
-				(data) => {
-					if (this._invoiceNr !== value) {
-						return;
-					}
-
-					this.invoiceInfo = data;
-					this.invoiceInfo.date = new Date(this.invoiceInfo.date);
-					this.invoiceInfo.completionDate = new Date(this.invoiceInfo.completionDate);
-					this.ingredientService.getAllIngredientsMap().subscribe(
-						(data) => {
-							this.ingredients = new Map<number, string>();
-							Object.entries(data).forEach((value) =>
-								this.ingredients.set(Number.parseInt(value[0]), value[1]),
-							);
-							this.invoiceInfo.goods.forEach(
-								(el) => (el.ingredient = this.ingredients.get(el.ingredientId)),
-							);
-						},
-						() => undefined,
-					);
-
-					this.invoiceForm.patchValue({
-						nr: this.invoiceInfo.nr,
-						date: this.invoiceInfo.date,
-						sellerName: this.invoiceInfo.sellerName,
-						buyerName: this.invoiceInfo.buyerName,
-						sellerCity: this.invoiceInfo.sellerAddress.city,
-						sellerStreet: this.invoiceInfo.sellerAddress.street,
-						sellerHouseNr: this.invoiceInfo.sellerAddress.houseNr,
-						sellerFlatNr: this.invoiceInfo.sellerAddress.flatNr,
-						sellerPostcode: this.invoiceInfo.sellerAddress.postcode,
-						buyerCity: this.invoiceInfo.buyerAddress.city,
-						buyerStreet: this.invoiceInfo.buyerAddress.street,
-						buyerHouseNr: this.invoiceInfo.buyerAddress.houseNr,
-						buyerFlatNr: this.invoiceInfo.buyerAddress.flatNr,
-						buyerPostcode: this.invoiceInfo.buyerAddress.postcode,
-						sellerNip: this.invoiceInfo.sellerNip,
-						buyerNip: this.invoiceInfo.buyerNip,
-						completionDate: this.invoiceInfo.completionDate,
-						price: this.invoiceInfo.price,
-						goods: this.invoiceInfo.goods,
-					});
-				},
-				() => undefined,
-			);
-		}
-	}
-
 	faXmark = faXmark;
 	faFileInvoice = faFileInvoice;
-	_invoiceNr!: string;
-	invoiceInfo!: InvoiceView;
-	loading = false;
-	isSuccessful = false;
-	units!: Unit[];
-	ingredients!: Map<number, string>;
-	errors: Map<string, string> = new Map<string, string>();
+	/** The backend's messages that belong to no field, shown under the form. */
 	generalErrorKeys = ['invoiceNr', 'restaurantId', 'ingredientId'];
 	invoiceForm = this.fb.group({
-		nr: [null, [Validators.required, Validators.maxLength(20)]],
-		date: [null, [Validators.required]],
-		sellerName: [null, [Validators.required, Validators.maxLength(65)]],
-		buyerName: [null, [Validators.required, Validators.maxLength(65)]],
-		sellerCity: [null, [Validators.required, Validators.pattern(RegexPattern.CITY)]],
-		sellerStreet: [null, [Validators.required, Validators.pattern(RegexPattern.STREET)]],
-		sellerHouseNr: [null, [Validators.required, Validators.pattern(RegexPattern.HOUSE_NR)]],
-		sellerFlatNr: [null, [Validators.required, Validators.pattern(RegexPattern.FLAT_NR)]],
-		sellerPostcode: [null, [Validators.required, Validators.pattern(RegexPattern.POSTCODE)]],
-		buyerCity: [null, [Validators.required, Validators.pattern(RegexPattern.CITY)]],
-		buyerStreet: [null, [Validators.required, Validators.pattern(RegexPattern.STREET)]],
-		buyerHouseNr: [null, [Validators.required, Validators.pattern(RegexPattern.HOUSE_NR)]],
-		buyerFlatNr: [null, [Validators.required, Validators.pattern(RegexPattern.FLAT_NR)]],
-		buyerPostcode: [null, [Validators.required, Validators.pattern(RegexPattern.POSTCODE)]],
-		sellerNip: [null, [Validators.required, Validators.pattern(RegexPattern.NIP)]],
-		buyerNip: [null, [Validators.required, Validators.pattern(RegexPattern.NIP)]],
-		completionDate: [null, [Validators.required]],
-		price: [null, [Validators.required, Validators.min(0)]],
-		goods: [null, [Validators.required]],
+		nr: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(20)]),
+		date: this.fb.control<Date | null>(null, [Validators.required]),
+		sellerName: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(65)]),
+		buyerName: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(65)]),
+		sellerCity: this.fb.nonNullable.control('', [Validators.required, Validators.pattern(RegexPattern.CITY)]),
+		sellerStreet: this.fb.nonNullable.control('', [Validators.required, Validators.pattern(RegexPattern.STREET)]),
+		sellerHouseNr: this.fb.nonNullable.control('', [
+			Validators.required,
+			Validators.pattern(RegexPattern.HOUSE_NR),
+		]),
+		sellerFlatNr: this.fb.nonNullable.control('', [Validators.required, Validators.pattern(RegexPattern.FLAT_NR)]),
+		sellerPostcode: this.fb.nonNullable.control('', [
+			Validators.required,
+			Validators.pattern(RegexPattern.POSTCODE),
+		]),
+		buyerCity: this.fb.nonNullable.control('', [Validators.required, Validators.pattern(RegexPattern.CITY)]),
+		buyerStreet: this.fb.nonNullable.control('', [Validators.required, Validators.pattern(RegexPattern.STREET)]),
+		buyerHouseNr: this.fb.nonNullable.control('', [Validators.required, Validators.pattern(RegexPattern.HOUSE_NR)]),
+		buyerFlatNr: this.fb.nonNullable.control('', [Validators.required, Validators.pattern(RegexPattern.FLAT_NR)]),
+		buyerPostcode: this.fb.nonNullable.control('', [
+			Validators.required,
+			Validators.pattern(RegexPattern.POSTCODE),
+		]),
+		sellerNip: this.fb.nonNullable.control('', [Validators.required, Validators.pattern(RegexPattern.NIP)]),
+		buyerNip: this.fb.nonNullable.control('', [Validators.required, Validators.pattern(RegexPattern.NIP)]),
+		completionDate: this.fb.control<Date | null>(null, [Validators.required]),
+		price: this.fb.control<number | null>(null, [Validators.required, Validators.min(0)]),
+		goods: this.fb.control<GoodView[] | null>(null, [Validators.required]),
 	});
 
-	ngOnInit(): void {
-		this.unitService.getAllInvoiceUnits().subscribe(
-			(data) => {
-				this.units = data;
-			},
-			() => undefined,
-		);
+	constructor() {
+		this.store.show(this.invoiceNr);
+		this.emptyFormForShownInvoice();
+		this.fillFormWithLoadedInvoice();
 	}
 
 	get f() {
@@ -154,100 +77,71 @@ export class InvoiceFormComponent implements OnInit {
 		this.closeInvoiceDetails.emit();
 	}
 
-	onInvoiceFormSubmit() {
-		this.errors.clear();
+	async onInvoiceFormSubmit(): Promise<void> {
+		const { goods, ...draft } = this.invoiceForm.getRawValue();
+		const isNew = this.store.isNew();
 
-		const goods = this.mapGoodViewToGood();
+		if (await this.store.save(draft, goods ?? [])) {
+			if (isNew) {
+				this.form()?.resetForm();
+				this.invoiceForm.reset({ goods: [] });
+			}
 
-		if (this.errors.size > 0) {
-			return;
-		}
-
-		const newInvoice = this._invoiceNr === '';
-		const invoice: Invoice = {
-			nr: this.invoiceForm.get('nr')?.value,
-			restaurantId: newInvoice ? this.session.chosenRestaurant() : this.invoiceInfo.restaurantId,
-			date: this.invoiceForm.get('date')?.value,
-			buyerName: this.invoiceForm.get('buyerName')?.value,
-			sellerName: this.invoiceForm.get('sellerName')?.value,
-			buyerAddress: {
-				city: this.invoiceForm.get('buyerCity')?.value,
-				street: this.invoiceForm.get('buyerStreet')?.value,
-				houseNr: this.invoiceForm.get('buyerHouseNr')?.value,
-				flatNr: this.invoiceForm.get('buyerFlatNr')?.value,
-				postcode: this.invoiceForm.get('buyerPostcode')?.value,
-			},
-			sellerAddress: {
-				city: this.invoiceForm.get('sellerCity')?.value,
-				street: this.invoiceForm.get('sellerStreet')?.value,
-				houseNr: this.invoiceForm.get('sellerHouseNr')?.value,
-				flatNr: this.invoiceForm.get('sellerFlatNr')?.value,
-				postcode: this.invoiceForm.get('sellerPostcode')?.value,
-			},
-			buyerNip: this.invoiceForm.get('buyerNip')?.value,
-			sellerNip: this.invoiceForm.get('sellerNip')?.value,
-			completionDate: this.invoiceForm.get('completionDate')?.value,
-			price: this.invoiceForm.get('price')?.value,
-			goods: goods,
-		};
-
-		this.loading = true;
-
-		if (!newInvoice) {
-			this.invoiceService.updateInvoice(invoice, this._invoiceNr).subscribe(
-				() => {
-					this._invoiceNr = invoice.nr;
-					this.loading = false;
-					this.isSuccessful = true;
-					this.saved.emit();
-				},
-				(error) => {
-					this.errors = ErrorUtility.fieldErrors(error);
-					this.invoiceForm.markAsPristine();
-					this.loading = false;
-					this.isSuccessful = false;
-				},
-			);
+			this.saved.emit();
 		} else {
-			this.invoiceService.addInvoice(invoice).subscribe(
-				() => {
-					this.loading = false;
-					this.form.resetForm();
-					this.invoiceForm.reset({ goods: [] });
-					this.isSuccessful = true;
-					this.saved.emit();
-				},
-				(error) => {
-					this.errors = ErrorUtility.fieldErrors(error);
-					this.invoiceForm.markAsPristine();
-					this.loading = false;
-					this.isSuccessful = false;
-				},
-			);
+			this.invoiceForm.markAsPristine();
 		}
 	}
 
-	mapGoodViewToGood(): Good[] {
-		const goods = this.invoiceForm.get('goods')?.value as GoodView[];
+	private emptyFormForShownInvoice(): void {
+		effect(() => {
+			const isNew = this.store.isNew();
 
-		return goods.map((el, index) => {
-			const name = (el.ingredient ?? '').toString().trim();
-			const ingredient = [...(this.ingredients ?? [])].find((entry) => entry[1] === name);
+			this.store.shownNr();
+			untracked(() => {
+				const directive = this.form();
 
-			if (!ingredient) {
-				this.errors.set(`goods[${index}].ingredientId`, 'Nie znaleziono składnika o podanej nazwie.');
+				if (directive?.form) {
+					directive.resetForm();
+				}
+
+				if (isNew) {
+					this.invoiceForm.reset({ goods: [] });
+				}
+			});
+		});
+	}
+
+	private fillFormWithLoadedInvoice(): void {
+		effect(() => {
+			const invoice = this.store.invoice();
+			const goods = this.store.goods();
+
+			if (invoice && goods) {
+				untracked(() =>
+					this.invoiceForm.patchValue({
+						nr: invoice.nr,
+						date: invoice.date,
+						sellerName: invoice.sellerName,
+						buyerName: invoice.buyerName,
+						sellerCity: invoice.sellerAddress.city,
+						sellerStreet: invoice.sellerAddress.street,
+						sellerHouseNr: invoice.sellerAddress.houseNr,
+						sellerFlatNr: invoice.sellerAddress.flatNr,
+						sellerPostcode: invoice.sellerAddress.postcode,
+						buyerCity: invoice.buyerAddress.city,
+						buyerStreet: invoice.buyerAddress.street,
+						buyerHouseNr: invoice.buyerAddress.houseNr,
+						buyerFlatNr: invoice.buyerAddress.flatNr,
+						buyerPostcode: invoice.buyerAddress.postcode,
+						sellerNip: invoice.sellerNip,
+						buyerNip: invoice.buyerNip,
+						completionDate: invoice.completionDate,
+						price: invoice.price,
+						goods,
+					}),
+				);
 			}
-
-			return {
-				ingredientId: ingredient ? ingredient[0] : el.ingredientId,
-				quantity: el.quantity,
-				unitId: el.unitId,
-				unitNetPrice: el.unitNetPrice,
-				discount: el.discount,
-				netPrice: el.netPrice,
-				taxType: el.taxType,
-				taxPrice: el.taxPrice,
-			} as Good;
 		});
 	}
 }

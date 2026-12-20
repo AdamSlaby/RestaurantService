@@ -11,6 +11,22 @@ import { Unit } from '../../../model/meal/unit';
 
 const TAX_RATES: Record<string, number> = { A: 0.23, B: 0.08, C: 0.05, D: 0, E: 0 };
 
+/** An empty good, added at the end of the list. */
+function emptyGood(): GoodView {
+	return {
+		id: -1,
+		ingredientId: -1,
+		ingredient: '',
+		quantity: 0,
+		unitId: -1,
+		unitNetPrice: 0,
+		taxType: null,
+		taxPrice: 0,
+		netPrice: 0,
+		discount: 0,
+	};
+}
+
 /** The goods of the invoice form, kept in the parent form's `goods` control. */
 @Component({
 	selector: 'app-invoice-goods',
@@ -22,7 +38,7 @@ const TAX_RATES: Record<string, number> = { A: 0.23, B: 0.08, C: 0.05, D: 0, E: 
 export class InvoiceGoodsComponent {
 	protected readonly form = inject(FormGroupDirective);
 
-	readonly ingredients = input.required<Map<number, string>>();
+	readonly ingredients = input.required<Map<number, string> | null>();
 	readonly units = input.required<Unit[]>();
 	readonly errors = input.required<Map<string, string>>();
 
@@ -35,29 +51,15 @@ export class InvoiceGoodsComponent {
 	}
 
 	removeGoodFromInvoice(index: number) {
-		const goods = this.f['goods'].value;
+		const goods: GoodView[] = this.f['goods'].value;
 
-		goods.splice(index, 1);
-		this.f['goods'].setValue(goods);
+		this.f['goods'].setValue(goods.filter((_good, position) => position !== index));
 	}
 
 	addGoodToInvoice() {
-		const goods = this.f['goods'].value;
+		const goods: GoodView[] = this.f['goods'].value;
 
-		goods.push({
-			id: -1,
-			ingredientId: -1,
-			ingredient: '',
-			quantity: 0,
-			unitId: -1,
-			unit: null,
-			unitNetPrice: 0,
-			taxType: null,
-			taxPrice: 0,
-			netPrice: 0,
-			discount: 0,
-		} as GoodView);
-		this.f['goods'].setValue(goods);
+		this.f['goods'].setValue([...goods, emptyGood()]);
 	}
 
 	calculateTaxPrice(index: number) {

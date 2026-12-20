@@ -7,6 +7,6 @@ export interface Good {
 	unitNetPrice: number;
 	discount: number;
 	netPrice: number;
-	taxType: TaxType;
+	taxType: TaxType | null;
 	taxPrice: number;
 }
