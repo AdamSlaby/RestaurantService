@@ -1,21 +1,21 @@
 package pl.restaurant.restaurantservice.integration;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
-import pl.restaurant.restaurantservice.business.service.TableService;
+
 import pl.restaurant.restaurantservice.business.service.TableServiceImpl;
 import pl.restaurant.restaurantservice.data.entity.FoodTableEntity;
 import pl.restaurant.restaurantservice.data.repository.TableRepo;
 
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-
 @SpringBootTest
-@ActiveProfiles("integration")
+@ActiveProfiles("test")
 public class TableServiceTest {
     @Autowired
     TableServiceImpl tableService;

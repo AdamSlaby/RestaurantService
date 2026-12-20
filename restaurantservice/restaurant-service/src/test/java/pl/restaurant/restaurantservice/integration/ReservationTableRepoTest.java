@@ -1,25 +1,36 @@
 package pl.restaurant.restaurantservice.integration;
 
-import org.jeasy.random.EasyRandom;
-import org.jeasy.random.EasyRandomParameters;
-import org.jeasy.random.FieldPredicates;
-import jakarta.persistence.GeneratedValue;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
-import pl.restaurant.restaurantservice.data.entity.*;
-import pl.restaurant.restaurantservice.data.repository.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import org.jeasy.random.EasyRandom;
+import org.jeasy.random.EasyRandomParameters;
+import org.jeasy.random.FieldPredicates;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.test.context.ActiveProfiles;
+
+import jakarta.persistence.GeneratedValue;
+import pl.restaurant.restaurantservice.data.entity.FoodTableEntity;
+import pl.restaurant.restaurantservice.data.entity.ReservationEntity;
+import pl.restaurant.restaurantservice.data.entity.ReservationTableEntity;
+import pl.restaurant.restaurantservice.data.entity.RestaurantEntity;
+import pl.restaurant.restaurantservice.data.entity.RestaurantTableEntity;
+import pl.restaurant.restaurantservice.data.entity.RestaurantTableId;
+import pl.restaurant.restaurantservice.data.repository.ReservationRepo;
+import pl.restaurant.restaurantservice.data.repository.ReservationTableRepo;
+import pl.restaurant.restaurantservice.data.repository.RestaurantRepo;
+import pl.restaurant.restaurantservice.data.repository.RestaurantTableEntityRepo;
+import pl.restaurant.restaurantservice.data.repository.TableRepo;
 
 @DataJpaTest
+@ActiveProfiles("test")
 public class ReservationTableRepoTest {
     @Autowired
     ReservationTableRepo repo;

@@ -6,6 +6,14 @@ spring:
   jackson:
     deserialization:
       fail-on-null-for-primitives: false
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: restaurant
+  flyway:
+    default-schema: restaurant
   security:
     oauth2:
       resourceserver:
