@@ -17,6 +17,7 @@
     <modules>
         <module>file-storage</module>
         <module>time</module>
+        <module>test-database</module>
     </modules>
     <properties>
         <java.version>25</java.version>
