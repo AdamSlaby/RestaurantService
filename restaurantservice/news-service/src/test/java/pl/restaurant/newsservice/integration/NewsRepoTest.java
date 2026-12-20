@@ -9,6 +9,7 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.test.context.ActiveProfiles;
 import pl.restaurant.newsservice.api.response.NewsShortInfo;
 import pl.restaurant.newsservice.data.entity.NewsEntity;
 import pl.restaurant.newsservice.data.repository.NewsRepo;
@@ -19,6 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @DataJpaTest
+@ActiveProfiles("test")
 public class NewsRepoTest {
     @Autowired
     private NewsRepo newsRepo;

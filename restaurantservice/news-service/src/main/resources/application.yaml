@@ -6,6 +6,14 @@ spring:
   jackson:
     deserialization:
       fail-on-null-for-primitives: false
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: news
+  flyway:
+    default-schema: news
   mvc:
     static-path-pattern: /image/**
   servlet:
