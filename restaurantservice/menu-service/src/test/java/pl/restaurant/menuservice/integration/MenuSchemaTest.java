@@ -10,9 +10,11 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import pl.restaurant.menuservice.data.entity.MealEntity;
 import pl.restaurant.menuservice.data.entity.MenuEntity;
 import pl.restaurant.menuservice.data.entity.TypeEntity;
+import pl.restaurant.menuservice.data.entity.UnitEntity;
 import pl.restaurant.menuservice.data.repository.MealRepo;
 import pl.restaurant.menuservice.data.repository.MenuRepo;
 import pl.restaurant.menuservice.data.repository.TypeRepo;
+import pl.restaurant.menuservice.data.repository.UnitRepo;
 
 import java.math.BigDecimal;
 import java.util.HashSet;
@@ -40,6 +42,9 @@ class MenuSchemaTest {
     private TypeRepo typeRepo;
 
     @Autowired
+    private UnitRepo unitRepo;
+
+    @Autowired
     private MealRepo mealRepo;
 
     @Autowired
@@ -53,12 +58,28 @@ class MenuSchemaTest {
                 "menu_meal", "type", "unit");
         assertThat(jdbcTemplate.queryForList(
                 "select version from menu.flyway_schema_history where success and version is not null order by installed_rank",
-                String.class)).containsExactly("1");
+                String.class)).containsExactly("1", "2");
+    }
+
+    @Test
+    void theSeedHoldsTheUnitsAndMealTypesAndNewOnesGetTheNextId() {
+        assertThat(jdbcTemplate.queryForList("select unit_id || ' ' || name from menu.unit order by unit_id",
+                String.class)).containsExactly("1 kg", "2 dag", "3 g", "4 l", "5 ml");
+        assertThat(jdbcTemplate.queryForList("select type_id || ' ' || name from menu.type order by type_id",
+                String.class)).containsExactly("1 Zupy", "2 Dania główne", "3 Ryby", "4 Sałatki", "5 Desery",
+                "6 Napoje");
+        UnitEntity unit = unitRepo.save(UnitEntity.builder().name("szt").build());
+        TypeEntity type = typeRepo.save(TypeEntity.builder().name("Przystawki").build());
+
+        assertThat(unit.getUnitId()).isEqualTo(6);
+        assertThat(type.getTypeId()).isEqualTo(7);
+        unitRepo.delete(unit);
+        typeRepo.delete(type);
     }
 
     @Test
     void aMealOnAMenuIsStoredAndReadBack() {
-        TypeEntity type = typeRepo.save(TypeEntity.builder().name("Zupy").build());
+        TypeEntity type = typeRepo.findById(1).orElseThrow();
         MealEntity meal = MealEntity.builder().name("Pomidorowa").price(new BigDecimal("12.50"))
                 .imageKey("pomidorowa.jpg").isBest(false).type(type).build();
         MenuEntity menu = menuRepo.save(MenuEntity.builder().season("Zima").meals(new HashSet<>(Set.of(meal))).build());
@@ -70,6 +91,5 @@ class MenuSchemaTest {
                 mealId)).isEqualTo("12.50");
         menuRepo.deleteById(menu.getMenuId());
         mealRepo.deleteAll();
-        typeRepo.deleteAll();
     }
 }
