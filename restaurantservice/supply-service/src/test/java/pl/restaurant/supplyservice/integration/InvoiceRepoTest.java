@@ -9,6 +9,7 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.test.context.ActiveProfiles;
 import pl.restaurant.supplyservice.api.response.InvoiceShortInfo;
 import pl.restaurant.supplyservice.data.entity.InvoiceEntity;
 import pl.restaurant.supplyservice.data.repository.InvoiceRepo;
@@ -18,6 +19,7 @@ import java.time.LocalDate;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @DataJpaTest
+@ActiveProfiles("test")
 public class InvoiceRepoTest {
     @Autowired
     private InvoiceRepo invoiceRepo;

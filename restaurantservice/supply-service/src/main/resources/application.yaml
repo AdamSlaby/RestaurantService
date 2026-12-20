@@ -6,6 +6,14 @@ spring:
   jackson:
     deserialization:
       fail-on-null-for-primitives: false
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: supply
+  flyway:
+    default-schema: supply
   security:
     oauth2:
       resourceserver:
