@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -35,14 +36,11 @@ class RabbitmqListenerTest {
     }
 
     @Test
-    void aConfirmationThatCannotBeBuiltIsLoggedByTypeAndIdWithoutTheExceptionMessage(CapturedOutput output) throws Exception {
-        doThrow(new MessagingException("Invalid address jan@example.com")).when(mailSender)
-                .sendMail(anyString(), anyString(), anyString(), anyBoolean(), any(byte[].class));
+    void aConfirmationThatCannotBeBuiltFailsTheMessageSoItIsRetriedAndThenKept() throws Exception {
+        MessagingException failure = new MessagingException("Invalid address jan@example.com");
+        doThrow(failure).when(mailSender).sendMail(anyString(), anyString(), anyString(), anyBoolean(), any(byte[].class));
 
-        listener.receiveReservationMessage(reservation());
-
-        assertThat(output).contains("Reservation confirmation 7 could not be sent (jakarta.mail.MessagingException)")
-                .doesNotContain("jan@example.com", "Invalid address");
+        assertThatThrownBy(() -> listener.receiveReservationMessage(reservation())).isSameAs(failure);
     }
 
     private static ReservationEmailInfo reservation() {
