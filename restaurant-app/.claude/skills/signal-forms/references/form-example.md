@@ -37,8 +37,8 @@ export class BookingFormComponent {
 			requiredPattern(path.name, NAME_PATTERN, {
 				required: 'Imię jest wymagane',
 				invalid: 'Imię jest nieprawidłowe',
+				tooLong: { max: 32, message: 'Imię jest za długie. Może mieć maksymalnie 32 znaki' },
 			});
-			maxLength(path.name, 32);
 			required(path.email, { message: 'Email jest wymagany' });
 			email(path.email, { message: 'Email jest nieprawidłowy' });
 			apply(path.address, postalAddressSchema);
@@ -111,7 +111,9 @@ button `(click)="d.toggle()"`.
 
 ## Tests it has
 
-- each message: an empty submit shows the required ones, a wrong value the invalid one;
+- each message: an empty submit shows the required ones, a wrong value the invalid one, text
+  over a cap the too-long one;
+- text over a cap kept whole, not cut;
 - a message once an emptied field is left, none while it has the focus;
 - what the submit sends (the store's request body), and nothing for an invalid form;
 - a backend error under its field, an unknown one under the button, gone after an edit;

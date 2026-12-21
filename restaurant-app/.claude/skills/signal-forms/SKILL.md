@@ -50,14 +50,18 @@ store; see the `signal-stores` skill. The form holds what the user types.
   written per field, since the grammatical gender differs ("… jest wymagane", "… jest
   wymagana", "… jest wymagany"); never build them from the field's name.
 - Use the shared rules for what repeats: the required-and-pattern pair (one call with both
-  messages), not-blank (text of spaces counts as empty, as the backend's `@NotBlank`; the
+  messages, and the field's length cap with its own message where it has one, so text over
+  the cap shows only the too-long message), the length cap, not-blank (text of spaces counts as empty, as the backend's `@NotBlank`; the
   framework's `required` does not do that; it marks the field required as `required()`
   does), the PESEL check, a not-before-today date for ng-bootstrap date structs. Use the shared address schema for an address, through `apply(path.address, …)`.
-- A length cap is `maxLength(path, n)`, never a `maxlength` attribute: Angular refuses
-  constraint attributes next to `[formField]` (NG8022) and writes the native attribute
-  from the rule, so typing still stops at the limit.
+- A length cap is the shared length rule with the field's message ("… jest za długie. Może
+  mieć maksymalnie 32 znaki"): text over the cap stays as typed or pasted and shows the
+  message. Never `maxLength()` or a `maxlength` attribute: `maxLength()` writes the native
+  attribute, and the browser then cuts the text without a word (owner's choice: a message,
+  not a cut).
 - Number bounds are `min(path, n)` and `max(path, n)` in the schema, never `min` or `max`
-  attributes, for the same reason; Angular writes those attributes too.
+  attributes: Angular refuses constraint attributes next to `[formField]` (NG8022) and
+  writes them from the rules itself.
 - A rule of our own that means "must be filled in" publishes the required state
   (`metadata(path, REQUIRED, …)`), so the field carries the native `required` attribute as
   with `required()`.
@@ -212,7 +216,8 @@ the field. Hidden wins over the other two.
 - On failure it returns the store's errors through the shared server-error helper, with
   the form's own table from the backend's field names to its fields. The table is explicit
   and typed; a field name it lacks puts its message on the form as a whole. Signal forms
-  drop a server error once its field is edited.
+  drop a server error once its field is edited. Until then the form is invalid, so a send
+  with the rejected field unchanged only moves the focus to it.
 - `onInvalid` moves the focus to the first field with an error.
 
 ## Controls
