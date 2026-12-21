@@ -13,6 +13,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
+import pl.restaurant.logging.ClientLoggingPolicy;
 import pl.restaurant.logging.PayloadLoggingPolicy;
 import pl.restaurant.logging.ThrowSite;
 import pl.restaurant.logging.client.PayloadLoggingInterceptor;
@@ -66,8 +67,8 @@ public class LoggingAutoConfiguration {
         @Bean
         @ConditionalOnMissingBean
         PayloadLoggingInterceptor payloadLoggingInterceptor(PayloadMasker masker, PayloadLoggingPolicy policy,
-                ThrowSite throwSite) {
-            return new PayloadLoggingInterceptor(masker, policy, throwSite);
+                ThrowSite throwSite, ClientLoggingPolicy clientPolicy) {
+            return new PayloadLoggingInterceptor(masker, policy, throwSite, clientPolicy);
         }
 
         @Bean

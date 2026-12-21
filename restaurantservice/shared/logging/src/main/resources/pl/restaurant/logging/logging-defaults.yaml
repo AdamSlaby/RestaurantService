@@ -9,6 +9,8 @@ app:
   logging:
     payload-max-length: 8192
     response-payloads: false
+    skipped-client-paths:
+      - /eureka/**
     masked-fields:
       - pesel
       - accountNr

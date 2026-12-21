@@ -9,7 +9,11 @@ import org.springframework.http.MediaType;
 import org.springframework.http.client.ClientHttpRequestExecution;
 import org.springframework.http.client.ClientHttpRequestInterceptor;
 import org.springframework.http.client.ClientHttpResponse;
+import org.springframework.http.server.PathContainer;
+import org.springframework.web.util.pattern.PathPattern;
+import org.springframework.web.util.pattern.PathPatternParser;
 import pl.restaurant.logging.BoundaryLog;
+import pl.restaurant.logging.ClientLoggingPolicy;
 import pl.restaurant.logging.PayloadLoggingPolicy;
 import pl.restaurant.logging.ThrowSite;
 import pl.restaurant.logging.masking.PayloadMasker;
@@ -18,6 +22,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
+import java.util.List;
 
 public class PayloadLoggingInterceptor implements ClientHttpRequestInterceptor {
     private static final Logger log = LoggerFactory.getLogger("pl.restaurant.logging.client");
@@ -25,16 +30,22 @@ public class PayloadLoggingInterceptor implements ClientHttpRequestInterceptor {
     private final PayloadMasker masker;
     private final PayloadLoggingPolicy policy;
     private final ThrowSite throwSite;
+    private final List<PathPattern> skippedPaths;
 
-    public PayloadLoggingInterceptor(PayloadMasker masker, PayloadLoggingPolicy policy, ThrowSite throwSite) {
+    public PayloadLoggingInterceptor(PayloadMasker masker, PayloadLoggingPolicy policy, ThrowSite throwSite,
+                                     ClientLoggingPolicy clientPolicy) {
         this.masker = masker;
         this.policy = policy;
         this.throwSite = throwSite;
+        this.skippedPaths = clientPolicy.skippedClientPaths().stream().map(PathPatternParser.defaultInstance::parse).toList();
     }
 
     @Override
     public ClientHttpResponse intercept(HttpRequest request, byte[] body, ClientHttpRequestExecution execution)
             throws IOException {
+        if (skipped(request.getURI())) {
+            return execution.execute(request, body);
+        }
         long start = System.nanoTime();
         String target = withoutQuery(request.getURI());
         String requestPayload = request.getAttributes().get(MaskingBodyConverter.MASKED_BODY) instanceof String masked
@@ -71,6 +82,11 @@ public class PayloadLoggingInterceptor implements ClientHttpRequestInterceptor {
                 .field("method", request.getMethod().name())
                 .field("target", target)
                 .field("durationMs", durationMs);
+    }
+
+    private boolean skipped(URI uri) {
+        PathContainer path = PathContainer.parsePath(uri.getRawPath() == null ? "/" : uri.getRawPath());
+        return skippedPaths.stream().anyMatch(pattern -> pattern.matches(path));
     }
 
     private static String withoutQuery(URI uri) {

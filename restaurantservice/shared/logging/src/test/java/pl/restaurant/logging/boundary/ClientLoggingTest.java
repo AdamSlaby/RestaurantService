@@ -45,6 +45,20 @@ class ClientLoggingTest {
                 .doesNotContain("jan@example.com");
     }
 
+    @Test
+    void callsToTheServiceRegistryAreNotLoggedButOtherCallsAre(CapturedOutput output) {
+        MockRestServiceServer server = MockRestServiceServer.bindTo(restClientBuilder).build();
+        RestClient client = restClientBuilder.build();
+        server.expect(requestTo("http://localhost:8761/eureka/apps/")).andRespond(withSuccess("{\"applications\":{}}", MediaType.APPLICATION_JSON));
+        server.expect(requestTo(ORDERS_URL)).andRespond(withSuccess("{\"orderId\":\"ABC123\"}", MediaType.APPLICATION_JSON));
+
+        client.get().uri("http://localhost:8761/eureka/apps/").retrieve().body(String.class);
+        client.get().uri(ORDERS_URL).retrieve().body(String.class);
+
+        server.verify();
+        assertThat(output).doesNotContain("/eureka/apps").contains("Call GET " + ORDERS_URL + " -> 200 in ");
+    }
+
     record Buyer(String name, @Sensitive String email) {
     }
 

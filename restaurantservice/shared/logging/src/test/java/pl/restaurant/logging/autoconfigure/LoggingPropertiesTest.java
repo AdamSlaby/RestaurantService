@@ -32,6 +32,7 @@ class LoggingPropertiesTest {
         assertThat(properties.fieldsToMask()).doesNotContain("name", "surname", "email");
         assertThat(properties.payloadMaxLength()).isEqualTo(100);
         assertThat(properties.responsePayloads()).isFalse();
+        assertThat(properties.skippedClientPaths()).containsExactly("/eureka/**");
     }
 
     @Test
