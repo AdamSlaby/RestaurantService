@@ -37,7 +37,9 @@ public class PayloadLoggingInterceptor implements ClientHttpRequestInterceptor {
             throws IOException {
         long start = System.nanoTime();
         String target = withoutQuery(request.getURI());
-        String requestPayload = masker.maskBody(body, contentType(request.getHeaders()));
+        String requestPayload = request.getAttributes().get(MaskingBodyConverter.MASKED_BODY) instanceof String masked
+                ? masked
+                : masker.maskBody(body, contentType(request.getHeaders()));
         ClientHttpResponse response;
         try {
             response = execution.execute(request, body);

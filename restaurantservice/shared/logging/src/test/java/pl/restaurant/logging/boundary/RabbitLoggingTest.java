@@ -7,6 +7,8 @@ import org.springframework.amqp.core.MessageProperties;
 import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.amqp.support.converter.JacksonJsonMessageConverter;
+import org.springframework.amqp.support.converter.MessageConverter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
@@ -16,6 +18,7 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
 import org.testcontainers.rabbitmq.RabbitMQContainer;
+import pl.restaurant.logging.Sensitive;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -28,6 +31,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @ExtendWith(OutputCaptureExtension.class)
 class RabbitLoggingTest {
     private static final String QUEUE = "logging-test";
+    private static final String GUEST_QUEUE = "logging-guests";
 
     @Autowired
     private RabbitTemplate rabbitTemplate;
@@ -46,6 +50,17 @@ class RabbitLoggingTest {
                         + "pl.restaurant.logging.boundary.RabbitLoggingTest$Listener.handle(RabbitLoggingTest.java:")
                 .contains("payload {\"orderId\":12,\"pesel\":\"***\"}")
                 .doesNotContain("Jan Kowalski", "06222157267", "ListenerExecutionFailedException", "Execution of Rabbit message listener failed");
+    }
+
+    @Test
+    void aConvertedMessageIsMaskedAsTheListenersTypeSoSensitiveFieldsAreHidden(CapturedOutput output) throws InterruptedException {
+        rabbitTemplate.convertAndSend(GUEST_QUEUE, new Guest("Jan", "jan@example.com"));
+
+        waitFor(output, "Message from " + GUEST_QUEUE + " handled");
+
+        assertThat(output).contains("Message from " + GUEST_QUEUE + " handled in ")
+                .contains("payload {\"name\":\"Jan\",\"email\":\"***\"}")
+                .doesNotContain("jan@example.com");
     }
 
     private static void waitFor(CapturedOutput output, String text) throws InterruptedException {
@@ -70,6 +85,16 @@ class RabbitLoggingTest {
         }
 
         @Bean
+        Queue guestQueue() {
+            return new Queue(GUEST_QUEUE);
+        }
+
+        @Bean
+        MessageConverter messageConverter() {
+            return new JacksonJsonMessageConverter();
+        }
+
+        @Bean
         Listener listener() {
             return new Listener();
         }
@@ -80,5 +105,12 @@ class RabbitLoggingTest {
         void handle(Message message) {
             throw new IllegalStateException("Jan Kowalski, jan@example.com");
         }
+
+        @RabbitListener(queues = GUEST_QUEUE)
+        void welcome(Guest guest) {
+        }
+    }
+
+    record Guest(String name, @Sensitive String email) {
     }
 }

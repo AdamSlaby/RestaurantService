@@ -5,7 +5,9 @@ import pl.restaurant.logging.PayloadLoggingPolicy;
 import pl.restaurant.logging.Sensitive;
 
 import java.time.Instant;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -45,6 +47,17 @@ class PayloadMaskerTest {
     @Test
     void anAnnotationOnAFieldMasksThePropertyReadThroughItsGetter() {
         assertThat(masker.mask(new Employee())).isEqualTo("{\"surname\":\"Kowalski\",\"phoneNr\":\"***\"}");
+    }
+
+    @Test
+    void aMapIsMaskedByKeyAtEveryDepth() {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("grant_type", List.of("password"));
+        body.put("password", List.of("s3cret"));
+        body.put("customer", Map.of("pesel", "06222157267"));
+
+        assertThat(masker.mask(body))
+                .isEqualTo("{\"grant_type\":[\"password\"],\"password\":\"***\",\"customer\":{\"pesel\":\"***\"}}");
     }
 
     @Test

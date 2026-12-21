@@ -72,7 +72,12 @@ final class LoggingMessageListener implements ChannelAwareMessageListener {
                 .field("queue", properties.getConsumerQueue())
                 .field("outcome", outcome.startsWith("failed") ? "failed" : outcome)
                 .field("durationMs", durationMs)
-                .payload("payload", masker.maskBody(message.getBody(), properties.getContentType()));
+                .payload("payload", payload(message));
+    }
+
+    private String payload(Message message) {
+        String converted = ConvertedPayloads.take(message);
+        return converted != null ? converted : masker.maskBody(message.getBody(), message.getMessageProperties().getContentType());
     }
 
     @FunctionalInterface

@@ -1,6 +1,7 @@
 package pl.restaurant.logging.autoconfigure;
 
 import org.springframework.beans.factory.BeanFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigurationPackages;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
@@ -10,14 +11,18 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.boot.restclient.RestClientCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import pl.restaurant.logging.PayloadLoggingPolicy;
 import pl.restaurant.logging.ThrowSite;
 import pl.restaurant.logging.client.PayloadLoggingInterceptor;
+import pl.restaurant.logging.client.PayloadLoggingRestClientCustomizer;
 import pl.restaurant.logging.feign.PayloadFeignLogger;
 import pl.restaurant.logging.http.PayloadCapturingAdvice;
 import pl.restaurant.logging.http.RequestLoggingFilter;
 import pl.restaurant.logging.masking.PayloadMasker;
 import pl.restaurant.logging.rabbit.LoggingContainerCustomizer;
+import pl.restaurant.logging.rabbit.MessageConverterMaskingPostProcessor;
 
 import java.util.List;
 
@@ -66,8 +71,9 @@ public class LoggingAutoConfiguration {
         }
 
         @Bean
-        RestClientCustomizer payloadLoggingRestClientCustomizer(PayloadLoggingInterceptor interceptor) {
-            return builder -> builder.requestInterceptor(interceptor);
+        @Order(Ordered.LOWEST_PRECEDENCE)
+        RestClientCustomizer payloadLoggingRestClientCustomizer(PayloadLoggingInterceptor interceptor, PayloadMasker masker) {
+            return new PayloadLoggingRestClientCustomizer(interceptor, masker);
         }
     }
 
@@ -94,6 +100,11 @@ public class LoggingAutoConfiguration {
         @ConditionalOnMissingBean
         LoggingContainerCustomizer loggingContainerCustomizer(PayloadMasker masker, ThrowSite throwSite) {
             return new LoggingContainerCustomizer(masker, throwSite);
+        }
+
+        @Bean
+        static MessageConverterMaskingPostProcessor messageConverterMaskingPostProcessor(ObjectProvider<PayloadMasker> masker) {
+            return new MessageConverterMaskingPostProcessor(masker);
         }
     }
 }

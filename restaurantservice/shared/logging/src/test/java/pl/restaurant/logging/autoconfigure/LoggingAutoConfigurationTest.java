@@ -1,6 +1,8 @@
 package pl.restaurant.logging.autoconfigure;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.amqp.support.converter.JacksonJsonMessageConverter;
+import org.springframework.amqp.support.converter.MessageConverter;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.restclient.RestClientCustomizer;
 import org.springframework.boot.test.context.FilteredClassLoader;
@@ -13,6 +15,7 @@ import pl.restaurant.logging.http.PayloadCapturingAdvice;
 import pl.restaurant.logging.http.RequestLoggingFilter;
 import pl.restaurant.logging.masking.PayloadMasker;
 import pl.restaurant.logging.rabbit.LoggingContainerCustomizer;
+import pl.restaurant.logging.rabbit.MaskingMessageConverter;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -50,6 +53,15 @@ class LoggingAutoConfigurationTest {
                     assertThat(context).doesNotHaveBean("payloadFeignLogger");
                     assertThat(context).doesNotHaveBean(LoggingContainerCustomizer.class);
                 });
+    }
+
+    @Test
+    void aServicesMessageConverterIsWrappedSoConvertedMessagesAreMasked() {
+        new ApplicationContextRunner()
+                .withConfiguration(AutoConfigurations.of(LoggingAutoConfiguration.class))
+                .withPropertyValues(SETTINGS)
+                .withBean(MessageConverter.class, JacksonJsonMessageConverter::new)
+                .run(context -> assertThat(context.getBean(MessageConverter.class)).isInstanceOf(MaskingMessageConverter.class));
     }
 
     @Test

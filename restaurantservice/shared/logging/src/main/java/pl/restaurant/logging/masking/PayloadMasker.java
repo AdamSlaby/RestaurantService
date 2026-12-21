@@ -35,7 +35,9 @@ public final class PayloadMasker {
             return "null";
         }
         try {
-            return truncate(mapper.writeValueAsString(value));
+            JsonNode tree = mapper.valueToTree(value);
+            maskTree(tree);
+            return truncate(mapper.writeValueAsString(tree));
         } catch (JacksonException ex) {
             return "[" + value.getClass().getSimpleName() + " not serializable]";
         }
