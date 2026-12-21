@@ -8,6 +8,15 @@ spring:
     password: ${SUPPLY_DB_PASSWORD}
     hikari:
       maximum-pool-size: 5
-  jpa:
-    show-sql: true
+
+logging:
+  structured:
+    format:
+      console: ""
+  level:
+    org.hibernate.SQL: debug
+
+app:
+  logging:
+    response-payloads: true
 
