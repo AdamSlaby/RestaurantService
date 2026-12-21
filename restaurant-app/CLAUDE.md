@@ -18,6 +18,13 @@ a shared store, an effect, switching a component to OnPush), use the `signal-sto
 skill in `.claude/skills/signal-stores`. It holds the approved store shapes and the rules
 of what goes into a store and what stays in the component.
 
+## Forms
+
+For any work on a form (a field, a validation rule or message, backend validation errors,
+a datepicker, timepicker or select, moving a form to signal forms), use the `signal-forms`
+skill in `.claude/skills/signal-forms`. It holds the approved form shape and what a
+form's tests and migration report must cover.
+
 ## Effects
 
 Each `effect()` lives in its own private method named for what it keeps in step with
