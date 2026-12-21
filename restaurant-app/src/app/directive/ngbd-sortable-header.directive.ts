@@ -32,7 +32,7 @@ export class NgbdSortableHeaderDirective {
 		}
 	}
 
-	protected rotate() {
+	protected rotate(): void {
 		this.direction = this.changeDirection();
 		this.sort.emit({ column: this.sortable(), direction: this.direction });
 	}

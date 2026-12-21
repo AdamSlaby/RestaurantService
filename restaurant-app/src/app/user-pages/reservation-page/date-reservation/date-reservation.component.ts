@@ -32,7 +32,7 @@ export class DateReservationComponent implements AfterViewInit {
 	protected guestsNumberArray = Array.from({ length: 8 }, (_, i) => i + 1);
 	protected guestsGroupNumberArray = Array.from({ length: 20 }, (_, i) => i + 10);
 
-	public ngAfterViewInit() {
+	public ngAfterViewInit(): void {
 		this.route.fragment.subscribe((fragment) => {
 			const element = document.querySelector('#' + fragment);
 
@@ -42,7 +42,7 @@ export class DateReservationComponent implements AfterViewInit {
 		});
 	}
 
-	protected hourClick(hour: AvailableHour) {
+	protected hourClick(hour: AvailableHour): void {
 		this.store.chooseHour(hour);
 		this.router.navigate(['/reservation/customer'], { fragment: 'customerForm' });
 	}

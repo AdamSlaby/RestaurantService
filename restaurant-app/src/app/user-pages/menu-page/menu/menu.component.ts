@@ -26,7 +26,7 @@ export class MenuComponent implements AfterViewInit {
 	protected beverageImg = 'assets/beverage-picture.jpg';
 	protected readonly activeFragment = signal<string | null>(null);
 
-	public ngAfterViewInit() {
+	public ngAfterViewInit(): void {
 		this.route.fragment.subscribe((fragment) => {
 			const element = document.querySelector('#' + fragment);
 
@@ -39,7 +39,7 @@ export class MenuComponent implements AfterViewInit {
 		});
 	}
 
-	private isSectionActive(fragment: string) {
+	private isSectionActive(fragment: string): void {
 		const image = document.getElementById(fragment);
 		const content = document.getElementById(fragment + 'Content');
 
@@ -53,7 +53,7 @@ export class MenuComponent implements AfterViewInit {
 		}
 	}
 
-	protected onScroll() {
+	protected onScroll(): void {
 		const images: HTMLElement[] = [];
 		const links: HTMLElement[] = [];
 		const imagesDivIds = ['soup', 'main-dish', 'fish', 'salad', 'dessert', 'beverage'];
@@ -106,7 +106,7 @@ export class MenuComponent implements AfterViewInit {
 		return topImageBorder < topLinkBorder && bottomImageBorder > bottomLinkBorder;
 	}
 
-	protected scrollToSection(section: string) {
+	protected scrollToSection(section: string): void {
 		const element = document.getElementById(section);
 
 		if (element) {

@@ -118,7 +118,7 @@ export class EmployeeScheduleComponent {
 		return this.scheduleForm.controls;
 	}
 
-	private openNewShift() {
+	private openNewShift(): void {
 		this.editScheduleId.set(undefined);
 		this.scheduleForm.reset({ startShiftDate: null, startShiftTime: null, endShiftTime: null });
 		this.openShiftDialog();
@@ -146,11 +146,11 @@ export class EmployeeScheduleComponent {
 		}
 	}
 
-	private removeEvent(htmlElement: Element) {
+	private removeEvent(htmlElement: Element): void {
 		void this.store.remove(htmlElement.id.split('-')[1]);
 	}
 
-	private editEvent(htmlElement: Element) {
+	private editEvent(htmlElement: Element): void {
 		const id = htmlElement.id.split('-')[1];
 		const shift = this.store.shifts().find((candidate) => candidate.id.toString() === id);
 
@@ -172,7 +172,7 @@ export class EmployeeScheduleComponent {
 		this.openShiftDialog();
 	}
 
-	private openShiftDialog() {
+	private openShiftDialog(): void {
 		this.store.clearErrors();
 		this.modalService.open(this.eventForm(), {});
 	}

@@ -92,7 +92,7 @@ export class FakeBackend {
 
 		return {
 			reply: (status, body) => this.replies.set(requestKey, { status, body }),
-			replyLater: (status, body) => {
+			replyLater: (status, body): { release: () => void } => {
 				let release = (): void => undefined;
 				const released = new Promise<void>((resolve) => (release = resolve));
 

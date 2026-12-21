@@ -55,11 +55,11 @@ export class NewsPageComponent {
 	protected selectedNewsId!: number;
 	protected showNewsDetails = false;
 
-	private open(content: TemplateRef<unknown>) {
+	private open(content: TemplateRef<unknown>): void {
 		this.modalService.open(content, {});
 	}
 
-	protected filterNews() {
+	protected filterNews(): void {
 		this.store.search({
 			newsId: this.chosenNewsId,
 			employeeId: this.chosenEmployeeId,
@@ -68,7 +68,7 @@ export class NewsPageComponent {
 		});
 	}
 
-	protected resetFilters() {
+	protected resetFilters(): void {
 		this.chosenNewsId = null;
 		this.chosenEmployeeId = null;
 		this.chosenTitle = null;
@@ -77,14 +77,14 @@ export class NewsPageComponent {
 		this.store.reset();
 	}
 
-	protected onSort($event: SortEvent) {
+	protected onSort($event: SortEvent): void {
 		this.headers()
 			.filter((header) => header.sortable() !== $event.column)
 			.forEach((header) => (header.direction = SortDirection.EMPTY));
 		this.store.sortBy($event);
 	}
 
-	protected editNews(id: number) {
+	protected editNews(id: number): void {
 		this.selectedNewsId = id;
 		this.showNewsDetails = true;
 		setTimeout(() => {
@@ -92,19 +92,19 @@ export class NewsPageComponent {
 		}, 1);
 	}
 
-	protected async removeNews(modal: NgbActiveModal) {
+	protected async removeNews(modal: NgbActiveModal): Promise<void> {
 		if (await this.store.remove(this.selectedNewsId)) {
 			modal.close();
 		}
 	}
 
-	protected openRemoveModal(id: number, removeNewsForm: TemplateRef<unknown>) {
+	protected openRemoveModal(id: number, removeNewsForm: TemplateRef<unknown>): void {
 		this.selectedNewsId = id;
 		this.store.clearRemoveError();
 		this.open(removeNewsForm);
 	}
 
-	protected createNews() {
+	protected createNews(): void {
 		this.selectedNewsId = -1;
 		this.showNewsDetails = true;
 		setTimeout(() => {
@@ -112,7 +112,7 @@ export class NewsPageComponent {
 		}, 1);
 	}
 
-	protected closeNewsDetails() {
+	protected closeNewsDetails(): void {
 		this.showNewsDetails = false;
 	}
 }

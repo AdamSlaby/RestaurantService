@@ -41,7 +41,7 @@ export class NewsFormComponent {
 		return this.newsForm.controls;
 	}
 
-	protected async onNewsFormSubmit() {
+	protected async onNewsFormSubmit(): Promise<void> {
 		const isNew = this.store.isNew();
 
 		if (!(await this.store.save(this.newsForm.getRawValue()))) {
@@ -64,11 +64,11 @@ export class NewsFormComponent {
 		this.saved.emit();
 	}
 
-	protected closeComponent() {
+	protected closeComponent(): void {
 		this.closeNewsDetails.emit();
 	}
 
-	protected uploadPhoto($event: Event) {
+	protected uploadPhoto($event: Event): void {
 		const file = $event.target instanceof HTMLInputElement ? $event.target.files?.[0] : undefined;
 
 		if (file) {
@@ -78,7 +78,7 @@ export class NewsFormComponent {
 
 			const reader = new FileReader();
 
-			reader.onload = () => {
+			reader.onload = (): void => {
 				this.imageUrl.set(typeof reader.result === 'string' ? reader.result : null);
 			};
 			reader.readAsDataURL(file);

@@ -43,16 +43,16 @@ export class OrderFoodComponent {
 	protected faMagnifyingGlass = faMagnifyingGlass;
 	protected faXmark = faXmark;
 
-	protected onSearchClick() {
+	protected onSearchClick(): void {
 		this.showSearchInput.set(true);
 	}
 
-	protected onCloseClick() {
+	protected onCloseClick(): void {
 		this.showSearchInput.set(false);
 		this.store.clearSearch();
 	}
 
-	protected search() {
+	protected search(): void {
 		this.store.search(this.searchPhrase);
 	}
 }

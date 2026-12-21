@@ -39,7 +39,7 @@ export class OrderComponent implements OnInit, OnDestroy {
 		this.closeDialogsOnNavigation.unsubscribe();
 	}
 
-	protected open(content: TemplateRef<unknown>) {
+	protected open(content: TemplateRef<unknown>): void {
 		this.modalService.open(content, { ariaLabelledBy: 'modal-basic-title' });
 	}
 }

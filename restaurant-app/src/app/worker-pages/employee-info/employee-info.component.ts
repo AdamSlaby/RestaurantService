@@ -83,7 +83,7 @@ export class EmployeeInfoComponent {
 		}
 	}
 
-	protected closeComponent() {
+	protected closeComponent(): void {
 		this.closeEmployeeDetails.emit();
 	}
 

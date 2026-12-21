@@ -92,7 +92,7 @@ export class MealFormComponent implements OnInit {
 		}
 	}
 
-	protected uploadPhoto($event: Event) {
+	protected uploadPhoto($event: Event): void {
 		const file = $event.target instanceof HTMLInputElement ? $event.target.files?.[0] : undefined;
 
 		if (file) {
@@ -100,7 +100,7 @@ export class MealFormComponent implements OnInit {
 
 			const reader = new FileReader();
 
-			reader.onload = () => {
+			reader.onload = (): void => {
 				this.imageUrl.set(typeof reader.result === 'string' ? reader.result : null);
 			};
 			reader.readAsDataURL(file);
@@ -109,18 +109,18 @@ export class MealFormComponent implements OnInit {
 		}
 	}
 
-	protected addMealIngredient() {
+	protected addMealIngredient(): void {
 		this.newIngredients.update((ingredients) => [
 			...ingredients,
 			{ id: -1, name: '', amount: null, unit: this.units()[0] },
 		]);
 	}
 
-	protected removeIngredient(ingredient: IngredientView) {
+	protected removeIngredient(ingredient: IngredientView): void {
 		this.newIngredients.update((ingredients) => ingredients.filter((candidate) => candidate !== ingredient));
 	}
 
-	protected removeExistingIngredient(ingredient: IngredientView) {
+	protected removeExistingIngredient(ingredient: IngredientView): void {
 		this.existingIngredients.update((ingredients) => ingredients.filter((candidate) => candidate !== ingredient));
 	}
 }

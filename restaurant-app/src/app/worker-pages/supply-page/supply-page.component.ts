@@ -37,13 +37,13 @@ export class SupplyPageComponent {
 		return this.supplyForm.controls;
 	}
 
-	protected open(content: TemplateRef<unknown>) {
+	protected open(content: TemplateRef<unknown>): void {
 		this.supplyForm.reset();
 		this.store.startNew();
 		this.modalService.open(content, {});
 	}
 
-	protected changeRow(supply: SupplyChange, change: Partial<RowDraft>) {
+	protected changeRow(supply: SupplyChange, change: Partial<RowDraft>): void {
 		const drafts = new Map(this.rowDrafts());
 
 		drafts.set(supply.ingredientId, { ...this.rowOf(supply), ...change });
@@ -51,7 +51,7 @@ export class SupplyPageComponent {
 		this.store.clearSaveMark();
 	}
 
-	protected saveSupplyState(supply: SupplyChange) {
+	protected saveSupplyState(supply: SupplyChange): void {
 		void this.store.save({ ...supply, ...this.rowOf(supply) });
 	}
 

@@ -67,13 +67,13 @@ export class RestaurantComponent {
 		}
 	}
 
-	protected changeHour(index: number, change: Partial<RestaurantOpeningHour>) {
+	protected changeHour(index: number, change: Partial<RestaurantOpeningHour>): void {
 		this.openingHours.update((hours) =>
 			(hours ?? []).map((hour, position) => (position === index ? { ...hour, ...change } : hour)),
 		);
 	}
 
-	protected removeTable(tableId: number) {
+	protected removeTable(tableId: number): void {
 		void this.store.removeTable(tableId);
 	}
 
@@ -83,12 +83,12 @@ export class RestaurantComponent {
 		}
 	}
 
-	protected addNewRestaurant() {
+	protected addNewRestaurant(): void {
 		this.store.startNew();
 		this.emptyForm();
 	}
 
-	protected editRestaurantData() {
+	protected editRestaurantData(): void {
 		this.store.editOwn();
 		this.fill(this.store.restaurant());
 	}

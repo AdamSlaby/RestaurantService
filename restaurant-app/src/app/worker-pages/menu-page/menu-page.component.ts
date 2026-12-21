@@ -50,33 +50,33 @@ export class MenuPageComponent {
 	/** The type names as typed in the type dialog, by type id, until they are saved. */
 	protected readonly typeDrafts = signal<ReadonlyMap<number, string>>(new Map());
 
-	private open(content: TemplateRef<unknown>) {
+	private open(content: TemplateRef<unknown>): void {
 		this.modalService.open(content, {});
 	}
 
-	protected filterMeals() {
+	protected filterMeals(): void {
 		this.store.search({ mealName: this.chosenMeal, typeId: this.chosenType });
 	}
 
-	protected resetFilters() {
+	protected resetFilters(): void {
 		this.chosenType = null;
 		this.chosenMeal = null;
 		this.headers().forEach((header) => (header.direction = SortDirection.EMPTY));
 		this.store.reset();
 	}
 
-	protected addMeal(modal: TemplateRef<unknown>) {
+	protected addMeal(modal: TemplateRef<unknown>): void {
 		this.chosenMealId = -1;
 		this.store.newMeal();
 		this.open(modal);
 	}
 
-	protected addMealType(modal: TemplateRef<unknown>) {
+	protected addMealType(modal: TemplateRef<unknown>): void {
 		this.typeDrafts.set(new Map());
 		this.open(modal);
 	}
 
-	protected onSort($event: SortEvent) {
+	protected onSort($event: SortEvent): void {
 		this.headers()
 			.filter((header) => header.sortable() !== $event.column)
 			.forEach((header) => (header.direction = SortDirection.EMPTY));
@@ -97,7 +97,7 @@ export class MenuPageComponent {
 		}
 	}
 
-	protected openRemoveModal(id: number, removeMealForm: TemplateRef<unknown>) {
+	protected openRemoveModal(id: number, removeMealForm: TemplateRef<unknown>): void {
 		this.selectedMealId = id;
 		this.store.clearRemoveError();
 		this.open(removeMealForm);
@@ -107,15 +107,15 @@ export class MenuPageComponent {
 		return this.typeDrafts().get(type.id) ?? type.name;
 	}
 
-	protected draftTypeName(type: Type, name: string) {
+	protected draftTypeName(type: Type, name: string): void {
 		this.typeDrafts.update((drafts) => new Map(drafts).set(type.id, name));
 	}
 
-	protected addType() {
+	protected addType(): void {
 		void this.store.addType(this.typeName);
 	}
 
-	protected editType(type: Type, row: number) {
+	protected editType(type: Type, row: number): void {
 		void this.store.renameType({ ...type, name: this.typeDraft(type) }, row);
 	}
 }

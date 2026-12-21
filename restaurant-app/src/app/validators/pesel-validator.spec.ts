@@ -1,9 +1,9 @@
-import { UntypedFormControl } from '@angular/forms';
+import { UntypedFormControl, ValidationErrors } from '@angular/forms';
 
 import { personIdValidator } from './pesel-validator';
 
 describe('personIdValidator (PESEL)', () => {
-	const validate = (value: unknown) => personIdValidator()(new UntypedFormControl(value));
+	const validate = (value: unknown): ValidationErrors | null => personIdValidator()(new UntypedFormControl(value));
 	const INVALID = { invalidPersonId: true };
 
 	const accepted: [string, string][] = [

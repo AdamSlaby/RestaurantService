@@ -73,7 +73,7 @@ export class OrderInfoComponent {
 		return this.restaurantOrderForm.controls;
 	}
 
-	protected closeComponent() {
+	protected closeComponent(): void {
 		this.closeOrderDetails.emit();
 	}
 

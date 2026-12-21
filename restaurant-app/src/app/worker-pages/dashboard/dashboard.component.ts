@@ -42,7 +42,7 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
 	/** The chart's size; its width follows the chart's box. */
 	protected readonly view = signal<[number, number]>([0, 400]);
 
-	public ngAfterViewInit() {
+	public ngAfterViewInit(): void {
 		const orderChart = document.getElementById('orderChart');
 
 		this.view.set([this.getElementWidth(orderChart), 400]);
@@ -63,7 +63,7 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
 		}
 	}
 
-	protected open(content: TemplateRef<unknown>, order: ActiveOrder) {
+	protected open(content: TemplateRef<unknown>, order: ActiveOrder): void {
 		this.chosenOrder.set(order);
 		this.store.clearCompletionError();
 		this.modalService.open(content, { ariaLabelledBy: 'modal-basic-title' });
@@ -77,7 +77,7 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
 		}
 	}
 
-	public ngOnDestroy() {
+	public ngOnDestroy(): void {
 		const orderChart = document.getElementById('orderChart');
 
 		if (orderChart) {

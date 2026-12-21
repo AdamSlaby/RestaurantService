@@ -48,11 +48,11 @@ export class EmployeesPageComponent {
 	protected chosenSurname?: string | null;
 	protected chosenActive: boolean | null = true;
 
-	private open(content: TemplateRef<unknown>) {
+	private open(content: TemplateRef<unknown>): void {
 		this.modalService.open(content, {});
 	}
 
-	protected editEmployee(id: number) {
+	protected editEmployee(id: number): void {
 		this.showEmployeeDetails.set(true);
 		this.selectedEmployeeId = id;
 		setTimeout(() => {
@@ -60,24 +60,24 @@ export class EmployeesPageComponent {
 		}, 1);
 	}
 
-	protected openDismissModal(id: number, dismissEmployeeForm: TemplateRef<unknown>) {
+	protected openDismissModal(id: number, dismissEmployeeForm: TemplateRef<unknown>): void {
 		this.selectedEmployeeId = id;
 		this.store.clearDismissError();
 		this.open(dismissEmployeeForm);
 	}
 
-	protected closeEmployeeDetails() {
+	protected closeEmployeeDetails(): void {
 		this.showEmployeeDetails.set(false);
 	}
 
-	protected onSort(event: SortEvent) {
+	protected onSort(event: SortEvent): void {
 		this.headers()
 			.filter((header) => header.sortable() !== event.column)
 			.forEach((header) => (header.direction = SortDirection.EMPTY));
 		this.store.sortBy(event);
 	}
 
-	protected filterEmployees() {
+	protected filterEmployees(): void {
 		this.store.search({
 			employeeId: this.chosenEmployeeId,
 			surname: this.chosenSurname,
@@ -86,7 +86,7 @@ export class EmployeesPageComponent {
 		});
 	}
 
-	protected resetFilters() {
+	protected resetFilters(): void {
 		this.chosenActive = true;
 		this.chosenEmployeeId = null;
 		this.chosenSurname = null;
@@ -95,7 +95,7 @@ export class EmployeesPageComponent {
 		this.store.reset();
 	}
 
-	protected addNewEmployee() {
+	protected addNewEmployee(): void {
 		this.showEmployeeDetails.set(true);
 		this.selectedEmployeeId = -1;
 		setTimeout(() => {

@@ -23,7 +23,7 @@ describe('DayPipe', () => {
 
 	[0, 8].forEach((dayNr) => {
 		it(`throws "Invalid day number" for ${dayNr}, outside 1–7`, () => {
-			const transform = () => pipe.transform(dayNr);
+			const transform = (): unknown => pipe.transform(dayNr);
 
 			expect(transform).toThrowError('Invalid day number');
 		});

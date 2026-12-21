@@ -80,11 +80,11 @@ export class MainNavComponent {
 	);
 	protected readonly isNavCollapsed = signal(false);
 
-	protected collapseMenu() {
+	protected collapseMenu(): void {
 		this.isNavCollapsed.set(true);
 	}
 
-	protected showMenu() {
+	protected showMenu(): void {
 		this.isNavCollapsed.update((collapsed) => !collapsed);
 	}
 
@@ -116,7 +116,7 @@ export class MainNavComponent {
 		}
 	}
 
-	protected changeRestaurant(restaurantId: string | null) {
+	protected changeRestaurant(restaurantId: string | null): void {
 		this.session.chooseRestaurant(restaurantId);
 	}
 

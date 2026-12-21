@@ -19,7 +19,7 @@ export class NewsInfoComponent implements AfterViewInit {
 		this.store.show(Number(this.route.snapshot.params['id']));
 	}
 
-	public ngAfterViewInit() {
+	public ngAfterViewInit(): void {
 		this.route.fragment.subscribe((fragment) => {
 			if (fragment) {
 				const element = document.getElementById(fragment);

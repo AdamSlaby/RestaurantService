@@ -32,7 +32,7 @@ export class CustomerReservationComponent implements AfterViewInit {
 		phoneNumber: ['', [Validators.required, Validators.pattern(RegexPattern.PHONE)]],
 	});
 
-	public ngAfterViewInit() {
+	public ngAfterViewInit(): void {
 		this.route.fragment.subscribe((fragment) => {
 			const element = document.querySelector('#' + fragment);
 

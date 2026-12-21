@@ -50,19 +50,19 @@ export class InvoiceGoodsComponent {
 		return this.form.form.controls;
 	}
 
-	protected removeGoodFromInvoice(index: number) {
+	protected removeGoodFromInvoice(index: number): void {
 		const goods: GoodView[] = this.f['goods'].value;
 
 		this.f['goods'].setValue(goods.filter((_good, position) => position !== index));
 	}
 
-	protected addGoodToInvoice() {
+	protected addGoodToInvoice(): void {
 		const goods: GoodView[] = this.f['goods'].value;
 
 		this.f['goods'].setValue([...goods, emptyGood()]);
 	}
 
-	protected calculateTaxPrice(index: number) {
+	protected calculateTaxPrice(index: number): void {
 		const goods = this.f['goods'].value;
 
 		if (goods) {

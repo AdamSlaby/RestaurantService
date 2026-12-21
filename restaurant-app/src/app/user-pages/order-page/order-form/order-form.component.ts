@@ -41,7 +41,7 @@ export class OrderFormComponent implements AfterViewInit {
 		paymentMethod: [PaymentMethod.PAYPAL, [Validators.required]],
 	});
 
-	public ngAfterViewInit() {
+	public ngAfterViewInit(): void {
 		this.route.fragment.subscribe(() => {
 			const orderForm = document.getElementById('orderForm');
 

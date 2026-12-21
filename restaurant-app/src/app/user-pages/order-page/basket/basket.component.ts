@@ -28,11 +28,11 @@ export class BasketComponent {
 	protected faPlus = faPlus;
 	protected faBasketShopping = faBasketShopping;
 
-	protected addDish(order: Order) {
+	protected addDish(order: Order): void {
 		this.store.addPortion(order.dishId);
 	}
 
-	protected removeDish(order: Order) {
+	protected removeDish(order: Order): void {
 		this.store.removePortion(order.dishId);
 	}
 

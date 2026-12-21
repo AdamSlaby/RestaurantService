@@ -33,7 +33,7 @@ export class OrderDishesComponent {
 		return this.form.form.controls;
 	}
 
-	protected removeDish(index: number) {
+	protected removeDish(index: number): void {
 		const rows: OrderInfo[] = this.f['orders'].value;
 
 		this.f['orders'].setValue(rows.filter((_row, position) => position !== index));

@@ -19,7 +19,7 @@ export class RestaurantPageComponent {
 		this.chooseTheOnlyRestaurant();
 	}
 
-	protected chooseRestaurant(restaurant: RestaurantShortInfo) {
+	protected chooseRestaurant(restaurant: RestaurantShortInfo): void {
 		this.store.choose(restaurant);
 		this.router.navigateByUrl('/main-site');
 	}

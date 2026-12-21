@@ -55,7 +55,7 @@ export class OrderPageComponent {
 		computation: () => false,
 	});
 
-	protected filterOrders() {
+	protected filterOrders(): void {
 		this.store.search({
 			orderId: this.chosenOrder,
 			type: this.chosenType,
@@ -64,15 +64,15 @@ export class OrderPageComponent {
 		});
 	}
 
-	protected addOnlineOrder() {
+	protected addOnlineOrder(): void {
 		this.showDetails('Online');
 	}
 
-	protected addRestaurantOrder() {
+	protected addRestaurantOrder(): void {
 		this.showDetails('Restaurant');
 	}
 
-	protected resetFilters() {
+	protected resetFilters(): void {
 		this.chosenOrder = null;
 		this.isCompleted = null;
 		this.chosenDate = null;
@@ -80,18 +80,18 @@ export class OrderPageComponent {
 		this.store.reset(this.chosenType);
 	}
 
-	protected onSort($event: SortEvent) {
+	protected onSort($event: SortEvent): void {
 		this.headers()
 			.filter((header) => header.sortable() !== $event.column)
 			.forEach((header) => (header.direction = SortDirection.EMPTY));
 		this.store.sortBy($event);
 	}
 
-	protected editOrder(order: OrderShortInfo) {
+	protected editOrder(order: OrderShortInfo): void {
 		this.showDetails(order);
 	}
 
-	protected closeOrderDetails() {
+	protected closeOrderDetails(): void {
 		this.showOrderDetails.set(false);
 	}
 

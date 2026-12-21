@@ -51,11 +51,11 @@ export class InvoicesComponent {
 	});
 	protected selectedInvoiceNr = '';
 
-	protected filterInvoices() {
+	protected filterInvoices(): void {
 		this.store.search({ nr: this.chosenInvoice, date: this.chosenInvoiceDate, sellerName: this.chosenSellerName });
 	}
 
-	protected resetFilters() {
+	protected resetFilters(): void {
 		this.chosenInvoice = '';
 		this.chosenInvoiceDate = null;
 		this.chosenSellerName = '';
@@ -63,22 +63,22 @@ export class InvoicesComponent {
 		this.store.reset();
 	}
 
-	protected addNewInvoice() {
+	protected addNewInvoice(): void {
 		this.showDetails('');
 	}
 
-	protected onSort($event: SortEvent) {
+	protected onSort($event: SortEvent): void {
 		this.headers()
 			.filter((header) => header.sortable() !== $event.column)
 			.forEach((header) => (header.direction = SortDirection.EMPTY));
 		this.store.sortBy($event);
 	}
 
-	protected editInvoice(nr: string) {
+	protected editInvoice(nr: string): void {
 		this.showDetails(nr);
 	}
 
-	protected closeInvoiceDetails() {
+	protected closeInvoiceDetails(): void {
 		this.showInvoiceDetails.set(false);
 	}
 

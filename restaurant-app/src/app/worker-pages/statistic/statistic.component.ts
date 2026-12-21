@@ -62,7 +62,7 @@ export class StatisticComponent implements AfterViewInit, OnDestroy {
 		this.generateChosenChart();
 	}
 
-	public ngAfterViewInit() {
+	public ngAfterViewInit(): void {
 		const chart = document.getElementById('chart');
 
 		this.view.set([chart?.getBoundingClientRect().width ?? 0, 400]);
@@ -75,15 +75,15 @@ export class StatisticComponent implements AfterViewInit, OnDestroy {
 		}
 	}
 
-	public ngOnDestroy() {
+	public ngOnDestroy(): void {
 		this.observer?.disconnect();
 	}
 
-	protected periodChanged() {
+	protected periodChanged(): void {
 		this.chartOptionsValues.period = null;
 	}
 
-	protected generateChart() {
+	protected generateChart(): void {
 		this.store.generate({
 			chartName: this.chartName(),
 			periodType: this.chartOptionsValues.periodType,

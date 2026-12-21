@@ -73,7 +73,7 @@ export class InvoiceFormComponent {
 		return this.invoiceForm.controls;
 	}
 
-	protected closeComponent() {
+	protected closeComponent(): void {
 		this.closeInvoiceDetails.emit();
 	}
 
