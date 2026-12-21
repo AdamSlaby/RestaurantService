@@ -1,6 +1,6 @@
 import '@angular/common/locales/global/pl';
 import { HttpInterceptorFn, provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
-import { ApplicationConfig, LOCALE_ID, provideZoneChangeDetection } from '@angular/core';
+import { ApplicationConfig, LOCALE_ID } from '@angular/core';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { provideRouter, withAutoCleanupInjectors, withInMemoryScrolling } from '@angular/router';
 
@@ -17,7 +17,6 @@ export const appInterceptors: HttpInterceptorFn[] = [
 
 export const appConfig: ApplicationConfig = {
 	providers: [
-		provideZoneChangeDetection(),
 		provideRouter(
 			routes,
 			withInMemoryScrolling({ scrollPositionRestoration: 'enabled', anchorScrolling: 'enabled' }),

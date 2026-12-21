@@ -42,8 +42,7 @@
     "bootstrap": "^5.3.9",
     "libphonenumber-js": "^1.9.52",
     "rxjs": "~7.8.2",
-    "tslib": "^2.4.0",
-    "zone.js": "~0.15.1"
+    "tslib": "^2.4.0"
   },
   "devDependencies": {
     "@angular-eslint/builder": "22.8.0",

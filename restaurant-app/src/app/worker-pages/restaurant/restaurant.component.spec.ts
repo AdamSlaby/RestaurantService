@@ -440,10 +440,10 @@ describe('Restaurant page', () => {
 
 	it('starts a new restaurant with its own empty opening hours', async () => {
 		const user = userEvent.setup();
-
-		await openRestaurantPage();
+		const backend = await openRestaurantPage();
 
 		await startNewRestaurant(user);
+		await backend.settled();
 
 		expect([timeShown('Poniedziałek: otwarcie'), timeShown('Niedziela: zamknięcie')]).toEqual([':', ':']);
 	});

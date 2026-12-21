@@ -107,7 +107,7 @@ export async function renderApp(
 		],
 	});
 
-	// Refresh the view whenever the Angular zone settles, as the running app does.
+	// Refresh the view whenever change detection is scheduled, as the running app does.
 	// Testing Library 11 does not switch this on itself.
 	fixture.autoDetectChanges();
 	// Dialogs and other ng-bootstrap widgets open and close at once, not after an animation.

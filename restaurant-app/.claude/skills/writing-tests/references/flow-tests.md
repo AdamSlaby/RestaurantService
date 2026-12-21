@@ -138,8 +138,8 @@ and focus timers, the 500 ms menu measurement) cost no wall time.
 
 - `settled()` moves the clock in 10 ms steps until no request or navigation is
   running, then three times runs change detection, lets one real animation frame pass and
-  moves the clock one step, and runs change detection once more. Timer callbacks run
-  outside zone.js now, so change detection is triggered by hand; the real frames give
+  moves the clock one step, and runs change detection once more. The app runs without
+  zone.js and the faked timers do not schedule change detection, so it is triggered by hand; the real frames give
   browser work the fake clock does not drive (reading response bodies, for one) its turn.
   Without them the pagination tests failed at random when all spec files ran in parallel
   (two of 782 per run, a different two each time). After the frames it checks again and
@@ -434,8 +434,11 @@ the page sends its requests while it opens.
 Facts about Angular Testing Library 11 that the helper works around; check them again
 when Testing Library is bumped:
 
-- It does not call `autoDetectChanges()`; the helper does, so the view refreshes when
-  the Angular zone settles, as in the running app.
+- It does not call `autoDetectChanges()`; the helper does, so the view refreshes whenever
+  change detection is scheduled (a signal, an event, `markForCheck`), as in the running app.
+  That happens a moment after the action, not within it: a test that reads the page right after
+  a click whose effect a widget writes later (`ngModel` writes its value in a microtask) waits
+  with `settled()` first.
 - ng-bootstrap animates dialogs and other widgets; a closing dialog stays in the page
   until its animation ends, so a test could see a dialog the app has already closed. The
   helper sets `NgbConfig.animation = false`.
@@ -445,15 +448,14 @@ when Testing Library is bumped:
 - Its `navigate(url)` calls `router.navigate([url])`, so a `#fragment` ends up inside the
   path (`/menu#fish` opens the 404 page) and query strings are rebuilt by hand. No test
   needs a fragment yet. When one does, have `renderApp` call `router.navigateByUrl(url)`
-  inside `NgZone.run` instead.
+  instead.
 
 Global state outside the app is reset after every test by `afterEach` in `src/test-setup.ts`:
 the test window's size (`viewportWidth` option) and `<body>`'s classes and inline style, which
 ng-bootstrap dialogs (`NgbModal`, for example the order page's basket) change and leave
 behind when a test ends with a dialog open. Something new of this kind belongs there too.
 
-An unhandled promise rejection is reported late: zone.js hands it to its error handler
-after the test that caused it has ended. Under Karma and Jasmine (until C1) it failed the
+An unhandled promise rejection is reported late, after the test that caused it has ended. Under Karma and Jasmine (until C1) it failed the
 `afterAll` of whatever spec ran next, in random order, so it showed in some runs only
 ("An error was thrown in afterAll … Uncaught (in promise)"). How Vitest shows it is not
 yet observed; note it here the first time it happens. After a change that opens or
