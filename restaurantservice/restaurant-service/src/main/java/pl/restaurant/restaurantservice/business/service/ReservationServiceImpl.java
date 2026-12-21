@@ -1,8 +1,6 @@
 package pl.restaurant.restaurantservice.business.service;
 
 import lombok.AllArgsConstructor;
-import lombok.extern.log4j.Log4j2;
-import org.apache.logging.log4j.Level;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 import pl.restaurant.restaurantservice.api.mapper.ReservationMapper;
@@ -33,7 +31,6 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
-@Log4j2
 @AllArgsConstructor
 public class ReservationServiceImpl implements ReservationService {
     private ReservationRepo reservationRepo;

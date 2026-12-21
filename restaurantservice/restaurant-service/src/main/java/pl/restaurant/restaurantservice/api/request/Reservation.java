@@ -2,6 +2,7 @@ package pl.restaurant.restaurantservice.api.request;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.*;
+import pl.restaurant.logging.Sensitive;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Future;
@@ -33,11 +34,13 @@ public class Reservation {
             message = "Podane nazwisko jest nieprawidłowe")
     private String surname;
 
+    @Sensitive
     @NotBlank(message = "Numer telefonu pracownika jest wymagany")
     @Pattern(regexp = "^(?<!\\w)(\\(?(\\+|00)?48\\)?)?[ -]?\\d{3}[ -]?\\d{3}[ -]?\\d{3}(?!\\w)$",
             message = "Podany numer telefonu jest nieprawidłowy")
     private String phoneNr;
 
+    @Sensitive
     @NotBlank(message = "Email osoby rezerwującej jest wymagany")
     @Email(message = "Podany email jest nieprawidłowy")
     @Size(max = 30, message = "Podany email jest za długi")

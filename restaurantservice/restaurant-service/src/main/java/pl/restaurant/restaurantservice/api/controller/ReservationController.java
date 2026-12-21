@@ -2,7 +2,6 @@ package pl.restaurant.restaurantservice.api.controller;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.AllArgsConstructor;
-import lombok.extern.log4j.Log4j2;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 import pl.restaurant.restaurantservice.api.request.Reservation;
@@ -17,7 +16,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/reservation")
-@Log4j2
 @AllArgsConstructor
 public class ReservationController {
     private ReservationService reservationService;

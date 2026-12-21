@@ -8,12 +8,21 @@ spring:
     password: ${RESTAURANT_DB_PASSWORD}
     hikari:
       maximum-pool-size: 5
-  jpa:
-    show-sql: true
   rabbitmq:
     addresses: ${RABBITMQ_ADDRESSES}
   jackson:
     datatype:
       datetime:
         write-dates-as-timestamps: false
+
+logging:
+  structured:
+    format:
+      console: ""
+  level:
+    org.hibernate.SQL: debug
+
+app:
+  logging:
+    response-payloads: true
 

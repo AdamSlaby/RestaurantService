@@ -1,8 +1,6 @@
 package pl.restaurant.restaurantservice.business.service;
 
 import lombok.AllArgsConstructor;
-import lombok.extern.log4j.Log4j2;
-import org.apache.logging.log4j.Level;
 import org.springframework.stereotype.Service;
 import org.springframework.util.Assert;
 import pl.restaurant.restaurantservice.api.mapper.*;
@@ -23,7 +21,6 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
-@Log4j2
 @AllArgsConstructor
 public class RestaurantServiceImpl implements RestaurantService {
     private RestaurantRepo restaurantRepo;
@@ -40,7 +37,6 @@ public class RestaurantServiceImpl implements RestaurantService {
                 .orElseThrow(RestaurantNotFoundException::new);
         List<OpeningHour> hours = OpeningHourMapper.mapDataToObject(openingHourRepo.getHoursByRestaurant(id),
                 businessTime.today());
-        log.log(Level.INFO, hours.toString());
         return RestaurantMapper.mapRestaurantToInfo(restaurantEntity, hours);
     }
 

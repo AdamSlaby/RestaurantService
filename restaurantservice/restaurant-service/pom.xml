@@ -21,6 +21,11 @@
     <dependencies>
         <dependency>
             <groupId>pl.restaurant</groupId>
+            <artifactId>logging</artifactId>
+            <version>0.0.1-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>pl.restaurant</groupId>
             <artifactId>time</artifactId>
             <version>0.0.1-SNAPSHOT</version>
         </dependency>
