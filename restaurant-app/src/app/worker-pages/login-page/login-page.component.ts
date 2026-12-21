@@ -1,8 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
-import { form, FormField, FormRoot, maxLength, required } from '@angular/forms/signals';
+import { form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { Router } from '@angular/router';
 
-import { notBlank } from '../../forms/rules';
+import { notBlank, notLongerThan } from '../../forms/rules';
 import { serverErrors } from '../../forms/server-errors';
 import { Credentials } from '../../model/credentials';
 import { FooterComponent } from '../../user-pages/common/footer/footer.component';
@@ -25,9 +25,9 @@ export class LoginPageComponent {
 		this.credentials,
 		(path) => {
 			notBlank(path.username, 'Nazwa użytkownika jest wymagana');
-			maxLength(path.username, 30);
+			notLongerThan(path.username, 30, 'Nazwa użytkownika jest za długa. Może mieć maksymalnie 30 znaków');
 			required(path.password, { message: 'Hasło jest wymagane' });
-			maxLength(path.password, 30);
+			notLongerThan(path.password, 30, 'Hasło jest za długie. Może mieć maksymalnie 30 znaków');
 		},
 		{
 			submission: {

@@ -157,16 +157,38 @@ describe('Login page', () => {
 		expect(backend.requests('POST', LOGIN)).toEqual([]);
 	});
 
-	it('cuts the username and the password at 30 characters', async () => {
+	it('shows the too-long-username message and sends nothing when the username has more than 30 characters', async () => {
+		const user = userEvent.setup();
+		const { backend } = await renderApp('/login');
+
+		await submitLoginForm(user, 'a'.repeat(31), 'tajne-haslo');
+
+		expect(
+			screen.queryByText('Nazwa użytkownika jest za długa. Może mieć maksymalnie 30 znaków'),
+		).toBeInTheDocument();
+		expect(backend.requests('POST', LOGIN)).toEqual([]);
+	});
+
+	it('shows the too-long-password message and sends nothing when the password has more than 30 characters', async () => {
+		const user = userEvent.setup();
+		const { backend } = await renderApp('/login');
+
+		await submitLoginForm(user, 'jkowalski', 'b'.repeat(31));
+
+		expect(screen.queryByText('Hasło jest za długie. Może mieć maksymalnie 30 znaków')).toBeInTheDocument();
+		expect(backend.requests('POST', LOGIN)).toEqual([]);
+	});
+
+	it('keeps a username and a password longer than allowed whole instead of cutting them', async () => {
 		const user = userEvent.setup();
 
 		await renderApp('/login');
 
-		await user.type(screen.getByPlaceholderText('Nazwa użytkownika'), 'a'.repeat(35));
-		await user.type(screen.getByPlaceholderText('Hasło'), 'b'.repeat(35));
+		await user.type(screen.getByPlaceholderText('Nazwa użytkownika'), 'a'.repeat(31));
+		await user.type(screen.getByPlaceholderText('Hasło'), 'b'.repeat(31));
 
-		expect(screen.getByPlaceholderText('Nazwa użytkownika')).toHaveValue('a'.repeat(30));
-		expect(screen.getByPlaceholderText('Hasło')).toHaveValue('b'.repeat(30));
+		expect(screen.getByPlaceholderText('Nazwa użytkownika')).toHaveValue('a'.repeat(31));
+		expect(screen.getByPlaceholderText('Hasło')).toHaveValue('b'.repeat(31));
 	});
 
 	it('shows the required-username message once an emptied username is left', async () => {
