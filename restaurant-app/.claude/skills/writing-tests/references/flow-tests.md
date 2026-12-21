@@ -242,7 +242,14 @@ are Vitest browser mode's own, compatible with jest-dom and registered on `expec
 without a setup import; `tsconfig.spec.json` lists `vitest/browser` for their types
 (plan step C3; the `@testing-library/jest-dom` package does not load in the browser, it
 needs Node's `process`). Prefer them to reading DOM properties (`(… as HTMLInputElement).value`),
-which also saves the type assertion. A test asserting text the test itself put into a reply proves
+which also saves the type assertion. When a test has to read a value itself, the typed helpers in
+`src/testing/typed.ts` do it without a type assertion or `!`, and fail the test, naming what they found,
+when the page holds something else: `shownValue(element)` for a form field's value (an input, a text area
+or a list), `asInstance(value, Kind)` for an element of one kind (a row from `closest('tr')`, a select's
+options) or a `FormData` body, `fieldOf(body, 'openingHours', 0, 'fromHour')` for a value in a request body,
+`itemsOf(value)` to map over a list in one, `keysOf(values)` for a test value object's typed keys. A helper
+that scopes queries to a part of the page returns `Queries` (`src/testing/queries.ts`), the type of
+`within(element)`. A test asserting text the test itself put into a reply proves
 only that the page copies it; when the page must show its own text, reply with a
 different text, as in the invalid-credentials test below.
 

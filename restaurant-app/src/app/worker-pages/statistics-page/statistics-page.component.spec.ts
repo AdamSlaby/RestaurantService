@@ -5,16 +5,17 @@ import { aRestaurantShortInfo } from '../../../testing/builders/restaurant-short
 import { aSession, StoredSession } from '../../../testing/builders/session';
 import { FakeBackend } from '../../../testing/fake-backend';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
+import { fieldOf } from '../../../testing/typed';
 import { ADMIN_IN_KRAKOW, chooseGdansk, TWO_RESTAURANTS } from '../../../testing/worker-restaurant';
 
 type User = ReturnType<typeof userEvent.setup>;
 
 interface StatisticsRequest {
-	periodType: string;
+	periodType: unknown;
 	period: unknown;
 	placeId: unknown;
-	chartName: string;
-	orderType: string;
+	chartName: unknown;
+	orderType: unknown;
 }
 
 const STATISTICS = '/order/statistic/';
@@ -57,7 +58,13 @@ async function openStatisticsPage(session: StoredSession = MANAGER): Promise<Fak
 }
 
 function requests(backend: FakeBackend): StatisticsRequest[] {
-	return backend.requests('POST', STATISTICS).map((request) => request.body as StatisticsRequest);
+	return backend.requests('POST', STATISTICS).map((request) => ({
+		periodType: fieldOf(request.body, 'periodType'),
+		period: fieldOf(request.body, 'period'),
+		placeId: fieldOf(request.body, 'placeId'),
+		chartName: fieldOf(request.body, 'chartName'),
+		orderType: fieldOf(request.body, 'orderType'),
+	}));
 }
 
 function lastRequest(backend: FakeBackend): StatisticsRequest {

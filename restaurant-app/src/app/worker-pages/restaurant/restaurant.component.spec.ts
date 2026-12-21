@@ -7,6 +7,7 @@ import { aServerError } from '../../../testing/builders/server-error';
 import { aSession } from '../../../testing/builders/session';
 import { FakeBackend } from '../../../testing/fake-backend';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
+import { asInstance, fieldOf, itemsOf, keysOf } from '../../../testing/typed';
 import { ADMIN_IN_KRAKOW, chooseGdansk, TWO_RESTAURANTS } from '../../../testing/worker-restaurant';
 
 async function openRestaurantPage(details = aRestaurantDetails()): Promise<FakeBackend> {
@@ -28,7 +29,7 @@ function timeShown(groupName: string): string {
 	const picker = within(screen.getByRole('group', { name: groupName }));
 
 	return [picker.getByRole('textbox', { name: 'Hours' }), picker.getByRole('textbox', { name: 'Minutes' })]
-		.map((field) => (field as HTMLInputElement).value)
+		.map((field) => asInstance(field, HTMLInputElement).value)
 		.join(':');
 }
 
@@ -80,7 +81,7 @@ const GDANSK: Fields = {
 };
 
 function valueOf(label: string): string {
-	return (screen.getByLabelText(label) as HTMLInputElement).value;
+	return asInstance(screen.getByLabelText(label), HTMLInputElement).value;
 }
 
 /** Clears the field and types `value` into it, unless it is empty. */
@@ -93,7 +94,7 @@ async function retype(user: User, label: string, value: string): Promise<void> {
 }
 
 async function fill(user: User, values: Fields): Promise<void> {
-	for (const field of Object.keys(values) as (keyof Fields)[]) {
+	for (const field of keysOf(values)) {
 		await retype(user, LABELS[field], values[field]);
 	}
 }
@@ -204,13 +205,12 @@ describe('Restaurant page', () => {
 
 		const monday = backend
 			.requests('PUT', UPDATE)
-			.map(
-				(request) => (request.body as { openingHours: { fromHour: string; toHour: string }[] }).openingHours[0],
-			);
+			.map((request) => [
+				fieldOf(request.body, 'openingHours', 0, 'fromHour'),
+				fieldOf(request.body, 'openingHours', 0, 'toHour'),
+			]);
 
-		expect(monday.map((day) => [day.fromHour, day.toHour])).toEqual([
-			['2026-12-15T08:30:00.000Z', '2026-12-15T23:15:00.000Z'],
-		]);
+		expect(monday).toEqual([['2026-12-15T08:30:00.000Z', '2026-12-15T23:15:00.000Z']]);
 	});
 
 	it('sends an opening time changed in its picker', async () => {
@@ -228,7 +228,7 @@ describe('Restaurant page', () => {
 
 		const monday = backend
 			.requests('PUT', UPDATE)
-			.map((request) => (request.body as { openingHours: { fromHour: string }[] }).openingHours[0].fromHour);
+			.map((request) => String(fieldOf(request.body, 'openingHours', 0, 'fromHour')));
 
 		expect(monday.map((time) => time.slice(11))).toEqual(['09:45:00.000Z']);
 	});
@@ -236,7 +236,7 @@ describe('Restaurant page', () => {
 	it("fills the form with the restaurant's contact, online sale details and address", async () => {
 		await openRestaurantPage();
 
-		expect((Object.keys(LABELS) as (keyof Fields)[]).map((field) => valueOf(LABELS[field]))).toEqual([
+		expect(keysOf(LABELS).map((field) => valueOf(LABELS[field]))).toEqual([
 			'123456789',
 			'krakow@restauracja.example',
 			'9.99',
@@ -392,8 +392,7 @@ describe('Restaurant page', () => {
 		expect(
 			backend
 				.requests('POST', ADD)
-				.map((request) => request.body as { email: string; address: unknown })
-				.map((body) => [body.email, body.address]),
+				.map((request) => [fieldOf(request.body, 'email'), fieldOf(request.body, 'address')]),
 		).toEqual([
 			[
 				'gdansk@restauracja.example',
@@ -460,14 +459,15 @@ describe('Restaurant page', () => {
 
 		const sent = backend
 			.requests('POST', ADD)
-			.map(
-				(request) =>
-					request.body as { restaurantId: unknown; openingHours: { weekDayNr: number; fromHour: unknown }[] },
-			);
+			.map((request) => [
+				fieldOf(request.body, 'restaurantId'),
+				itemsOf(fieldOf(request.body, 'openingHours')).map((day) => [
+					fieldOf(day, 'weekDayNr'),
+					fieldOf(day, 'fromHour'),
+				]),
+			]);
 
-		expect(
-			sent.map((body) => [body.restaurantId, body.openingHours.map((day) => [day.weekDayNr, day.fromHour])]),
-		).toEqual([[null, [1, 2, 3, 4, 5, 6, 7].map((day) => [day, null])]]);
+		expect(sent).toEqual([[null, [1, 2, 3, 4, 5, 6, 7].map((day) => [day, null])]]);
 	});
 
 	it('empties the form and keeps the confirmation after a new restaurant is saved', async () => {

@@ -21,10 +21,11 @@ describe('Worker page routes', () => {
 		const workerPages = workerRoutes[0]?.children ?? [];
 
 		const access = Object.fromEntries(
-			workerPages.map((page) => [
-				page.path,
-				page.canActivate?.includes(authenticationGuard) ? page.data?.['role'] : 'not guarded',
-			]),
+			workerPages.map((page) => {
+				const roles: unknown = page.data?.['role'];
+
+				return [page.path ?? '', page.canActivate?.includes(authenticationGuard) ? roles : 'not guarded'];
+			}),
 		);
 
 		expect(access).toEqual(WORKER_PAGES);

@@ -8,7 +8,9 @@ import { aSession } from '../../../testing/builders/session';
 import { answerDashboard } from '../../../testing/dashboard';
 import { FakeBackend } from '../../../testing/fake-backend';
 import { currentPage, pageEntry } from '../../../testing/pagination';
+import { Queries } from '../../../testing/queries';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
+import { asInstance, fieldOf } from '../../../testing/typed';
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -76,8 +78,8 @@ async function openMealDialog(user: User): Promise<FakeBackend> {
 }
 
 /** The part of the page under a season menu's heading. */
-function seasonMenu(heading: string): ReturnType<typeof within> {
-	return within(screen.getByRole('heading', { name: heading }).parentElement!);
+function seasonMenu(heading: string): Queries {
+	return within(asInstance(screen.getByRole('heading', { name: heading }).parentElement, HTMLElement));
 }
 
 function bodies(backend: FakeBackend): unknown[] {
@@ -110,7 +112,7 @@ const ADD_MEAL = '/menu/meal/';
 const UPDATE_MEAL = '/menu/meal/1';
 const PICTURE = new File(['jpg'], 'barszcz.jpg', { type: 'image/jpeg' });
 
-function dialog(): ReturnType<typeof within> {
+function dialog(): Queries {
 	return within(screen.getByRole('dialog'));
 }
 
@@ -149,8 +151,8 @@ async function fillMeal(user: User, values: MealValues): Promise<void> {
 async function addIngredient(user: User, name: string, amount: string): Promise<void> {
 	await user.click(dialog().getByRole('button', { name: 'Dodaj składnik' }));
 
-	const nameField = dialog().getAllByPlaceholderText('Wpisz nazwę składnika').pop()!;
-	const amountField = dialog().getAllByPlaceholderText('Wpisz ilość składnika').pop()!;
+	const nameField = asInstance(dialog().getAllByPlaceholderText('Wpisz nazwę składnika').pop(), HTMLInputElement);
+	const amountField = asInstance(dialog().getAllByPlaceholderText('Wpisz ilość składnika').pop(), HTMLInputElement);
 
 	await user.type(nameField, name);
 	await user.clear(amountField);
@@ -165,14 +167,16 @@ async function saveMeal(user: User, backend: FakeBackend): Promise<void> {
 function valuesOf(placeholder: string): string[] {
 	return dialog()
 		.getAllByPlaceholderText(placeholder)
-		.map((field: HTMLElement) => (field as HTMLInputElement).value);
+		.map((field: HTMLElement) => asInstance(field, HTMLInputElement).value);
 }
 
 /** The multipart fields a request carried; a file shows as `file <name>`. */
 function fieldsOf(body: unknown): Record<string, string> {
 	const fields: Record<string, string> = {};
 
-	(body as FormData).forEach((value, name) => (fields[name] = value instanceof File ? `file ${value.name}` : value));
+	asInstance(body, FormData).forEach(
+		(value, name) => (fields[name] = value instanceof File ? `file ${value.name}` : value),
+	);
 
 	return fields;
 }
@@ -213,7 +217,7 @@ async function openTypesDialog(user: User): Promise<FakeBackend> {
 }
 
 /** The open panel of a type in a season menu. */
-function panel(heading: string, type: string): ReturnType<typeof within> {
+function panel(heading: string, type: string): Queries {
 	return within(seasonMenu(heading).getByRole('region', { name: type }));
 }
 
@@ -382,7 +386,7 @@ describe('Menu management page', () => {
 		await sortByPrice(user, backend);
 		await sortByPrice(user, backend);
 
-		expect(bodies(backend).map((body) => (body as { sortEvent: unknown }).sortEvent)).toEqual([
+		expect(bodies(backend).map((body) => fieldOf(body, 'sortEvent'))).toEqual([
 			null,
 			PRICE_SORT,
 			{ column: 'price', direction: 1 },
@@ -397,7 +401,7 @@ describe('Menu management page', () => {
 		await user.click(screen.getByRole('columnheader', { name: 'Typ' }));
 		await backend.settled();
 
-		expect((lastBody(backend) as { sortEvent: unknown }).sortEvent).toEqual({ column: 'type', direction: 0 });
+		expect(fieldOf(lastBody(backend), 'sortEvent')).toEqual({ column: 'type', direction: 0 });
 	});
 
 	it('keeps the sort when another page is loaded', async () => {
@@ -493,7 +497,7 @@ describe('Menu management page', () => {
 		await user.click(screen.getByRole('button', { name: 'Reset' }));
 		await backend.settled();
 
-		expect((lastBody(backend) as { sortEvent: unknown }).sortEvent).toBeNull();
+		expect(fieldOf(lastBody(backend), 'sortEvent')).toBeNull();
 		expect(screen.getByRole('columnheader', { name: 'Cena' }).getAttribute('aria-sort')).toBe('none');
 	});
 
@@ -607,8 +611,8 @@ describe('Menu management page', () => {
 
 		expect([
 			within(types).getByRole('option', { selected: true }).textContent?.trim(),
-			(dialog().getByLabelText('Nazwa posiłku') as HTMLInputElement).value,
-			(dialog().getByLabelText('Cena posiłku') as HTMLInputElement).value,
+			asInstance(dialog().getByLabelText('Nazwa posiłku'), HTMLInputElement).value,
+			asInstance(dialog().getByLabelText('Cena posiłku'), HTMLInputElement).value,
 		]).toEqual(['Zupy', 'Żurek', '18.5']);
 	});
 
@@ -860,7 +864,7 @@ describe('Menu management page', () => {
 		expect(
 			dialog()
 				.getAllByPlaceholderText('Wpisz nazwę typu')
-				.map((field: HTMLElement) => (field as HTMLInputElement).value),
+				.map((field: HTMLElement) => asInstance(field, HTMLInputElement).value),
 		).toEqual(['Zupy', 'Dania główne']);
 	});
 
@@ -1041,7 +1045,8 @@ describe('Menu management page', () => {
 		await user.type(panel('Menu zimowe', 'Zupy').getByPlaceholderText('Nazwa lub id potrawy'), 'Barszcz');
 
 		expect(
-			(panel('Menu wiosenne', 'Zupy').getByPlaceholderText('Nazwa lub id potrawy') as HTMLInputElement).value,
+			asInstance(panel('Menu wiosenne', 'Zupy').getByPlaceholderText('Nazwa lub id potrawy'), HTMLInputElement)
+				.value,
 		).toBe('');
 	});
 

@@ -7,6 +7,7 @@ import { aSession } from '../../../../testing/builders/session';
 import { FakeBackend } from '../../../../testing/fake-backend';
 import { currentPage, pageEntry } from '../../../../testing/pagination';
 import { expectNoUnansweredRequests, renderApp } from '../../../../testing/render-app';
+import { asInstance, fieldOf } from '../../../../testing/typed';
 import { ADMIN_IN_KRAKOW, chooseGdansk, TWO_RESTAURANTS } from '../../../../testing/worker-restaurant';
 
 type User = ReturnType<typeof userEvent.setup>;
@@ -77,7 +78,7 @@ function sortOf(column: string): string | null {
 }
 
 function invoiceNumberField(): string {
-	return (screen.getByLabelText('Numer faktury') as HTMLInputElement).value;
+	return asInstance(screen.getByLabelText('Numer faktury'), HTMLInputElement).value;
 }
 
 describe('Invoices page', () => {
@@ -102,7 +103,9 @@ describe('Invoices page', () => {
 		await openInvoicesPage();
 
 		const rows = ['FV/12/2026', 'FV/11/2026'].map((invoiceNr) => {
-			const row = within(screen.getByRole('rowheader', { name: invoiceNr }).closest('tr')!);
+			const row = within(
+				asInstance(screen.getByRole('rowheader', { name: invoiceNr }).closest('tr'), HTMLTableRowElement),
+			);
 
 			return [
 				invoiceNr,
@@ -174,7 +177,7 @@ describe('Invoices page', () => {
 		await sortBy(user, backend, 'Data wystawienia');
 		await sortBy(user, backend, 'Data wystawienia');
 
-		expect(bodies(backend).map((body) => (body as { sortEvent: unknown }).sortEvent)).toEqual([
+		expect(bodies(backend).map((body) => fieldOf(body, 'sortEvent'))).toEqual([
 			null,
 			DATE_SORT,
 			{ column: 'date', direction: 1 },
@@ -190,7 +193,7 @@ describe('Invoices page', () => {
 
 		await sortBy(user, backend, 'Cena');
 
-		expect((lastBody(backend) as { sortEvent: unknown }).sortEvent).toEqual({ column: 'price', direction: 0 });
+		expect(fieldOf(lastBody(backend), 'sortEvent')).toEqual({ column: 'price', direction: 0 });
 		expect([sortOf('Data wystawienia'), sortOf('Cena')]).toEqual(['none', 'ascending']);
 	});
 
@@ -279,7 +282,7 @@ describe('Invoices page', () => {
 
 		await reset(user, backend);
 
-		expect((lastBody(backend) as { sortEvent: unknown }).sortEvent).toBeNull();
+		expect(fieldOf(lastBody(backend), 'sortEvent')).toBeNull();
 		expect(sortOf('Data wystawienia')).toBe('none');
 	});
 
@@ -328,7 +331,7 @@ describe('Invoices page', () => {
 
 		await chooseGdansk(user, backend);
 
-		expect(bodies(backend).map((body) => (body as { restaurantId: unknown }).restaurantId)).toEqual(['1', '2']);
+		expect(bodies(backend).map((body) => fieldOf(body, 'restaurantId'))).toEqual(['1', '2']);
 	});
 
 	it('starts again at the first page for the restaurant an admin chooses', async () => {

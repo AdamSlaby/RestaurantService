@@ -25,7 +25,7 @@ describe('DayPipe', () => {
 		it(`throws "Invalid day number" for ${dayNr}, outside 1–7`, () => {
 			const transform = (): unknown => pipe.transform(dayNr);
 
-			expect(transform).toThrowError('Invalid day number');
+			expect(transform).toThrow('Invalid day number');
 		});
 	});
 });

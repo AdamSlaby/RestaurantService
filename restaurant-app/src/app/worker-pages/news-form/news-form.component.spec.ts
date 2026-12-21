@@ -7,6 +7,7 @@ import { aServerError } from '../../../testing/builders/server-error';
 import { aSession } from '../../../testing/builders/session';
 import { FakeBackend } from '../../../testing/fake-backend';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
+import { asInstance } from '../../../testing/typed';
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -79,7 +80,9 @@ async function save(user: User, backend: FakeBackend): Promise<void> {
 function fieldsOf(body: unknown): Record<string, string> {
 	const fields: Record<string, string> = {};
 
-	(body as FormData).forEach((value, name) => (fields[name] = value instanceof File ? `file ${value.name}` : value));
+	asInstance(body, FormData).forEach(
+		(value, name) => (fields[name] = value instanceof File ? `file ${value.name}` : value),
+	);
 
 	return fields;
 }
@@ -108,8 +111,8 @@ describe('News form', () => {
 		await openNewsDetails(user);
 
 		expect([
-			(screen.getByLabelText('Tytuł') as HTMLInputElement).value,
-			(screen.getByLabelText('Treść wiadomości') as HTMLTextAreaElement).value,
+			asInstance(screen.getByLabelText('Tytuł'), HTMLInputElement).value,
+			asInstance(screen.getByLabelText('Treść wiadomości'), HTMLTextAreaElement).value,
 		]).toEqual(['Nowe menu zimowe', 'Od poniedziałku nowe dania.']);
 		expect(screen.queryByText('Twórca: Anna Nowak')).toBeInTheDocument();
 	});
@@ -134,7 +137,7 @@ describe('News form', () => {
 		first.release();
 		await backend.settled();
 
-		expect((screen.getByLabelText('Tytuł') as HTMLInputElement).value).toBe('Koncert w sobotę');
+		expect(asInstance(screen.getByLabelText('Tytuł'), HTMLInputElement).value).toBe('Koncert w sobotę');
 	});
 
 	RULES.forEach((rule) => {
@@ -322,9 +325,9 @@ describe('News form', () => {
 		await save(user, backend);
 
 		expect([
-			(screen.getByLabelText('Tytuł') as HTMLInputElement).value,
-			(screen.getByLabelText('Treść wiadomości') as HTMLTextAreaElement).value,
-			(screen.getByLabelText('Zdjęcie wiadomości') as HTMLInputElement).files?.length,
+			asInstance(screen.getByLabelText('Tytuł'), HTMLInputElement).value,
+			asInstance(screen.getByLabelText('Treść wiadomości'), HTMLTextAreaElement).value,
+			asInstance(screen.getByLabelText('Zdjęcie wiadomości'), HTMLInputElement).files?.length,
 		]).toEqual(['', '', 0]);
 		expect(screen.queryByText('Dane zostały zaktualizowane')).toBeInTheDocument();
 	});

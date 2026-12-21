@@ -169,7 +169,7 @@ export class FakeBackend {
 	/** Records a request the app sent and answers it as declared; msw calls it for every request. */
 	public async answer(request: Request): Promise<Response> {
 		const url = new URL(request.url);
-		const requestKey = key(request.method as Method, `${url.pathname.slice(API.length)}${url.search}`);
+		const requestKey = key(request.method, `${url.pathname.slice(API.length)}${url.search}`);
 		// Chosen before the body is read, so requests to the same address are matched in the order they were sent.
 		const reply = this.onceReplies.get(requestKey)?.shift() ?? this.replies.get(requestKey);
 		const received = { body: await bodyOf(request), headers: headersOf(request) };
@@ -205,7 +205,7 @@ async function enableNetwork(): Promise<void> {
 	await network.enable();
 }
 
-function key(method: Method, path: string): string {
+function key(method: string, path: string): string {
 	return `${method} ${path}`;
 }
 

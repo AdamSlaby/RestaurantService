@@ -16,6 +16,7 @@ import { StoredSession } from './builders/session';
 import { FakeBackend } from './fake-backend';
 import { FakePageNavigation } from './fake-page-navigation';
 import { FixedCalendar } from './fixed-calendar';
+import { keysOf } from './typed';
 import { setViewportWidth } from './viewport';
 
 export interface RenderAppOptions {
@@ -84,7 +85,9 @@ export async function renderApp(
 		sessionStorage.setItem('restaurantId', String(restaurantId));
 	}
 
-	Object.entries(session ?? {}).forEach(([key, value]) => localStorage.setItem(key, value));
+	if (session) {
+		keysOf(session).forEach((key) => localStorage.setItem(key, session[key]));
+	}
 
 	if (viewportWidth !== undefined) {
 		await setViewportWidth(viewportWidth);

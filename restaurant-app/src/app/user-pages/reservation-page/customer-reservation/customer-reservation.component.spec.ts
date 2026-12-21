@@ -5,6 +5,7 @@ import { aServerError } from '../../../../testing/builders/server-error';
 import { FakeBackend } from '../../../../testing/fake-backend';
 import { expectNoUnansweredRequests, renderApp } from '../../../../testing/render-app';
 import { chooseTwoPeopleOn15DecemberAt17, TODAY } from '../../../../testing/reservation-steps';
+import { asInstance, fieldOf, keysOf } from '../../../../testing/typed';
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -48,7 +49,7 @@ async function openCustomerStep(user: User): Promise<FakeBackend> {
 
 /** Fills every field with `values` (an empty value leaves the field empty) and submits. */
 async function reserve(user: User, backend: FakeBackend, values: CustomerValues): Promise<void> {
-	const fields = Object.keys(values) as (keyof CustomerValues)[];
+	const fields = keysOf(values);
 
 	for (const field of fields.filter((name) => values[name] !== '')) {
 		await user.type(screen.getByLabelText(LABELS[field]), values[field]);
@@ -121,9 +122,7 @@ describe('Reservation customer step', () => {
 
 		await reserve(user, backend, { ...VALID, phone: '123 456 789' });
 
-		const phones = backend
-			.requests('POST', RESERVE)
-			.map((request) => (request.body as { phoneNr: string }).phoneNr);
+		const phones = backend.requests('POST', RESERVE).map((request) => fieldOf(request.body, 'phoneNr'));
 
 		expect(phones).toEqual(['123456789']);
 	});
@@ -180,7 +179,9 @@ describe('Reservation customer step', () => {
 
 		await reserve(user, backend, VALID);
 
-		const values = Object.values(LABELS).map((label) => (screen.getByLabelText(label) as HTMLInputElement).value);
+		const values = Object.values(LABELS).map(
+			(label) => asInstance(screen.getByLabelText(label), HTMLInputElement).value,
+		);
 
 		expect(values).toEqual(['', '', '', '']);
 		expect(screen.queryByText('Imię jest wymagane')).not.toBeInTheDocument();

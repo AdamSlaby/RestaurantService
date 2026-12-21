@@ -5,6 +5,7 @@ import { aDishOrderView } from '../../../../testing/builders/dish-order-view';
 import { aRestaurantShortInfo } from '../../../../testing/builders/restaurant-short-info';
 import { aServerError } from '../../../../testing/builders/server-error';
 import { FakeBackend } from '../../../../testing/fake-backend';
+import { Queries } from '../../../../testing/queries';
 import { expectNoUnansweredRequests, renderApp } from '../../../../testing/render-app';
 import { DishOrderView } from '../../../model/dish/dish-order-view';
 
@@ -41,7 +42,7 @@ async function orderDish(user: User, backend: FakeBackend, name: string): Promis
 }
 
 /** The test window is narrower than 1200 px, so the basket opens in a dialog. */
-async function openBasket(user: User): Promise<ReturnType<typeof within>> {
+async function openBasket(user: User): Promise<Queries> {
 	await user.click(screen.getByRole('button', { name: 'Koszyk' }));
 
 	return within(screen.getByRole('dialog'));

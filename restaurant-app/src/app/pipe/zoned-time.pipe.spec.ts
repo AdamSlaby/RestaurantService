@@ -53,7 +53,7 @@ describe('ZonedTimePipe', () => {
 		});
 	});
 
-	const nothing: [string, unknown][] = [
+	const nothing: [string, Date | string | null | undefined][] = [
 		['null', null],
 		['undefined', undefined],
 		['an empty text', ''],
@@ -62,7 +62,7 @@ describe('ZonedTimePipe', () => {
 
 	nothing.forEach(([name, value]) => {
 		it(`shows nothing for ${name}`, () => {
-			const result = pipe.transform(value as string);
+			const result = pipe.transform(value);
 
 			expect(result).toBe('');
 		});

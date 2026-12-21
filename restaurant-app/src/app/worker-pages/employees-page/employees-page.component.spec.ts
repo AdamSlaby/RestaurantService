@@ -7,6 +7,7 @@ import { aSession } from '../../../testing/builders/session';
 import { FakeBackend } from '../../../testing/fake-backend';
 import { currentPage, pageEntry } from '../../../testing/pagination';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
+import { asInstance, fieldOf } from '../../../testing/typed';
 import { ADMIN_IN_KRAKOW, chooseGdansk, TWO_RESTAURANTS } from '../../../testing/worker-restaurant';
 
 const EMPLOYEES = '/employee/list';
@@ -38,10 +39,10 @@ function bodies(backend: FakeBackend): unknown[] {
 	return backend.requests('POST', EMPLOYEES).map((request) => request.body);
 }
 
-function lastBody(backend: FakeBackend): Record<string, unknown> {
+function lastBody(backend: FakeBackend): unknown {
 	const all = bodies(backend);
 
-	return all[all.length - 1] as Record<string, unknown>;
+	return all[all.length - 1];
 }
 
 async function goToPage(user: User, backend: FakeBackend, page: string): Promise<void> {
@@ -84,9 +85,7 @@ describe('Employees page', () => {
 		await user.keyboard('{Enter}');
 		await backend.settled();
 
-		const sorts = backend
-			.requests('POST', EMPLOYEES)
-			.map((request) => (request.body as { sortEvent: unknown }).sortEvent);
+		const sorts = backend.requests('POST', EMPLOYEES).map((request) => fieldOf(request.body, 'sortEvent'));
 
 		expect(sorts).toEqual([null, { column: 'surname', direction: 0 }]);
 	});
@@ -197,7 +196,7 @@ describe('Employees page', () => {
 		await user.click(screen.getByRole('columnheader', { name: 'Imię' }));
 		await backend.settled();
 
-		expect(bodies(backend).map((body) => (body as { sortEvent: unknown }).sortEvent)).toEqual([
+		expect(bodies(backend).map((body) => fieldOf(body, 'sortEvent'))).toEqual([
 			null,
 			{ column: 'name', direction: 0 },
 			{ column: 'name', direction: 1 },
@@ -305,7 +304,7 @@ describe('Employees page', () => {
 			sortEvent: null,
 			pageNr: 0,
 		});
-		expect((screen.getByRole('option', { name: 'Aktywny' }) as HTMLOptionElement).selected).toBe(true);
+		expect(asInstance(screen.getByRole('option', { name: 'Aktywny' }), HTMLOptionElement).selected).toBe(true);
 		expect(currentPage()).toBe('1');
 		expect(screen.getByRole('columnheader', { name: 'Nazwisko' }).getAttribute('aria-sort')).toBe('none');
 	});
@@ -408,7 +407,7 @@ describe('Employees page', () => {
 
 		await chooseGdansk(user, backend);
 
-		expect(bodies(backend).map((body) => (body as { restaurantId: unknown }).restaurantId)).toEqual(['1', '2']);
+		expect(bodies(backend).map((body) => fieldOf(body, 'restaurantId'))).toEqual(['1', '2']);
 	});
 
 	it('starts again at the first page for the restaurant an admin chooses', async () => {

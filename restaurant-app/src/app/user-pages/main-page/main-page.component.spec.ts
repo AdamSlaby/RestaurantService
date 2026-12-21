@@ -5,6 +5,7 @@ import { aDish } from '../../../testing/builders/dish';
 import { aNewsInfo } from '../../../testing/builders/news-info';
 import { FakeBackend } from '../../../testing/fake-backend';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
+import { asInstance } from '../../../testing/typed';
 import { Dish } from '../../model/dish/dish';
 
 const BEST_DISHES = '/menu/meal/best';
@@ -31,7 +32,10 @@ describe('Main page', () => {
 	it('does not mark the best dishes as recommended', async () => {
 		await openMainPage(aDish({ id: 1, name: 'Żurek', best: true }));
 
-		const entry = screen.getAllByRole('listitem').find((item) => within(item).queryByText('Żurek') !== null)!;
+		const entry = asInstance(
+			screen.getAllByRole('listitem').find((item) => within(item).queryByText('Żurek') !== null),
+			HTMLElement,
+		);
 
 		expect(within(entry).queryByText('polecane')).not.toBeInTheDocument();
 	});

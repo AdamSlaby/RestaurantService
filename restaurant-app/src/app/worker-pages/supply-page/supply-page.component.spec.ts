@@ -6,7 +6,9 @@ import { aServerError } from '../../../testing/builders/server-error';
 import { aSession } from '../../../testing/builders/session';
 import { aSupply } from '../../../testing/builders/supply';
 import { FakeBackend } from '../../../testing/fake-backend';
+import { Queries } from '../../../testing/queries';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
+import { asInstance } from '../../../testing/typed';
 import { ADMIN_IN_KRAKOW, chooseGdansk, TWO_RESTAURANTS } from '../../../testing/worker-restaurant';
 
 type User = ReturnType<typeof userEvent.setup>;
@@ -40,8 +42,8 @@ async function openSupplyPage(): Promise<FakeBackend> {
 }
 
 /** An ingredient's row, found by the name in its second cell. */
-function rowOf(name: string): ReturnType<typeof within> {
-	return within(screen.getByRole('cell', { name }).closest('tr')!);
+function rowOf(name: string): Queries {
+	return within(asInstance(screen.getByRole('cell', { name }).closest('tr'), HTMLTableRowElement));
 }
 
 function rows(): string[][] {
@@ -56,7 +58,7 @@ function rows(): string[][] {
 			return [
 				cells.getByRole('rowheader').textContent?.trim() ?? '',
 				cells.getAllByRole('cell')[0].textContent?.trim() ?? '',
-				(cells.getByRole('spinbutton') as HTMLInputElement).value,
+				asInstance(cells.getByRole('spinbutton'), HTMLInputElement).value,
 				within(cells.getByRole('combobox')).getByRole('option', { selected: true }).textContent?.trim() ?? '',
 			];
 		});
@@ -67,7 +69,7 @@ async function saveRow(user: User, backend: FakeBackend, name: string): Promise<
 	await backend.settled();
 }
 
-async function openAddDialog(user: User): Promise<ReturnType<typeof within>> {
+async function openAddDialog(user: User): Promise<Queries> {
 	await user.click(screen.getByRole('button', { name: 'Dodaj nowy składnik' }));
 
 	return within(screen.getByRole('dialog'));

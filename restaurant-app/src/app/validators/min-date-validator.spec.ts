@@ -1,12 +1,13 @@
 import { UntypedFormControl, ValidationErrors } from '@angular/forms';
 
-import { NgbCalendar, NgbDate } from '@ng-bootstrap/ng-bootstrap';
+import { NgbDate } from '@ng-bootstrap/ng-bootstrap';
 
+import { FixedCalendar } from '../../testing/fixed-calendar';
 import { minDateValidator } from './min-date-validator';
 
 describe('minDateValidator', () => {
 	const today = new NgbDate(2026, 12, 8);
-	const calendar = { getToday: () => today } as NgbCalendar;
+	const calendar = new FixedCalendar(today);
 	const validate = (value: unknown): ValidationErrors | null =>
 		minDateValidator(calendar)(new UntypedFormControl(value));
 	const INVALID = { invalidDate: true };

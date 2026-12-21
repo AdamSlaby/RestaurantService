@@ -5,7 +5,9 @@ import { anOpeningHour } from '../../../testing/builders/opening-hour';
 import { aRestaurantInfo, RestaurantInfoReply } from '../../../testing/builders/restaurant-info';
 import { aServerError } from '../../../testing/builders/server-error';
 import { FakeBackend } from '../../../testing/fake-backend';
+import { Queries } from '../../../testing/queries';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
+import { asInstance, fieldOf, keysOf, shownValue } from '../../../testing/typed';
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -59,13 +61,13 @@ async function openContactPage(info: RestaurantInfoReply = aRestaurantInfo()): P
 }
 
 /** The restaurant's details next to the form (the footer repeats some of them). */
-function restaurantDetails(): ReturnType<typeof within> {
-	return within(screen.getByRole('heading', { name: 'Restaurant' }).parentElement!);
+function restaurantDetails(): Queries {
+	return within(asInstance(screen.getByRole('heading', { name: 'Restaurant' }).parentElement, HTMLElement));
 }
 
 /** Fills every field with `values` (an empty value leaves the field empty) and sends. */
 async function sendMessage(user: User, backend: FakeBackend, values: MessageValues): Promise<void> {
-	const fields = Object.keys(values) as (keyof MessageValues)[];
+	const fields = keysOf(values);
 
 	for (const field of fields.filter((name) => values[name] !== '')) {
 		await user.type(screen.getByLabelText(LABELS[field]), values[field]);
@@ -149,9 +151,7 @@ describe('Contact page', () => {
 
 		await sendMessage(user, backend, { ...VALID, subject: 'x'.repeat(101) });
 
-		const subjects = backend
-			.requests('POST', SEND_MAIL)
-			.map((request) => (request.body as { subject: string }).subject);
+		const subjects = backend.requests('POST', SEND_MAIL).map((request) => fieldOf(request.body, 'subject'));
 
 		expect(subjects).toEqual(['x'.repeat(100)]);
 	});
@@ -209,7 +209,7 @@ describe('Contact page', () => {
 
 		await sendMessage(user, backend, VALID);
 
-		const values = Object.values(LABELS).map((label) => (screen.getByLabelText(label) as HTMLInputElement).value);
+		const values = Object.values(LABELS).map((label) => shownValue(screen.getByLabelText(label)));
 
 		expect(values).toEqual(['', '', '', '', '']);
 		expect(screen.queryByText('Imię jest wymagane')).not.toBeInTheDocument();

@@ -11,6 +11,7 @@ import { aServerError } from '../../../testing/builders/server-error';
 import { aSession, StoredSession } from '../../../testing/builders/session';
 import { FakeBackend } from '../../../testing/fake-backend';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
+import { asInstance } from '../../../testing/typed';
 import { ADMIN_IN_KRAKOW, chooseGdansk, TWO_RESTAURANTS } from '../../../testing/worker-restaurant';
 
 type User = ReturnType<typeof userEvent.setup>;
@@ -125,7 +126,9 @@ describe('Worker reservations page', () => {
 		await openReservationsPage();
 
 		const rows = shownIds().map((id) => {
-			const row = within(screen.getByRole('rowheader', { name: id }).closest('tr')!);
+			const row = within(
+				asInstance(screen.getByRole('rowheader', { name: id }).closest('tr'), HTMLTableRowElement),
+			);
 
 			return [
 				id,
@@ -400,7 +403,7 @@ describe('Worker reservations page', () => {
 		await openReservationsPage([aReservationShortInfo({ tableIds: [1, 2] })]);
 
 		expect(
-			within(screen.getByRole('rowheader', { name: '8' }).closest('tr')!)
+			within(asInstance(screen.getByRole('rowheader', { name: '8' }).closest('tr'), HTMLTableRowElement))
 				.getAllByRole('cell')[0]
 				.textContent?.trim(),
 		).toBe('1, 2');

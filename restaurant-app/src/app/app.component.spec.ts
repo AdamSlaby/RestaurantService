@@ -1,12 +1,14 @@
 import { TestBed } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
+import { provideRouter } from '@angular/router';
 
+import { asInstance } from '../testing/typed';
 import { AppComponent } from './app.component';
 
 describe('AppComponent', () => {
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
-			imports: [RouterTestingModule, AppComponent],
+			imports: [AppComponent],
+			providers: [provideRouter([])],
 		}).compileComponents();
 	});
 
@@ -15,7 +17,7 @@ describe('AppComponent', () => {
 
 		fixture.detectChanges();
 
-		const outlets = (fixture.nativeElement as HTMLElement).querySelectorAll('router-outlet');
+		const outlets = asInstance(fixture.nativeElement, HTMLElement).querySelectorAll('router-outlet');
 
 		expect(outlets.length).toBe(1);
 	});

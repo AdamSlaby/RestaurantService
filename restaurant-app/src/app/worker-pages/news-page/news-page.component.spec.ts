@@ -8,6 +8,7 @@ import { aSession } from '../../../testing/builders/session';
 import { FakeBackend } from '../../../testing/fake-backend';
 import { currentPage, pageEntry } from '../../../testing/pagination';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
+import { fieldOf } from '../../../testing/typed';
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -202,7 +203,7 @@ describe('Worker news page', () => {
 		await sortByDate(user, backend);
 		await sortByDate(user, backend);
 
-		expect(bodies(backend).map((body) => (body as { sortEvent: unknown }).sortEvent)).toEqual([
+		expect(bodies(backend).map((body) => fieldOf(body, 'sortEvent'))).toEqual([
 			null,
 			DATE_SORT,
 			{ column: 'date', direction: 1 },
@@ -311,7 +312,7 @@ describe('Worker news page', () => {
 		await user.click(screen.getByRole('button', { name: 'Reset' }));
 		await backend.settled();
 
-		expect((lastBody(backend) as { sortEvent: unknown }).sortEvent).toBeNull();
+		expect(fieldOf(lastBody(backend), 'sortEvent')).toBeNull();
 		expect(screen.getByRole('columnheader', { name: 'Data publikacji' }).getAttribute('aria-sort')).toBe('none');
 	});
 

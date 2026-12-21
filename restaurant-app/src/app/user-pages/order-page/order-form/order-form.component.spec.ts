@@ -7,6 +7,7 @@ import { aServerError } from '../../../../testing/builders/server-error';
 import { FakeBackend } from '../../../../testing/fake-backend';
 import { FakePageNavigation } from '../../../../testing/fake-page-navigation';
 import { expectNoUnansweredRequests, renderApp } from '../../../../testing/render-app';
+import { asInstance, fieldOf, keysOf } from '../../../../testing/typed';
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -69,7 +70,7 @@ async function openOrderFormWithABasket(user: User): Promise<{ backend: FakeBack
 
 /** Fills every field with `values` (an empty value leaves the field empty). */
 async function fillOrderForm(user: User, values: FormValues): Promise<void> {
-	const fields = Object.keys(values) as (keyof FormValues)[];
+	const fields = keysOf(values);
 
 	for (const field of fields.filter((name) => name !== 'city' && values[name] !== '')) {
 		await user.type(screen.getByLabelText(LABELS[field]), values[field]);
@@ -165,7 +166,7 @@ describe('Order form', () => {
 
 		await openOrderFormWithABasket(user);
 
-		const checked = screen.getAllByRole('radio').filter((radio) => (radio as HTMLInputElement).checked);
+		const checked = screen.getAllByRole('radio').filter((radio) => asInstance(radio, HTMLInputElement).checked);
 
 		expect(checked.map((radio) => radio.getAttribute('id'))).toEqual(['paypal']);
 	});
@@ -206,7 +207,7 @@ describe('Order form', () => {
 		await user.click(screen.getByRole('radio', { name: 'Karta' }));
 		await submitOrder(user, backend);
 
-		const floors = backend.requests('POST', RESERVE).map((request) => (request.body as { floor: unknown }).floor);
+		const floors = backend.requests('POST', RESERVE).map((request) => fieldOf(request.body, 'floor'));
 
 		expect(floors).toEqual([2]);
 	});

@@ -7,6 +7,7 @@ import { aServerError } from '../../../testing/builders/server-error';
 import { aSession } from '../../../testing/builders/session';
 import { FakeBackend } from '../../../testing/fake-backend';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
+import { asInstance, fieldOf, keysOf } from '../../../testing/typed';
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -106,7 +107,7 @@ function dishRows(): string[][] {
 }
 
 function valueOf(label: string): string {
-	return (screen.getByLabelText(label) as HTMLInputElement).value;
+	return asInstance(screen.getByLabelText(label), HTMLInputElement).value;
 }
 
 /** The text shown under a read-only caption such as "Data zamówienia:". */
@@ -152,7 +153,7 @@ const LABELS: Record<keyof CustomerValues, string> = {
 
 /** Fills the customer's fields; an empty value leaves the field empty. */
 async function fillCustomer(user: User, values: CustomerValues): Promise<void> {
-	const fields = (Object.keys(values) as (keyof CustomerValues)[]).filter((field) => values[field] !== '');
+	const fields = keysOf(values).filter((field) => values[field] !== '');
 
 	for (const field of fields) {
 		if (field === 'city') {
@@ -649,9 +650,7 @@ describe('Order details', () => {
 		await save(user, backend);
 
 		expect(
-			backend
-				.requests('PATCH', UPDATE_RESTAURANT_ORDER)
-				.map((request) => (request.body as { orders: unknown[] }).orders),
+			backend.requests('PATCH', UPDATE_RESTAURANT_ORDER).map((request) => fieldOf(request.body, 'orders')),
 		).toEqual([[ZUREK_TWICE], []]);
 	});
 

@@ -7,6 +7,7 @@ import { aServerError } from '../../../../testing/builders/server-error';
 import { aSession, StoredSession } from '../../../../testing/builders/session';
 import { FakeBackend } from '../../../../testing/fake-backend';
 import { expectNoUnansweredRequests, renderApp } from '../../../../testing/render-app';
+import { asInstance, keysOf } from '../../../../testing/typed';
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -126,7 +127,7 @@ function savedBodies(backend: FakeBackend, method: 'POST' | 'PUT' = 'PUT', path 
 }
 
 function valueOf(role: 'combobox' | 'spinbutton', name: string): string {
-	return (screen.getByRole(role, { name }) as HTMLInputElement).value;
+	return asInstance(screen.getByRole(role, { name }), HTMLInputElement).value;
 }
 
 function chosenIn(name: string): string | undefined {
@@ -136,7 +137,7 @@ function chosenIn(name: string): string | undefined {
 function shown(field: HTMLElement): string | undefined {
 	return field instanceof HTMLSelectElement
 		? field.selectedOptions[0]?.textContent?.trim()
-		: (field as HTMLInputElement).value;
+		: asInstance(field, HTMLInputElement).value;
 }
 
 async function replace(user: User, field: HTMLElement, value: string): Promise<void> {
@@ -256,12 +257,12 @@ const FIELDS: Record<keyof InvoiceValues, [string, number]> = {
 function field(name: keyof InvoiceValues): HTMLInputElement {
 	const [label, index] = FIELDS[name];
 
-	return screen.getAllByLabelText(label)[index] as HTMLInputElement;
+	return asInstance(screen.getAllByLabelText(label)[index], HTMLInputElement);
 }
 
 /** Fills the invoice's own fields; an empty value leaves the field empty. */
 async function fillInvoice(user: User, values: InvoiceValues): Promise<void> {
-	const names = (Object.keys(values) as (keyof InvoiceValues)[]).filter((name) => values[name] !== '');
+	const names = keysOf(values).filter((name) => values[name] !== '');
 
 	for (const name of names) {
 		await user.type(field(name), values[name]);

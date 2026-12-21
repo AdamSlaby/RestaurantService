@@ -111,6 +111,7 @@ module.exports = defineConfig([
 			'max-lines': 'off',
 			'max-lines-per-function': 'off',
 			complexity: 'off',
+			'@typescript-eslint/max-params': 'off',
 		},
 	},
 	{

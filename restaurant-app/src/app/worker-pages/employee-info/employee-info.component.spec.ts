@@ -6,7 +6,9 @@ import { aRestaurantShortInfo } from '../../../testing/builders/restaurant-short
 import { aServerError } from '../../../testing/builders/server-error';
 import { aSession } from '../../../testing/builders/session';
 import { FakeBackend } from '../../../testing/fake-backend';
+import { Queries } from '../../../testing/queries';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
+import { asInstance, fieldOf, keysOf } from '../../../testing/typed';
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -136,7 +138,7 @@ async function choose(user: User, listLabel: string, option: string): Promise<vo
 
 /** Fills the text fields with `values`; an empty value leaves the field empty. */
 async function fillTextFields(user: User, values: TextValues): Promise<void> {
-	const fields = Object.keys(values) as (keyof TextValues)[];
+	const fields = keysOf(values);
 
 	for (const field of fields.filter((name) => values[name] !== '')) {
 		await user.type(screen.getByLabelText(LABELS[field]), values[field]);
@@ -160,7 +162,7 @@ async function save(user: User, backend: FakeBackend): Promise<void> {
 }
 
 function valueOf(label: string): string {
-	return (screen.getByLabelText(label) as HTMLInputElement).value;
+	return asInstance(screen.getByLabelText(label), HTMLInputElement).value;
 }
 
 function chosenOption(listLabel: string): string | undefined {
@@ -213,7 +215,7 @@ const UPDATE_SHIFT = '/employee/schedule';
 const SHIFT_TODAY = aShift({ id: 7, startShift: `${TODAY}T10:00:00`, endShift: `${TODAY}T18:00:00` });
 const SHIFT_TAKEN = 'W wybranej dacie i godzinie już istnieje grafik dla danego pracownika';
 
-function shiftDialog(): ReturnType<typeof within> {
+function shiftDialog(): Queries {
 	return within(screen.getByRole('dialog'));
 }
 
@@ -414,7 +416,7 @@ describe('Employee details', () => {
 		earlier.release();
 		await backend.settled();
 
-		expect((screen.getByLabelText('Imię') as HTMLInputElement).value).toBe('');
+		expect(asInstance(screen.getByLabelText('Imię'), HTMLInputElement).value).toBe('');
 	});
 
 	it('shows the employment and dismissal days the backend sends', async () => {
@@ -438,8 +440,7 @@ describe('Employee details', () => {
 
 		const days = backend
 			.requests('PUT', UPDATE_EMPLOYEE)
-			.map((request) => request.body as { employmentDate: string; dismissalDate: string })
-			.map((body) => [body.employmentDate, body.dismissalDate]);
+			.map((request) => [fieldOf(request.body, 'employmentDate'), fieldOf(request.body, 'dismissalDate')]);
 
 		expect(days).toEqual([['2024-03-01T00:00:00.000Z', '2024-06-30T00:00:00.000Z']]);
 	});
@@ -461,9 +462,7 @@ describe('Employee details', () => {
 		await retype(user, 'Numer telefonu', '987654321');
 		await save(user, backend);
 
-		const sent = backend
-			.requests('PUT', UPDATE_EMPLOYEE)
-			.map((request) => (request.body as { active: boolean }).active);
+		const sent = backend.requests('PUT', UPDATE_EMPLOYEE).map((request) => fieldOf(request.body, 'active'));
 
 		expect(sent).toEqual([false]);
 	});
@@ -790,11 +789,11 @@ describe('Employee schedule', () => {
 		const end = within(shiftDialog().getByRole('group', { name: 'Godzina zakończenia pracy' }));
 
 		expect([
-			(shiftDialog().getByLabelText('Data rozpoczęcia') as HTMLInputElement).value,
-			(start.getByRole('textbox', { name: 'Hours' }) as HTMLInputElement).value,
-			(start.getByRole('textbox', { name: 'Minutes' }) as HTMLInputElement).value,
-			(end.getByRole('textbox', { name: 'Hours' }) as HTMLInputElement).value,
-			(end.getByRole('textbox', { name: 'Minutes' }) as HTMLInputElement).value,
+			asInstance(shiftDialog().getByLabelText('Data rozpoczęcia'), HTMLInputElement).value,
+			asInstance(start.getByRole('textbox', { name: 'Hours' }), HTMLInputElement).value,
+			asInstance(start.getByRole('textbox', { name: 'Minutes' }), HTMLInputElement).value,
+			asInstance(end.getByRole('textbox', { name: 'Hours' }), HTMLInputElement).value,
+			asInstance(end.getByRole('textbox', { name: 'Minutes' }), HTMLInputElement).value,
 		]).toEqual([TODAY, '10', '00', '18', '00']);
 	});
 
@@ -897,9 +896,9 @@ describe('Employee schedule', () => {
 		const end = within(shiftDialog().getByRole('group', { name: 'Godzina zakończenia pracy' }));
 
 		expect([
-			(shiftDialog().getByLabelText('Data rozpoczęcia') as HTMLInputElement).value,
-			(start.getByRole('textbox', { name: 'Hours' }) as HTMLInputElement).value,
-			(end.getByRole('textbox', { name: 'Hours' }) as HTMLInputElement).value,
+			asInstance(shiftDialog().getByLabelText('Data rozpoczęcia'), HTMLInputElement).value,
+			asInstance(start.getByRole('textbox', { name: 'Hours' }), HTMLInputElement).value,
+			asInstance(end.getByRole('textbox', { name: 'Hours' }), HTMLInputElement).value,
 		]).toEqual(['', '', '']);
 	});
 

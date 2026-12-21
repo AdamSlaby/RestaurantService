@@ -7,6 +7,7 @@ import { aSession } from '../../../testing/builders/session';
 import { FakeBackend } from '../../../testing/fake-backend';
 import { currentPage, pageEntry } from '../../../testing/pagination';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
+import { asInstance, fieldOf } from '../../../testing/typed';
 import { ADMIN_IN_KRAKOW, chooseGdansk, TWO_RESTAURANTS } from '../../../testing/worker-restaurant';
 
 type User = ReturnType<typeof userEvent.setup>;
@@ -90,8 +91,9 @@ async function choose(user: User, listName: string, option: string): Promise<voi
 }
 
 function chosenTable(): string | undefined {
-	return (
-		screen.getByRole('combobox', { name: 'Numer stolika:' }) as HTMLSelectElement
+	return asInstance(
+		screen.getByRole('combobox', { name: 'Numer stolika:' }),
+		HTMLSelectElement,
 	).selectedOptions[0]?.textContent?.trim();
 }
 
@@ -120,8 +122,10 @@ describe('Worker orders page', () => {
 		await openOrdersPageForAllRestaurants();
 
 		expect([
-			(screen.getByRole('button', { name: 'Dodaj nowe zamówienie online' }) as HTMLButtonElement).disabled,
-			(screen.getByRole('button', { name: 'Dodaj nowe zamówienie na miejscu' }) as HTMLButtonElement).disabled,
+			asInstance(screen.getByRole('button', { name: 'Dodaj nowe zamówienie online' }), HTMLButtonElement)
+				.disabled,
+			asInstance(screen.getByRole('button', { name: 'Dodaj nowe zamówienie na miejscu' }), HTMLButtonElement)
+				.disabled,
 		]).toEqual([true, true]);
 		expect(screen.queryByText('Wybierz restaurację z listy u góry, aby dodać zamówienie.')).toBeInTheDocument();
 	});
@@ -130,7 +134,8 @@ describe('Worker orders page', () => {
 		await openOrdersPage();
 
 		expect(
-			(screen.getByRole('button', { name: 'Dodaj nowe zamówienie online' }) as HTMLButtonElement).disabled,
+			asInstance(screen.getByRole('button', { name: 'Dodaj nowe zamówienie online' }), HTMLButtonElement)
+				.disabled,
 		).toBe(false);
 	});
 
@@ -212,7 +217,9 @@ describe('Worker orders page', () => {
 		await openOrdersPage();
 
 		const rows = ['1', '3'].map((id) => {
-			const row = within(screen.getByRole('rowheader', { name: id }).closest('tr')!);
+			const row = within(
+				asInstance(screen.getByRole('rowheader', { name: id }).closest('tr'), HTMLTableRowElement),
+			);
 
 			return row
 				.getAllByRole('cell')
@@ -278,7 +285,7 @@ describe('Worker orders page', () => {
 		await sortByDate(user, backend);
 		await sortByDate(user, backend);
 
-		expect(bodies(backend).map((body) => (body as { sortEvent: unknown }).sortEvent)).toEqual([
+		expect(bodies(backend).map((body) => fieldOf(body, 'sortEvent'))).toEqual([
 			null,
 			DATE_SORT,
 			{ column: 'orderDate', direction: 1 },
@@ -390,7 +397,7 @@ describe('Worker orders page', () => {
 		await user.click(screen.getByRole('button', { name: 'Reset' }));
 		await backend.settled();
 
-		expect((lastBody(backend) as { sortEvent: unknown }).sortEvent).toBeNull();
+		expect(fieldOf(lastBody(backend), 'sortEvent')).toBeNull();
 		expect(screen.getByRole('columnheader', { name: 'Data zamówienia' }).getAttribute('aria-sort')).toBe('none');
 	});
 
@@ -427,7 +434,7 @@ describe('Worker orders page', () => {
 
 		await chooseGdansk(user, backend);
 
-		expect(bodies(backend).map((body) => (body as { restaurantId: unknown }).restaurantId)).toEqual(['1', '2']);
+		expect(bodies(backend).map((body) => fieldOf(body, 'restaurantId'))).toEqual(['1', '2']);
 	});
 
 	it('starts again at the first page for the restaurant an admin chooses', async () => {
