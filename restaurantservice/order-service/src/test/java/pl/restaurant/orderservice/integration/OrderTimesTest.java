@@ -31,6 +31,7 @@ import pl.restaurant.orderservice.data.entity.RestaurantOrderEntity;
 import pl.restaurant.orderservice.data.repository.OnlineOrderMealRepo;
 import pl.restaurant.orderservice.data.repository.OnlineOrderRepo;
 import pl.restaurant.orderservice.data.repository.RestaurantOrderRepo;
+import pl.restaurant.testdatabase.PostgresTest;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.math.BigDecimal;

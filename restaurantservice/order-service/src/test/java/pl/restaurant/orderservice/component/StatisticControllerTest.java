@@ -27,7 +27,7 @@ import pl.restaurant.orderservice.data.repository.OnlineOrderMealRepo;
 import pl.restaurant.orderservice.data.repository.OnlineOrderRepo;
 import pl.restaurant.orderservice.data.repository.RestaurantOrderMealRepo;
 import pl.restaurant.orderservice.data.repository.RestaurantOrderRepo;
-import pl.restaurant.orderservice.integration.PostgresTest;
+import pl.restaurant.testdatabase.PostgresTest;
 
 import java.math.BigDecimal;
 import java.net.URI;

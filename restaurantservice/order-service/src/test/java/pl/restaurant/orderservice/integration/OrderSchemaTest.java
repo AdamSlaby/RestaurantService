@@ -3,15 +3,14 @@ package pl.restaurant.orderservice.integration;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 import pl.restaurant.orderservice.data.entity.OrderMealId;
 import pl.restaurant.orderservice.data.entity.RestaurantOrderEntity;
 import pl.restaurant.orderservice.data.entity.RestaurantOrderMealEntity;
 import pl.restaurant.orderservice.data.repository.RestaurantOrderRepo;
+import pl.restaurant.testdatabase.PostgresTest;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -20,19 +19,9 @@ import java.util.Set;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@SpringBootTest(properties = {
-        "spring.flyway.enabled=true",
-        "spring.jpa.hibernate.ddl-auto=validate",
-        "spring.jpa.properties.hibernate.hbm2ddl.create_namespaces=false"})
+@SpringBootTest
 @ActiveProfiles("test")
-class OrderSchemaTest {
-    @ServiceConnection
-    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:18");
-
-    static {
-        POSTGRES.start();
-    }
-
+class OrderSchemaTest extends PostgresTest {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 

@@ -27,7 +27,7 @@ import pl.restaurant.orderservice.business.service.order.RestaurantOrderService;
 import pl.restaurant.orderservice.business.service.payment.PaypalService;
 import pl.restaurant.orderservice.business.service.payment.PayuService;
 import pl.restaurant.orderservice.business.service.statistic.StatisticService;
-import pl.restaurant.orderservice.integration.PostgresTest;
+import pl.restaurant.testdatabase.PostgresTest;
 
 import java.util.Arrays;
 import java.util.List;
@@ -54,10 +54,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
         "payu.second-key=test",
         "payu.client-secret=test",
         "eureka.client.enabled=false",
-        "spring.cloud.service-registry.auto-registration.enabled=false",
-        "spring.flyway.enabled=false",
-        "spring.jpa.hibernate.ddl-auto=create-drop",
-        "spring.jpa.properties.hibernate.hbm2ddl.create_namespaces=true"
+        "spring.cloud.service-registry.auto-registration.enabled=false"
 })
 class AuthorizationRulesTest extends PostgresTest {
     private static final List<String> ROLES = Arrays.stream(Role.values()).map(Role::toString).collect(Collectors.toList());

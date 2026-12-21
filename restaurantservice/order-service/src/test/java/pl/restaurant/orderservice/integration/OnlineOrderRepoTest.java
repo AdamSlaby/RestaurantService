@@ -26,6 +26,7 @@ import pl.restaurant.orderservice.api.response.OrderShortInfo;
 import pl.restaurant.orderservice.data.entity.AddressEntity;
 import pl.restaurant.orderservice.data.entity.OnlineOrderEntity;
 import pl.restaurant.orderservice.data.repository.OnlineOrderRepo;
+import pl.restaurant.testdatabase.PostgresTest;
 
 @SuppressWarnings("removal")
 @DataJpaTest
