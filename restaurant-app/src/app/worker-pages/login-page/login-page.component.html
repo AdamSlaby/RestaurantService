@@ -1,4 +1,5 @@
-@let errors = store.errors();
+@let username = loginForm.username();
+@let password = loginForm.password();
 <app-header />
 <section class="container-fluid">
 	<div class="row py-5">
@@ -8,21 +9,20 @@
 					<h2>Formularz logowania</h2>
 				</div>
 				<div>
-					<form [formGroup]="loginForm" #form="ngForm" (ngSubmit)="!loginForm.invalid && onSubmit()">
+					<form [formRoot]="loginForm">
 						<div class="form-group mb-4">
 							<input
 								type="text"
 								placeholder="Nazwa użytkownika"
-								formControlName="username"
+								[formField]="loginForm.username"
 								class="form-control text-center"
 								id="username"
-								maxlength="30"
-								[class.is-invalid]="form.submitted && f['username'].errors"
+								[class.is-invalid]="username.touched() && username.invalid()"
 							/>
-							@if (form.submitted && f['username'].errors) {
+							@if (username.touched() && username.invalid()) {
 								<div class="invalid-feedback">
-									@if (f['username'].errors['required']) {
-										<div>Nazwa użytkownika jest wymagana</div>
+									@for (error of username.errors(); track error.kind) {
+										<div>{{ error.message }}</div>
 									}
 								</div>
 							}
@@ -31,28 +31,33 @@
 							<input
 								type="password"
 								placeholder="Hasło"
-								formControlName="password"
+								[formField]="loginForm.password"
 								class="form-control text-center"
 								id="password"
-								maxlength="30"
-								[class.is-invalid]="form.submitted && f['password'].errors"
+								[class.is-invalid]="password.touched() && password.invalid()"
 							/>
-							@if (form.submitted && f['password'].errors) {
+							@if (password.touched() && password.invalid()) {
 								<div class="invalid-feedback">
-									@if (f['password'].errors['required']) {
-										<div>Hasło jest wymagane</div>
+									@for (error of password.errors(); track error.kind) {
+										<div>{{ error.message }}</div>
 									}
 								</div>
 							}
 						</div>
 						<div class="form-group">
 							<div class="d-grid gap-2">
-								<button class="btn btn-outline-grey">Zaloguj się</button>
+								<button
+									type="submit"
+									class="btn btn-outline-grey"
+									[disabled]="loginForm().submitting()"
+								>
+									Zaloguj się
+								</button>
 							</div>
 						</div>
-						@if (form.submitted && errors.has('password')) {
+						@for (error of loginForm().errors(); track error.message) {
 							<div class="invalid-feedback d-block text-center pt-2">
-								{{ errors.get('password') }}
+								{{ error.message }}
 							</div>
 						}
 					</form>

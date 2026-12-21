@@ -149,4 +149,85 @@ describe('Login page', () => {
 		expect(screen.queryByText('Nazwa użytkownika jest wymagana')).toBeInTheDocument();
 		expect(backend.requests('POST', LOGIN)).toEqual([]);
 	});
+
+	it('cuts the username and the password at 30 characters', async () => {
+		const user = userEvent.setup();
+
+		await renderApp('/login');
+
+		await user.type(screen.getByPlaceholderText('Nazwa użytkownika'), 'a'.repeat(35));
+		await user.type(screen.getByPlaceholderText('Hasło'), 'b'.repeat(35));
+
+		expect(screen.getByPlaceholderText('Nazwa użytkownika')).toHaveValue('a'.repeat(30));
+		expect(screen.getByPlaceholderText('Hasło')).toHaveValue('b'.repeat(30));
+	});
+
+	it('shows the required-username message once an emptied username is left', async () => {
+		const user = userEvent.setup();
+
+		await renderApp('/login');
+
+		await user.type(screen.getByPlaceholderText('Nazwa użytkownika'), 'j');
+		await user.clear(screen.getByPlaceholderText('Nazwa użytkownika'));
+		await user.tab();
+
+		expect(screen.queryByText('Nazwa użytkownika jest wymagana')).toBeInTheDocument();
+	});
+
+	it('shows no message while the emptied username still has the focus', async () => {
+		const user = userEvent.setup();
+
+		await renderApp('/login');
+
+		await user.type(screen.getByPlaceholderText('Nazwa użytkownika'), 'j');
+		await user.clear(screen.getByPlaceholderText('Nazwa użytkownika'));
+
+		expect(screen.queryByText('Nazwa użytkownika jest wymagana')).not.toBeInTheDocument();
+	});
+
+	it('disables the sign-in button while the login is being sent', async () => {
+		const user = userEvent.setup();
+		const { backend } = await renderApp('/login');
+		const answer = backend.on('POST', LOGIN).replyLater(401, { password: 'Invalid user credentials' });
+
+		await submitLoginForm(user, 'jkowalski', 'zle-haslo');
+
+		expect(screen.getByRole('button', { name: 'Zaloguj się' })).toBeDisabled();
+		answer.release();
+		await backend.settled();
+	});
+
+	it('puts the focus on the first field with an error when the form is sent incomplete', async () => {
+		const user = userEvent.setup();
+
+		await renderApp('/login');
+
+		await user.click(screen.getByRole('button', { name: 'Zaloguj się' }));
+
+		expect(screen.getByPlaceholderText('Nazwa użytkownika')).toHaveFocus();
+	});
+
+	it('puts the focus on the password when only the password is missing', async () => {
+		const user = userEvent.setup();
+
+		await renderApp('/login');
+
+		await user.type(screen.getByPlaceholderText('Nazwa użytkownika'), 'jkowalski');
+		await user.click(screen.getByRole('button', { name: 'Zaloguj się' }));
+
+		expect(screen.getByPlaceholderText('Hasło')).toHaveFocus();
+	});
+
+	it('drops the invalid-credentials message once the username is changed', async () => {
+		const user = userEvent.setup();
+		const { backend } = await renderApp('/login');
+
+		backend.on('POST', LOGIN).reply(401, { password: 'Invalid user credentials' });
+		await submitLoginForm(user, 'jkowalski', 'zle-haslo');
+		await backend.settled();
+
+		await user.type(screen.getByPlaceholderText('Nazwa użytkownika'), 'x');
+
+		expect(screen.queryByText('Hasło lub nazwa użytkownika są nieprawidłowe')).not.toBeInTheDocument();
+	});
 });
