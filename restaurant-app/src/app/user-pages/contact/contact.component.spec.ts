@@ -7,7 +7,7 @@ import { aServerError } from '../../../testing/builders/server-error';
 import { FakeBackend } from '../../../testing/fake-backend';
 import { Queries } from '../../../testing/queries';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
-import { asInstance, fieldOf, keysOf, shownValue } from '../../../testing/typed';
+import { asInstance, keysOf, shownValue } from '../../../testing/typed';
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -77,6 +77,11 @@ async function sendMessage(user: User, backend: FakeBackend, values: MessageValu
 	await backend.settled();
 }
 
+/** The field with this label, with its messages. */
+function fieldGroup(label: string): Queries {
+	return within(asInstance(screen.getByLabelText(label).parentElement, HTMLElement));
+}
+
 interface Rule {
 	field: keyof MessageValues;
 	problem: string;
@@ -87,12 +92,38 @@ interface Rule {
 const RULES: Rule[] = [
 	{ field: 'name', problem: 'missing', value: '', message: 'Imię jest wymagane' },
 	{ field: 'name', problem: 'too short', value: 'An', message: 'Imię jest nieprawidłowe' },
+	{
+		field: 'name',
+		problem: 'longer than 32 characters',
+		value: 'a'.repeat(33),
+		message: 'Imię jest za długie. Może mieć maksymalnie 32 znaki',
+	},
 	{ field: 'email', problem: 'missing', value: '', message: 'Email jest wymagany' },
 	{ field: 'email', problem: 'without a domain', value: 'anna@', message: 'Email jest nieprawidłowy' },
 	{ field: 'phone', problem: 'missing', value: '', message: 'Numer telefonu jest wymagany' },
 	{ field: 'phone', problem: 'too short', value: '12345', message: 'Numer telefonu jest nieprawidłowy' },
 	{ field: 'subject', problem: 'missing', value: '', message: 'Temat maila jest wymagany' },
+	{
+		field: 'subject',
+		problem: 'longer than 100 characters',
+		value: 'x'.repeat(101),
+		message: 'Temat maila jest za długi. Może mieć maksymalnie 100 znaków',
+	},
 	{ field: 'content', problem: 'missing', value: '', message: 'Treść maila jest wymagana' },
+	{
+		field: 'content',
+		problem: 'longer than 1000 characters',
+		value: 'x'.repeat(1001),
+		message: 'Treść maila jest za długa. Może mieć maksymalnie 1000 znaków',
+	},
+];
+
+const BACKEND_FIELDS: [string, keyof MessageValues][] = [
+	['name', 'name'],
+	['email', 'email'],
+	['phoneNumber', 'phone'],
+	['subject', 'subject'],
+	['content', 'content'],
 ];
 
 describe('Contact page', () => {
@@ -141,19 +172,6 @@ describe('Contact page', () => {
 			expect(screen.queryByText(rule.message)).toBeInTheDocument();
 			expect(backend.requests('POST', SEND_MAIL)).toEqual([]);
 		});
-	});
-
-	it('cuts the subject at 100 characters', async () => {
-		const user = userEvent.setup();
-		const backend = await openContactPage();
-
-		backend.on('POST', SEND_MAIL).reply(200, null);
-
-		await sendMessage(user, backend, { ...VALID, subject: 'x'.repeat(101) });
-
-		const subjects = backend.requests('POST', SEND_MAIL).map((request) => fieldOf(request.body, 'subject'));
-
-		expect(subjects).toEqual(['x'.repeat(100)]);
 	});
 
 	it("sends the visitor's name, email, phone number, subject and message to the backend", async () => {
@@ -272,5 +290,157 @@ describe('Contact page', () => {
 
 		expect(screen.queryByText('Podany email jest za długi')).toBeInTheDocument();
 		expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+	});
+
+	it('keeps a subject longer than allowed whole instead of cutting it', async () => {
+		const user = userEvent.setup();
+
+		await openContactPage();
+
+		await user.type(screen.getByLabelText('Temat'), 'x'.repeat(101));
+
+		expect(screen.getByLabelText('Temat')).toHaveValue('x'.repeat(101));
+	});
+
+	it('marks every field as required', async () => {
+		await openContactPage();
+
+		const required = Object.values(LABELS).map((label) => screen.getByLabelText(label).hasAttribute('required'));
+
+		expect(required).toEqual([true, true, true, true, true]);
+	});
+
+	it('shows the required-name message once an emptied first name is left', async () => {
+		const user = userEvent.setup();
+
+		await openContactPage();
+
+		await user.type(screen.getByLabelText('Imię'), 'A');
+		await user.clear(screen.getByLabelText('Imię'));
+		await user.tab();
+
+		expect(fieldGroup('Imię').queryByText('Imię jest wymagane')).toBeInTheDocument();
+	});
+
+	it('shows no message while the emptied first name still has the focus', async () => {
+		const user = userEvent.setup();
+
+		await openContactPage();
+
+		await user.type(screen.getByLabelText('Imię'), 'A');
+		await user.clear(screen.getByLabelText('Imię'));
+
+		expect(screen.queryByText('Imię jest wymagane')).not.toBeInTheDocument();
+	});
+
+	it("shows the form's error summary once an emptied field is left", async () => {
+		const user = userEvent.setup();
+
+		await openContactPage();
+
+		await user.type(screen.getByLabelText('Imię'), 'A');
+		await user.clear(screen.getByLabelText('Imię'));
+		await user.tab();
+
+		expect(screen.queryByText('Formularz zawiera błędy')).toBeInTheDocument();
+	});
+
+	it('puts the focus on the first field with an error when the form is sent empty', async () => {
+		const user = userEvent.setup();
+		const backend = await openContactPage();
+
+		await sendMessage(user, backend, { name: '', email: '', phone: '', subject: '', content: '' });
+
+		expect(screen.getByLabelText('Imię')).toHaveFocus();
+	});
+
+	it('puts the focus on the email when it is the first field with an error', async () => {
+		const user = userEvent.setup();
+		const backend = await openContactPage();
+
+		await sendMessage(user, backend, { ...VALID, email: 'anna@', content: '' });
+
+		expect(screen.getByLabelText('E-mail')).toHaveFocus();
+	});
+
+	it('disables the send button while the message is being sent', async () => {
+		const user = userEvent.setup();
+		const backend = await openContactPage();
+		const answer = backend.on('POST', SEND_MAIL).replyLater(200, null);
+
+		await sendMessage(user, backend, VALID);
+
+		expect(screen.getByRole('button', { name: 'Wyślij' })).toBeDisabled();
+		answer.release();
+		await backend.settled();
+	});
+
+	BACKEND_FIELDS.forEach(([backendField, field]) => {
+		it(`shows the backend's message about the ${FIELD_NAMES[field]} under that field`, async () => {
+			const user = userEvent.setup();
+			const backend = await openContactPage();
+
+			backend.on('POST', SEND_MAIL).reply(400, { [backendField]: 'Pole odrzucone przez serwer' });
+
+			await sendMessage(user, backend, VALID);
+
+			expect(fieldGroup(LABELS[field]).queryByText('Pole odrzucone przez serwer')).toBeInTheDocument();
+		});
+	});
+
+	it("shows the backend's message about a field the form does not have under the send button", async () => {
+		const user = userEvent.setup();
+		const backend = await openContactPage();
+
+		backend.on('POST', SEND_MAIL).reply(400, { restaurantId: 'Restauracja nie istnieje' });
+
+		await sendMessage(user, backend, VALID);
+
+		expect(screen.queryByText('Restauracja nie istnieje')).toBeInTheDocument();
+	});
+
+	it("drops the backend's message and the error summary once the rejected field is changed", async () => {
+		const user = userEvent.setup();
+		const backend = await openContactPage();
+
+		backend.on('POST', SEND_MAIL).reply(400, { email: 'Podany email jest za długi' });
+		await sendMessage(user, backend, VALID);
+
+		await user.type(screen.getByLabelText('E-mail'), 'x');
+
+		expect(screen.queryByText('Podany email jest za długi')).not.toBeInTheDocument();
+		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeInTheDocument();
+	});
+
+	it('sends nothing again and puts the focus on the rejected field until it is changed', async () => {
+		const user = userEvent.setup();
+		const backend = await openContactPage();
+
+		backend.on('POST', SEND_MAIL).reply(400, { email: 'Podany email jest za długi' });
+		await sendMessage(user, backend, VALID);
+
+		await user.click(screen.getByRole('button', { name: 'Wyślij' }));
+		await backend.settled();
+
+		expect(backend.requests('POST', SEND_MAIL)).toHaveLength(1);
+		expect(screen.getByLabelText('E-mail')).toHaveFocus();
+	});
+
+	it('leaves no earlier backend message or error summary once a corrected message is sent', async () => {
+		const user = userEvent.setup();
+		const backend = await openContactPage();
+
+		backend.on('POST', SEND_MAIL).reply(400, { email: 'Podany email jest za długi' });
+		await sendMessage(user, backend, VALID);
+		backend.on('POST', SEND_MAIL).reply(200, null);
+
+		await user.clear(screen.getByLabelText('E-mail'));
+		await user.type(screen.getByLabelText('E-mail'), 'anna@example.pl');
+		await user.click(screen.getByRole('button', { name: 'Wyślij' }));
+		await backend.settled();
+
+		expect(screen.queryByText('Wiadomość została wysłana')).toBeInTheDocument();
+		expect(screen.queryByText('Podany email jest za długi')).not.toBeInTheDocument();
+		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeInTheDocument();
 	});
 });

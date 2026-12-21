@@ -2,10 +2,17 @@ import { metadata, pattern, required, REQUIRED, SchemaPath, validate } from '@an
 
 import { NgbCalendar, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 
-/** The two messages of a field that must be filled in and match a pattern. */
+/** A length cap with the message shown above it. */
+interface LengthCap {
+	max: number;
+	message: string;
+}
+
+/** The messages of a field that must be filled in and match a pattern, and its length cap if it has one. */
 export interface RequiredMatchingMessages {
 	required: string;
 	invalid: string;
+	tooLong?: LengthCap;
 }
 
 const PERSON_ID_WEIGHTS = [1, 3, 7, 9, 1, 3, 7, 9, 1, 3];
@@ -22,10 +29,30 @@ function isPersonId(value: string): boolean {
 	return digits[10] === (10 - sum) % 10;
 }
 
-/** The field must be filled in and match `regex`, each with its own message. */
+/**
+ * The field must be filled in and match `regex`, each with its own message; with `tooLong`, text over the cap
+ * gets only the too-long message, not the invalid one too.
+ */
 export function requiredMatching(path: SchemaPath<string>, regex: string, messages: RequiredMatchingMessages): void {
+	const cap = messages.tooLong;
+
 	required(path, { message: messages.required });
-	pattern(path, new RegExp(regex), { message: messages.invalid });
+	pattern(path, new RegExp(regex), {
+		message: messages.invalid,
+		when: ({ value }) => cap === undefined || value().length <= cap.max,
+	});
+
+	if (cap) {
+		notLongerThan(path, cap.max, cap.message);
+	}
+}
+
+/**
+ * The text may have at most `max` characters, else the field shows `message`; unlike `maxLength()`, it sets no
+ * `maxlength` attribute, so the browser never cuts what the user types or pastes.
+ */
+export function notLongerThan(path: SchemaPath<string>, max: number, message: string): void {
+	validate(path, ({ value }) => (value().length > max ? { kind: 'maxLength', message } : undefined));
 }
 
 /** The field must hold text with something besides spaces in it, as the backend's `@NotBlank` sees it, and is marked required. */

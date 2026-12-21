@@ -1,8 +1,9 @@
-import { screen } from '@testing-library/angular';
+import { screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
 import { aServerError } from '../../../../testing/builders/server-error';
 import { FakeBackend } from '../../../../testing/fake-backend';
+import { Queries } from '../../../../testing/queries';
 import { expectNoUnansweredRequests, renderApp } from '../../../../testing/render-app';
 import { chooseTwoPeopleOn15DecemberAt17, TODAY } from '../../../../testing/reservation-steps';
 import { asInstance, fieldOf, keysOf } from '../../../../testing/typed';
@@ -59,6 +60,11 @@ async function reserve(user: User, backend: FakeBackend, values: CustomerValues)
 	await backend.settled();
 }
 
+/** The field with this label, with its messages. */
+function fieldGroup(label: string): Queries {
+	return within(asInstance(screen.getByLabelText(label).parentElement, HTMLElement));
+}
+
 interface Rule {
 	field: keyof CustomerValues;
 	problem: string;
@@ -69,12 +75,31 @@ interface Rule {
 const RULES: Rule[] = [
 	{ field: 'firstName', problem: 'missing', value: '', message: 'Imię jest wymagane' },
 	{ field: 'firstName', problem: 'too short', value: 'An', message: 'Imię jest nieprawidłowe' },
+	{
+		field: 'firstName',
+		problem: 'longer than 32 characters',
+		value: 'a'.repeat(33),
+		message: 'Imię jest za długie. Może mieć maksymalnie 32 znaki',
+	},
 	{ field: 'surname', problem: 'missing', value: '', message: 'Nazwisko jest wymagane' },
 	{ field: 'surname', problem: 'too short', value: 'No', message: 'Nazwisko jest nieprawidłowe' },
+	{
+		field: 'surname',
+		problem: 'longer than 32 characters',
+		value: 'b'.repeat(33),
+		message: 'Nazwisko jest za długie. Może mieć maksymalnie 32 znaki',
+	},
 	{ field: 'email', problem: 'missing', value: '', message: 'Email jest wymagany' },
 	{ field: 'email', problem: 'without a domain', value: 'anna@', message: 'Email jest nieprawidłowy' },
 	{ field: 'phone', problem: 'missing', value: '', message: 'Numer telefonu jest wymagany' },
 	{ field: 'phone', problem: 'too short', value: '12345', message: 'Numer telefonu jest nieprawidłowy' },
+];
+
+const BACKEND_FIELDS: [string, keyof CustomerValues][] = [
+	['name', 'firstName'],
+	['surname', 'surname'],
+	['email', 'email'],
+	['phoneNr', 'phone'],
 ];
 
 describe('Reservation customer step', () => {
@@ -254,5 +279,164 @@ describe('Reservation customer step', () => {
 
 		expect(screen.queryByRole('heading', { name: 'Zarezerwuj stolik już dzisiaj' })).toBeInTheDocument();
 		expect(screen.queryByRole('heading', { name: 'Podaj swoje dane' })).not.toBeInTheDocument();
+	});
+
+	it('keeps a surname longer than allowed whole instead of cutting it', async () => {
+		const user = userEvent.setup();
+
+		await openCustomerStep(user);
+
+		await user.type(screen.getByLabelText('Nazwisko'), 'b'.repeat(33));
+
+		expect(screen.getByLabelText('Nazwisko')).toHaveValue('b'.repeat(33));
+	});
+
+	it('marks every field as required', async () => {
+		const user = userEvent.setup();
+
+		await openCustomerStep(user);
+
+		const required = Object.values(LABELS).map((label) => screen.getByLabelText(label).hasAttribute('required'));
+
+		expect(required).toEqual([true, true, true, true]);
+	});
+
+	it('shows the required-surname message once an emptied surname is left', async () => {
+		const user = userEvent.setup();
+
+		await openCustomerStep(user);
+
+		await user.type(screen.getByLabelText('Nazwisko'), 'N');
+		await user.clear(screen.getByLabelText('Nazwisko'));
+		await user.tab();
+
+		expect(fieldGroup('Nazwisko').queryByText('Nazwisko jest wymagane')).toBeInTheDocument();
+	});
+
+	it('shows no message while the emptied surname still has the focus', async () => {
+		const user = userEvent.setup();
+
+		await openCustomerStep(user);
+
+		await user.type(screen.getByLabelText('Nazwisko'), 'N');
+		await user.clear(screen.getByLabelText('Nazwisko'));
+
+		expect(screen.queryByText('Nazwisko jest wymagane')).not.toBeInTheDocument();
+	});
+
+	it("shows the form's error summary once an emptied field is left", async () => {
+		const user = userEvent.setup();
+
+		await openCustomerStep(user);
+
+		await user.type(screen.getByLabelText('Nazwisko'), 'N');
+		await user.clear(screen.getByLabelText('Nazwisko'));
+		await user.tab();
+
+		expect(screen.queryByText('Formularz zawiera błędy')).toBeInTheDocument();
+	});
+
+	it('puts the focus on the first field with an error when the form is sent empty', async () => {
+		const user = userEvent.setup();
+		const backend = await openCustomerStep(user);
+
+		await reserve(user, backend, { firstName: '', surname: '', email: '', phone: '' });
+
+		expect(screen.getByLabelText('Imię')).toHaveFocus();
+	});
+
+	it('puts the focus on the phone number when it is the first field with an error', async () => {
+		const user = userEvent.setup();
+		const backend = await openCustomerStep(user);
+
+		await reserve(user, backend, { ...VALID, phone: '12345' });
+
+		expect(screen.getByLabelText('Numer telefonu')).toHaveFocus();
+	});
+
+	it('disables the reserve button while the reservation is being sent', async () => {
+		const user = userEvent.setup();
+		const backend = await openCustomerStep(user);
+		const answer = backend.on('POST', RESERVE).replyLater(200, null);
+
+		await reserve(user, backend, VALID);
+
+		expect(screen.getByRole('button', { name: 'Zarezerwuj' })).toBeDisabled();
+		answer.release();
+		await backend.settled();
+	});
+
+	BACKEND_FIELDS.forEach(([backendField, field]) => {
+		it(`shows the backend's message about the ${FIELD_NAMES[field]} under that field`, async () => {
+			const user = userEvent.setup();
+			const backend = await openCustomerStep(user);
+
+			backend.on('POST', RESERVE).reply(400, { [backendField]: 'Pole odrzucone przez serwer' });
+
+			await reserve(user, backend, VALID);
+
+			expect(fieldGroup(LABELS[field]).queryByText('Pole odrzucone przez serwer')).toBeInTheDocument();
+		});
+	});
+
+	it("shows the backend's message about a field the form does not have under the reserve button", async () => {
+		const user = userEvent.setup();
+		const backend = await openCustomerStep(user);
+
+		backend.on('POST', RESERVE).reply(400, { restaurantId: 'Restauracja nie istnieje' });
+
+		await reserve(user, backend, VALID);
+
+		expect(screen.queryByText('Restauracja nie istnieje')).toBeInTheDocument();
+	});
+
+	it("drops the backend's message and the error summary once the rejected field is changed", async () => {
+		const user = userEvent.setup();
+		const backend = await openCustomerStep(user);
+
+		backend.on('POST', RESERVE).reply(400, { phoneNr: 'Podany numer telefonu jest nieprawidłowy' });
+		await reserve(user, backend, VALID);
+
+		await user.clear(screen.getByLabelText('Numer telefonu'));
+		await user.type(screen.getByLabelText('Numer telefonu'), '987654321');
+
+		expect(screen.queryByText('Podany numer telefonu jest nieprawidłowy')).not.toBeInTheDocument();
+		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeInTheDocument();
+	});
+
+	it('sends nothing again and puts the focus on the rejected field until it is changed', async () => {
+		const user = userEvent.setup();
+		const backend = await openCustomerStep(user);
+
+		backend.on('POST', RESERVE).reply(400, { phoneNr: 'Podany numer telefonu jest nieprawidłowy' });
+		await reserve(user, backend, VALID);
+
+		await user.click(screen.getByRole('button', { name: 'Zarezerwuj' }));
+		await backend.settled();
+
+		expect(backend.requests('POST', RESERVE)).toHaveLength(1);
+		expect(screen.getByLabelText('Numer telefonu')).toHaveFocus();
+	});
+
+	it('leaves no earlier backend message or error summary once a corrected reservation is confirmed', async () => {
+		const user = userEvent.setup();
+		const backend = await openCustomerStep(user);
+
+		backend.on('POST', RESERVE).reply(400, { phoneNr: 'Podany numer telefonu jest nieprawidłowy' });
+		await reserve(user, backend, VALID);
+		backend.on('POST', RESERVE).reply(200, null);
+
+		await user.clear(screen.getByLabelText('Numer telefonu'));
+		await user.type(screen.getByLabelText('Numer telefonu'), '987654321');
+		await user.click(screen.getByRole('button', { name: 'Zarezerwuj' }));
+		await backend.settled();
+
+		expect(
+			screen.queryByText(
+				'Termin został zarezerwowany. Potwierdzenie znajduje się na podanej skrzynce pocztowej.',
+			),
+		).toBeInTheDocument();
+		expect(screen.queryByText('Podany numer telefonu jest nieprawidłowy')).not.toBeInTheDocument();
+		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeInTheDocument();
 	});
 });

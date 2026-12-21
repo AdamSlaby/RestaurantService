@@ -6,7 +6,7 @@ import { NgbDate, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 
 import { FixedCalendar } from '../../testing/fixed-calendar';
 import { RegexPattern } from '../model/regex-pattern';
-import { notBeforeToday, notBlank, personId, requiredMatching } from './rules';
+import { notBeforeToday, notBlank, notLongerThan, personId, requiredMatching } from './rules';
 
 interface ShownError {
 	kind: string;
@@ -42,6 +42,62 @@ describe('requiredMatching', () => {
 		const errors = errorsOf('An', rules);
 
 		expect(errors).toEqual([{ kind: 'pattern', message: 'Imię jest nieprawidłowe' }]);
+	});
+});
+
+describe('requiredMatching with a length cap', () => {
+	const MESSAGES = {
+		required: 'Imię jest wymagane',
+		invalid: 'Imię jest nieprawidłowe',
+		tooLong: { max: 32, message: 'Imię jest za długie' },
+	};
+	const rules = (path: SchemaPath<string>): void => requiredMatching(path, RegexPattern.NAME, MESSAGES);
+
+	it('accepts text of exactly the cap', () => {
+		const errors = errorsOf('a'.repeat(32), rules);
+
+		expect(errors).toEqual([]);
+	});
+
+	it('reports text over the cap with the too-long message only', () => {
+		const errors = errorsOf('a'.repeat(33), rules);
+
+		expect(errors).toEqual([{ kind: 'maxLength', message: 'Imię jest za długie' }]);
+	});
+
+	it('still reports text under the cap that does not match with the invalid message', () => {
+		const errors = errorsOf('An', rules);
+
+		expect(errors).toEqual([{ kind: 'pattern', message: 'Imię jest nieprawidłowe' }]);
+	});
+});
+
+describe('notLongerThan', () => {
+	const rules = (path: SchemaPath<string>): void => notLongerThan(path, 5, 'Temat jest za długi');
+
+	const accepted: [string, string][] = [
+		['an empty field', ''],
+		['text of exactly the cap', 'abcde'],
+	];
+
+	accepted.forEach(([description, value]) => {
+		it(`accepts ${description}`, () => {
+			const errors = errorsOf(value, rules);
+
+			expect(errors).toEqual([]);
+		});
+	});
+
+	it('reports text one character over the cap', () => {
+		const errors = errorsOf('abcdef', rules);
+
+		expect(errors).toEqual([{ kind: 'maxLength', message: 'Temat jest za długi' }]);
+	});
+
+	it('sets no length limit on the field, so the browser does not cut the text', () => {
+		const field = TestBed.runInInjectionContext(() => form(signal('abc'), rules));
+
+		expect(field().maxLength?.()).toBe(undefined);
 	});
 });
 

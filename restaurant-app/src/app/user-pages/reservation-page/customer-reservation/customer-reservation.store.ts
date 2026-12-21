@@ -11,10 +11,10 @@ import { ReservationDraftStore } from '../reservation-draft.store';
 
 /** What the customer filled in on the reservation form. */
 export interface CustomerDraft {
-	firstName: string;
+	name: string;
 	surname: string;
 	email: string;
-	phoneNumber: string;
+	phoneNr: string;
 }
 
 interface CustomerReservationState {
@@ -43,10 +43,10 @@ export const CustomerReservationStore = signalStore(
 		send(draft: CustomerDraft): Promise<boolean> {
 			const reservation: Reservation = {
 				restaurantId: visitor.restaurantId(),
-				name: draft.firstName,
+				name: draft.name,
 				surname: draft.surname,
 				email: draft.email,
-				phoneNr: draft.phoneNumber.replaceAll(' ', ''),
+				phoneNr: draft.phoneNr.replaceAll(' ', ''),
 				fromHour: store.date,
 				peopleNr: store.peopleNr,
 				tableIds: store.tables,
@@ -63,7 +63,7 @@ export const CustomerReservationStore = signalStore(
 				},
 				(error: unknown) => {
 					patchState(store, {
-						errors: ErrorUtility.fieldErrors(error, { phoneNr: 'phoneNumber' }),
+						errors: ErrorUtility.fieldErrors(error),
 						sent: false,
 					});
 
