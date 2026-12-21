@@ -15,6 +15,10 @@ eureka:
     service-url:
       registerWithEureka: false
 
+logging:
+  structured:
+    format:
+      console: ""
 
 app:
   file-storage:

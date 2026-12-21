@@ -1,6 +1,5 @@
 package pl.restaurant.newsservice.business.service;
 
-import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -35,7 +34,6 @@ import java.io.IOException;
 import java.util.List;
 
 @Service
-@Log4j2
 public class NewsServiceImpl implements NewsService {
     private static final int CLIENT_PAGE_AMOUNT = 5;
     private static final int USER_PAGE_AMOUNT = 10;
