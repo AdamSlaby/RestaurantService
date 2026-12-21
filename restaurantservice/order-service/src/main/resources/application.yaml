@@ -43,6 +43,14 @@ management:
       enabled: true
 
 app:
+  logging:
+    additional-masked-fields:
+      - email
+      - phone
+      - phoneNr
+      - address
+      - return_url
+      - cancel_url
   keycloak:
     client-id: order-service
   time:

@@ -8,10 +8,15 @@ spring:
     password: ${ORDER_DB_PASSWORD}
     hikari:
       maximum-pool-size: 5
-  jpa:
-    show-sql: true
   rabbitmq:
     addresses: ${RABBITMQ_ADDRESSES}
+
+logging:
+  structured:
+    format:
+      console: ""
+  level:
+    org.hibernate.SQL: debug
 
 paypal:
   api-url: ${PAYPAL_API_URL:https://api-m.sandbox.paypal.com}
@@ -34,6 +39,8 @@ payu:
   second-key: ${PAYU_MD5_KEY}
 
 app:
+  logging:
+    response-payloads: true
   payment:
     callback:
       paypal-success-path: /pay/success?id={orderId}&key={key}

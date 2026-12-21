@@ -57,3 +57,8 @@ app:
     client-secret: test
     username: computer
     password: test
+
+logging:
+  structured:
+    format:
+      console: ""
