@@ -17,15 +17,15 @@ export class NewsFormComponent {
 	protected readonly store = inject(NewsFormStore);
 	private fb = inject(FormBuilder);
 
-	readonly form = viewChild(FormGroupDirective);
-	readonly imageInput = viewChild<ElementRef<HTMLInputElement>>('imageInput');
-	readonly newsId = input.required<number>();
-	readonly closeNewsDetails = output<void>();
-	readonly saved = output<void>();
-	faXmark = faXmark;
-	faNewspaper = faNewspaper;
-	readonly imageUrl = signal<string | null>(null);
-	newsForm = this.fb.group({
+	protected readonly form = viewChild(FormGroupDirective);
+	protected readonly imageInput = viewChild<ElementRef<HTMLInputElement>>('imageInput');
+	public readonly newsId = input.required<number>();
+	public readonly closeNewsDetails = output<void>();
+	public readonly saved = output<void>();
+	protected faXmark = faXmark;
+	protected faNewspaper = faNewspaper;
+	protected readonly imageUrl = signal<string | null>(null);
+	protected newsForm = this.fb.group({
 		image: this.fb.control<File | null>(null),
 		title: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(200)]),
 		content: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(2500)]),
@@ -37,11 +37,11 @@ export class NewsFormComponent {
 		this.emptyFormForNewNews();
 	}
 
-	get f() {
+	protected get f() {
 		return this.newsForm.controls;
 	}
 
-	async onNewsFormSubmit() {
+	protected async onNewsFormSubmit() {
 		const isNew = this.store.isNew();
 
 		if (!(await this.store.save(this.newsForm.getRawValue()))) {
@@ -64,11 +64,11 @@ export class NewsFormComponent {
 		this.saved.emit();
 	}
 
-	closeComponent() {
+	protected closeComponent() {
 		this.closeNewsDetails.emit();
 	}
 
-	uploadPhoto($event: Event) {
+	protected uploadPhoto($event: Event) {
 		const file = $event.target instanceof HTMLInputElement ? $event.target.files?.[0] : undefined;
 
 		if (file) {

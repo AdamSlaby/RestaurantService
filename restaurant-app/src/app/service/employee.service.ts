@@ -37,23 +37,23 @@ export class EmployeeService {
 	private REMOVE_EMPLOYEE_SCHEDULE = `${this.COMMON_URL}/schedule/`;
 	private GET_WORKSTATIONS = `${this.COMMON_URL}/workstation`;
 
-	getEmployees(filter: EmployeeFilters): Observable<EmployeeListView> {
+	public getEmployees(filter: EmployeeFilters): Observable<EmployeeListView> {
 		return this.http.post<EmployeeListView>(this.GET_EMPLOYEES, filter, { context: loadRequest() });
 	}
 
-	getEmployeeInfo(employeeId: number): Observable<EmployeeInfo> {
+	public getEmployeeInfo(employeeId: number): Observable<EmployeeInfo> {
 		return this.http.get<EmployeeInfo>(this.GET_EMPLOYEE_INFO + employeeId);
 	}
 
-	addScheduleForEmployee(schedule: Schedule): Observable<ScheduleInfo> {
+	public addScheduleForEmployee(schedule: Schedule): Observable<ScheduleInfo> {
 		return this.http.post<ScheduleInfo>(this.ADD_SCHEDULE_FOR_EMPLOYEE, schedule, { context: errorsShownByPage() });
 	}
 
-	login(credentials: Credentials): Observable<LoginResponse> {
+	public login(credentials: Credentials): Observable<LoginResponse> {
 		return this.http.post<LoginResponse>(this.LOGIN, credentials, { context: publicRequest() });
 	}
 
-	logout(): Observable<void> {
+	public logout(): Observable<void> {
 		const logoutRequest: LogoutRequest = {
 			refreshToken: this.session.refreshToken(),
 		};
@@ -61,27 +61,27 @@ export class EmployeeService {
 		return this.http.post<void>(this.LOGOUT, logoutRequest, { context: errorsShownByPage() });
 	}
 
-	addEmployee(employee: Employee): Observable<Credentials> {
+	public addEmployee(employee: Employee): Observable<Credentials> {
 		return this.http.post<Credentials>(this.ADD_EMPLOYEE, employee);
 	}
 
-	updateEmployeeSchedule(schedule: ScheduleUpdate): Observable<ScheduleInfo> {
+	public updateEmployeeSchedule(schedule: ScheduleUpdate): Observable<ScheduleInfo> {
 		return this.http.put<ScheduleInfo>(this.UPDATE_EMPLOYEE_SCHEDULE, schedule, { context: errorsShownByPage() });
 	}
 
-	updateEmployee(employee: Employee, employeeId: number): Observable<void> {
+	public updateEmployee(employee: Employee, employeeId: number): Observable<void> {
 		return this.http.put<void>(this.UPDATE_EMPLOYEE + employeeId, employee);
 	}
 
-	dismissEmployee(employeeId: number): Observable<void> {
+	public dismissEmployee(employeeId: number): Observable<void> {
 		return this.http.delete<void>(this.DISMISS_EMPLOYEE + employeeId, { context: errorsShownByPage() });
 	}
 
-	removeEmployeeSchedule(scheduleId: string): Observable<void> {
+	public removeEmployeeSchedule(scheduleId: string): Observable<void> {
 		return this.http.delete<void>(this.REMOVE_EMPLOYEE_SCHEDULE + scheduleId);
 	}
 
-	getWorkstations(): Observable<WorkstationListView[]> {
+	public getWorkstations(): Observable<WorkstationListView[]> {
 		return this.http.get<WorkstationListView[]>(this.GET_WORKSTATIONS);
 	}
 }

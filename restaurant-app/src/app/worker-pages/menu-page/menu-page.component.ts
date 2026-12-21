@@ -36,54 +36,54 @@ export class MenuPageComponent {
 	protected readonly store = inject(MenuPageStore);
 	private modalService = inject(NgbModal);
 
-	readonly headers = viewChildren(NgbdSortableHeaderDirective);
-	faPlus = faPlus;
-	faEye = faEye;
-	faPenToSquare = faPenToSquare;
-	faXmark = faXmark;
-	season = Season;
-	chosenMeal?: string | null;
-	chosenType: number | null = null;
-	selectedMealId!: number;
-	typeName!: string;
-	chosenMealId!: number;
+	private readonly headers = viewChildren(NgbdSortableHeaderDirective);
+	protected faPlus = faPlus;
+	protected faEye = faEye;
+	protected faPenToSquare = faPenToSquare;
+	protected faXmark = faXmark;
+	protected season = Season;
+	protected chosenMeal?: string | null;
+	protected chosenType: number | null = null;
+	protected selectedMealId!: number;
+	protected typeName!: string;
+	protected chosenMealId!: number;
 	/** The type names as typed in the type dialog, by type id, until they are saved. */
-	readonly typeDrafts = signal<ReadonlyMap<number, string>>(new Map());
+	protected readonly typeDrafts = signal<ReadonlyMap<number, string>>(new Map());
 
-	open(content: TemplateRef<unknown>) {
+	private open(content: TemplateRef<unknown>) {
 		this.modalService.open(content, {});
 	}
 
-	filterMeals() {
+	protected filterMeals() {
 		this.store.search({ mealName: this.chosenMeal, typeId: this.chosenType });
 	}
 
-	resetFilters() {
+	protected resetFilters() {
 		this.chosenType = null;
 		this.chosenMeal = null;
 		this.headers().forEach((header) => (header.direction = SortDirection.EMPTY));
 		this.store.reset();
 	}
 
-	addMeal(modal: TemplateRef<unknown>) {
+	protected addMeal(modal: TemplateRef<unknown>) {
 		this.chosenMealId = -1;
 		this.store.newMeal();
 		this.open(modal);
 	}
 
-	addMealType(modal: TemplateRef<unknown>) {
+	protected addMealType(modal: TemplateRef<unknown>) {
 		this.typeDrafts.set(new Map());
 		this.open(modal);
 	}
 
-	onSort($event: SortEvent) {
+	protected onSort($event: SortEvent) {
 		this.headers()
 			.filter((header) => header.sortable() !== $event.column)
 			.forEach((header) => (header.direction = SortDirection.EMPTY));
 		this.store.sortBy($event);
 	}
 
-	async editMeal(id: number, modal: TemplateRef<unknown>): Promise<void> {
+	protected async editMeal(id: number, modal: TemplateRef<unknown>): Promise<void> {
 		this.chosenMealId = id;
 
 		if (await this.store.openMeal(id)) {
@@ -91,31 +91,31 @@ export class MenuPageComponent {
 		}
 	}
 
-	async removeMeal(modal: NgbActiveModal): Promise<void> {
+	protected async removeMeal(modal: NgbActiveModal): Promise<void> {
 		if (await this.store.remove(this.selectedMealId)) {
 			modal.close();
 		}
 	}
 
-	openRemoveModal(id: number, removeMealForm: TemplateRef<unknown>) {
+	protected openRemoveModal(id: number, removeMealForm: TemplateRef<unknown>) {
 		this.selectedMealId = id;
 		this.store.clearRemoveError();
 		this.open(removeMealForm);
 	}
 
-	typeDraft(type: Type): string {
+	private typeDraft(type: Type): string {
 		return this.typeDrafts().get(type.id) ?? type.name;
 	}
 
-	draftTypeName(type: Type, name: string) {
+	protected draftTypeName(type: Type, name: string) {
 		this.typeDrafts.update((drafts) => new Map(drafts).set(type.id, name));
 	}
 
-	addType() {
+	protected addType() {
 		void this.store.addType(this.typeName);
 	}
 
-	editType(type: Type, row: number) {
+	protected editType(type: Type, row: number) {
 		void this.store.renameType({ ...type, name: this.typeDraft(type) }, row);
 	}
 }

@@ -38,31 +38,31 @@ function emptyGood(): GoodView {
 export class InvoiceGoodsComponent {
 	protected readonly form = inject(FormGroupDirective);
 
-	readonly ingredients = input.required<Map<number, string> | null>();
-	readonly units = input.required<Unit[]>();
-	readonly errors = input.required<Map<string, string>>();
+	public readonly ingredients = input.required<Map<number, string> | null>();
+	public readonly units = input.required<Unit[]>();
+	public readonly errors = input.required<Map<string, string>>();
 
-	faXmark = faXmark;
-	faPlus = faPlus;
-	taxTypes = Object.keys(TAX_RATES);
+	protected faXmark = faXmark;
+	protected faPlus = faPlus;
+	protected taxTypes = Object.keys(TAX_RATES);
 
 	protected get f() {
 		return this.form.form.controls;
 	}
 
-	removeGoodFromInvoice(index: number) {
+	protected removeGoodFromInvoice(index: number) {
 		const goods: GoodView[] = this.f['goods'].value;
 
 		this.f['goods'].setValue(goods.filter((_good, position) => position !== index));
 	}
 
-	addGoodToInvoice() {
+	protected addGoodToInvoice() {
 		const goods: GoodView[] = this.f['goods'].value;
 
 		this.f['goods'].setValue([...goods, emptyGood()]);
 	}
 
-	calculateTaxPrice(index: number) {
+	protected calculateTaxPrice(index: number) {
 		const goods = this.f['goods'].value;
 
 		if (goods) {

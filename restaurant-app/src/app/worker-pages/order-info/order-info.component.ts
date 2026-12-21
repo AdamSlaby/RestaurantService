@@ -31,14 +31,14 @@ export class OrderInfoComponent {
 	protected readonly store = inject(OrderInfoStore);
 	private fb = inject(FormBuilder);
 
-	readonly onlineForm = viewChild<FormGroupDirective>('form');
-	readonly restaurantForm = viewChild<FormGroupDirective>('form2');
-	readonly order = input.required<ShownOrder>();
-	readonly closeOrderDetails = output<void>();
-	readonly saved = output<void>();
-	faXmark = faXmark;
-	faCartShopping = faCartShopping;
-	onlineOrderForm = this.fb.group({
+	private readonly onlineForm = viewChild<FormGroupDirective>('form');
+	private readonly restaurantForm = viewChild<FormGroupDirective>('form2');
+	public readonly order = input.required<ShownOrder>();
+	public readonly closeOrderDetails = output<void>();
+	public readonly saved = output<void>();
+	protected faXmark = faXmark;
+	protected faCartShopping = faCartShopping;
+	protected onlineOrderForm = this.fb.group({
 		firstName: this.fb.nonNullable.control('', [Validators.required, Validators.pattern(RegexPattern.NAME)]),
 		surname: this.fb.nonNullable.control('', [Validators.required, Validators.pattern(RegexPattern.SURNAME)]),
 		email: this.fb.nonNullable.control('', [Validators.required, Validators.email]),
@@ -52,7 +52,7 @@ export class OrderInfoComponent {
 		paymentMethod: this.fb.nonNullable.control(PaymentMethod.CASH, [Validators.required]),
 		orders: this.fb.nonNullable.control<OrderInfo[]>([], [Validators.required]),
 	});
-	restaurantOrderForm = this.fb.group({
+	protected restaurantOrderForm = this.fb.group({
 		orders: this.fb.nonNullable.control<OrderInfo[]>([], [Validators.required]),
 		tableId: this.fb.control<number | null>(null, [Validators.required, Validators.min(1)]),
 	});
@@ -65,19 +65,19 @@ export class OrderInfoComponent {
 		this.fillRestaurantFormWithLoadedOrder();
 	}
 
-	get fo() {
+	protected get fo() {
 		return this.onlineOrderForm.controls;
 	}
 
-	get fr() {
+	protected get fr() {
 		return this.restaurantOrderForm.controls;
 	}
 
-	closeComponent() {
+	protected closeComponent() {
 		this.closeOrderDetails.emit();
 	}
 
-	async onOnlineOrderFormSubmit(): Promise<void> {
+	protected async onOnlineOrderFormSubmit(): Promise<void> {
 		if (await this.store.placeOnline(this.onlineOrderForm.getRawValue())) {
 			this.emptyOnlineForm();
 			this.saved.emit();
@@ -86,7 +86,7 @@ export class OrderInfoComponent {
 		}
 	}
 
-	async onRestaurantOrderFormSubmit(): Promise<void> {
+	protected async onRestaurantOrderFormSubmit(): Promise<void> {
 		const isNew = this.store.isNew();
 
 		if (await this.store.saveRestaurant(this.restaurantOrderForm.getRawValue())) {

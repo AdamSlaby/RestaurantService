@@ -18,9 +18,9 @@ import { WorkstationListView } from '../../model/workstation/workstation-list-vi
 export class EmployeeJobComponent {
 	protected readonly form = inject(FormGroupDirective);
 
-	readonly restaurants = input.required<RestaurantShortInfo[]>();
-	readonly workstations = input.required<WorkstationListView[]>();
-	readonly errors = input.required<Map<string, string>>();
+	public readonly restaurants = input.required<RestaurantShortInfo[]>();
+	public readonly workstations = input.required<WorkstationListView[]>();
+	public readonly errors = input.required<Map<string, string>>();
 
 	protected get fe() {
 		return this.form.form.controls;

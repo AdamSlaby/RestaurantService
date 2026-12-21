@@ -18,15 +18,15 @@ export class MenuComponent implements AfterViewInit {
 	protected readonly store = inject(MenuPageStore);
 	private route = inject(ActivatedRoute);
 
-	soupImg = 'assets/soup-image.jpg';
-	mainDishImg = 'assets/main_dish_image.jpg';
-	fishImg = 'assets/fish_image.jpg';
-	saladImg = 'assets/salad-image.jpg';
-	dessertImg = 'assets/dessert_image.jpg';
-	beverageImg = 'assets/beverage-picture.jpg';
-	readonly activeFragment = signal<string | null>(null);
+	protected soupImg = 'assets/soup-image.jpg';
+	protected mainDishImg = 'assets/main_dish_image.jpg';
+	protected fishImg = 'assets/fish_image.jpg';
+	protected saladImg = 'assets/salad-image.jpg';
+	protected dessertImg = 'assets/dessert_image.jpg';
+	protected beverageImg = 'assets/beverage-picture.jpg';
+	protected readonly activeFragment = signal<string | null>(null);
 
-	ngAfterViewInit() {
+	public ngAfterViewInit() {
 		this.route.fragment.subscribe((fragment) => {
 			const element = document.querySelector('#' + fragment);
 
@@ -39,7 +39,7 @@ export class MenuComponent implements AfterViewInit {
 		});
 	}
 
-	isSectionActive(fragment: string) {
+	private isSectionActive(fragment: string) {
 		const image = document.getElementById(fragment);
 		const content = document.getElementById(fragment + 'Content');
 
@@ -53,7 +53,7 @@ export class MenuComponent implements AfterViewInit {
 		}
 	}
 
-	onScroll() {
+	protected onScroll() {
 		const images: HTMLElement[] = [];
 		const links: HTMLElement[] = [];
 		const imagesDivIds = ['soup', 'main-dish', 'fish', 'salad', 'dessert', 'beverage'];
@@ -97,7 +97,7 @@ export class MenuComponent implements AfterViewInit {
 		}
 	}
 
-	checkSideNavOverlapImage(imageDiv: HTMLElement, linkTop: HTMLElement, linkBottom: HTMLElement): boolean {
+	private checkSideNavOverlapImage(imageDiv: HTMLElement, linkTop: HTMLElement, linkBottom: HTMLElement): boolean {
 		const topImageBorder = imageDiv.getBoundingClientRect().top;
 		const bottomImageBorder = imageDiv.getBoundingClientRect().bottom;
 		const topLinkBorder = linkTop.getBoundingClientRect().top;
@@ -106,7 +106,7 @@ export class MenuComponent implements AfterViewInit {
 		return topImageBorder < topLinkBorder && bottomImageBorder > bottomLinkBorder;
 	}
 
-	scrollToSection(section: string) {
+	protected scrollToSection(section: string) {
 		const element = document.getElementById(section);
 
 		if (element) {

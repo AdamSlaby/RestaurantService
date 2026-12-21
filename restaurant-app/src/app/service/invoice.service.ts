@@ -20,19 +20,19 @@ export class InvoiceService {
 	private ADD_INVOICE = `${this.COMMON_URL}/`;
 	private UPDATE_INVOICE = `${this.COMMON_URL}/`;
 
-	getInvoice(invoiceNr: string): Observable<InvoiceView> {
+	public getInvoice(invoiceNr: string): Observable<InvoiceView> {
 		return this.http.get<InvoiceView>(this.GET_INVOICE + '?nr=' + invoiceNr);
 	}
 
-	getInvoiceList(filters: InvoiceFilters): Observable<InvoiceListView> {
+	public getInvoiceList(filters: InvoiceFilters): Observable<InvoiceListView> {
 		return this.http.post<InvoiceListView>(this.GET_INVOICE_LIST, filters, { context: loadRequest() });
 	}
 
-	addInvoice(invoice: Invoice): Observable<void> {
+	public addInvoice(invoice: Invoice): Observable<void> {
 		return this.http.post<void>(this.ADD_INVOICE, invoice);
 	}
 
-	updateInvoice(invoice: Invoice, invoiceNr: string): Observable<void> {
+	public updateInvoice(invoice: Invoice, invoiceNr: string): Observable<void> {
 		return this.http.put<void>(this.UPDATE_INVOICE + '?nr=' + invoiceNr, invoice);
 	}
 }

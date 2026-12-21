@@ -24,22 +24,22 @@ export class OrderComponent implements OnInit, OnDestroy {
 	private basketStore = inject(BasketStore);
 	private router = inject(Router);
 
-	orderImgUrl = 'assets/order_image.jpg';
-	faBasketShopping = faBasketShopping;
+	protected orderImgUrl = 'assets/order_image.jpg';
+	protected faBasketShopping = faBasketShopping;
 	private closeDialogsOnNavigation!: Subscription;
 
-	ngOnInit(): void {
+	public ngOnInit(): void {
 		this.closeDialogsOnNavigation = this.router.events
 			.pipe(filter((event) => event instanceof NavigationStart))
 			.subscribe(() => this.modalService.dismissAll());
 		this.basketStore.loadDishes();
 	}
 
-	ngOnDestroy(): void {
+	public ngOnDestroy(): void {
 		this.closeDialogsOnNavigation.unsubscribe();
 	}
 
-	open(content: TemplateRef<unknown>) {
+	protected open(content: TemplateRef<unknown>) {
 		this.modalService.open(content, { ariaLabelledBy: 'modal-basic-title' });
 	}
 }

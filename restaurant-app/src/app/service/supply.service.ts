@@ -17,15 +17,15 @@ export class SupplyService {
 	private ADD_SUPPLY = `${this.COMMON_URL}/`;
 	private UPDATE_SUPPLY = `${this.COMMON_URL}/`;
 
-	getAllSupplies(restaurantId: string | null): Observable<SupplyInfo[]> {
+	public getAllSupplies(restaurantId: string | null): Observable<SupplyInfo[]> {
 		return this.http.get<SupplyInfo[]>(this.GET_ALL_SUPPLIES + restaurantId);
 	}
 
-	addSupply(supply: NewSupply): Observable<SupplyInfo> {
+	public addSupply(supply: NewSupply): Observable<SupplyInfo> {
 		return this.http.post<SupplyInfo>(this.ADD_SUPPLY, supply, { context: errorsShownByPage() });
 	}
 
-	updateSupply(supply: SupplyChange): Observable<void> {
+	public updateSupply(supply: SupplyChange): Observable<void> {
 		return this.http.put<void>(this.UPDATE_SUPPLY, supply);
 	}
 }

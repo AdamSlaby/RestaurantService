@@ -10,6 +10,6 @@ import { Dish } from '../../../model/dish/dish';
 	imports: [CurrencyPipe],
 })
 export class DishListComponent {
-	readonly dishes = input.required<Dish[]>();
-	readonly showBest = input.required<boolean>();
+	public readonly dishes = input.required<Dish[]>();
+	public readonly showBest = input.required<boolean>();
 }

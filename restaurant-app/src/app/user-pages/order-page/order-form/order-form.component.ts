@@ -22,12 +22,12 @@ export class OrderFormComponent implements AfterViewInit {
 	private fb = inject(FormBuilder);
 	private route = inject(ActivatedRoute);
 
-	readonly formDirective = viewChild.required(FormGroupDirective);
-	faMoneyBill1Wave = faMoneyBill1Wave;
-	payment = PaymentMethod;
-	faCreditCard = faCreditCard;
-	faPaypal = faPaypal;
-	orderForm = this.fb.nonNullable.group({
+	private readonly formDirective = viewChild.required(FormGroupDirective);
+	protected faMoneyBill1Wave = faMoneyBill1Wave;
+	protected payment = PaymentMethod;
+	protected faCreditCard = faCreditCard;
+	protected faPaypal = faPaypal;
+	protected orderForm = this.fb.nonNullable.group({
 		firstName: ['', [Validators.required, Validators.pattern(RegexPattern.NAME)]],
 		surname: ['', [Validators.required, Validators.pattern(RegexPattern.SURNAME)]],
 		email: ['', [Validators.required, Validators.email]],
@@ -41,7 +41,7 @@ export class OrderFormComponent implements AfterViewInit {
 		paymentMethod: [PaymentMethod.PAYPAL, [Validators.required]],
 	});
 
-	ngAfterViewInit() {
+	public ngAfterViewInit() {
 		this.route.fragment.subscribe(() => {
 			const orderForm = document.getElementById('orderForm');
 
@@ -53,11 +53,11 @@ export class OrderFormComponent implements AfterViewInit {
 		});
 	}
 
-	get f() {
+	protected get f() {
 		return this.orderForm.controls;
 	}
 
-	async onSubmit(): Promise<void> {
+	protected async onSubmit(): Promise<void> {
 		if (await this.store.place(this.orderForm.getRawValue())) {
 			this.formDirective().resetForm({
 				firstName: '',

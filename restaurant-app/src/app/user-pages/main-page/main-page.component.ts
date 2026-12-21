@@ -17,7 +17,7 @@ import { MainPageStore } from './main-page.store';
 export class MainPageComponent {
 	protected readonly store = inject(MainPageStore);
 
-	welcomeImg = 'assets/restaurant.jpg';
-	menuImg = 'assets/menu.jpg';
-	tableImg = 'assets/table.jpg';
+	protected welcomeImg = 'assets/restaurant.jpg';
+	protected menuImg = 'assets/menu.jpg';
+	protected tableImg = 'assets/table.jpg';
 }

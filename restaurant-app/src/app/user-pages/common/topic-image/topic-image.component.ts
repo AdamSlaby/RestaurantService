@@ -6,7 +6,7 @@ import { Component, input } from '@angular/core';
 	styleUrls: ['./topic-image.component.scss'],
 })
 export class TopicImageComponent {
-	readonly urlImage = input.required<string>();
-	readonly minHeight = input.required<number>();
-	readonly content = input.required<string>();
+	public readonly urlImage = input.required<string>();
+	public readonly minHeight = input.required<number>();
+	public readonly content = input.required<string>();
 }

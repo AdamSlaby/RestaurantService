@@ -23,16 +23,16 @@ export class InvoiceFormComponent {
 	protected readonly store = inject(InvoiceFormStore);
 	private fb = inject(FormBuilder);
 
-	readonly form = viewChild<FormGroupDirective>('form');
-	readonly invoiceNr = input.required<string>();
-	readonly closeInvoiceDetails = output<void>();
-	readonly saved = output<void>();
+	protected readonly form = viewChild<FormGroupDirective>('form');
+	public readonly invoiceNr = input.required<string>();
+	public readonly closeInvoiceDetails = output<void>();
+	public readonly saved = output<void>();
 
-	faXmark = faXmark;
-	faFileInvoice = faFileInvoice;
+	protected faXmark = faXmark;
+	protected faFileInvoice = faFileInvoice;
 	/** The backend's messages that belong to no field, shown under the form. */
-	generalErrorKeys = ['invoiceNr', 'restaurantId', 'ingredientId'];
-	invoiceForm = this.fb.group({
+	protected generalErrorKeys = ['invoiceNr', 'restaurantId', 'ingredientId'];
+	protected invoiceForm = this.fb.group({
 		nr: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(20)]),
 		date: this.fb.control<Date | null>(null, [Validators.required]),
 		sellerName: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(65)]),
@@ -69,15 +69,15 @@ export class InvoiceFormComponent {
 		this.fillFormWithLoadedInvoice();
 	}
 
-	get f() {
+	protected get f() {
 		return this.invoiceForm.controls;
 	}
 
-	closeComponent() {
+	protected closeComponent() {
 		this.closeInvoiceDetails.emit();
 	}
 
-	async onInvoiceFormSubmit(): Promise<void> {
+	protected async onInvoiceFormSubmit(): Promise<void> {
 		const { goods, ...draft } = this.invoiceForm.getRawValue();
 		const isNew = this.store.isNew();
 

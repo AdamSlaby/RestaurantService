@@ -24,29 +24,29 @@ export class MealFormComponent implements OnInit {
 	protected readonly store = inject(MealFormStore);
 	private fb = inject(FormBuilder);
 
-	readonly modal = input.required<NgbActiveModal>();
-	readonly mealId = input.required<number>();
-	readonly meal = input.required<MealInfo | null>();
-	readonly types = input.required<Type[]>();
-	readonly units = input.required<Unit[]>();
-	readonly ingredients = input.required<IngredientInfo[]>();
+	public readonly modal = input.required<NgbActiveModal>();
+	public readonly mealId = input.required<number>();
+	public readonly meal = input.required<MealInfo | null>();
+	public readonly types = input.required<Type[]>();
+	public readonly units = input.required<Unit[]>();
+	public readonly ingredients = input.required<IngredientInfo[]>();
 	/** After the backend has accepted the meal, before the dialog closes. */
-	readonly saved = output<void>();
+	public readonly saved = output<void>();
 
-	faPlus = faPlus;
-	faMinus = faMinus;
-	readonly imageUrl = signal<string | null>(null);
+	protected faPlus = faPlus;
+	protected faMinus = faMinus;
+	protected readonly imageUrl = signal<string | null>(null);
 	/** The meal's own ingredients as the dialog edits them; a copy, so the meal shown elsewhere stays as loaded. */
-	readonly existingIngredients = signal<IngredientView[]>([]);
-	readonly newIngredients = signal<IngredientView[]>([]);
-	mealForm = this.fb.group({
+	protected readonly existingIngredients = signal<IngredientView[]>([]);
+	protected readonly newIngredients = signal<IngredientView[]>([]);
+	protected mealForm = this.fb.group({
 		type: this.fb.control<number | null>(null, [Validators.required]),
 		name: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(30)]),
 		price: this.fb.control<number | null>(null, [Validators.required, Validators.min(0)]),
 		image: this.fb.control<File | null>(null),
 	});
 
-	ngOnInit(): void {
+	public ngOnInit(): void {
 		const meal = this.meal();
 
 		if (meal) {
@@ -61,11 +61,11 @@ export class MealFormComponent implements OnInit {
 		return this.mealId();
 	}
 
-	get f() {
+	protected get f() {
 		return this.mealForm.controls;
 	}
 
-	async onMealFormSubmit(): Promise<void> {
+	protected async onMealFormSubmit(): Promise<void> {
 		const known = new Map(this.ingredients().map((ingredient) => [ingredient.name, ingredient.id]));
 		const added = this.newIngredients().map((ingredient) => ({
 			...ingredient,
@@ -92,7 +92,7 @@ export class MealFormComponent implements OnInit {
 		}
 	}
 
-	uploadPhoto($event: Event) {
+	protected uploadPhoto($event: Event) {
 		const file = $event.target instanceof HTMLInputElement ? $event.target.files?.[0] : undefined;
 
 		if (file) {
@@ -109,18 +109,18 @@ export class MealFormComponent implements OnInit {
 		}
 	}
 
-	addMealIngredient() {
+	protected addMealIngredient() {
 		this.newIngredients.update((ingredients) => [
 			...ingredients,
 			{ id: -1, name: '', amount: null, unit: this.units()[0] },
 		]);
 	}
 
-	removeIngredient(ingredient: IngredientView) {
+	protected removeIngredient(ingredient: IngredientView) {
 		this.newIngredients.update((ingredients) => ingredients.filter((candidate) => candidate !== ingredient));
 	}
 
-	removeExistingIngredient(ingredient: IngredientView) {
+	protected removeExistingIngredient(ingredient: IngredientView) {
 		this.existingIngredients.update((ingredients) => ingredients.filter((candidate) => candidate !== ingredient));
 	}
 }

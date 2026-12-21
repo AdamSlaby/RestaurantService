@@ -4,7 +4,7 @@ import { CountryCode, parsePhoneNumber } from 'libphonenumber-js';
 
 @Pipe({ name: 'phone' })
 export class PhonePipe implements PipeTransform {
-	transform(phoneNr: string, country: string): unknown {
+	public transform(phoneNr: string, country: string): unknown {
 		try {
 			const phoneNumber = parsePhoneNumber(phoneNr, country as CountryCode);
 

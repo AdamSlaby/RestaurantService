@@ -21,18 +21,18 @@ export class BasketComponent {
 	private router = inject(Router);
 
 	/** "Przejdź do kasy" is offered everywhere but on the order form itself. */
-	readonly showFormBtn = toSignal(this.router.events.pipe(map(() => this.notOnOrderForm())), {
+	protected readonly showFormBtn = toSignal(this.router.events.pipe(map(() => this.notOnOrderForm())), {
 		initialValue: this.notOnOrderForm(),
 	});
-	faMinus = faMinus;
-	faPlus = faPlus;
-	faBasketShopping = faBasketShopping;
+	protected faMinus = faMinus;
+	protected faPlus = faPlus;
+	protected faBasketShopping = faBasketShopping;
 
-	addDish(order: Order) {
+	protected addDish(order: Order) {
 		this.store.addPortion(order.dishId);
 	}
 
-	removeDish(order: Order) {
+	protected removeDish(order: Order) {
 		this.store.removePortion(order.dishId);
 	}
 

@@ -9,7 +9,7 @@ import { Service } from '@angular/core';
 @Service()
 export class PageNavigation {
 	/** Loads `url` as a new history entry, like following a link. */
-	assign(url: string): void {
+	public assign(url: string): void {
 		window.location.assign(url);
 	}
 }

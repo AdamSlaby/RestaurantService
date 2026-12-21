@@ -57,31 +57,34 @@ export class MainNavComponent {
 	protected readonly session = inject(SessionStore);
 	private router = inject(Router);
 
-	faBars = faBars;
-	faXmark = faXmark;
-	faArrowRightFromBracket = faArrowRightFromBracket;
-	faPeopleGroup = faPeopleGroup;
-	faUser = faUser;
-	faHouseChimney = faHouseChimney;
-	faBoxesStacked = faBoxesStacked;
-	faNewspaper = faNewspaper;
-	faCartShopping = faCartShopping;
-	faUtensils = faUtensils;
-	faChartLine = faChartLine;
-	faInfo = faInfo;
-	faFileInvoice = faFileInvoice;
-	faCalendarDays = faCalendarDays;
+	protected faBars = faBars;
+	protected faXmark = faXmark;
+	protected faArrowRightFromBracket = faArrowRightFromBracket;
+	protected faPeopleGroup = faPeopleGroup;
+	protected faUser = faUser;
+	protected faHouseChimney = faHouseChimney;
+	protected faBoxesStacked = faBoxesStacked;
+	protected faNewspaper = faNewspaper;
+	protected faCartShopping = faCartShopping;
+	protected faUtensils = faUtensils;
+	protected faChartLine = faChartLine;
+	protected faInfo = faInfo;
+	protected faFileInvoice = faFileInvoice;
+	protected faCalendarDays = faCalendarDays;
 	/** The page title, from the address. */
-	readonly contentHeader = toSignal(this.router.events.pipe(map(() => MainNavComponent.getHeader(this.router.url))), {
-		initialValue: MainNavComponent.getHeader(this.router.url),
-	});
-	readonly isNavCollapsed = signal(false);
+	protected readonly contentHeader = toSignal(
+		this.router.events.pipe(map(() => MainNavComponent.getHeader(this.router.url))),
+		{
+			initialValue: MainNavComponent.getHeader(this.router.url),
+		},
+	);
+	protected readonly isNavCollapsed = signal(false);
 
-	collapseMenu() {
+	protected collapseMenu() {
 		this.isNavCollapsed.set(true);
 	}
 
-	showMenu() {
+	protected showMenu() {
 		this.isNavCollapsed.update((collapsed) => !collapsed);
 	}
 
@@ -113,11 +116,11 @@ export class MainNavComponent {
 		}
 	}
 
-	changeRestaurant(restaurantId: string | null) {
+	protected changeRestaurant(restaurantId: string | null) {
 		this.session.chooseRestaurant(restaurantId);
 	}
 
-	async logout(): Promise<void> {
+	protected async logout(): Promise<void> {
 		if (await this.store.logOut()) {
 			void this.router.navigateByUrl('/login', { replaceUrl: true });
 		}

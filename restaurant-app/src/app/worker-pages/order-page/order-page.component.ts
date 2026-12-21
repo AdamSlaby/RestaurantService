@@ -40,22 +40,22 @@ import { OrderPageStore } from './order-page.store';
 export class OrderPageComponent {
 	protected readonly store = inject(OrderPageStore);
 
-	readonly headers = viewChildren(NgbdSortableHeaderDirective);
-	faPlus = faPlus;
-	faEye = faEye;
-	faPenToSquare = faPenToSquare;
-	chosenType = 'Online';
-	chosenOrder?: number | null;
-	chosenDate?: Date | null;
-	isCompleted: boolean | null = null;
-	selectedOrder: OrderShortInfo | 'Online' | 'Restaurant' = 'Online';
+	private readonly headers = viewChildren(NgbdSortableHeaderDirective);
+	protected faPlus = faPlus;
+	protected faEye = faEye;
+	protected faPenToSquare = faPenToSquare;
+	protected chosenType = 'Online';
+	protected chosenOrder?: number | null;
+	protected chosenDate?: Date | null;
+	protected isCompleted: boolean | null = null;
+	protected selectedOrder: OrderShortInfo | 'Online' | 'Restaurant' = 'Online';
 	/** Whether the details panel is open; it closes when another restaurant is chosen. */
-	readonly showOrderDetails = linkedSignal({
+	protected readonly showOrderDetails = linkedSignal({
 		source: inject(SessionStore).chosenRestaurant,
 		computation: () => false,
 	});
 
-	filterOrders() {
+	protected filterOrders() {
 		this.store.search({
 			orderId: this.chosenOrder,
 			type: this.chosenType,
@@ -64,15 +64,15 @@ export class OrderPageComponent {
 		});
 	}
 
-	addOnlineOrder() {
+	protected addOnlineOrder() {
 		this.showDetails('Online');
 	}
 
-	addRestaurantOrder() {
+	protected addRestaurantOrder() {
 		this.showDetails('Restaurant');
 	}
 
-	resetFilters() {
+	protected resetFilters() {
 		this.chosenOrder = null;
 		this.isCompleted = null;
 		this.chosenDate = null;
@@ -80,18 +80,18 @@ export class OrderPageComponent {
 		this.store.reset(this.chosenType);
 	}
 
-	onSort($event: SortEvent) {
+	protected onSort($event: SortEvent) {
 		this.headers()
 			.filter((header) => header.sortable() !== $event.column)
 			.forEach((header) => (header.direction = SortDirection.EMPTY));
 		this.store.sortBy($event);
 	}
 
-	editOrder(order: OrderShortInfo) {
+	protected editOrder(order: OrderShortInfo) {
 		this.showDetails(order);
 	}
 
-	closeOrderDetails() {
+	protected closeOrderDetails() {
 		this.showOrderDetails.set(false);
 	}
 

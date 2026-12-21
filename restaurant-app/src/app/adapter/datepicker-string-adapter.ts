@@ -6,7 +6,7 @@ import { DateUtility } from '../utility/date-utility';
 
 @Service({ autoProvided: false })
 export class NgbDateToStringAdapter extends NgbDateAdapter<string> {
-	fromModel(value: string | null): NgbDateStruct | null {
+	public fromModel(value: string | null): NgbDateStruct | null {
 		if (!value) {
 			return null;
 		}
@@ -14,7 +14,7 @@ export class NgbDateToStringAdapter extends NgbDateAdapter<string> {
 		return DateUtility.calendarDayOf(value);
 	}
 
-	toModel(date: NgbDateStruct | null): string | null {
+	public toModel(date: NgbDateStruct | null): string | null {
 		return date ? DateUtility.mapNgbDateStructToDateString(date) : null;
 	}
 }

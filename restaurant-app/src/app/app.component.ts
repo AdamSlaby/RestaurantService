@@ -10,5 +10,5 @@ import { NotificationToastsComponent } from './shared/notification-toasts/notifi
 	imports: [RouterOutlet, NotificationToastsComponent],
 })
 export class AppComponent {
-	title = 'restaurant-app';
+	private title = 'restaurant-app';
 }

@@ -6,7 +6,7 @@ import { DateUtility } from '../utility/date-utility';
 
 @Service({ autoProvided: false })
 export class NgbTimeDateAdapter extends NgbTimeAdapter<Date> {
-	fromModel(value: Date | null): NgbTimeStruct | null {
+	public fromModel(value: Date | null): NgbTimeStruct | null {
 		if (!value) {
 			return null;
 		}
@@ -18,7 +18,7 @@ export class NgbTimeDateAdapter extends NgbTimeAdapter<Date> {
 		} as NgbTimeStruct;
 	}
 
-	toModel(time: NgbTimeStruct | null): Date | null {
+	public toModel(time: NgbTimeStruct | null): Date | null {
 		return time ? DateUtility.mapNgbTimeStructToDate(time) : null;
 	}
 }

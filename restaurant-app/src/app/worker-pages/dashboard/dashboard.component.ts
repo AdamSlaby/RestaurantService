@@ -29,20 +29,20 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
 	protected readonly store = inject(DashboardStore);
 	private modalService = inject(NgbModal);
 
-	faClock = faClock;
-	faCoins = faCoins;
-	faArrowsRotate = faArrowsRotate;
-	faCartPlus = faCartPlus;
-	faBowlFood = faBowlFood;
-	faHourglassStart = faHourglassStart;
-	faCheck = faCheck;
-	observer!: ResizeObserver;
+	protected faClock = faClock;
+	protected faCoins = faCoins;
+	protected faArrowsRotate = faArrowsRotate;
+	protected faCartPlus = faCartPlus;
+	protected faBowlFood = faBowlFood;
+	protected faHourglassStart = faHourglassStart;
+	protected faCheck = faCheck;
+	private observer!: ResizeObserver;
 	/** The order picked for the completion dialog. */
-	readonly chosenOrder = signal<ActiveOrder | null>(null);
+	protected readonly chosenOrder = signal<ActiveOrder | null>(null);
 	/** The chart's size; its width follows the chart's box. */
-	readonly view = signal<[number, number]>([0, 400]);
+	protected readonly view = signal<[number, number]>([0, 400]);
 
-	ngAfterViewInit() {
+	public ngAfterViewInit() {
 		const orderChart = document.getElementById('orderChart');
 
 		this.view.set([this.getElementWidth(orderChart), 400]);
@@ -55,7 +55,7 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
 		}
 	}
 
-	getElementWidth(element: HTMLElement | null): number {
+	private getElementWidth(element: HTMLElement | null): number {
 		if (element) {
 			return element.getBoundingClientRect().width;
 		} else {
@@ -63,13 +63,13 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
 		}
 	}
 
-	open(content: TemplateRef<unknown>, order: ActiveOrder) {
+	protected open(content: TemplateRef<unknown>, order: ActiveOrder) {
 		this.chosenOrder.set(order);
 		this.store.clearCompletionError();
 		this.modalService.open(content, { ariaLabelledBy: 'modal-basic-title' });
 	}
 
-	async completeOrder(modal: NgbActiveModal): Promise<void> {
+	protected async completeOrder(modal: NgbActiveModal): Promise<void> {
 		const order = this.chosenOrder();
 
 		if (order && (await this.store.complete(order))) {
@@ -77,7 +77,7 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
 		}
 	}
 
-	ngOnDestroy() {
+	public ngOnDestroy() {
 		const orderChart = document.getElementById('orderChart');
 
 		if (orderChart) {

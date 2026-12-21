@@ -13,7 +13,7 @@ import { ControlContainer, FormGroupDirective, ReactiveFormsModule } from '@angu
 export class EmployeePersonalComponent {
 	protected readonly form = inject(FormGroupDirective);
 
-	readonly errors = input.required<Map<string, string>>();
+	public readonly errors = input.required<Map<string, string>>();
 
 	protected get fe() {
 		return this.form.form.controls;

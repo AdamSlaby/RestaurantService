@@ -16,12 +16,12 @@ import { SortEvent } from '../model/sort-event';
 	},
 })
 export class NgbdSortableHeaderDirective {
-	sortDirection = SortDirection;
-	readonly sortable = input('');
-	@Input() direction: SortDirection = SortDirection.EMPTY;
-	readonly sort = output<SortEvent>();
+	protected sortDirection = SortDirection;
+	public readonly sortable = input('');
+	@Input() public direction: SortDirection = SortDirection.EMPTY;
+	public readonly sort = output<SortEvent>();
 
-	get ariaSort(): string {
+	protected get ariaSort(): string {
 		switch (this.direction) {
 			case SortDirection.ASC:
 				return 'ascending';
@@ -32,12 +32,12 @@ export class NgbdSortableHeaderDirective {
 		}
 	}
 
-	rotate() {
+	protected rotate() {
 		this.direction = this.changeDirection();
 		this.sort.emit({ column: this.sortable(), direction: this.direction });
 	}
 
-	changeDirection(): SortDirection {
+	private changeDirection(): SortDirection {
 		if (this.direction === SortDirection.ASC) {
 			return SortDirection.DESC;
 		} else if (this.direction === SortDirection.DESC) {

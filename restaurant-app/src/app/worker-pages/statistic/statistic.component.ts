@@ -32,37 +32,37 @@ import { StatisticStore } from './statistic.store';
 export class StatisticComponent implements AfterViewInit, OnDestroy {
 	protected readonly store = inject(StatisticStore);
 
-	readonly chartName = input.required<ChartName>();
-	readonly periodOption = input.required<boolean>();
-	readonly chartTypeOption = input.required<boolean>();
-	readonly orderTypeOption = input.required<boolean>();
-	readonly defaultChartType = input.required<ChartType>();
+	public readonly chartName = input.required<ChartName>();
+	public readonly periodOption = input.required<boolean>();
+	public readonly chartTypeOption = input.required<boolean>();
+	public readonly orderTypeOption = input.required<boolean>();
+	public readonly defaultChartType = input.required<ChartType>();
 
 	/** The options as chosen in the fields, applied by "Generuj" or by choosing another chart. */
-	chartOptionsValues: ChartGenerateDataOptions = {
+	protected chartOptionsValues: ChartGenerateDataOptions = {
 		periodType: PeriodType.DAY,
 		period: DateUtility.mapNgbDateStructToDateString(inject(NgbCalendar).getToday()),
 		chartType: ChartType.VERTICAL_BAR_CHART,
 		orderType: OrderType.ALL,
 	};
 	/** The chart's size; its width follows the chart's box. */
-	readonly view = signal<[number, number]>([0, 400]);
-	monthArr = Array.from({ length: 12 }, (_, i) => i + 1);
-	yearArr = Array.from({ length: 10 }, (_, i) => new Date().getFullYear() - i);
-	periodType = PeriodType;
-	chartType = ChartType;
-	position = LegendPosition;
-	observer?: ResizeObserver;
+	protected readonly view = signal<[number, number]>([0, 400]);
+	protected monthArr = Array.from({ length: 12 }, (_, i) => i + 1);
+	protected yearArr = Array.from({ length: 10 }, (_, i) => new Date().getFullYear() - i);
+	protected periodType = PeriodType;
+	protected chartType = ChartType;
+	protected position = LegendPosition;
+	private observer?: ResizeObserver;
 	/** Every chart type but the grouped bars, which only the charts that need them use by default. */
-	chartTypes = Object.values(ChartType).slice(0, -1);
-	orderTypes = Object.values(OrderType);
+	protected chartTypes = Object.values(ChartType).slice(0, -1);
+	protected orderTypes = Object.values(OrderType);
 
 	constructor() {
 		this.applyDefaultChartType();
 		this.generateChosenChart();
 	}
 
-	ngAfterViewInit() {
+	public ngAfterViewInit() {
 		const chart = document.getElementById('chart');
 
 		this.view.set([chart?.getBoundingClientRect().width ?? 0, 400]);
@@ -75,15 +75,15 @@ export class StatisticComponent implements AfterViewInit, OnDestroy {
 		}
 	}
 
-	ngOnDestroy() {
+	public ngOnDestroy() {
 		this.observer?.disconnect();
 	}
 
-	periodChanged() {
+	protected periodChanged() {
 		this.chartOptionsValues.period = null;
 	}
 
-	generateChart() {
+	protected generateChart() {
 		this.store.generate({
 			chartName: this.chartName(),
 			periodType: this.chartOptionsValues.periodType,

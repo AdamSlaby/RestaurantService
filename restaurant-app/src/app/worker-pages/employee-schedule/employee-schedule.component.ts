@@ -37,13 +37,13 @@ export class EmployeeScheduleComponent {
 	private calendar = inject(NgbCalendar);
 
 	private readonly eventForm = viewChild<TemplateRef<unknown>>('eventForm');
-	readonly employeeId = input.required<number>();
+	public readonly employeeId = input.required<number>();
 	/** The employee's shifts as loaded with the employee; the calendar shows them again whenever they change. */
-	readonly shifts = input.required<ScheduleInfo[]>();
+	public readonly shifts = input.required<ScheduleInfo[]>();
 
 	/** The shift the dialog changes; undefined while it adds a new one. */
-	readonly editScheduleId = signal<string | undefined>(undefined);
-	startDate = this.calendar.getToday();
+	protected readonly editScheduleId = signal<string | undefined>(undefined);
+	protected startDate = this.calendar.getToday();
 
 	/** The calendar's settings and buttons; the events come from the store. */
 	private readonly calendarSettings: CalendarOptions = {
@@ -97,11 +97,11 @@ export class EmployeeScheduleComponent {
 			removeBtn.addEventListener('click', this.removeEvent.bind(this, removeBtn));
 		},
 	};
-	readonly calendarOptions = computed((): CalendarOptions => ({
+	protected readonly calendarOptions = computed((): CalendarOptions => ({
 		...this.calendarSettings,
 		events: this.store.events(),
 	}));
-	scheduleForm = this.fb.group({
+	protected scheduleForm = this.fb.group({
 		startShiftDate: this.fb.control<NgbDateStruct | null>(null, [
 			Validators.required,
 			minDateValidator(this.calendar),
@@ -114,17 +114,17 @@ export class EmployeeScheduleComponent {
 		this.store.follow(this.shifts);
 	}
 
-	get fs() {
+	protected get fs() {
 		return this.scheduleForm.controls;
 	}
 
-	openNewShift() {
+	private openNewShift() {
 		this.editScheduleId.set(undefined);
 		this.scheduleForm.reset({ startShiftDate: null, startShiftTime: null, endShiftTime: null });
 		this.openShiftDialog();
 	}
 
-	async onScheduleFormSubmit(modal: NgbActiveModal, scheduleId?: string): Promise<void> {
+	protected async onScheduleFormSubmit(modal: NgbActiveModal, scheduleId?: string): Promise<void> {
 		const { startShiftDate, startShiftTime, endShiftTime } = this.scheduleForm.getRawValue();
 
 		if (!startShiftDate || !startShiftTime || !endShiftTime) {
@@ -146,11 +146,11 @@ export class EmployeeScheduleComponent {
 		}
 	}
 
-	removeEvent(htmlElement: Element) {
+	private removeEvent(htmlElement: Element) {
 		void this.store.remove(htmlElement.id.split('-')[1]);
 	}
 
-	editEvent(htmlElement: Element) {
+	private editEvent(htmlElement: Element) {
 		const id = htmlElement.id.split('-')[1];
 		const shift = this.store.shifts().find((candidate) => candidate.id.toString() === id);
 

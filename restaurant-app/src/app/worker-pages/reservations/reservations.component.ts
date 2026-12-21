@@ -21,36 +21,36 @@ export class ReservationsComponent {
 	protected readonly store = inject(ReservationsStore);
 	private modalService = inject(NgbModal);
 
-	faXmark = faXmark;
-	faEye = faEye;
-	faPenToSquare = faPenToSquare;
-	faSearch = faSearch;
-	now = new Date();
-	reservationToRemove: number | null = null;
+	protected faXmark = faXmark;
+	protected faEye = faEye;
+	private faPenToSquare = faPenToSquare;
+	protected faSearch = faSearch;
+	protected now = new Date();
+	protected reservationToRemove: number | null = null;
 
-	open(content: TemplateRef<unknown>, titleId: string) {
+	private open(content: TemplateRef<unknown>, titleId: string) {
 		this.modalService.open(content, { ariaLabelledBy: titleId });
 	}
 
-	dayChanged(day: unknown) {
+	protected dayChanged(day: unknown) {
 		if (day instanceof Date) {
 			this.store.chooseDay(day);
 		}
 	}
 
-	async viewReservation(id: number, reservationView: TemplateRef<unknown>): Promise<void> {
+	protected async viewReservation(id: number, reservationView: TemplateRef<unknown>): Promise<void> {
 		if (await this.store.openDetails(id)) {
 			this.open(reservationView, 'reservation-details-title');
 		}
 	}
 
-	openRemoveReservationModal(id: number, modal: TemplateRef<unknown>) {
+	protected openRemoveReservationModal(id: number, modal: TemplateRef<unknown>) {
 		this.reservationToRemove = id;
 		this.store.clearRemovalError();
 		this.open(modal, 'modal-basic-title');
 	}
 
-	async removeReservation(modal: NgbActiveModal): Promise<void> {
+	protected async removeReservation(modal: NgbActiveModal): Promise<void> {
 		const id = this.reservationToRemove;
 
 		if (id !== null && (await this.store.remove(id))) {

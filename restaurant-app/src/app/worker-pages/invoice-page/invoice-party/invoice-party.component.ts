@@ -13,10 +13,10 @@ import { ControlContainer, FormGroupDirective, ReactiveFormsModule } from '@angu
 export class InvoicePartyComponent {
 	protected readonly form = inject(FormGroupDirective);
 
-	readonly heading = input.required<string>();
-	readonly party = input.required<string>();
-	readonly prefix = input.required<'seller' | 'buyer'>();
-	readonly errors = input.required<Map<string, string>>();
+	public readonly heading = input.required<string>();
+	public readonly party = input.required<string>();
+	public readonly prefix = input.required<'seller' | 'buyer'>();
+	public readonly errors = input.required<Map<string, string>>();
 
 	protected get f() {
 		return this.form.form.controls;

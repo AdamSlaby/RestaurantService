@@ -12,5 +12,5 @@ import { TopicImageComponent } from '../../common/topic-image/topic-image.compon
 	imports: [HeaderComponent, TopicImageComponent, RouterOutlet, FooterComponent],
 })
 export class ReservationComponent {
-	reservationImgUrl = 'assets/reservation_image.jpg';
+	protected reservationImgUrl = 'assets/reservation_image.jpg';
 }

@@ -27,15 +27,15 @@ export class RestaurantComponent {
 	protected readonly store = inject(RestaurantStore);
 	private fb = inject(FormBuilder);
 
-	readonly form = viewChild<FormGroupDirective>('form');
-	faInfo = faInfo;
-	faMinus = faMinus;
-	faPlus = faPlus;
-	faPenToSquare = faPenToSquare;
-	seatsAmount: number | null = null;
+	protected readonly form = viewChild<FormGroupDirective>('form');
+	protected faInfo = faInfo;
+	protected faMinus = faMinus;
+	protected faPlus = faPlus;
+	protected faPenToSquare = faPenToSquare;
+	protected seatsAmount: number | null = null;
 	/** The opening hours on the form, null until the restaurant is loaded or a new one is started. */
-	readonly openingHours = signal<RestaurantOpeningHour[] | null>(null);
-	restaurantForm = this.fb.group({
+	protected readonly openingHours = signal<RestaurantOpeningHour[] | null>(null);
+	protected restaurantForm = this.fb.group({
 		email: this.fb.nonNullable.control('', [Validators.required, Validators.email]),
 		phoneNr: this.fb.nonNullable.control('', [Validators.required, Validators.pattern(RegexPattern.PHONE)]),
 		deliveryFee: this.fb.control<number | null>(null, [Validators.required, Validators.min(0)]),
@@ -51,11 +51,11 @@ export class RestaurantComponent {
 		this.fillFormWithLoadedRestaurant();
 	}
 
-	get f() {
+	protected get f() {
 		return this.restaurantForm.controls;
 	}
 
-	async onRestaurantFormSubmit(): Promise<void> {
+	protected async onRestaurantFormSubmit(): Promise<void> {
 		const isNew = this.store.isNew();
 
 		if (await this.store.save(this.restaurantForm.getRawValue(), this.openingHours() ?? [])) {
@@ -67,28 +67,28 @@ export class RestaurantComponent {
 		}
 	}
 
-	changeHour(index: number, change: Partial<RestaurantOpeningHour>) {
+	protected changeHour(index: number, change: Partial<RestaurantOpeningHour>) {
 		this.openingHours.update((hours) =>
 			(hours ?? []).map((hour, position) => (position === index ? { ...hour, ...change } : hour)),
 		);
 	}
 
-	removeTable(tableId: number) {
+	protected removeTable(tableId: number) {
 		void this.store.removeTable(tableId);
 	}
 
-	async addTable(): Promise<void> {
+	protected async addTable(): Promise<void> {
 		if (await this.store.addTable(this.seatsAmount)) {
 			this.seatsAmount = null;
 		}
 	}
 
-	addNewRestaurant() {
+	protected addNewRestaurant() {
 		this.store.startNew();
 		this.emptyForm();
 	}
 
-	editRestaurantData() {
+	protected editRestaurantData() {
 		this.store.editOwn();
 		this.fill(this.store.restaurant());
 	}

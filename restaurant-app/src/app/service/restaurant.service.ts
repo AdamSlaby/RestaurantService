@@ -26,45 +26,45 @@ export class RestaurantService {
 	private UPDATE_RESTAURANT = `${this.COMMON_URL}/`;
 	private REMOVE_RESTAURANT_TABLE = `${this.COMMON_URL}/table`;
 
-	readonly restaurantsChanged = new Subject<void>();
+	public readonly restaurantsChanged = new Subject<void>();
 
-	getRestaurantInfo(restaurantId: string | null): Observable<RestaurantInfo> {
+	public getRestaurantInfo(restaurantId: string | null): Observable<RestaurantInfo> {
 		return this.http.get<RestaurantInfo>(this.GET_RESTAURANT_INFO + restaurantId, { context: publicRequest() });
 	}
 
-	getRestaurantShortInfo(restaurantId: string | null): Observable<RestaurantShortInfo> {
+	public getRestaurantShortInfo(restaurantId: string | null): Observable<RestaurantShortInfo> {
 		return this.http.get<RestaurantShortInfo>(this.GET_RESTAURANT_SHORT_INFO + restaurantId, {
 			context: publicRequest(),
 		});
 	}
 
-	getTable(seatsNr: number | null, restaurantId: string | null): Observable<Table> {
+	public getTable(seatsNr: number | null, restaurantId: string | null): Observable<Table> {
 		return this.http.get<Table>(this.GET_TABLE + '?seats=' + seatsNr + '&restaurantId=' + restaurantId, {
 			context: actionRequest(),
 		});
 	}
 
-	getAllTables(restaurantId: string | null): Observable<number[]> {
+	public getAllTables(restaurantId: string | null): Observable<number[]> {
 		return this.http.get<number[]>(this.GET_ALL_TABLES + restaurantId);
 	}
 
-	getRestaurant(restaurantId: string | null): Observable<Restaurant> {
+	public getRestaurant(restaurantId: string | null): Observable<Restaurant> {
 		return this.http.get<Restaurant>(this.GET_RESTAURANT + restaurantId);
 	}
 
-	getAllRestaurants(): Observable<RestaurantShortInfo[]> {
+	public getAllRestaurants(): Observable<RestaurantShortInfo[]> {
 		return this.http.get<RestaurantShortInfo[]>(this.GET_ALL_RESTAURANTS, { context: publicRequest() });
 	}
 
-	addRestaurant(restaurant: Restaurant): Observable<void> {
+	public addRestaurant(restaurant: Restaurant): Observable<void> {
 		return this.http.post<void>(this.ADD_RESTAURANT, restaurant);
 	}
 
-	updateRestaurant(restaurant: Restaurant, restaurantId: string | null): Observable<void> {
+	public updateRestaurant(restaurant: Restaurant, restaurantId: string | null): Observable<void> {
 		return this.http.put<void>(this.UPDATE_RESTAURANT + restaurantId, restaurant);
 	}
 
-	removeRestaurantTable(restaurantId: string | null, tableId: number): Observable<void> {
+	public removeRestaurantTable(restaurantId: string | null, tableId: number): Observable<void> {
 		return this.http.delete<void>(
 			this.REMOVE_RESTAURANT_TABLE + '?tableId=' + tableId + '&restaurantId=' + restaurantId,
 		);

@@ -18,8 +18,8 @@ import { FooterStore } from './footer.store';
 export class FooterComponent {
 	protected readonly store = inject(FooterStore);
 
-	faPhone = faPhone;
-	faEnvelope = faEnvelope;
-	faLocationDot = faLocationDot;
-	faCity = faCity;
+	protected faPhone = faPhone;
+	protected faEnvelope = faEnvelope;
+	protected faLocationDot = faLocationDot;
+	protected faCity = faCity;
 }

@@ -22,23 +22,23 @@ export class MenuService {
 	private ADD_MEAL_TO_MENU = `${this.COMMON_URL}/`;
 	private REMOVE_MEAL_FROM_MENU = `${this.COMMON_URL}/`;
 
-	getDishesFromMenu(): Observable<Dish[]> {
+	public getDishesFromMenu(): Observable<Dish[]> {
 		return this.http.get<Dish[]>(this.GET_DISHES_FROM_MENU, { context: publicRequest() });
 	}
 
-	getDisheOrderViewsFromMenu(): Observable<DishOrderView[]> {
+	public getDisheOrderViewsFromMenu(): Observable<DishOrderView[]> {
 		return this.http.get<DishOrderView[]>(this.GET_DISH_ORDER_VIEWS_FROM_MENU, { context: publicRequest() });
 	}
 
-	getAllMenus(): Observable<MenuViewReply[]> {
+	public getAllMenus(): Observable<MenuViewReply[]> {
 		return this.http.get<MenuViewReply[]>(this.GET_ALL_MENUS);
 	}
 
-	addMealToMenu(mealMenu: MealMenu): Observable<MealShortView> {
+	public addMealToMenu(mealMenu: MealMenu): Observable<MealShortView> {
 		return this.http.post<MealShortView>(this.ADD_MEAL_TO_MENU, mealMenu);
 	}
 
-	removeMealFromMenu(menuId: number, mealId: number): Observable<void> {
+	public removeMealFromMenu(menuId: number, mealId: number): Observable<void> {
 		return this.http.delete<void>(this.REMOVE_MEAL_FROM_MENU + menuId + '?meal=' + mealId);
 	}
 }

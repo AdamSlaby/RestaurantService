@@ -27,39 +27,39 @@ export class OrderService {
 	private COMPLETE_RESTAURANT_ORDER = `${this.COMMON_URL}/restaurant/`;
 	private COMPLETE_ONLINE_ORDER = `${this.COMMON_URL}/online/`;
 
-	getOrderList(filters: OrderFilters): Observable<OrderListView> {
+	public getOrderList(filters: OrderFilters): Observable<OrderListView> {
 		return this.http.post<OrderListView>(this.GET_ORDER_LIST, filters, { context: loadRequest() });
 	}
 
-	getOrderInfo(orderId: number, type: string): Observable<OrdersInfo> {
+	public getOrderInfo(orderId: number, type: string): Observable<OrdersInfo> {
 		return this.http.get<OrdersInfo>(this.GET_ORDER_INFO + orderId + '?type=' + type);
 	}
 
-	getActiveOrders(restaurantId: string | null): Observable<ActiveOrder[]> {
+	public getActiveOrders(restaurantId: string | null): Observable<ActiveOrder[]> {
 		const path = restaurantId ? this.GET_ACTIVE_ORDERS + '?rId=' + restaurantId : this.GET_ACTIVE_ORDERS;
 
 		return this.http.get<ActiveOrder[]>(path);
 	}
 
-	addRestaurantOrder(order: RestaurantOrder): Observable<void> {
+	public addRestaurantOrder(order: RestaurantOrder): Observable<void> {
 		return this.http.post<void>(this.ADD_RESTAURANT_ORDER, order);
 	}
 
-	reserveOrder(order: OnlineOrder): Observable<number> {
+	public reserveOrder(order: OnlineOrder): Observable<number> {
 		return this.http.post<number>(this.RESERVE_ORDER, order, { context: publicRequest() });
 	}
 
-	updateRestaurantOrder(orderId: number, order: RestaurantOrder): Observable<void> {
+	public updateRestaurantOrder(orderId: number, order: RestaurantOrder): Observable<void> {
 		return this.http.patch<void>(this.UPDATE_RESTAURANT_ORDER + orderId, order);
 	}
 
-	completeRestaurantOrder(orderId: number): Observable<void> {
+	public completeRestaurantOrder(orderId: number): Observable<void> {
 		return this.http.patch<void>(this.COMPLETE_RESTAURANT_ORDER + orderId, orderId, {
 			context: errorsShownByPage(),
 		});
 	}
 
-	completeOnlineOrder(orderId: number): Observable<void> {
+	public completeOnlineOrder(orderId: number): Observable<void> {
 		return this.http.patch<void>(this.COMPLETE_ONLINE_ORDER + orderId, orderId, { context: errorsShownByPage() });
 	}
 }

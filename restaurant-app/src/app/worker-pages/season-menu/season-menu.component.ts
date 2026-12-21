@@ -40,22 +40,22 @@ import { SeasonMenuStore } from './season-menu.store';
 export class SeasonMenuComponent {
 	protected readonly store = inject(SeasonMenuStore);
 
-	readonly heading = input.required<string>();
-	readonly menu = input.required<MenuView | undefined>();
-	readonly types = input.required<Type[] | undefined>();
+	public readonly heading = input.required<string>();
+	public readonly menu = input.required<MenuView | undefined>();
+	public readonly types = input.required<Type[] | undefined>();
 	/** Whether the first type starts open (the winter menu's does). */
-	readonly firstOpen = input(false);
+	public readonly firstOpen = input(false);
 	/** After a meal was added, so the page loads the menus again. */
-	readonly changed = output<void>();
+	public readonly changed = output<void>();
 	/** After a meal was taken off the menu, so the page drops it from the menu it shows. */
-	readonly removed = output<{ type: string; mealId: number }>();
+	public readonly removed = output<{ type: string; mealId: number }>();
 
-	faPlus = faPlus;
-	faMinus = faMinus;
+	protected faPlus = faPlus;
+	protected faMinus = faMinus;
 	/** What is typed into each type's field, by type. */
-	dishes: Record<string, string> = {};
+	protected dishes: Record<string, string> = {};
 
-	async removeMealFromMenu(type: string, mealId: number): Promise<void> {
+	protected async removeMealFromMenu(type: string, mealId: number): Promise<void> {
 		const menu = this.menu();
 
 		if (menu && (await this.store.remove(menu.id, type, mealId))) {
@@ -63,7 +63,7 @@ export class SeasonMenuComponent {
 		}
 	}
 
-	async addMealToMenu(type: string): Promise<void> {
+	protected async addMealToMenu(type: string): Promise<void> {
 		const menu = this.menu();
 
 		if (menu && (await this.store.add(menu.id, type, this.dishes[type]))) {

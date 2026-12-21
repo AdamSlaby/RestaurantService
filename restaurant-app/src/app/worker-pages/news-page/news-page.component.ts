@@ -43,23 +43,23 @@ export class NewsPageComponent {
 	protected readonly store = inject(NewsPageStore);
 	private modalService = inject(NgbModal);
 
-	readonly headers = viewChildren(NgbdSortableHeaderDirective);
-	faPlus = faPlus;
-	faEye = faEye;
-	faPenToSquare = faPenToSquare;
-	faXmark = faXmark;
-	chosenNewsId?: string | null;
-	chosenTitle?: string | null;
-	chosenEmployeeId?: string | null;
-	chosenDate?: Date | null;
-	selectedNewsId!: number;
-	showNewsDetails = false;
+	private readonly headers = viewChildren(NgbdSortableHeaderDirective);
+	protected faPlus = faPlus;
+	protected faEye = faEye;
+	protected faPenToSquare = faPenToSquare;
+	protected faXmark = faXmark;
+	protected chosenNewsId?: string | null;
+	protected chosenTitle?: string | null;
+	protected chosenEmployeeId?: string | null;
+	protected chosenDate?: Date | null;
+	protected selectedNewsId!: number;
+	protected showNewsDetails = false;
 
-	open(content: TemplateRef<unknown>) {
+	private open(content: TemplateRef<unknown>) {
 		this.modalService.open(content, {});
 	}
 
-	filterNews() {
+	protected filterNews() {
 		this.store.search({
 			newsId: this.chosenNewsId,
 			employeeId: this.chosenEmployeeId,
@@ -68,7 +68,7 @@ export class NewsPageComponent {
 		});
 	}
 
-	resetFilters() {
+	protected resetFilters() {
 		this.chosenNewsId = null;
 		this.chosenEmployeeId = null;
 		this.chosenTitle = null;
@@ -77,14 +77,14 @@ export class NewsPageComponent {
 		this.store.reset();
 	}
 
-	onSort($event: SortEvent) {
+	protected onSort($event: SortEvent) {
 		this.headers()
 			.filter((header) => header.sortable() !== $event.column)
 			.forEach((header) => (header.direction = SortDirection.EMPTY));
 		this.store.sortBy($event);
 	}
 
-	editNews(id: number) {
+	protected editNews(id: number) {
 		this.selectedNewsId = id;
 		this.showNewsDetails = true;
 		setTimeout(() => {
@@ -92,19 +92,19 @@ export class NewsPageComponent {
 		}, 1);
 	}
 
-	async removeNews(modal: NgbActiveModal) {
+	protected async removeNews(modal: NgbActiveModal) {
 		if (await this.store.remove(this.selectedNewsId)) {
 			modal.close();
 		}
 	}
 
-	openRemoveModal(id: number, removeNewsForm: TemplateRef<unknown>) {
+	protected openRemoveModal(id: number, removeNewsForm: TemplateRef<unknown>) {
 		this.selectedNewsId = id;
 		this.store.clearRemoveError();
 		this.open(removeNewsForm);
 	}
 
-	createNews() {
+	protected createNews() {
 		this.selectedNewsId = -1;
 		this.showNewsDetails = true;
 		setTimeout(() => {
@@ -112,7 +112,7 @@ export class NewsPageComponent {
 		}, 1);
 	}
 
-	closeNewsDetails() {
+	protected closeNewsDetails() {
 		this.showNewsDetails = false;
 	}
 }

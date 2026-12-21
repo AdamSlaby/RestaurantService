@@ -6,7 +6,7 @@ export class FixedCalendar extends NgbCalendarGregorian {
 		super();
 	}
 
-	override getToday(): NgbDate {
+	public override getToday(): NgbDate {
 		return new NgbDate(this.today.year, this.today.month, this.today.day);
 	}
 }

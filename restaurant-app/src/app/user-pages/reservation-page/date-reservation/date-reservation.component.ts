@@ -23,16 +23,16 @@ export class DateReservationComponent implements AfterViewInit {
 	private router = inject(Router);
 	private route = inject(ActivatedRoute);
 
-	faUserGroup = faUserGroup;
-	faCalendar = faCalendar;
-	faClock = faClock;
-	today = this.calendar.getNext(this.calendar.getToday());
+	protected faUserGroup = faUserGroup;
+	protected faCalendar = faCalendar;
+	protected faClock = faClock;
+	protected today = this.calendar.getNext(this.calendar.getToday());
 	/** The month the calendar opens on when no day is picked yet, as ng-bootstrap does without a start date. */
-	calendarToday = this.calendar.getToday();
-	guestsNumberArray = Array.from({ length: 8 }, (_, i) => i + 1);
-	guestsGroupNumberArray = Array.from({ length: 20 }, (_, i) => i + 10);
+	protected calendarToday = this.calendar.getToday();
+	protected guestsNumberArray = Array.from({ length: 8 }, (_, i) => i + 1);
+	protected guestsGroupNumberArray = Array.from({ length: 20 }, (_, i) => i + 10);
 
-	ngAfterViewInit() {
+	public ngAfterViewInit() {
 		this.route.fragment.subscribe((fragment) => {
 			const element = document.querySelector('#' + fragment);
 
@@ -42,7 +42,7 @@ export class DateReservationComponent implements AfterViewInit {
 		});
 	}
 
-	hourClick(hour: AvailableHour) {
+	protected hourClick(hour: AvailableHour) {
 		this.store.chooseHour(hour);
 		this.router.navigate(['/reservation/customer'], { fragment: 'customerForm' });
 	}

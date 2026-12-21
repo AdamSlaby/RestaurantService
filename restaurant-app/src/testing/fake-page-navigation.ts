@@ -7,9 +7,9 @@ export interface PageLoad {
 
 /** Records full-page navigations instead of performing them, which would unload the test runner. */
 export class FakePageNavigation implements PageNavigation {
-	readonly pageLoads: PageLoad[] = [];
+	public readonly pageLoads: PageLoad[] = [];
 
-	assign(url: string): void {
+	public assign(url: string): void {
 		this.pageLoads.push({ method: 'assign', url });
 	}
 }

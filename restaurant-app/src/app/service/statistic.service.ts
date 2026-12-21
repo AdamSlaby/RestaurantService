@@ -20,13 +20,13 @@ export class StatisticService {
 	private GET_ORDER_AMOUNT_FROM_HOURS = `${this.COMMON_URL}/hours`;
 	private GET_STATISTICS = `${this.COMMON_URL}/`;
 
-	getTodayIncome(restaurantId: string | null): Observable<number> {
+	public getTodayIncome(restaurantId: string | null): Observable<number> {
 		const path = restaurantId ? this.GET_TODAY_INCOME + '?rId=' + restaurantId : this.GET_TODAY_INCOME;
 
 		return this.http.get<number>(path);
 	}
 
-	getTodayDeliveredOrdersAmount(restaurantId: string | null): Observable<number> {
+	public getTodayDeliveredOrdersAmount(restaurantId: string | null): Observable<number> {
 		const path = restaurantId
 			? this.GET_TODAY_DELIVERED_ORDERS_AMOUNT + '?rId=' + restaurantId
 			: this.GET_TODAY_DELIVERED_ORDERS_AMOUNT;
@@ -34,7 +34,7 @@ export class StatisticService {
 		return this.http.get<number>(path);
 	}
 
-	getTodayDeliveredMealsAmount(restaurantId: string | null): Observable<number> {
+	public getTodayDeliveredMealsAmount(restaurantId: string | null): Observable<number> {
 		const path = restaurantId
 			? this.GET_TODAY_DELIVERED_MEALS_AMOUNT + '?rId=' + restaurantId
 			: this.GET_TODAY_DELIVERED_MEALS_AMOUNT;
@@ -42,7 +42,7 @@ export class StatisticService {
 		return this.http.get<number>(path);
 	}
 
-	getActiveOrdersAmount(restaurantId: string | null): Observable<number> {
+	public getActiveOrdersAmount(restaurantId: string | null): Observable<number> {
 		const path = restaurantId
 			? this.GET_ACTIVE_ORDERS_AMOUNT + '?rId=' + restaurantId
 			: this.GET_ACTIVE_ORDERS_AMOUNT;
@@ -50,7 +50,7 @@ export class StatisticService {
 		return this.http.get<number>(path);
 	}
 
-	getOrderAmountFromHours(restaurantId: string | null): Observable<Chart> {
+	public getOrderAmountFromHours(restaurantId: string | null): Observable<Chart> {
 		const path = restaurantId
 			? this.GET_ORDER_AMOUNT_FROM_HOURS + '?rId=' + restaurantId
 			: this.GET_ORDER_AMOUNT_FROM_HOURS;
@@ -58,7 +58,7 @@ export class StatisticService {
 		return this.http.get<Chart>(path);
 	}
 
-	getStatistics(options: GenerateChartOptions): Observable<Chart> {
+	public getStatistics(options: GenerateChartOptions): Observable<Chart> {
 		return this.http.post<Chart>(this.GET_STATISTICS, options, { context: loadRequest() });
 	}
 }

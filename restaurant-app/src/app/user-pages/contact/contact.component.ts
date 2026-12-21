@@ -33,14 +33,14 @@ export class ContactComponent {
 	protected readonly store = inject(ContactPageStore);
 	private fb = inject(FormBuilder);
 
-	contactImg = 'assets/contact_image.jpg';
-	faPhone = faPhone;
-	faEnvelope = faEnvelope;
-	faLocationDot = faLocationDot;
-	faCity = faCity;
-	readonly formDirective = viewChild.required(FormGroupDirective);
+	protected contactImg = 'assets/contact_image.jpg';
+	protected faPhone = faPhone;
+	protected faEnvelope = faEnvelope;
+	protected faLocationDot = faLocationDot;
+	protected faCity = faCity;
+	private readonly formDirective = viewChild.required(FormGroupDirective);
 
-	contactForm = this.fb.nonNullable.group({
+	protected contactForm = this.fb.nonNullable.group({
 		firstName: ['', [Validators.required, Validators.pattern(RegexPattern.NAME)]],
 		email: ['', [Validators.required, Validators.email]],
 		phoneNumber: ['', [Validators.required, Validators.pattern(RegexPattern.PHONE)]],
@@ -48,11 +48,11 @@ export class ContactComponent {
 		content: ['', [Validators.required, Validators.maxLength(1000)]],
 	});
 
-	get f() {
+	protected get f() {
 		return this.contactForm.controls;
 	}
 
-	async onSubmit(): Promise<void> {
+	protected async onSubmit(): Promise<void> {
 		const { firstName, email, phoneNumber, subject, content } = this.contactForm.getRawValue();
 
 		if (await this.store.send({ name: firstName, email, phoneNumber, subject, content })) {

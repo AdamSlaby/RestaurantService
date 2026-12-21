@@ -21,18 +21,18 @@ export class CustomerReservationComponent implements AfterViewInit {
 	private route = inject(ActivatedRoute);
 	private fb = inject(FormBuilder);
 
-	faUserGroup = faUserGroup;
-	faCalendar = faCalendar;
-	faClock = faClock;
-	readonly formDirective = viewChild.required(FormGroupDirective);
-	customerForm = this.fb.nonNullable.group({
+	protected faUserGroup = faUserGroup;
+	protected faCalendar = faCalendar;
+	protected faClock = faClock;
+	private readonly formDirective = viewChild.required(FormGroupDirective);
+	protected customerForm = this.fb.nonNullable.group({
 		firstName: ['', [Validators.required, Validators.pattern(RegexPattern.NAME)]],
 		surname: ['', [Validators.required, Validators.pattern(RegexPattern.SURNAME)]],
 		email: ['', [Validators.required, Validators.email]],
 		phoneNumber: ['', [Validators.required, Validators.pattern(RegexPattern.PHONE)]],
 	});
 
-	ngAfterViewInit() {
+	public ngAfterViewInit() {
 		this.route.fragment.subscribe((fragment) => {
 			const element = document.querySelector('#' + fragment);
 
@@ -42,11 +42,11 @@ export class CustomerReservationComponent implements AfterViewInit {
 		});
 	}
 
-	get f() {
+	protected get f() {
 		return this.customerForm.controls;
 	}
 
-	async onSubmit(): Promise<void> {
+	protected async onSubmit(): Promise<void> {
 		if (await this.store.send(this.customerForm.getRawValue())) {
 			this.formDirective().resetForm({ firstName: '', surname: '', email: '', phoneNumber: '' });
 		} else {

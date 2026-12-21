@@ -12,5 +12,5 @@ import { TopicImageComponent } from '../../common/topic-image/topic-image.compon
 	imports: [HeaderComponent, TopicImageComponent, RouterOutlet, FooterComponent],
 })
 export class NewsComponent {
-	newsImg = 'assets/news_image.jpg';
+	protected newsImg = 'assets/news_image.jpg';
 }

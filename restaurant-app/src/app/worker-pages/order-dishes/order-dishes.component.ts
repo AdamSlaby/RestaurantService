@@ -21,25 +21,25 @@ export class OrderDishesComponent {
 	protected readonly form = inject(FormGroupDirective);
 	protected readonly store = inject(OrderInfoStore);
 
-	readonly removable = input.required<boolean>();
-	readonly addable = input.required<boolean>();
-	readonly listId = input.required<string>();
+	public readonly removable = input.required<boolean>();
+	public readonly addable = input.required<boolean>();
+	public readonly listId = input.required<string>();
 
-	faXmark = faXmark;
-	selectedDishId = '';
-	selectedDishAmount: number | null = null;
+	protected faXmark = faXmark;
+	protected selectedDishId = '';
+	protected selectedDishAmount: number | null = null;
 
 	protected get f() {
 		return this.form.form.controls;
 	}
 
-	removeDish(index: number) {
+	protected removeDish(index: number) {
 		const rows: OrderInfo[] = this.f['orders'].value;
 
 		this.f['orders'].setValue(rows.filter((_row, position) => position !== index));
 	}
 
-	async addDish(): Promise<void> {
+	protected async addDish(): Promise<void> {
 		const typed = (this.selectedDishId ?? '').toString().trim();
 		const dish = this.store.dishes().find((el) => el.id.toString() === typed || el.name === typed);
 

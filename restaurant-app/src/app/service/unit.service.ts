@@ -16,11 +16,11 @@ export class UnitService {
 	private INVOICE_COMMON_URL = `${API_URL}/supply/unit`;
 	private GET_ALL_INVOICE_UNITS = `${this.INVOICE_COMMON_URL}/`;
 
-	getAllUnits(): Observable<Unit[]> {
+	public getAllUnits(): Observable<Unit[]> {
 		return this.http.get<Unit[]>(this.GET_ALL_UNITS);
 	}
 
-	getAllInvoiceUnits(): Observable<Unit[]> {
+	public getAllInvoiceUnits(): Observable<Unit[]> {
 		return this.http.get<Unit[]>(this.GET_ALL_INVOICE_UNITS);
 	}
 }

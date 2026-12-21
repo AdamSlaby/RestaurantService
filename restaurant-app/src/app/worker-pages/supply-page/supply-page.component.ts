@@ -23,27 +23,27 @@ export class SupplyPageComponent {
 	private modalService = inject(NgbModal);
 	private fb = inject(FormBuilder);
 
-	faSearch = faSearch;
-	faCheck = faCheck;
+	protected faSearch = faSearch;
+	protected faCheck = faCheck;
 	/** The rows changed and not saved yet, by ingredient id. */
-	readonly rowDrafts = signal(new Map<number, RowDraft>());
-	supplyForm = this.fb.group({
+	protected readonly rowDrafts = signal(new Map<number, RowDraft>());
+	protected supplyForm = this.fb.group({
 		ingredientName: this.fb.nonNullable.control('', [Validators.required]),
 		quantity: this.fb.control<number | null>(null, [Validators.required, Validators.min(0)]),
 		unit: this.fb.control<number | null>(null, [Validators.required]),
 	});
 
-	get f() {
+	protected get f() {
 		return this.supplyForm.controls;
 	}
 
-	open(content: TemplateRef<unknown>) {
+	protected open(content: TemplateRef<unknown>) {
 		this.supplyForm.reset();
 		this.store.startNew();
 		this.modalService.open(content, {});
 	}
 
-	changeRow(supply: SupplyChange, change: Partial<RowDraft>) {
+	protected changeRow(supply: SupplyChange, change: Partial<RowDraft>) {
 		const drafts = new Map(this.rowDrafts());
 
 		drafts.set(supply.ingredientId, { ...this.rowOf(supply), ...change });
@@ -51,11 +51,11 @@ export class SupplyPageComponent {
 		this.store.clearSaveMark();
 	}
 
-	saveSupplyState(supply: SupplyChange) {
+	protected saveSupplyState(supply: SupplyChange) {
 		void this.store.save({ ...supply, ...this.rowOf(supply) });
 	}
 
-	async onIngredientFormSubmit(modal: NgbActiveModal): Promise<void> {
+	protected async onIngredientFormSubmit(modal: NgbActiveModal): Promise<void> {
 		if (await this.store.add(this.supplyForm.getRawValue())) {
 			modal.close();
 		} else {

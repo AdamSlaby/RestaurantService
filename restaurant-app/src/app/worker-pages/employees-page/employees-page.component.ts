@@ -32,27 +32,27 @@ export class EmployeesPageComponent {
 	protected readonly store = inject(EmployeesPageStore);
 	private modalService = inject(NgbModal);
 
-	readonly headers = viewChildren(NgbdSortableHeaderDirective);
-	faEye = faEye;
-	faPenToSquare = faPenToSquare;
-	faXmark = faXmark;
-	faUserPlus = faUserPlus;
-	selectedEmployeeId = -1;
+	private readonly headers = viewChildren(NgbdSortableHeaderDirective);
+	protected faEye = faEye;
+	protected faPenToSquare = faPenToSquare;
+	protected faXmark = faXmark;
+	protected faUserPlus = faUserPlus;
+	protected selectedEmployeeId = -1;
 	/** Whether the details panel is open; it closes when another restaurant is chosen. */
-	readonly showEmployeeDetails = linkedSignal({
+	protected readonly showEmployeeDetails = linkedSignal({
 		source: inject(SessionStore).chosenRestaurant,
 		computation: () => false,
 	});
-	chosenWorkstation: number | null = null;
-	chosenEmployeeId?: string | null;
-	chosenSurname?: string | null;
-	chosenActive: boolean | null = true;
+	protected chosenWorkstation: number | null = null;
+	protected chosenEmployeeId?: string | null;
+	protected chosenSurname?: string | null;
+	protected chosenActive: boolean | null = true;
 
-	open(content: TemplateRef<unknown>) {
+	private open(content: TemplateRef<unknown>) {
 		this.modalService.open(content, {});
 	}
 
-	editEmployee(id: number) {
+	protected editEmployee(id: number) {
 		this.showEmployeeDetails.set(true);
 		this.selectedEmployeeId = id;
 		setTimeout(() => {
@@ -60,24 +60,24 @@ export class EmployeesPageComponent {
 		}, 1);
 	}
 
-	openDismissModal(id: number, dismissEmployeeForm: TemplateRef<unknown>) {
+	protected openDismissModal(id: number, dismissEmployeeForm: TemplateRef<unknown>) {
 		this.selectedEmployeeId = id;
 		this.store.clearDismissError();
 		this.open(dismissEmployeeForm);
 	}
 
-	closeEmployeeDetails() {
+	protected closeEmployeeDetails() {
 		this.showEmployeeDetails.set(false);
 	}
 
-	onSort(event: SortEvent) {
+	protected onSort(event: SortEvent) {
 		this.headers()
 			.filter((header) => header.sortable() !== event.column)
 			.forEach((header) => (header.direction = SortDirection.EMPTY));
 		this.store.sortBy(event);
 	}
 
-	filterEmployees() {
+	protected filterEmployees() {
 		this.store.search({
 			employeeId: this.chosenEmployeeId,
 			surname: this.chosenSurname,
@@ -86,7 +86,7 @@ export class EmployeesPageComponent {
 		});
 	}
 
-	resetFilters() {
+	protected resetFilters() {
 		this.chosenActive = true;
 		this.chosenEmployeeId = null;
 		this.chosenSurname = null;
@@ -95,7 +95,7 @@ export class EmployeesPageComponent {
 		this.store.reset();
 	}
 
-	addNewEmployee() {
+	protected addNewEmployee() {
 		this.showEmployeeDetails.set(true);
 		this.selectedEmployeeId = -1;
 		setTimeout(() => {
@@ -103,7 +103,7 @@ export class EmployeesPageComponent {
 		}, 1);
 	}
 
-	async dismissEmployee(modal: NgbActiveModal): Promise<void> {
+	protected async dismissEmployee(modal: NgbActiveModal): Promise<void> {
 		if (await this.store.dismiss(this.selectedEmployeeId)) {
 			modal.close();
 		}

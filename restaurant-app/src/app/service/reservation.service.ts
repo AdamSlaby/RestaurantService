@@ -22,13 +22,13 @@ export class ReservationService {
 	private ADD_RESERVATION = `${this.COMMON_URL}/`;
 	private DELETE_RESERVATION = `${this.COMMON_URL}/`;
 
-	getReservationInfo(reservationId: number): Observable<ReservationInfo> {
+	public getReservationInfo(reservationId: number): Observable<ReservationInfo> {
 		return this.http.get<ReservationInfo>(this.GET_RESERVATION_INFO + reservationId, {
 			context: errorsShownByPage(),
 		});
 	}
 
-	getReservations(date: Date, restaurantId: string | null): Observable<ReservationShortInfo[]> {
+	public getReservations(date: Date, restaurantId: string | null): Observable<ReservationShortInfo[]> {
 		if (!restaurantId) {
 			return this.http.get<ReservationShortInfo[]>(this.GET_RESERVATIONS + `?date=${date.toISOString()}`);
 		} else {
@@ -38,18 +38,18 @@ export class ReservationService {
 		}
 	}
 
-	getAvailableHours(date: Date, peopleNr: number, restaurantId: string | null): Observable<AvailableHour[]> {
+	public getAvailableHours(date: Date, peopleNr: number, restaurantId: string | null): Observable<AvailableHour[]> {
 		return this.http.get<AvailableHour[]>(
 			this.GET_AVAILABLE_HOURS + `?date=${date.toISOString()}&people=${peopleNr}&restaurant=${restaurantId}`,
 			{ context: publicRequest() },
 		);
 	}
 
-	addReservation(reservation: Reservation): Observable<void> {
+	public addReservation(reservation: Reservation): Observable<void> {
 		return this.http.post<void>(this.ADD_RESERVATION, reservation, { context: publicRequest() });
 	}
 
-	deleteReservation(reservationId: number): Observable<void> {
+	public deleteReservation(reservationId: number): Observable<void> {
 		return this.http.delete<void>(this.DELETE_RESERVATION + reservationId, { context: errorsShownByPage() });
 	}
 }

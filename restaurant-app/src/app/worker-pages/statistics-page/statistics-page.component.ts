@@ -13,11 +13,11 @@ import { StatisticComponent } from '../statistic/statistic.component';
 	imports: [ReactiveFormsModule, FormsModule, StatisticComponent],
 })
 export class StatisticsPageComponent {
-	chartId = 0;
-	charts = Object.values(ChartName);
-	chartLabels = CHART_LABELS;
+	protected chartId = 0;
+	protected charts = Object.values(ChartName);
+	protected chartLabels = CHART_LABELS;
 	/** Each chart's options, in the order of the chart list. */
-	readonly chartOptions: ChartOptions[] = [
+	protected readonly chartOptions: ChartOptions[] = [
 		{
 			defaultChartType: ChartType.PIE_CHART,
 			periodOption: true,

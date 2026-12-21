@@ -24,31 +24,31 @@ export class NewsService {
 	private PATCH_NEWS = `${this.COMMON_URL}/`;
 	private DELETE_NEWS = `${this.COMMON_URL}/`;
 
-	getNewsInfo(newsId: number): Observable<NewsInfo> {
+	public getNewsInfo(newsId: number): Observable<NewsInfo> {
 		return this.http.get<NewsInfo>(this.GET_NEWS_INFO + newsId, { context: publicRequest() });
 	}
 
-	getNewsClientList(pageNr: number): Observable<NewsInfo[]> {
+	public getNewsClientList(pageNr: number): Observable<NewsInfo[]> {
 		return this.http.get<NewsInfo[]>(this.GET_NEWS_CLIENT + '?pageNr=' + pageNr, { context: publicRequest() });
 	}
 
-	getNews(newsId: number): Observable<News> {
+	public getNews(newsId: number): Observable<News> {
 		return this.http.get<News>(this.GET_NEWS + newsId);
 	}
 
-	getNewsList(filters: NewsFilters): Observable<NewsListView> {
+	public getNewsList(filters: NewsFilters): Observable<NewsListView> {
 		return this.http.post<NewsListView>(this.GET_NEWS_LIST, filters, { context: loadRequest() });
 	}
 
-	addNews(data: FormData): Observable<void> {
+	public addNews(data: FormData): Observable<void> {
 		return this.http.post<void>(this.ADD_NEWS, data);
 	}
 
-	patchNews(data: FormData, newsId: number): Observable<void> {
+	public patchNews(data: FormData, newsId: number): Observable<void> {
 		return this.http.patch<void>(this.PATCH_NEWS + newsId, data);
 	}
 
-	deleteNews(newsId: number): Observable<void> {
+	public deleteNews(newsId: number): Observable<void> {
 		return this.http.delete<void>(this.DELETE_NEWS + newsId, { context: errorsShownByPage() });
 	}
 }

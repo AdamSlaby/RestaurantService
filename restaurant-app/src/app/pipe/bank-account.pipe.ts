@@ -2,7 +2,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({ name: 'bankAccount' })
 export class BankAccountPipe implements PipeTransform {
-	transform(accountNr: string | null | undefined): string {
+	public transform(accountNr: string | null | undefined): string {
 		if (!accountNr) {
 			return '';
 		}

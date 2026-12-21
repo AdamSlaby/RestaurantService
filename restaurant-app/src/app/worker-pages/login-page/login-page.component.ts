@@ -19,16 +19,16 @@ export class LoginPageComponent {
 	private fb = inject(FormBuilder);
 	private router = inject(Router);
 
-	loginForm = this.fb.nonNullable.group({
+	protected loginForm = this.fb.nonNullable.group({
 		username: ['', [notBlankValidator]],
 		password: ['', [Validators.required]],
 	});
 
-	get f() {
+	protected get f() {
 		return this.loginForm.controls;
 	}
 
-	async onSubmit(): Promise<void> {
+	protected async onSubmit(): Promise<void> {
 		if (await this.store.logIn(this.loginForm.getRawValue())) {
 			void this.router.navigateByUrl('/admin');
 		} else {

@@ -9,7 +9,7 @@ const OPTIONS: Record<ZonedTimeFormat, Intl.DateTimeFormatOptions> = {
 
 @Pipe({ name: 'zonedTime' })
 export class ZonedTimePipe implements PipeTransform {
-	transform(
+	public transform(
 		value: Date | string | null | undefined,
 		format: ZonedTimeFormat = 'dateTime',
 		timeZone = 'Europe/Warsaw',

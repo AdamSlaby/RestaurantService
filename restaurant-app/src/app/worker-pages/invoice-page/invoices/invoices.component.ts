@@ -37,25 +37,25 @@ import { InvoicesStore } from './invoices.store';
 export class InvoicesComponent {
 	protected readonly store = inject(InvoicesStore);
 
-	readonly headers = viewChildren(NgbdSortableHeaderDirective);
-	faPlus = faPlus;
-	faEye = faEye;
-	faPenToSquare = faPenToSquare;
-	chosenInvoice = '';
-	chosenInvoiceDate?: Date | null;
-	chosenSellerName = '';
+	private readonly headers = viewChildren(NgbdSortableHeaderDirective);
+	protected faPlus = faPlus;
+	protected faEye = faEye;
+	protected faPenToSquare = faPenToSquare;
+	protected chosenInvoice = '';
+	protected chosenInvoiceDate?: Date | null;
+	protected chosenSellerName = '';
 	/** Whether the details panel is open; it closes when another restaurant is chosen. */
-	readonly showInvoiceDetails = linkedSignal({
+	protected readonly showInvoiceDetails = linkedSignal({
 		source: inject(SessionStore).chosenRestaurant,
 		computation: () => false,
 	});
-	selectedInvoiceNr = '';
+	protected selectedInvoiceNr = '';
 
-	filterInvoices() {
+	protected filterInvoices() {
 		this.store.search({ nr: this.chosenInvoice, date: this.chosenInvoiceDate, sellerName: this.chosenSellerName });
 	}
 
-	resetFilters() {
+	protected resetFilters() {
 		this.chosenInvoice = '';
 		this.chosenInvoiceDate = null;
 		this.chosenSellerName = '';
@@ -63,22 +63,22 @@ export class InvoicesComponent {
 		this.store.reset();
 	}
 
-	addNewInvoice() {
+	protected addNewInvoice() {
 		this.showDetails('');
 	}
 
-	onSort($event: SortEvent) {
+	protected onSort($event: SortEvent) {
 		this.headers()
 			.filter((header) => header.sortable() !== $event.column)
 			.forEach((header) => (header.direction = SortDirection.EMPTY));
 		this.store.sortBy($event);
 	}
 
-	editInvoice(nr: string) {
+	protected editInvoice(nr: string) {
 		this.showDetails(nr);
 	}
 
-	closeInvoiceDetails() {
+	protected closeInvoiceDetails() {
 		this.showInvoiceDetails.set(false);
 	}
 

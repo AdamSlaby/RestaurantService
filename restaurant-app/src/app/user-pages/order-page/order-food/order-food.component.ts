@@ -38,21 +38,21 @@ import { OrderFoodStore } from './order-food.store';
 export class OrderFoodComponent {
 	protected readonly store = inject(OrderFoodStore);
 
-	readonly showSearchInput = signal(false);
-	searchPhrase = '';
-	faMagnifyingGlass = faMagnifyingGlass;
-	faXmark = faXmark;
+	protected readonly showSearchInput = signal(false);
+	protected searchPhrase = '';
+	protected faMagnifyingGlass = faMagnifyingGlass;
+	protected faXmark = faXmark;
 
-	onSearchClick() {
+	protected onSearchClick() {
 		this.showSearchInput.set(true);
 	}
 
-	onCloseClick() {
+	protected onCloseClick() {
 		this.showSearchInput.set(false);
 		this.store.clearSearch();
 	}
 
-	search() {
+	protected search() {
 		this.store.search(this.searchPhrase);
 	}
 }

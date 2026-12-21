@@ -27,35 +27,35 @@ export class MealService {
 	private DELETE_MEAL = `${this.COMMON_URL}/`;
 	private VALIDATE_ORDER = `${this.COMMON_URL}/valid/`;
 
-	getMealInfo(mealId: number): Observable<MealInfo> {
+	public getMealInfo(mealId: number): Observable<MealInfo> {
 		return this.http.get<MealInfo>(this.GET_MEAL_INFO + mealId);
 	}
 
-	getMeals(filters: MealFilters): Observable<MealListView> {
+	public getMeals(filters: MealFilters): Observable<MealListView> {
 		return this.http.post<MealListView>(this.GET_MEALS, filters, { context: loadRequest() });
 	}
 
-	getAllMeals(): Observable<DishListView[]> {
+	public getAllMeals(): Observable<DishListView[]> {
 		return this.http.get<DishListView[]>(this.GET_ALL_MEALS);
 	}
 
-	getBestMeals(): Observable<Dish[]> {
+	public getBestMeals(): Observable<Dish[]> {
 		return this.http.get<Dish[]>(this.GET_BEST_MEALS, { context: publicRequest() });
 	}
 
-	addMeal(meal: FormData): Observable<void> {
+	public addMeal(meal: FormData): Observable<void> {
 		return this.http.post<void>(this.ADD_MEAL, meal, { context: errorsShownByPage() });
 	}
 
-	updateMeal(meal: FormData, mealId: number): Observable<void> {
+	public updateMeal(meal: FormData, mealId: number): Observable<void> {
 		return this.http.patch<void>(this.UPDATE_MEAL + mealId, meal, { context: errorsShownByPage() });
 	}
 
-	deleteMeal(mealId: number): Observable<void> {
+	public deleteMeal(mealId: number): Observable<void> {
 		return this.http.delete<void>(this.DELETE_MEAL + mealId, { context: errorsShownByPage() });
 	}
 
-	validateOrder(restaurantId: string | null, order: DishCheck): Observable<void> {
+	public validateOrder(restaurantId: string | null, order: DishCheck): Observable<void> {
 		return this.http.post<void>(this.VALIDATE_ORDER + restaurantId, order, { context: publicRequest() });
 	}
 }

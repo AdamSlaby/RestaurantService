@@ -13,8 +13,8 @@ import { ControlContainer, FormGroupDirective, ReactiveFormsModule } from '@angu
 export class OrderCustomerComponent {
 	protected readonly form = inject(FormGroupDirective);
 
-	readonly cities = input.required<string[]>();
-	readonly errors = input.required<Map<string, string>>();
+	public readonly cities = input.required<string[]>();
+	public readonly errors = input.required<Map<string, string>>();
 
 	protected get fo() {
 		return this.form.form.controls;

@@ -16,15 +16,15 @@ export class TypeService {
 	private ADD_TYPE = `${this.COMMON_URL}/`;
 	private UPDATE_TYPE = `${this.COMMON_URL}/`;
 
-	getAllTypes(): Observable<Type[]> {
+	public getAllTypes(): Observable<Type[]> {
 		return this.http.get<Type[]>(this.GET_ALL_TYPES);
 	}
 
-	addType(type: string): Observable<Type> {
+	public addType(type: string): Observable<Type> {
 		return this.http.post<Type>(this.ADD_TYPE, type, { context: errorsShownByPage() });
 	}
 
-	updateType(type: string, typeId: number): Observable<Type> {
+	public updateType(type: string, typeId: number): Observable<Type> {
 		return this.http.put<Type>(this.UPDATE_TYPE + typeId, type, { context: errorsShownByPage() });
 	}
 }

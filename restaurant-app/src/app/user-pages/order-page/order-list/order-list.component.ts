@@ -19,7 +19,7 @@ export class OrderListComponent {
 	protected readonly store = inject(OrderListStore);
 	protected readonly food = inject(OrderFoodStore);
 
-	readonly dishes = input.required<DishOrderView[]>();
-	faMinus = faMinus;
-	faPlus = faPlus;
+	public readonly dishes = input.required<DishOrderView[]>();
+	protected faMinus = faMinus;
+	protected faPlus = faPlus;
 }

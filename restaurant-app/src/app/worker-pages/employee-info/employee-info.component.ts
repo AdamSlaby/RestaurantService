@@ -36,15 +36,15 @@ export class EmployeeInfoComponent {
 	protected readonly store = inject(EmployeeInfoStore);
 	private fb = inject(FormBuilder);
 
-	readonly form = viewChild(FormGroupDirective);
-	readonly restaurants = input.required<RestaurantShortInfo[]>();
-	readonly workstations = input.required<WorkstationListView[]>();
-	readonly employeeId = input.required<number>();
-	readonly closeEmployeeDetails = output<void>();
-	faUserCircle = faUserCircle;
-	faXmark = faXmark;
+	protected readonly form = viewChild(FormGroupDirective);
+	public readonly restaurants = input.required<RestaurantShortInfo[]>();
+	public readonly workstations = input.required<WorkstationListView[]>();
+	public readonly employeeId = input.required<number>();
+	public readonly closeEmployeeDetails = output<void>();
+	protected faUserCircle = faUserCircle;
+	protected faXmark = faXmark;
 
-	employeeForm = this.fb.group({
+	protected employeeForm = this.fb.group({
 		personId: this.fb.nonNullable.control('', [
 			Validators.required,
 			Validators.pattern(RegexPattern.ID),
@@ -73,17 +73,17 @@ export class EmployeeInfoComponent {
 		this.emptyFormForNewEmployee();
 	}
 
-	get fe() {
+	private get fe() {
 		return this.employeeForm.controls;
 	}
 
-	async onEmployeeFormSubmit(): Promise<void> {
+	protected async onEmployeeFormSubmit(): Promise<void> {
 		if (!(await this.store.save(this.employeeForm.getRawValue()))) {
 			this.employeeForm.markAsPristine();
 		}
 	}
 
-	closeComponent() {
+	protected closeComponent() {
 		this.closeEmployeeDetails.emit();
 	}
 
