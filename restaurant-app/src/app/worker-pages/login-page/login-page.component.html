@@ -21,7 +21,7 @@
 							/>
 							@if (username.touched() && username.invalid()) {
 								<div class="invalid-feedback">
-									@for (error of username.errors(); track error.kind) {
+									@for (error of username.errors(); track $index) {
 										<div>{{ error.message }}</div>
 									}
 								</div>
@@ -38,7 +38,7 @@
 							/>
 							@if (password.touched() && password.invalid()) {
 								<div class="invalid-feedback">
-									@for (error of password.errors(); track error.kind) {
+									@for (error of password.errors(); track $index) {
 										<div>{{ error.message }}</div>
 									}
 								</div>

@@ -49,6 +49,13 @@ describe('Login page', () => {
 		expect(backend.requests('POST', LOGIN)).toEqual([]);
 	});
 
+	it('marks the username and the password as required fields', async () => {
+		await renderApp('/login');
+
+		expect(screen.getByPlaceholderText('Nazwa użytkownika')).toBeRequired();
+		expect(screen.getByPlaceholderText('Hasło')).toBeRequired();
+	});
+
 	it('sends the entered username and password to the backend', async () => {
 		const user = userEvent.setup();
 		const { backend } = await renderApp('/login');

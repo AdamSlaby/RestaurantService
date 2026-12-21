@@ -1,4 +1,4 @@
-import { pattern, required, SchemaPath, validate } from '@angular/forms/signals';
+import { metadata, pattern, required, REQUIRED, SchemaPath, validate } from '@angular/forms/signals';
 
 import { NgbCalendar, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 
@@ -28,8 +28,9 @@ export function requiredMatching(path: SchemaPath<string>, regex: string, messag
 	pattern(path, new RegExp(regex), { message: messages.invalid });
 }
 
-/** The field must hold text with something besides spaces in it, as the backend's `@NotBlank` sees it. */
+/** The field must hold text with something besides spaces in it, as the backend's `@NotBlank` sees it, and is marked required. */
 export function notBlank(path: SchemaPath<string>, message: string): void {
+	metadata(path, REQUIRED, () => true);
 	validate(path, ({ value }) => (value().trim() === '' ? { kind: 'required', message } : undefined));
 }
 

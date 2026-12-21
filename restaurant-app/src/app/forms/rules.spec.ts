@@ -67,6 +67,12 @@ describe('notBlank', () => {
 			expect(errors).toEqual([{ kind: 'required', message: 'Login jest wymagany' }]);
 		});
 	});
+
+	it('marks the field as required', () => {
+		const field = TestBed.runInInjectionContext(() => form(signal('anowak'), rules));
+
+		expect(field().required()).toBe(true);
+	});
 });
 
 describe('personId', () => {
