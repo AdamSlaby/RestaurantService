@@ -1,0 +1,139 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { form, SchemaFn, SchemaPath } from '@angular/forms/signals';
+
+import { NgbDate, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
+
+import { FixedCalendar } from '../../testing/fixed-calendar';
+import { RegexPattern } from '../model/regex-pattern';
+import { notBeforeToday, notBlank, personId, requiredMatching } from './rules';
+
+interface ShownError {
+	kind: string;
+	message: string | undefined;
+}
+
+/** The errors a one-field form shows for `value` under `rules`. */
+function errorsOf<T>(value: T, rules: SchemaFn<T>): ShownError[] {
+	const field = TestBed.runInInjectionContext(() => form(signal(value), rules));
+
+	return field()
+		.errors()
+		.map((error) => ({ kind: error.kind, message: error.message }));
+}
+
+describe('requiredMatching', () => {
+	const MESSAGES = { required: 'Imię jest wymagane', invalid: 'Imię jest nieprawidłowe' };
+	const rules = (path: SchemaPath<string>): void => requiredMatching(path, RegexPattern.NAME, MESSAGES);
+
+	it('accepts text that matches the pattern', () => {
+		const errors = errorsOf('Anna', rules);
+
+		expect(errors).toEqual([]);
+	});
+
+	it('reports an empty field with the required message only', () => {
+		const errors = errorsOf('', rules);
+
+		expect(errors).toEqual([{ kind: 'required', message: 'Imię jest wymagane' }]);
+	});
+
+	it('reports text that does not match with the invalid message', () => {
+		const errors = errorsOf('An', rules);
+
+		expect(errors).toEqual([{ kind: 'pattern', message: 'Imię jest nieprawidłowe' }]);
+	});
+});
+
+describe('notBlank', () => {
+	const rules = (path: SchemaPath<string>): void => notBlank(path, 'Login jest wymagany');
+
+	it('accepts text with something besides spaces', () => {
+		const errors = errorsOf(' anowak ', rules);
+
+		expect(errors).toEqual([]);
+	});
+
+	const blank: [string, string][] = [
+		['an empty field', ''],
+		['spaces only', '   '],
+		['a tab and a line break', '\t\n'],
+	];
+
+	blank.forEach(([description, value]) => {
+		it(`reports ${description} as required`, () => {
+			const errors = errorsOf(value, rules);
+
+			expect(errors).toEqual([{ kind: 'required', message: 'Login jest wymagany' }]);
+		});
+	});
+});
+
+describe('personId', () => {
+	const rules = (path: SchemaPath<string>): void => personId(path, 'PESEL jest nieprawidłowy');
+
+	const accepted: [string, string][] = [
+		['44051401359', 'a valid PESEL'],
+		['02070803628', 'a valid PESEL with a leading zero'],
+		['85031210020', 'a valid PESEL whose check digit is 0'],
+	];
+
+	accepted.forEach(([pesel, description]) => {
+		it(`accepts ${pesel}, ${description}`, () => {
+			const errors = errorsOf(pesel, rules);
+
+			expect(errors).toEqual([]);
+		});
+	});
+
+	const rejected: [string, string][] = [
+		['44051401358', 'a PESEL with a wrong check digit'],
+		['4405140135', 'a PESEL one digit too short'],
+		['440514013591', 'a valid PESEL followed by an extra digit'],
+		['440514X1359', 'a PESEL with a letter in place of a digit'],
+		['', 'an empty value'],
+	];
+
+	rejected.forEach(([pesel, description]) => {
+		it(`rejects ${JSON.stringify(pesel)}, ${description}`, () => {
+			const errors = errorsOf(pesel, rules);
+
+			expect(errors).toEqual([{ kind: 'personId', message: 'PESEL jest nieprawidłowy' }]);
+		});
+	});
+});
+
+describe('notBeforeToday', () => {
+	const calendar = new FixedCalendar(new NgbDate(2026, 12, 8));
+	const rules = (path: SchemaPath<NgbDateStruct | null>): void =>
+		notBeforeToday(path, calendar, 'Data nie może być wcześniejsza niż dzisiejsza');
+
+	const accepted: [NgbDate, string][] = [
+		[new NgbDate(2026, 12, 8), 'today'],
+		[new NgbDate(2026, 12, 9), 'tomorrow'],
+		[new NgbDate(2027, 1, 1), 'a date in the next year'],
+	];
+
+	accepted.forEach(([date, description]) => {
+		it(`accepts ${description} (${date.year}-${date.month}-${date.day}; today is 2026-12-8)`, () => {
+			const errors = errorsOf<NgbDateStruct | null>(date, rules);
+
+			expect(errors).toEqual([]);
+		});
+	});
+
+	const rejected: [NgbDate | null, string][] = [
+		[new NgbDate(2026, 12, 7), 'yesterday'],
+		[new NgbDate(2026, 11, 30), 'a date in the previous month'],
+		[new NgbDate(2025, 12, 31), 'a date in the previous year'],
+		[null, 'a missing date'],
+	];
+
+	rejected.forEach(([date, description]) => {
+		it(`rejects ${description}`, () => {
+			const errors = errorsOf<NgbDateStruct | null>(date, rules);
+
+			expect(errors).toEqual([{ kind: 'minDate', message: 'Data nie może być wcześniejsza niż dzisiejsza' }]);
+		});
+	});
+});
