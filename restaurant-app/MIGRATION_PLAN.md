@@ -264,7 +264,7 @@ Signal Forms are stable from Angular 22 (`@angular/forms/signals`). Docs: `https
 | G3 | Pilot: `login-page`. Define the model interface, `signal` model, `form()` with schema, `[formField]` bindings, submit handling, tests. This is the reference pattern for the rest; get it reviewed carefully | `refactor(login): migrate to signal forms` |
 | G4–G13 | One commit per form, simplest first: `contact`, `customer-reservation`, `order-form`, `news-form`, `supply-page`, `restaurant`, `reservations`, `menu-page`, `employee-info`, `invoice-form` | `refactor(contact): migrate to signal forms` etc. |
 | G14 | Convert the `ngModel` filter inputs (about 90 bindings in list pages) to signal forms or plain signals with two-way binding, one commit per page if the diff is large | `refactor: migrate filter inputs off ngmodel` |
-| G15 | Remove `ReactiveFormsModule`, `FormsModule` and every `Untyped*` import. Grep must return nothing for `FormBuilder`, `FormGroup`, `formControlName`, `ngModel` | `refactor: remove reactive and template-driven forms` |
+| G15 | Remove `ReactiveFormsModule`, `FormsModule` and every `Untyped*` import. Grep must return nothing for `FormBuilder`, `FormGroup`, `formControlName`, `ngModel`. Owner, G1: `FormsModule` stays where a select keeps `[ngValue]` options, since `NgSelectOption` comes only from a module | `refactor: remove reactive and template-driven forms` |
 
 ### Phase H: design system, typography and rem units
 
