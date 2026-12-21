@@ -20,6 +20,7 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -43,6 +44,14 @@ class ResponseLoggingTest {
 
         assertThat(output).contains("response {\"name\":\"Zupa\",\"email\":\"***\",\"pesel\":\"***\"}")
                 .doesNotContain("jan@example.com", "06222157267");
+    }
+
+    @Test
+    void aBinaryResponseIsOnlyDescribed(CapturedOutput output) throws Exception {
+        mvc.perform(get("/picture")).andExpect(status().isOk());
+
+        assertThat(output.getAll().lines().filter(line -> line.contains("HTTP GET /picture -> 200 in ")).findFirst().orElseThrow())
+                .contains("response [8 bytes image/png]").doesNotContain("iVBORw");
     }
 
     @Test

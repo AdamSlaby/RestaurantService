@@ -10,6 +10,9 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -49,6 +52,18 @@ class RequestLoggingTest {
         assertThrows(Exception.class, () -> mvc.perform(get("/fail")));
 
         assertThat(lineWith(output, "HTTP GET /fail -> 500 in ")).contains(" WARN ");
+    }
+
+    @Test
+    void aRawJsonBodyIsMaskedByNameInsteadOfBeingWrittenAsBase64(CapturedOutput output) throws Exception {
+        String json = "{\"pesel\":\"06222157267\",\"buyer\":{\"email\":\"jan@example.com\"}}";
+
+        mvc.perform(post("/raw").contentType(MediaType.APPLICATION_JSON).content(json)).andExpect(status().isOk());
+        mvc.perform(post("/text").contentType(MediaType.APPLICATION_JSON).content(json)).andExpect(status().isOk());
+
+        assertThat(lineWith(output, "HTTP POST /raw -> 200 in ")).contains("request {\"pesel\":\"***\",\"buyer\":{\"email\":\"jan@example.com\"}}");
+        assertThat(lineWith(output, "HTTP POST /text -> 200 in ")).contains("request {\"pesel\":\"***\",\"buyer\":{\"email\":\"jan@example.com\"}}");
+        assertThat(output).doesNotContain("06222157267", Base64.getEncoder().encodeToString(json.getBytes(StandardCharsets.UTF_8)));
     }
 
     @Test

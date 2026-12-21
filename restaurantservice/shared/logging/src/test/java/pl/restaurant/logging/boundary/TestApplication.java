@@ -40,6 +40,21 @@ class TestApplication {
             throw new IllegalStateException("Jan Kowalski, jan@example.com");
         }
 
+        @PostMapping("/raw")
+        String raw(@RequestBody byte[] body) {
+            return "ok";
+        }
+
+        @PostMapping("/text")
+        String text(@RequestBody String body) {
+            return "ok";
+        }
+
+        @GetMapping(value = "/picture", produces = "image/png")
+        byte[] picture() {
+            return new byte[] {(byte) 0x89, 'P', 'N', 'G', 1, 2, 3, 4};
+        }
+
         @PostMapping("/notes")
         void note(@RequestBody Item item) {
         }

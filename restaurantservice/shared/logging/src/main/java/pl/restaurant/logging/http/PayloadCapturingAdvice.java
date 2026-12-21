@@ -16,6 +16,7 @@ import pl.restaurant.logging.PayloadLoggingPolicy;
 import pl.restaurant.logging.masking.PayloadMasker;
 
 import java.lang.reflect.Type;
+import java.nio.charset.StandardCharsets;
 
 @ControllerAdvice
 public class PayloadCapturingAdvice extends RequestBodyAdviceAdapter implements ResponseBodyAdvice<Object> {
@@ -41,7 +42,8 @@ public class PayloadCapturingAdvice extends RequestBodyAdviceAdapter implements 
                                 Class<? extends HttpMessageConverter<?>> converterType) {
         RequestAttributes attributes = RequestContextHolder.getRequestAttributes();
         if (attributes != null) {
-            attributes.setAttribute(REQUEST_PAYLOAD, masker.mask(body), RequestAttributes.SCOPE_REQUEST);
+            attributes.setAttribute(REQUEST_PAYLOAD, mask(body, inputMessage.getHeaders().getContentType()),
+                    RequestAttributes.SCOPE_REQUEST);
         }
         return body;
     }
@@ -56,8 +58,19 @@ public class PayloadCapturingAdvice extends RequestBodyAdviceAdapter implements 
                                   Class<? extends HttpMessageConverter<?>> converterType,
                                   ServerHttpRequest request, ServerHttpResponse response) {
         if (body != null && request instanceof ServletServerHttpRequest servletRequest) {
-            servletRequest.getServletRequest().setAttribute(RESPONSE_PAYLOAD, masker.mask(body));
+            servletRequest.getServletRequest().setAttribute(RESPONSE_PAYLOAD, mask(body, contentType));
         }
         return body;
+    }
+
+    private String mask(Object body, MediaType contentType) {
+        String type = contentType == null ? null : contentType.toString();
+        if (body instanceof byte[] bytes) {
+            return masker.maskBody(bytes, type);
+        }
+        if (body instanceof CharSequence text) {
+            return masker.maskBody(text.toString().getBytes(StandardCharsets.UTF_8), type);
+        }
+        return masker.mask(body);
     }
 }
