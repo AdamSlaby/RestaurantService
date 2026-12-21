@@ -1,5 +1,6 @@
 package pl.restaurant.employeeservice.business.service;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -15,6 +16,7 @@ import pl.restaurant.employeeservice.api.response.KeycloakResponse;
 import pl.restaurant.employeeservice.business.exception.InvalidLoginCredentialsException;
 
 @SuppressWarnings("removal")
+@Slf4j
 @Service
 public class LoginServiceImpl implements LoginService {
     @Value("${app.keycloak.login.url}")
@@ -71,7 +73,7 @@ public class LoginServiceImpl implements LoginService {
         try {
             restTemplate.postForEntity(logoutUrl, httpEntity, Object.class);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            log.warn("Keycloak logout failed ({})", ex.getClass().getName());
         }
     }
 }

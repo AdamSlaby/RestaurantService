@@ -1,7 +1,6 @@
 package pl.restaurant.employeeservice.business.service;
 
 import lombok.AllArgsConstructor;
-import lombok.extern.log4j.Log4j2;
 import org.keycloak.admin.client.resource.UserResource;
 import org.keycloak.admin.client.resource.UsersResource;
 import org.keycloak.representations.idm.ClientRepresentation;
@@ -37,7 +36,6 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 @Service
-@Log4j2
 @AllArgsConstructor
 public class EmployeeServiceImpl implements EmployeeService {
     private static final int AMOUNT = 10;

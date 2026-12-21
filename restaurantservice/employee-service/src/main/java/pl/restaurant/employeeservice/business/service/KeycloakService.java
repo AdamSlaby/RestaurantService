@@ -1,6 +1,5 @@
 package pl.restaurant.employeeservice.business.service;
 
-import lombok.extern.log4j.Log4j2;
 import jakarta.ws.rs.client.ClientBuilder;
 import org.jboss.resteasy.client.jaxrs.ResteasyClientBuilder;
 import org.keycloak.OAuth2Constants;
@@ -16,7 +15,6 @@ import java.util.LinkedList;
 import java.util.List;
 
 @Service
-@Log4j2
 public class KeycloakService {
     private Keycloak keycloak = null;
     @Value("${app.keycloak.server-url}")
