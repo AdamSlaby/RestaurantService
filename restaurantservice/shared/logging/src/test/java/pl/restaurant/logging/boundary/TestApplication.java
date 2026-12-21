@@ -40,6 +40,10 @@ class TestApplication {
             throw new IllegalStateException("Jan Kowalski, jan@example.com");
         }
 
+        @PostMapping("/notes")
+        void note(@RequestBody Item item) {
+        }
+
         @GetMapping("/handled")
         String handled() {
             throw new HandledFailure("Jan Kowalski, jan@example.com");

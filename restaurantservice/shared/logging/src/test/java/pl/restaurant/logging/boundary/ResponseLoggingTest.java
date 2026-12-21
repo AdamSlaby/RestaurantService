@@ -46,6 +46,15 @@ class ResponseLoggingTest {
     }
 
     @Test
+    void anEndpointWithoutAResponseBodyLogsNoResponse(CapturedOutput output) throws Exception {
+        mvc.perform(post("/notes").contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Zupa\"}"))
+                .andExpect(status().isOk());
+
+        assertThat(output.getAll().lines().filter(line -> line.contains("HTTP POST /notes -> 200 in ")).findFirst().orElseThrow())
+                .contains("request {\"name\":\"Zupa\",\"email\":null,\"pesel\":null}").doesNotContain("response");
+    }
+
+    @Test
     void aRestClientCallIsLoggedWithTheFormAndTheTokenResponseMasked(CapturedOutput output) {
         MockRestServiceServer server = MockRestServiceServer.bindTo(restClientBuilder).build();
         RestClient client = restClientBuilder.build();

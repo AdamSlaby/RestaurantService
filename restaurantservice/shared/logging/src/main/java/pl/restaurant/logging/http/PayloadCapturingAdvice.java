@@ -55,7 +55,7 @@ public class PayloadCapturingAdvice extends RequestBodyAdviceAdapter implements 
     public Object beforeBodyWrite(Object body, MethodParameter returnType, MediaType contentType,
                                   Class<? extends HttpMessageConverter<?>> converterType,
                                   ServerHttpRequest request, ServerHttpResponse response) {
-        if (request instanceof ServletServerHttpRequest servletRequest) {
+        if (body != null && request instanceof ServletServerHttpRequest servletRequest) {
             servletRequest.getServletRequest().setAttribute(RESPONSE_PAYLOAD, masker.mask(body));
         }
         return body;
