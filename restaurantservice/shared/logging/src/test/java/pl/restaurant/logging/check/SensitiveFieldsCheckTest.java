@@ -2,6 +2,7 @@ package pl.restaurant.logging.check;
 
 import org.junit.jupiter.api.Test;
 import pl.restaurant.logging.PayloadLoggingPolicy;
+import pl.restaurant.logging.check.builder.Guest;
 import pl.restaurant.logging.check.sample.Customer;
 import pl.restaurant.logging.check.sample.Reservation;
 
@@ -59,6 +60,13 @@ class SensitiveFieldsCheckTest {
         assertThat(SensitiveFieldsCheck.looksPersonal("userName")).isTrue();
         assertThat(SensitiveFieldsCheck.looksPersonal("access_token")).isTrue();
         assertThat(SensitiveFieldsCheck.looksPersonal("emailId")).isTrue();
+    }
+
+    @Test
+    void aBuilderThatATypeReturnsIsSkippedButAnyOtherNestedTypeIsChecked() {
+        assertThatThrownBy(() -> SensitiveFieldsCheck.inPackages("pl.restaurant.logging.check.builder").assertMaskedBy(POLICY))
+                .isInstanceOf(AssertionError.class)
+                .hasMessage("Fields that look personal but are neither masked nor allowed: [" + Guest.Contact.class.getName() + ".phoneNr]");
     }
 
     @Test

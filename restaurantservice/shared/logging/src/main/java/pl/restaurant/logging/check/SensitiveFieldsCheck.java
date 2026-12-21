@@ -88,6 +88,12 @@ public final class SensitiveFieldsCheck {
         return false;
     }
 
+    private static boolean isBuilder(Class<?> type) {
+        Class<?> built = type.getEnclosingClass();
+        return built != null && type.getSimpleName().equals(built.getSimpleName() + "Builder")
+                && Arrays.stream(built.getDeclaredMethods()).anyMatch(method -> method.getReturnType() == type);
+    }
+
     private List<Class<?>> types() {
         ClassPathScanningCandidateComponentProvider scanner = new ClassPathScanningCandidateComponentProvider(false) {
             @Override
@@ -101,7 +107,7 @@ public final class SensitiveFieldsCheck {
         for (String basePackage : packages) {
             for (BeanDefinition definition : scanner.findCandidateComponents(basePackage)) {
                 Class<?> type = ClassUtils.resolveClassName(definition.getBeanClassName(), getClass().getClassLoader());
-                if (!type.isEnum()) {
+                if (!type.isEnum() && !isBuilder(type)) {
                     types.add(type);
                 }
             }
