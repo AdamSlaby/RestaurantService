@@ -41,7 +41,9 @@ export class OrderDishesComponent {
 
 	protected async addDish(): Promise<void> {
 		const typed = (this.selectedDishId ?? '').toString().trim();
-		const dish = this.store.dishes().find((el) => el.id.toString() === typed || el.name === typed);
+		const dish = this.store
+			.dishes()
+			.find((candidate) => candidate.id.toString() === typed || candidate.name === typed);
 
 		if (!dish) {
 			this.store.dishNotFound();

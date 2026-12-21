@@ -74,16 +74,16 @@ export class InvoicesComponent {
 		this.store.sortBy($event);
 	}
 
-	protected editInvoice(nr: string): void {
-		this.showDetails(nr);
+	protected editInvoice(invoiceNr: string): void {
+		this.showDetails(invoiceNr);
 	}
 
 	protected closeInvoiceDetails(): void {
 		this.showInvoiceDetails.set(false);
 	}
 
-	private showDetails(nr: string): void {
-		this.selectedInvoiceNr = nr;
+	private showDetails(invoiceNr: string): void {
+		this.selectedInvoiceNr = invoiceNr;
 		this.showInvoiceDetails.set(true);
 		setTimeout(() => {
 			HtmlUtility.scrollIntoView('invoiceInfo');

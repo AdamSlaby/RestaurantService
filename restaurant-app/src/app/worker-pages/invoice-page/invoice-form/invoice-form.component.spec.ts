@@ -10,9 +10,9 @@ import { expectNoUnansweredRequests, renderApp } from '../../../../testing/rende
 
 type User = ReturnType<typeof userEvent.setup>;
 
-const NR = 'FV/12/2026';
+const INVOICE_NR = 'FV/12/2026';
 const OTHER_NR = 'FV/11/2026';
-const INVOICE = `/supply/invoice/?nr=${NR}`;
+const INVOICE = `/supply/invoice/?nr=${INVOICE_NR}`;
 const ADD_INVOICE = '/supply/invoice/';
 const INVOICE_LIST = '/supply/invoice/list';
 const MANAGER = aSession({ role: 'manager', restaurantId: '1' });
@@ -41,7 +41,7 @@ const SELLER_ADDRESS = { city: 'Wieliczka', street: 'Długa', houseNr: '5', flat
 const BUYER_ADDRESS = { city: 'Kraków', street: 'Floriańska', houseNr: '10', flatNr: '1', postcode: '31-019' };
 
 const SAVED_INVOICE = {
-	nr: NR,
+	nr: INVOICE_NR,
 	restaurantId: 1,
 	date: '2026-12-14T00:00:00.000Z',
 	sellerName: 'Hurtownia Smak',
@@ -57,7 +57,7 @@ const SAVED_INVOICE = {
 
 function anInvoiceWithTwoGoods(overrides: Partial<InvoiceViewReply> = {}): InvoiceViewReply {
 	return anInvoice({
-		nr: NR,
+		nr: INVOICE_NR,
 		goods: [aGood({ id: 1, ...FLOUR, taxType: 'C' }), aGood({ id: 2, ...POTATOES, taxType: 'B' })],
 		...overrides,
 	});
@@ -74,7 +74,7 @@ async function openInvoicesPage(
 			replies.on('POST', INVOICE_LIST).reply(200, {
 				totalElements: 2,
 				invoices: [
-					anInvoiceShortInfo({ nr: NR }),
+					anInvoiceShortInfo({ nr: INVOICE_NR }),
 					anInvoiceShortInfo({
 						nr: OTHER_NR,
 						date: '2026-11-30',
@@ -106,8 +106,8 @@ async function openInvoicesPage(
 	return backend;
 }
 
-async function openInvoice(user: User, backend: FakeBackend, nr = NR): Promise<void> {
-	await user.click(screen.getByRole('button', { name: `Edytuj fakturę ${nr}` }));
+async function openInvoice(user: User, backend: FakeBackend, invoiceNr = INVOICE_NR): Promise<void> {
+	await user.click(screen.getByRole('button', { name: `Edytuj fakturę ${invoiceNr}` }));
 	await backend.settled();
 }
 
@@ -170,22 +170,22 @@ const NEW_FLOUR: GoodValues = {
 	taxType: 'C',
 };
 
-/** Adds a good with "Dodaj nowy towar" and fills it in; `n` is its number on the invoice, an empty tax type is left unchosen. */
-async function addGood(user: User, n: number, values: GoodValues): Promise<void> {
+/** Adds a good with "Dodaj nowy towar" and fills it in; `goodNumber` is its number on the invoice, an empty tax type is left unchosen. */
+async function addGood(user: User, goodNumber: number, values: GoodValues): Promise<void> {
 	await user.click(screen.getByRole('button', { name: 'Dodaj nowy towar' }));
-	await user.type(screen.getByRole('combobox', { name: `Nazwa towaru ${n}` }), values.ingredient);
-	await replace(user, screen.getByRole('spinbutton', { name: `Ilość towaru ${n}` }), values.quantity);
-	await choose(user, `Jednostka miary towaru ${n}`, values.unit);
+	await user.type(screen.getByRole('combobox', { name: `Nazwa towaru ${goodNumber}` }), values.ingredient);
+	await replace(user, screen.getByRole('spinbutton', { name: `Ilość towaru ${goodNumber}` }), values.quantity);
+	await choose(user, `Jednostka miary towaru ${goodNumber}`, values.unit);
 	await replace(
 		user,
-		screen.getByRole('spinbutton', { name: `Cena jednostkowa towaru netto ${n}` }),
+		screen.getByRole('spinbutton', { name: `Cena jednostkowa towaru netto ${goodNumber}` }),
 		values.unitNetPrice,
 	);
-	await replace(user, screen.getByRole('spinbutton', { name: `Rabat towaru ${n}` }), values.discount);
-	await replace(user, screen.getByRole('spinbutton', { name: `Cena netto towaru ${n}` }), values.netPrice);
+	await replace(user, screen.getByRole('spinbutton', { name: `Rabat towaru ${goodNumber}` }), values.discount);
+	await replace(user, screen.getByRole('spinbutton', { name: `Cena netto towaru ${goodNumber}` }), values.netPrice);
 
 	if (values.taxType !== '') {
-		await choose(user, `Typ opodatkowania towaru ${n}`, values.taxType);
+		await choose(user, `Typ opodatkowania towaru ${goodNumber}`, values.taxType);
 	}
 }
 
@@ -420,7 +420,7 @@ describe('Invoice form', () => {
 
 		await openInvoice(user, backend);
 
-		expect([field('nr').value, field('price').value]).toEqual([NR, '61.5']);
+		expect([field('nr').value, field('price').value]).toEqual([INVOICE_NR, '61.5']);
 		expect(screen.getByText('Lokal').nextElementSibling?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
 			'Kraków, ul Floriańska',
 		);
@@ -718,7 +718,7 @@ describe('Invoice form', () => {
 		const user = userEvent.setup({ delay: null });
 		const backend = await openInvoicesPage();
 
-		await user.click(screen.getByRole('button', { name: `Edytuj fakturę ${NR}` }));
+		await user.click(screen.getByRole('button', { name: `Edytuj fakturę ${INVOICE_NR}` }));
 		await user.click(screen.getByRole('button', { name: 'Dodaj nową fakturę' }));
 		await backend.settled();
 

@@ -101,11 +101,11 @@ describe('Invoices page', () => {
 	it('lists the invoices with their number, issue day, seller and gross price', async () => {
 		await openInvoicesPage();
 
-		const rows = ['FV/12/2026', 'FV/11/2026'].map((nr) => {
-			const row = within(screen.getByRole('rowheader', { name: nr }).closest('tr')!);
+		const rows = ['FV/12/2026', 'FV/11/2026'].map((invoiceNr) => {
+			const row = within(screen.getByRole('rowheader', { name: invoiceNr }).closest('tr')!);
 
 			return [
-				nr,
+				invoiceNr,
 				...row
 					.getAllByRole('cell')
 					.slice(0, 3)

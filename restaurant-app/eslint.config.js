@@ -48,7 +48,10 @@ module.exports = defineConfig([
 
 			eqeqeq: ['warn', 'always'],
 			'no-console': 'warn',
-			'id-length': ['warn', { min: 3, properties: 'never', exceptions: ['i', 'j', 'x', 'y', 'dx', 'dy', '_'] }],
+			'id-length': [
+				'warn',
+				{ min: 3, properties: 'never', exceptions: ['i', 'j', 'x', 'y', 'dx', 'dy', 'id', 'on', '_'] },
+			],
 			'max-depth': ['warn', 3],
 			'max-lines': ['warn', { max: 400, skipBlankLines: true, skipComments: true }],
 			'max-lines-per-function': ['warn', { max: 50, skipBlankLines: true, skipComments: true }],

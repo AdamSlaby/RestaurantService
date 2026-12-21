@@ -47,7 +47,7 @@ export class EmployeeInfoComponent {
 	protected employeeForm = this.fb.group({
 		personId: this.fb.nonNullable.control('', [
 			Validators.required,
-			Validators.pattern(RegexPattern.ID),
+			Validators.pattern(RegexPattern.PERSON_ID),
 			personIdValidator(),
 		]),
 		firstName: this.fb.nonNullable.control('', [Validators.required, Validators.pattern(RegexPattern.NAME)]),

@@ -5,11 +5,12 @@ import { authenticationGuard } from '../guard/authentication.guard';
 export const workerRoutes: Routes = [
 	{
 		path: '',
-		loadComponent: () => import('./main-nav/main-nav.component').then((m) => m.MainNavComponent),
+		loadComponent: () => import('./main-nav/main-nav.component').then((module) => module.MainNavComponent),
 		children: [
 			{
 				path: '',
-				loadComponent: () => import('./dashboard/dashboard.component').then((m) => m.DashboardComponent),
+				loadComponent: () =>
+					import('./dashboard/dashboard.component').then((module) => module.DashboardComponent),
 				canActivate: [authenticationGuard],
 				data: {
 					role: ['admin', 'manager', 'waiter'],
@@ -17,7 +18,8 @@ export const workerRoutes: Routes = [
 			},
 			{
 				path: 'dashboard',
-				loadComponent: () => import('./dashboard/dashboard.component').then((m) => m.DashboardComponent),
+				loadComponent: () =>
+					import('./dashboard/dashboard.component').then((module) => module.DashboardComponent),
 				canActivate: [authenticationGuard],
 				data: {
 					role: ['admin', 'manager', 'waiter'],
@@ -26,7 +28,7 @@ export const workerRoutes: Routes = [
 			{
 				path: 'employees',
 				loadComponent: () =>
-					import('./employees-page/employees-page.component').then((m) => m.EmployeesPageComponent),
+					import('./employees-page/employees-page.component').then((module) => module.EmployeesPageComponent),
 				canActivate: [authenticationGuard],
 				data: {
 					role: ['admin', 'manager'],
@@ -34,7 +36,8 @@ export const workerRoutes: Routes = [
 			},
 			{
 				path: 'news',
-				loadComponent: () => import('./news-page/news-page.component').then((m) => m.NewsPageComponent),
+				loadComponent: () =>
+					import('./news-page/news-page.component').then((module) => module.NewsPageComponent),
 				canActivate: [authenticationGuard],
 				data: {
 					role: ['admin'],
@@ -42,7 +45,8 @@ export const workerRoutes: Routes = [
 			},
 			{
 				path: 'menu',
-				loadComponent: () => import('./menu-page/menu-page.component').then((m) => m.MenuPageComponent),
+				loadComponent: () =>
+					import('./menu-page/menu-page.component').then((module) => module.MenuPageComponent),
 				canActivate: [authenticationGuard],
 				data: {
 					role: ['admin'],
@@ -50,7 +54,8 @@ export const workerRoutes: Routes = [
 			},
 			{
 				path: 'orders',
-				loadComponent: () => import('./order-page/order-page.component').then((m) => m.OrderPageComponent),
+				loadComponent: () =>
+					import('./order-page/order-page.component').then((module) => module.OrderPageComponent),
 				canActivate: [authenticationGuard],
 				data: {
 					role: ['admin', 'manager', 'waiter'],
@@ -59,7 +64,7 @@ export const workerRoutes: Routes = [
 			{
 				path: 'invoices',
 				loadComponent: () =>
-					import('./invoice-page/invoices/invoices.component').then((m) => m.InvoicesComponent),
+					import('./invoice-page/invoices/invoices.component').then((module) => module.InvoicesComponent),
 				canActivate: [authenticationGuard],
 				data: {
 					role: ['admin', 'manager'],
@@ -67,7 +72,8 @@ export const workerRoutes: Routes = [
 			},
 			{
 				path: 'restaurant',
-				loadComponent: () => import('./restaurant/restaurant.component').then((m) => m.RestaurantComponent),
+				loadComponent: () =>
+					import('./restaurant/restaurant.component').then((module) => module.RestaurantComponent),
 				canActivate: [authenticationGuard],
 				data: {
 					role: ['admin'],
@@ -75,7 +81,8 @@ export const workerRoutes: Routes = [
 			},
 			{
 				path: 'supply',
-				loadComponent: () => import('./supply-page/supply-page.component').then((m) => m.SupplyPageComponent),
+				loadComponent: () =>
+					import('./supply-page/supply-page.component').then((module) => module.SupplyPageComponent),
 				canActivate: [authenticationGuard],
 				data: {
 					role: ['admin', 'manager'],
@@ -84,7 +91,9 @@ export const workerRoutes: Routes = [
 			{
 				path: 'statistics',
 				loadComponent: () =>
-					import('./statistics-page/statistics-page.component').then((m) => m.StatisticsPageComponent),
+					import('./statistics-page/statistics-page.component').then(
+						(module) => module.StatisticsPageComponent,
+					),
 				canActivate: [authenticationGuard],
 				data: {
 					role: ['admin', 'manager'],
@@ -93,7 +102,7 @@ export const workerRoutes: Routes = [
 			{
 				path: 'reservations',
 				loadComponent: () =>
-					import('./reservations/reservations.component').then((m) => m.ReservationsComponent),
+					import('./reservations/reservations.component').then((module) => module.ReservationsComponent),
 				canActivate: [authenticationGuard],
 				data: {
 					role: ['admin', 'manager'],
