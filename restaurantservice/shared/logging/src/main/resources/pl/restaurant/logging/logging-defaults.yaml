@@ -1,4 +1,7 @@
 logging:
+  structured:
+    format:
+      console: ecs
   level:
     org.springframework.web.servlet.mvc.support.DefaultHandlerExceptionResolver: error
     "[org.apache.catalina.core.ContainerBase.[Tomcat].[localhost].[/].[dispatcherServlet]]": off
