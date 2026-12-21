@@ -12,8 +12,6 @@ Nine Spring Boot services behind a Spring Cloud Gateway, registered in Eureka, s
 
 Every secret and every value that differs per machine comes from environment variables. `.env.example` lists them; copy it to `.env` (git-ignored) and fill it in. A commented line has a default that works locally: leave it commented unless the value differs, because an empty value replaces the default.
 
-Avoid single quotes in the database passwords: the MySQL init script puts them into SQL.
-
 Compose reads `.env` by itself. The services only see real environment variables, so load the file into the shell that starts them:
 
 ```
@@ -22,22 +20,23 @@ set -a; . ./.env; set +a
 
 ## Local infrastructure
 
-`compose.yaml` runs MySQL (the six service databases and `keycloakdb`, each with its own user from `.env`) and Keycloak 26. It also runs PostgreSQL 18, which replaces MySQL service by service during the move to PostgreSQL: one database `restaurant` with a schema per service (`news`, `restaurant`, `employee`, `menu`, `supply`, `orders`), each owned by that service's role (the same `*_DB_USERNAME` and `*_DB_PASSWORD` as for MySQL), which can reach no other schema; and a database `keycloak` for Keycloak, owned by the role in `KEYCLOAK_DB_USERNAME`. The superuser's password is `POSTGRES_PASSWORD`; `POSTGRES_PORT` (default 5432) is the local port.
+`compose.yaml` runs PostgreSQL 18 and Keycloak 26. PostgreSQL holds one database `restaurant` with a schema per service (`news`, `restaurant`, `employee`, `menu`, `supply`, `orders`), each owned by that service's role (`*_DB_USERNAME`, `*_DB_PASSWORD`), which can reach no other schema; and a database `keycloak` for Keycloak, owned by the role in `KEYCLOAK_DB_USERNAME`. The superuser's password is `POSTGRES_PASSWORD`; `POSTGRES_PORT` (default 5432) is the local port.
 
-First start, with an empty MySQL volume:
+First start, with an empty volume: restore the sample data (see below) before Keycloak and the services start. The backup holds Keycloak's database too, with the realm, its clients, their secrets and the users.
 
 ```
-docker compose up -d mysql
-dev/restore-keycloak.sh <mysqldump file>
+docker compose up -d postgres
+dev/restore-sample-data.sh <backup folder>
+docker compose up -d
 ```
 
-The restore script replaces `keycloakdb` with the one from a full `mysqldump` of the old environment (Keycloak 18) and then starts Keycloak, which migrates the database to its own version on that start. The realm, its clients, their secrets and the users come from that dump and are never committed.
-
-Once after the restore, in the Keycloak admin console (http://localhost:8080):
+Once after the first restore, in the Keycloak admin console (http://localhost:8080):
 
 1. Clients → `employee-service` → Client scopes → Add client scope → `kc-admin-api`, as Default. Since Keycloak 26 the admin API accepts only tokens with this scope's audience, and `employee-service` reads users and roles through it.
 2. Copy the client secret of `employee-service` into `EMPLOYEE_KEYCLOAK_CLIENT_SECRET`. `order-service` is a public client and has no secret: Keycloak ignores the value it sends, but `ORDER_KEYCLOAK_CLIENT_SECRET` must not be empty, so put any placeholder there (for example `none`).
 3. If the passwords of the realm users `admin` and `computer` (the ones in `EMPLOYEE_KEYCLOAK_USERNAME` and `ORDER_KEYCLOAK_USERNAME`) are unknown, set new ones and put them into `.env`.
+
+A backup taken afterwards keeps the client scope and the new passwords, so a later restore from it needs only step 2.
 
 If the admin console password is lost, create a temporary admin with a password from an environment variable:
 
@@ -56,26 +55,29 @@ Later starts:
 docker compose up -d
 ```
 
-The init scripts create the databases, schemas and users only on an empty volume. After changing a database user or password in `.env`, recreate the volumes with `docker compose down -v` and restore Keycloak again.
+The init scripts create the databases, schemas and roles only on an empty volume. After changing a database user or password in `.env`, recreate the volume with `docker compose down -v` and restore the sample data again.
 
 ## Sample data
 
-Sample restaurants, meals, news, employees and orders are kept as a backup outside the repository: a folder with `restaurant.dump` (the six service schemas, including Flyway's history) and the image folders `images/menu/` and `images/news/`. No row of it is committed.
+Sample restaurants, meals, news, employees, orders and the Keycloak realm are kept as a backup outside the repository: a folder with `restaurant.dump` (the six service schemas, including Flyway's history), `keycloak.dump` (Keycloak's database: realms, clients with their secrets, users with their password hashes) and the image folders `images/menu/` and `images/news/`. No part of it is committed; keep it where only you can read it.
 
-Restore it into a fresh PostgreSQL volume, before the services start for the first time, in a shell that has loaded `.env`:
-
-```
-docker compose up -d postgres
-dev/restore-sample-data.sh <backup folder>
-```
-
-The script refuses to run when the service schemas already hold tables. Each schema's tables end up owned by that service's role from `.env`, whatever the role was called where the backup was made, and the images are copied into `IMAGES_PATH` (files already there are kept). A backup made at an older schema version is brought up to date by each service's Flyway on its next start.
+Restore it into a fresh volume, before Keycloak and the services start for the first time, in a shell that has loaded `.env` (see above). The script refuses to run when Keycloak is running, or when the service schemas or the `keycloak` database already hold tables. Each schema's tables and Keycloak's tables end up owned by the roles from `.env`, whatever the roles were called where the backup was made, and the images are copied into `IMAGES_PATH` (files already there are kept). A backup made at an older schema version is brought up to date by each service's Flyway on its next start; a backup from an older Keycloak is migrated by Keycloak on its start.
 
 To keep the current state as a new backup, into a new or empty folder:
 
 ```
 dev/backup-sample-data.sh <backup folder>
 ```
+
+## Database migrations
+
+- Each service owns one schema in `restaurant` and connects with its own role; it never reads another service's schema.
+- Flyway runs at start and keeps its history in the service's schema. Scripts live in the service's `src/main/resources/db/migration`, named `V<n>__<what>.sql`, plain PostgreSQL SQL without schema prefixes. Reference rows the application cannot work without (workstations, units, meal types) are seed migrations; sample data is not.
+- Hibernate only validates the schema (`ddl-auto: validate`); it never creates or alters anything.
+- Names are lower-case `snake_case` and never quoted. Constraints are named `<table>_pk`, `<table>_<column>_fk`, `_uq`, `_ck`, and every foreign key has an index unless another index already starts with its column.
+- Moments (`Instant`) are `timestamptz`, wall-clock times `timestamp` or `time`, dates `date`.
+- A migration merged to `master` is never edited; a correction is a new script. An entity change and its migration go in the same commit.
+- Write migrations as if the tables held data: a new `NOT NULL` column gets a default or a backfill, and nothing is dropped and recreated.
 
 ## Start order
 
@@ -100,4 +102,4 @@ The services run in UTC and decide "today" in the business zone (`app.time.zone`
 ./mvnw -B verify
 ```
 
-The tests need Docker (`order-service` starts MySQL in Testcontainers) but no other infrastructure and no `.env`.
+The tests need Docker but no other infrastructure and no `.env`: the database tests of each service run against PostgreSQL in Testcontainers with the service's migrations, one container per module, and every table except the seeded ones and Flyway's history is emptied before each test.

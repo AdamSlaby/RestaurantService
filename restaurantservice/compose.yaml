@@ -1,34 +1,6 @@
 name: restaurant
 
 services:
-  mysql:
-    image: mysql:8.4
-    environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?}
-      KEYCLOAK_DB_USERNAME: ${KEYCLOAK_DB_USERNAME:?}
-      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?}
-      NEWS_DB_USERNAME: ${NEWS_DB_USERNAME:?}
-      NEWS_DB_PASSWORD: ${NEWS_DB_PASSWORD:?}
-      RESTAURANT_DB_USERNAME: ${RESTAURANT_DB_USERNAME:?}
-      RESTAURANT_DB_PASSWORD: ${RESTAURANT_DB_PASSWORD:?}
-      EMPLOYEE_DB_USERNAME: ${EMPLOYEE_DB_USERNAME:?}
-      EMPLOYEE_DB_PASSWORD: ${EMPLOYEE_DB_PASSWORD:?}
-      MENU_DB_USERNAME: ${MENU_DB_USERNAME:?}
-      MENU_DB_PASSWORD: ${MENU_DB_PASSWORD:?}
-      SUPPLY_DB_USERNAME: ${SUPPLY_DB_USERNAME:?}
-      SUPPLY_DB_PASSWORD: ${SUPPLY_DB_PASSWORD:?}
-      ORDER_DB_USERNAME: ${ORDER_DB_USERNAME:?}
-      ORDER_DB_PASSWORD: ${ORDER_DB_PASSWORD:?}
-    ports:
-      - "127.0.0.1:${DB_PORT:-3306}:3306"
-    volumes:
-      - mysql-data:/var/lib/mysql
-      - ./dev/mysql-init:/docker-entrypoint-initdb.d:ro
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
-      interval: 5s
-      retries: 30
-
   postgres:
     image: postgres:18
     environment:
@@ -61,16 +33,15 @@ services:
     image: quay.io/keycloak/keycloak:26.8.2
     command: start-dev
     environment:
-      KC_DB: mysql
-      KC_DB_URL: jdbc:mysql://mysql:3306/keycloakdb
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
       KC_DB_USERNAME: ${KEYCLOAK_DB_USERNAME:?}
       KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?}
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:
-      mysql:
+      postgres:
         condition: service_healthy
 
 volumes:
-  mysql-data:
   postgres-data:

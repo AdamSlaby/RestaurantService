@@ -15,6 +15,8 @@ mkdir -p "$target/images"
 docker compose exec -T postgres pg_dump --username postgres --dbname restaurant --format custom \
   --schema news --schema restaurant --schema employee --schema menu --schema supply --schema orders \
   --no-owner --no-privileges > "$target/restaurant.dump"
+docker compose exec -T postgres pg_dump --username postgres --dbname keycloak --format custom \
+  --no-owner --no-privileges > "$target/keycloak.dump"
 for folder in menu news; do
   if [ -d "$images/$folder" ]; then
     cp -a "$images/$folder" "$target/images/"
