@@ -73,20 +73,19 @@ export const EmployeesPageStore = signalStore(
 	withMethods((store) => {
 		const employeeService = inject(EmployeeService);
 		const restaurantService = inject(RestaurantService);
-		const load = rxMethod<EmployeeFilters | null>(
-			pipe(
-				filter((request) => request !== null),
-				switchMap((request) =>
-					employeeService.getEmployees(request).pipe(
-						tap((list) => patchState(store, { list })),
-						catchError(() => EMPTY),
+
+		return {
+			_load: rxMethod<EmployeeFilters | null>(
+				pipe(
+					filter((request) => request !== null),
+					switchMap((request) =>
+						employeeService.getEmployees(request).pipe(
+							tap((list) => patchState(store, { list })),
+							catchError(() => EMPTY),
+						),
 					),
 				),
 			),
-		);
-
-		return {
-			_load: load,
 			_loadRestaurants: rxMethod<void>(
 				pipe(
 					switchMap(() =>
@@ -107,45 +106,47 @@ export const EmployeesPageStore = signalStore(
 					),
 				),
 			),
-			/** Applies a search; the list starts again at the first page, in the same sort. */
-			search(filters: EmployeeSearch): void {
-				patchState(store, { filters, page: 1 });
-			},
-			reset(): void {
-				patchState(store, { filters: CLEARED_FILTERS, sort: null, page: 1 });
-			},
-			sortBy(sort: SortEvent): void {
-				patchState(store, { sort });
-			},
-			goToPage(page: number): void {
-				patchState(store, { page });
-			},
-			clearDismissError(): void {
-				patchState(store, { dismissError: null });
-			},
-			/** Dismisses the employee and loads the first page again; false, with the reason in `dismissError`, when it fails. */
-			dismiss(employeeId: number): Promise<boolean> {
-				return firstValueFrom(employeeService.dismissEmployee(employeeId)).then(
-					() => {
-						if (store.page() === 1) {
-							load(store.request());
-						} else {
-							patchState(store, { page: 1 });
-						}
-
-						return true;
-					},
-					(error: unknown) => {
-						patchState(store, {
-							dismissError: ErrorUtility.reason(error, 'Nie udało się zwolnić pracownika.'),
-						});
-
-						return false;
-					},
-				);
-			},
 		};
 	}),
+	withMethods((store, employeeService = inject(EmployeeService)) => ({
+		/** Applies a search; the list starts again at the first page, in the same sort. */
+		search(filters: EmployeeSearch): void {
+			patchState(store, { filters, page: 1 });
+		},
+		reset(): void {
+			patchState(store, { filters: CLEARED_FILTERS, sort: null, page: 1 });
+		},
+		sortBy(sort: SortEvent): void {
+			patchState(store, { sort });
+		},
+		goToPage(page: number): void {
+			patchState(store, { page });
+		},
+		clearDismissError(): void {
+			patchState(store, { dismissError: null });
+		},
+		/** Dismisses the employee and loads the first page again; false, with the reason in `dismissError`, when it fails. */
+		dismiss(employeeId: number): Promise<boolean> {
+			return firstValueFrom(employeeService.dismissEmployee(employeeId)).then(
+				() => {
+					if (store.page() === 1) {
+						store._load(store.request());
+					} else {
+						patchState(store, { page: 1 });
+					}
+
+					return true;
+				},
+				(error: unknown) => {
+					patchState(store, {
+						dismissError: ErrorUtility.reason(error, 'Nie udało się zwolnić pracownika.'),
+					});
+
+					return false;
+				},
+			);
+		},
+	})),
 	withHooks({
 		onInit(store): void {
 			store._loadRestaurants();

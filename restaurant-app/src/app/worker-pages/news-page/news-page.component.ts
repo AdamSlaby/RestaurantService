@@ -52,7 +52,7 @@ export class NewsPageComponent {
 	protected chosenTitle?: string | null;
 	protected chosenEmployeeId?: string | null;
 	protected chosenDate?: Date | null;
-	protected selectedNewsId!: number;
+	protected selectedNewsId = -1;
 	protected showNewsDetails = false;
 
 	protected filterNews(): void {
@@ -75,7 +75,7 @@ export class NewsPageComponent {
 
 	protected onSort($event: SortEvent): void {
 		this.headers()
-			.filter((header) => header.sortable() !== $event.column)
+			.filter((header) => header.appSortable() !== $event.column)
 			.forEach((header) => (header.direction = SortDirection.EMPTY));
 		this.store.sortBy($event);
 	}

@@ -26,7 +26,7 @@ export class OrderComponent implements OnInit, OnDestroy {
 
 	protected orderImgUrl = 'assets/order_image.jpg';
 	protected faBasketShopping = faBasketShopping;
-	private closeDialogsOnNavigation!: Subscription;
+	private closeDialogsOnNavigation?: Subscription;
 
 	public ngOnInit(): void {
 		this.closeDialogsOnNavigation = this.router.events
@@ -36,7 +36,7 @@ export class OrderComponent implements OnInit, OnDestroy {
 	}
 
 	public ngOnDestroy(): void {
-		this.closeDialogsOnNavigation.unsubscribe();
+		this.closeDialogsOnNavigation?.unsubscribe();
 	}
 
 	protected open(content: TemplateRef<unknown>): void {

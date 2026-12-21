@@ -36,7 +36,7 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
 	protected faBowlFood = faBowlFood;
 	protected faHourglassStart = faHourglassStart;
 	protected faCheck = faCheck;
-	private observer!: ResizeObserver;
+	private observer?: ResizeObserver;
 	/** The order picked for the completion dialog. */
 	protected readonly chosenOrder = signal<ActiveOrder | null>(null);
 	/** The chart's size; its width follows the chart's box. */
@@ -56,11 +56,7 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
 	}
 
 	public ngOnDestroy(): void {
-		const orderChart = document.getElementById('orderChart');
-
-		if (orderChart) {
-			this.observer.unobserve(orderChart);
-		}
+		this.observer?.disconnect();
 	}
 
 	protected open(content: TemplateRef<unknown>, order: ActiveOrder): void {

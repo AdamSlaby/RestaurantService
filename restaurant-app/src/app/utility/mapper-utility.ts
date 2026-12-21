@@ -8,6 +8,6 @@ export class MapperUtility {
 			name: info.name,
 			amount: info.amount,
 			price: info.price,
-		} as Order;
+		};
 	}
 }

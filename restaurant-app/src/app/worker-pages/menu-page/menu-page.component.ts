@@ -44,9 +44,9 @@ export class MenuPageComponent {
 	protected season = Season;
 	protected chosenMeal?: string | null;
 	protected chosenType: number | null = null;
-	protected selectedMealId!: number;
-	protected typeName!: string;
-	protected chosenMealId!: number;
+	protected selectedMealId = -1;
+	protected typeName = '';
+	protected chosenMealId = -1;
 	/** The type names as typed in the type dialog, by type id, until they are saved. */
 	protected readonly typeDrafts = signal<ReadonlyMap<number, string>>(new Map());
 
@@ -74,7 +74,7 @@ export class MenuPageComponent {
 
 	protected onSort($event: SortEvent): void {
 		this.headers()
-			.filter((header) => header.sortable() !== $event.column)
+			.filter((header) => header.appSortable() !== $event.column)
 			.forEach((header) => (header.direction = SortDirection.EMPTY));
 		this.store.sortBy($event);
 	}

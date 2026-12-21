@@ -43,7 +43,20 @@ export const BasketStore = signalStore(
 			belowMinimum: computed(() => fullPrice() < minimumOrder),
 		};
 	}),
-	withMethods((store, menuService = inject(MenuService)) => {
+	withMethods((store, menuService = inject(MenuService)) => ({
+		/** Loads the dishes of the current menu. */
+		loadDishes: rxMethod<void>(
+			pipe(
+				switchMap(() =>
+					menuService.getDisheOrderViewsFromMenu().pipe(
+						tap((dishes) => patchState(store, { dishes })),
+						catchError(() => EMPTY),
+					),
+				),
+			),
+		),
+	})),
+	withMethods((store) => {
 		const withOrder = (dishId: number, order: Order | null): void => {
 			const basket = new Map(store.basket());
 
@@ -57,17 +70,6 @@ export const BasketStore = signalStore(
 		};
 
 		return {
-			/** Loads the dishes of the current menu. */
-			loadDishes: rxMethod<void>(
-				pipe(
-					switchMap(() =>
-						menuService.getDisheOrderViewsFromMenu().pipe(
-							tap((dishes) => patchState(store, { dishes })),
-							catchError(() => EMPTY),
-						),
-					),
-				),
-			),
 			/** Adds the dish's amount, to its existing order at the unit price already in the basket. */
 			addOrder(dish: DishOrderView): void {
 				const order = store.basket().get(dish.id);

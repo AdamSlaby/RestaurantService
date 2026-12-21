@@ -82,7 +82,7 @@ export class OrderPageComponent {
 
 	protected onSort($event: SortEvent): void {
 		this.headers()
-			.filter((header) => header.sortable() !== $event.column)
+			.filter((header) => header.appSortable() !== $event.column)
 			.forEach((header) => (header.direction = SortDirection.EMPTY));
 		this.store.sortBy($event);
 	}

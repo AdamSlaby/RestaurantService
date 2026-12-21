@@ -15,7 +15,7 @@ export class NgbTimeDateAdapter extends NgbTimeAdapter<Date> {
 			hour: value.getUTCHours(),
 			minute: value.getUTCMinutes(),
 			second: value.getUTCSeconds(),
-		} as NgbTimeStruct;
+		};
 	}
 
 	public toModel(time: NgbTimeStruct | null): Date | null {

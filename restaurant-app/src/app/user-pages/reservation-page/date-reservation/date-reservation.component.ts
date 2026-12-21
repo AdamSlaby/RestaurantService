@@ -44,6 +44,6 @@ export class DateReservationComponent implements AfterViewInit {
 
 	protected hourClick(hour: AvailableHour): void {
 		this.store.chooseHour(hour);
-		this.router.navigate(['/reservation/customer'], { fragment: 'customerForm' });
+		void this.router.navigate(['/reservation/customer'], { fragment: 'customerForm' });
 	}
 }

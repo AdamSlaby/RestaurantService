@@ -62,23 +62,11 @@ export class MenuComponent implements AfterViewInit {
 
 		for (const image of images) {
 			if (this.checkSideNavOverlapImage(image, links[0], links[links.length - 1])) {
-				for (const link of links) {
-					link.classList.remove('btn-outline-grey');
-
-					if (!link.classList.contains('btn-outline-light')) {
-						link.classList.add('btn-outline-light');
-					}
-				}
+				MenuComponent.showLinksAs(links, 'btn-outline-light', 'btn-outline-grey');
 
 				break;
 			} else {
-				for (const link of links) {
-					link.classList.remove('btn-outline-light');
-
-					if (!link.classList.contains('btn-outline-grey')) {
-						link.classList.add('btn-outline-grey');
-					}
-				}
+				MenuComponent.showLinksAs(links, 'btn-outline-grey', 'btn-outline-light');
 			}
 		}
 	}
@@ -112,5 +100,13 @@ export class MenuComponent implements AfterViewInit {
 		const bottomLinkBorder = linkBottom.getBoundingClientRect().bottom;
 
 		return topImageBorder < topLinkBorder && bottomImageBorder > bottomLinkBorder;
+	}
+
+	/** Gives the side menu's links one outline style instead of the other. */
+	private static showLinksAs(links: Element[], shown: string, hidden: string): void {
+		for (const link of links) {
+			link.classList.remove(hidden);
+			link.classList.add(shown);
+		}
 	}
 }

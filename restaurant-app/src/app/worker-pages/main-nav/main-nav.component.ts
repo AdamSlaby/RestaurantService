@@ -32,6 +32,21 @@ import { map } from 'rxjs';
 import { SessionStore } from '../../store/session.store';
 import { MainNavStore } from './main-nav.store';
 
+/** The page title shown in the top bar, by the page's address. */
+const HEADERS: Record<string, string> = {
+	'/admin': 'Panel główny',
+	'/admin/dashboard': 'Panel główny',
+	'/admin/orders': 'Zamówienia',
+	'/admin/employees': 'Pracownicy',
+	'/admin/supply': 'Zaopatrzenie',
+	'/admin/news': 'Aktualności',
+	'/admin/menu': 'Menu',
+	'/admin/statistics': 'Statystyki',
+	'/admin/restaurant': 'Restauracja',
+	'/admin/invoices': 'Faktury',
+	'/admin/reservations': 'Rezerwacje',
+};
+
 @Component({
 	selector: 'app-main-nav',
 	templateUrl: './main-nav.component.html',
@@ -99,30 +114,6 @@ export class MainNavComponent {
 	}
 
 	private static getHeader(url: string): string {
-		switch (url) {
-			case '/admin':
-			case '/admin/dashboard':
-				return 'Panel główny';
-			case '/admin/orders':
-				return 'Zamówienia';
-			case '/admin/employees':
-				return 'Pracownicy';
-			case '/admin/supply':
-				return 'Zaopatrzenie';
-			case '/admin/news':
-				return 'Aktualności';
-			case '/admin/menu':
-				return 'Menu';
-			case '/admin/statistics':
-				return 'Statystyki';
-			case '/admin/restaurant':
-				return 'Restauracja';
-			case '/admin/invoices':
-				return 'Faktury';
-			case '/admin/reservations':
-				return 'Rezerwacje';
-			default:
-				return '';
-		}
+		return HEADERS[url] ?? '';
 	}
 }
