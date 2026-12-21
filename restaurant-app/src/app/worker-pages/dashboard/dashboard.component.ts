@@ -55,11 +55,11 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
 		}
 	}
 
-	private getElementWidth(element: HTMLElement | null): number {
-		if (element) {
-			return element.getBoundingClientRect().width;
-		} else {
-			return 0;
+	public ngOnDestroy(): void {
+		const orderChart = document.getElementById('orderChart');
+
+		if (orderChart) {
+			this.observer.unobserve(orderChart);
 		}
 	}
 
@@ -77,11 +77,11 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
 		}
 	}
 
-	public ngOnDestroy(): void {
-		const orderChart = document.getElementById('orderChart');
-
-		if (orderChart) {
-			this.observer.unobserve(orderChart);
+	private getElementWidth(element: HTMLElement | null): number {
+		if (element) {
+			return element.getBoundingClientRect().width;
+		} else {
+			return 0;
 		}
 	}
 }

@@ -50,10 +50,6 @@ export class MenuPageComponent {
 	/** The type names as typed in the type dialog, by type id, until they are saved. */
 	protected readonly typeDrafts = signal<ReadonlyMap<number, string>>(new Map());
 
-	private open(content: TemplateRef<unknown>): void {
-		this.modalService.open(content, {});
-	}
-
 	protected filterMeals(): void {
 		this.store.search({ mealName: this.chosenMeal, typeId: this.chosenType });
 	}
@@ -103,10 +99,6 @@ export class MenuPageComponent {
 		this.open(removeMealForm);
 	}
 
-	private typeDraft(type: Type): string {
-		return this.typeDrafts().get(type.id) ?? type.name;
-	}
-
 	protected draftTypeName(type: Type, name: string): void {
 		this.typeDrafts.update((drafts) => new Map(drafts).set(type.id, name));
 	}
@@ -117,5 +109,13 @@ export class MenuPageComponent {
 
 	protected editType(type: Type, row: number): void {
 		void this.store.renameType({ ...type, name: this.typeDraft(type) }, row);
+	}
+
+	private open(content: TemplateRef<unknown>): void {
+		this.modalService.open(content, {});
+	}
+
+	private typeDraft(type: Type): string {
+		return this.typeDrafts().get(type.id) ?? type.name;
 	}
 }

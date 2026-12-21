@@ -55,10 +55,6 @@ export class NewsPageComponent {
 	protected selectedNewsId!: number;
 	protected showNewsDetails = false;
 
-	private open(content: TemplateRef<unknown>): void {
-		this.modalService.open(content, {});
-	}
-
 	protected filterNews(): void {
 		this.store.search({
 			newsId: this.chosenNewsId,
@@ -114,5 +110,9 @@ export class NewsPageComponent {
 
 	protected closeNewsDetails(): void {
 		this.showNewsDetails = false;
+	}
+
+	private open(content: TemplateRef<unknown>): void {
+		this.modalService.open(content, {});
 	}
 }

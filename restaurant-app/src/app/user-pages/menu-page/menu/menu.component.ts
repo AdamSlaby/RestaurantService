@@ -39,20 +39,6 @@ export class MenuComponent implements AfterViewInit {
 		});
 	}
 
-	private isSectionActive(fragment: string): void {
-		const image = document.getElementById(fragment);
-		const content = document.getElementById(fragment + 'Content');
-
-		if (image && content) {
-			if (
-				window.scrollY >= window.scrollY + image.getBoundingClientRect().top &&
-				window.scrollY < window.scrollY + content.getBoundingClientRect().bottom
-			) {
-				this.activeFragment.set(fragment);
-			}
-		}
-	}
-
 	protected onScroll(): void {
 		const images: HTMLElement[] = [];
 		const links: HTMLElement[] = [];
@@ -97,6 +83,28 @@ export class MenuComponent implements AfterViewInit {
 		}
 	}
 
+	protected scrollToSection(section: string): void {
+		const element = document.getElementById(section);
+
+		if (element) {
+			element.scrollIntoView();
+		}
+	}
+
+	private isSectionActive(fragment: string): void {
+		const image = document.getElementById(fragment);
+		const content = document.getElementById(fragment + 'Content');
+
+		if (image && content) {
+			if (
+				window.scrollY >= window.scrollY + image.getBoundingClientRect().top &&
+				window.scrollY < window.scrollY + content.getBoundingClientRect().bottom
+			) {
+				this.activeFragment.set(fragment);
+			}
+		}
+	}
+
 	private checkSideNavOverlapImage(imageDiv: HTMLElement, linkTop: HTMLElement, linkBottom: HTMLElement): boolean {
 		const topImageBorder = imageDiv.getBoundingClientRect().top;
 		const bottomImageBorder = imageDiv.getBoundingClientRect().bottom;
@@ -104,13 +112,5 @@ export class MenuComponent implements AfterViewInit {
 		const bottomLinkBorder = linkBottom.getBoundingClientRect().bottom;
 
 		return topImageBorder < topLinkBorder && bottomImageBorder > bottomLinkBorder;
-	}
-
-	protected scrollToSection(section: string): void {
-		const element = document.getElementById(section);
-
-		if (element) {
-			element.scrollIntoView();
-		}
 	}
 }

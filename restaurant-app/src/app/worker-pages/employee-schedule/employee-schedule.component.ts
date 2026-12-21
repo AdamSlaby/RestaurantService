@@ -118,12 +118,6 @@ export class EmployeeScheduleComponent {
 		return this.scheduleForm.controls;
 	}
 
-	private openNewShift(): void {
-		this.editScheduleId.set(undefined);
-		this.scheduleForm.reset({ startShiftDate: null, startShiftTime: null, endShiftTime: null });
-		this.openShiftDialog();
-	}
-
 	protected async onScheduleFormSubmit(modal: NgbActiveModal, scheduleId?: string): Promise<void> {
 		const { startShiftDate, startShiftTime, endShiftTime } = this.scheduleForm.getRawValue();
 
@@ -144,6 +138,12 @@ export class EmployeeScheduleComponent {
 		} else {
 			this.scheduleForm.markAsPristine();
 		}
+	}
+
+	private openNewShift(): void {
+		this.editScheduleId.set(undefined);
+		this.scheduleForm.reset({ startShiftDate: null, startShiftTime: null, endShiftTime: null });
+		this.openShiftDialog();
 	}
 
 	private removeEvent(htmlElement: Element): void {

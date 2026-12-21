@@ -88,6 +88,16 @@ export class MainNavComponent {
 		this.isNavCollapsed.update((collapsed) => !collapsed);
 	}
 
+	protected changeRestaurant(restaurantId: string | null): void {
+		this.session.chooseRestaurant(restaurantId);
+	}
+
+	protected async logout(): Promise<void> {
+		if (await this.store.logOut()) {
+			void this.router.navigateByUrl('/login', { replaceUrl: true });
+		}
+	}
+
 	private static getHeader(url: string): string {
 		switch (url) {
 			case '/admin':
@@ -113,16 +123,6 @@ export class MainNavComponent {
 				return 'Rezerwacje';
 			default:
 				return '';
-		}
-	}
-
-	protected changeRestaurant(restaurantId: string | null): void {
-		this.session.chooseRestaurant(restaurantId);
-	}
-
-	protected async logout(): Promise<void> {
-		if (await this.store.logOut()) {
-			void this.router.navigateByUrl('/login', { replaceUrl: true });
 		}
 	}
 }

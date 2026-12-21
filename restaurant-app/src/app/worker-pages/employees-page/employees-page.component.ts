@@ -48,10 +48,6 @@ export class EmployeesPageComponent {
 	protected chosenSurname?: string | null;
 	protected chosenActive: boolean | null = true;
 
-	private open(content: TemplateRef<unknown>): void {
-		this.modalService.open(content, {});
-	}
-
 	protected editEmployee(id: number): void {
 		this.showEmployeeDetails.set(true);
 		this.selectedEmployeeId = id;
@@ -107,5 +103,9 @@ export class EmployeesPageComponent {
 		if (await this.store.dismiss(this.selectedEmployeeId)) {
 			modal.close();
 		}
+	}
+
+	private open(content: TemplateRef<unknown>): void {
+		this.modalService.open(content, {});
 	}
 }

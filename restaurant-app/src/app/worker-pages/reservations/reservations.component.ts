@@ -28,10 +28,6 @@ export class ReservationsComponent {
 	protected now = new Date();
 	protected reservationToRemove: number | null = null;
 
-	private open(content: TemplateRef<unknown>, titleId: string): void {
-		this.modalService.open(content, { ariaLabelledBy: titleId });
-	}
-
 	protected dayChanged(day: unknown): void {
 		if (day instanceof Date) {
 			this.store.chooseDay(day);
@@ -57,5 +53,9 @@ export class ReservationsComponent {
 			this.reservationToRemove = null;
 			modal.close();
 		}
+	}
+
+	private open(content: TemplateRef<unknown>, titleId: string): void {
+		this.modalService.open(content, { ariaLabelledBy: titleId });
 	}
 }
