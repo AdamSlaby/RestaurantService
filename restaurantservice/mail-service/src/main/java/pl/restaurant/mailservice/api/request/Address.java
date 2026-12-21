@@ -1,6 +1,7 @@
 package pl.restaurant.mailservice.api.request;
 
 import lombok.*;
+import pl.restaurant.logging.Sensitive;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -12,10 +13,15 @@ import jakarta.validation.constraints.Size;
 @AllArgsConstructor
 @NoArgsConstructor
 public class Address {
+    @Sensitive
     private String city;
+    @Sensitive
     private String street;
+    @Sensitive
     private String houseNr;
+    @Sensitive
     private String flatNr;
+    @Sensitive
     private String postcode;
 
     @Override

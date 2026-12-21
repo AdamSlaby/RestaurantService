@@ -16,6 +16,11 @@ spring:
     host: localhost
     username: test@example.com
 
+logging:
+  structured:
+    format:
+      console: ""
+
 app:
   mail:
     from: test@example.com
