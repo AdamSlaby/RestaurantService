@@ -83,7 +83,7 @@ rule, address schema, server-error helper and select directive.
 		[class.is-invalid]="name.touched() && name.invalid()" />
 	@if (name.touched() && name.invalid()) {
 		<div class="invalid-feedback">
-			@for (error of name.errors(); track error.kind) {
+			@for (error of name.errors(); track $index) {
 				<div>{{ error.message }}</div>
 			}
 		</div>
