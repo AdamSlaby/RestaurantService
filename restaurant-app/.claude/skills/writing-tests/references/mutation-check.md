@@ -28,6 +28,9 @@ step C1; review it then, when a rebuild is much faster):
 - Table-driven validation tests (one generated `it` per rule): mutate two rows per table,
   one "missing" rule and one format rule. Each row asserts its own message, which only
   its validator produces; the two rows prove that the table and its helper work.
+- Table-driven server-error tests (one generated `it` per backend field, the message under
+  its field): mutate two rows per table, each by leaving one field out of the form's
+  server-error table (owner, G4).
 - Every other test and every accessibility test keeps its mutation.
 - A `// BUG?` test whose fix the owner has already decided (to come in the next fix
   commit) gets no mutation: it lives only until that commit, and the fix commit's run

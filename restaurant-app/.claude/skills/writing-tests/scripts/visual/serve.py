@@ -8,7 +8,8 @@ so requests to /api/... are answered here and everything else comes from the sit
 replies.json: {"GET": {"/path": body, ...}, "POST": {...}, "PUT": {...}, ...}, paths without
 the /api prefix. A key with a query string ("/list?date=2026-12-20") matches only that query;
 a key without one matches any query. A trailing slash makes no difference. Unknown paths
-answer {}. Unknown file paths of the site get index.html, as on the real server.
+answer {}. A reply {"$status": 400, "$body": {...}} answers with that status and body (a backend
+that refuses a form), any other reply with 200. Unknown file paths of the site get index.html, as on the real server.
 """
 import functools, http.server, json, socketserver, sys
 
@@ -35,8 +36,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         replies = REPLIES.get(method, {})
         path = normalised(self.path[len(API):])
         body = replies.get(path, replies.get(path.partition('?')[0], {}))
+        status = 200
+        if isinstance(body, dict) and '$status' in body:
+            status, body = body['$status'], body.get('$body')
         data = json.dumps(body).encode()
-        self.send_response(200)
+        self.send_response(status)
         self.send_header('Content-Type', 'application/json')
         self.send_header('Content-Length', str(len(data)))
         self.end_headers()

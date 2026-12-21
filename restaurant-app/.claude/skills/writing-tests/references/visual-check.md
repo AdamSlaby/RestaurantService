@@ -11,7 +11,7 @@ in the repository):
 
 | Tool | What it does |
 |---|---|
-| `serve.py <site dir> <replies.json>` | Serves a build and a fake backend on `:8765`: requests under `/api` (where the app calls its backend, as through the dev proxy and nginx) are answered from a JSON file `{"GET": {path: body}, "POST": {...}, "PUT": …, "PATCH": …, "DELETE": …}` with paths without `/api`; a key with a query string matches only that query, one without matches any; a trailing slash makes no difference; unknown paths answer `{}` |
+| `serve.py <site dir> <replies.json>` | Serves a build and a fake backend on `:8765`: requests under `/api` (where the app calls its backend, as through the dev proxy and nginx) are answered from a JSON file `{"GET": {path: body}, "POST": {...}, "PUT": …, "PATCH": …, "DELETE": …}` with paths without `/api`; a key with a query string matches only that query, one without matches any; a trailing slash makes no difference; unknown paths answer `{}`; a reply `{"$status": 400, "$body": {…}}` answers with that status (a form the backend refuses), any other with 200 |
 | `browser.mjs` | Headless Chrome (from `CHROME_BIN`, otherwise the newest `chrome-headless-shell` under `~/.cache/chrome-for-testing`) through the DevTools protocol: `open` (with session and local storage), `still`, `scrollTo`, `hover`, `click`, `away`, `shot`, `dump`, `close`. Real mouse input, so hover, focus rings and dropdown placement behave as for a user |
 | `png.py` | `diff a b`, `pairs <dir> <before> <after>` (every state, plus style and box differences from the dumps), `crop` (enlarged side-by-side view of a region) |
 
@@ -37,8 +37,9 @@ in the repository):
    with `png.py crop` before deciding what it is.
 5. Report the states, widths and results in the step report and the progress line.
 
-Capture at a wide (1400 px) and a narrow (800 px) window, at rest and in every state the
-change touches: hover, open dropdowns and tooltips, dialogs, sorted tables, collapsed menus.
+Capture at a 1400 px window (owner, G4: the narrow window only when the change touches the
+layout), at rest and in every state the change touches: hover, open dropdowns and tooltips,
+dialogs, sorted tables, collapsed menus, a form's messages.
 
 ## Example scenario (employees page, manager)
 
