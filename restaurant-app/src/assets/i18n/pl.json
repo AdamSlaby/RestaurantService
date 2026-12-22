@@ -1,6 +1,14 @@
 {
   "shared": {
-    "unknownMessage": "Wystąpił nieoczekiwany błąd."
+    "unknownMessage": "Wystąpił nieoczekiwany błąd.",
+    "confirmDialog": {
+      "close": "Zamknij",
+      "yes": "Tak",
+      "cancel": "Anuluj"
+    },
+    "notificationToasts": {
+      "close": "Zamknij"
+    }
   },
   "contact": {
     "page": {
@@ -47,6 +55,40 @@
       "send": "Wyślij",
       "sent": "Wiadomość została wysłana",
       "hasErrors": "Formularz zawiera błędy"
+    }
+  },
+  "common": {
+    "header": {
+      "logo": "Icon",
+      "navigation": "Nawigacja",
+      "news": "aktualności",
+      "menu": {
+        "toggle": "menu",
+        "soups": "zupy",
+        "mainDishes": "dania główne",
+        "fish": "ryby",
+        "salads": "sałatki",
+        "desserts": "desery",
+        "beverages": "napoje"
+      },
+      "order": "zamów",
+      "reservation": "rezerwacja",
+      "contact": "kontakt"
+    },
+    "footer": {
+      "about": "o restauracji",
+      "aboutText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam a vestibulum leo. Quisque non diam et justo consectetur luctus et ac leo. Vestibulum porta gravida erat vel vulputate. Nam a luctus ipsum. Cras pharetra mauris tortor, nec egestas massa bibendum vitae.",
+      "openingHours": "godziny otwarcia",
+      "contact": "kontakt",
+      "address": "adres",
+      "street": "ul. {{ street }} {{ houseNr }}",
+      "phone": "telefon",
+      "email": "email",
+      "rights": "WSZELKIE PRAWA ZASTRZEŻONE © 2022"
+    },
+    "pageNotFound": {
+      "message": "Strony nie znaleziono",
+      "toMainPage": "Przejdź do strony głównej"
     }
   }
 }

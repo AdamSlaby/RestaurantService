@@ -2,12 +2,12 @@
 	<nav class="navbar navbar-expand-lg navbar-dark bg-grey">
 		<div class="container-fluid">
 			<a class="mx-auto d-flex d-lg-none" routerLink="/main-site">
-				<img src="../../../../assets/restaurantIcon.jpg" alt="Icon" />
+				<img src="../../../../assets/restaurantIcon.jpg" [alt]="'common.header.logo' | translate" />
 			</a>
 			<button
 				class="navbar-toggler"
 				type="button"
-				aria-label="Nawigacja"
+				[attr.aria-label]="'common.header.navigation' | translate"
 				(click)="isMenuCollapsed = !isMenuCollapsed"
 			>
 				&#9776;
@@ -20,11 +20,13 @@
 				<ul class="navbar-nav mx-auto mb-2 mb-lg-0">
 					<li class="me-4 d-none d-lg-inline-block">
 						<a class="ms-auto" routerLink="/main-site">
-							<img src="../../../../assets/restaurantIcon.jpg" alt="Icon" />
+							<img src="../../../../assets/restaurantIcon.jpg" [alt]="'common.header.logo' | translate" />
 						</a>
 					</li>
 					<li class="nav-item me-4 my-auto">
-						<a class="nav-link" routerLink="/news" routerLinkActive="active">aktualności</a>
+						<a class="nav-link" routerLink="/news" routerLinkActive="active">{{
+							'common.header.news' | translate
+						}}</a>
 					</li>
 					<li ngbDropdown class="dropdown me-4 my-auto">
 						<button
@@ -33,25 +35,55 @@
 							ngbDropdownToggle
 							id="dropdownMenuButton1"
 						>
-							menu
+							{{ 'common.header.menu.toggle' | translate }}
 						</button>
 						<ul ngbDropdownMenu aria-labelledby="dropdownMenuButton1" class="text-center">
-							<li><a ngbDropdownItem [routerLink]="['/menu']" fragment="soup">zupy</a></li>
-							<li><a ngbDropdownItem [routerLink]="['/menu']" fragment="main-dish">dania główne</a></li>
-							<li><a ngbDropdownItem [routerLink]="['/menu']" fragment="fish">ryby</a></li>
-							<li><a ngbDropdownItem [routerLink]="['/menu']" fragment="salad">sałatki</a></li>
-							<li><a ngbDropdownItem [routerLink]="['/menu']" fragment="dessert">desery</a></li>
-							<li><a ngbDropdownItem [routerLink]="['/menu']" fragment="beverage">napoje</a></li>
+							<li>
+								<a ngbDropdownItem [routerLink]="['/menu']" fragment="soup">{{
+									'common.header.menu.soups' | translate
+								}}</a>
+							</li>
+							<li>
+								<a ngbDropdownItem [routerLink]="['/menu']" fragment="main-dish">{{
+									'common.header.menu.mainDishes' | translate
+								}}</a>
+							</li>
+							<li>
+								<a ngbDropdownItem [routerLink]="['/menu']" fragment="fish">{{
+									'common.header.menu.fish' | translate
+								}}</a>
+							</li>
+							<li>
+								<a ngbDropdownItem [routerLink]="['/menu']" fragment="salad">{{
+									'common.header.menu.salads' | translate
+								}}</a>
+							</li>
+							<li>
+								<a ngbDropdownItem [routerLink]="['/menu']" fragment="dessert">{{
+									'common.header.menu.desserts' | translate
+								}}</a>
+							</li>
+							<li>
+								<a ngbDropdownItem [routerLink]="['/menu']" fragment="beverage">{{
+									'common.header.menu.beverages' | translate
+								}}</a>
+							</li>
 						</ul>
 					</li>
 					<li class="nav-item me-4 my-auto">
-						<a class="nav-link" routerLink="/order" routerLinkActive="active">zamów</a>
+						<a class="nav-link" routerLink="/order" routerLinkActive="active">{{
+							'common.header.order' | translate
+						}}</a>
 					</li>
 					<li class="nav-item me-4 my-auto">
-						<a class="nav-link" routerLink="/reservation" routerLinkActive="active">rezerwacja</a>
+						<a class="nav-link" routerLink="/reservation" routerLinkActive="active">{{
+							'common.header.reservation' | translate
+						}}</a>
 					</li>
 					<li class="nav-item me-4 my-auto">
-						<a class="nav-link" routerLink="/contact" routerLinkActive="active">kontakt</a>
+						<a class="nav-link" routerLink="/contact" routerLinkActive="active">{{
+							'common.header.contact' | translate
+						}}</a>
 					</li>
 				</ul>
 			</div>

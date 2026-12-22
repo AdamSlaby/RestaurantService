@@ -2,9 +2,9 @@
 	<div class="row h-100 background">
 		<article class="col-md-4 offset-md-4 content text-black py-5 my-auto">
 			<h1 class="fw-bold">404</h1>
-			<p>Strony nie znaleziono</p>
+			<p>{{ 'common.pageNotFound.message' | translate }}</p>
 			<p>
-				<a class="btn btn-grey" routerLink="/main-site">Przejdź do strony głównej</a>
+				<a class="btn btn-grey" routerLink="/main-site">{{ 'common.pageNotFound.toMainPage' | translate }}</a>
 			</p>
 		</article>
 	</div>

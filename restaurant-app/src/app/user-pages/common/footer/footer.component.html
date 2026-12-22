@@ -2,16 +2,18 @@
 <footer class="container-fluid" id="footer">
 	<div class="row bg-grey">
 		<div class="col-xl-2 offset-xl-3 me-lg-5">
-			<span class="d-flex fs-md text-uppercase text-light pt-4 mb-3">o restauracji</span>
+			<span class="d-flex fs-md text-uppercase text-light pt-4 mb-3">{{
+				'common.footer.about' | translate
+			}}</span>
 			<p class="text-black text-justify me-5 mb-4">
-				Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam a vestibulum leo. Quisque non diam et
-				justo consectetur luctus et ac leo. Vestibulum porta gravida erat vel vulputate. Nam a luctus ipsum.
-				Cras pharetra mauris tortor, nec egestas massa bibendum vitae.
+				{{ 'common.footer.aboutText' | translate }}
 			</p>
 		</div>
 		@if (info) {
 			<div class="col-xl-3 me-lg-5">
-				<span class="d-flex fs-md text-uppercase text-light pt-4 mb-3">godziny otwarcia</span>
+				<span class="d-flex fs-md text-uppercase text-light pt-4 mb-3">{{
+					'common.footer.openingHours' | translate
+				}}</span>
 				@for (hour of info.openingHours; track hour.hourId) {
 					<div class="d-flex flex-wrap gap-2 mb-2">
 						<div class="text-black text-capitalize">{{ hour.weekDayNr | day }}</div>
@@ -25,11 +27,16 @@
 		}
 		@if (info) {
 			<div class="col-xl-2 pb-3">
-				<span class="d-flex fs-md text-uppercase text-light pt-4 mb-3">kontakt</span>
-				<div class="text-black text-capitalize mb-1">adres</div>
+				<span class="d-flex fs-md text-uppercase text-light pt-4 mb-3">{{
+					'common.footer.contact' | translate
+				}}</span>
+				<div class="text-black text-capitalize mb-1">{{ 'common.footer.address' | translate }}</div>
 				<div class="text-white text-capitalize mb-1">
 					<fa-icon class="pe-1" [icon]="faLocationDot" />
-					ul. {{ info.address.street }} {{ info.address.houseNr }}
+					{{
+						'common.footer.street'
+							| translate: { street: info.address.street, houseNr: info.address.houseNr }
+					}}
 					@if (info.address.flatNr.length > 0) {
 						/ {{ info.address.flatNr }}
 					}
@@ -38,12 +45,12 @@
 					<fa-icon class="pe-1" [icon]="faCity" />
 					{{ info.address.postcode }} {{ info.address.city }}
 				</div>
-				<div class="text-black text-capitalize mb-1">telefon</div>
+				<div class="text-black text-capitalize mb-1">{{ 'common.footer.phone' | translate }}</div>
 				<div class="text-white mb-1">
 					<fa-icon class="pe-1" [icon]="faPhone" />
 					{{ info.phoneNr | phone: 'PL' }}
 				</div>
-				<div class="text-black text-capitalize mb-1">email</div>
+				<div class="text-black text-capitalize mb-1">{{ 'common.footer.email' | translate }}</div>
 				<div class="text-white mb-1">
 					<fa-icon class="pe-1" [icon]="faEnvelope" />
 					{{ info.email }}
@@ -52,6 +59,6 @@
 		}
 	</div>
 	<div class="row footer-bottom text-light text-center">
-		<span class="py-2 fs-xs text-uppercase">WSZELKIE PRAWA ZASTRZEŻONE © 2022</span>
+		<span class="py-2 fs-xs text-uppercase">{{ 'common.footer.rights' | translate }}</span>
 	</div>
 </footer>
