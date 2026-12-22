@@ -43,6 +43,8 @@ management:
       enabled: true
 
 app:
+  messaging:
+    order-queue: order
   logging:
     additional-masked-fields:
       - email

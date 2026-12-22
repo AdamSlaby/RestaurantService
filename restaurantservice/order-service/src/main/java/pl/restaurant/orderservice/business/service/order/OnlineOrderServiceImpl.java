@@ -22,6 +22,7 @@ import pl.restaurant.orderservice.business.exception.InvalidOrderException;
 import pl.restaurant.orderservice.business.exception.OrderNotFoundException;
 import pl.restaurant.orderservice.business.exception.RestaurantNotFoundException;
 import pl.restaurant.orderservice.business.model.MealAmount;
+import pl.restaurant.orderservice.business.service.MessagingPolicy;
 import pl.restaurant.orderservice.business.service.client.keycloak.KeycloakClient;
 import pl.restaurant.orderservice.business.service.client.MenuServiceClient;
 import pl.restaurant.orderservice.business.service.client.RestaurantServiceClient;
@@ -60,6 +61,7 @@ public class OnlineOrderServiceImpl implements OnlineOrderService {
     private RabbitTemplate rabbitTemplate;
     private ApplicationContext applicationContext;
     private KeycloakClient keycloakClient;
+    private MessagingPolicy messagingPolicy;
     private BusinessTime businessTime;
 
     @Override
@@ -140,7 +142,7 @@ public class OnlineOrderServiceImpl implements OnlineOrderService {
             if (onlineOrder.getPaymentMethod() != PaymentMethod.PAYPAL &&
                     onlineOrder.getPaymentMethod() != PaymentMethod.PAYU) {
                 RestaurantShortInfo restaurant = restaurantClient.getRestaurantShortInfo(onlineOrder.getRestaurantId());
-                rabbitTemplate.convertAndSend("order",
+                rabbitTemplate.convertAndSend(messagingPolicy.orderQueue(),
                         OnlineOrderMapper.mapDataToEmailInfo(onlineOrderEntity, meals, restaurant));
             }
             return onlineOrderEntity.getOrderId();
@@ -180,7 +182,7 @@ public class OnlineOrderServiceImpl implements OnlineOrderService {
         order.setPaid(true);
         orderRepo.save(order);
         RestaurantShortInfo restaurant = restaurantClient.getRestaurantShortInfo(order.getRestaurantId());
-        rabbitTemplate.convertAndSend("order", OnlineOrderMapper.mapDataToEmailInfo(order, restaurant));
+        rabbitTemplate.convertAndSend(messagingPolicy.orderQueue(), OnlineOrderMapper.mapDataToEmailInfo(order, restaurant));
     }
 
     @Override
