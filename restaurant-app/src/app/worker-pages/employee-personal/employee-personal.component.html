@@ -1,14 +1,14 @@
-@let f = employee();
-@let pesel = f.pesel();
-@let name = f.name();
-@let surname = f.surname();
-@let phoneNr = f.phoneNr();
-@let accountNr = f.accountNr();
-@let city = f.address.city();
-@let street = f.address.street();
-@let houseNr = f.address.houseNr();
-@let flatNr = f.address.flatNr();
-@let postcode = f.address.postcode();
+@let form = employee();
+@let pesel = form.pesel();
+@let name = form.name();
+@let surname = form.surname();
+@let phoneNr = form.phoneNr();
+@let accountNr = form.accountNr();
+@let city = form.address.city();
+@let street = form.address.street();
+@let houseNr = form.address.houseNr();
+@let flatNr = form.address.flatNr();
+@let postcode = form.address.postcode();
 
 <div class="row m-0">
 	<div class="col-md-4 mb-2 mb-md-4">
@@ -17,7 +17,7 @@
 			<input
 				type="text"
 				placeholder="Wpisz numer pesel pracownika"
-				[formField]="f.pesel"
+				[formField]="form.pesel"
 				class="form-control"
 				id="personId"
 				[class.is-invalid]="pesel.touched() && pesel.invalid()"
@@ -37,7 +37,7 @@
 			<input
 				type="text"
 				placeholder="Wpisz imię pracownika"
-				[formField]="f.name"
+				[formField]="form.name"
 				class="form-control"
 				id="firstName"
 				[class.is-invalid]="name.touched() && name.invalid()"
@@ -57,7 +57,7 @@
 			<input
 				type="text"
 				placeholder="Wpisz nazwisko pracownika"
-				[formField]="f.surname"
+				[formField]="form.surname"
 				class="form-control"
 				id="surname"
 				[class.is-invalid]="surname.touched() && surname.invalid()"
@@ -77,7 +77,7 @@
 			<input
 				type="text"
 				placeholder="Wpisz numer telefonu pracownika"
-				[formField]="f.phoneNr"
+				[formField]="form.phoneNr"
 				class="form-control"
 				id="phoneNr"
 				[class.is-invalid]="phoneNr.touched() && phoneNr.invalid()"
@@ -97,7 +97,7 @@
 			<input
 				type="text"
 				placeholder="Wpisz numer konta bankowego pracownika"
-				[formField]="f.accountNr"
+				[formField]="form.accountNr"
 				class="form-control"
 				id="accountNr"
 				[class.is-invalid]="accountNr.touched() && accountNr.invalid()"
@@ -121,7 +121,7 @@
 			<input
 				type="text"
 				placeholder="Wpisz miasto zamieszkania pracownika"
-				[formField]="f.address.city"
+				[formField]="form.address.city"
 				class="form-control"
 				id="city"
 				[class.is-invalid]="city.touched() && city.invalid()"
@@ -141,7 +141,7 @@
 			<input
 				type="text"
 				placeholder="Podaj ulicę"
-				[formField]="f.address.street"
+				[formField]="form.address.street"
 				class="form-control"
 				id="street"
 				[class.is-invalid]="street.touched() && street.invalid()"
@@ -161,7 +161,7 @@
 			<input
 				type="text"
 				placeholder="Podaj numer domu"
-				[formField]="f.address.houseNr"
+				[formField]="form.address.houseNr"
 				class="form-control"
 				id="houseNr"
 				[class.is-invalid]="houseNr.touched() && houseNr.invalid()"
@@ -181,7 +181,7 @@
 			<input
 				type="text"
 				placeholder="Podaj numer mieszkania"
-				[formField]="f.address.flatNr"
+				[formField]="form.address.flatNr"
 				class="form-control"
 				id="flatNr"
 				[class.is-invalid]="flatNr.touched() && flatNr.invalid()"
@@ -201,7 +201,7 @@
 			<input
 				type="text"
 				placeholder="Podaj kod pocztowy"
-				[formField]="f.address.postcode"
+				[formField]="form.address.postcode"
 				class="form-control"
 				id="postcode"
 				[class.is-invalid]="postcode.touched() && postcode.invalid()"

@@ -1,9 +1,9 @@
-@let f = employee();
-@let employmentDate = f.employmentDate();
-@let dismissalDate = f.dismissalDate();
-@let workstationId = f.workstationId();
-@let salary = f.salary();
-@let restaurantId = f.restaurantId();
+@let form = employee();
+@let employmentDate = form.employmentDate();
+@let dismissalDate = form.dismissalDate();
+@let workstationId = form.workstationId();
+@let salary = form.salary();
+@let restaurantId = form.restaurantId();
 @let restaurantList = restaurants();
 @let workstationList = workstations();
 
@@ -19,7 +19,7 @@
 					placeholder="yyyy-mm-dd"
 					[class.is-invalid]="employmentDate.touched() && employmentDate.invalid()"
 					id="employmentDate"
-					[formField]="f.employmentDate"
+					[formField]="form.employmentDate"
 					ngbDatepicker
 					#d="ngbDatepicker"
 				/>
@@ -48,7 +48,7 @@
 					placeholder="yyyy-mm-dd"
 					[class.is-invalid]="dismissalDate.touched() && dismissalDate.invalid()"
 					id="dismissalDate"
-					[formField]="f.dismissalDate"
+					[formField]="form.dismissalDate"
 					ngbDatepicker
 					#ngd="ngbDatepicker"
 				/>
@@ -72,11 +72,11 @@
 		<div class="form-group" role="radiogroup" aria-labelledby="activeLabel">
 			<span class="fw-bolder d-inline-block" id="activeLabel">Pracownik aktywny:</span>
 			<div class="form-check">
-				<input class="form-check-input" value="true" [formField]="f.active" type="radio" id="activeYes" />
+				<input class="form-check-input" value="true" [formField]="form.active" type="radio" id="activeYes" />
 				<label class="form-check-label" for="activeYes"> TAK </label>
 			</div>
 			<div class="form-check">
-				<input class="form-check-input" value="false" [formField]="f.active" type="radio" id="activeNo" />
+				<input class="form-check-input" value="false" [formField]="form.active" type="radio" id="activeNo" />
 				<label class="form-check-label" for="activeNo"> NIE </label>
 			</div>
 		</div>
@@ -88,7 +88,7 @@
 				class="form-select"
 				id="employeeWorkstation"
 				[class.is-invalid]="workstationId.touched() && workstationId.invalid()"
-				[formField]="f.workstationId"
+				[formField]="form.workstationId"
 			>
 				<option disabled hidden [ngValue]="null">Wybierz stanowisko pracy</option>
 				@for (workstation of workstationList; track workstation.id) {
@@ -112,7 +112,7 @@
 			<input
 				type="number"
 				placeholder="Podaj pensję pracownika"
-				[formField]="f.salary"
+				[formField]="form.salary"
 				class="form-control"
 				id="salary"
 				[class.is-invalid]="salary.touched() && salary.invalid()"
@@ -133,7 +133,7 @@
 				class="form-select"
 				id="restaurant"
 				[class.is-invalid]="restaurantId.touched() && restaurantId.invalid()"
-				[formField]="f.restaurantId"
+				[formField]="form.restaurantId"
 			>
 				<option disabled hidden [ngValue]="null">Wybierz miejsce pracy</option>
 				@for (restaurant of restaurantList; track restaurant.restaurantId) {

@@ -1,13 +1,13 @@
 @let key = prefix();
 @let who = party();
-@let f = fields();
-@let name = f.name();
-@let nip = f.nip();
-@let city = f.address.city();
-@let street = f.address.street();
-@let houseNr = f.address.houseNr();
-@let flatNr = f.address.flatNr();
-@let postcode = f.address.postcode();
+@let form = fields();
+@let name = form.name();
+@let nip = form.nip();
+@let city = form.address.city();
+@let street = form.address.street();
+@let houseNr = form.address.houseNr();
+@let flatNr = form.address.flatNr();
+@let postcode = form.address.postcode();
 
 <h5 class="fw-light">{{ heading() }}</h5>
 
@@ -18,7 +18,7 @@
 			<input
 				type="text"
 				[placeholder]="'Wpisz nazwę ' + who"
-				[formField]="f.name"
+				[formField]="form.name"
 				class="form-control"
 				[id]="key + 'Name'"
 				[class.is-invalid]="name.touched() && name.invalid()"
@@ -38,7 +38,7 @@
 			<input
 				type="text"
 				[placeholder]="'Wpisz numer NIP ' + who"
-				[formField]="f.nip"
+				[formField]="form.nip"
 				class="form-control"
 				[id]="key + 'Nip'"
 				[class.is-invalid]="nip.touched() && nip.invalid()"
@@ -60,7 +60,7 @@
 			<input
 				type="text"
 				placeholder="Wpisz miasto"
-				[formField]="f.address.city"
+				[formField]="form.address.city"
 				class="form-control"
 				[id]="key + 'City'"
 				[class.is-invalid]="city.touched() && city.invalid()"
@@ -80,7 +80,7 @@
 			<input
 				type="text"
 				placeholder="Podaj ulicę"
-				[formField]="f.address.street"
+				[formField]="form.address.street"
 				class="form-control"
 				[id]="key + 'Street'"
 				[class.is-invalid]="street.touched() && street.invalid()"
@@ -100,7 +100,7 @@
 			<input
 				type="text"
 				placeholder="Podaj numer domu"
-				[formField]="f.address.houseNr"
+				[formField]="form.address.houseNr"
 				class="form-control"
 				[id]="key + 'HouseNr'"
 				[class.is-invalid]="houseNr.touched() && houseNr.invalid()"
@@ -120,7 +120,7 @@
 			<input
 				type="text"
 				placeholder="Podaj numer mieszkania"
-				[formField]="f.address.flatNr"
+				[formField]="form.address.flatNr"
 				class="form-control"
 				[id]="key + 'FlatNr'"
 				[class.is-invalid]="flatNr.touched() && flatNr.invalid()"
@@ -140,7 +140,7 @@
 			<input
 				type="text"
 				placeholder="Podaj kod pocztowy"
-				[formField]="f.address.postcode"
+				[formField]="form.address.postcode"
 				class="form-control"
 				[id]="key + 'Postcode'"
 				[class.is-invalid]="postcode.touched() && postcode.invalid()"

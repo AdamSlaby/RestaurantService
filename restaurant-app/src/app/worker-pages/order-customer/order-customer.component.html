@@ -1,14 +1,14 @@
-@let f = order();
-@let name = f.name();
-@let surname = f.surname();
-@let email = f.email();
-@let phoneNr = f.phoneNr();
-@let city = f.address.city();
-@let street = f.address.street();
-@let houseNr = f.address.houseNr();
-@let flatNr = f.address.flatNr();
-@let postcode = f.address.postcode();
-@let floor = f.floor();
+@let form = order();
+@let name = form.name();
+@let surname = form.surname();
+@let email = form.email();
+@let phoneNr = form.phoneNr();
+@let city = form.address.city();
+@let street = form.address.street();
+@let houseNr = form.address.houseNr();
+@let flatNr = form.address.flatNr();
+@let postcode = form.address.postcode();
+@let floor = form.floor();
 
 <h5>Dane klienta</h5>
 <div class="row m-0">
@@ -17,7 +17,7 @@
 		<input
 			type="text"
 			placeholder="Podaj imię"
-			[formField]="f.name"
+			[formField]="form.name"
 			class="form-control"
 			id="name"
 			[class.is-invalid]="name.touched() && name.invalid()"
@@ -35,7 +35,7 @@
 		<input
 			type="text"
 			placeholder="Podaj nazwisko"
-			[formField]="f.surname"
+			[formField]="form.surname"
 			class="form-control"
 			id="surname"
 			[class.is-invalid]="surname.touched() && surname.invalid()"
@@ -53,7 +53,7 @@
 		<input
 			type="text"
 			placeholder="Podaj email"
-			[formField]="f.email"
+			[formField]="form.email"
 			class="form-control"
 			id="email"
 			[class.is-invalid]="email.touched() && email.invalid()"
@@ -71,7 +71,7 @@
 		<input
 			type="text"
 			placeholder="Podaj numer telefonu"
-			[formField]="f.phoneNr"
+			[formField]="form.phoneNr"
 			class="form-control"
 			id="phoneNumber"
 			[class.is-invalid]="phoneNr.touched() && phoneNr.invalid()"
@@ -95,7 +95,7 @@
 		<select
 			class="form-select"
 			id="citySelect"
-			[formField]="f.address.city"
+			[formField]="form.address.city"
 			[class.is-invalid]="city.touched() && city.invalid()"
 		>
 			<option value="" disabled hidden>Wybierz miasto</option>
@@ -116,7 +116,7 @@
 		<input
 			type="text"
 			placeholder="Podaj ulicę"
-			[formField]="f.address.street"
+			[formField]="form.address.street"
 			class="form-control"
 			id="street"
 			[class.is-invalid]="street.touched() && street.invalid()"
@@ -134,7 +134,7 @@
 		<input
 			type="text"
 			placeholder="Podaj numer domu"
-			[formField]="f.address.houseNr"
+			[formField]="form.address.houseNr"
 			class="form-control"
 			id="houseNr"
 			[class.is-invalid]="houseNr.touched() && houseNr.invalid()"
@@ -152,7 +152,7 @@
 		<input
 			type="text"
 			placeholder="Podaj numer mieszkania"
-			[formField]="f.address.flatNr"
+			[formField]="form.address.flatNr"
 			class="form-control"
 			id="flatNr"
 			[class.is-invalid]="flatNr.touched() && flatNr.invalid()"
@@ -170,7 +170,7 @@
 		<input
 			type="text"
 			placeholder="Podaj kod pocztowy"
-			[formField]="f.address.postcode"
+			[formField]="form.address.postcode"
 			class="form-control"
 			id="postcode"
 			[class.is-invalid]="postcode.touched() && postcode.invalid()"
@@ -188,7 +188,7 @@
 		<input
 			type="number"
 			placeholder="Podaj numer piętra"
-			[formField]="f.floor"
+			[formField]="form.floor"
 			class="form-control"
 			id="floor"
 			[class.is-invalid]="floor.touched() && floor.invalid()"
