@@ -1,9 +1,9 @@
-@let errs = errors();
+@let ingredientList = ingredients();
 
 <h5 class="fw-light">Zakupione towary</h5>
 
 <div class="row m-0">
-	@for (good of f['goods'].value; track good; let i = $index) {
+	@for (good of goods(); track good; let i = $index) {
 		<div class="col-md-4 mb-2 mb-md-4">
 			<div class="form-group">
 				<label class="fw-bolder" [for]="'ingredient-' + i">Nazwa towaru</label>
@@ -20,25 +20,26 @@
 					<input
 						type="text"
 						placeholder="Nazwa składnika"
-						[(ngModel)]="good.ingredient"
-						[ngModelOptions]="{ standalone: true }"
+						[formField]="good.ingredient"
 						class="form-control"
 						[id]="'ingredient-' + i"
 						[attr.list]="'ingredients-' + i"
 						[attr.aria-label]="'Nazwa towaru ' + (i + 1)"
-						[class.is-invalid]="errs.has('goods[' + i + '].ingredientId')"
+						[class.is-invalid]="good.ingredient().invalid()"
 					/>
 					<datalist [id]="'ingredients-' + i">
-						@for (ingredientInfo of ingredients() | keyvalue; track ingredientInfo.key) {
+						@for (ingredientInfo of ingredientList | keyvalue; track ingredientInfo.key) {
 							<option [value]="ingredientInfo.value">
 								{{ ingredientInfo.value }}
 							</option>
 						}
 					</datalist>
 				</div>
-				@if (errs.has('goods[' + i + '].ingredientId')) {
+				@if (good.ingredient().invalid()) {
 					<div class="invalid-feedback d-block">
-						{{ errs.get('goods[' + i + '].ingredientId') }}
+						@for (error of good.ingredient().errors(); track $index) {
+							<div>{{ error.message }}</div>
+						}
 					</div>
 				}
 			</div>
@@ -51,19 +52,17 @@
 					<input
 						type="number"
 						placeholder="Wpisz ilość towaru"
-						[(ngModel)]="good.quantity"
-						[ngModelOptions]="{ standalone: true }"
+						[formField]="good.quantity"
 						class="form-control"
 						[id]="'quantity-' + i"
 						[attr.aria-label]="'Ilość towaru ' + (i + 1)"
-						[class.is-invalid]="errs.has('goods[' + i + '].quantity')"
+						[class.is-invalid]="good.quantity().invalid()"
 					/>
 					<select
-						[(ngModel)]="good.unitId"
-						[ngModelOptions]="{ standalone: true }"
+						[formField]="good.unitId"
 						class="form-select"
 						[attr.aria-label]="'Jednostka miary towaru ' + (i + 1)"
-						[class.is-invalid]="errs.has('goods[' + i + '].unitId')"
+						[class.is-invalid]="good.unitId().invalid()"
 					>
 						<option disabled hidden [ngValue]="-1">Wybierz jednostkę</option>
 						@for (unit of units(); track unit.id) {
@@ -73,10 +72,18 @@
 						}
 					</select>
 				</div>
-				@if (errs.has('goods[' + i + '].quantity') || errs.has('goods[' + i + '].unitId')) {
+				@if (good.quantity().invalid()) {
 					<div class="invalid-feedback d-block">
-						{{ errs.get('goods[' + i + '].quantity') }} <br />
-						{{ errs.get('goods[' + i + '].unitId') }}
+						@for (error of good.quantity().errors(); track $index) {
+							<div>{{ error.message }}</div>
+						}
+					</div>
+				}
+				@if (good.unitId().invalid()) {
+					<div class="invalid-feedback d-block">
+						@for (error of good.unitId().errors(); track $index) {
+							<div>{{ error.message }}</div>
+						}
 					</div>
 				}
 			</div>
@@ -89,18 +96,19 @@
 					<input
 						type="number"
 						placeholder="Wpisz cenę jednostkową towaru netto"
-						[(ngModel)]="good.unitNetPrice"
-						[ngModelOptions]="{ standalone: true }"
+						[formField]="good.unitNetPrice"
 						class="form-control"
 						[id]="'unitNetPrice-' + i"
 						[attr.aria-label]="'Cena jednostkowa towaru netto ' + (i + 1)"
-						[class.is-invalid]="errs.has('goods[' + i + '].unitNetPrice')"
+						[class.is-invalid]="good.unitNetPrice().invalid()"
 					/>
 					<span class="input-group-text">zł</span>
 				</div>
-				@if (errs.has('goods[' + i + '].unitNetPrice')) {
+				@if (good.unitNetPrice().invalid()) {
 					<div class="invalid-feedback d-block">
-						{{ errs.get('goods[' + i + '].unitNetPrice') }}
+						@for (error of good.unitNetPrice().errors(); track $index) {
+							<div>{{ error.message }}</div>
+						}
 					</div>
 				}
 			</div>
@@ -113,18 +121,19 @@
 					<input
 						type="number"
 						placeholder="Wpisz rabat"
-						[(ngModel)]="good.discount"
-						[ngModelOptions]="{ standalone: true }"
+						[formField]="good.discount"
 						class="form-control"
 						[id]="'discount-' + i"
 						[attr.aria-label]="'Rabat towaru ' + (i + 1)"
-						[class.is-invalid]="errs.has('goods[' + i + '].discount')"
+						[class.is-invalid]="good.discount().invalid()"
 					/>
 					<span class="input-group-text">zł</span>
 				</div>
-				@if (errs.has('goods[' + i + '].discount')) {
+				@if (good.discount().invalid()) {
 					<div class="invalid-feedback d-block">
-						{{ errs.get('goods[' + i + '].discount') }}
+						@for (error of good.discount().errors(); track $index) {
+							<div>{{ error.message }}</div>
+						}
 					</div>
 				}
 			</div>
@@ -137,19 +146,19 @@
 					<input
 						type="number"
 						placeholder="Wpisz cenę netto za towar"
-						[(ngModel)]="good.netPrice"
-						(ngModelChange)="calculateTaxPrice(i)"
-						[ngModelOptions]="{ standalone: true }"
+						[formField]="good.netPrice"
 						class="form-control"
 						[id]="'netPrice-' + i"
 						[attr.aria-label]="'Cena netto towaru ' + (i + 1)"
-						[class.is-invalid]="errs.has('goods[' + i + '].netPrice')"
+						[class.is-invalid]="good.netPrice().invalid()"
 					/>
 					<span class="input-group-text">zł</span>
 				</div>
-				@if (errs.has('goods[' + i + '].netPrice')) {
+				@if (good.netPrice().invalid()) {
 					<div class="invalid-feedback d-block">
-						{{ errs.get('goods[' + i + '].netPrice') }}
+						@for (error of good.netPrice().errors(); track $index) {
+							<div>{{ error.message }}</div>
+						}
 					</div>
 				}
 			</div>
@@ -159,22 +168,22 @@
 			<div class="form-group">
 				<label class="fw-bolder" [for]="'taxType-' + i">Typ opodatkowania</label>
 				<select
-					[(ngModel)]="good.taxType"
-					(ngModelChange)="calculateTaxPrice(i)"
-					[ngModelOptions]="{ standalone: true }"
+					[formField]="good.taxType"
 					class="form-select"
 					[id]="'taxType-' + i"
 					[attr.aria-label]="'Typ opodatkowania towaru ' + (i + 1)"
-					[class.is-invalid]="errs.has('goods[' + i + '].taxType')"
+					[class.is-invalid]="good.taxType().invalid()"
 				>
 					<option disabled hidden [ngValue]="null">Wybierz typ opodatkowania towaru</option>
 					@for (type of taxTypes; track type) {
 						<option [ngValue]="type">{{ type }}</option>
 					}
 				</select>
-				@if (errs.has('goods[' + i + '].taxType')) {
+				@if (good.taxType().invalid()) {
 					<div class="invalid-feedback d-block">
-						{{ errs.get('goods[' + i + '].taxType') }}
+						@for (error of good.taxType().errors(); track $index) {
+							<div>{{ error.message }}</div>
+						}
 					</div>
 				}
 			</div>
@@ -187,18 +196,19 @@
 					<input
 						type="number"
 						placeholder="Wpisz kwotę podatku vat"
-						[(ngModel)]="good.taxPrice"
-						[ngModelOptions]="{ standalone: true }"
+						[formField]="good.taxPrice"
 						class="form-control"
 						[id]="'taxPrice-' + i"
 						[attr.aria-label]="'Kwota podatku Vat towaru ' + (i + 1)"
-						[class.is-invalid]="errs.has('goods[' + i + '].taxPrice')"
+						[class.is-invalid]="good.taxPrice().invalid()"
 					/>
 					<span class="input-group-text">zł</span>
 				</div>
-				@if (errs.has('goods[' + i + '].taxPrice')) {
+				@if (good.taxPrice().invalid()) {
 					<div class="invalid-feedback d-block">
-						{{ errs.get('goods[' + i + '].taxPrice') }}
+						@for (error of good.taxPrice().errors(); track $index) {
+							<div>{{ error.message }}</div>
+						}
 					</div>
 				}
 			</div>
@@ -206,10 +216,11 @@
 
 		<hr />
 	}
-	@if (form.submitted && f['goods'].errors) {
+	@let list = goods()();
+	@if (list.touched() && list.errors().length > 0) {
 		<div class="invalid-feedback d-block">
-			@if (f['goods'].errors['required']) {
-				<div>Lista towarów na fakturze nie może być pusta</div>
+			@for (error of list.errors(); track $index) {
+				<div>{{ error.message }}</div>
 			}
 		</div>
 	}

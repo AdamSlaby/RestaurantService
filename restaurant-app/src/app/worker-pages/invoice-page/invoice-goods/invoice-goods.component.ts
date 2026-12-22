@@ -1,20 +1,22 @@
 import { KeyValuePipe } from '@angular/common';
-import { Component, ChangeDetectionStrategy, inject, input } from '@angular/core';
-import { FormGroupDirective, FormsModule } from '@angular/forms';
+import { Component, ChangeDetectionStrategy, effect, input, untracked } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { FieldTree, FormField } from '@angular/forms/signals';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faPlus, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 
-import { GoodView } from '../../../model/invoice/good-view';
+import { FormFieldSelectDirective } from '../../../directive/form-field-select.directive';
+import { TaxType } from '../../../model/invoice/tax-type';
 import { Unit } from '../../../model/meal/unit';
+import { GoodDraft } from '../invoice-form/invoice-form.store';
 
 const TAX_RATES: Record<string, number> = { A: 0.23, B: 0.08, C: 0.05, D: 0, E: 0 };
 
 /** An empty good, added at the end of the list. */
-function emptyGood(): GoodView {
+function emptyGood(): GoodDraft {
 	return {
-		id: -1,
 		ingredientId: -1,
 		ingredient: '',
 		quantity: 0,
@@ -27,51 +29,61 @@ function emptyGood(): GoodView {
 	};
 }
 
-/** The goods of the invoice form, kept in the parent form's `goods` control. */
+/** A good's net price and tax type, the two values its tax amount follows. */
+interface TaxBasis {
+	netPrice: number | null;
+	taxType: TaxType | null;
+}
+
+/** The goods of the invoice form, kept in the parent form's `goods` field. */
 @Component({
 	selector: 'app-invoice-goods',
 	templateUrl: './invoice-goods.component.html',
 	styleUrls: ['./invoice-goods.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [FaIconComponent, FormsModule, NgbTooltip, KeyValuePipe],
+	imports: [FaIconComponent, FormField, FormsModule, FormFieldSelectDirective, NgbTooltip, KeyValuePipe],
 })
 export class InvoiceGoodsComponent {
-	protected readonly form = inject(FormGroupDirective);
-
+	public readonly goods = input.required<FieldTree<GoodDraft[]>>();
 	public readonly ingredients = input.required<Map<number, string> | null>();
 	public readonly units = input.required<Unit[]>();
-	public readonly errors = input.required<Map<string, string>>();
 
 	protected faXmark = faXmark;
 	protected faPlus = faPlus;
 	protected taxTypes = Object.keys(TAX_RATES);
+	/** Each good's net price and tax type as last seen, by the good's field, so only a change of them recalculates. */
+	private readonly taxBases = new WeakMap<object, TaxBasis>();
 
-	protected get f() {
-		return this.form.form.controls;
+	constructor() {
+		this.keepTaxPriceInStepWithNetPriceAndTaxType();
 	}
 
 	protected removeGoodFromInvoice(index: number): void {
-		const goods: GoodView[] = this.f['goods'].value;
-
-		this.f['goods'].setValue(goods.filter((_good, position) => position !== index));
+		this.goods()().value.update((goods) => goods.filter((_good, position) => position !== index));
 	}
 
 	protected addGoodToInvoice(): void {
-		const goods: GoodView[] = this.f['goods'].value;
-
-		this.f['goods'].setValue([...goods, emptyGood()]);
+		this.goods()().value.update((goods) => [...goods, emptyGood()]);
 	}
 
-	protected calculateTaxPrice(index: number): void {
-		const goods = this.f['goods'].value;
+	private keepTaxPriceInStepWithNetPriceAndTaxType(): void {
+		effect(() => {
+			for (const good of this.goods()) {
+				const basis = { netPrice: good.netPrice().value(), taxType: good.taxType().value() };
+				const seen = this.taxBases.get(good);
 
-		if (goods) {
-			const good = goods[index] as GoodView;
-			const rate = good?.taxType ? TAX_RATES[good.taxType] : undefined;
+				this.taxBases.set(good, basis);
 
-			if (rate !== undefined && typeof good.netPrice === 'number') {
-				good.taxPrice = Math.round(good.netPrice * rate * 100) / 100;
+				if (seen && (seen.netPrice !== basis.netPrice || seen.taxType !== basis.taxType)) {
+					const rate = basis.taxType ? TAX_RATES[basis.taxType] : undefined;
+
+					if (rate !== undefined && basis.netPrice !== null) {
+						const taxPrice = Math.round(basis.netPrice * rate * 100) / 100;
+
+						untracked(() => good.taxPrice().value.set(taxPrice));
+					}
+				}
 			}
-		}
+		});
 	}
 }

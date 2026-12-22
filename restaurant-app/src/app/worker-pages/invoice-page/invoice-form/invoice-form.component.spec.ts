@@ -6,6 +6,7 @@ import { aRestaurantShortInfo } from '../../../../testing/builders/restaurant-sh
 import { aServerError } from '../../../../testing/builders/server-error';
 import { aSession, StoredSession } from '../../../../testing/builders/session';
 import { FakeBackend } from '../../../../testing/fake-backend';
+import { Queries } from '../../../../testing/queries';
 import { expectNoUnansweredRequests, renderApp } from '../../../../testing/render-app';
 import { asInstance, keysOf } from '../../../../testing/typed';
 
@@ -903,5 +904,194 @@ describe('Invoice form', () => {
 		expect(savedBodies(backend, 'PUT', '/supply/invoice/?nr=FV/12/2026/K')).toEqual([
 			{ ...SAVED_INVOICE, nr: 'FV/12/2026/K' },
 		]);
+	});
+});
+
+/** The field's group, with its messages: the group its label sits in. */
+function groupOf(element: HTMLElement): Queries {
+	const label = asInstance(element, HTMLInputElement).labels?.[0];
+
+	return within(asInstance(label?.parentElement, HTMLElement));
+}
+
+describe('Invoice form fields', () => {
+	afterEach(() => expectNoUnansweredRequests());
+
+	it("keeps a seller's name longer than allowed whole and shows its message instead of cutting it", async () => {
+		const user = userEvent.setup();
+		const backend = await openInvoicesPage();
+
+		await openInvoice(user, backend);
+		await replace(user, field('sellerName'), 'x'.repeat(66));
+		await save(user, backend);
+
+		expect(field('sellerName')).toHaveValue('x'.repeat(66));
+		expect(screen.queryByText('Nazwa sprzedawcy nie może przekraczać 65 znaków')).toBeInTheDocument();
+	});
+
+	it("marks the invoice's own, the seller's and the buyer's fields as required", async () => {
+		const user = userEvent.setup();
+		const backend = await openInvoicesPage();
+
+		await openNewInvoice(user, backend);
+
+		const required = keysOf(FIELDS).map((name) => field(name).hasAttribute('required'));
+
+		expect(required).toEqual(keysOf(FIELDS).map(() => true));
+	});
+
+	it('shows the required-number message once an emptied invoice number is left', async () => {
+		const user = userEvent.setup();
+		const backend = await openInvoicesPage();
+
+		await openInvoice(user, backend);
+		await user.clear(field('nr'));
+		await user.tab();
+
+		expect(groupOf(field('nr')).queryByText('Numer faktury jest wymagany')).toBeInTheDocument();
+	});
+
+	it('shows no message while the emptied invoice number still has the focus', async () => {
+		const user = userEvent.setup();
+		const backend = await openInvoicesPage();
+
+		await openInvoice(user, backend);
+		await user.clear(field('nr'));
+
+		expect(screen.queryByText('Numer faktury jest wymagany')).not.toBeInTheDocument();
+	});
+
+	it("shows the form's error summary once an emptied field is left", async () => {
+		const user = userEvent.setup();
+		const backend = await openInvoicesPage();
+
+		await openInvoice(user, backend);
+		await user.clear(field('nr'));
+		await user.tab();
+
+		expect(screen.queryByText('Formularz zawiera błędy')).toBeInTheDocument();
+	});
+
+	it('puts the focus on the invoice number when an empty new invoice is saved', async () => {
+		const user = userEvent.setup();
+		const backend = await openInvoicesPage();
+
+		await openNewInvoice(user, backend);
+		await save(user, backend);
+
+		expect(field('nr')).toHaveFocus();
+	});
+
+	it("puts the focus on the buyer's postcode when it is the only field with an error", async () => {
+		const user = userEvent.setup();
+		const backend = await openInvoicesPage();
+
+		await openInvoice(user, backend);
+		await replace(user, field('buyerPostcode'), '31019');
+		await save(user, backend);
+
+		expect(field('buyerPostcode')).toHaveFocus();
+	});
+
+	it('disables Zapisz while the invoice is being saved', async () => {
+		const user = userEvent.setup();
+		const backend = await openInvoicesPage();
+		const answer = backend.on('PUT', INVOICE).replyLater(200, null);
+
+		await openInvoice(user, backend);
+		await save(user, backend);
+
+		expect(screen.getByRole('button', { name: 'Zapisz' })).toBeDisabled();
+		answer.release();
+		await backend.settled();
+	});
+
+	it("shows the backend's message about the seller's NIP under the seller's NIP", async () => {
+		const user = userEvent.setup();
+		const backend = await openInvoicesPage();
+
+		backend.on('PUT', INVOICE).reply(400, { sellerNip: 'Podany nip jest nieprawidłowy' });
+		await openInvoice(user, backend);
+		await save(user, backend);
+
+		expect(groupOf(field('sellerNip')).queryByText('Podany nip jest nieprawidłowy')).toBeInTheDocument();
+	});
+
+	it("shows the backend's message about the buyer's postcode under the buyer's postcode", async () => {
+		const user = userEvent.setup();
+		const backend = await openInvoicesPage();
+
+		backend.on('PUT', INVOICE).reply(400, { 'buyerAddress.postcode': 'Kod pocztowy kupca jest nieprawidłowy' });
+		await openInvoice(user, backend);
+		await save(user, backend);
+
+		expect(
+			groupOf(field('buyerPostcode')).queryByText('Kod pocztowy kupca jest nieprawidłowy'),
+		).toBeInTheDocument();
+	});
+
+	it("shows the backend's message about a good's net price under that good's net price", async () => {
+		const user = userEvent.setup();
+		const backend = await openInvoicesPage();
+
+		backend.on('PUT', INVOICE).reply(400, { 'goods[1].netPrice': 'Cena netto jest za wysoka' });
+		await openInvoice(user, backend);
+		await save(user, backend);
+
+		const netPrice = screen.getByRole('spinbutton', { name: 'Cena netto towaru 2' });
+
+		expect(groupOf(netPrice).queryByText('Cena netto jest za wysoka')).toBeInTheDocument();
+	});
+
+	it("shows the backend's message about a field the form does not have under Zapisz", async () => {
+		const user = userEvent.setup();
+		const backend = await openInvoicesPage();
+
+		backend.on('PUT', INVOICE).reply(400, { supplierId: 'Dostawca nie istnieje' });
+		await openInvoice(user, backend);
+		await save(user, backend);
+
+		expect(screen.queryByText('Dostawca nie istnieje')).toBeInTheDocument();
+	});
+
+	it("drops the backend's message and the error summary once the rejected field is changed", async () => {
+		const user = userEvent.setup();
+		const backend = await openInvoicesPage();
+
+		backend.on('PUT', INVOICE).reply(400, { sellerNip: 'Podany nip jest nieprawidłowy' });
+		await openInvoice(user, backend);
+		await save(user, backend);
+
+		await replace(user, field('sellerNip'), '5260250274');
+
+		expect(screen.queryByText('Podany nip jest nieprawidłowy')).not.toBeInTheDocument();
+		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeInTheDocument();
+	});
+
+	it('saves again only once the rejected field is changed, putting the focus there until then', async () => {
+		const user = userEvent.setup();
+		const backend = await openInvoicesPage();
+
+		backend.on('PUT', INVOICE).reply(400, { sellerNip: 'Podany nip jest nieprawidłowy' });
+		await openInvoice(user, backend);
+		await save(user, backend);
+
+		await save(user, backend);
+
+		expect(backend.requests('PUT', INVOICE)).toHaveLength(1);
+		expect(field('sellerNip')).toHaveFocus();
+	});
+
+	it("keeps a good's typed VAT when another good is removed", async () => {
+		const user = userEvent.setup();
+		const backend = await openInvoicesPage();
+
+		backend.on('PUT', INVOICE).reply(200, null);
+		await openInvoice(user, backend);
+		await replace(user, screen.getByRole('spinbutton', { name: 'Kwota podatku Vat towaru 2' }), '2.5');
+		await user.click(screen.getByRole('button', { name: 'Usuń towar 1' }));
+		await save(user, backend);
+
+		expect(savedBodies(backend)).toEqual([{ ...SAVED_INVOICE, goods: [{ ...POTATOES, taxPrice: 2.5 }] }]);
 	});
 });

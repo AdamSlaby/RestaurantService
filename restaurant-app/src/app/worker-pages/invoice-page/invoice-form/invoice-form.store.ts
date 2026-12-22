@@ -4,10 +4,12 @@ import { patchState, signalStore, withComputed, withHooks, withMethods, withStat
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { catchError, EMPTY, firstValueFrom, pipe, switchMap, tap } from 'rxjs';
 
+import { Address } from '../../../model/address';
 import { Good } from '../../../model/invoice/good';
 import { GoodView } from '../../../model/invoice/good-view';
 import { Invoice } from '../../../model/invoice/invoice';
 import { InvoiceView } from '../../../model/invoice/invoice-view';
+import { TaxType } from '../../../model/invoice/tax-type';
 import { Unit } from '../../../model/meal/unit';
 import { IngredientService } from '../../../service/ingredient.service';
 import { InvoiceService } from '../../../service/invoice.service';
@@ -18,26 +20,35 @@ import { ErrorUtility } from '../../../utility/error-utility';
 /** The invoice number that stands for a new invoice. */
 const NEW_INVOICE = '';
 
-/** What the worker filled in on the invoice form, besides the goods. */
+/** The seller or the buyer as the form groups it; the backend takes them as `sellerName`, `sellerNip`, `sellerAddress`. */
+export interface InvoiceParty {
+	name: string;
+	nip: string;
+	address: Address;
+}
+
+/** A good as the form edits it: the ingredient by its name, the amounts as the number inputs hold them. */
+export interface GoodDraft {
+	ingredientId: number;
+	ingredient: string;
+	quantity: number | null;
+	unitId: number;
+	unitNetPrice: number | null;
+	discount: number | null;
+	netPrice: number | null;
+	taxType: TaxType | null;
+	taxPrice: number | null;
+}
+
+/** What the worker filled in on the invoice form. */
 export interface InvoiceDraft {
 	nr: string;
 	date: Date | null;
-	sellerName: string;
-	buyerName: string;
-	sellerCity: string;
-	sellerStreet: string;
-	sellerHouseNr: string;
-	sellerFlatNr: string;
-	sellerPostcode: string;
-	buyerCity: string;
-	buyerStreet: string;
-	buyerHouseNr: string;
-	buyerFlatNr: string;
-	buyerPostcode: string;
-	sellerNip: string;
-	buyerNip: string;
 	completionDate: Date | null;
 	price: number | null;
+	seller: InvoiceParty;
+	buyer: InvoiceParty;
+	goods: GoodDraft[];
 }
 
 interface InvoiceFormState {
@@ -59,24 +70,12 @@ function invoiceOf(draft: InvoiceDraft, restaurantId: string | number | null, go
 		nr: draft.nr,
 		restaurantId,
 		date: draft.date,
-		buyerName: draft.buyerName,
-		sellerName: draft.sellerName,
-		buyerAddress: {
-			city: draft.buyerCity,
-			street: draft.buyerStreet,
-			houseNr: draft.buyerHouseNr,
-			flatNr: draft.buyerFlatNr,
-			postcode: draft.buyerPostcode,
-		},
-		sellerAddress: {
-			city: draft.sellerCity,
-			street: draft.sellerStreet,
-			houseNr: draft.sellerHouseNr,
-			flatNr: draft.sellerFlatNr,
-			postcode: draft.sellerPostcode,
-		},
-		buyerNip: draft.buyerNip,
-		sellerNip: draft.sellerNip,
+		buyerName: draft.buyer.name,
+		sellerName: draft.seller.name,
+		buyerAddress: draft.buyer.address,
+		sellerAddress: draft.seller.address,
+		buyerNip: draft.buyer.nip,
+		sellerNip: draft.seller.nip,
 		completionDate: draft.completionDate,
 		price: draft.price ?? 0,
 		goods,
@@ -177,7 +176,7 @@ export const InvoiceFormStore = signalStore(
 	}),
 	withMethods((store) => ({
 		/** The goods as the backend takes them, each ingredient found by its typed name; null when one is not found, with the reason in `errors`. */
-		_goodsOf(goods: GoodView[]): Good[] | null {
+		_goodsOf(goods: GoodDraft[]): Good[] | null {
 			const ids = new Map([...(store.names() ?? [])].map(([ingredientId, name]) => [name, ingredientId]));
 			const unknown = goods
 				.map((good, index) => ({ index, found: ids.has((good.ingredient ?? '').toString().trim()) }))
@@ -210,10 +209,10 @@ export const InvoiceFormStore = signalStore(
 	})),
 	withMethods((store, invoiceService = inject(InvoiceService), session = inject(SessionStore)) => ({
 		/** Adds the new invoice or changes the shown one; false, with the reasons in `errors`, when it fails. */
-		save(draft: InvoiceDraft, rows: GoodView[]): Promise<boolean> {
+		save(draft: InvoiceDraft): Promise<boolean> {
 			patchState(store, { errors: new Map<string, string>() });
 
-			const goods = store._goodsOf(rows);
+			const goods = store._goodsOf(draft.goods);
 
 			if (goods === null) {
 				return Promise.resolve(false);

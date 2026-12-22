@@ -2,9 +2,11 @@
 @let isNew = store.isNew();
 @let names = store.names();
 @let units = store.units();
-@let saving = store.saving();
 @let invoiceSaved = store.saved();
-@let errors = store.errors();
+@let nr = invoiceForm.nr();
+@let date = invoiceForm.date();
+@let completionDate = invoiceForm.completionDate();
+@let price = invoiceForm.price();
 <div class="pb-3">
 	<div class="bg-white p-2" style="border-radius: 10px">
 		<div class="d-flex justify-content-between align-items-center">
@@ -32,11 +34,7 @@
 			</div>
 			<div class="col-xl-9 mt-4">
 				<h5 class="fw-light">Informacje wstępne</h5>
-				<form
-					[formGroup]="invoiceForm"
-					#form="ngForm"
-					(ngSubmit)="!invoiceForm.invalid && onInvoiceFormSubmit()"
-				>
+				<form [formRoot]="invoiceForm">
 					<div class="row m-0">
 						<div class="col-md-4 mb-2 mb-md-4">
 							<div class="form-group">
@@ -44,27 +42,16 @@
 								<input
 									type="text"
 									placeholder="Wpisz numer faktury"
-									formControlName="nr"
+									[formField]="invoiceForm.nr"
 									class="form-control"
 									id="nr"
-									maxlength="20"
-									[class.is-invalid]="
-										(form.submitted && f['nr'].errors) || (errors.has('nr') && f['nr'].pristine)
-									"
+									[class.is-invalid]="nr.touched() && nr.invalid()"
 								/>
-								@if (form.submitted && f['nr'].errors) {
+								@if (nr.touched() && nr.invalid()) {
 									<div class="invalid-feedback">
-										@if (f['nr'].errors['required']) {
-											<div>Numer faktury jest wymagany</div>
+										@for (error of nr.errors(); track $index) {
+											<div>{{ error.message }}</div>
 										}
-										@if (f['nr'].errors['maxlength']) {
-											<div>Numer faktury nie może przekraczać 20 znaków</div>
-										}
-									</div>
-								}
-								@if (errors.has('nr') && f['nr'].valid && f['nr'].pristine) {
-									<div class="invalid-feedback d-block">
-										{{ errors.get('nr') }}
 									</div>
 								}
 							</div>
@@ -89,15 +76,12 @@
 									<input
 										type="text"
 										placeholder="Wpisz datę wystawienia faktury"
-										formControlName="date"
+										[formField]="invoiceForm.date"
 										class="form-control"
 										id="date"
 										ngbDatepicker
 										#d="ngbDatepicker"
-										[class.is-invalid]="
-											(form.submitted && f['date'].errors) ||
-											(errors.has('date') && f['date'].pristine)
-										"
+										[class.is-invalid]="date.touched() && date.invalid()"
 									/>
 									<button
 										type="button"
@@ -106,16 +90,11 @@
 										aria-label="Wybierz datę wystawienia faktury"
 									></button>
 								</div>
-								@if (form.submitted && f['date'].errors) {
+								@if (date.touched() && date.invalid()) {
 									<div class="invalid-feedback d-block">
-										@if (f['date'].errors['required']) {
-											<div>Data wystawienia faktury jest wymagana</div>
+										@for (error of date.errors(); track $index) {
+											<div>{{ error.message }}</div>
 										}
-									</div>
-								}
-								@if (errors.has('date') && f['date'].valid && f['date'].pristine) {
-									<div class="invalid-feedback d-block">
-										{{ errors.get('date') }}
 									</div>
 								}
 							</div>
@@ -128,15 +107,12 @@
 									<input
 										type="text"
 										placeholder="Wpisz datę realizacji faktury"
-										formControlName="completionDate"
+										[formField]="invoiceForm.completionDate"
 										class="form-control"
 										id="completionDate"
 										ngbDatepicker
 										#dr="ngbDatepicker"
-										[class.is-invalid]="
-											(form.submitted && f['completionDate'].errors) ||
-											(errors.has('completionDate') && f['completionDate'].pristine)
-										"
+										[class.is-invalid]="completionDate.touched() && completionDate.invalid()"
 									/>
 									<button
 										type="button"
@@ -145,20 +121,11 @@
 										aria-label="Wybierz datę realizacji faktury"
 									></button>
 								</div>
-								@if (form.submitted && f['completionDate'].errors) {
+								@if (completionDate.touched() && completionDate.invalid()) {
 									<div class="invalid-feedback d-block">
-										@if (f['completionDate'].errors['required']) {
-											<div>Data realizacji faktury jest wymagana</div>
+										@for (error of completionDate.errors(); track $index) {
+											<div>{{ error.message }}</div>
 										}
-									</div>
-								}
-								@if (
-									errors.has('completionDate') &&
-									f['completionDate'].valid &&
-									f['completionDate'].pristine
-								) {
-									<div class="invalid-feedback d-block">
-										{{ errors.get('completionDate') }}
 									</div>
 								}
 							</div>
@@ -170,28 +137,16 @@
 								<input
 									type="number"
 									placeholder="Wpisz cenę brutto faktury"
-									formControlName="price"
+									[formField]="invoiceForm.price"
 									class="form-control"
 									id="price"
-									maxlength="20"
-									[class.is-invalid]="
-										(form.submitted && f['price'].errors) ||
-										(errors.has('price') && f['price'].pristine)
-									"
+									[class.is-invalid]="price.touched() && price.invalid()"
 								/>
-								@if (form.submitted && f['price'].errors) {
+								@if (price.touched() && price.invalid()) {
 									<div class="invalid-feedback">
-										@if (f['price'].errors['required']) {
-											<div>Cena brutto faktury jest wymagana</div>
+										@for (error of price.errors(); track $index) {
+											<div>{{ error.message }}</div>
 										}
-										@if (f['price'].errors['min']) {
-											<div>Cena brutto faktury nie może być liczbą ujemną</div>
-										}
-									</div>
-								}
-								@if (errors.has('price') && f['price'].valid && f['price'].pristine) {
-									<div class="invalid-feedback d-block">
-										{{ errors.get('price') }}
 									</div>
 								}
 							</div>
@@ -199,17 +154,24 @@
 					</div>
 
 					<hr />
-					<app-invoice-party heading="Sprzedawca" party="sprzedawcy" prefix="seller" [errors]="errors" />
+					<app-invoice-party
+						heading="Sprzedawca"
+						party="sprzedawcy"
+						prefix="seller"
+						[fields]="invoiceForm.seller"
+					/>
 
 					<hr />
-					<app-invoice-party heading="Kupiec" party="kupca" prefix="buyer" [errors]="errors" />
+					<app-invoice-party heading="Kupiec" party="kupca" prefix="buyer" [fields]="invoiceForm.buyer" />
 
 					<hr />
-					<app-invoice-goods [ingredients]="names" [units]="units" [errors]="errors" />
+					<app-invoice-goods [goods]="invoiceForm.goods" [ingredients]="names" [units]="units" />
 
 					<div class="form-group">
 						<div class="d-flex justify-content-center align-items-center">
-							<button class="btn btn-outline-grey" [disabled]="saving">Zapisz</button>
+							<button type="submit" class="btn btn-outline-grey" [disabled]="invoiceForm().submitting()">
+								Zapisz
+							</button>
 						</div>
 					</div>
 
@@ -219,15 +181,11 @@
 						</div>
 					}
 
-					@for (key of generalErrorKeys; track key) {
-						@if (errors.has(key)) {
-							<div class="invalid-feedback d-block text-center">
-								{{ errors.get(key) }}
-							</div>
-						}
+					@for (error of invoiceForm().errors(); track error.message) {
+						<div class="invalid-feedback d-block text-center">{{ error.message }}</div>
 					}
 
-					@if ((form.submitted && form.invalid) || errors.size > 0) {
+					@if (invoiceForm().touched() && invoiceForm().invalid()) {
 						<div class="invalid-feedback d-block">
 							<div class="d-flex justify-content-center align-items-center">Formularz zawiera błędy</div>
 						</div>
