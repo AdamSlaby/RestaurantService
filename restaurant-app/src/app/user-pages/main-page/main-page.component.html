@@ -1,14 +1,14 @@
 @let bestDishes = store.bestDishes();
 <app-header />
-<section class="container-fluid" style="background-image: url('assets/background.jpg')">
+<section class="container-fluid bg-texture">
 	<app-topic-image [urlImage]="welcomeImg" [minHeight]="700" content="Witaj w naszej kuchni" />
 	<div class="row my-5">
 		<div class="col-12 col-lg-4 offset-lg-2 my-5">
 			<img class="img-fluid px-0 d-flex mx-auto" src="assets/food.jpg" alt="" />
 		</div>
 		<div class="col-lg-4 my-5">
-			<h2 class="text-center" style="font-family: 'Kaushan Script', cursive">Restaurant</h2>
-			<p class="px-5 mt-3" style="text-align: center">
+			<h2 class="text-center script-title">Restaurant</h2>
+			<p class="px-5 mt-3 text-center">
 				Jesteśmy młodym, zdolnym, dynamicznym zespołem kucharzy, którzy pewnego dnia zamarzyli o posiadaniu
 				własnej restauracji. Dzięki ciężkiej pracy i odrobinie szczęścia udało nam się zrealizować nasze
 				marzenia. Każdy kolejny dzień poświęcamy na polepszanie naszych dań, by wciąż zaskakiwać nowym
@@ -27,9 +27,7 @@
 	<app-topic-image [urlImage]="menuImg" [minHeight]="500" content="Najlepsze dania" />
 	<div class="row">
 		<div class="col-lg-6 mt-5 mb-2">
-			<h2 class="text-center" style="font-family: 'Kaushan Script', cursive">
-				Najciekawsze pozycje w naszym menu
-			</h2>
+			<h2 class="text-center script-title">Najciekawsze pozycje w naszym menu</h2>
 			<div class="mt-4">
 				<app-dish-list [dishes]="bestDishes" [showBest]="false" />
 			</div>
@@ -39,26 +37,17 @@
 		</div>
 	</div>
 	<div class="row mb-5">
-		<a [routerLink]="['/menu']" fragment="soup" class="btn btn-grey w-auto d-flex mx-auto" style="font-size: 18px"
-			>Zobacz menu</a
-		>
+		<a [routerLink]="['/menu']" fragment="soup" class="btn btn-grey fs-md w-auto d-flex mx-auto">Zobacz menu</a>
 	</div>
 	<app-topic-image [urlImage]="tableImg" [minHeight]="500" content="Zamówienia" />
 	<div class="row my-5">
-		<h1 class="text-center" style="font-family: 'Kaushan Script', cursive">Odwiedź nas już dzisiaj</h1>
-		<h5 class="text-center mb-5" style="font-family: 'Kaushan Script', cursive">
-			Restauracja czynna 7 dni w tygodniu
-		</h5>
+		<h1 class="text-center script-title">Odwiedź nas już dzisiaj</h1>
+		<h5 class="text-center mb-5 script-title">Restauracja czynna 7 dni w tygodniu</h5>
 		<div class="w-auto mx-auto mb-5">
-			<a
-				routerLink="/reservation"
-				class="btn btn-grey d-inline-block me-5 text-uppercase p-3"
-				style="font-size: 18px"
+			<a routerLink="/reservation" class="btn btn-grey fs-md d-inline-block me-5 text-uppercase p-3"
 				>Zarezerwuj stolik</a
 			>
-			<a routerLink="/order" class="btn btn-grey d-inline-block text-uppercase p-3" style="font-size: 18px"
-				>Zamów online</a
-			>
+			<a routerLink="/order" class="btn btn-grey fs-md d-inline-block text-uppercase p-3">Zamów online</a>
 		</div>
 	</div>
 </section>
