@@ -12,11 +12,10 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import pl.restaurant.orderservice.api.request.KeycloakResponse;
 import pl.restaurant.orderservice.api.request.OrderFilters;
 import pl.restaurant.orderservice.api.response.ActiveOrder;
 import pl.restaurant.orderservice.api.response.OrderShortInfo;
-import pl.restaurant.orderservice.business.service.authentication.LoginService;
+import pl.restaurant.orderservice.business.service.client.keycloak.KeycloakClient;
 import pl.restaurant.orderservice.business.service.client.MenuServiceClient;
 import pl.restaurant.orderservice.business.service.order.OnlineOrderServiceImpl;
 import pl.restaurant.orderservice.business.service.order.RestaurantOrderService;
@@ -88,7 +87,7 @@ public class OrderTimesTest extends PostgresTest {
     private MenuServiceClient menuClient;
 
     @MockitoBean
-    private LoginService loginService;
+    private KeycloakClient keycloakClient;
 
     @AfterEach
     void clear() {
@@ -140,7 +139,7 @@ public class OrderTimesTest extends PostgresTest {
 
     @Test
     void anUnpaidOrderIsRolledBackExactlyWhenItsDeadlinePassesAlsoWhenTheClocksGoBack() {
-        when(loginService.login()).thenReturn(new KeycloakResponse("access", "refresh", "300", "1800", "Bearer"));
+        when(keycloakClient.accessToken()).thenReturn("access");
         OnlineOrderEntity order = onlineOrderRepo.save(unpaidOnlineOrder(Instant.parse("2026-10-25T00:45:00Z"),
                 Instant.parse("2026-10-25T01:15:00Z")));
         onlineOrderMealRepo.save(OnlineOrderMealEntity.builder().id(new OrderMealId(order.getOrderId(), 1)).order(order)

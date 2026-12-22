@@ -22,7 +22,7 @@ import pl.restaurant.orderservice.business.exception.InvalidOrderException;
 import pl.restaurant.orderservice.business.exception.OrderNotFoundException;
 import pl.restaurant.orderservice.business.exception.RestaurantNotFoundException;
 import pl.restaurant.orderservice.business.model.MealAmount;
-import pl.restaurant.orderservice.business.service.authentication.LoginService;
+import pl.restaurant.orderservice.business.service.client.keycloak.KeycloakClient;
 import pl.restaurant.orderservice.business.service.client.MenuServiceClient;
 import pl.restaurant.orderservice.business.service.client.RestaurantServiceClient;
 import pl.restaurant.orderservice.business.service.statistic.Time;
@@ -59,7 +59,7 @@ public class OnlineOrderServiceImpl implements OnlineOrderService {
     private RestaurantServiceClient restaurantClient;
     private RabbitTemplate rabbitTemplate;
     private ApplicationContext applicationContext;
-    private LoginService loginService;
+    private KeycloakClient keycloakClient;
     private BusinessTime businessTime;
 
     @Override
@@ -115,10 +115,9 @@ public class OnlineOrderServiceImpl implements OnlineOrderService {
     public Long reserveOrder(OnlineOrder onlineOrder) {
         if (!restaurantClient.isRestaurantExist(onlineOrder.getRestaurantId()))
             throw new RestaurantNotFoundException();
-        KeycloakResponse response = loginService.login();
+        String token = keycloakClient.accessToken();
         String error = menuClient.validateOrders(onlineOrder.getRestaurantId(), onlineOrder.getOrders(),
-                BEARER_TOKEN + response.getAccess_token());
-        loginService.logout(response.getRefresh_token());
+                BEARER_TOKEN + token);
         if (error != null)
             throw new InvalidOrderException(error);
         return getOnlineOrderServiceProxy().saveOrder(onlineOrder);
@@ -146,10 +145,9 @@ public class OnlineOrderServiceImpl implements OnlineOrderService {
             }
             return onlineOrderEntity.getOrderId();
         } catch (Exception ex) {
-            KeycloakResponse response = loginService.login();
+            String token = keycloakClient.accessToken();
             menuClient.rollbackOrderSupplies(onlineOrder.getRestaurantId(), onlineOrder.getOrders(),
-                    BEARER_TOKEN + response.getAccess_token());
-            loginService.logout(response.getRefresh_token());
+                    BEARER_TOKEN + token);
             throw ex;
         }
     }
@@ -164,10 +162,9 @@ public class OnlineOrderServiceImpl implements OnlineOrderService {
         List<Order> orders = order.getMeals().stream()
                 .map(OnlineOrderMapper::mapDataToOrder)
                 .collect(Collectors.toList());
-        KeycloakResponse response = loginService.login();
+        String token = keycloakClient.accessToken();
         menuClient.rollbackOrderSupplies(order.getRestaurantId(), orders,
-                BEARER_TOKEN + response.getAccess_token());
-        loginService.logout(response.getRefresh_token());
+                BEARER_TOKEN + token);
         deleteOrder(order);
     }
 

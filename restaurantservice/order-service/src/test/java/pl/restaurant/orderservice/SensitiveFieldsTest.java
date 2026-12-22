@@ -8,7 +8,6 @@ import pl.restaurant.logging.PayloadLoggingPolicy;
 import pl.restaurant.logging.check.SensitiveFieldsCheck;
 import pl.restaurant.logging.masking.PayloadMasker;
 import pl.restaurant.orderservice.api.request.Address;
-import pl.restaurant.orderservice.api.request.KeycloakResponse;
 import pl.restaurant.orderservice.api.request.OnlineOrder;
 import pl.restaurant.orderservice.api.request.payu.PayuAuthResponse;
 import pl.restaurant.orderservice.api.response.RestaurantShortInfo;
@@ -34,7 +33,6 @@ class SensitiveFieldsTest extends PostgresTest {
         SensitiveFieldsCheck.inPackages("pl.restaurant.orderservice.api.request", "pl.restaurant.orderservice.api.response",
                         "pl.restaurant.orderservice.business.service.client")
                 .allowing(RestaurantShortInfo.class, "city", "street")
-                .allowing(KeycloakResponse.class, "token_type")
                 .allowing(PayuAuthResponse.class, "token_type")
                 .assertMaskedBy(policy);
     }

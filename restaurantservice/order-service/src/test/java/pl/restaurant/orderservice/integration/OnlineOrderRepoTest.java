@@ -19,7 +19,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.web.client.RestTemplate;
 
 import jakarta.persistence.GeneratedValue;
 import pl.restaurant.orderservice.api.response.OrderShortInfo;
@@ -36,8 +35,6 @@ public class OnlineOrderRepoTest extends PostgresTest {
     @Autowired
     private OnlineOrderRepo orderRepo;
 
-    @MockitoBean
-    private RestTemplate restTemplate;
 
     private long orderId;
 

@@ -50,11 +50,5 @@ app:
     order-service-url: ${ORDER_SERVICE_PUBLIC_URL:http://localhost:9992}
     frontend-url: ${FRONTEND_URL:http://localhost:4200/order}
   keycloak:
-    login:
-      url: ${KEYCLOAK_URL:http://localhost:8080/}realms/restaurant/protocol/openid-connect/token
-    logout:
-      url: ${KEYCLOAK_URL:http://localhost:8080/}realms/restaurant/protocol/openid-connect/logout
-    grant-type: password
+    server-url: ${KEYCLOAK_URL:http://localhost:8080/}
     client-secret: ${ORDER_KEYCLOAK_CLIENT_SECRET}
-    username: ${ORDER_KEYCLOAK_USERNAME:computer}
-    password: ${ORDER_KEYCLOAK_PASSWORD}

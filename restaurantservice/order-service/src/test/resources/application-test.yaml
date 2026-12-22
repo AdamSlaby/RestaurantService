@@ -48,15 +48,9 @@ app:
     order-service-url: http://localhost:9992
     frontend-url: http://localhost:4200/order
   keycloak:
-    login:
-      url: http://localhost:8080/realms/restaurant/protocol/openid-connect/token
-    logout:
-      url: http://localhost:8080/realms/restaurant/protocol/openid-connect/logout
-    grant-type: password
+    server-url: http://localhost:8080/
     client-id: order-service
     client-secret: test
-    username: computer
-    password: test
 
 logging:
   structured:

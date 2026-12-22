@@ -8,16 +8,14 @@ import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabas
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.web.client.RestTemplate;
 import pl.restaurant.orderservice.api.mapper.RestaurantOrderMapper;
-import pl.restaurant.orderservice.api.request.KeycloakResponse;
 import pl.restaurant.orderservice.api.request.Order;
 import pl.restaurant.orderservice.api.request.RestaurantOrder;
 import pl.restaurant.orderservice.business.exception.CannotUpdateOrderException;
 import pl.restaurant.orderservice.business.exception.InvalidOrderException;
 import pl.restaurant.orderservice.business.exception.OrderNotFoundException;
 import pl.restaurant.orderservice.business.exception.TableNotFoundException;
-import pl.restaurant.orderservice.business.service.authentication.LoginService;
+import pl.restaurant.orderservice.business.service.client.keycloak.KeycloakClient;
 import pl.restaurant.orderservice.business.service.client.MenuServiceClient;
 import pl.restaurant.orderservice.business.service.client.RestaurantServiceClient;
 import pl.restaurant.orderservice.business.service.order.RestaurantOrderService;
@@ -56,14 +54,12 @@ public class RestaurantOrderServiceTest extends PostgresTest {
     @Autowired
     private RestaurantOrderMealRepo restaurantOrderMealRepo;
 
-    @MockitoBean
-    private RestTemplate restTemplate;
 
     @MockitoBean
     private RestaurantServiceClient restaurantService;
 
     @MockitoBean
-    private LoginService loginService;
+    private KeycloakClient keycloakClient;
 
     @MockitoBean
     private MenuServiceClient menuService;
@@ -84,7 +80,7 @@ public class RestaurantOrderServiceTest extends PostgresTest {
         RestaurantOrder order = getRestaurantOrder();
         //when
         when(restaurantService.isRestaurantTableExists(any(Long.class), any(Long.class))).thenReturn(true);
-        when(loginService.login()).thenReturn(new KeycloakResponse());
+        when(keycloakClient.accessToken()).thenReturn("access");
         when(menuService.validateOrders(any(Long.class), any(), any())).thenReturn(null);
         service.addRestaurantOrder(order);
         List<RestaurantOrderEntity> all = orderRepo.getActiveOrders(1L);
@@ -104,7 +100,7 @@ public class RestaurantOrderServiceTest extends PostgresTest {
         RestaurantOrder order = getRestaurantOrder();
         //when
         when(restaurantService.isRestaurantTableExists(any(Long.class), any(Long.class))).thenReturn(false);
-        when(loginService.login()).thenReturn(new KeycloakResponse());
+        when(keycloakClient.accessToken()).thenReturn("access");
         when(menuService.validateOrders(any(Long.class), any(), any())).thenReturn(null);
         //then
         assertThrows(TableNotFoundException.class, () -> service.addRestaurantOrder(order));
@@ -116,7 +112,7 @@ public class RestaurantOrderServiceTest extends PostgresTest {
         RestaurantOrder order = getRestaurantOrder();
         //when
         when(restaurantService.isRestaurantTableExists(any(Long.class), any(Long.class))).thenReturn(true);
-        when(loginService.login()).thenReturn(new KeycloakResponse());
+        when(keycloakClient.accessToken()).thenReturn("access");
         when(menuService.validateOrders(any(Long.class), any(), any())).thenReturn("Validaton failed");
         //then
         assertThrows(InvalidOrderException.class, () -> service.addRestaurantOrder(order));
@@ -131,7 +127,7 @@ public class RestaurantOrderServiceTest extends PostgresTest {
         BigDecimal newPrice = BigDecimal.valueOf(40);
         order.setPrice(newPrice);
         //when
-        when(loginService.login()).thenReturn(new KeycloakResponse());
+        when(keycloakClient.accessToken()).thenReturn("access");
         when(menuService.validateOrders(any(Long.class), any(), any())).thenReturn(null);
         service.updateOrder(orderId, order);
         List<RestaurantOrderEntity> all = orderRepo.getActiveOrders(1L);
@@ -151,7 +147,7 @@ public class RestaurantOrderServiceTest extends PostgresTest {
         BigDecimal newPrice = BigDecimal.valueOf(40);
         order.setPrice(newPrice);
         //when
-        when(loginService.login()).thenReturn(new KeycloakResponse());
+        when(keycloakClient.accessToken()).thenReturn("access");
         when(menuService.validateOrders(any(Long.class), any(), any())).thenReturn(null);
         //then
         assertThrows(OrderNotFoundException.class, () -> service.updateOrder(-1L, order));
@@ -168,7 +164,7 @@ public class RestaurantOrderServiceTest extends PostgresTest {
         BigDecimal newPrice = BigDecimal.valueOf(40);
         order.setPrice(newPrice);
         //when
-        when(loginService.login()).thenReturn(new KeycloakResponse());
+        when(keycloakClient.accessToken()).thenReturn("access");
         when(menuService.validateOrders(any(Long.class), any(), any())).thenReturn(null);
         //then
         assertThrows(CannotUpdateOrderException.class, () -> service.updateOrder(orderId, order));
@@ -183,7 +179,7 @@ public class RestaurantOrderServiceTest extends PostgresTest {
         BigDecimal newPrice = BigDecimal.valueOf(40);
         order.setPrice(newPrice);
         //when
-        when(loginService.login()).thenReturn(new KeycloakResponse());
+        when(keycloakClient.accessToken()).thenReturn("access");
         when(menuService.validateOrders(any(Long.class), any(), any())).thenReturn("Validation failure");
         //then
         assertThrows(InvalidOrderException.class, () -> service.updateOrder(orderId, order));

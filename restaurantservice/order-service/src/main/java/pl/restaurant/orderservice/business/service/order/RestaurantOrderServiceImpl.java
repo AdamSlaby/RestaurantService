@@ -18,7 +18,7 @@ import pl.restaurant.orderservice.business.exception.InvalidOrderException;
 import pl.restaurant.orderservice.business.exception.OrderNotFoundException;
 import pl.restaurant.orderservice.business.exception.TableNotFoundException;
 import pl.restaurant.orderservice.business.model.MealAmount;
-import pl.restaurant.orderservice.business.service.authentication.LoginService;
+import pl.restaurant.orderservice.business.service.client.keycloak.KeycloakClient;
 import pl.restaurant.orderservice.business.service.client.MenuServiceClient;
 import pl.restaurant.orderservice.business.service.client.RestaurantServiceClient;
 import pl.restaurant.orderservice.business.service.statistic.Time;
@@ -45,7 +45,7 @@ public class RestaurantOrderServiceImpl implements RestaurantOrderService {
     private MenuServiceClient menuClient;
     private RestaurantServiceClient restaurantClient;
     private ApplicationContext applicationContext;
-    private LoginService loginService;
+    private KeycloakClient keycloakClient;
     private BusinessTime businessTime;
 
     @Override
@@ -85,10 +85,9 @@ public class RestaurantOrderServiceImpl implements RestaurantOrderService {
     public void addRestaurantOrder(RestaurantOrder restaurantOrder) {
         if (!restaurantClient.isRestaurantTableExists(restaurantOrder.getRestaurantId(), restaurantOrder.getTableId()))
             throw new TableNotFoundException();
-        KeycloakResponse response = loginService.login();
+        String token = keycloakClient.accessToken();
         String error = menuClient.validateOrders(restaurantOrder.getRestaurantId(), restaurantOrder.getOrders(),
-                BEARER_TOKEN + response.getAccess_token());
-        loginService.logout(response.getRefresh_token());
+                BEARER_TOKEN + token);
         if (error != null)
             throw new InvalidOrderException(error);
         getRestaurantOrderServiceProxy().saveOrder(restaurantOrder);
@@ -109,10 +108,9 @@ public class RestaurantOrderServiceImpl implements RestaurantOrderService {
                 .orElseThrow(OrderNotFoundException::new);
         if (restaurantOrderEntity.getDeliveryDate() != null)
             throw new CannotUpdateOrderException();
-        KeycloakResponse response = loginService.login();
+        String token = keycloakClient.accessToken();
         String error = menuClient.validateOrders(order.getRestaurantId(), order.getOrders(),
-                BEARER_TOKEN + response.getAccess_token());
-        loginService.logout(response.getRefresh_token());
+                BEARER_TOKEN + token);
         if (error != null)
             throw new InvalidOrderException(error);
         getRestaurantOrderServiceProxy().updateOrder(restaurantOrderEntity, order);

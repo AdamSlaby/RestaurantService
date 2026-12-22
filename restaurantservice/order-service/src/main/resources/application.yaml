@@ -53,5 +53,8 @@ app:
       - cancel_url
   keycloak:
     client-id: order-service
+    realm: restaurant
+    token-path: /realms/{realm}/protocol/openid-connect/token
+    renew-before: 60s
   time:
     zone: Europe/Warsaw

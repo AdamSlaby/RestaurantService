@@ -33,10 +33,11 @@ docker compose up -d
 Once after the first restore, in the Keycloak admin console (http://localhost:8080):
 
 1. Clients → `employee-service` → Client scopes → Add client scope → `kc-admin-api`, as Default. Since Keycloak 26 the admin API accepts only tokens with this scope's audience, and `employee-service` reads users and roles through it.
-2. Copy the client secret of `employee-service` into `EMPLOYEE_KEYCLOAK_CLIENT_SECRET`. `order-service` is a public client and has no secret: Keycloak ignores the value it sends, but `ORDER_KEYCLOAK_CLIENT_SECRET` must not be empty, so put any placeholder there (for example `none`).
-3. If the passwords of the realm users `admin` and `computer` (the ones in `EMPLOYEE_KEYCLOAK_USERNAME` and `ORDER_KEYCLOAK_USERNAME`) are unknown, set new ones and put them into `.env`.
+2. Copy the client secret of `employee-service` into `EMPLOYEE_KEYCLOAK_CLIENT_SECRET`.
+3. `order-service` signs in to `menu-service` and `supply-service` with its own service account (client credentials). Run `dev/keycloak-order-service-account.sh` once with `KC_ADMIN_USER` and `KC_ADMIN_PASSWORD` set to a Keycloak admin (for example the temporary admin below): it makes the `order-service` client confidential with a service account, gives that account the `computer` role of `menu-service` and `supply-service`, switches off the client's password and browser logins and deletes the user `computer`, which nothing uses any more. Then copy the secret from Clients → `order-service` → Credentials into `ORDER_KEYCLOAK_CLIENT_SECRET`.
+4. If the password of the realm user `admin` (the one in `EMPLOYEE_KEYCLOAK_USERNAME`) is unknown, set a new one and put it into `.env`.
 
-A backup taken afterwards keeps the client scope and the new passwords, so a later restore from it needs only step 2.
+A backup taken afterwards keeps the client scope, the service account and the new password, so a later restore from it needs only the two secrets of steps 2 and 3.
 
 If the admin console password is lost, create a temporary admin with a password from an environment variable:
 

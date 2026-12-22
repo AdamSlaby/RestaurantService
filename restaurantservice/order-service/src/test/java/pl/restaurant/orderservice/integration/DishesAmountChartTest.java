@@ -7,7 +7,6 @@ import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabas
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.web.client.RestTemplate;
 import pl.restaurant.orderservice.api.response.chart.ChartData;
 import pl.restaurant.orderservice.data.entity.AddressEntity;
 import pl.restaurant.orderservice.data.entity.OnlineOrderEntity;
@@ -42,8 +41,6 @@ class DishesAmountChartTest extends PostgresTest {
     private OnlineOrderRepo onlineOrderRepo;
     @Autowired
     private RestaurantOrderRepo restaurantOrderRepo;
-    @MockitoBean
-    private RestTemplate restTemplate;
 
     @BeforeEach
     void fillDatabase() {
