@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FieldTree, FormField } from '@angular/forms/signals';
 
@@ -16,7 +16,6 @@ import { EmployeeDraft } from '../employee-info/employee-info.store';
 	selector: 'app-employee-job',
 	templateUrl: './employee-job.component.html',
 	styleUrls: ['./employee-job.component.scss'],
-	changeDetection: ChangeDetectionStrategy.Eager,
 	imports: [
 		FieldErrorsComponent,
 		CalendarToggleComponent,

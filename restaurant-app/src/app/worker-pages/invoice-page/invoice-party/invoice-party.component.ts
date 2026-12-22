@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { FieldTree, FormField } from '@angular/forms/signals';
 
 import { FieldErrorsComponent } from '../../../shared/field-errors/field-errors.component';
@@ -9,7 +9,6 @@ import { InvoiceParty } from '../invoice-form/invoice-form.store';
 	selector: 'app-invoice-party',
 	templateUrl: './invoice-party.component.html',
 	styleUrls: ['./invoice-party.component.scss'],
-	changeDetection: ChangeDetectionStrategy.Eager,
 	imports: [FieldErrorsComponent, FormField],
 })
 export class InvoicePartyComponent {

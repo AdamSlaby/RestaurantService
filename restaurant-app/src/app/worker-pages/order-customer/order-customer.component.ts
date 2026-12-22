@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { FieldTree, FormField } from '@angular/forms/signals';
 
 import { FieldErrorsComponent } from '../../shared/field-errors/field-errors.component';
@@ -9,7 +9,6 @@ import { OnlineOrderDraft } from '../order-info/order-info.store';
 	selector: 'app-order-customer',
 	templateUrl: './order-customer.component.html',
 	styleUrls: ['./order-customer.component.scss'],
-	changeDetection: ChangeDetectionStrategy.Eager,
 	imports: [FieldErrorsComponent, FormField],
 })
 export class OrderCustomerComponent {

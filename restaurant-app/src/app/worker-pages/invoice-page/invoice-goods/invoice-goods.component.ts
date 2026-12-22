@@ -1,5 +1,5 @@
 import { KeyValuePipe } from '@angular/common';
-import { Component, ChangeDetectionStrategy, effect, input, untracked } from '@angular/core';
+import { Component, effect, input, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FieldTree, FormField } from '@angular/forms/signals';
 
@@ -41,7 +41,6 @@ interface TaxBasis {
 	selector: 'app-invoice-goods',
 	templateUrl: './invoice-goods.component.html',
 	styleUrls: ['./invoice-goods.component.scss'],
-	changeDetection: ChangeDetectionStrategy.Eager,
 	imports: [
 		FieldErrorsComponent,
 		FaIconComponent,

@@ -1,5 +1,5 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, ChangeDetectionStrategy, inject, input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { FieldTree } from '@angular/forms/signals';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -16,7 +16,6 @@ import { dishCheckOf, OrderInfoStore } from '../order-info/order-info.store';
 	selector: 'app-order-dishes',
 	templateUrl: './order-dishes.component.html',
 	styleUrls: ['./order-dishes.component.scss'],
-	changeDetection: ChangeDetectionStrategy.Eager,
 	imports: [FieldErrorsComponent, FaIconComponent, NgbTooltip, CurrencyPipe],
 })
 export class OrderDishesComponent {
