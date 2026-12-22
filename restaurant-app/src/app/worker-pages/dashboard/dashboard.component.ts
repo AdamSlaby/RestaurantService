@@ -1,5 +1,5 @@
 import { CurrencyPipe } from '@angular/common';
-import { AfterViewInit, Component, OnDestroy, inject, signal, TemplateRef } from '@angular/core';
+import { AfterViewInit, Component, computed, inject, OnDestroy, signal, TemplateRef } from '@angular/core';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import {
@@ -40,6 +40,7 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
 	private observer?: ResizeObserver;
 	/** The order picked for the completion dialog. */
 	protected readonly chosenOrder = signal<ActiveOrder | null>(null);
+	protected readonly completeQuestion = computed(() => `Czy zrealizować zamówienie ${this.chosenOrder()?.id ?? ''}?`);
 	/** The chart's size; its width follows the chart's box. */
 	protected readonly view = signal<[number, number]>([0, 400]);
 

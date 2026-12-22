@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, effect, inject, linkedSignal, TemplateRef, untracked } from '@angular/core';
+import { Component, computed, effect, inject, linkedSignal, signal, TemplateRef, untracked } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -37,7 +37,10 @@ export class ReservationsComponent {
 	private faPenToSquare = faPenToSquare;
 	protected faSearch = faSearch;
 	protected now = new Date();
-	protected reservationToRemove: number | null = null;
+	protected readonly reservationToRemove = signal<number | null>(null);
+	protected readonly removeQuestion = computed(
+		() => `Czy chcesz usunąć rezerwację o identyfikatorze ${this.reservationToRemove() ?? ''}?`,
+	);
 	protected readonly numberOf = numberOf;
 	/** The chosen day as the store holds it; a day typed or picked goes to the store at once. */
 	protected readonly day = form(linkedSignal<Date | null>(() => this.store.day()));
@@ -53,16 +56,16 @@ export class ReservationsComponent {
 	}
 
 	protected openRemoveReservationModal(id: number, modal: TemplateRef<unknown>): void {
-		this.reservationToRemove = id;
+		this.reservationToRemove.set(id);
 		this.store.clearRemovalError();
 		this.open(modal, 'modal-basic-title');
 	}
 
 	protected async removeReservation(modal: NgbActiveModal): Promise<void> {
-		const id = this.reservationToRemove;
+		const id = this.reservationToRemove();
 
 		if (id !== null && (await this.store.remove(id))) {
-			this.reservationToRemove = null;
+			this.reservationToRemove.set(null);
 			modal.close();
 		}
 	}

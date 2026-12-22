@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, signal, TemplateRef, viewChildren } from '@angular/core';
+import { Component, computed, inject, signal, TemplateRef, viewChildren } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -64,7 +64,10 @@ export class NewsPageComponent {
 	private readonly filterDraft = signal<NewsFilterDraft>(NO_FILTERS);
 	/** The filters as typed, applied by Szukaj. */
 	protected readonly filters = form(this.filterDraft);
-	protected selectedNewsId = -1;
+	protected readonly selectedNewsId = signal(-1);
+	protected readonly removeQuestion = computed(
+		() => `Czy usunąć wiadomość o identyfikatorze ${this.selectedNewsId()}?`,
+	);
 	protected showNewsDetails = false;
 
 	protected filterNews(): void {
@@ -85,7 +88,7 @@ export class NewsPageComponent {
 	}
 
 	protected editNews(id: number): void {
-		this.selectedNewsId = id;
+		this.selectedNewsId.set(id);
 		this.showNewsDetails = true;
 		setTimeout(() => {
 			HtmlUtility.scrollIntoView('newsForm');
@@ -93,19 +96,19 @@ export class NewsPageComponent {
 	}
 
 	protected async removeNews(modal: NgbActiveModal): Promise<void> {
-		if (await this.store.remove(this.selectedNewsId)) {
+		if (await this.store.remove(this.selectedNewsId())) {
 			modal.close();
 		}
 	}
 
 	protected openRemoveModal(id: number, removeNewsForm: TemplateRef<unknown>): void {
-		this.selectedNewsId = id;
+		this.selectedNewsId.set(id);
 		this.store.clearRemoveError();
 		this.open(removeNewsForm);
 	}
 
 	protected createNews(): void {
-		this.selectedNewsId = -1;
+		this.selectedNewsId.set(-1);
 		this.showNewsDetails = true;
 		setTimeout(() => {
 			HtmlUtility.scrollIntoView('newsForm');

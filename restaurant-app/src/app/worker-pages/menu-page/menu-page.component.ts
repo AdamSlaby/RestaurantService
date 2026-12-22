@@ -1,5 +1,5 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, inject, signal, viewChildren, TemplateRef } from '@angular/core';
+import { Component, computed, inject, signal, TemplateRef, viewChildren } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { form, FormField } from '@angular/forms/signals';
 
@@ -58,7 +58,10 @@ export class MenuPageComponent {
 	private readonly filterDraft = signal<MealFilterDraft>(NO_FILTERS);
 	/** The filters as typed, applied by Szukaj. */
 	protected readonly filters = form(this.filterDraft);
-	protected selectedMealId = -1;
+	protected readonly selectedMealId = signal(-1);
+	protected readonly removeQuestion = computed(
+		() => `Czy usunąć posiłek o identyfikatorze ${this.selectedMealId()}?`,
+	);
 	protected typeName = '';
 	protected readonly textOf = textOf;
 	protected chosenMealId = -1;
@@ -104,13 +107,13 @@ export class MenuPageComponent {
 	}
 
 	protected async removeMeal(modal: NgbActiveModal): Promise<void> {
-		if (await this.store.remove(this.selectedMealId)) {
+		if (await this.store.remove(this.selectedMealId())) {
 			modal.close();
 		}
 	}
 
 	protected openRemoveModal(id: number, removeMealForm: TemplateRef<unknown>): void {
-		this.selectedMealId = id;
+		this.selectedMealId.set(id);
 		this.store.clearRemoveError();
 		this.open(removeMealForm);
 	}

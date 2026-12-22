@@ -1,4 +1,4 @@
-import { Component, inject, linkedSignal, signal, TemplateRef, viewChildren } from '@angular/core';
+import { Component, computed, inject, linkedSignal, signal, TemplateRef, viewChildren } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { form, FormField } from '@angular/forms/signals';
 
@@ -52,7 +52,10 @@ export class EmployeesPageComponent {
 	protected faPenToSquare = faPenToSquare;
 	protected faXmark = faXmark;
 	protected faUserPlus = faUserPlus;
-	protected selectedEmployeeId = -1;
+	protected readonly selectedEmployeeId = signal(-1);
+	protected readonly dismissQuestion = computed(
+		() => `Czy zwolnić pracownika o identyfikatorze ${this.selectedEmployeeId()}?`,
+	);
 	/** Whether the details panel is open; it closes when another restaurant is chosen. */
 	protected readonly showEmployeeDetails = linkedSignal({
 		source: inject(SessionStore).chosenRestaurant,
@@ -64,14 +67,14 @@ export class EmployeesPageComponent {
 
 	protected editEmployee(id: number): void {
 		this.showEmployeeDetails.set(true);
-		this.selectedEmployeeId = id;
+		this.selectedEmployeeId.set(id);
 		setTimeout(() => {
 			HtmlUtility.scrollIntoView('employeeInfo');
 		}, 1);
 	}
 
 	protected openDismissModal(id: number, dismissEmployeeForm: TemplateRef<unknown>): void {
-		this.selectedEmployeeId = id;
+		this.selectedEmployeeId.set(id);
 		this.store.clearDismissError();
 		this.open(dismissEmployeeForm);
 	}
@@ -101,14 +104,14 @@ export class EmployeesPageComponent {
 
 	protected addNewEmployee(): void {
 		this.showEmployeeDetails.set(true);
-		this.selectedEmployeeId = -1;
+		this.selectedEmployeeId.set(-1);
 		setTimeout(() => {
 			HtmlUtility.scrollIntoView('employeeInfo');
 		}, 1);
 	}
 
 	protected async dismissEmployee(modal: NgbActiveModal): Promise<void> {
-		if (await this.store.dismiss(this.selectedEmployeeId)) {
+		if (await this.store.dismiss(this.selectedEmployeeId())) {
 			modal.close();
 		}
 	}

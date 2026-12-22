@@ -146,7 +146,7 @@
 		<app-employee-info
 			id="employeeInfo"
 			(closeEmployeeDetails)="closeEmployeeDetails()"
-			[employeeId]="selectedEmployeeId"
+			[employeeId]="selectedEmployeeId()"
 			[restaurants]="restaurants"
 			[workstations]="workstations"
 		/>
@@ -155,7 +155,7 @@
 
 <ng-template #dismissEmployeeForm let-modal>
 	<app-confirm-dialog
-		[question]="'Czy zwolnić pracownika o identyfikatorze ' + (selectedEmployeeId ?? '') + '?'"
+		[question]="dismissQuestion()"
 		[error]="dismissError"
 		(confirmed)="dismissEmployee(modal)"
 		(cancelled)="modal.close()"

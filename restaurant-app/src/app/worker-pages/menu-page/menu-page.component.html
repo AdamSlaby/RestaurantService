@@ -179,7 +179,7 @@
 
 <ng-template #removeMealForm let-modal>
 	<app-confirm-dialog
-		[question]="'Czy usunąć posiłek o identyfikatorze ' + (selectedMealId ?? '') + '?'"
+		[question]="removeQuestion()"
 		[error]="removeError"
 		(confirmed)="removeMeal(modal)"
 		(cancelled)="modal.close()"

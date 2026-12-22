@@ -181,7 +181,7 @@
 
 <ng-template #removeReservationModal let-modal>
 	<app-confirm-dialog
-		[question]="'Czy chcesz usunąć rezerwację o identyfikatorze ' + (reservationToRemove ?? '') + '?'"
+		[question]="removeQuestion()"
 		[error]="removalError"
 		(confirmed)="removeReservation(modal)"
 		(cancelled)="modal.close()"

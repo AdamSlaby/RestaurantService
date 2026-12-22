@@ -138,14 +138,14 @@
 			id="newsForm"
 			(closeNewsDetails)="closeNewsDetails()"
 			(saved)="store.reload()"
-			[newsId]="selectedNewsId"
+			[newsId]="selectedNewsId()"
 		/>
 	}
 </div>
 
 <ng-template #removeNewsForm let-modal>
 	<app-confirm-dialog
-		[question]="'Czy usunąć wiadomość o identyfikatorze ' + (selectedNewsId ?? '') + '?'"
+		[question]="removeQuestion()"
 		[error]="removeError"
 		(confirmed)="removeNews(modal)"
 		(cancelled)="modal.close()"
