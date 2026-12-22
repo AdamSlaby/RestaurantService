@@ -45,8 +45,8 @@ Scope: the upgrade, what it forces, and three changes the owner decided on 2026-
 | Component | Now | Stop 1 (phase A/B) | Stop 2 (phase C) | Target (phase D/E) | Notes |
 |---|---|---|---|---|---|
 | Java | 11 | 17 | 17 | 25 | Boot 4.2 supports Java 17 to 27 |
-| Spring Boot | 2.6.7 / 2.7.0 | 2.7.18 | 3.5.16 | 4.2.0 (released 2026-11-19) | The 4.0 guide requires going through the latest 3.5.x |
-| Spring Cloud | 2021.0.x | 2021.0.9 | 2025.0.3 | 2026.0.0 | 2026.0.0 is built against Boot 4.2.0 |
+| Spring Boot | 2.6.7 / 2.7.0 | 2.7.18 | 3.5.16 | 4.2.1 (patch release taken in G3; 4.2.0 released 2026-11-19) | The 4.0 guide requires going through the latest 3.5.x |
+| Spring Cloud | 2021.0.x | 2021.0.9 | 2025.0.3 | 2026.0.1 (patch release taken in G3) | 2026.0.0 is built against Boot 4.2.0 |
 | Spring Framework / Security | 5.3 / 5.6 | 5.3 / 5.8.x override | 6.2 / 6.5 | 7.1 / 7.2 | |
 | Hibernate | 5.6 | 5.6 | 6.6 | 7.4 | |
 | Jackson | 2.13 | 2.13 | 2.19 | 3.1 (`tools.jackson`) | Annotations stay in `com.fasterxml.jackson.annotation` |
