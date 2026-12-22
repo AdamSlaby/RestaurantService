@@ -26,30 +26,30 @@ ul.dots span + span {
 
 .best-dish {
 	border: 2px solid var(--grey);
-	margin-top: 40px;
-	padding-top: 5px;
-	padding-right: 5px;
-	padding-left: 5px;
-	margin-bottom: 5px;
+	margin-top: 2.5rem;
+	padding-top: 0.3125rem;
+	padding-right: 0.3125rem;
+	padding-left: 0.3125rem;
+	margin-bottom: 0.3125rem;
 }
 
 .recommend-text {
 	position: absolute;
-	left: -2px;
-	top: -29px;
+	left: -0.125rem;
+	top: -1.8125rem;
 	background-color: var(--grey);
 	z-index: 100;
-	font-size: 13px;
+	font-size: 0.8125rem;
 }
 
 .padding {
-	padding-top: 48px !important;
-	padding-bottom: 48px !important;
+	padding-top: 3rem !important;
+	padding-bottom: 3rem !important;
 }
 
 @media only screen and (width <= 1200px) {
 	.padding {
-		padding-top: 24px !important;
-		padding-bottom: 24px !important;
+		padding-top: 1.5rem !important;
+		padding-bottom: 1.5rem !important;
 	}
 }
