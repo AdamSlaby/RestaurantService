@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 
 import { publicRequest } from '../interceptor/public-request';
 import { Dish } from '../model/dish/dish';
@@ -10,6 +10,7 @@ import { MealMenu } from '../model/meal/meal-menu';
 import { MealShortView } from '../model/meal/meal-short-view';
 import { MenuViewReply } from '../model/menu-view';
 import { API_URL } from './api-url';
+import { SEASON_WIRE } from './wire-names';
 
 @Service()
 export class MenuService {
@@ -31,7 +32,9 @@ export class MenuService {
 	}
 
 	public getAllMenus(): Observable<MenuViewReply[]> {
-		return this.http.get<MenuViewReply[]>(this.GET_ALL_MENUS);
+		return this.http
+			.get<(Omit<MenuViewReply, 'season'> & { season: string })[]>(this.GET_ALL_MENUS)
+			.pipe(map((menus) => menus.map((menu) => ({ ...menu, season: SEASON_WIRE.fromWire(menu.season) }))));
 	}
 
 	public addMealToMenu(mealMenu: MealMenu): Observable<MealShortView> {

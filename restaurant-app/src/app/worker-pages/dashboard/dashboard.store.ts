@@ -5,6 +5,7 @@ import { RxMethod, rxMethod } from '@ngrx/signals/rxjs-interop';
 import { catchError, EMPTY, filter, firstValueFrom, Observable, pipe, switchMap, tap } from 'rxjs';
 
 import { Chart } from '../../model/chart/chart';
+import { OrderType } from '../../model/order-type';
 import { ActiveOrder } from '../../model/order/active-order';
 import { OrderService } from '../../service/order.service';
 import { StatisticService } from '../../service/statistic.service';
@@ -109,7 +110,7 @@ export const DashboardStore = signalStore(
 				patchState(store, { completionError: null });
 
 				return firstValueFrom(
-					order.orderType === 'Online'
+					order.orderType === OrderType.ONLINE
 						? orderService.completeOnlineOrder(order.id)
 						: orderService.completeRestaurantOrder(order.id),
 				).then(

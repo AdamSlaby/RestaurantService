@@ -1,4 +1,5 @@
 import { MealShortView } from './meal/meal-short-view';
+import { Season } from './season';
 
 /** A season's menu as the backend sends it: the meals by type name as an object. */
 export interface MenuViewReply extends Omit<MenuView, 'mealMap'> {
@@ -7,6 +8,6 @@ export interface MenuViewReply extends Omit<MenuView, 'mealMap'> {
 
 export interface MenuView {
 	id: number;
-	season: string;
+	season: Season;
 	mealMap: Map<string, MealShortView[]>;
 }

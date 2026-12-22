@@ -14,6 +14,7 @@ import {
 import { NgbModal, NgbTooltip, NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { LineChartModule } from '@swimlane/ngx-charts';
 
+import { ORDER_TYPE_LABELS } from '../../model/order-type';
 import { ActiveOrder } from '../../model/order/active-order';
 import { ZonedTimePipe } from '../../pipe/zoned-time.pipe';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
@@ -39,6 +40,7 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
 	protected faCheck = faCheck;
 	private observer?: ResizeObserver;
 	/** The order picked for the completion dialog. */
+	protected readonly orderTypeLabels = ORDER_TYPE_LABELS;
 	protected readonly chosenOrder = signal<ActiveOrder | null>(null);
 	protected readonly completeQuestion = computed(() => `Czy zrealizować zamówienie ${this.chosenOrder()?.id ?? ''}?`);
 	/** The chart's size; its width follows the chart's box. */

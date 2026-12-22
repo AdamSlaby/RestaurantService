@@ -6,7 +6,7 @@
 				<select id="chartName" class="form-select" (change)="chooseChart($event)">
 					@for (chart of charts; track chart; let i = $index) {
 						<option [value]="i" [selected]="i === chartId">
-							{{ chartLabels[chart] ?? chart }}
+							{{ chartLabels[chart] }}
 						</option>
 					}
 				</select>

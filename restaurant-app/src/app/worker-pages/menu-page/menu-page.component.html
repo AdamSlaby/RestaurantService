@@ -130,10 +130,8 @@
 	<div class="col-xl-3 col-lg-6 pb-3">
 		<app-season-menu
 			heading="Menu zimowe"
-			[menu]="menuBySeason.get(season.WINTER.toString())"
-			(removed)="
-				store.takeOffMenu(menuBySeason.get(season.WINTER.toString())?.id ?? -1, $event.type, $event.mealId)
-			"
+			[menu]="menuBySeason.get(season.WINTER)"
+			(removed)="store.takeOffMenu(menuBySeason.get(season.WINTER)?.id ?? -1, $event.type, $event.mealId)"
 			[types]="types"
 			[firstOpen]="true"
 			(changed)="store.loadMenus()"
@@ -143,10 +141,8 @@
 	<div class="col-xl-3 col-lg-6 pb-3">
 		<app-season-menu
 			heading="Menu wiosenne"
-			[menu]="menuBySeason.get(season.SPRING.toString())"
-			(removed)="
-				store.takeOffMenu(menuBySeason.get(season.SPRING.toString())?.id ?? -1, $event.type, $event.mealId)
-			"
+			[menu]="menuBySeason.get(season.SPRING)"
+			(removed)="store.takeOffMenu(menuBySeason.get(season.SPRING)?.id ?? -1, $event.type, $event.mealId)"
 			[types]="types"
 			(changed)="store.loadMenus()"
 		/>
@@ -155,10 +151,8 @@
 	<div class="col-xl-3 col-lg-6 pb-3">
 		<app-season-menu
 			heading="Menu letnie"
-			[menu]="menuBySeason.get(season.SUMMER.toString())"
-			(removed)="
-				store.takeOffMenu(menuBySeason.get(season.SUMMER.toString())?.id ?? -1, $event.type, $event.mealId)
-			"
+			[menu]="menuBySeason.get(season.SUMMER)"
+			(removed)="store.takeOffMenu(menuBySeason.get(season.SUMMER)?.id ?? -1, $event.type, $event.mealId)"
 			[types]="types"
 			(changed)="store.loadMenus()"
 		/>
@@ -167,10 +161,8 @@
 	<div class="col-xl-3 col-lg-6 pb-3">
 		<app-season-menu
 			heading="Menu jesienne"
-			[menu]="menuBySeason.get(season.AUTUMN.toString())"
-			(removed)="
-				store.takeOffMenu(menuBySeason.get(season.AUTUMN.toString())?.id ?? -1, $event.type, $event.mealId)
-			"
+			[menu]="menuBySeason.get(season.AUTUMN)"
+			(removed)="store.takeOffMenu(menuBySeason.get(season.AUTUMN)?.id ?? -1, $event.type, $event.mealId)"
 			[types]="types"
 			(changed)="store.loadMenus()"
 		/>

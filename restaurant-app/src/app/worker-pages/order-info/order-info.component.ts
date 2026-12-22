@@ -12,7 +12,7 @@ import { requiredMatching } from '../../forms/rules';
 import { serverErrors } from '../../forms/server-errors';
 import { OnlineOrderInfo } from '../../model/order/online-order-info';
 import { OrderInfo } from '../../model/order/order-info';
-import { PaymentMethod } from '../../model/payment-method';
+import { PAYMENT_METHOD_LABELS, PaymentMethod } from '../../model/payment-method';
 import { RegexPattern } from '../../model/regex-pattern';
 import { ZonedTimePipe } from '../../pipe/zoned-time.pipe';
 import { FieldErrorsComponent } from '../../shared/field-errors/field-errors.component';
@@ -81,6 +81,7 @@ export class OrderInfoComponent {
 	public readonly closeOrderDetails = output<void>();
 	public readonly saved = output<void>();
 	protected faXmark = faXmark;
+	protected readonly paymentLabels = PAYMENT_METHOD_LABELS;
 	protected faCartShopping = faCartShopping;
 
 	private readonly onlineDraft = signal<OnlineOrderDraft>(EMPTY_ONLINE_ORDER);

@@ -15,9 +15,9 @@
 						(change)="periodChanged()"
 						[formField]="options.periodType"
 					>
-						<option [ngValue]="periodType.DAY">{{ periodType.DAY.toString() }}</option>
-						<option [ngValue]="periodType.MONTH">{{ periodType.MONTH.toString() }}</option>
-						<option [ngValue]="periodType.YEAR">{{ periodType.YEAR.toString() }}</option>
+						<option [ngValue]="periodType.DAY">{{ periodTypeLabels[periodType.DAY] }}</option>
+						<option [ngValue]="periodType.MONTH">{{ periodTypeLabels[periodType.MONTH] }}</option>
+						<option [ngValue]="periodType.YEAR">{{ periodTypeLabels[periodType.YEAR] }}</option>
 					</select>
 				</div>
 				@if (errors.has('periodType')) {
@@ -99,7 +99,7 @@
 					<label for="chartType">Typ wykresu</label>
 					<select id="chartType" class="form-select" [formField]="options.chartType">
 						@for (type of chartTypes; track type) {
-							<option [ngValue]="type">{{ type.toString() }}</option>
+							<option [ngValue]="type">{{ chartTypeLabels[type] }}</option>
 						}
 					</select>
 				</div>
@@ -117,7 +117,7 @@
 					<label for="orderType">Typ zamówienia</label>
 					<select id="orderType" class="form-select" [formField]="options.orderType">
 						@for (type of orderTypes; track type) {
-							<option [ngValue]="type">{{ type.toString() }}</option>
+							<option [ngValue]="type">{{ orderTypeLabels[type] }}</option>
 						}
 					</select>
 				</div>
@@ -137,7 +137,7 @@
 	<div id="chart" class="col-md-9">
 		<h4 class="text-center">{{ chartData?.name }}</h4>
 		@if (chartData) {
-			<div role="figure" [attr.aria-label]="selectedChartType + ': ' + chartData.name">
+			<div role="figure" [attr.aria-label]="figureLabel()">
 				@if (selectedChartType === chartType.VERTICAL_BAR_CHART && chartData) {
 					<ngx-charts-bar-vertical
 						[view]="chartView"

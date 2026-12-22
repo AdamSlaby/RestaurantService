@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnDestroy, effect, inject, input, signal, untracked } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { form, FormField } from '@angular/forms/signals';
 
@@ -9,9 +9,9 @@ import { NgbDateToStringAdapter } from '../../adapter/datepicker-string-adapter'
 import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
 import { ChartGenerateDataOptions } from '../../model/chart/chart-generate-data-options';
 import { ChartName } from '../../model/chart/chart-name';
-import { ChartType } from '../../model/chart/chart-type';
-import { OrderType } from '../../model/order-type';
-import { PeriodType } from '../../model/period-type';
+import { CHART_TYPE_LABELS, ChartType } from '../../model/chart/chart-type';
+import { ORDER_TYPE_LABELS, OrderType } from '../../model/order-type';
+import { PERIOD_TYPE_LABELS, PeriodType } from '../../model/period-type';
 import { MonthPipe } from '../../pipe/month.pipe';
 import { CalendarToggleComponent } from '../../shared/calendar-toggle/calendar-toggle.component';
 import { DateUtility } from '../../utility/date-utility';
@@ -56,6 +56,15 @@ export class StatisticComponent implements AfterViewInit, OnDestroy {
 	protected monthArr = Array.from({ length: 12 }, (_, i) => i + 1);
 	protected yearArr = Array.from({ length: 10 }, (_, i) => new Date().getFullYear() - i);
 	protected periodType = PeriodType;
+	protected readonly periodTypeLabels = PERIOD_TYPE_LABELS;
+	protected readonly chartTypeLabels = CHART_TYPE_LABELS;
+	protected readonly orderTypeLabels = ORDER_TYPE_LABELS;
+	/** The chart's accessible name: its type and its title. */
+	protected readonly figureLabel = computed(() => {
+		const type = this.store.shownType();
+
+		return `${type ? CHART_TYPE_LABELS[type] : ''}: ${this.store.chart()?.name ?? ''}`;
+	});
 	protected chartType = ChartType;
 	protected position = LegendPosition;
 	private observer?: ResizeObserver;
