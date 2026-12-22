@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, input, output, signal } from '@angular/core';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faArrowDown, faArrowUp } from '@fortawesome/free-solid-svg-icons';
@@ -18,7 +18,6 @@ import { SortEvent } from '../../model/sort-event';
 		'(keydown.enter)': 'rotate()',
 		'(keydown.space)': '$event.preventDefault(); rotate()',
 	},
-	changeDetection: ChangeDetectionStrategy.OnPush,
 	imports: [FaIconComponent],
 })
 export class SortableHeaderComponent {

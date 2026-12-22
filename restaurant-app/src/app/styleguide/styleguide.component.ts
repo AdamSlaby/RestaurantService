@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { form, FormField, required } from '@angular/forms/signals';
 
 import { CalendarToggleComponent } from '../shared/calendar-toggle/calendar-toggle.component';
@@ -11,7 +11,6 @@ import { SortableHeaderComponent } from '../shared/sortable-header/sortable-head
 	selector: 'app-styleguide',
 	templateUrl: './styleguide.component.html',
 	styleUrls: ['./styleguide.component.scss'],
-	changeDetection: ChangeDetectionStrategy.OnPush,
 	imports: [
 		CalendarToggleComponent,
 		ConfirmDialogComponent,
