@@ -7,7 +7,6 @@ import { RestaurantPageStore } from './restaurant-page.store';
 @Component({
 	selector: 'app-restaurant',
 	templateUrl: './restaurant-page.component.html',
-	styleUrls: ['./restaurant-page.component.scss'],
 	providers: [RestaurantPageStore],
 	imports: [],
 })

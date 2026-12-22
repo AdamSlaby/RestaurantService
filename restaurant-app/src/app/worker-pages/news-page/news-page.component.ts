@@ -36,7 +36,6 @@ const NO_FILTERS: NewsFilterDraft = { newsId: '', employeeId: '', title: '', dat
 @Component({
 	selector: 'app-news-page',
 	templateUrl: './news-page.component.html',
-	styleUrls: ['./news-page.component.scss'],
 	providers: [{ provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }, NewsPageStore],
 	imports: [
 		FormField,

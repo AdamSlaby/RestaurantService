@@ -8,7 +8,6 @@ import { TopicImageComponent } from '../../common/topic-image/topic-image.compon
 @Component({
 	selector: 'app-reservation',
 	templateUrl: './reservation.component.html',
-	styleUrls: ['./reservation.component.scss'],
 	imports: [HeaderComponent, TopicImageComponent, RouterOutlet, FooterComponent],
 })
 export class ReservationComponent {

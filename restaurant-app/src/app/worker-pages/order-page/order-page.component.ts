@@ -34,7 +34,6 @@ const NO_FILTERS: OrderFilterDraft = { orderId: null, type: 'Online', orderDate:
 @Component({
 	selector: 'app-order-page',
 	templateUrl: './order-page.component.html',
-	styleUrls: ['./order-page.component.scss'],
 	providers: [OrderPageStore, { provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }],
 	imports: [
 		FormField,

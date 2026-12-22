@@ -29,7 +29,6 @@ const NO_FILTERS: EmployeeFilterDraft = { employeeId: '', surname: '', workstati
 @Component({
 	selector: 'app-employees-page',
 	templateUrl: './employees-page.component.html',
-	styleUrls: ['./employees-page.component.scss'],
 	providers: [EmployeesPageStore],
 	imports: [
 		FormField,

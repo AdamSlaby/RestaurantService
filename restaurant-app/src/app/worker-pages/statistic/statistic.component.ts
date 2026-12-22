@@ -19,7 +19,6 @@ import { StatisticStore } from './statistic.store';
 @Component({
 	selector: 'app-statistic',
 	templateUrl: './statistic.component.html',
-	styleUrls: ['./statistic.component.scss'],
 	providers: [StatisticStore, { provide: NgbDateAdapter, useClass: NgbDateToStringAdapter }],
 	imports: [
 		FormField,

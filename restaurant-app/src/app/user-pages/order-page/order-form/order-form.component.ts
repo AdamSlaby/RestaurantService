@@ -27,7 +27,6 @@ const EMPTY_ORDER: OrderDraft = {
 @Component({
 	selector: 'app-order-form',
 	templateUrl: './order-form.component.html',
-	styleUrls: ['./order-form.component.scss'],
 	providers: [OrderFormStore],
 	imports: [FormRoot, FormField, FaIconComponent, RouterLink],
 })

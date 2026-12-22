@@ -8,7 +8,6 @@ import { TopicImageComponent } from '../../common/topic-image/topic-image.compon
 @Component({
 	selector: 'app-news',
 	templateUrl: './news.component.html',
-	styleUrls: ['./news.component.scss'],
 	imports: [HeaderComponent, TopicImageComponent, RouterOutlet, FooterComponent],
 })
 export class NewsComponent {

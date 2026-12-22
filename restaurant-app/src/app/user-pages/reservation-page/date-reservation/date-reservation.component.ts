@@ -14,7 +14,6 @@ import { DateReservationStore } from './date-reservation.store';
 @Component({
 	selector: 'app-date-reservation',
 	templateUrl: './date-reservation.component.html',
-	styleUrls: ['./date-reservation.component.scss'],
 	providers: [DateReservationStore],
 	imports: [FaIconComponent, FormField, NgbDatepicker, DatePipe],
 })

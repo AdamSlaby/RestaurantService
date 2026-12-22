@@ -59,7 +59,6 @@ function notEmpty(rows: OrderInfo[]): { kind: string; message: string } | undefi
 @Component({
 	selector: 'app-order-info',
 	templateUrl: './order-info.component.html',
-	styleUrls: ['./order-info.component.scss'],
 	providers: [OrderInfoStore],
 	imports: [
 		FaIconComponent,

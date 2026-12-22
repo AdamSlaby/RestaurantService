@@ -16,7 +16,6 @@ const EMPTY_CUSTOMER: CustomerDraft = { name: '', surname: '', email: '', phoneN
 @Component({
 	selector: 'app-customer-reservation',
 	templateUrl: './customer-reservation.component.html',
-	styleUrls: ['./customer-reservation.component.scss'],
 	providers: [CustomerReservationStore],
 	imports: [FaIconComponent, FormRoot, FormField, RouterLink, DatePipe],
 })

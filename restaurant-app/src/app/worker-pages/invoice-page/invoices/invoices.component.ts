@@ -29,7 +29,6 @@ const NO_FILTERS: InvoiceFilterDraft = { nr: '', date: null, sellerName: '' };
 @Component({
 	selector: 'app-invoices',
 	templateUrl: './invoices.component.html',
-	styleUrls: ['./invoices.component.scss'],
 	providers: [InvoicesStore, { provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }],
 	imports: [
 		FormField,

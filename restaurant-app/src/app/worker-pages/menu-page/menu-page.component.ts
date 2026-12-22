@@ -29,7 +29,6 @@ const NO_FILTERS: MealFilterDraft = { mealName: '', typeId: null };
 @Component({
 	selector: 'app-menu-page',
 	templateUrl: './menu-page.component.html',
-	styleUrls: ['./menu-page.component.scss'],
 	providers: [MenuPageStore],
 	imports: [
 		FormField,

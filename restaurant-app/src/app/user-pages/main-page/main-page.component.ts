@@ -10,7 +10,6 @@ import { MainPageStore } from './main-page.store';
 @Component({
 	selector: 'app-dashboard',
 	templateUrl: './main-page.component.html',
-	styleUrls: ['./main-page.component.scss'],
 	providers: [MainPageStore],
 	imports: [HeaderComponent, TopicImageComponent, RouterLink, DishListComponent, FooterComponent],
 })

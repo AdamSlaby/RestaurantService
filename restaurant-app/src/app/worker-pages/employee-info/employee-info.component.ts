@@ -59,7 +59,6 @@ function draftOf(employee: EmployeeInfo): EmployeeDraft {
 @Component({
 	selector: 'app-employee-info',
 	templateUrl: './employee-info.component.html',
-	styleUrls: ['./employee-info.component.scss'],
 	providers: [EmployeeInfoStore],
 	imports: [FaIconComponent, FormRoot, EmployeePersonalComponent, EmployeeJobComponent, EmployeeScheduleComponent],
 })

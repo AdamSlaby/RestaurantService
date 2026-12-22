@@ -24,7 +24,6 @@ function withoutImage(errors: ReadonlyMap<string, string>): Map<string, string> 
 @Component({
 	selector: 'app-news-form',
 	templateUrl: './news-form.component.html',
-	styleUrls: ['./news-form.component.scss'],
 	providers: [NewsFormStore],
 	imports: [FaIconComponent, FormRoot, FormField],
 })

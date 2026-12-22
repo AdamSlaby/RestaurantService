@@ -117,7 +117,6 @@ function goodFields(field: FieldTree<InvoiceDraft>, count: number): Record<strin
 @Component({
 	selector: 'app-invoice-form',
 	templateUrl: './invoice-form.component.html',
-	styleUrls: ['./invoice-form.component.scss'],
 	providers: [InvoiceFormStore, { provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }],
 	imports: [FaIconComponent, FormRoot, FormField, NgbInputDatepicker, InvoicePartyComponent, InvoiceGoodsComponent],
 })
