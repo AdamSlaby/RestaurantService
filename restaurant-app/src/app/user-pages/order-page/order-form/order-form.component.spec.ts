@@ -6,6 +6,7 @@ import { aRestaurantShortInfo } from '../../../../testing/builders/restaurant-sh
 import { aServerError } from '../../../../testing/builders/server-error';
 import { FakeBackend } from '../../../../testing/fake-backend';
 import { FakePageNavigation } from '../../../../testing/fake-page-navigation';
+import { Queries } from '../../../../testing/queries';
 import { expectNoUnansweredRequests, renderApp } from '../../../../testing/render-app';
 import { asInstance, fieldOf, keysOf } from '../../../../testing/typed';
 
@@ -81,6 +82,11 @@ async function fillOrderForm(user: User, values: FormValues): Promise<void> {
 	}
 }
 
+/** The field with this label, with its messages. */
+function fieldGroup(label: string): Queries {
+	return within(asInstance(screen.getByLabelText(label).parentElement, HTMLElement));
+}
+
 async function submitOrder(user: User, backend: FakeBackend): Promise<void> {
 	await user.click(screen.getByRole('button', { name: 'Zamów i zapłać' }));
 	await backend.settled();
@@ -108,8 +114,20 @@ interface Rule {
 const RULES: Rule[] = [
 	{ field: 'firstName', problem: 'missing', value: '', message: 'Imię jest wymagane' },
 	{ field: 'firstName', problem: 'too short', value: 'Al', message: 'Imię jest nieprawidłowe' },
+	{
+		field: 'firstName',
+		problem: 'longer than 32 characters',
+		value: 'a'.repeat(33),
+		message: 'Imię jest za długie. Może mieć maksymalnie 32 znaki',
+	},
 	{ field: 'surname', problem: 'missing', value: '', message: 'Nazwisko jest wymagane' },
 	{ field: 'surname', problem: 'too short', value: 'Ko', message: 'Nazwisko jest nieprawidłowe' },
+	{
+		field: 'surname',
+		problem: 'longer than 32 characters',
+		value: 'b'.repeat(33),
+		message: 'Nazwisko jest za długie. Może mieć maksymalnie 32 znaki',
+	},
 	{ field: 'email', problem: 'missing', value: '', message: 'Email jest wymagany' },
 	{ field: 'email', problem: 'without a domain', value: 'jan@', message: 'Email jest nieprawidłowy' },
 	{ field: 'phone', problem: 'missing', value: '', message: 'Numer telefonu jest wymagany' },
@@ -123,6 +141,22 @@ const RULES: Rule[] = [
 	{ field: 'flatNr', problem: '0', value: '0', message: 'Numer mieszkania jest nieprawidłowy' },
 	{ field: 'postcode', problem: 'missing', value: '', message: 'Kod pocztowy jest wymagany' },
 	{ field: 'postcode', problem: 'without the dash', value: '31019', message: 'Kod pocztowy jest nieprawidłowy' },
+];
+
+const FLOOR = 'Piętro (opcjonalne):';
+
+/** The backend's field names, with the label of the field that shows each one's message. */
+const BACKEND_FIELDS: [string, string][] = [
+	['name', LABELS.firstName],
+	['surname', LABELS.surname],
+	['email', LABELS.email],
+	['phoneNr', LABELS.phone],
+	['floor', FLOOR],
+	['address.city', LABELS.city],
+	['address.street', LABELS.street],
+	['address.houseNr', LABELS.houseNr],
+	['address.flatNr', LABELS.flatNr],
+	['address.postcode', LABELS.postcode],
 ];
 
 describe('Order form', () => {
@@ -187,7 +221,7 @@ describe('Order form', () => {
 				surname: 'Kowalski',
 				email: 'jan.kowalski@example.pl',
 				phoneNr: '123456789',
-				floor: '',
+				floor: null,
 				paymentMethod: 'Gotówka',
 				restaurantId: '1',
 				address: { city: 'Kraków', street: 'Floriańska', houseNr: '12', flatNr: '3', postcode: '31-019' },
@@ -381,6 +415,169 @@ describe('Order form', () => {
 		await submitOrder(user, backend);
 
 		expect(screen.getByRole('alert')).toHaveTextContent('Nie udało się zapisać zmian. Spróbuj ponownie.');
+		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeInTheDocument();
+	});
+
+	it('keeps a surname longer than allowed whole instead of cutting it', async () => {
+		const user = userEvent.setup();
+
+		await openOrderFormWithABasket(user);
+
+		await user.type(screen.getByLabelText(LABELS.surname), 'b'.repeat(33));
+
+		expect(screen.getByLabelText(LABELS.surname)).toHaveValue('b'.repeat(33));
+	});
+
+	it('marks every field but the floor as required', async () => {
+		const user = userEvent.setup();
+
+		await openOrderFormWithABasket(user);
+
+		const required = [...Object.values(LABELS), FLOOR].map((label) =>
+			screen.getByLabelText(label).hasAttribute('required'),
+		);
+
+		expect(required).toEqual([true, true, true, true, true, true, true, true, true, false]);
+	});
+
+	it('shows the required-street message once an emptied street is left', async () => {
+		const user = userEvent.setup();
+
+		await openOrderFormWithABasket(user);
+
+		await user.type(screen.getByLabelText(LABELS.street), 'F');
+		await user.clear(screen.getByLabelText(LABELS.street));
+		await user.tab();
+
+		expect(fieldGroup(LABELS.street).queryByText('Nazwa ulicy jest wymagana')).toBeInTheDocument();
+	});
+
+	it('shows no message while the emptied street still has the focus', async () => {
+		const user = userEvent.setup();
+
+		await openOrderFormWithABasket(user);
+
+		await user.type(screen.getByLabelText(LABELS.street), 'F');
+		await user.clear(screen.getByLabelText(LABELS.street));
+
+		expect(screen.queryByText('Nazwa ulicy jest wymagana')).not.toBeInTheDocument();
+	});
+
+	it("shows the form's error summary once an emptied field is left", async () => {
+		const user = userEvent.setup();
+
+		await openOrderFormWithABasket(user);
+
+		await user.type(screen.getByLabelText(LABELS.street), 'F');
+		await user.clear(screen.getByLabelText(LABELS.street));
+		await user.tab();
+
+		expect(screen.queryByText('Formularz zawiera błędy')).toBeInTheDocument();
+	});
+
+	it('puts the focus on the first field with an error when the form is sent empty', async () => {
+		const user = userEvent.setup();
+		const { backend } = await openOrderFormWithABasket(user);
+
+		await submitOrder(user, backend);
+
+		expect(screen.getByLabelText(LABELS.firstName)).toHaveFocus();
+	});
+
+	it('puts the focus on the postcode when it is the only field with an error', async () => {
+		const user = userEvent.setup();
+		const { backend } = await openOrderFormWithABasket(user);
+
+		await fillOrderForm(user, { ...VALID, postcode: '31019' });
+		await submitOrder(user, backend);
+
+		expect(screen.getByLabelText(LABELS.postcode)).toHaveFocus();
+	});
+
+	it('disables the order button while the order is being sent', async () => {
+		const user = userEvent.setup();
+		const { backend } = await openOrderFormWithABasket(user);
+		const answer = backend.on('POST', RESERVE).replyLater(200, 42);
+
+		await fillOrderForm(user, VALID);
+		await user.click(screen.getByRole('radio', { name: 'Karta' }));
+		await submitOrder(user, backend);
+
+		expect(screen.getByRole('button', { name: 'Zamów i zapłać' })).toBeDisabled();
+		answer.release();
+		await backend.settled();
+	});
+
+	BACKEND_FIELDS.forEach(([backendField, label]) => {
+		it(`shows the backend's message about ${backendField} under its field`, async () => {
+			const user = userEvent.setup();
+			const { backend } = await openOrderFormWithABasket(user);
+
+			backend.on('POST', RESERVE).reply(400, { [backendField]: 'Pole odrzucone przez serwer' });
+
+			await fillOrderForm(user, VALID);
+			await submitOrder(user, backend);
+
+			expect(fieldGroup(label).queryByText('Pole odrzucone przez serwer')).toBeInTheDocument();
+		});
+	});
+
+	it("shows the backend's message about a field the form does not have under the order button", async () => {
+		const user = userEvent.setup();
+		const { backend } = await openOrderFormWithABasket(user);
+
+		backend.on('POST', RESERVE).reply(400, { restaurantId: 'Restauracja nie istnieje' });
+
+		await fillOrderForm(user, VALID);
+		await submitOrder(user, backend);
+
+		expect(screen.queryByText('Restauracja nie istnieje')).toBeInTheDocument();
+	});
+
+	it("drops the backend's message and the error summary once the rejected field is changed", async () => {
+		const user = userEvent.setup();
+		const { backend } = await openOrderFormWithABasket(user);
+
+		backend.on('POST', RESERVE).reply(400, { email: 'Podany email jest za długi' });
+		await fillOrderForm(user, VALID);
+		await submitOrder(user, backend);
+
+		await user.type(screen.getByLabelText(LABELS.email), 'x');
+
+		expect(screen.queryByText('Podany email jest za długi')).not.toBeInTheDocument();
+		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeInTheDocument();
+	});
+
+	it('sends nothing again and puts the focus on the rejected field until it is changed', async () => {
+		const user = userEvent.setup();
+		const { backend } = await openOrderFormWithABasket(user);
+
+		backend.on('POST', RESERVE).reply(400, { email: 'Podany email jest za długi' });
+		await fillOrderForm(user, VALID);
+		await submitOrder(user, backend);
+
+		await submitOrder(user, backend);
+
+		expect(backend.requests('POST', RESERVE)).toHaveLength(1);
+		expect(screen.getByLabelText(LABELS.email)).toHaveFocus();
+	});
+
+	it('leaves no earlier backend message or error summary once a corrected order is accepted', async () => {
+		const user = userEvent.setup();
+		const { backend } = await openOrderFormWithABasket(user);
+
+		backend.on('POST', RESERVE).reply(400, { email: 'Podany email jest za długi' });
+		await fillOrderForm(user, VALID);
+		await user.click(screen.getByRole('radio', { name: 'Karta' }));
+		await submitOrder(user, backend);
+		backend.on('POST', RESERVE).reply(200, 42);
+
+		await user.clear(screen.getByLabelText(LABELS.email));
+		await user.type(screen.getByLabelText(LABELS.email), 'jan@example.pl');
+		await submitOrder(user, backend);
+
+		expect(screen.queryByText('Dziękujemy! Zamówienie nr 42 zostało przyjęte.')).toBeInTheDocument();
+		expect(screen.queryByText('Podany email jest za długi')).not.toBeInTheDocument();
 		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeInTheDocument();
 	});
 });

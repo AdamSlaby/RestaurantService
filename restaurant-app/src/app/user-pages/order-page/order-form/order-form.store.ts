@@ -4,6 +4,7 @@ import { patchState, signalStore, withHooks, withMethods, withState } from '@ngr
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { catchError, EMPTY, firstValueFrom, Observable, pipe, switchMap, tap } from 'rxjs';
 
+import { Address } from '../../../model/address';
 import { OnlineOrder } from '../../../model/order/online-order';
 import { Order } from '../../../model/order/order';
 import { PaymentMethod } from '../../../model/payment-method';
@@ -15,29 +16,16 @@ import { BasketStore } from '../../../store/basket.store';
 import { VisitorStore } from '../../../store/visitor.store';
 import { ErrorUtility } from '../../../utility/error-utility';
 
-const FORM_FIELDS_BY_BACKEND_FIELD: Record<string, string> = {
-	phoneNr: 'phoneNumber',
-	'address.city': 'city',
-	'address.street': 'street',
-	'address.houseNr': 'houseNr',
-	'address.flatNr': 'flatNr',
-	'address.postcode': 'postcode',
-};
-
 const PAYMENT_ERROR = 'Nie udało się przejść do płatności. Spróbuj ponownie.';
 
-/** What the customer filled in on the order form. */
+/** What the customer filled in on the order form, in the shape of the order the backend reserves. */
 export interface OrderDraft {
-	firstName: string;
+	name: string;
 	surname: string;
 	email: string;
-	phoneNumber: string;
-	city: string;
-	street: string;
-	houseNr: string;
-	flatNr: string;
-	postcode: string;
-	floor: number | '' | null;
+	phoneNr: string;
+	address: Address;
+	floor: number | null;
 	paymentMethod: PaymentMethod;
 }
 
@@ -75,23 +63,7 @@ function paymentPage(service: PaymentService, orderId: number, method: PaymentMe
 
 /** The order the backend reserves: the customer, the delivery address and the basket's dishes. */
 function onlineOrder(draft: OrderDraft, orders: Order[], restaurantId: string | null): OnlineOrder {
-	return {
-		name: draft.firstName,
-		surname: draft.surname,
-		email: draft.email,
-		phoneNr: draft.phoneNumber,
-		floor: draft.floor,
-		paymentMethod: draft.paymentMethod,
-		restaurantId,
-		address: {
-			city: draft.city,
-			street: draft.street,
-			houseNr: draft.houseNr,
-			flatNr: draft.flatNr,
-			postcode: draft.postcode,
-		},
-		orders,
-	};
+	return { ...draft, restaurantId, orders };
 }
 
 /** The order form: the delivery city, and placing the basket's order with its payment. */
@@ -151,7 +123,7 @@ export const OrderFormStore = signalStore(
 							? pay(orderId, order.paymentMethod)
 							: accept(orderId),
 					(error: unknown) => {
-						patchState(store, { errors: ErrorUtility.fieldErrors(error, FORM_FIELDS_BY_BACKEND_FIELD) });
+						patchState(store, { errors: ErrorUtility.fieldErrors(error) });
 
 						return false;
 					},
