@@ -7,6 +7,7 @@ import { NgbInputDatepicker } from '@ng-bootstrap/ng-bootstrap';
 import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
 import { RestaurantShortInfo } from '../../model/restaurant/restaurant-short-info';
 import { WorkstationListView } from '../../model/workstation/workstation-list-view';
+import { CalendarToggleComponent } from '../../shared/calendar-toggle/calendar-toggle.component';
 import { EmployeeDraft } from '../employee-info/employee-info.store';
 
 /** The employee's job fields (dates, workstation, salary, restaurant), bound to the parent's form. */
@@ -15,7 +16,7 @@ import { EmployeeDraft } from '../employee-info/employee-info.store';
 	templateUrl: './employee-job.component.html',
 	styleUrls: ['./employee-job.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [FormField, FormsModule, FormFieldSelectDirective, NgbInputDatepicker],
+	imports: [CalendarToggleComponent, FormField, FormsModule, FormFieldSelectDirective, NgbInputDatepicker],
 })
 export class EmployeeJobComponent {
 	public readonly employee = input.required<FieldTree<EmployeeDraft>>();

@@ -13,6 +13,7 @@ import { ChartType } from '../../model/chart/chart-type';
 import { OrderType } from '../../model/order-type';
 import { PeriodType } from '../../model/period-type';
 import { MonthPipe } from '../../pipe/month.pipe';
+import { CalendarToggleComponent } from '../../shared/calendar-toggle/calendar-toggle.component';
 import { DateUtility } from '../../utility/date-utility';
 import { StatisticStore } from './statistic.store';
 
@@ -21,6 +22,7 @@ import { StatisticStore } from './statistic.store';
 	templateUrl: './statistic.component.html',
 	providers: [StatisticStore, { provide: NgbDateAdapter, useClass: NgbDateToStringAdapter }],
 	imports: [
+		CalendarToggleComponent,
 		FormField,
 		FormsModule,
 		FormFieldSelectDirective,

@@ -19,6 +19,7 @@ import { NgbdSortableHeaderDirective } from '../../directive/ngbd-sortable-heade
 import { withoutEmpty } from '../../forms/filters';
 import { SortDirection } from '../../model/sort-direction';
 import { SortEvent } from '../../model/sort-event';
+import { CalendarToggleComponent } from '../../shared/calendar-toggle/calendar-toggle.component';
 import { HtmlUtility } from '../../utility/html-utility';
 import { NewsFormComponent } from '../news-form/news-form.component';
 import { NewsPageStore } from './news-page.store';
@@ -38,6 +39,7 @@ const NO_FILTERS: NewsFilterDraft = { newsId: '', employeeId: '', title: '', dat
 	templateUrl: './news-page.component.html',
 	providers: [{ provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }, NewsPageStore],
 	imports: [
+		CalendarToggleComponent,
 		FormField,
 		NgbInputDatepicker,
 		FaIconComponent,

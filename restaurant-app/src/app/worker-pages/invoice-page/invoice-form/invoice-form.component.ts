@@ -22,6 +22,7 @@ import { serverErrors } from '../../../forms/server-errors';
 import { GoodView } from '../../../model/invoice/good-view';
 import { InvoiceView } from '../../../model/invoice/invoice-view';
 import { RegexPattern } from '../../../model/regex-pattern';
+import { CalendarToggleComponent } from '../../../shared/calendar-toggle/calendar-toggle.component';
 import { InvoiceGoodsComponent } from '../invoice-goods/invoice-goods.component';
 import { InvoicePartyComponent } from '../invoice-party/invoice-party.component';
 import { GoodDraft, InvoiceDraft, InvoiceFormStore, InvoiceParty } from './invoice-form.store';
@@ -118,7 +119,15 @@ function goodFields(field: FieldTree<InvoiceDraft>, count: number): Record<strin
 	selector: 'app-invoice-form',
 	templateUrl: './invoice-form.component.html',
 	providers: [InvoiceFormStore, { provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }],
-	imports: [FaIconComponent, FormRoot, FormField, NgbInputDatepicker, InvoicePartyComponent, InvoiceGoodsComponent],
+	imports: [
+		CalendarToggleComponent,
+		FaIconComponent,
+		FormRoot,
+		FormField,
+		NgbInputDatepicker,
+		InvoicePartyComponent,
+		InvoiceGoodsComponent,
+	],
 })
 export class InvoiceFormComponent {
 	protected readonly store = inject(InvoiceFormStore);

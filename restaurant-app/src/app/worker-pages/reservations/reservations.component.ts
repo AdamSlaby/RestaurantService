@@ -9,13 +9,14 @@ import { NgbDateAdapter, NgbModal, NgbInputDatepicker, NgbTooltip, NgbActiveModa
 import { NgbDateToDateAdapter } from '../../adapter/datepicker-date-adapter';
 import { numberOf } from '../../forms/filters';
 import { PhonePipe } from '../../pipe/phone.pipe';
+import { CalendarToggleComponent } from '../../shared/calendar-toggle/calendar-toggle.component';
 import { ReservationsStore } from './reservations.store';
 
 @Component({
 	selector: 'app-reservations',
 	templateUrl: './reservations.component.html',
 	providers: [ReservationsStore, { provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }],
-	imports: [NgbInputDatepicker, FormField, FaIconComponent, NgbTooltip, DatePipe, PhonePipe],
+	imports: [CalendarToggleComponent, NgbInputDatepicker, FormField, FaIconComponent, NgbTooltip, DatePipe, PhonePipe],
 })
 export class ReservationsComponent {
 	protected readonly store = inject(ReservationsStore);

@@ -12,6 +12,7 @@ import { SortDirection } from 'src/app/model/sort-direction';
 import { NgbdSortableHeaderDirective } from '../../../directive/ngbd-sortable-header.directive';
 import { withoutEmpty } from '../../../forms/filters';
 import { SortEvent } from '../../../model/sort-event';
+import { CalendarToggleComponent } from '../../../shared/calendar-toggle/calendar-toggle.component';
 import { SessionStore } from '../../../store/session.store';
 import { HtmlUtility } from '../../../utility/html-utility';
 import { InvoiceFormComponent } from '../invoice-form/invoice-form.component';
@@ -31,6 +32,7 @@ const NO_FILTERS: InvoiceFilterDraft = { nr: '', date: null, sellerName: '' };
 	templateUrl: './invoices.component.html',
 	providers: [InvoicesStore, { provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }],
 	imports: [
+		CalendarToggleComponent,
 		FormField,
 		NgbInputDatepicker,
 		FaIconComponent,

@@ -16,6 +16,7 @@ import { withoutEmpty } from '../../forms/filters';
 import { OrderShortInfo } from '../../model/order/order-short-info';
 import { SortEvent } from '../../model/sort-event';
 import { ZonedTimePipe } from '../../pipe/zoned-time.pipe';
+import { CalendarToggleComponent } from '../../shared/calendar-toggle/calendar-toggle.component';
 import { SessionStore } from '../../store/session.store';
 import { HtmlUtility } from '../../utility/html-utility';
 import { OrderInfoComponent } from '../order-info/order-info.component';
@@ -36,6 +37,7 @@ const NO_FILTERS: OrderFilterDraft = { orderId: null, type: 'Online', orderDate:
 	templateUrl: './order-page.component.html',
 	providers: [OrderPageStore, { provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }],
 	imports: [
+		CalendarToggleComponent,
 		FormField,
 		FormsModule,
 		FormFieldSelectDirective,
