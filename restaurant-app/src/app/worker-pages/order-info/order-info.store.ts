@@ -4,6 +4,7 @@ import { patchState, signalStore, withComputed, withHooks, withMethods, withStat
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { catchError, EMPTY, filter, firstValueFrom, pipe, switchMap, tap } from 'rxjs';
 
+import { Address } from '../../model/address';
 import { DishListView } from '../../model/dish/dish-list-view';
 import { DishCheck } from '../../model/order/dish-check';
 import { OnlineOrder } from '../../model/order/online-order';
@@ -23,18 +24,14 @@ import { MapperUtility } from '../../utility/mapper-utility';
 /** The order the details show: one from the list, or a new order of that type. */
 export type ShownOrder = OrderShortInfo | 'Online' | 'Restaurant';
 
-/** What the worker filled in on a new online order. */
+/** What the worker filled in on a new online order, in the shape of the order the backend reserves. */
 export interface OnlineOrderDraft {
-	firstName: string;
+	name: string;
 	surname: string;
 	email: string;
-	phoneNumber: string;
-	city: string;
-	street: string;
-	houseNr: string;
-	flatNr: string;
-	postcode: string;
-	floor: number | '' | null;
+	phoneNr: string;
+	address: Address;
+	floor: number | null;
 	paymentMethod: PaymentMethod;
 	orders: OrderInfo[];
 }
@@ -56,8 +53,10 @@ interface OrderInfoState {
 	/** True while a dish is checked against the stock. */
 	checking: boolean;
 	saved: boolean;
-	/** The backend's messages by field, and `order` for a dish that cannot be added. */
+	/** The backend's messages by field, from the last save it refused. */
 	errors: Map<string, string>;
+	/** Why the dish typed in could not be added. */
+	dishError: string | null;
 }
 
 /** The stock check's body for a dish and the amount typed. */
@@ -66,23 +65,7 @@ export function dishCheckOf(dish: DishListView, amount: number | null): DishChec
 }
 
 function onlineOrderOf(draft: OnlineOrderDraft, restaurantId: string | null): OnlineOrder {
-	return {
-		name: draft.firstName,
-		surname: draft.surname,
-		phoneNr: draft.phoneNumber,
-		email: draft.email,
-		floor: draft.floor,
-		restaurantId,
-		orders: draft.orders.map((row) => MapperUtility.mapOrderInfoToOrder(row)),
-		address: {
-			city: draft.city,
-			street: draft.street,
-			houseNr: draft.houseNr,
-			flatNr: draft.flatNr,
-			postcode: draft.postcode,
-		},
-		paymentMethod: draft.paymentMethod,
-	};
+	return { ...draft, restaurantId, orders: draft.orders.map((row) => MapperUtility.mapOrderInfoToOrder(row)) };
 }
 
 /** A restaurant order's body: only the dishes added since it was loaded, and their price. */
@@ -112,6 +95,7 @@ export const OrderInfoStore = signalStore(
 		checking: false,
 		saved: false,
 		errors: new Map(),
+		dishError: null,
 	})),
 	withComputed(({ shown, onlineOrder, restaurantOrder, saving, checking }) => ({
 		isNew: computed(() => typeof shown() === 'string'),
@@ -213,7 +197,8 @@ export const OrderInfoStore = signalStore(
 
 			return false;
 		};
-		const startSaving = (): void => patchState(store, { saving: true, errors: new Map<string, string>() });
+		const startSaving = (): void =>
+			patchState(store, { saving: true, errors: new Map<string, string>(), dishError: null });
 
 		return {
 			/** Places a new online order; false, with the reasons in `errors`, when it fails. */
@@ -252,13 +237,11 @@ export const OrderInfoStore = signalStore(
 	}),
 	withMethods((store, session = inject(SessionStore), mealService = inject(MealService)) => ({
 		dishNotFound(): void {
-			patchState(store, {
-				errors: new Map([['order', 'Nie znaleziono dania o podanej nazwie lub identyfikatorze.']]),
-			});
+			patchState(store, { dishError: 'Nie znaleziono dania o podanej nazwie lub identyfikatorze.' });
 		},
 		/** Checks a dish against the stock; false, with the reason under the dishes, when it cannot be added. */
 		checkDish(check: DishCheck): Promise<boolean> {
-			patchState(store, { checking: true, errors: new Map<string, string>() });
+			patchState(store, { checking: true, dishError: null });
 
 			return firstValueFrom(mealService.validateOrder(session.chosenRestaurant(), check)).then(
 				() => {
@@ -270,12 +253,7 @@ export const OrderInfoStore = signalStore(
 					patchState(
 						store,
 						ErrorUtility.isRejection(error)
-							? {
-									checking: false,
-									errors: new Map([
-										['order', ErrorUtility.reason(error, 'Nie udało się dodać dania.')],
-									]),
-								}
+							? { checking: false, dishError: ErrorUtility.reason(error, 'Nie udało się dodać dania.') }
 							: { checking: false },
 					);
 

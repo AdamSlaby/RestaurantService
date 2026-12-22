@@ -6,6 +6,7 @@ import { aRestaurantShortInfo } from '../../../testing/builders/restaurant-short
 import { aServerError } from '../../../testing/builders/server-error';
 import { aSession } from '../../../testing/builders/session';
 import { FakeBackend } from '../../../testing/fake-backend';
+import { Queries } from '../../../testing/queries';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
 import { asInstance, fieldOf, keysOf } from '../../../testing/typed';
 
@@ -110,6 +111,11 @@ function valueOf(label: string): string {
 	return asInstance(screen.getByLabelText(label), HTMLInputElement).value;
 }
 
+/** The field with this label, with its messages. */
+function fieldGroup(label: string): Queries {
+	return within(asInstance(screen.getByLabelText(label).parentElement, HTMLElement));
+}
+
 /** The text shown under a read-only caption such as "Data zamówienia:". */
 function shownUnder(caption: string): string | undefined {
 	return screen.getByText(caption).nextElementSibling?.textContent?.replace(/\s+/g, ' ').trim();
@@ -175,6 +181,12 @@ interface Rule {
 
 const RULES: Rule[] = [
 	{ field: 'first name', problem: 'missing', values: { ...CUSTOMER, firstName: '' }, message: 'Imię jest wymagane' },
+	{
+		field: 'first name',
+		problem: 'longer than 32 characters',
+		values: { ...CUSTOMER, firstName: 'a'.repeat(33) },
+		message: 'Imię jest za długie. Może mieć maksymalnie 32 znaki',
+	},
 	{
 		field: 'first name',
 		problem: 'too short',
@@ -252,6 +264,27 @@ const RULES: Rule[] = [
 		message: 'Kod pocztowy jest nieprawidłowy',
 	},
 ];
+
+const FLOOR = 'Piętro (opcjonalne):';
+
+/** Backend field names of an online order, with the label of the field that shows each one's message. */
+const ONLINE_BACKEND_FIELDS: [string, string][] = [
+	['name', LABELS.firstName],
+	['phoneNr', LABELS.phone],
+	['floor', FLOOR],
+	['address.postcode', LABELS.postcode],
+];
+
+/** A new online order with the customer filled in and one dish; nothing sent yet. */
+async function fillNewOnlineOrder(user: User, values: CustomerValues = CUSTOMER): Promise<FakeBackend> {
+	const backend = await openNewOrder(user, 'online');
+
+	backend.on('POST', VALIDATE).reply(200, null);
+	await fillCustomer(user, values);
+	await addDish(user, backend, '1', '2');
+
+	return backend;
+}
 
 describe('Order details', () => {
 	afterEach(() => expectNoUnansweredRequests());
@@ -768,5 +801,207 @@ describe('Order details', () => {
 		await save(user, backend);
 
 		expect(screen.queryByText('Podany email jest za długi')).toBeInTheDocument();
+	});
+
+	it('keeps a surname longer than allowed whole in a new online order instead of cutting it', async () => {
+		const user = userEvent.setup();
+
+		await openNewOrder(user, 'online');
+
+		await user.type(screen.getByLabelText(LABELS.surname), 'b'.repeat(33));
+
+		expect(screen.getByLabelText(LABELS.surname)).toHaveValue('b'.repeat(33));
+	});
+
+	it("marks every field of a new online order's customer but the floor as required", async () => {
+		const user = userEvent.setup();
+
+		await openNewOrder(user, 'online');
+
+		const required = [...Object.values(LABELS), FLOOR].map((label) =>
+			screen.getByLabelText(label).hasAttribute('required'),
+		);
+
+		expect(required).toEqual([true, true, true, true, true, true, true, true, true, false]);
+	});
+
+	it('shows the required-street message once an emptied street of a new online order is left', async () => {
+		const user = userEvent.setup();
+
+		await openNewOrder(user, 'online');
+
+		await user.type(screen.getByLabelText(LABELS.street), 'D');
+		await user.clear(screen.getByLabelText(LABELS.street));
+		await user.tab();
+
+		expect(fieldGroup(LABELS.street).queryByText('Nazwa ulicy jest wymagana')).toBeInTheDocument();
+	});
+
+	it('shows no message while the emptied street of a new online order still has the focus', async () => {
+		const user = userEvent.setup();
+
+		await openNewOrder(user, 'online');
+
+		await user.type(screen.getByLabelText(LABELS.street), 'D');
+		await user.clear(screen.getByLabelText(LABELS.street));
+
+		expect(screen.queryByText('Nazwa ulicy jest wymagana')).not.toBeInTheDocument();
+	});
+
+	it("shows the form's error summary once an emptied field of a new online order is left", async () => {
+		const user = userEvent.setup();
+
+		await openNewOrder(user, 'online');
+
+		await user.type(screen.getByLabelText(LABELS.street), 'D');
+		await user.clear(screen.getByLabelText(LABELS.street));
+		await user.tab();
+
+		expect(screen.queryByText('Formularz zawiera błędy')).toBeInTheDocument();
+	});
+
+	it('puts the focus on the first field with an error when a new online order is saved empty', async () => {
+		const user = userEvent.setup();
+		const backend = await openNewOrder(user, 'online');
+
+		await save(user, backend);
+
+		expect(screen.getByLabelText(LABELS.firstName)).toHaveFocus();
+	});
+
+	it("puts the focus on the postcode when it is a new online order's only wrong field", async () => {
+		const user = userEvent.setup();
+		const backend = await fillNewOnlineOrder(user, { ...CUSTOMER, postcode: '31147' });
+
+		await save(user, backend);
+
+		expect(screen.getByLabelText(LABELS.postcode)).toHaveFocus();
+	});
+
+	it('disables Zapisz while a new online order is being saved', async () => {
+		const user = userEvent.setup();
+		const backend = await fillNewOnlineOrder(user);
+		const answer = backend.on('POST', RESERVE).replyLater(200, 15);
+
+		await save(user, backend);
+
+		expect(screen.getByRole('button', { name: 'Zapisz' })).toBeDisabled();
+		answer.release();
+		await backend.settled();
+	});
+
+	ONLINE_BACKEND_FIELDS.forEach(([backendField, label]) => {
+		it(`shows the backend's message about ${backendField} under its field in a new online order`, async () => {
+			const user = userEvent.setup();
+			const backend = await fillNewOnlineOrder(user);
+
+			backend.on('POST', RESERVE).reply(400, { [backendField]: 'Pole odrzucone przez serwer' });
+
+			await save(user, backend);
+
+			expect(fieldGroup(label).queryByText('Pole odrzucone przez serwer')).toBeInTheDocument();
+		});
+	});
+
+	it("shows the backend's message about a field a new online order does not have under Zapisz", async () => {
+		const user = userEvent.setup();
+		const backend = await fillNewOnlineOrder(user);
+
+		backend.on('POST', RESERVE).reply(400, { restaurantId: 'Restauracja nie istnieje' });
+
+		await save(user, backend);
+
+		expect(screen.queryByText('Restauracja nie istnieje')).toBeInTheDocument();
+	});
+
+	it("drops the backend's message and the error summary once the rejected field of a new online order is changed", async () => {
+		const user = userEvent.setup();
+		const backend = await fillNewOnlineOrder(user);
+
+		backend.on('POST', RESERVE).reply(400, { email: 'Podany email jest za długi' });
+		await save(user, backend);
+
+		await user.type(screen.getByLabelText(LABELS.email), 'x');
+
+		expect(screen.queryByText('Podany email jest za długi')).not.toBeInTheDocument();
+		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeInTheDocument();
+	});
+
+	it('sends a new online order again only once its rejected field is changed, putting the focus there until then', async () => {
+		const user = userEvent.setup();
+		const backend = await fillNewOnlineOrder(user);
+
+		backend.on('POST', RESERVE).reply(400, { email: 'Podany email jest za długi' });
+		await save(user, backend);
+
+		await save(user, backend);
+
+		expect(backend.requests('POST', RESERVE)).toHaveLength(1);
+		expect(screen.getByLabelText(LABELS.email)).toHaveFocus();
+	});
+
+	it('puts the focus on the table when a new restaurant order is saved empty', async () => {
+		const user = userEvent.setup();
+		const backend = await openNewOrder(user, 'na miejscu');
+
+		await save(user, backend);
+
+		expect(screen.getByRole('combobox', { name: 'Numer stolika:' })).toHaveFocus();
+	});
+
+	it("shows the backend's message about the table under the table of a new restaurant order", async () => {
+		const user = userEvent.setup();
+		const backend = await openNewOrder(user, 'na miejscu');
+
+		backend.on('POST', VALIDATE).reply(200, null);
+		backend.on('POST', ADD_RESTAURANT_ORDER).reply(400, { tableId: 'Stolik jest zajęty' });
+
+		await chooseTable(user, 'Stolik nr 2');
+		await addDish(user, backend, '1', '2');
+		await save(user, backend);
+
+		expect(fieldGroup('Numer stolika:').queryByText('Stolik jest zajęty')).toBeInTheDocument();
+	});
+
+	it("shows the backend's message about a field a restaurant order does not have under Zapisz", async () => {
+		const user = userEvent.setup();
+		const backend = await openNewOrder(user, 'na miejscu');
+
+		backend.on('POST', VALIDATE).reply(200, null);
+		backend
+			.on('POST', ADD_RESTAURANT_ORDER)
+			.reply(404, { restaurantId: 'Restauracja o podanym identyfikatorze nie istnieje' });
+
+		await chooseTable(user, 'Stolik nr 2');
+		await addDish(user, backend, '1', '2');
+		await save(user, backend);
+
+		expect(screen.queryByText('Restauracja o podanym identyfikatorze nie istnieje')).toBeInTheDocument();
+	});
+
+	it('drops the error summary once the table the backend rejected is changed', async () => {
+		const user = userEvent.setup();
+		const backend = await openNewOrder(user, 'na miejscu');
+
+		backend.on('POST', VALIDATE).reply(200, null);
+		backend.on('POST', ADD_RESTAURANT_ORDER).reply(400, { tableId: 'Stolik jest zajęty' });
+		await chooseTable(user, 'Stolik nr 2');
+		await addDish(user, backend, '1', '2');
+		await save(user, backend);
+
+		await chooseTable(user, 'Stolik nr 3');
+
+		expect(screen.queryByText('Stolik jest zajęty')).not.toBeInTheDocument();
+		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeInTheDocument();
+	});
+
+	it('shows no error summary when a dish typed in cannot be found, as only the dish row is wrong', async () => {
+		const user = userEvent.setup();
+		const backend = await openRestaurantOrder(user);
+
+		await addDish(user, backend, 'Bigos', '2');
+
+		expect(screen.queryByText('Nie znaleziono dania o podanej nazwie lub identyfikatorze.')).toBeInTheDocument();
+		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeInTheDocument();
 	});
 });

@@ -5,9 +5,9 @@
 @let paid = store.paid();
 @let busy = store.busy();
 @let orderSaved = store.saved();
-@let errors = store.errors();
 @let cities = store.cities();
 @let tables = store.tables();
+@let table = restaurantOrderForm.tableId();
 <div class="pb-3">
 	<div class="bg-white p-2" style="border-radius: 10px">
 		<div class="d-flex justify-content-between align-items-center">
@@ -36,12 +36,8 @@
 			</div>
 			<div class="col-xl-9">
 				@if (isOnline) {
-					<form
-						[formGroup]="onlineOrderForm"
-						#form="ngForm"
-						(ngSubmit)="!onlineOrderForm.invalid && onOnlineOrderFormSubmit()"
-					>
-						<app-order-customer [cities]="cities" [errors]="errors" />
+					<form [formRoot]="onlineOrderForm">
+						<app-order-customer [order]="onlineOrderForm" [cities]="cities" />
 
 						<hr class="mt-0 mb-2 mb-md-4" />
 						<h5>Płatność</h5>
@@ -49,7 +45,7 @@
 						<div class="row m-0">
 							<div class="mb-2 mb-md-4 col-md-6">
 								<span class="d-block">Metoda płatności:</span>
-								<span style="font-size: 1rem">{{ fo['paymentMethod'].value }}</span>
+								<span style="font-size: 1rem">{{ onlineOrderForm.paymentMethod().value() }}</span>
 							</div>
 
 							@if (!isNew && details) {
@@ -109,12 +105,17 @@
 							</div>
 						}
 
-						<app-order-dishes [removable]="details === null" [addable]="!paid" listId="dishes" />
+						<app-order-dishes
+							[orders]="onlineOrderForm.orders"
+							[removable]="details === null"
+							[addable]="!paid"
+							listId="dishes"
+						/>
 
 						<div class="form-group">
 							<div class="d-grid">
 								@if (!readOnly) {
-									<button class="btn btn-outline-grey" [disabled]="busy">Zapisz</button>
+									<button type="submit" class="btn btn-outline-grey" [disabled]="busy">Zapisz</button>
 								}
 							</div>
 						</div>
@@ -127,7 +128,10 @@
 							</div>
 						}
 
-						@if ((form.submitted && form.invalid) || errors.size > 0) {
+						@for (error of onlineOrderForm().errors(); track error.message) {
+							<div class="invalid-feedback d-block text-center">{{ error.message }}</div>
+						}
+						@if (onlineOrderForm().touched() && onlineOrderForm().invalid()) {
 							<div class="invalid-feedback d-block">
 								<div class="d-flex justify-content-center align-items-center">
 									Formularz zawiera błędy
@@ -138,11 +142,7 @@
 				}
 
 				@if (!isOnline) {
-					<form
-						[formGroup]="restaurantOrderForm"
-						#form2="ngForm"
-						(ngSubmit)="!restaurantOrderForm.invalid && onRestaurantOrderFormSubmit()"
-					>
+					<form [formRoot]="restaurantOrderForm">
 						<hr class="mt-0 mb-2 mb-md-4" />
 						<h5>Detale zamówienia</h5>
 
@@ -194,23 +194,18 @@
 								<select
 									class="form-select"
 									id="tableSelect"
-									[class.is-invalid]="form2.submitted && fr['tableId'].errors"
-									formControlName="tableId"
+									[formField]="restaurantOrderForm.tableId"
+									[class.is-invalid]="table.touched() && table.invalid()"
 								>
-									<option disabled hidden [selected]="!fr['tableId'].value" [ngValue]="null">
-										Wybierz numer stolika
-									</option>
+									<option disabled hidden [ngValue]="null">Wybierz numer stolika</option>
 									@for (tableId of tables; track tableId) {
 										<option [ngValue]="tableId">Stolik nr {{ tableId }}</option>
 									}
 								</select>
-								@if (form2.submitted && fr['tableId'].errors) {
+								@if (table.touched() && table.invalid()) {
 									<div class="invalid-feedback">
-										@if (fr['tableId'].errors['required']) {
-											<div>Numer stolika jest wymagany</div>
-										}
-										@if (fr['tableId'].errors['min']) {
-											<div>Numer stolika jest wymagany</div>
+										@for (error of table.errors(); track $index) {
+											<div>{{ error.message }}</div>
 										}
 									</div>
 								}
@@ -218,6 +213,7 @@
 						</div>
 
 						<app-order-dishes
+							[orders]="restaurantOrderForm.orders"
 							[removable]="details === null"
 							[addable]="details === null || details.deliveryDate === null"
 							listId="_dishes"
@@ -226,7 +222,7 @@
 						<div class="form-group">
 							<div class="d-grid">
 								@if (!readOnly) {
-									<button class="btn btn-outline-grey" [disabled]="busy">Zapisz</button>
+									<button type="submit" class="btn btn-outline-grey" [disabled]="busy">Zapisz</button>
 								}
 							</div>
 						</div>
@@ -239,7 +235,10 @@
 							</div>
 						}
 
-						@if ((form2.submitted && form2.invalid) || errors.size > 0) {
+						@for (error of restaurantOrderForm().errors(); track error.message) {
+							<div class="invalid-feedback d-block text-center">{{ error.message }}</div>
+						}
+						@if (restaurantOrderForm().touched() && restaurantOrderForm().invalid()) {
 							<div class="invalid-feedback d-block">
 								<div class="d-flex justify-content-center align-items-center">
 									Formularz zawiera błędy

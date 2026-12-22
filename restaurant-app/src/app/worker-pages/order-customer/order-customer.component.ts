@@ -1,22 +1,17 @@
-import { Component, ChangeDetectionStrategy, inject, input } from '@angular/core';
-import { ControlContainer, FormGroupDirective, ReactiveFormsModule } from '@angular/forms';
+import { Component, ChangeDetectionStrategy, input } from '@angular/core';
+import { FieldTree, FormField } from '@angular/forms/signals';
 
-/** The customer's and the delivery address's fields of an online order, bound to the parent's form group. */
+import { OnlineOrderDraft } from '../order-info/order-info.store';
+
+/** The customer's and the delivery address's fields of an online order, bound to the parent's form. */
 @Component({
 	selector: 'app-order-customer',
 	templateUrl: './order-customer.component.html',
 	styleUrls: ['./order-customer.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [ReactiveFormsModule],
-	viewProviders: [{ provide: ControlContainer, useExisting: FormGroupDirective }],
+	imports: [FormField],
 })
 export class OrderCustomerComponent {
-	protected readonly form = inject(FormGroupDirective);
-
+	public readonly order = input.required<FieldTree<OnlineOrderDraft>>();
 	public readonly cities = input.required<string[]>();
-	public readonly errors = input.required<Map<string, string>>();
-
-	protected get fo() {
-		return this.form.form.controls;
-	}
 }

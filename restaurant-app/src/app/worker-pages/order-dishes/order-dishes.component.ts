@@ -1,6 +1,7 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, ChangeDetectionStrategy, inject, input } from '@angular/core';
-import { FormGroupDirective, FormsModule } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
+import { FieldTree } from '@angular/forms/signals';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faXmark } from '@fortawesome/free-solid-svg-icons';
@@ -9,7 +10,7 @@ import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { OrderInfo } from '../../model/order/order-info';
 import { dishCheckOf, OrderInfoStore } from '../order-info/order-info.store';
 
-/** An order's dishes, kept in the parent form's `orders` control, with the row that adds a dish after a stock check. */
+/** An order's dishes, kept in the parent form's `orders` field, with the row that adds a dish after a stock check. */
 @Component({
 	selector: 'app-order-dishes',
 	templateUrl: './order-dishes.component.html',
@@ -18,9 +19,9 @@ import { dishCheckOf, OrderInfoStore } from '../order-info/order-info.store';
 	imports: [FaIconComponent, FormsModule, NgbTooltip, CurrencyPipe],
 })
 export class OrderDishesComponent {
-	protected readonly form = inject(FormGroupDirective);
 	protected readonly store = inject(OrderInfoStore);
 
+	public readonly orders = input.required<FieldTree<OrderInfo[]>>();
 	public readonly removable = input.required<boolean>();
 	public readonly addable = input.required<boolean>();
 	public readonly listId = input.required<string>();
@@ -29,14 +30,8 @@ export class OrderDishesComponent {
 	protected selectedDishId = '';
 	protected selectedDishAmount: number | null = null;
 
-	protected get f() {
-		return this.form.form.controls;
-	}
-
 	protected removeDish(index: number): void {
-		const rows: OrderInfo[] = this.f['orders'].value;
-
-		this.f['orders'].setValue(rows.filter((_row, position) => position !== index));
+		this.orders()().value.update((rows) => rows.filter((_row, position) => position !== index));
 	}
 
 	protected async addDish(): Promise<void> {
@@ -54,9 +49,7 @@ export class OrderDishesComponent {
 		const check = dishCheckOf(dish, this.selectedDishAmount);
 
 		if (await this.store.checkDish(check)) {
-			const rows: OrderInfo[] = this.f['orders'].value;
-
-			this.f['orders'].setValue([...rows, { ...check, amount: check.amount ?? 0, isNew: true }]);
+			this.orders()().value.update((rows) => [...rows, { ...check, amount: check.amount ?? 0, isNew: true }]);
 			this.selectedDishId = '';
 			this.selectedDishAmount = null;
 		}

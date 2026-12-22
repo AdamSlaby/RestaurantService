@@ -1,4 +1,14 @@
-@let errs = errors();
+@let f = order();
+@let name = f.name();
+@let surname = f.surname();
+@let email = f.email();
+@let phoneNr = f.phoneNr();
+@let city = f.address.city();
+@let street = f.address.street();
+@let houseNr = f.address.houseNr();
+@let flatNr = f.address.flatNr();
+@let postcode = f.address.postcode();
+@let floor = f.floor();
 
 <h5>Dane klienta</h5>
 <div class="row m-0">
@@ -7,113 +17,70 @@
 		<input
 			type="text"
 			placeholder="Podaj imię"
-			formControlName="firstName"
+			[formField]="f.name"
 			class="form-control"
 			id="name"
-			maxlength="32"
-			[class.is-invalid]="
-				(form.submitted && fo['firstName'].errors) || (errs.has('name') && fo['firstName'].pristine)
-			"
+			[class.is-invalid]="name.touched() && name.invalid()"
 		/>
-		@if (form.submitted && fo['firstName'].errors) {
+		@if (name.touched() && name.invalid()) {
 			<div class="invalid-feedback">
-				@if (fo['firstName'].errors['required']) {
-					<div>Imię jest wymagane</div>
+				@for (error of name.errors(); track $index) {
+					<div>{{ error.message }}</div>
 				}
-				@if (fo['firstName'].errors['pattern']) {
-					<div>Imię jest nieprawidłowe</div>
-				}
-			</div>
-		}
-		@if (errs.has('name') && fo['firstName'].valid && fo['firstName'].pristine) {
-			<div class="invalid-feedback d-block">
-				{{ errs.get('name') }}
 			</div>
 		}
 	</div>
-
 	<div class="form-group mb-2 mb-md-4 col-md-6">
 		<label for="surname">Nazwisko</label>
 		<input
 			type="text"
 			placeholder="Podaj nazwisko"
-			formControlName="surname"
+			[formField]="f.surname"
 			class="form-control"
 			id="surname"
-			maxlength="32"
-			[class.is-invalid]="
-				(form.submitted && fo['surname'].errors) || (errs.has('surname') && fo['surname'].pristine)
-			"
+			[class.is-invalid]="surname.touched() && surname.invalid()"
 		/>
-		@if (form.submitted && fo['surname'].errors) {
+		@if (surname.touched() && surname.invalid()) {
 			<div class="invalid-feedback">
-				@if (fo['surname'].errors['required']) {
-					<div>Nazwisko jest wymagane</div>
+				@for (error of surname.errors(); track $index) {
+					<div>{{ error.message }}</div>
 				}
-				@if (fo['surname'].errors['pattern']) {
-					<div>Nazwisko jest nieprawidłowe</div>
-				}
-			</div>
-		}
-		@if (errs.has('surname') && fo['surname'].valid && fo['surname'].pristine) {
-			<div class="invalid-feedback d-block">
-				{{ errs.get('surname') }}
 			</div>
 		}
 	</div>
-
 	<div class="form-group mb-2 mb-md-4 col-md-6">
 		<label for="email">E-mail</label>
 		<input
 			type="text"
 			placeholder="Podaj email"
-			formControlName="email"
+			[formField]="f.email"
 			class="form-control"
 			id="email"
-			[class.is-invalid]="(form.submitted && fo['email'].errors) || (errs.has('email') && fo['email'].pristine)"
+			[class.is-invalid]="email.touched() && email.invalid()"
 		/>
-		@if (form.submitted && fo['email'].errors) {
+		@if (email.touched() && email.invalid()) {
 			<div class="invalid-feedback">
-				@if (fo['email'].errors['required']) {
-					<div>Email jest wymagany</div>
+				@for (error of email.errors(); track $index) {
+					<div>{{ error.message }}</div>
 				}
-				@if (fo['email'].errors['email']) {
-					<div>Email jest nieprawidłowy</div>
-				}
-			</div>
-		}
-		@if (errs.has('email') && fo['email'].valid && fo['email'].pristine) {
-			<div class="invalid-feedback d-block">
-				{{ errs.get('email') }}
 			</div>
 		}
 	</div>
-
 	<div class="form-group mb-2 mb-md-4 col-md-6">
 		<label for="phoneNumber">Numer telefonu</label>
 		<input
 			type="text"
 			placeholder="Podaj numer telefonu"
-			formControlName="phoneNumber"
+			[formField]="f.phoneNr"
 			class="form-control"
 			id="phoneNumber"
-			[class.is-invalid]="
-				(form.submitted && fo['phoneNumber'].errors) || (errs.has('phoneNumber') && fo['phoneNumber'].pristine)
-			"
+			[class.is-invalid]="phoneNr.touched() && phoneNr.invalid()"
 		/>
-		@if (form.submitted && fo['phoneNumber'].errors) {
+		@if (phoneNr.touched() && phoneNr.invalid()) {
 			<div class="invalid-feedback">
-				@if (fo['phoneNumber'].errors['required']) {
-					<div>Numer telefonu jest wymagany</div>
+				@for (error of phoneNr.errors(); track $index) {
+					<div>{{ error.message }}</div>
 				}
-				@if (fo['phoneNumber'].errors['pattern']) {
-					<div>Numer telefonu jest nieprawidłowy</div>
-				}
-			</div>
-		}
-		@if (errs.has('phoneNumber') && fo['phoneNumber'].valid && fo['phoneNumber'].pristine) {
-			<div class="invalid-feedback d-block">
-				{{ errs.get('phoneNumber') }}
 			</div>
 		}
 	</div>
@@ -128,161 +95,109 @@
 		<select
 			class="form-select"
 			id="citySelect"
-			[class.is-invalid]="
-				(form.submitted && fo['city'].errors) || (errs.has('address.city') && fo['city'].pristine)
-			"
-			formControlName="city"
+			[formField]="f.address.city"
+			[class.is-invalid]="city.touched() && city.invalid()"
 		>
-			<option disabled hidden [selected]="fo['city'].value === null" ngValue="">Wybierz miasto</option>
-			@for (city of cities(); track city) {
-				<option [ngValue]="city">{{ city }}</option>
+			<option value="" disabled hidden>Wybierz miasto</option>
+			@for (option of cities(); track option) {
+				<option [value]="option">{{ option }}</option>
 			}
 		</select>
-		@if (form.submitted && fo['city'].errors) {
+		@if (city.touched() && city.invalid()) {
 			<div class="invalid-feedback">
-				@if (fo['city'].errors['required']) {
-					<div>Miasto jest wymagane</div>
+				@for (error of city.errors(); track $index) {
+					<div>{{ error.message }}</div>
 				}
 			</div>
 		}
-		@if (errs.has('address.city') && fo['city'].valid && fo['city'].pristine) {
-			<div class="invalid-feedback d-block">
-				{{ errs.get('address.city') }}
-			</div>
-		}
 	</div>
-
 	<div class="form-group mb-2 mb-md-4 col-md-6">
 		<label for="street">Ulica:</label>
 		<input
 			type="text"
 			placeholder="Podaj ulicę"
-			formControlName="street"
+			[formField]="f.address.street"
 			class="form-control"
 			id="street"
-			[class.is-invalid]="
-				(form.submitted && fo['street'].errors) || (errs.has('address.street') && fo['street'].pristine)
-			"
+			[class.is-invalid]="street.touched() && street.invalid()"
 		/>
-		@if (form.submitted && fo['street'].errors) {
+		@if (street.touched() && street.invalid()) {
 			<div class="invalid-feedback">
-				@if (fo['street'].errors['required']) {
-					<div>Nazwa ulicy jest wymagana</div>
+				@for (error of street.errors(); track $index) {
+					<div>{{ error.message }}</div>
 				}
-				@if (fo['street'].errors['pattern']) {
-					<div>Nazwa ulicy jest nieprawidłowa</div>
-				}
-			</div>
-		}
-		@if (errs.has('address.street') && fo['street'].valid && fo['street'].pristine) {
-			<div class="invalid-feedback d-block">
-				{{ errs.get('address.street') }}
 			</div>
 		}
 	</div>
-
 	<div class="form-group mb-2 mb-md-4 col-md-6">
 		<label for="houseNr">Numer domu:</label>
 		<input
 			type="text"
 			placeholder="Podaj numer domu"
-			formControlName="houseNr"
+			[formField]="f.address.houseNr"
 			class="form-control"
 			id="houseNr"
-			[class.is-invalid]="
-				(form.submitted && fo['houseNr'].errors) || (errs.has('address.houseNr') && fo['houseNr'].pristine)
-			"
+			[class.is-invalid]="houseNr.touched() && houseNr.invalid()"
 		/>
-		@if (form.submitted && fo['houseNr'].errors) {
+		@if (houseNr.touched() && houseNr.invalid()) {
 			<div class="invalid-feedback">
-				@if (fo['houseNr'].errors['required']) {
-					<div>Numer domu jest wymagany</div>
+				@for (error of houseNr.errors(); track $index) {
+					<div>{{ error.message }}</div>
 				}
-				@if (fo['houseNr'].errors['pattern']) {
-					<div>Numer domu jest nieprawidłowy</div>
-				}
-			</div>
-		}
-		@if (errs.has('address.houseNr') && fo['houseNr'].valid && fo['houseNr'].pristine) {
-			<div class="invalid-feedback d-block">
-				{{ errs.get('address.houseNr') }}
 			</div>
 		}
 	</div>
-
 	<div class="form-group mb-2 mb-md-4 col-md-6">
 		<label for="flatNr">Numer mieszkania:</label>
 		<input
 			type="text"
 			placeholder="Podaj numer mieszkania"
-			formControlName="flatNr"
+			[formField]="f.address.flatNr"
 			class="form-control"
 			id="flatNr"
-			[class.is-invalid]="
-				(form.submitted && fo['flatNr'].errors) || (errs.has('address.flatNr') && fo['flatNr'].pristine)
-			"
+			[class.is-invalid]="flatNr.touched() && flatNr.invalid()"
 		/>
-		@if (form.submitted && fo['flatNr'].errors) {
+		@if (flatNr.touched() && flatNr.invalid()) {
 			<div class="invalid-feedback">
-				@if (fo['flatNr'].errors['required']) {
-					<div>Numer mieszkania jest wymagany</div>
+				@for (error of flatNr.errors(); track $index) {
+					<div>{{ error.message }}</div>
 				}
-				@if (fo['flatNr'].errors['pattern']) {
-					<div>Numer mieszkania jest nieprawidłowy</div>
-				}
-			</div>
-		}
-		@if (errs.has('address.flatNr') && fo['flatNr'].valid && fo['flatNr'].pristine) {
-			<div class="invalid-feedback d-block">
-				{{ errs.get('address.flatNr') }}
 			</div>
 		}
 	</div>
-
 	<div class="form-group mb-2 mb-md-4 col-md-6">
 		<label for="postcode">Kod pocztowy:</label>
 		<input
 			type="text"
 			placeholder="Podaj kod pocztowy"
-			formControlName="postcode"
+			[formField]="f.address.postcode"
 			class="form-control"
 			id="postcode"
-			[class.is-invalid]="
-				(form.submitted && fo['postcode'].errors) || (errs.has('address.postcode') && fo['postcode'].pristine)
-			"
+			[class.is-invalid]="postcode.touched() && postcode.invalid()"
 		/>
-		@if (form.submitted && fo['postcode'].errors) {
+		@if (postcode.touched() && postcode.invalid()) {
 			<div class="invalid-feedback">
-				@if (fo['postcode'].errors['required']) {
-					<div>Kod pocztowy jest wymagany</div>
+				@for (error of postcode.errors(); track $index) {
+					<div>{{ error.message }}</div>
 				}
-				@if (fo['postcode'].errors['pattern']) {
-					<div>Kod pocztowy jest nieprawidłowy</div>
-				}
-			</div>
-		}
-		@if (errs.has('address.postcode') && fo['postcode'].valid && fo['postcode'].pristine) {
-			<div class="invalid-feedback d-block">
-				{{ errs.get('address.postcode') }}
 			</div>
 		}
 	</div>
-
 	<div class="form-group mb-2 mb-md-4 col-md-6">
 		<label for="floor">Piętro (opcjonalne):</label>
 		<input
 			type="number"
 			placeholder="Podaj numer piętra"
-			formControlName="floor"
+			[formField]="f.floor"
 			class="form-control"
 			id="floor"
-			[class.is-invalid]="
-				(form.submitted && fo['floor'].errors) || (errs.has('address.floor') && fo['floor'].pristine)
-			"
+			[class.is-invalid]="floor.touched() && floor.invalid()"
 		/>
-		@if (errs.has('address.floor') && fo['floor'].valid && fo['floor'].pristine) {
-			<div class="invalid-feedback d-block">
-				{{ errs.get('address.floor') }}
+		@if (floor.touched() && floor.invalid()) {
+			<div class="invalid-feedback">
+				@for (error of floor.errors(); track $index) {
+					<div>{{ error.message }}</div>
+				}
 			</div>
 		}
 	</div>

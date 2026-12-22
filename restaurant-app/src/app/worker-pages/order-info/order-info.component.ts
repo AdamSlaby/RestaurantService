@@ -1,17 +1,60 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, effect, inject, input, output, untracked, viewChild } from '@angular/core';
-import { FormBuilder, FormGroupDirective, Validators, ReactiveFormsModule } from '@angular/forms';
+import { Component, effect, inject, input, output, signal, untracked } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { apply, disabled, email, form, FormField, FormRoot, min, required, validate } from '@angular/forms/signals';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCartShopping, faXmark } from '@fortawesome/free-solid-svg-icons';
 
+import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
+import { addressSchema } from '../../forms/address-schema';
+import { requiredMatching } from '../../forms/rules';
+import { serverErrors } from '../../forms/server-errors';
+import { OnlineOrderInfo } from '../../model/order/online-order-info';
 import { OrderInfo } from '../../model/order/order-info';
 import { PaymentMethod } from '../../model/payment-method';
 import { RegexPattern } from '../../model/regex-pattern';
 import { ZonedTimePipe } from '../../pipe/zoned-time.pipe';
 import { OrderCustomerComponent } from '../order-customer/order-customer.component';
 import { OrderDishesComponent } from '../order-dishes/order-dishes.component';
-import { OrderInfoStore, ShownOrder } from './order-info.store';
+import { OnlineOrderDraft, OrderInfoStore, RestaurantOrderDraft, ShownOrder } from './order-info.store';
+
+/** A new online order: nothing filled in, paid in cash. */
+const EMPTY_ONLINE_ORDER: OnlineOrderDraft = {
+	name: '',
+	surname: '',
+	email: '',
+	phoneNr: '',
+	address: { city: '', street: '', houseNr: '', flatNr: '', postcode: '' },
+	floor: null,
+	paymentMethod: PaymentMethod.CASH,
+	orders: [],
+};
+
+/** A new restaurant order: no table, no dishes. */
+const EMPTY_RESTAURANT_ORDER: RestaurantOrderDraft = { orders: [], tableId: null };
+
+const NO_DISHES = 'Lista zamówionych potraw nie może być pusta';
+const NO_TABLE = 'Numer stolika jest wymagany';
+
+/** The online order loaded from the backend, as the form holds it. */
+function onlineDraftOf(order: OnlineOrderInfo): OnlineOrderDraft {
+	return {
+		name: order.name,
+		surname: order.surname,
+		email: order.email,
+		phoneNr: order.phoneNr,
+		address: order.address,
+		floor: order.floor,
+		paymentMethod: order.paymentMethod,
+		orders: order.orders,
+	};
+}
+
+/** A list of dishes that must not be empty; signal forms' `required` does not count an empty list as empty. */
+function notEmpty(rows: OrderInfo[]): { kind: string; message: string } | undefined {
+	return rows.length === 0 ? { kind: 'required', message: NO_DISHES } : undefined;
+}
 
 @Component({
 	selector: 'app-order-info',
@@ -20,7 +63,10 @@ import { OrderInfoStore, ShownOrder } from './order-info.store';
 	providers: [OrderInfoStore],
 	imports: [
 		FaIconComponent,
-		ReactiveFormsModule,
+		FormRoot,
+		FormField,
+		FormsModule,
+		FormFieldSelectDirective,
 		CurrencyPipe,
 		ZonedTimePipe,
 		OrderCustomerComponent,
@@ -29,97 +75,114 @@ import { OrderInfoStore, ShownOrder } from './order-info.store';
 })
 export class OrderInfoComponent {
 	protected readonly store = inject(OrderInfoStore);
-	private fb = inject(FormBuilder);
 
-	private readonly onlineForm = viewChild<FormGroupDirective>('form');
-	private readonly restaurantForm = viewChild<FormGroupDirective>('form2');
 	public readonly order = input.required<ShownOrder>();
 	public readonly closeOrderDetails = output<void>();
 	public readonly saved = output<void>();
 	protected faXmark = faXmark;
 	protected faCartShopping = faCartShopping;
-	protected onlineOrderForm = this.fb.group({
-		firstName: this.fb.nonNullable.control('', [Validators.required, Validators.pattern(RegexPattern.NAME)]),
-		surname: this.fb.nonNullable.control('', [Validators.required, Validators.pattern(RegexPattern.SURNAME)]),
-		email: this.fb.nonNullable.control('', [Validators.required, Validators.email]),
-		phoneNumber: this.fb.nonNullable.control('', [Validators.required, Validators.pattern(RegexPattern.PHONE)]),
-		city: this.fb.nonNullable.control('', [Validators.required]),
-		street: this.fb.nonNullable.control('', [Validators.required, Validators.pattern(RegexPattern.STREET)]),
-		houseNr: this.fb.nonNullable.control('', [Validators.required, Validators.pattern(RegexPattern.HOUSE_NR)]),
-		flatNr: this.fb.nonNullable.control('', [Validators.required, Validators.pattern(RegexPattern.FLAT_NR)]),
-		postcode: this.fb.nonNullable.control('', [Validators.required, Validators.pattern(RegexPattern.POSTCODE)]),
-		floor: this.fb.control<number | '' | null>(''),
-		paymentMethod: this.fb.nonNullable.control(PaymentMethod.CASH, [Validators.required]),
-		orders: this.fb.nonNullable.control<OrderInfo[]>([], [Validators.required]),
-	});
-	protected restaurantOrderForm = this.fb.group({
-		orders: this.fb.nonNullable.control<OrderInfo[]>([], [Validators.required]),
-		tableId: this.fb.control<number | null>(null, [Validators.required, Validators.min(1)]),
-	});
+
+	private readonly onlineDraft = signal<OnlineOrderDraft>(EMPTY_ONLINE_ORDER);
+	protected readonly onlineOrderForm = form(
+		this.onlineDraft,
+		(path) => {
+			disabled(path, { when: () => this.store.completed() });
+			requiredMatching(path.name, RegexPattern.NAME, {
+				required: 'Imię jest wymagane',
+				invalid: 'Imię jest nieprawidłowe',
+				tooLong: { max: 32, message: 'Imię jest za długie. Może mieć maksymalnie 32 znaki' },
+			});
+			requiredMatching(path.surname, RegexPattern.SURNAME, {
+				required: 'Nazwisko jest wymagane',
+				invalid: 'Nazwisko jest nieprawidłowe',
+				tooLong: { max: 32, message: 'Nazwisko jest za długie. Może mieć maksymalnie 32 znaki' },
+			});
+			required(path.email, { message: 'Email jest wymagany' });
+			email(path.email, { message: 'Email jest nieprawidłowy' });
+			requiredMatching(path.phoneNr, RegexPattern.PHONE, {
+				required: 'Numer telefonu jest wymagany',
+				invalid: 'Numer telefonu jest nieprawidłowy',
+			});
+			apply(path.address, addressSchema);
+			validate(path.orders, ({ value }) => notEmpty(value()));
+		},
+		{
+			submission: {
+				action: async (field) => {
+					if (await this.store.placeOnline(field().value())) {
+						field().reset(EMPTY_ONLINE_ORDER);
+						this.saved.emit();
+
+						return undefined;
+					}
+
+					return serverErrors(
+						this.store.errors(),
+						{
+							name: field.name,
+							surname: field.surname,
+							email: field.email,
+							phoneNr: field.phoneNr,
+							floor: field.floor,
+							'address.floor': field.floor,
+							'address.city': field.address.city,
+							'address.street': field.address.street,
+							'address.houseNr': field.address.houseNr,
+							'address.flatNr': field.address.flatNr,
+							'address.postcode': field.address.postcode,
+							orders: field.orders,
+						},
+						field,
+					);
+				},
+				onInvalid: (field) => field().errorSummary()[0]?.fieldTree().focusBoundControl(),
+			},
+		},
+	);
+
+	private readonly restaurantDraft = signal<RestaurantOrderDraft>(EMPTY_RESTAURANT_ORDER);
+	protected readonly restaurantOrderForm = form(
+		this.restaurantDraft,
+		(path) => {
+			disabled(path, { when: () => this.store.completed() });
+			required(path.tableId, { message: NO_TABLE });
+			min(path.tableId, 1, { message: NO_TABLE });
+			validate(path.orders, ({ value }) => notEmpty(value()));
+		},
+		{
+			submission: {
+				action: async (field) => {
+					const isNew = this.store.isNew();
+
+					if (await this.store.saveRestaurant(field().value())) {
+						if (isNew) {
+							field().reset(EMPTY_RESTAURANT_ORDER);
+						} else {
+							field.orders().value.update((rows) => rows.map((row) => ({ ...row, isNew: false })));
+							field().reset();
+						}
+
+						this.saved.emit();
+
+						return undefined;
+					}
+
+					return serverErrors(this.store.errors(), { tableId: field.tableId, orders: field.orders }, field);
+				},
+				onInvalid: (field) => field().errorSummary()[0]?.fieldTree().focusBoundControl(),
+			},
+		},
+	);
 
 	constructor() {
 		this.store.show(this.order);
 		this.emptyFormForNewOrder();
-		this.lockFormOfCompletedOrder();
 		this.fillOnlineFormWithLoadedOrder();
 		this.fillRestaurantFormWithLoadedOrder();
 	}
 
-	protected get fo() {
-		return this.onlineOrderForm.controls;
-	}
-
-	protected get fr() {
-		return this.restaurantOrderForm.controls;
-	}
-
 	protected closeComponent(): void {
 		this.closeOrderDetails.emit();
-	}
-
-	protected async onOnlineOrderFormSubmit(): Promise<void> {
-		if (await this.store.placeOnline(this.onlineOrderForm.getRawValue())) {
-			this.emptyOnlineForm();
-			this.saved.emit();
-		} else {
-			this.onlineOrderForm.markAsPristine();
-		}
-	}
-
-	protected async onRestaurantOrderFormSubmit(): Promise<void> {
-		const isNew = this.store.isNew();
-
-		if (await this.store.saveRestaurant(this.restaurantOrderForm.getRawValue())) {
-			if (isNew) {
-				this.emptyRestaurantForm();
-			} else {
-				this.fr.orders.setValue(this.fr.orders.value.map((row) => ({ ...row, isNew: false })));
-			}
-
-			this.saved.emit();
-		} else {
-			this.restaurantOrderForm.markAsPristine();
-		}
-	}
-
-	private emptyOnlineForm(): void {
-		const directive = this.onlineForm();
-
-		if (directive?.form) {
-			directive.resetForm();
-		}
-
-		this.onlineOrderForm.reset({ paymentMethod: PaymentMethod.CASH, orders: [] });
-	}
-
-	private emptyRestaurantForm(): void {
-		const directive = this.restaurantForm();
-
-		if (directive?.form) {
-			directive.resetForm();
-		}
-
-		this.restaurantOrderForm.reset({ orders: [], tableId: null });
 	}
 
 	private emptyFormForNewOrder(): void {
@@ -128,25 +191,9 @@ export class OrderInfoComponent {
 
 			untracked(() => {
 				if (shown === 'Online') {
-					this.emptyOnlineForm();
+					this.onlineOrderForm().reset(EMPTY_ONLINE_ORDER);
 				} else if (shown === 'Restaurant') {
-					this.emptyRestaurantForm();
-				}
-			});
-		});
-	}
-
-	private lockFormOfCompletedOrder(): void {
-		effect(() => {
-			const completed = this.store.completed();
-			const online = this.store.isOnline();
-
-			untracked(() => {
-				this.onlineOrderForm.enable();
-				this.restaurantOrderForm.enable();
-
-				if (completed) {
-					(online ? this.onlineOrderForm : this.restaurantOrderForm).disable();
+					this.restaurantOrderForm().reset(EMPTY_RESTAURANT_ORDER);
 				}
 			});
 		});
@@ -157,22 +204,7 @@ export class OrderInfoComponent {
 			const order = this.store.onlineOrder();
 
 			if (order) {
-				untracked(() =>
-					this.onlineOrderForm.patchValue({
-						firstName: order.name,
-						surname: order.surname,
-						email: order.email,
-						phoneNumber: order.phoneNr,
-						city: order.address.city,
-						street: order.address.street,
-						houseNr: order.address.houseNr,
-						flatNr: order.address.flatNr,
-						postcode: order.address.postcode,
-						floor: order.floor,
-						paymentMethod: order.paymentMethod,
-						orders: order.orders,
-					}),
-				);
+				untracked(() => this.onlineOrderForm().reset(onlineDraftOf(order)));
 			}
 		});
 	}
@@ -182,12 +214,7 @@ export class OrderInfoComponent {
 			const order = this.store.restaurantOrder();
 
 			if (order) {
-				untracked(() =>
-					this.restaurantOrderForm.patchValue({
-						orders: order.orders,
-						tableId: order.tableId,
-					}),
-				);
+				untracked(() => this.restaurantOrderForm().reset({ orders: order.orders, tableId: order.tableId }));
 			}
 		});
 	}

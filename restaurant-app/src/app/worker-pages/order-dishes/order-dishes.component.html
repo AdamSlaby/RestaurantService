@@ -1,5 +1,6 @@
-@let errs = store.errors();
+@let dishError = store.dishError();
 @let dishes = store.dishes();
+@let list = orders()();
 
 <hr class="mt-0 mb-2 mb-md-4" />
 <h5>Zamówienie</h5>
@@ -18,7 +19,7 @@
 			</tr>
 		</thead>
 		<tbody>
-			@for (order of f['orders'].value; track order; let i = $index) {
+			@for (order of list.value(); track order; let i = $index) {
 				<tr>
 					<th scope="row">{{ order.dishId }}</th>
 					<td>{{ order.name }}</td>
@@ -46,16 +47,11 @@
 			}
 		</tbody>
 	</table>
-	@if (form.submitted && f['orders'].errors) {
+	@if (list.touched() && list.invalid()) {
 		<div class="invalid-feedback d-block">
-			@if (f['orders'].errors['required']) {
-				<div>Lista zamówionych potraw nie może być pusta</div>
+			@for (error of list.errors(); track $index) {
+				<div>{{ error.message }}</div>
 			}
-		</div>
-	}
-	@if (errs.has('orders') && f['orders'].valid && f['orders'].pristine) {
-		<div class="invalid-feedback d-block">
-			{{ errs.get('orders') }}
 		</div>
 	}
 
@@ -67,7 +63,7 @@
 					placeholder="Wpisz nazwę posiłku"
 					[(ngModel)]="selectedDishId"
 					[ngModelOptions]="{ standalone: true }"
-					[class.is-invalid]="errs.has('order')"
+					[class.is-invalid]="dishError !== null"
 					class="form-control"
 					[attr.list]="listId()"
 				/>
@@ -83,12 +79,12 @@
 					placeholder="Wpisz ilość"
 					[(ngModel)]="selectedDishAmount"
 					[ngModelOptions]="{ standalone: true }"
-					[class.is-invalid]="errs.has('order')"
+					[class.is-invalid]="dishError !== null"
 					class="form-control"
 				/>
-				@if (errs.has('order')) {
+				@if (dishError !== null) {
 					<div class="invalid-feedback d-block">
-						{{ errs.get('order') }}
+						{{ dishError }}
 					</div>
 				}
 				<button (click)="addDish()" class="btn btn-outline-grey" type="button">Dodaj</button>

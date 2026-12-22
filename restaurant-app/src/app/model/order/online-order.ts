@@ -9,7 +9,7 @@ export interface OnlineOrder {
 	email: string;
 	phoneNr: string;
 	address: Address;
-	floor: number | '' | null;
+	floor: number | null;
 	paymentMethod: PaymentMethod;
 	orders: Order[];
 }
