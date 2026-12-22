@@ -9,6 +9,7 @@ import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 
 import { routes } from './app.routes';
 import { LANGUAGES, LanguageService } from './i18n/language.service';
+import { UnknownKeyHandler } from './i18n/unknown-key.handler';
 import { acceptLanguageInterceptor } from './interceptor/accept-language.interceptor';
 import { authTokenInterceptor } from './interceptor/auth-token.interceptor';
 import { errorNotificationInterceptor } from './interceptor/error-notification.interceptor';
@@ -33,6 +34,7 @@ export const appConfig: ApplicationConfig = {
 		provideAnimations(),
 		provideTranslateService({
 			fallbackLang: LANGUAGES[0],
+			missingTranslationHandler: UnknownKeyHandler,
 			loader: provideTranslateHttpLoader({ prefix: '/assets/i18n/', suffix: '.json', useHttpBackend: true }),
 		}),
 		provideAppInitializer(() => inject(LanguageService).load()),

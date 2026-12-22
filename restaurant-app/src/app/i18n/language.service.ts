@@ -1,7 +1,7 @@
 import { inject, Service, signal } from '@angular/core';
 
 import { TranslateService } from '@ngx-translate/core';
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 
 /** The languages the app has texts for; the first is used when nothing else fits. */
 export const LANGUAGES = ['pl'] as const;
@@ -23,12 +23,14 @@ export class LanguageService {
 		return this.translate.use(this.current());
 	}
 
-	/** Switches to `language` and remembers it for the next visit. */
+	/** Switches to `language` once its texts are loaded, and remembers it for the next visit. */
 	public use(language: Language): Observable<unknown> {
-		localStorage.setItem(STORAGE_KEY, language);
-		this.current.set(language);
-
-		return this.translate.use(language);
+		return this.translate.use(language).pipe(
+			tap(() => {
+				localStorage.setItem(STORAGE_KEY, language);
+				this.current.set(language);
+			}),
+		);
 	}
 }
 
