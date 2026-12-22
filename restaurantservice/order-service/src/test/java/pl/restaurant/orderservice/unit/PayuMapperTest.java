@@ -19,10 +19,11 @@ class PayuMapperTest {
         order.setMeals(Set.of());
 
         Payload payload = PayuMapper.mapOrderToPayload(order, "https://shop.example.test/notify?id=5",
-                "https://shop.example.test", "Zamówienie");
+                "https://shop.example.test", "Zamówienie", "203.0.113.7");
 
         assertThat(payload.getNotifyUrl()).isEqualTo("https://shop.example.test/notify?id=5");
         assertThat(payload.getContinueUrl()).isEqualTo("https://shop.example.test");
         assertThat(payload.getTotalAmount()).isEqualTo("4550");
+        assertThat(payload.getCustomerIp()).isEqualTo("203.0.113.7");
     }
 }

@@ -1,5 +1,6 @@
 package pl.restaurant.orderservice.api.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -41,8 +42,8 @@ public class PaymentController {
     }
 
     @GetMapping("/pay/payu/{id}")
-    public String payByPayU(@PathVariable("id") Long orderId) {
-        return payUService.createPayment(orderId);
+    public String payByPayU(@PathVariable("id") Long orderId, HttpServletRequest request) {
+        return payUService.createPayment(orderId, request.getRemoteAddr());
     }
 
     @PostMapping(value = "/pay/payu/notify")

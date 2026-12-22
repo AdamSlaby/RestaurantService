@@ -11,13 +11,12 @@ import java.util.stream.Collectors;
 @UtilityClass
 public class PayuMapper {
     private static final String CURRENCY_CODE = "PLN";
-    private static final String CUSTOMER_IP = "127.0.0.1";
 
     public static Payload mapOrderToPayload(OnlineOrderEntity order, String notifyUrl, String continueUrl,
-                                            String orderDescription) {
+                                            String orderDescription, String customerIp) {
         return Payload.builder()
                 .notifyUrl(notifyUrl)
-                .customerIp(CUSTOMER_IP)
+                .customerIp(customerIp)
                 .continueUrl(continueUrl)
                 .description(orderDescription)
                 .currencyCode(CURRENCY_CODE)

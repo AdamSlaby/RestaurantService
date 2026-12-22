@@ -35,12 +35,12 @@ public class PayuServiceImpl implements PayuService {
     }
 
     @Override
-    public String createPayment(Long orderId) {
+    public String createPayment(Long orderId, String customerIp) {
         OnlineOrderEntity order = orderService.getOrder(orderId);
         return payuClient.createOrder(PayuMapper.mapOrderToPayload(order,
                 callbackPolicy.payuNotifyUrl(sitePolicy.orderServiceUrl(), orderId),
                 sitePolicy.frontendUrl(),
-                orderService.getOrderDescription(order)));
+                orderService.getOrderDescription(order), customerIp));
     }
 
     @Override

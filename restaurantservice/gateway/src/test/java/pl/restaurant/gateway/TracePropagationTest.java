@@ -22,6 +22,7 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 @SpringBootTest(webEnvironment = RANDOM_PORT, properties = "eureka.client.enabled=false")
 class TracePropagationTest {
 	private static final AtomicReference<String> RECEIVED = new AtomicReference<>();
+	private static final AtomicReference<String> FORWARDED_FOR = new AtomicReference<>();
 	private static HttpServer downstream;
 
 	@Autowired
@@ -32,6 +33,7 @@ class TracePropagationTest {
 		downstream = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
 		downstream.createContext("/", exchange -> {
 			RECEIVED.set(exchange.getRequestHeaders().getFirst("traceparent"));
+			FORWARDED_FOR.set(exchange.getRequestHeaders().getFirst("X-Forwarded-For"));
 			exchange.sendResponseHeaders(200, -1);
 			exchange.close();
 		});
@@ -56,6 +58,16 @@ class TracePropagationTest {
 				.exchange().expectStatus().isOk();
 
 		assertThat(RECEIVED.get()).startsWith("00-0af7651916cd43dd8448eb211c80319c-").doesNotContain("b7ad6b7169203331");
+	}
+
+	@Test
+	void theServiceLearnsTheClientAddressFromTheGatewayAndNotFromTheClient() {
+		client.get().uri("/downstream/pay/payu/5").exchange().expectStatus().isOk();
+		String plain = FORWARDED_FOR.get();
+		client.get().uri("/downstream/pay/payu/5").header("X-Forwarded-For", "198.51.100.1").exchange().expectStatus().isOk();
+
+		assertThat(plain).isEqualTo("127.0.0.1");
+		assertThat(FORWARDED_FOR.get()).isEqualTo("127.0.0.1");
 	}
 
 	@Test

@@ -47,7 +47,7 @@ class PayuPaymentTest {
         PayuServiceImpl service = new PayuServiceImpl(orderService, new JsonMapper(), site,
                 new TestCallbackPolicy(), payuClient, mock(PayuSignatureVerifier.class));
 
-        String redirect = service.createPayment(5L);
+        String redirect = service.createPayment(5L, "203.0.113.7");
 
         assertThat(redirect).isEqualTo("https://secure.snd.payu.com/pay/?orderId=ABC");
         ArgumentCaptor<Payload> payload = ArgumentCaptor.forClass(Payload.class);
@@ -56,5 +56,6 @@ class PayuPaymentTest {
         assertThat(payload.getValue().getContinueUrl()).isEqualTo("https://shop.example.test");
         assertThat(payload.getValue().getDescription()).isEqualTo("Zamówienie");
         assertThat(payload.getValue().getTotalAmount()).isEqualTo("4550");
+        assertThat(payload.getValue().getCustomerIp()).isEqualTo("203.0.113.7");
     }
 }

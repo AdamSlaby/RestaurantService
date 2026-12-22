@@ -13,6 +13,7 @@ spring:
     gateway:
       server:
         webflux:
+          trusted-proxies: ${GATEWAY_TRUSTED_PROXIES:127\.0\.0\.1}
           routes:
             - id: RESTAURANT-SERVICE
               uri: lb://RESTAURANT-SERVICE
