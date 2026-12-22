@@ -132,7 +132,7 @@ module.exports = defineConfig([
 			'@angular-eslint/template/label-has-associated-control': 'warn',
 			'@angular-eslint/template/prefer-control-flow': 'off',
 			'@angular-eslint/template/no-inline-styles': [
-				'warn',
+				'error',
 				{ allowNgStyle: 'dynamic', allowBindToStyle: 'dynamic' },
 			],
 		},

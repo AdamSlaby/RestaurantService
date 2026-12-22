@@ -1,7 +1,6 @@
 /** @type {import('stylelint').Config} */
 export default {
 	extends: ['stylelint-config-standard-scss'],
-	defaultSeverity: 'warning',
 	rules: {
 		'unit-disallowed-list': [
 			['px'],

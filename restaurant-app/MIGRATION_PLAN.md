@@ -465,7 +465,7 @@ For each spec file: does every test name describe behaviour; would I notice from
 6. Customise Bootstrap through its Sass variables before writing override CSS. No `!important`, no `::ng-deep`.
 7. Shared UI components are presentational: inputs and outputs only, no services, `OnPush`.
 8. Global styles target classes. Tag selectors only for `html` and `body` (the page itself); the look Bootstrap gives a tag (links, headings, tables) is changed through its Sass variables. Component stylesheets are scoped to their component and are not bound by this rule.
-9. Layout with flex or grid (Bootstrap's `d-flex`, `justify-content-*`, `row`/`col`, or `display: flex`/`grid` in a stylesheet), never `float` or `clear`: stylelint warns on them in stylesheets (`property-disallowed-list`, added during H6); Bootstrap's `float-*` and `clearfix` classes in templates are left to review, as no linter sees them.
+9. Layout with flex or grid (Bootstrap's `d-flex`, `justify-content-*`, `row`/`col`, or `display: flex`/`grid` in a stylesheet), never `float` or `clear`: stylelint rejects them in stylesheets (`property-disallowed-list`, added during H6, an error since H10); Bootstrap's `float-*` and `clearfix` classes in templates are left to review, as no linter sees them.
 
 ## 11. Decisions the owner still has to make
 
