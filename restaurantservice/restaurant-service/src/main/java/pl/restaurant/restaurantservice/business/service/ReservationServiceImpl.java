@@ -39,6 +39,7 @@ public class ReservationServiceImpl implements ReservationService {
     private RabbitTemplate rabbitTemplate;
     private RestaurantRepo restaurantRepo;
     private BusinessTime businessTime;
+    private MessagingPolicy messagingPolicy;
 
     @Override
     public ReservationInfo getReservationInfo(Long reservationId) {
@@ -87,7 +88,7 @@ public class ReservationServiceImpl implements ReservationService {
                     .build());
         }
         Optional<RestaurantShortInfo> restaurant = restaurantRepo.getRestaurant(reservation.getRestaurantId());
-        restaurant.ifPresent(restaurantShortInfo -> rabbitTemplate.convertAndSend("reservation",
+        restaurant.ifPresent(restaurantShortInfo -> rabbitTemplate.convertAndSend(messagingPolicy.reservationQueue(),
                 ReservationMapper.mapDataToEmailInfo(save, reservation, restaurantShortInfo)));
     }
 
