@@ -1,6 +1,6 @@
 <app-header />
 <section class="container-fluid">
-	<app-topic-image [urlImage]="orderImgUrl" [minHeight]="600" content="Zamówienia" />
+	<app-topic-image [urlImage]="orderImgUrl" [minHeight]="600" [content]="'order.page.title' | translate" />
 	<div class="row my-5 position-relative">
 		<div class="col-xl-9">
 			<div class="col-xl-8 offset-xl-2 py-3 bg-white">
@@ -12,7 +12,7 @@
 				<button
 					type="button"
 					class="btn-close"
-					aria-label="Zamknij"
+					[attr.aria-label]="'order.page.close' | translate"
 					(click)="modal.dismiss('Cross click')"
 				></button>
 			</div>
@@ -22,7 +22,7 @@
 		</ng-template>
 
 		<button class="basket-button btn btn-grey fs-5 w-auto position-fixed" (click)="open(content)">
-			<fa-icon class="me-2" [icon]="faBasketShopping" />Koszyk
+			<fa-icon class="me-2" [icon]="faBasketShopping" />{{ 'order.page.basket' | translate }}
 		</button>
 		<div id="basket" class="basket-panel col-xl-3 bg-white rounded-3 vh-100 py-3 overflow-auto sticky-top">
 			<app-basket />

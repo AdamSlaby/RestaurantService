@@ -5,7 +5,7 @@
 	@let errors = refusal?.dishId === dish.id ? refusal.errors : null;
 	<div class="dish row m-0 py-4">
 		<div class="col-md-4">
-			<img class="img-fluid" [src]="dish.imageUrl" alt="dish" />
+			<img class="img-fluid" [src]="dish.imageUrl" [alt]="'order.list.dishImage' | translate" />
 		</div>
 		<div class="col-md-5">
 			<h5>{{ dish.name }}</h5>
@@ -20,7 +20,7 @@
 					(click)="food.removePortion(dish)"
 					[disabled]="amount === 1"
 					class="btn btn-outline-grey"
-					[attr.aria-label]="'Zmniejsz ilość: ' + dish.name"
+					[attr.aria-label]="'order.list.decrease' | translate: { dish: dish.name }"
 				>
 					<fa-icon [icon]="faMinus" />
 				</button>
@@ -28,7 +28,7 @@
 				<button
 					(click)="food.addPortion(dish)"
 					class="btn btn-outline-grey"
-					[attr.aria-label]="'Zwiększ ilość: ' + dish.name"
+					[attr.aria-label]="'order.list.increase' | translate: { dish: dish.name }"
 				>
 					<fa-icon [icon]="faPlus" />
 				</button>
@@ -37,9 +37,9 @@
 				<button
 					(click)="store.order(dish, amount)"
 					class="btn btn-outline-grey"
-					[attr.aria-label]="'Zamów: ' + dish.name"
+					[attr.aria-label]="'order.list.orderLabel' | translate: { dish: dish.name }"
 				>
-					Zamów
+					{{ 'order.list.order' | translate }}
 				</button>
 			</div>
 			@if (errors?.has('order') || errors?.has('message')) {

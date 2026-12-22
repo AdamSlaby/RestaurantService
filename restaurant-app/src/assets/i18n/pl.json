@@ -8,6 +8,28 @@
     },
     "notificationToasts": {
       "close": "Zamknij"
+    },
+    "address": {
+      "city": {
+        "required": "Miasto jest wymagane",
+        "invalid": "Miasto jest nieprawidłowe"
+      },
+      "street": {
+        "required": "Nazwa ulicy jest wymagana",
+        "invalid": "Nazwa ulicy jest nieprawidłowa"
+      },
+      "houseNr": {
+        "required": "Numer domu jest wymagany",
+        "invalid": "Numer domu jest nieprawidłowy"
+      },
+      "flatNr": {
+        "required": "Numer mieszkania jest wymagany",
+        "invalid": "Numer mieszkania jest nieprawidłowy"
+      },
+      "postcode": {
+        "required": "Kod pocztowy jest wymagany",
+        "invalid": "Kod pocztowy jest nieprawidłowy"
+      }
     }
   },
   "contact": {
@@ -141,6 +163,107 @@
     },
     "info": {
       "back": "Powrót do aktualności"
+    }
+  },
+  "order": {
+    "page": {
+      "title": "Zamówienia",
+      "close": "Zamknij",
+      "basket": "Koszyk"
+    },
+    "food": {
+      "search": "Szukaj",
+      "closeSearch": "Zamknij wyszukiwanie",
+      "tabs": {
+        "soups": "Zupy",
+        "mainDishes": "Dania główne",
+        "fish": "Ryby",
+        "salads": "Sałatki",
+        "desserts": "Desery",
+        "beverages": "Napoje"
+      }
+    },
+    "list": {
+      "dishImage": "dish",
+      "decrease": "Zmniejsz ilość: {{ dish }}",
+      "increase": "Zwiększ ilość: {{ dish }}",
+      "orderLabel": "Zamów: {{ dish }}",
+      "order": "Zamów"
+    },
+    "basket": {
+      "title": "Zamówienie",
+      "decrease": "Zmniejsz ilość w koszyku: {{ dish }}",
+      "increase": "Zwiększ ilość w koszyku: {{ dish }}",
+      "empty": "Koszyk jest pusty",
+      "belowMinimum": "Minimalna wartość zamówienia z dostawą wynosi {{ minimum }} zł (brakuje {{ missing }}). Dodaj dania do koszyka.",
+      "delivery": "Dostawa",
+      "total": "Razem",
+      "checkout": "Przejdź do kasy"
+    },
+    "form": {
+      "title": "Formularz zamówienia",
+      "customer": "Dane klienta",
+      "name": {
+        "label": "Imię",
+        "placeholder": "Podaj imię",
+        "required": "Imię jest wymagane",
+        "invalid": "Imię jest nieprawidłowe",
+        "tooLong": "Imię jest za długie. Może mieć maksymalnie 32 znaki"
+      },
+      "surname": {
+        "label": "Nazwisko",
+        "placeholder": "Podaj nazwisko",
+        "required": "Nazwisko jest wymagane",
+        "invalid": "Nazwisko jest nieprawidłowe",
+        "tooLong": "Nazwisko jest za długie. Może mieć maksymalnie 32 znaki"
+      },
+      "emailField": {
+        "label": "E-mail",
+        "placeholder": "Podaj email",
+        "required": "Email jest wymagany",
+        "invalid": "Email jest nieprawidłowy"
+      },
+      "phoneNumber": {
+        "label": "Numer telefonu",
+        "placeholder": "Podaj numer telefonu",
+        "required": "Numer telefonu jest wymagany",
+        "invalid": "Numer telefonu jest nieprawidłowy"
+      },
+      "address": "Adres dostawy",
+      "city": {
+        "label": "Miasto:",
+        "choose": "Wybierz miasto"
+      },
+      "street": {
+        "label": "Ulica:",
+        "placeholder": "Podaj ulicę"
+      },
+      "houseNr": {
+        "label": "Numer domu:",
+        "placeholder": "Podaj numer domu"
+      },
+      "flatNr": {
+        "label": "Numer mieszkania:",
+        "placeholder": "Podaj numer mieszkania"
+      },
+      "postcode": {
+        "label": "Kod pocztowy:",
+        "placeholder": "Podaj kod pocztowy"
+      },
+      "floor": {
+        "label": "Piętro (opcjonalne):",
+        "placeholder": "Podaj numer piętra"
+      },
+      "payment": "Forma płatności",
+      "cash": "Gotówka",
+      "card": "Karta",
+      "paypal": "Paypal",
+      "payuLogo": "payU",
+      "payu": "PayU",
+      "submit": "Zamów i zapłać",
+      "accepted": "Dziękujemy! Zamówienie nr {{ orderId }} zostało przyjęte.",
+      "hasErrors": "Formularz zawiera błędy",
+      "back": "Wróć"
     }
   }
 }

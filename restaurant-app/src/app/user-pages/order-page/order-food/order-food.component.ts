@@ -11,6 +11,7 @@ import {
 	NgbNavContent,
 	NgbNavOutlet,
 } from '@ng-bootstrap/ng-bootstrap';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { textOf } from '../../../forms/filters';
 import { OrderListComponent } from '../order-list/order-list.component';
@@ -22,6 +23,7 @@ import { OrderFoodStore } from './order-food.store';
 	styleUrls: ['./order-food.component.scss'],
 	providers: [OrderFoodStore],
 	imports: [
+		TranslatePipe,
 		NgbNav,
 		FaIconComponent,
 		NgbNavItem,

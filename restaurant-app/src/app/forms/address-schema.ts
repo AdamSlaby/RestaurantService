@@ -7,23 +7,23 @@ import { requiredMatching } from './rules';
 /** The rules and messages of an address, as every form with one shows them. */
 export const addressSchema = schema<Address>((address) => {
 	requiredMatching(address.city, RegexPattern.CITY, {
-		required: 'Miasto jest wymagane',
-		invalid: 'Miasto jest nieprawidłowe',
+		required: 'shared.address.city.required',
+		invalid: 'shared.address.city.invalid',
 	});
 	requiredMatching(address.street, RegexPattern.STREET, {
-		required: 'Nazwa ulicy jest wymagana',
-		invalid: 'Nazwa ulicy jest nieprawidłowa',
+		required: 'shared.address.street.required',
+		invalid: 'shared.address.street.invalid',
 	});
 	requiredMatching(address.houseNr, RegexPattern.HOUSE_NR, {
-		required: 'Numer domu jest wymagany',
-		invalid: 'Numer domu jest nieprawidłowy',
+		required: 'shared.address.houseNr.required',
+		invalid: 'shared.address.houseNr.invalid',
 	});
 	requiredMatching(address.flatNr, RegexPattern.FLAT_NR, {
-		required: 'Numer mieszkania jest wymagany',
-		invalid: 'Numer mieszkania jest nieprawidłowy',
+		required: 'shared.address.flatNr.required',
+		invalid: 'shared.address.flatNr.invalid',
 	});
 	requiredMatching(address.postcode, RegexPattern.POSTCODE, {
-		required: 'Kod pocztowy jest wymagany',
-		invalid: 'Kod pocztowy jest nieprawidłowy',
+		required: 'shared.address.postcode.required',
+		invalid: 'shared.address.postcode.invalid',
 	});
 });

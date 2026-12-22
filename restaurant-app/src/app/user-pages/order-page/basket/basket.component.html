@@ -3,7 +3,7 @@
 @let belowMinimum = store.belowMinimum();
 @let dishById = store.dishById();
 
-<h4 class="text-grey pb-3 border-bottom text-center">Zamówienie</h4>
+<h4 class="text-grey pb-3 border-bottom text-center">{{ 'order.basket.title' | translate }}</h4>
 @for (order of basket | keyvalue; track order.key) {
 	<div class="py-3 border-bottom">
 		<div class="d-flex pb-2">
@@ -22,7 +22,9 @@
 					type="button"
 					(click)="removeDish(order.value)"
 					class="plus-minus me-1"
-					[attr.aria-label]="'Zmniejsz ilość w koszyku: ' + dishById.get(order.value.dishId)?.name"
+					[attr.aria-label]="
+						'order.basket.decrease' | translate: { dish: dishById.get(order.value.dishId)?.name }
+					"
 				>
 					<fa-icon [icon]="faMinus" />
 				</button>
@@ -30,7 +32,9 @@
 					type="button"
 					(click)="addDish(order.value)"
 					class="plus-minus me-2"
-					[attr.aria-label]="'Zwiększ ilość w koszyku: ' + dishById.get(order.value.dishId)?.name"
+					[attr.aria-label]="
+						'order.basket.increase' | translate: { dish: dishById.get(order.value.dishId)?.name }
+					"
 				>
 					<fa-icon [icon]="faPlus" />
 				</button>
@@ -43,7 +47,7 @@
 		<div class="d-flex justify-content-center align-items-center">
 			<fa-icon class="fa-4x" [icon]="faBasketShopping" />
 		</div>
-		<div class="pt-3 text-center fw-bolder">Koszyk jest pusty</div>
+		<div class="pt-3 text-center fw-bolder">{{ 'order.basket.empty' | translate }}</div>
 	</div>
 }
 <div>
@@ -51,18 +55,24 @@
 		<div class="mt-4">
 			@if (belowMinimum) {
 				<div class="bg-info text-center rounded-3 py-2 mb-2">
-					Minimalna wartość zamówienia z dostawą wynosi
-					{{ store.minimumOrder }} zł (brakuje
-					{{ store.minimumOrder - fullPrice | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}). Dodaj
-					dania do koszyka.
+					{{
+						'order.basket.belowMinimum'
+							| translate
+								: {
+										minimum: store.minimumOrder,
+										missing:
+											(store.minimumOrder - fullPrice
+											| currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL'),
+								  }
+					}}
 				</div>
 			}
 			<div class="d-flex justify-content-between fw-bolder mb-2">
-				<span>Dostawa</span>
+				<span>{{ 'order.basket.delivery' | translate }}</span>
 				<span>{{ store.deliveryFee | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}</span>
 			</div>
 			<div class="d-flex justify-content-between fw-bolder mb-4">
-				<span>Razem</span>
+				<span>{{ 'order.basket.total' | translate }}</span>
 				<span>{{ fullPrice | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}</span>
 			</div>
 		</div>
@@ -75,7 +85,7 @@
 				fragment="orderForm"
 				class="btn btn-outline-grey"
 			>
-				Przejdź do kasy
+				{{ 'order.basket.checkout' | translate }}
 			</button>
 		</div>
 	}

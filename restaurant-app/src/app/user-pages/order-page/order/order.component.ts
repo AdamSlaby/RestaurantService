@@ -4,6 +4,7 @@ import { NavigationStart, Router, RouterOutlet } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faBasketShopping } from '@fortawesome/free-solid-svg-icons';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
 
@@ -17,7 +18,15 @@ import { BasketComponent } from '../basket/basket.component';
 	selector: 'app-order',
 	templateUrl: './order.component.html',
 	styleUrls: ['./order.component.scss'],
-	imports: [HeaderComponent, TopicImageComponent, RouterOutlet, BasketComponent, FaIconComponent, FooterComponent],
+	imports: [
+		TranslatePipe,
+		HeaderComponent,
+		TopicImageComponent,
+		RouterOutlet,
+		BasketComponent,
+		FaIconComponent,
+		FooterComponent,
+	],
 })
 export class OrderComponent implements OnInit, OnDestroy {
 	private modalService = inject(NgbModal);

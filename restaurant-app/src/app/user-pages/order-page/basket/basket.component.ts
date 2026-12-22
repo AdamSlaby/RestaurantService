@@ -5,6 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faMinus, faPlus, faBasketShopping } from '@fortawesome/free-solid-svg-icons';
+import { TranslatePipe } from '@ngx-translate/core';
 import { map } from 'rxjs';
 
 import { Order } from '../../../model/order/order';
@@ -14,7 +15,7 @@ import { BasketStore } from '../../../store/basket.store';
 	selector: 'app-basket',
 	templateUrl: './basket.component.html',
 	styleUrls: ['./basket.component.scss'],
-	imports: [FaIconComponent, RouterLink, CurrencyPipe, KeyValuePipe],
+	imports: [TranslatePipe, FaIconComponent, RouterLink, CurrencyPipe, KeyValuePipe],
 })
 export class BasketComponent {
 	protected readonly store = inject(BasketStore);

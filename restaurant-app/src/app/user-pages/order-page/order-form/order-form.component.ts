@@ -5,10 +5,12 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faPaypal } from '@fortawesome/free-brands-svg-icons';
 import { faCreditCard, faMoneyBill1Wave } from '@fortawesome/free-solid-svg-icons';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { addressSchema } from '../../../forms/address-schema';
 import { requiredMatching } from '../../../forms/rules';
 import { serverErrors } from '../../../forms/server-errors';
+import { MessageTextPipe } from '../../../i18n/message-text.pipe';
 import { PaymentMethod } from '../../../model/payment-method';
 import { RegexPattern } from '../../../model/regex-pattern';
 import { FieldErrorsComponent } from '../../../shared/field-errors/field-errors.component';
@@ -29,7 +31,7 @@ const EMPTY_ORDER: OrderDraft = {
 	selector: 'app-order-form',
 	templateUrl: './order-form.component.html',
 	providers: [OrderFormStore],
-	imports: [FieldErrorsComponent, FormRoot, FormField, FaIconComponent, RouterLink],
+	imports: [MessageTextPipe, TranslatePipe, FieldErrorsComponent, FormRoot, FormField, FaIconComponent, RouterLink],
 })
 export class OrderFormComponent implements AfterViewInit {
 	protected readonly store = inject(OrderFormStore);
@@ -44,20 +46,20 @@ export class OrderFormComponent implements AfterViewInit {
 		this.order,
 		(path) => {
 			requiredMatching(path.name, RegexPattern.NAME, {
-				required: 'Imię jest wymagane',
-				invalid: 'Imię jest nieprawidłowe',
-				tooLong: { max: 32, message: 'Imię jest za długie. Może mieć maksymalnie 32 znaki' },
+				required: 'order.form.name.required',
+				invalid: 'order.form.name.invalid',
+				tooLong: { max: 32, message: 'order.form.name.tooLong' },
 			});
 			requiredMatching(path.surname, RegexPattern.SURNAME, {
-				required: 'Nazwisko jest wymagane',
-				invalid: 'Nazwisko jest nieprawidłowe',
-				tooLong: { max: 32, message: 'Nazwisko jest za długie. Może mieć maksymalnie 32 znaki' },
+				required: 'order.form.surname.required',
+				invalid: 'order.form.surname.invalid',
+				tooLong: { max: 32, message: 'order.form.surname.tooLong' },
 			});
-			required(path.email, { message: 'Email jest wymagany' });
-			email(path.email, { message: 'Email jest nieprawidłowy' });
+			required(path.email, { message: 'order.form.emailField.required' });
+			email(path.email, { message: 'order.form.emailField.invalid' });
 			requiredMatching(path.phoneNr, RegexPattern.PHONE, {
-				required: 'Numer telefonu jest wymagany',
-				invalid: 'Numer telefonu jest nieprawidłowy',
+				required: 'order.form.phoneNumber.required',
+				invalid: 'order.form.phoneNumber.invalid',
 			});
 			apply(path.address, addressSchema);
 		},

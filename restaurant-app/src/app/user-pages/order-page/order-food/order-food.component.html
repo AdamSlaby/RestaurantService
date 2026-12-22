@@ -10,14 +10,19 @@
 	>
 		@if (!showSearchInput()) {
 			<li>
-				<button type="button" class="search-toggle" aria-label="Szukaj" (click)="onSearchClick()">
+				<button
+					type="button"
+					class="search-toggle"
+					[attr.aria-label]="'order.food.search' | translate"
+					(click)="onSearchClick()"
+				>
 					<fa-icon class="fs-xl" [icon]="faMagnifyingGlass" />
 				</button>
 			</li>
 		}
 		@if (!showSearchInput()) {
 			<li [ngbNavItem]="0">
-				<a href="" ngbNavLink>Zupy</a>
+				<a href="" ngbNavLink>{{ 'order.food.tabs.soups' | translate }}</a>
 				<ng-template ngbNavContent>
 					<app-order-list [dishes]="shown" />
 				</ng-template>
@@ -25,7 +30,7 @@
 		}
 		@if (!showSearchInput()) {
 			<li [ngbNavItem]="1">
-				<a href="" ngbNavLink>Dania główne</a>
+				<a href="" ngbNavLink>{{ 'order.food.tabs.mainDishes' | translate }}</a>
 				<ng-template ngbNavContent>
 					<app-order-list [dishes]="shown" />
 				</ng-template>
@@ -33,7 +38,7 @@
 		}
 		@if (!showSearchInput()) {
 			<li [ngbNavItem]="2">
-				<a href="" ngbNavLink>Ryby</a>
+				<a href="" ngbNavLink>{{ 'order.food.tabs.fish' | translate }}</a>
 				<ng-template ngbNavContent>
 					<app-order-list [dishes]="shown" />
 				</ng-template>
@@ -41,7 +46,7 @@
 		}
 		@if (!showSearchInput()) {
 			<li [ngbNavItem]="3">
-				<a href="" ngbNavLink>Sałatki</a>
+				<a href="" ngbNavLink>{{ 'order.food.tabs.salads' | translate }}</a>
 				<ng-template ngbNavContent>
 					<app-order-list [dishes]="shown" />
 				</ng-template>
@@ -49,7 +54,7 @@
 		}
 		@if (!showSearchInput()) {
 			<li [ngbNavItem]="4">
-				<a href="" ngbNavLink>Desery</a>
+				<a href="" ngbNavLink>{{ 'order.food.tabs.desserts' | translate }}</a>
 				<ng-template ngbNavContent>
 					<app-order-list [dishes]="shown" />
 				</ng-template>
@@ -57,7 +62,7 @@
 		}
 		@if (!showSearchInput()) {
 			<li [ngbNavItem]="5">
-				<a href="" ngbNavLink>Napoje</a>
+				<a href="" ngbNavLink>{{ 'order.food.tabs.beverages' | translate }}</a>
 				<ng-template ngbNavContent>
 					<app-order-list [dishes]="shown" />
 				</ng-template>
@@ -75,17 +80,17 @@
 					<input
 						type="text"
 						class="form-control"
-						placeholder="Szukaj"
+						[placeholder]="'order.food.search' | translate"
 						[value]="searchPhrase"
 						(input)="searchPhrase = textOf($event); search()"
-						aria-label="Szukaj"
+						[attr.aria-label]="'order.food.search' | translate"
 						aria-describedby="searchInput"
 					/>
 					<div class="input-group-append">
 						<button
 							type="button"
 							class="search-close input-group-text bg-danger"
-							aria-label="Zamknij wyszukiwanie"
+							[attr.aria-label]="'order.food.closeSearch' | translate"
 							(click)="onCloseClick()"
 						>
 							<fa-icon class="fs-5" [icon]="faXmark" />

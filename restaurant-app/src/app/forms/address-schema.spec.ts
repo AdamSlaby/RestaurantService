@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { apply, form } from '@angular/forms/signals';
 
+import { polishText } from '../../testing/translations';
 import { Address } from '../model/address';
 import { addressSchema } from './address-schema';
 
@@ -19,7 +20,7 @@ function messagesOf(address: Address): Record<string, string[]> {
 			name,
 			fields[name]()
 				.errors()
-				.map((error) => error.message ?? ''),
+				.map((error) => polishText(error.message ?? '')),
 		]),
 	);
 }
