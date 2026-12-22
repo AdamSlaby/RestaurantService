@@ -4,6 +4,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import java.util.List;
@@ -12,7 +14,8 @@ import java.util.stream.Collectors;
 
 public abstract class PostgresTest {
     @ServiceConnection
-    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:18");
+    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:18")
+            .withCommand("postgres", "-c", "fsync=off", "-c", "max_connections=200");
 
     private static final String TABLES = """
             select quote_ident(schemaname) || '.' || quote_ident(tablename)
@@ -30,6 +33,11 @@ public abstract class PostgresTest {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    @DynamicPropertySource
+    static void smallConnectionPool(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.hikari.maximum-pool-size", () -> 3);
+    }
 
     @BeforeEach
     void emptyTablesExceptSeeds() {
