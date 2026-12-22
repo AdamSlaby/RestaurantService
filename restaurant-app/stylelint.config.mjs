@@ -27,6 +27,7 @@ export default {
 			font: ['/^(?!var\\()/'],
 		},
 		'declaration-no-important': true,
+		'property-disallowed-list': ['float', 'clear'],
 	},
 	overrides: [
 		{
