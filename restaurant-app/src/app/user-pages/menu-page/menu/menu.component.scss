@@ -1,5 +1,12 @@
 @use 'breakpoints' as bp;
 
+@for $i from 1 through 6 {
+	.section-nav .btn:nth-of-type(#{$i}) {
+		top: 41vh + ($i - 1) * 3vh;
+		right: 1.875rem;
+	}
+}
+
 .bg-image-soup {
 	min-height: 37.5rem;
 	background-attachment: fixed;

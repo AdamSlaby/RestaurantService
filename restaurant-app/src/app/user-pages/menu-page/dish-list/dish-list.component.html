@@ -1,9 +1,12 @@
 <ul class="dots mx-auto" [class.padding]="showBest()">
 	@for (dish of dishes(); track dish.id) {
 		<li class="position-relative" [class.best-dish]="dish.best && showBest()">
-			<span class="text-uppercase mb-2" style="font-family: 'Lato', sans-serif">{{ dish.name }}</span>
-			<span>{{ dish.price | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}</span>
-			<p style="font-size: 12px">{{ dish.ingredients }}</p>
+			<div class="dish-line">
+				<span class="item-title text-uppercase">{{ dish.name }}</span>
+				<span class="dish-leader"></span>
+				<span>{{ dish.price | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}</span>
+			</div>
+			<p class="fs-xs">{{ dish.ingredients }}</p>
 			@if (dish.best && showBest()) {
 				<div class="text-uppercase text-white p-1 recommend-text">polecane</div>
 			}
