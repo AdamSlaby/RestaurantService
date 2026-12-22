@@ -5,7 +5,7 @@ export function withoutEmpty<T extends object>(draft: T): Partial<T> {
 	for (const key in draft) {
 		const value = draft[key];
 
-		if (Object.hasOwn(draft, key) && value !== '' && value !== null && value !== undefined) {
+		if (Object.hasOwn(draft, key) && value !== '' && value != null) {
 			kept[key] = value;
 		}
 	}

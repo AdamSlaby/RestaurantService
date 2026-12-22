@@ -46,7 +46,7 @@ module.exports = defineConfig([
 				},
 			],
 
-			eqeqeq: ['warn', 'always'],
+			eqeqeq: ['warn', 'always', { null: 'ignore' }],
 			'no-console': 'warn',
 			'id-length': [
 				'warn',

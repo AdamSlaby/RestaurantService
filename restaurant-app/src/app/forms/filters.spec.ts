@@ -17,7 +17,7 @@ describe('withoutEmpty', () => {
 		it(`leaves out an entry holding ${description}`, () => {
 			const kept = withoutEmpty({ name: 'Anna', other: value });
 
-			expect(kept).toEqual({ name: 'Anna' });
+			expect(kept).toStrictEqual({ name: 'Anna' });
 		});
 	});
 });
