@@ -1,5 +1,52 @@
 {
   "shared": {
     "unknownMessage": "Wystąpił nieoczekiwany błąd."
+  },
+  "contact": {
+    "page": {
+      "title": "Kontakt",
+      "restaurant": "Restaurant",
+      "address": "Adres:",
+      "street": "ul. {{ street }} {{ houseNr }}",
+      "phone": "Telefon:",
+      "email": "Email:",
+      "openingHours": "Godziny otwarcia:",
+      "formTitle": "Formularz kontaktowy",
+      "sending": "Wysyłanie...",
+      "name": {
+        "label": "Imię",
+        "placeholder": "Imię",
+        "required": "Imię jest wymagane",
+        "invalid": "Imię jest nieprawidłowe",
+        "tooLong": "Imię jest za długie. Może mieć maksymalnie 32 znaki"
+      },
+      "emailField": {
+        "label": "E-mail",
+        "placeholder": "Email",
+        "required": "Email jest wymagany",
+        "invalid": "Email jest nieprawidłowy"
+      },
+      "phoneNumber": {
+        "label": "Numer telefonu",
+        "placeholder": "Numer telefonu",
+        "required": "Numer telefonu jest wymagany",
+        "invalid": "Numer telefonu jest nieprawidłowy"
+      },
+      "subject": {
+        "label": "Temat",
+        "placeholder": "Temat",
+        "required": "Temat maila jest wymagany",
+        "tooLong": "Temat maila jest za długi. Może mieć maksymalnie 100 znaków"
+      },
+      "content": {
+        "label": "Treść",
+        "placeholder": "Treść",
+        "required": "Treść maila jest wymagana",
+        "tooLong": "Treść maila jest za długa. Może mieć maksymalnie 1000 znaków"
+      },
+      "send": "Wyślij",
+      "sent": "Wiadomość została wysłana",
+      "hasErrors": "Formularz zawiera błędy"
+    }
   }
 }

@@ -8,15 +8,18 @@
 @let content = contactForm.content();
 <app-header />
 <section class="container-fluid">
-	<app-topic-image [urlImage]="contactImg" [minHeight]="600" content="Kontakt" />
+	<app-topic-image [urlImage]="contactImg" [minHeight]="600" [content]="'contact.page.title' | translate" />
 	@if (info) {
 		<div class="row my-5">
 			<div class="col-xl-3 offset-xl-3 mb-3">
-				<h2 class="text-center mb-4">Restaurant</h2>
-				<span class="d-block text-black fw-bold">Adres:</span>
+				<h2 class="text-center mb-4">{{ 'contact.page.restaurant' | translate }}</h2>
+				<span class="d-block text-black fw-bold">{{ 'contact.page.address' | translate }}</span>
 				<span class="d-block fw-light py-1">
 					<fa-icon class="pe-1" [icon]="faLocationDot" />
-					ul. {{ info.address.street }} {{ info.address.houseNr }}
+					{{
+						'contact.page.street'
+							| translate: { street: info.address.street, houseNr: info.address.houseNr }
+					}}
 					@if (info.address.flatNr.length > 0) {
 						/ {{ info.address.flatNr }}
 					}
@@ -25,17 +28,17 @@
 					<fa-icon class="pe-1" [icon]="faCity" />
 					{{ info.address.postcode }} {{ info.address.city }}
 				</span>
-				<span class="d-block text-black fw-bold">Telefon:</span>
+				<span class="d-block text-black fw-bold">{{ 'contact.page.phone' | translate }}</span>
 				<span class="d-block mb-1 fw-light py-1">
 					<fa-icon class="pe-1" [icon]="faPhone" />
 					{{ info.phoneNr | phone: 'PL' }}
 				</span>
-				<span class="d-block text-black fw-bold">Email:</span>
+				<span class="d-block text-black fw-bold">{{ 'contact.page.email' | translate }}</span>
 				<span class="d-block mb-4 fw-light py-1">
 					<fa-icon class="pe-1" [icon]="faEnvelope" />
 					{{ info.email }}
 				</span>
-				<span class="d-block text-black fw-bold">Godziny otwarcia:</span>
+				<span class="d-block text-black fw-bold">{{ 'contact.page.openingHours' | translate }}</span>
 				@for (hour of info.openingHours; track hour.hourId) {
 					<span class="d-block text-black text-capitalize fw-light py-1">
 						<span class="fw-normal">{{ hour.weekDayNr | day }}</span>: {{ hour.fromHour | date: 'HH:mm' }} -
@@ -44,18 +47,18 @@
 				}
 			</div>
 			<div class="col-xl-3 offset-xl-1">
-				<h2 class="text-center mb-4">Formularz kontaktowy</h2>
+				<h2 class="text-center mb-4">{{ 'contact.page.formTitle' | translate }}</h2>
 				<form class="position-relative" [formRoot]="contactForm">
 					@if (sending) {
 						<div class="spinner-border position-absolute start-50 top-50" role="status">
-							<span class="visually-hidden">Wysyłanie...</span>
+							<span class="visually-hidden">{{ 'contact.page.sending' | translate }}</span>
 						</div>
 					}
 					<div class="form-group mb-4">
-						<label for="name">Imię</label>
+						<label for="name">{{ 'contact.page.name.label' | translate }}</label>
 						<input
 							type="text"
-							placeholder="Imię"
+							[placeholder]="'contact.page.name.placeholder' | translate"
 							[formField]="contactForm.name"
 							class="form-control"
 							id="name"
@@ -64,10 +67,10 @@
 						<app-field-errors [state]="name" />
 					</div>
 					<div class="form-group mb-4">
-						<label for="email">E-mail</label>
+						<label for="email">{{ 'contact.page.emailField.label' | translate }}</label>
 						<input
 							type="text"
-							placeholder="Email"
+							[placeholder]="'contact.page.emailField.placeholder' | translate"
 							[formField]="contactForm.email"
 							class="form-control"
 							id="email"
@@ -76,10 +79,10 @@
 						<app-field-errors [state]="email" />
 					</div>
 					<div class="form-group mb-4">
-						<label for="phoneNumber">Numer telefonu</label>
+						<label for="phoneNumber">{{ 'contact.page.phoneNumber.label' | translate }}</label>
 						<input
 							type="text"
-							placeholder="Numer telefonu"
+							[placeholder]="'contact.page.phoneNumber.placeholder' | translate"
 							[formField]="contactForm.phoneNumber"
 							class="form-control"
 							id="phoneNumber"
@@ -88,10 +91,10 @@
 						<app-field-errors [state]="phoneNumber" />
 					</div>
 					<div class="form-group mb-4">
-						<label for="subject">Temat</label>
+						<label for="subject">{{ 'contact.page.subject.label' | translate }}</label>
 						<input
 							type="text"
-							placeholder="Temat"
+							[placeholder]="'contact.page.subject.placeholder' | translate"
 							[formField]="contactForm.subject"
 							class="form-control"
 							id="subject"
@@ -100,11 +103,11 @@
 						<app-field-errors [state]="subject" />
 					</div>
 					<div class="form-group mb-4">
-						<label for="content">Treść</label>
+						<label for="content">{{ 'contact.page.content.label' | translate }}</label>
 						<textarea
 							cols="20"
 							rows="20"
-							placeholder="Treść"
+							[placeholder]="'contact.page.content.placeholder' | translate"
 							[formField]="contactForm.content"
 							class="form-control"
 							id="content"
@@ -116,21 +119,21 @@
 					<div class="form-group">
 						<div class="d-grid gap-2">
 							<button type="submit" class="btn btn-outline-grey" [disabled]="contactForm().submitting()">
-								Wyślij
+								{{ 'contact.page.send' | translate }}
 							</button>
 						</div>
 					</div>
 					@if (sent) {
 						<div class="d-block alert-success">
-							<div class="d-grid text-center fs-xl mt-2">Wiadomość została wysłana</div>
+							<div class="d-grid text-center fs-xl mt-2">{{ 'contact.page.sent' | translate }}</div>
 						</div>
 					}
 
 					@for (error of contactForm().errors(); track error.message) {
-						<div class="invalid-feedback d-block">{{ error.message }}</div>
+						<div class="invalid-feedback d-block">{{ error | messageText }}</div>
 					}
 					@if (contactForm().touched() && contactForm().invalid()) {
-						<div class="invalid-feedback d-block">Formularz zawiera błędy</div>
+						<div class="invalid-feedback d-block">{{ 'contact.page.hasErrors' | translate }}</div>
 					}
 				</form>
 			</div>

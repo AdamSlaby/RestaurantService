@@ -4,9 +4,11 @@ import { email, form, FormField, FormRoot, required } from '@angular/forms/signa
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faPhone, faEnvelope, faLocationDot, faCity } from '@fortawesome/free-solid-svg-icons';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { notLongerThan, requiredMatching } from '../../forms/rules';
 import { serverErrors } from '../../forms/server-errors';
+import { MessageTextPipe } from '../../i18n/message-text.pipe';
 import { MailInfo } from '../../model/mail-info';
 import { RegexPattern } from '../../model/regex-pattern';
 import { DayPipe } from '../../pipe/day.pipe';
@@ -25,6 +27,8 @@ const EMPTY_MAIL: MailInfo = { name: '', email: '', phoneNumber: '', subject: ''
 	styleUrls: ['./contact.component.scss'],
 	providers: [ContactPageStore],
 	imports: [
+		MessageTextPipe,
+		TranslatePipe,
 		FieldErrorsComponent,
 		HeaderComponent,
 		TopicImageComponent,
@@ -51,20 +55,20 @@ export class ContactComponent {
 		this.mail,
 		(path) => {
 			requiredMatching(path.name, RegexPattern.NAME, {
-				required: 'Imię jest wymagane',
-				invalid: 'Imię jest nieprawidłowe',
-				tooLong: { max: 32, message: 'Imię jest za długie. Może mieć maksymalnie 32 znaki' },
+				required: 'contact.page.name.required',
+				invalid: 'contact.page.name.invalid',
+				tooLong: { max: 32, message: 'contact.page.name.tooLong' },
 			});
-			required(path.email, { message: 'Email jest wymagany' });
-			email(path.email, { message: 'Email jest nieprawidłowy' });
+			required(path.email, { message: 'contact.page.emailField.required' });
+			email(path.email, { message: 'contact.page.emailField.invalid' });
 			requiredMatching(path.phoneNumber, RegexPattern.PHONE, {
-				required: 'Numer telefonu jest wymagany',
-				invalid: 'Numer telefonu jest nieprawidłowy',
+				required: 'contact.page.phoneNumber.required',
+				invalid: 'contact.page.phoneNumber.invalid',
 			});
-			required(path.subject, { message: 'Temat maila jest wymagany' });
-			notLongerThan(path.subject, 100, 'Temat maila jest za długi. Może mieć maksymalnie 100 znaków');
-			required(path.content, { message: 'Treść maila jest wymagana' });
-			notLongerThan(path.content, 1000, 'Treść maila jest za długa. Może mieć maksymalnie 1000 znaków');
+			required(path.subject, { message: 'contact.page.subject.required' });
+			notLongerThan(path.subject, 100, 'contact.page.subject.tooLong');
+			required(path.content, { message: 'contact.page.content.required' });
+			notLongerThan(path.content, 1000, 'contact.page.content.tooLong');
 		},
 		{
 			submission: {
