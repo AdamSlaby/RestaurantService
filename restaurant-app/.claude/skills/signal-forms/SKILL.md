@@ -40,6 +40,13 @@ store; see the `signal-stores` skill. The form holds what the user types.
   whole (a date, a time) may be `T | null`.
 - The model is the component's (it is what the user types, not shared state). The form is a
   `protected readonly` field: `form(model, schema, { submission })`.
+- A picked file is a class instance: it stays a signal next to the form and joins the
+  form's value in the store's draft; its backend message is shown under the file input from
+  the store and left out of the server-error table, so it does not show twice.
+- Radio buttons hold text: a yes/no choice is `'true' | 'false'` in the model, and the
+  store turns it into the boolean the backend takes.
+- Fields the backend takes flat (`buyerName`, `buyerAddress`) may be grouped in the model
+  (`buyer: { name, address }`) when one child part edits each group; the store maps them.
 - A form that is emptied again (a new item after a save) keeps its start value in a
   constant, used for the signal and for the reset.
 
@@ -186,6 +193,26 @@ the field. Hidden wins over the other two.
   start-value constant, which the model's signal starts from too), `field().reset()` keeps
   the values. Either clears touched and dirty, so no message shows on the emptied fields.
 - `dirty()` tells whether the user changed anything, for an unsaved-changes warning.
+
+- A value worked out from others that the user may still type over (a tax amount from a
+  price and a rate): a named effect remembers the inputs of each list item by the item's
+  field and recalculates only when they change, so loading or removing items keeps what
+  was typed.
+
+## Filters and drafts that are not forms
+
+- Filters applied by a button: a draft signal and `form(draft)` without rules or
+  submission, the controls bound with `[formField]`; the button passes the form's value to
+  the store, Reset resets the form to its start constant. Fields that used to start unset
+  stay out of the request while empty (the shared helper that drops empty entries), so the
+  request stays as it was.
+- A value applied as it changes: a native binding, `[value]` (or the options' `[selected]`)
+  from the store and `(input)` or `(change)` calling the store with the event's own value
+  through the shared event helpers. Never gather several such values in one effect: it
+  applies them together, not in the order they were typed, and a store action that clears
+  another filter then clears the wrong one.
+- A value accessor (a datepicker) applied as it changes: a form over a `linkedSignal` of the
+  store's value and a named effect that sends a value differing from the store's.
 
 ## Submission and server errors
 
