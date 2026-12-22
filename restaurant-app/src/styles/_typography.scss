@@ -1,0 +1,21 @@
+.header1 {
+	font-family: 'Permanent Marker', cursive;
+	font-size: 60px;
+}
+
+@media only screen and (max-width: 1200px) {
+	.header1 {
+		font-family: 'Permanent Marker', cursive;
+		font-size: 40px;
+	}
+}
+
+.back-anchor {
+	font-weight: 300;
+	font-size: 13px;
+	color: black;
+}
+
+.back-anchor:hover {
+	color: grey;
+}
