@@ -1,12 +1,12 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, ChangeDetectionStrategy, inject, input } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { FieldTree } from '@angular/forms/signals';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faXmark } from '@fortawesome/free-solid-svg-icons';
 import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 
+import { numberOf, textOf } from '../../forms/filters';
 import { OrderInfo } from '../../model/order/order-info';
 import { dishCheckOf, OrderInfoStore } from '../order-info/order-info.store';
 
@@ -16,7 +16,7 @@ import { dishCheckOf, OrderInfoStore } from '../order-info/order-info.store';
 	templateUrl: './order-dishes.component.html',
 	styleUrls: ['./order-dishes.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [FaIconComponent, FormsModule, NgbTooltip, CurrencyPipe],
+	imports: [FaIconComponent, NgbTooltip, CurrencyPipe],
 })
 export class OrderDishesComponent {
 	protected readonly store = inject(OrderInfoStore);
@@ -29,6 +29,8 @@ export class OrderDishesComponent {
 	protected faXmark = faXmark;
 	protected selectedDishId = '';
 	protected selectedDishAmount: number | null = null;
+	protected readonly textOf = textOf;
+	protected readonly numberOf = numberOf;
 
 	protected removeDish(index: number): void {
 		this.orders()().value.update((rows) => rows.filter((_row, position) => position !== index));

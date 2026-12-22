@@ -29,7 +29,8 @@
 								}
 								<div class="input-group mb-2">
 									<input
-										[(ngModel)]="dishes[type.name]"
+										[value]="dishes[type.name] ?? ''"
+										(input)="dishes[type.name] = textOf($event)"
 										type="text"
 										class="form-control"
 										placeholder="Nazwa lub id potrawy"

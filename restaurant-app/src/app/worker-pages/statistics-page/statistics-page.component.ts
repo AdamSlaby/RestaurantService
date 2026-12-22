@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
-import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
+import { textOf } from '../../forms/filters';
 import { CHART_LABELS, ChartName } from '../../model/chart/chart-name';
 import { ChartOptions } from '../../model/chart/chart-options';
 import { ChartType } from '../../model/chart/chart-type';
@@ -10,7 +10,7 @@ import { StatisticComponent } from '../statistic/statistic.component';
 	selector: 'app-statistics-page',
 	templateUrl: './statistics-page.component.html',
 	styleUrls: ['./statistics-page.component.scss'],
-	imports: [ReactiveFormsModule, FormsModule, StatisticComponent],
+	imports: [StatisticComponent],
 })
 export class StatisticsPageComponent {
 	protected chartId = 0;
@@ -67,4 +67,8 @@ export class StatisticsPageComponent {
 			chartTypeOption: true,
 		},
 	];
+
+	protected chooseChart(event: Event): void {
+		this.chartId = Number(textOf(event));
+	}
 }

@@ -1,10 +1,12 @@
 import { AfterViewInit, Component, OnDestroy, effect, inject, input, signal, untracked } from '@angular/core';
-import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
+import { form, FormField } from '@angular/forms/signals';
 
 import { NgbCalendar, NgbDateAdapter, NgbInputDatepicker } from '@ng-bootstrap/ng-bootstrap';
 import { LegendPosition, BarChartModule, LineChartModule, PieChartModule } from '@swimlane/ngx-charts';
 
 import { NgbDateToStringAdapter } from '../../adapter/datepicker-string-adapter';
+import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
 import { ChartGenerateDataOptions } from '../../model/chart/chart-generate-data-options';
 import { ChartName } from '../../model/chart/chart-name';
 import { ChartType } from '../../model/chart/chart-type';
@@ -20,8 +22,9 @@ import { StatisticStore } from './statistic.store';
 	styleUrls: ['./statistic.component.scss'],
 	providers: [StatisticStore, { provide: NgbDateAdapter, useClass: NgbDateToStringAdapter }],
 	imports: [
-		ReactiveFormsModule,
+		FormField,
 		FormsModule,
+		FormFieldSelectDirective,
 		NgbInputDatepicker,
 		BarChartModule,
 		LineChartModule,
@@ -39,12 +42,14 @@ export class StatisticComponent implements AfterViewInit, OnDestroy {
 	public readonly defaultChartType = input.required<ChartType>();
 
 	/** The options as chosen in the fields, applied by "Generuj" or by choosing another chart. */
-	protected chartOptionsValues: ChartGenerateDataOptions = {
-		periodType: PeriodType.DAY,
-		period: DateUtility.mapNgbDateStructToDateString(inject(NgbCalendar).getToday()),
-		chartType: ChartType.VERTICAL_BAR_CHART,
-		orderType: OrderType.ALL,
-	};
+	protected readonly options = form(
+		signal<ChartGenerateDataOptions>({
+			periodType: PeriodType.DAY,
+			period: DateUtility.mapNgbDateStructToDateString(inject(NgbCalendar).getToday()),
+			chartType: ChartType.VERTICAL_BAR_CHART,
+			orderType: OrderType.ALL,
+		}),
+	);
 	/** The chart's size; its width follows the chart's box. */
 	protected readonly view = signal<[number, number]>([0, 400]);
 	protected monthArr = Array.from({ length: 12 }, (_, i) => i + 1);
@@ -80,16 +85,18 @@ export class StatisticComponent implements AfterViewInit, OnDestroy {
 	}
 
 	protected periodChanged(): void {
-		this.chartOptionsValues.period = null;
+		this.options.period().value.set(null);
 	}
 
 	protected generateChart(): void {
+		const { periodType, period, orderType, chartType } = this.options().value();
+
 		this.store.generate({
 			chartName: this.chartName(),
-			periodType: this.chartOptionsValues.periodType,
-			period: this.chartOptionsValues.period,
-			orderType: this.orderTypeOption() ? this.chartOptionsValues.orderType : OrderType.ALL,
-			chartType: this.chartOptionsValues.chartType,
+			periodType,
+			period,
+			orderType: this.orderTypeOption() ? orderType : OrderType.ALL,
+			chartType,
 		});
 	}
 
@@ -97,7 +104,7 @@ export class StatisticComponent implements AfterViewInit, OnDestroy {
 		effect(() => {
 			const chartType = this.defaultChartType();
 
-			untracked(() => (this.chartOptionsValues.chartType = chartType));
+			untracked(() => this.options.chartType().value.set(chartType));
 		});
 	}
 

@@ -12,8 +12,8 @@
 					<select
 						id="periodSelect"
 						class="form-select"
-						(ngModelChange)="periodChanged()"
-						[(ngModel)]="chartOptionsValues.periodType"
+						(change)="periodChanged()"
+						[formField]="options.periodType"
 					>
 						<option [ngValue]="periodType.DAY">{{ periodType.DAY.toString() }}</option>
 						<option [ngValue]="periodType.MONTH">{{ periodType.MONTH.toString() }}</option>
@@ -28,13 +28,13 @@
 			</div>
 		}
 
-		@if (chartOptionsValues.periodType === periodType.DAY) {
+		@if (options.periodType().value() === periodType.DAY) {
 			<div class="d-grid mb-3">
 				<div class="form-group">
 					<div class="input-group">
 						<input
 							placeholder="Wybierz datę"
-							[(ngModel)]="chartOptionsValues.period"
+							[formField]="options.period"
 							ngbDatepicker
 							#d="ngbDatepicker"
 							type="text"
@@ -57,10 +57,10 @@
 			</div>
 		}
 
-		@if (chartOptionsValues.periodType === periodType.MONTH) {
+		@if (options.periodType().value() === periodType.MONTH) {
 			<div class="d-grid mb-3">
 				<div class="form-group">
-					<select class="form-select" [(ngModel)]="chartOptionsValues.period" aria-label="Miesiąc">
+					<select class="form-select" [formField]="options.period" aria-label="Miesiąc">
 						<option hidden disabled selected [ngValue]="null">Wybierz miesiąc</option>
 						@for (monthNr of monthArr; track monthNr) {
 							<option [ngValue]="monthNr">{{ monthNr | month }}</option>
@@ -75,10 +75,10 @@
 			</div>
 		}
 
-		@if (chartOptionsValues.periodType === periodType.YEAR) {
+		@if (options.periodType().value() === periodType.YEAR) {
 			<div class="d-grid mb-3">
 				<div class="form-group">
-					<select class="form-select" [(ngModel)]="chartOptionsValues.period" aria-label="Rok">
+					<select class="form-select" [formField]="options.period" aria-label="Rok">
 						<option hidden disabled [ngValue]="null">Wybierz rok</option>
 						@for (year of yearArr; track year) {
 							<option [ngValue]="year">{{ year }}</option>
@@ -93,11 +93,11 @@
 			</div>
 		}
 
-		@if (chartTypeOption() && chartOptionsValues.periodType) {
+		@if (chartTypeOption() && options.periodType().value()) {
 			<div class="d-grid mb-3">
 				<div class="form-group">
 					<label for="chartType">Typ wykresu</label>
-					<select id="chartType" class="form-select" [(ngModel)]="chartOptionsValues.chartType">
+					<select id="chartType" class="form-select" [formField]="options.chartType">
 						@for (type of chartTypes; track type) {
 							<option [ngValue]="type">{{ type.toString() }}</option>
 						}
@@ -115,7 +115,7 @@
 			<div class="d-grid mb-3">
 				<div class="form-group">
 					<label for="orderType">Typ zamówienia</label>
-					<select id="orderType" class="form-select" [(ngModel)]="chartOptionsValues.orderType">
+					<select id="orderType" class="form-select" [formField]="options.orderType">
 						@for (type of orderTypes; track type) {
 							<option [ngValue]="type">{{ type.toString() }}</option>
 						}

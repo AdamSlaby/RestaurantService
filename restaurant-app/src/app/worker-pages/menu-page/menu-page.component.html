@@ -202,8 +202,8 @@
 		@for (type of types; track type.id; let i = $index) {
 			<div class="input-group mb-2">
 				<input
-					[ngModel]="typeDrafts.get(type.id) ?? type.name"
-					(ngModelChange)="draftTypeName(type, $event)"
+					[value]="typeDrafts.get(type.id) ?? type.name"
+					(input)="draftTypeName(type, textOf($event))"
 					type="text"
 					[class.is-valid]="correctType === i"
 					class="form-control"
@@ -227,7 +227,13 @@
 			}
 		}
 		<div class="input-group mb-2">
-			<input [(ngModel)]="typeName" type="text" class="form-control" placeholder="Wpisz nazwę nowego typu" />
+			<input
+				[value]="typeName"
+				(input)="typeName = textOf($event)"
+				type="text"
+				class="form-control"
+				placeholder="Wpisz nazwę nowego typu"
+			/>
 			<button (click)="addType()" class="btn btn-outline-grey" type="button" aria-label="Dodaj typ">
 				<fa-icon [icon]="faPlus" />
 			</button>

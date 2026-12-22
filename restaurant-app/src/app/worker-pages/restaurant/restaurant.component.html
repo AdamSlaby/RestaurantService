@@ -343,8 +343,8 @@
 											type="number"
 											placeholder="Wpisz liczbę miejsc"
 											class="form-control"
-											[(ngModel)]="seatsAmount"
-											[ngModelOptions]="{ standalone: true }"
+											[value]="seatsAmount"
+											(input)="seatsAmount = numberOf($event)"
 										/>
 										<button
 											type="button"

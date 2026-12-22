@@ -9,7 +9,7 @@ import { NgbModal, NgbPagination, NgbTooltip, NgbActiveModal } from '@ng-bootstr
 
 import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
 import { NgbdSortableHeaderDirective } from '../../directive/ngbd-sortable-header.directive';
-import { withoutEmpty } from '../../forms/filters';
+import { textOf, withoutEmpty } from '../../forms/filters';
 import { Type } from '../../model/meal/type';
 import { Season } from '../../model/season';
 import { SortDirection } from '../../model/sort-direction';
@@ -59,6 +59,7 @@ export class MenuPageComponent {
 	protected readonly filters = form(this.filterDraft);
 	protected selectedMealId = -1;
 	protected typeName = '';
+	protected readonly textOf = textOf;
 	protected chosenMealId = -1;
 	/** The type names as typed in the type dialog, by type id, until they are saved. */
 	protected readonly typeDrafts = signal<ReadonlyMap<number, string>>(new Map());

@@ -1,5 +1,4 @@
 import { Component, inject, input, output } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faMinus, faPlus } from '@fortawesome/free-solid-svg-icons';
@@ -14,6 +13,7 @@ import {
 	NgbCollapse,
 } from '@ng-bootstrap/ng-bootstrap';
 
+import { textOf } from '../../forms/filters';
 import { Type } from '../../model/meal/type';
 import { MenuView } from '../../model/menu-view';
 import { SeasonMenuStore } from './season-menu.store';
@@ -25,7 +25,6 @@ import { SeasonMenuStore } from './season-menu.store';
 	styleUrls: ['./season-menu.component.scss'],
 	providers: [SeasonMenuStore],
 	imports: [
-		FormsModule,
 		FaIconComponent,
 		NgbAccordionDirective,
 		NgbAccordionItem,
@@ -54,6 +53,7 @@ export class SeasonMenuComponent {
 	protected faMinus = faMinus;
 	/** What is typed into each type's field, by type. */
 	protected dishes: Record<string, string> = {};
+	protected readonly textOf = textOf;
 
 	protected async removeMealFromMenu(type: string, mealId: number): Promise<void> {
 		const menu = this.menu();

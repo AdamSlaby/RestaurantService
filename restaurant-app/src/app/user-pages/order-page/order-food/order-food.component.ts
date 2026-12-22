@@ -1,5 +1,4 @@
 import { Component, inject, signal } from '@angular/core';
-import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faMagnifyingGlass, faXmark } from '@fortawesome/free-solid-svg-icons';
@@ -13,6 +12,7 @@ import {
 	NgbNavOutlet,
 } from '@ng-bootstrap/ng-bootstrap';
 
+import { textOf } from '../../../forms/filters';
 import { OrderListComponent } from '../order-list/order-list.component';
 import { OrderFoodStore } from './order-food.store';
 
@@ -30,8 +30,6 @@ import { OrderFoodStore } from './order-food.store';
 		NgbNavLinkBase,
 		NgbNavContent,
 		OrderListComponent,
-		ReactiveFormsModule,
-		FormsModule,
 		NgbNavOutlet,
 	],
 })
@@ -40,6 +38,7 @@ export class OrderFoodComponent {
 
 	protected readonly showSearchInput = signal(false);
 	protected searchPhrase = '';
+	protected readonly textOf = textOf;
 	protected faMagnifyingGlass = faMagnifyingGlass;
 	protected faXmark = faXmark;
 

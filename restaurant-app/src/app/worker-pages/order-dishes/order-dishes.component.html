@@ -61,8 +61,8 @@
 				<input
 					type="text"
 					placeholder="Wpisz nazwę posiłku"
-					[(ngModel)]="selectedDishId"
-					[ngModelOptions]="{ standalone: true }"
+					[value]="selectedDishId"
+					(input)="selectedDishId = textOf($event)"
 					[class.is-invalid]="dishError !== null"
 					class="form-control"
 					[attr.list]="listId()"
@@ -77,8 +77,8 @@
 				<input
 					type="number"
 					placeholder="Wpisz ilość"
-					[(ngModel)]="selectedDishAmount"
-					[ngModelOptions]="{ standalone: true }"
+					[value]="selectedDishAmount"
+					(input)="selectedDishAmount = numberOf($event)"
 					[class.is-invalid]="dishError !== null"
 					class="form-control"
 				/>

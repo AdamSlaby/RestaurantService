@@ -76,8 +76,8 @@
 						type="text"
 						class="form-control"
 						placeholder="Szukaj"
-						(input)="search()"
-						[(ngModel)]="searchPhrase"
+						[value]="searchPhrase"
+						(input)="searchPhrase = textOf($event); search()"
 						aria-label="Szukaj"
 						aria-describedby="searchInput"
 					/>

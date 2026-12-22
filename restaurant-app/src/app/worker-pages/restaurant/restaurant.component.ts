@@ -1,5 +1,4 @@
 import { Component, effect, inject, signal, untracked } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { apply, disabled, email, FieldTree, form, FormField, FormRoot, min, required } from '@angular/forms/signals';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -8,6 +7,7 @@ import { NgbTimeAdapter, NgbTimepicker } from '@ng-bootstrap/ng-bootstrap';
 
 import { NgbTimeDateAdapter } from '../../adapter/timepicker-adapter';
 import { addressSchema } from '../../forms/address-schema';
+import { numberOf } from '../../forms/filters';
 import { requiredMatching } from '../../forms/rules';
 import { serverErrors } from '../../forms/server-errors';
 import { RegexPattern } from '../../model/regex-pattern';
@@ -63,7 +63,7 @@ function hourFields(field: FieldTree<RestaurantDraft>, days: number): Record<str
 	templateUrl: './restaurant.component.html',
 	styleUrls: ['./restaurant.component.scss'],
 	providers: [RestaurantStore, { provide: NgbTimeAdapter, useClass: NgbTimeDateAdapter }],
-	imports: [FaIconComponent, FormRoot, FormField, NgbTimepicker, FormsModule, DayPipe],
+	imports: [FaIconComponent, FormRoot, FormField, NgbTimepicker, DayPipe],
 })
 export class RestaurantComponent {
 	protected readonly store = inject(RestaurantStore);
@@ -73,6 +73,7 @@ export class RestaurantComponent {
 	protected faPlus = faPlus;
 	protected faPenToSquare = faPenToSquare;
 	protected seatsAmount: number | null = null;
+	protected readonly numberOf = numberOf;
 
 	private readonly restaurant = signal<RestaurantDraft>(NO_RESTAURANT);
 	protected readonly restaurantForm = form(
