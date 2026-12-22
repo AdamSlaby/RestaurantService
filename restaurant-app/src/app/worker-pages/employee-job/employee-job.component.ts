@@ -1,28 +1,24 @@
-import { Component, ChangeDetectionStrategy, inject, input } from '@angular/core';
-import { ControlContainer, FormGroupDirective, ReactiveFormsModule } from '@angular/forms';
+import { Component, ChangeDetectionStrategy, input } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { FieldTree, FormField } from '@angular/forms/signals';
 
 import { NgbInputDatepicker } from '@ng-bootstrap/ng-bootstrap';
 
+import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
 import { RestaurantShortInfo } from '../../model/restaurant/restaurant-short-info';
 import { WorkstationListView } from '../../model/workstation/workstation-list-view';
+import { EmployeeDraft } from '../employee-info/employee-info.store';
 
-/** The employee's job fields (dates, workstation, salary, restaurant), bound to the parent's form group. */
+/** The employee's job fields (dates, workstation, salary, restaurant), bound to the parent's form. */
 @Component({
 	selector: 'app-employee-job',
 	templateUrl: './employee-job.component.html',
 	styleUrls: ['./employee-job.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [ReactiveFormsModule, NgbInputDatepicker],
-	viewProviders: [{ provide: ControlContainer, useExisting: FormGroupDirective }],
+	imports: [FormField, FormsModule, FormFieldSelectDirective, NgbInputDatepicker],
 })
 export class EmployeeJobComponent {
-	protected readonly form = inject(FormGroupDirective);
-
+	public readonly employee = input.required<FieldTree<EmployeeDraft>>();
 	public readonly restaurants = input.required<RestaurantShortInfo[]>();
 	public readonly workstations = input.required<WorkstationListView[]>();
-	public readonly errors = input.required<Map<string, string>>();
-
-	protected get fe() {
-		return this.form.form.controls;
-	}
 }

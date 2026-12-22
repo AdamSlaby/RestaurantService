@@ -5,6 +5,7 @@ import { patchState, signalStore, withComputed, withMethods, withState } from '@
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { catchError, EMPTY, firstValueFrom, pipe, switchMap, tap } from 'rxjs';
 
+import { Address } from '../../model/address';
 import { Credentials } from '../../model/credentials';
 import { Employee } from '../../model/employee/employee';
 import { EmployeeInfo } from '../../model/employee/employee-info';
@@ -15,24 +16,23 @@ import { ErrorUtility } from '../../utility/error-utility';
 /** The employee id that stands for a new employee. */
 const NEW_EMPLOYEE_ID = -1;
 
-/** What the manager filled in on the employee form. */
+/**
+ * What the manager filled in on the employee form, in the shape of the body the backend takes, except where a control
+ * needs another: the days as the datepicker's structs, `active` as the radio buttons' text.
+ */
 export interface EmployeeDraft {
-	personId: string;
-	firstName: string;
+	pesel: string;
+	name: string;
 	surname: string;
 	phoneNr: string;
 	accountNr: string;
-	city: string;
-	street: string;
-	houseNr: string;
-	flatNr: string;
-	postcode: string;
+	address: Address;
 	employmentDate: NgbDateStruct | null;
 	dismissalDate: NgbDateStruct | null;
-	active: boolean | null;
-	workstation: number | null;
+	active: 'true' | 'false';
+	workstationId: number | null;
 	salary: number | null;
-	restaurant: number | null;
+	restaurantId: number | null;
 }
 
 interface EmployeeInfoState {
@@ -51,24 +51,18 @@ function utcMidnightOrNull(day: NgbDateStruct | null): Date | null {
 /** The body the backend takes for a new or changed employee. */
 function employeeOf(draft: EmployeeDraft): Employee {
 	return {
-		name: draft.firstName,
+		name: draft.name,
 		surname: draft.surname,
-		workstationId: draft.workstation ?? 0,
-		pesel: draft.personId,
+		workstationId: draft.workstationId ?? 0,
+		pesel: draft.pesel,
 		phoneNr: draft.phoneNr,
 		salary: draft.salary ?? 0,
-		active: draft.active ?? false,
+		active: draft.active === 'true',
 		accountNr: draft.accountNr,
 		employmentDate: utcMidnightOrNull(draft.employmentDate),
 		dismissalDate: utcMidnightOrNull(draft.dismissalDate),
-		address: {
-			city: draft.city,
-			street: draft.street,
-			houseNr: draft.houseNr,
-			flatNr: draft.flatNr,
-			postcode: draft.postcode,
-		},
-		restaurantId: draft.restaurant ?? 0,
+		address: draft.address,
+		restaurantId: draft.restaurantId ?? 0,
 	};
 }
 

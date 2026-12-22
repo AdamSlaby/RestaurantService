@@ -919,3 +919,175 @@ describe('Employee schedule', () => {
 		expect(backend.requests('POST', ADD_SHIFT)).toEqual([]);
 	});
 });
+
+/** The field with this label, with its messages: the group its label sits in. */
+function fieldGroup(label: string): Queries {
+	const field = asInstance(screen.getByLabelText(label), HTMLInputElement);
+
+	return within(asInstance(field.labels?.[0]?.parentElement, HTMLElement));
+}
+
+describe('Employee form', () => {
+	afterEach(() => expectNoUnansweredRequests());
+
+	it('keeps a first name longer than allowed whole and shows its message instead of cutting it', async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeeDetails(user);
+
+		await retype(user, LABELS.firstName, 'a'.repeat(33));
+		await save(user, backend);
+
+		expect(screen.getByLabelText(LABELS.firstName)).toHaveValue('a'.repeat(33));
+		expect(screen.queryByText('Imię jest za długie. Może mieć maksymalnie 32 znaki')).toBeInTheDocument();
+	});
+
+	it("marks the employee's text fields, employment day, workstation, salary and workplace as required", async () => {
+		const user = userEvent.setup();
+
+		await openNewEmployeeForm(user);
+
+		const fields = [
+			...Object.values(LABELS).map((label) => screen.getByLabelText(label)),
+			screen.getByRole('combobox', { name: 'Stanowisko pracy:' }),
+			screen.getByRole('combobox', { name: 'Miejsce pracy:' }),
+		];
+
+		expect(fields.map((field) => field.hasAttribute('required'))).toEqual(fields.map(() => true));
+	});
+
+	it('shows the required-surname message once an emptied surname is left', async () => {
+		const user = userEvent.setup();
+
+		await openEmployeeDetails(user);
+
+		await user.clear(screen.getByLabelText(LABELS.surname));
+		await user.tab();
+
+		expect(fieldGroup(LABELS.surname).queryByText('Nazwisko jest wymagane')).toBeInTheDocument();
+	});
+
+	it('shows no message while the emptied surname still has the focus', async () => {
+		const user = userEvent.setup();
+
+		await openEmployeeDetails(user);
+
+		await user.clear(screen.getByLabelText(LABELS.surname));
+
+		expect(screen.queryByText('Nazwisko jest wymagane')).not.toBeInTheDocument();
+	});
+
+	it("shows the form's error summary once an emptied field is left", async () => {
+		const user = userEvent.setup();
+
+		await openEmployeeDetails(user);
+
+		await user.clear(screen.getByLabelText(LABELS.surname));
+		await user.tab();
+
+		expect(screen.queryByText('Formularz zawiera błędy')).toBeInTheDocument();
+	});
+
+	it('puts the focus on the PESEL when an empty new employee is saved', async () => {
+		const user = userEvent.setup();
+		const backend = await openNewEmployeeForm(user);
+
+		await save(user, backend);
+
+		expect(screen.getByLabelText(LABELS.pesel)).toHaveFocus();
+	});
+
+	it('puts the focus on the salary when it is the only field with an error', async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeeDetails(user);
+
+		await retype(user, LABELS.salary, '0');
+		await save(user, backend);
+
+		expect(screen.getByLabelText(LABELS.salary)).toHaveFocus();
+	});
+
+	it('disables Zapisz while the employee is being saved', async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeeDetails(user);
+		const answer = backend.on('PUT', UPDATE_EMPLOYEE).replyLater(200, null);
+
+		await save(user, backend);
+
+		expect(screen.getByRole('button', { name: 'Zapisz' })).toBeDisabled();
+		answer.release();
+		await backend.settled();
+	});
+
+	it('keeps the fields locked until the employee to edit has arrived', async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeesPage();
+		const details = backend.on('GET', '/employee/info/1').replyLater(200, anEmployeeInfo());
+
+		await user.click(screen.getByRole('button', { name: 'Edytuj: Jan Kowalski' }));
+		await backend.settled();
+
+		const whileLoading = screen.getByLabelText(LABELS.surname).hasAttribute('disabled');
+
+		details.release();
+		await backend.settled();
+
+		expect(whileLoading).toBe(true);
+		expect(screen.getByLabelText(LABELS.surname)).toBeEnabled();
+	});
+
+	const BACKEND_FIELDS: [string, string][] = [
+		['accountNr', LABELS.accountNr],
+		['address.postcode', LABELS.postcode],
+		['salary', LABELS.salary],
+	];
+
+	BACKEND_FIELDS.forEach(([backendField, label]) => {
+		it(`shows the backend's message about ${backendField} under its field`, async () => {
+			const user = userEvent.setup();
+			const backend = await openEmployeeDetails(user);
+
+			backend.on('PUT', UPDATE_EMPLOYEE).reply(400, { [backendField]: 'Pole odrzucone przez serwer' });
+
+			await save(user, backend);
+
+			expect(fieldGroup(label).queryByText('Pole odrzucone przez serwer')).toBeInTheDocument();
+		});
+	});
+
+	it("shows the backend's message about a field the form does not have under Zapisz", async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeeDetails(user);
+
+		backend.on('PUT', UPDATE_EMPLOYEE).reply(400, { employeeId: 'Pracownik nie istnieje' });
+
+		await save(user, backend);
+
+		expect(screen.queryByText('Pracownik nie istnieje')).toBeInTheDocument();
+	});
+
+	it("drops the backend's message and the error summary once the rejected field is changed", async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeeDetails(user);
+
+		backend.on('PUT', UPDATE_EMPLOYEE).reply(400, { surname: 'Nazwisko jest za długie' });
+		await save(user, backend);
+
+		await user.type(screen.getByLabelText(LABELS.surname), 'x');
+
+		expect(screen.queryByText('Nazwisko jest za długie')).not.toBeInTheDocument();
+		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeInTheDocument();
+	});
+
+	it('saves again only once the rejected field is changed, putting the focus there until then', async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeeDetails(user);
+
+		backend.on('PUT', UPDATE_EMPLOYEE).reply(400, { surname: 'Nazwisko jest za długie' });
+		await save(user, backend);
+
+		await save(user, backend);
+
+		expect(backend.requests('PUT', UPDATE_EMPLOYEE)).toHaveLength(1);
+		expect(screen.getByLabelText(LABELS.surname)).toHaveFocus();
+	});
+});
