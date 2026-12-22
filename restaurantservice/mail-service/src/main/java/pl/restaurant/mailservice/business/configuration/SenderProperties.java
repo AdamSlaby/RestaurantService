@@ -7,5 +7,5 @@ import pl.restaurant.mailservice.business.service.SenderPolicy;
 
 @Validated
 @ConfigurationProperties(prefix = "app.mail")
-public record SenderProperties(@NotBlank String from) implements SenderPolicy {
+public record SenderProperties(@NotBlank String from, @NotBlank String restaurantAddress) implements SenderPolicy {
 }

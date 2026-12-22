@@ -16,17 +16,27 @@ class SenderPropertiesTest {
             .withUserConfiguration(Config.class);
 
     @Test
-    void bindsTheSenderAddress() {
-        runner.withPropertyValues("app.mail.from=Restaurant <noreply@example.com>")
-                .run(context -> assertThat(context.getBean(SenderPolicy.class).from())
-                        .isEqualTo("Restaurant <noreply@example.com>"));
+    void bindsTheSenderAndTheRestaurantAddress() {
+        runner.withPropertyValues("app.mail.from=Restaurant <noreply@example.com>", "app.mail.restaurant-address=kontakt@example.com")
+                .run(context -> {
+                    assertThat(context.getBean(SenderPolicy.class).from()).isEqualTo("Restaurant <noreply@example.com>");
+                    assertThat(context.getBean(SenderPolicy.class).restaurantAddress()).isEqualTo("kontakt@example.com");
+                });
     }
 
     @Test
     void missingSenderStopsTheStart() {
-        runner.run(context -> {
+        runner.withPropertyValues("app.mail.restaurant-address=kontakt@example.com").run(context -> {
             assertThat(context).hasFailed();
             assertThat(context.getStartupFailure()).rootCause().hasMessageContaining("from");
+        });
+    }
+
+    @Test
+    void missingRestaurantAddressStopsTheStart() {
+        runner.withPropertyValues("app.mail.from=Restaurant <noreply@example.com>").run(context -> {
+            assertThat(context).hasFailed();
+            assertThat(context.getStartupFailure()).rootCause().hasMessageContaining("restaurantAddress");
         });
     }
 

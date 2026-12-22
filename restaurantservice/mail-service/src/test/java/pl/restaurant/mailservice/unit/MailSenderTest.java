@@ -19,7 +19,17 @@ class MailSenderTest {
     private static final String SENDER = "Restaurant <noreply@example.com>";
 
     private final JavaMailSender javaMailSender = mock(JavaMailSender.class);
-    private final SenderPolicy senderPolicy = () -> SENDER;
+    private final SenderPolicy senderPolicy = new SenderPolicy() {
+        @Override
+        public String from() {
+            return SENDER;
+        }
+
+        @Override
+        public String restaurantAddress() {
+            return "restaurant@example.com";
+        }
+    };
     private final MailSenderImpl mailSender = new MailSenderImpl(javaMailSender, senderPolicy);
 
     @BeforeEach

@@ -24,6 +24,7 @@ logging:
 app:
   mail:
     from: test@example.com
+    restaurant-address: restaurant@example.com
 
 eureka:
   client:

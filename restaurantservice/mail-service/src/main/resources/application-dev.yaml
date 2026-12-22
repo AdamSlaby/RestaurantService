@@ -24,5 +24,6 @@ logging:
 app:
   mail:
     from: ${MAIL_FROM:${MAIL_USERNAME}}
+    restaurant-address: ${MAIL_RESTAURANT_ADDRESS:${MAIL_USERNAME}}
   logging:
     response-payloads: true
