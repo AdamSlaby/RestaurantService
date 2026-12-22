@@ -3,7 +3,7 @@
 	font-size: 60px;
 }
 
-@media only screen and (max-width: 1200px) {
+@media only screen and (width <= 1200px) {
 	.header1 {
 		font-family: var(--font-display);
 		font-size: 40px;

@@ -7,13 +7,12 @@ $theme-colors: (
 	'danger': #dc3545,
 	'light': #f8f9fa,
 	'dark': #212529,
-	'grey': #333333,
+	'grey': #333,
 );
-
 $link-decoration: none;
 
 :root {
-	--grey: #333333;
+	--grey: #333;
 	--fa-width: auto;
 	--font-item-title: 'Lato', sans-serif;
 	--font-display: 'Permanent Marker', cursive;

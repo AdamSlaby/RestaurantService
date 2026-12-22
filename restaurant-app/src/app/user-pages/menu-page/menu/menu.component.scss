@@ -8,7 +8,7 @@
 	background-size: cover;
 }
 
-@media only screen and (max-width: 1200px) {
+@media only screen and (width <= 1200px) {
 	.bg-image-soup {
 		background-attachment: scroll;
 		min-height: 300px;

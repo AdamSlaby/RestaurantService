@@ -5,15 +5,15 @@
 
 h1 {
 	font-size: 100px;
-	background: -webkit-linear-gradient(#000, #848484);
-	-webkit-background-clip: text;
+	background: linear-gradient(#000, #848484);
+	background-clip: text;
 	-webkit-text-fill-color: transparent;
 }
 
 .content {
 	background: white;
 	text-align: center;
-	box-shadow: -10px 10px 67px -12px rgba(0, 0, 0, 0.2);
+	box-shadow: -10px 10px 67px -12px rgb(0 0 0 / 20%);
 
 	p {
 		font-size: 1.3rem;

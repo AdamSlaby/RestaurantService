@@ -1,3 +1,4 @@
+@use 'sass:math';
 @use 'breakpoints' as bp;
 
 .nav-pills .nav-link.active {
@@ -44,13 +45,13 @@ $wide: '(width > #{bp.$wide})';
 $middle: '(#{bp.$worker-menu-narrow} < width <= #{bp.$wide})';
 $narrow: '(width <= #{bp.$worker-menu-narrow})';
 
-@mixin columns($side, $content) {
+@mixin columns($side-columns) {
 	.side-nav {
-		width: $side;
+		width: math.percentage(math.div($side-columns, 12));
 	}
 
 	.content {
-		width: $content;
+		width: math.percentage(math.div(12 - $side-columns, 12));
 	}
 }
 
@@ -87,7 +88,7 @@ $narrow: '(width <= #{bp.$worker-menu-narrow})';
 }
 
 @media #{$wide} {
-	@include columns(16.66666667%, 83.33333333%);
+	@include columns(2);
 
 	.side-nav-panel {
 		padding: 1.5rem;
@@ -98,7 +99,7 @@ $narrow: '(width <= #{bp.$worker-menu-narrow})';
 	}
 
 	.nav-collapsed {
-		@include columns(8.33333333%, 91.66666667%);
+		@include columns(1);
 	}
 
 	.shell:not(.nav-collapsed) {
@@ -140,11 +141,11 @@ $narrow: '(width <= #{bp.$worker-menu-narrow})';
 }
 
 @media #{$middle} {
-	@include columns(8.33333333%, 91.66666667%);
+	@include columns(1);
 }
 
 @media #{$narrow} {
-	@include columns(16.66666667%, 83.33333333%);
+	@include columns(2);
 }
 
 @media #{$middle}, #{$narrow} {
