@@ -5,12 +5,14 @@ import { TestBed } from '@angular/core/testing';
 import { RouteConfigLoadStart, Router } from '@angular/router';
 
 import { NgbCalendar, NgbConfig, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
+import { provideTranslateLoader, TranslateLoader } from '@ngx-translate/core';
 import { render } from '@testing-library/angular';
-import { filter } from 'rxjs';
+import { filter, of } from 'rxjs';
 
 import { AppComponent } from '../app/app.component';
 import { appConfig, appInterceptors } from '../app/app.config';
 import { PageNavigation } from '../app/service/page-navigation';
+import polishTexts from '../assets/i18n/pl.json';
 import { aRestaurantInfo } from './builders/restaurant-info';
 import { StoredSession } from './builders/session';
 import { FakeBackend } from './fake-backend';
@@ -103,6 +105,7 @@ export async function renderApp(
 	const { fixture, navigate } = await render(AppComponent, {
 		providers: [
 			...appConfig.providers,
+			provideTranslateLoader((): TranslateLoader => ({ getTranslation: () => of(polishTexts) })),
 			provideHttpClient(withXhr(), withInterceptors([...appInterceptors, backend.interceptor])),
 			{ provide: PageNavigation, useValue: navigation },
 			{ provide: Location, useFactory: locationAt(START_PATH) },
