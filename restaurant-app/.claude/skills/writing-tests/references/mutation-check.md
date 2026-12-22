@@ -74,9 +74,9 @@ every `describe` name and the `it` name joined by spaces (the script turns Vites
 
 ```json
 [
-  {"tests": ["personIdValidator (PESEL) accepts 85031210020, a valid PESEL whose check digit is 0"],
+  {"tests": ["checkDigit accepts a number whose check digit is 0"],
    "desc": "drop the final % 10",
-   "file": "src/app/validators/pesel-validator.ts",
+   "file": "src/app/example/check-digit.ts",
    "old": "!== (10 - sum) % 10;", "new": "!== (10 - sum);"}
 ]
 ```

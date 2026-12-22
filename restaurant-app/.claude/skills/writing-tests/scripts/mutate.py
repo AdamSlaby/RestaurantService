@@ -9,7 +9,7 @@ mutations.json is a list of entries:
 
     {"tests": ["<full test name>", ...],   # tests this mutation must make fail
      "desc": "drop the final % 10",         # shown in the report table
-     "file": "src/app/validators/pesel-validator.ts",   # relative to restaurant-app/
+     "file": "src/app/example/check-digit.ts",   # relative to restaurant-app/
      "old": "exact text, must occur once", "new": "replacement"}
 
 Each mutation is applied alone, the tests run (the whole suite, or only the specs
