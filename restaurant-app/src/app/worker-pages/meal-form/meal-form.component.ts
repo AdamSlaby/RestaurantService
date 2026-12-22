@@ -1,16 +1,57 @@
 import { Component, inject, input, OnInit, output, signal } from '@angular/core';
-import { FormBuilder, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
+import { FieldTree, form, FormField, FormRoot, min, required } from '@angular/forms/signals';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faMinus, faPlus } from '@fortawesome/free-solid-svg-icons';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 
+import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
+import { notLongerThan } from '../../forms/rules';
+import { serverErrors } from '../../forms/server-errors';
 import { IngredientInfo } from '../../model/meal/ingredient-info';
-import { IngredientView } from '../../model/meal/ingredient-view';
 import { MealInfo } from '../../model/meal/meal-info';
 import { Type } from '../../model/meal/type';
 import { Unit } from '../../model/meal/unit';
 import { MealFormStore } from './meal-form.store';
+
+/** An ingredient as the dialog edits it: a new one has the id -1 until the save finds it by its name. */
+interface IngredientDraft {
+	id: number;
+	name: string;
+	amount: number | null;
+	unitId: number | null;
+}
+
+/** What the dialog edits; the picture is a file, kept next to the form, since a form model holds plain values only. */
+interface MealDraftForm {
+	typeId: number | null;
+	name: string;
+	price: number | null;
+	ingredients: IngredientDraft[];
+}
+
+const EMPTY_MEAL: MealDraftForm = { typeId: null, name: '', price: null, ingredients: [] };
+
+/** The backend's messages without the picture's, which the picture's own field shows. */
+function withoutImage(errors: ReadonlyMap<string, string>): Map<string, string> {
+	return new Map([...errors].filter(([field]) => field !== 'image'));
+}
+
+/** The backend's names of each ingredient's fields (`ingredients[0].name` …), with the field that shows them. */
+function ingredientFields(field: FieldTree<MealDraftForm>, count: number): Record<string, FieldTree<unknown>> {
+	const entries = Array.from({ length: count }, (_row, i): [string, FieldTree<unknown>][] => {
+		const ingredient = field.ingredients[i];
+
+		return [
+			[`ingredients[${i}].name`, ingredient.name],
+			[`ingredients[${i}].amount`, ingredient.amount],
+			[`ingredients[${i}].unit`, ingredient.unitId],
+		];
+	});
+
+	return Object.fromEntries(entries.flat());
+}
 
 /** The contents of the meal dialog: a new meal (`mealId` -1) or the given one, with its ingredients and picture. */
 @Component({
@@ -18,11 +59,10 @@ import { MealFormStore } from './meal-form.store';
 	templateUrl: './meal-form.component.html',
 	styleUrls: ['./meal-form.component.scss'],
 	providers: [MealFormStore],
-	imports: [ReactiveFormsModule, FormsModule, FaIconComponent],
+	imports: [FormRoot, FormField, FormsModule, FormFieldSelectDirective, FaIconComponent],
 })
 export class MealFormComponent implements OnInit {
 	protected readonly store = inject(MealFormStore);
-	private fb = inject(FormBuilder);
 
 	public readonly modal = input.required<NgbActiveModal>();
 	public readonly mealId = input.required<number>();
@@ -36,91 +76,103 @@ export class MealFormComponent implements OnInit {
 	protected faPlus = faPlus;
 	protected faMinus = faMinus;
 	protected readonly imageUrl = signal<string | null>(null);
-	/** The meal's own ingredients as the dialog edits them; a copy, so the meal shown elsewhere stays as loaded. */
-	protected readonly existingIngredients = signal<IngredientView[]>([]);
-	protected readonly newIngredients = signal<IngredientView[]>([]);
-	protected mealForm = this.fb.group({
-		type: this.fb.control<number | null>(null, [Validators.required]),
-		name: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(30)]),
-		price: this.fb.control<number | null>(null, [Validators.required, Validators.min(0)]),
-		image: this.fb.control<File | null>(null),
-	});
+	protected readonly image = signal<File | null>(null);
+	private readonly draft = signal<MealDraftForm>(EMPTY_MEAL);
+	protected readonly mealForm = form(
+		this.draft,
+		(path) => {
+			required(path.typeId, { message: 'Typ posiłku jest wymagany' });
+			required(path.name, { message: 'Nazwa posiłku jest wymagana' });
+			notLongerThan(path.name, 30, 'Nazwa posiłku jest za długa. Może mieć maksymalnie 30 znaków.');
+			required(path.price, { message: 'Cena posiłku jest wymagana' });
+			min(path.price, 0, { message: 'Cena posiłku musi być liczbą dodatnią' });
+		},
+		{
+			submission: {
+				action: async (field) => {
+					const { typeId, name, price, ingredients } = field().value();
+					const known = new Map(this.ingredients().map((ingredient) => [ingredient.name, ingredient.id]));
+					const sent = ingredients.map((ingredient) => ({
+						...ingredient,
+						id: ingredient.id === -1 ? (known.get(ingredient.name) ?? -1) : ingredient.id,
+						unitId: ingredient.unitId ?? 0,
+					}));
+
+					if (
+						await this.store.save(
+							{ name, typeId, price, image: this.image(), ingredients: sent },
+							this.mealId(),
+						)
+					) {
+						field().reset(EMPTY_MEAL);
+						this.image.set(null);
+						this.imageUrl.set(null);
+						this.saved.emit();
+						this.modal().close();
+
+						return undefined;
+					}
+
+					return serverErrors(
+						withoutImage(this.store.errors()),
+						{
+							typeId: field.typeId,
+							type: field.typeId,
+							name: field.name,
+							price: field.price,
+							...ingredientFields(field, ingredients.length),
+						},
+						field,
+					);
+				},
+				onInvalid: (field) => field().errorSummary()[0]?.fieldTree().focusBoundControl(),
+			},
+		},
+	);
 
 	public ngOnInit(): void {
 		const meal = this.meal();
 
 		if (meal) {
-			this.mealForm.patchValue({ type: meal.typeId, name: meal.name, price: meal.price });
-			this.existingIngredients.set(
-				meal.ingredients.map((ingredient) => ({ ...ingredient, unit: { ...ingredient.unit } })),
-			);
-		}
-	}
-
-	protected get chosenMealId(): number {
-		return this.mealId();
-	}
-
-	protected get f() {
-		return this.mealForm.controls;
-	}
-
-	protected async onMealFormSubmit(): Promise<void> {
-		const known = new Map(this.ingredients().map((ingredient) => [ingredient.name, ingredient.id]));
-		const added = this.newIngredients().map((ingredient) => ({
-			...ingredient,
-			id: known.get(ingredient.name) ?? ingredient.id,
-		}));
-		const ingredients = [...(this.chosenMealId === -1 ? [] : this.existingIngredients()), ...added].map(
-			(ingredient) => ({
-				id: ingredient.id,
-				name: ingredient.name,
-				amount: ingredient.amount,
-				unitId: ingredient.unit.id,
-			}),
-		);
-		const { type, name, price, image } = this.mealForm.getRawValue();
-
-		if (await this.store.save({ name, typeId: type, price, image, ingredients }, this.chosenMealId)) {
-			this.imageUrl.set(null);
-			this.mealForm.reset();
-			this.newIngredients.set([]);
-			this.saved.emit();
-			this.modal().close();
-		} else {
-			this.mealForm.markAsPristine();
+			this.mealForm().reset({
+				typeId: meal.typeId,
+				name: meal.name,
+				price: meal.price,
+				ingredients: meal.ingredients.map((ingredient) => ({
+					id: ingredient.id,
+					name: ingredient.name,
+					amount: ingredient.amount,
+					unitId: ingredient.unit.id,
+				})),
+			});
 		}
 	}
 
 	protected uploadPhoto($event: Event): void {
 		const file = $event.target instanceof HTMLInputElement ? $event.target.files?.[0] : undefined;
 
-		if (file) {
-			this.mealForm.patchValue({ image: file });
+		this.image.set(file ?? null);
 
+		if (file) {
 			const reader = new FileReader();
 
 			reader.onload = (): void => {
 				this.imageUrl.set(typeof reader.result === 'string' ? reader.result : null);
 			};
 			reader.readAsDataURL(file);
-		} else {
-			this.mealForm.patchValue({ image: null });
 		}
 	}
 
 	protected addMealIngredient(): void {
-		this.newIngredients.update((ingredients) => [
-			...ingredients,
-			{ id: -1, name: '', amount: null, unit: this.units()[0] },
-		]);
+		this.mealForm
+			.ingredients()
+			.value.update((ingredients) => [
+				...ingredients,
+				{ id: -1, name: '', amount: null, unitId: this.units()[0]?.id ?? null },
+			]);
 	}
 
-	protected removeIngredient(ingredient: IngredientView): void {
-		this.newIngredients.update((ingredients) => ingredients.filter((candidate) => candidate !== ingredient));
-	}
-
-	protected removeExistingIngredient(ingredient: IngredientView): void {
-		this.existingIngredients.update((ingredients) => ingredients.filter((candidate) => candidate !== ingredient));
+	protected removeIngredient(index: number): void {
+		this.mealForm.ingredients().value.update((ingredients) => ingredients.filter((_row, row) => row !== index));
 	}
 }

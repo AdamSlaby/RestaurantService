@@ -196,6 +196,11 @@ interface MealRule {
 const MEAL_RULES: MealRule[] = [
 	{ problem: 'the type is missing', values: { ...NEW_MEAL, type: '' }, message: 'Typ posiłku jest wymagany' },
 	{ problem: 'the name is missing', values: { ...NEW_MEAL, name: '' }, message: 'Nazwa posiłku jest wymagana' },
+	{
+		problem: 'the name is longer than 30 characters',
+		values: { ...NEW_MEAL, name: 'x'.repeat(31) },
+		message: 'Nazwa posiłku jest za długa. Może mieć maksymalnie 30 znaków.',
+	},
 	{ problem: 'the price is missing', values: { ...NEW_MEAL, price: '' }, message: 'Cena posiłku jest wymagana' },
 	{
 		problem: 'the price is negative',
@@ -645,18 +650,14 @@ describe('Menu management page', () => {
 		});
 	});
 
-	it('cuts the meal name at 30 characters', async () => {
+	it('keeps a meal name longer than allowed whole instead of cutting it', async () => {
 		const user = userEvent.setup();
-		const backend = await openNewMealDialog(user);
 
-		backend.on('POST', ADD_MEAL).reply(200, null);
+		await openNewMealDialog(user);
 
-		await fillMeal(user, { ...NEW_MEAL, name: '' });
-		await user.click(dialog().getByLabelText('Nazwa posiłku'));
-		await user.paste('x'.repeat(31));
-		await saveMeal(user, backend);
+		await user.type(dialog().getByLabelText('Nazwa posiłku'), 'x'.repeat(31));
 
-		expect(sent(backend, 'POST', ADD_MEAL).map((fields) => fields['name'])).toEqual(['x'.repeat(30)]);
+		expect(dialog().getByLabelText('Nazwa posiłku')).toHaveValue('x'.repeat(31));
 	});
 
 	it('sends a new meal with its picture and ingredients, known ingredients by their id', async () => {
@@ -1164,5 +1165,149 @@ describe('Menu management page', () => {
 		expect(seasonMenu('Menu zimowe').getByRole('button', { name: 'Zupy' }).getAttribute('aria-expanded')).toBe(
 			'true',
 		);
+	});
+
+	it("marks the meal's type, name and price as required", async () => {
+		const user = userEvent.setup();
+
+		await openNewMealDialog(user);
+
+		const required = [
+			dialog().getByRole('combobox', { name: 'Typ posiłku' }),
+			dialog().getByLabelText('Nazwa posiłku'),
+			dialog().getByLabelText('Cena posiłku'),
+		].map((field) => field.hasAttribute('required'));
+
+		expect(required).toEqual([true, true, true]);
+	});
+
+	it("shows the required-name message once the meal's emptied name is left", async () => {
+		const user = userEvent.setup();
+
+		await openNewMealDialog(user);
+
+		await user.type(dialog().getByLabelText('Nazwa posiłku'), 'B');
+		await user.clear(dialog().getByLabelText('Nazwa posiłku'));
+		await user.tab();
+
+		expect(dialog().queryByText('Nazwa posiłku jest wymagana')).toBeInTheDocument();
+	});
+
+	it("shows no message while the meal's emptied name still has the focus", async () => {
+		const user = userEvent.setup();
+
+		await openNewMealDialog(user);
+
+		await user.type(dialog().getByLabelText('Nazwa posiłku'), 'B');
+		await user.clear(dialog().getByLabelText('Nazwa posiłku'));
+
+		expect(dialog().queryByText('Nazwa posiłku jest wymagana')).not.toBeInTheDocument();
+	});
+
+	it("shows the meal dialog's error summary once an emptied field is left", async () => {
+		const user = userEvent.setup();
+
+		await openNewMealDialog(user);
+
+		await user.type(dialog().getByLabelText('Nazwa posiłku'), 'B');
+		await user.clear(dialog().getByLabelText('Nazwa posiłku'));
+		await user.tab();
+
+		expect(dialog().queryByText('Formularz zawiera błędy')).toBeInTheDocument();
+	});
+
+	it('puts the focus on the type when an empty new meal is saved', async () => {
+		const user = userEvent.setup();
+		const backend = await openNewMealDialog(user);
+
+		await saveMeal(user, backend);
+
+		expect(dialog().getByRole('combobox', { name: 'Typ posiłku' })).toHaveFocus();
+	});
+
+	it('puts the focus on the price when it is the only field with an error', async () => {
+		const user = userEvent.setup();
+		const backend = await openNewMealDialog(user);
+
+		await fillMeal(user, { ...NEW_MEAL, price: '-1' });
+		await saveMeal(user, backend);
+
+		expect(dialog().getByLabelText('Cena posiłku')).toHaveFocus();
+	});
+
+	it('disables Zapisz in the meal dialog while the meal is being saved', async () => {
+		const user = userEvent.setup();
+		const backend = await openNewMealDialog(user);
+		const answer = backend.on('POST', ADD_MEAL).replyLater(200, null);
+
+		await fillMeal(user, NEW_MEAL);
+		await saveMeal(user, backend);
+
+		expect(dialog().getByRole('button', { name: 'Zapisz' })).toBeDisabled();
+		answer.release();
+		await backend.settled();
+	});
+
+	it("shows the backend's message about the price under the price", async () => {
+		const user = userEvent.setup();
+		const backend = await openMealDialog(user);
+
+		backend.on('PATCH', UPDATE_MEAL).reply(400, { price: 'Cena jest za wysoka' });
+
+		await saveMeal(user, backend);
+
+		const priceGroup = within(asInstance(dialog().getByText('Cena posiłku').parentElement, HTMLElement));
+
+		expect(priceGroup.queryByText('Cena jest za wysoka')).toBeInTheDocument();
+	});
+
+	it("shows the backend's message about an ingredient under that ingredient", async () => {
+		const user = userEvent.setup();
+		const backend = await openMealDialog(user);
+
+		backend.on('PATCH', UPDATE_MEAL).reply(400, { 'ingredient[1].amount': 'Ilość jest za duża' });
+
+		await saveMeal(user, backend);
+
+		const secondRow = dialog().getAllByPlaceholderText('Wpisz nazwę składnika')[1].parentElement?.parentElement;
+
+		expect(within(asInstance(secondRow, HTMLElement)).queryByText('Ilość jest za duża')).toBeInTheDocument();
+	});
+
+	it("shows the backend's message about a field the meal dialog does not have under Zapisz", async () => {
+		const user = userEvent.setup();
+		const backend = await openMealDialog(user);
+
+		backend.on('PATCH', UPDATE_MEAL).reply(400, { mealId: 'Posiłek nie istnieje' });
+
+		await saveMeal(user, backend);
+
+		expect(dialog().queryByText('Posiłek nie istnieje')).toBeInTheDocument();
+	});
+
+	it("drops the backend's message and the dialog's summary once the rejected name is changed", async () => {
+		const user = userEvent.setup();
+		const backend = await openMealDialog(user);
+
+		backend.on('PATCH', UPDATE_MEAL).reply(400, { name: 'Posiłek o tej nazwie już istnieje' });
+		await saveMeal(user, backend);
+
+		await user.type(dialog().getByLabelText('Nazwa posiłku'), 'x');
+
+		expect(dialog().queryByText('Posiłek o tej nazwie już istnieje')).not.toBeInTheDocument();
+		expect(dialog().queryByText('Formularz zawiera błędy')).not.toBeInTheDocument();
+	});
+
+	it('saves the meal again only once the rejected name is changed, putting the focus there until then', async () => {
+		const user = userEvent.setup();
+		const backend = await openMealDialog(user);
+
+		backend.on('PATCH', UPDATE_MEAL).reply(400, { name: 'Posiłek o tej nazwie już istnieje' });
+		await saveMeal(user, backend);
+
+		await saveMeal(user, backend);
+
+		expect(backend.requests('PATCH', UPDATE_MEAL)).toHaveLength(1);
+		expect(dialog().getByLabelText('Nazwa posiłku')).toHaveFocus();
 	});
 });
