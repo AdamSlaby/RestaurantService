@@ -1,6 +1,8 @@
 import { AfterViewInit, Component, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
+import { TranslatePipe } from '@ngx-translate/core';
+
 import { FooterComponent } from '../../common/footer/footer.component';
 import { HeaderComponent } from '../../common/header/header.component';
 import { TopicImageComponent } from '../../common/topic-image/topic-image.component';
@@ -12,7 +14,7 @@ import { MenuPageStore } from './menu-page.store';
 	templateUrl: './menu.component.html',
 	styleUrls: ['./menu.component.scss'],
 	providers: [MenuPageStore],
-	imports: [HeaderComponent, TopicImageComponent, DishListComponent, FooterComponent],
+	imports: [TranslatePipe, HeaderComponent, TopicImageComponent, DishListComponent, FooterComponent],
 })
 export class MenuComponent implements AfterViewInit {
 	protected readonly store = inject(MenuPageStore);

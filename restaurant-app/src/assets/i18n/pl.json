@@ -112,5 +112,22 @@
       "bookTable": "Zarezerwuj stolik",
       "orderOnline": "Zamów online"
     }
+  },
+  "menu": {
+    "page": {
+      "title": "Menu",
+      "sectionNav": "Sekcje menu",
+      "sections": {
+        "soups": "Zupy",
+        "mainDishes": "Dania główne",
+        "fish": "Ryby",
+        "salads": "Sałatki",
+        "desserts": "Desery",
+        "beverages": "Napoje"
+      }
+    },
+    "dishList": {
+      "recommended": "polecane"
+    }
   }
 }

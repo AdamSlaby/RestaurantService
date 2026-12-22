@@ -8,7 +8,9 @@
 			</div>
 			<p class="fs-xs">{{ dish.ingredients }}</p>
 			@if (dish.best && showBest()) {
-				<div class="text-uppercase text-white p-1 recommend-text">polecane</div>
+				<div class="text-uppercase text-white p-1 recommend-text">
+					{{ 'menu.dishList.recommended' | translate }}
+				</div>
 			}
 		</li>
 	}
