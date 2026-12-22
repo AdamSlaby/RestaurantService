@@ -215,6 +215,15 @@ importers:
       '@angular/router':
         specifier: ^22.3.0
         version: 22.3.2(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(@angular/platform-browser@22.3.2(@angular/animations@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)))(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2)))(rxjs@7.8.2)
+      '@fontsource/kaushan-script':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/lato':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/permanent-marker':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@fortawesome/angular-fontawesome':
         specifier: ^5.1.0
         version: 5.1.0(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))
@@ -935,6 +944,15 @@ packages:
   '@eslint/plugin-kit@0.7.3':
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
+
+  '@fontsource/kaushan-script@5.3.1':
+    resolution: {integrity: sha512-rpqZeyeDw4c6imBUyq7gly64QyfKpI76WaPzZtOFyTx9kXidjtFVnEZeAyJgBPjT5/ruHccANYn+/hQNLDENHA==}
+
+  '@fontsource/lato@5.3.1':
+    resolution: {integrity: sha512-3fCexcl0jgsXaKforqhq4OW8R+Fumi0hJMwQGFfbr6yOBWpKhv8HF5DeLnNMB2LKGbTnh8Mv2jvXIXSsEeZHGg==}
+
+  '@fontsource/permanent-marker@5.3.1':
+    resolution: {integrity: sha512-SFmKIu0K0K5kV1nXKgkQy/xvWv9bxaTu4+Dtylo9tbE0PQZYgyR2L1Q5au0jX8oou+YK81hpwILA9z7/fgSy5w==}
 
   '@fortawesome/angular-fontawesome@5.1.0':
     resolution: {integrity: sha512-22SF8aKzmOfeOKK2M8+hdGFw33p6S7kHWK5q/9bkqAl86SpcfIsfXVHMPhcyP0ZdiAMdeSjsuz76ye3gJbh25A==}
@@ -4747,6 +4765,12 @@ snapshots:
     dependencies:
       '@eslint/core': 1.2.1
       levn: 0.4.1
+
+  '@fontsource/kaushan-script@5.3.1': {}
+
+  '@fontsource/lato@5.3.1': {}
+
+  '@fontsource/permanent-marker@5.3.1': {}
 
   '@fortawesome/angular-fontawesome@5.1.0(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))':
     dependencies:

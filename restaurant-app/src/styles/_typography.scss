@@ -1,11 +1,11 @@
 .header1 {
-	font-family: 'Permanent Marker', cursive;
+	font-family: var(--font-display);
 	font-size: 60px;
 }
 
 @media only screen and (max-width: 1200px) {
 	.header1 {
-		font-family: 'Permanent Marker', cursive;
+		font-family: var(--font-display);
 		font-size: 40px;
 	}
 }

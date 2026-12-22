@@ -1,5 +1,11 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "ignore": [".claude/**"],
-  "ignoreDependencies": ["bootstrap", "@commitlint/cli"]
+  "ignoreDependencies": [
+    "bootstrap",
+    "@fontsource/lato",
+    "@fontsource/kaushan-script",
+    "@fontsource/permanent-marker",
+    "@commitlint/cli"
+  ]
 }
