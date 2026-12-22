@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 
+import { environment } from '../environments/environment';
 import { loggedInGuard } from './guard/logged-in.guard';
 import { reservationGuard } from './guard/reservation.guard';
 import { restaurantGuard } from './guard/restaurant.guard';
@@ -99,6 +100,15 @@ export const routes: Routes = [
 		canMatch: [loggedInGuard],
 		loadChildren: () => import('./worker-pages/worker.routes').then((file) => file.workerRoutes),
 	},
+	...(environment.production
+		? []
+		: [
+				{
+					path: 'styleguide',
+					loadComponent: () =>
+						import('./styleguide/styleguide.component').then((file) => file.StyleguideComponent),
+				},
+			]),
 	{
 		path: '**',
 		component: PageNotFoundComponent,

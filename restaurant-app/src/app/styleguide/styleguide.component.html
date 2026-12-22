@@ -1,0 +1,89 @@
+@let name = sampleForm.name();
+<main class="container py-5">
+	<h1>Przewodnik po stylach</h1>
+
+	<section class="mt-5">
+		<h2>Kolory</h2>
+		<ul class="swatches list-unstyled">
+			@for (colour of colours; track colour) {
+				<li>
+					<span class="swatch rounded-3 border" [style.background-color]="'var(' + colour + ')'"></span>
+					<code>{{ colour }}</code>
+				</li>
+			}
+		</ul>
+	</section>
+
+	<section class="mt-5">
+		<h2>Skala typografii</h2>
+		@for (size of sizes; track size) {
+			<p class="mb-2" [style.font-size]="'var(' + size + ')'">{{ size }}: Zażółć gęślą jaźń</p>
+		}
+	</section>
+
+	<section class="mt-5">
+		<h2>Role tekstu</h2>
+		<p class="display-title">.display-title</p>
+		<p class="script-title fs-xl">.script-title</p>
+		<p class="item-title fs-xl text-uppercase">.item-title</p>
+		<p class="caption">.caption</p>
+		@for (weight of weights; track weight) {
+			<p class="mb-1" [class]="weight">.{{ weight }}</p>
+		}
+	</section>
+
+	<section class="mt-5">
+		<h2>Promienie i cienie</h2>
+		<div class="d-flex flex-wrap gap-4">
+			@for (radius of radii; track radius) {
+				<div class="sample bg-white border p-3" [class]="radius">.{{ radius }}</div>
+			}
+			@for (shadow of shadows; track shadow) {
+				<div class="sample bg-white p-3" [style.box-shadow]="'var(' + shadow + ')'">{{ shadow }}</div>
+			}
+		</div>
+	</section>
+
+	<section class="mt-5">
+		<h2>Komponenty</h2>
+
+		<h3 class="mt-4">Pole z komunikatem</h3>
+		<label for="sampleName">Imię</label>
+		<input
+			id="sampleName"
+			type="text"
+			class="form-control"
+			[formField]="sampleForm.name"
+			[class.is-invalid]="name.touched() && name.invalid()"
+		/>
+		<app-field-errors [state]="name" />
+
+		<h3 class="mt-4">Wybór daty</h3>
+		<div class="input-group">
+			<input type="text" class="form-control" value="2026-12-22" aria-label="Data" />
+			<button type="button" appCalendarToggle aria-label="Wybierz datę"></button>
+		</div>
+
+		<h3 class="mt-4">Nagłówek sortowany</h3>
+		<table class="table text-center">
+			<thead>
+				<tr>
+					<th scope="col" appSortable="name">Nazwa</th>
+					<th scope="col" appSortable="price">Cena</th>
+				</tr>
+			</thead>
+		</table>
+
+		<h3 class="mt-4">Okno potwierdzenia</h3>
+		<div class="modal position-static d-block">
+			<div class="modal-dialog">
+				<div class="modal-content">
+					<app-confirm-dialog
+						question="Czy usunąć posiłek o identyfikatorze 7?"
+						error="Nie udało się usunąć posiłku"
+					/>
+				</div>
+			</div>
+		</div>
+	</section>
+</main>
