@@ -10,16 +10,16 @@
 	<div class="row my-5">
 		<div class="col-lg-6 offset-lg-3 mb-2">
 			<h1 class="mb-4">{{ news.title }}</h1>
-			<p class="news-content" style="font-weight: 200">{{ news.content }}</p>
+			<p class="news-content fw-light">{{ news.content }}</p>
 			<div class="border-bottom"></div>
-			<span class="d-flex py-2" style="font-weight: 100">
+			<span class="d-flex fw-light py-2">
 				{{ news.date | date: 'longDate' : 'UTC' }}
 			</span>
 			<div class="border-bottom"></div>
 			<div class="text-end mt-2">
-				<a class="read-more" style="font-size: 13px" routerLink="/news">
+				<a class="read-more fs-xs" routerLink="/news">
 					Powrót do aktualności
-					<span style="font-weight: 900">&gt;</span>
+					<span class="fw-bold">&gt;</span>
 				</a>
 			</div>
 		</div>

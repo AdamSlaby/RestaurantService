@@ -12,25 +12,24 @@
 						<a
 							[routerLink]="['/news/' + news.newsId]"
 							fragment="newsContent"
-							class="d-block text-dark"
-							style="font-size: 24px;font-family: 'Lato', sans-serif;'"
+							class="d-block text-dark fs-xl item-title"
 						>
 							{{ news.title }}
 						</a>
-						<span class="d-block" style="color: gray; font-size: 12px">
+						<span class="news-date d-block fs-xs">
 							{{ news.date | date: 'longDate' : 'UTC' }}
 						</span>
 					</div>
-					<div class="pt-4" style="text-align: justify; font-weight: 200">
+					<div class="text-justify fw-light pt-4">
 						{{ news.content }}
-						<p class="w-100 text-end text-black pt-2" style="font-size: 13px">
+						<p class="w-100 text-end text-black fs-xs pt-2">
 							<a
 								[routerLink]="['/news/' + news.newsId]"
 								fragment="newsContent"
 								class="read-more"
 								[attr.aria-label]="'Czytaj więcej: ' + news.title"
 							>
-								Czytaj więcej <span style="font-weight: 800">&gt;</span>
+								Czytaj więcej <span class="fw-bold">&gt;</span>
 							</a>
 						</p>
 					</div>
