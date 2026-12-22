@@ -21,12 +21,13 @@ body {
 	background-repeat: no-repeat;
 	background-position: center;
 	background-size: cover;
+	min-height: var(--hero-min-height);
 }
 
 @media only screen and (width <= 1200px) {
 	.bg-image {
 		background-attachment: scroll;
-		min-height: 18.75rem !important;
+		min-height: 18.75rem;
 	}
 }
 

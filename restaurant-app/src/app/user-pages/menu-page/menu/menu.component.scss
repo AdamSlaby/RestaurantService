@@ -7,21 +7,6 @@
 	}
 }
 
-.bg-image-soup {
-	min-height: 37.5rem;
-	background-attachment: fixed;
-	background-repeat: no-repeat;
-	background-position: center;
-	background-size: cover;
-}
-
-@media only screen and (width <= 1200px) {
-	.bg-image-soup {
-		background-attachment: scroll;
-		min-height: 18.75rem;
-	}
-}
-
 @media (width < bp.$menu-dots) {
 	.section-nav {
 		display: none;
