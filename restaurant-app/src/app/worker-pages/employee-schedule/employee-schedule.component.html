@@ -1,4 +1,3 @@
-@let scheduleErrors = store.errors();
 @let scheduleSaveError = store.saveError();
 <hr />
 <h5 class="fw-light">Harmonogram</h5>
@@ -12,20 +11,19 @@
 		<button type="button" class="btn-close" aria-label="Zamknij" (click)="modal.dismiss()"></button>
 	</div>
 	<div class="modal-body">
-		<form
-			[formGroup]="scheduleForm"
-			#form="ngForm"
-			(ngSubmit)="!scheduleForm.invalid && onScheduleFormSubmit(modal, editScheduleId())"
-		>
+		@let startShiftDate = scheduleForm.startShiftDate();
+		@let startShiftTime = scheduleForm.startShiftTime();
+		@let endShiftTime = scheduleForm.endShiftTime();
+		<form [formRoot]="scheduleForm">
 			<div class="form-group mb-3">
 				<label for="startShift">Data rozpoczęcia</label>
 				<div class="input-group">
 					<input
 						class="form-control"
 						placeholder="yyyy-mm-dd"
-						[class.is-invalid]="form.submitted && fs['startShiftDate'].errors"
+						[class.is-invalid]="startShiftDate.touched() && startShiftDate.invalid()"
 						id="startShift"
-						formControlName="startShiftDate"
+						[formField]="scheduleForm.startShiftDate"
 						[minDate]="startDate"
 						ngbDatepicker
 						#d="ngbDatepicker"
@@ -37,24 +35,11 @@
 						aria-label="Wybierz datę rozpoczęcia"
 					></button>
 				</div>
-				@if (form.submitted && fs['startShiftDate'].errors) {
+				@if (startShiftDate.touched() && startShiftDate.invalid()) {
 					<div class="invalid-feedback d-block">
-						@if (fs['startShiftDate'].errors['required']) {
-							<div>Data rozpoczęcia pracy jest wymagana</div>
+						@for (error of startShiftDate.errors(); track $index) {
+							<div>{{ error.message }}</div>
 						}
-						@if (fs['startShiftDate'].errors['pattern']) {
-							<div>Data rozpoczęcia pracy musi być w formacie yyyy-mm-dd</div>
-						}
-						@if (fs['startShiftDate'].errors['invalidDate']) {
-							<div>Data rozpoczęcia pracy nie może być z przeszłości.</div>
-						}
-					</div>
-				}
-				@if (
-					scheduleErrors.has('startShiftDate') && fs['startShiftDate'].valid && fs['startShiftDate'].pristine
-				) {
-					<div class="invalid-feedback d-block">
-						{{ scheduleErrors.get('startShiftDate') }}
 					</div>
 				}
 			</div>
@@ -67,18 +52,13 @@
 					aria-labelledby="startHourLabel"
 					class="d-flex justify-content-center align-items-center position-relative"
 				>
-					<ngb-timepicker formControlName="startShiftTime" />
+					<ngb-timepicker [formField]="scheduleForm.startShiftTime" />
 				</div>
-				@if (form.submitted && fs['startShiftTime'].errors) {
+				@if (startShiftTime.touched() && startShiftTime.invalid()) {
 					<div class="invalid-feedback d-block">
-						@if (fs['startShiftTime'].errors['required']) {
-							<div>Godzina rozpoczęcia pracy jest wymagana</div>
+						@for (error of startShiftTime.errors(); track $index) {
+							<div>{{ error.message }}</div>
 						}
-					</div>
-				}
-				@if (scheduleErrors.has('startShift') && fs['startShiftTime'].valid) {
-					<div class="invalid-feedback d-block">
-						{{ scheduleErrors.get('startShift') }}
 					</div>
 				}
 			</div>
@@ -91,28 +71,28 @@
 					aria-labelledby="endHourLabel"
 					class="d-flex justify-content-center align-items-center position-relative"
 				>
-					<ngb-timepicker formControlName="endShiftTime" />
+					<ngb-timepicker [formField]="scheduleForm.endShiftTime" />
 				</div>
-				@if (form.submitted && fs['endShiftTime'].errors) {
+				@if (endShiftTime.touched() && endShiftTime.invalid()) {
 					<div class="invalid-feedback d-block">
-						@if (fs['endShiftTime'].errors['required']) {
-							<div>Godzina zakończenia pracy jest wymagana</div>
+						@for (error of endShiftTime.errors(); track $index) {
+							<div>{{ error.message }}</div>
 						}
-					</div>
-				}
-				@if (scheduleErrors.has('endShift') && fs['endShiftTime'].valid) {
-					<div class="invalid-feedback d-block">
-						{{ scheduleErrors.get('endShift') }}
 					</div>
 				}
 			</div>
 
 			<div class="form-group">
 				<div class="d-grid gap-2">
-					<button class="btn btn-outline-grey">Dodaj</button>
+					<button type="submit" class="btn btn-outline-grey" [disabled]="scheduleForm().submitting()">
+						Dodaj
+					</button>
 				</div>
 			</div>
-			@if ((form.submitted && form.invalid) || scheduleErrors.size > 0) {
+			@for (error of scheduleForm().errors(); track error.message) {
+				<div class="invalid-feedback d-block text-center">{{ error.message }}</div>
+			}
+			@if (scheduleForm().touched() && scheduleForm().invalid()) {
 				<div class="invalid-feedback d-block">
 					<div class="d-flex justify-content-center align-items-center">Formularz zawiera błędy</div>
 				</div>

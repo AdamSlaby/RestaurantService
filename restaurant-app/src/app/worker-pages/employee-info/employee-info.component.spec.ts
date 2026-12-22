@@ -902,7 +902,7 @@ describe('Employee schedule', () => {
 		]).toEqual(['', '', '']);
 	});
 
-	it('edits the same shift again when a rejected edit is sent again', async () => {
+	it('edits the same shift again when a rejected edit is corrected and sent again', async () => {
 		const user = userEvent.setup();
 		const backend = await openDetailsWithShiftToday(user);
 
@@ -910,12 +910,12 @@ describe('Employee schedule', () => {
 
 		await user.click(screen.getByRole('button', { name: 'Edytuj godziny pracy: 10:00 - 18:00' }));
 		await submitShift(user, backend, { date: '', start: '', end: '20:00' });
-		await user.click(shiftDialog().getByRole('button', { name: 'Dodaj' }));
-		await backend.settled();
+		await submitShift(user, backend, { date: '', start: '11:00', end: '' });
 
-		const edited = { id: '7', startShift: `${TODAY}T10:00:00.000Z`, endShift: `${TODAY}T20:00:00.000Z` };
-
-		expect(backend.requests('PUT', UPDATE_SHIFT).map((request) => request.body)).toEqual([edited, edited]);
+		expect(backend.requests('PUT', UPDATE_SHIFT).map((request) => request.body)).toEqual([
+			{ id: '7', startShift: `${TODAY}T10:00:00.000Z`, endShift: `${TODAY}T20:00:00.000Z` },
+			{ id: '7', startShift: `${TODAY}T11:00:00.000Z`, endShift: `${TODAY}T20:00:00.000Z` },
+		]);
 		expect(backend.requests('POST', ADD_SHIFT)).toEqual([]);
 	});
 });
@@ -1089,5 +1089,134 @@ describe('Employee form', () => {
 
 		expect(backend.requests('PUT', UPDATE_EMPLOYEE)).toHaveLength(1);
 		expect(screen.getByLabelText(LABELS.surname)).toHaveFocus();
+	});
+});
+
+describe('Shift dialog', () => {
+	afterEach(() => expectNoUnansweredRequests());
+
+	async function openNewShiftDialog(user: User): Promise<FakeBackend> {
+		const backend = await openEmployeeDetails(user);
+
+		await user.click(screen.getByRole('button', { name: 'Dodaj godziny pracy' }));
+
+		return backend;
+	}
+
+	it("marks the shift's date as required", async () => {
+		const user = userEvent.setup();
+
+		await openNewShiftDialog(user);
+
+		expect(shiftDialog().getByLabelText('Data rozpoczęcia')).toBeRequired();
+	});
+
+	it('shows the required-date message once an emptied date is left', async () => {
+		const user = userEvent.setup();
+
+		await openNewShiftDialog(user);
+
+		await user.type(shiftDialog().getByLabelText('Data rozpoczęcia'), '2');
+		await user.clear(shiftDialog().getByLabelText('Data rozpoczęcia'));
+		await user.tab();
+
+		expect(shiftDialog().queryByText('Data rozpoczęcia pracy jest wymagana')).toBeInTheDocument();
+	});
+
+	it('shows no message while the emptied date still has the focus', async () => {
+		const user = userEvent.setup();
+
+		await openNewShiftDialog(user);
+
+		await user.type(shiftDialog().getByLabelText('Data rozpoczęcia'), '2');
+		await user.clear(shiftDialog().getByLabelText('Data rozpoczęcia'));
+
+		expect(shiftDialog().queryByText('Data rozpoczęcia pracy jest wymagana')).not.toBeInTheDocument();
+	});
+
+	it("shows the dialog's error summary once an emptied field is left", async () => {
+		const user = userEvent.setup();
+
+		await openNewShiftDialog(user);
+
+		await user.type(shiftDialog().getByLabelText('Data rozpoczęcia'), '2');
+		await user.clear(shiftDialog().getByLabelText('Data rozpoczęcia'));
+		await user.tab();
+
+		expect(shiftDialog().queryByText('Formularz zawiera błędy')).toBeInTheDocument();
+	});
+
+	it('puts the focus on the date when an empty shift is sent', async () => {
+		const user = userEvent.setup();
+		const backend = await openNewShiftDialog(user);
+
+		await submitShift(user, backend, { date: '', start: '', end: '' });
+
+		expect(shiftDialog().getByLabelText('Data rozpoczęcia')).toHaveFocus();
+	});
+
+	it('disables Dodaj while the shift is being saved', async () => {
+		const user = userEvent.setup();
+		const backend = await openNewShiftDialog(user);
+		const answer = backend
+			.on('POST', ADD_SHIFT)
+			.replyLater(200, aShift({ id: 8, startShift: `${TODAY}T08:00:00`, endShift: `${TODAY}T12:00:00` }));
+
+		await submitShift(user, backend, { date: TODAY, start: '08:00', end: '12:00' });
+
+		expect(shiftDialog().getByRole('button', { name: 'Dodaj' })).toBeDisabled();
+		answer.release();
+		await backend.settled();
+	});
+
+	it("shows the backend's message about the end under the end time", async () => {
+		const user = userEvent.setup();
+		const backend = await openNewShiftDialog(user);
+
+		backend.on('POST', ADD_SHIFT).reply(400, { endShift: 'Koniec pracy musi być po jej początku' });
+
+		await submitShift(user, backend, { date: TODAY, start: '08:00', end: '12:00' });
+
+		const endGroup = shiftDialog().getByRole('group', { name: 'Godzina zakończenia pracy' }).parentElement;
+
+		expect(
+			within(asInstance(endGroup, HTMLElement)).queryByText('Koniec pracy musi być po jej początku'),
+		).toBeInTheDocument();
+	});
+
+	it("shows the backend's message about a field the dialog does not have under Dodaj", async () => {
+		const user = userEvent.setup();
+		const backend = await openNewShiftDialog(user);
+
+		backend.on('POST', ADD_SHIFT).reply(400, { employeeId: 'Pracownik nie istnieje' });
+
+		await submitShift(user, backend, { date: TODAY, start: '08:00', end: '12:00' });
+
+		expect(shiftDialog().queryByText('Pracownik nie istnieje')).toBeInTheDocument();
+	});
+
+	it("drops the backend's message and the dialog's summary once the rejected time is changed", async () => {
+		const user = userEvent.setup();
+		const backend = await openNewShiftDialog(user);
+
+		backend.on('POST', ADD_SHIFT).reply(400, { startShift: SHIFT_TAKEN });
+		await submitShift(user, backend, { date: TODAY, start: '08:00', end: '12:00' });
+
+		await setTime(user, 'Godzina rozpoczęcia pracy', '09:00');
+
+		expect(shiftDialog().queryByText(SHIFT_TAKEN)).not.toBeInTheDocument();
+		expect(shiftDialog().queryByText('Formularz zawiera błędy')).not.toBeInTheDocument();
+	});
+
+	it('sends the shift again only once the rejected time is changed', async () => {
+		const user = userEvent.setup();
+		const backend = await openNewShiftDialog(user);
+
+		backend.on('POST', ADD_SHIFT).reply(400, { startShift: SHIFT_TAKEN });
+		await submitShift(user, backend, { date: TODAY, start: '08:00', end: '12:00' });
+
+		await submitShift(user, backend, { date: '', start: '', end: '' });
+
+		expect(backend.requests('POST', ADD_SHIFT)).toHaveLength(1);
 	});
 });

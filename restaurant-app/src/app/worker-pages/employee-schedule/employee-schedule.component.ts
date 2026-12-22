@@ -1,5 +1,5 @@
 import { Component, computed, inject, input, signal, viewChild, TemplateRef } from '@angular/core';
-import { FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
+import { form, FormField, FormRoot, required } from '@angular/forms/signals';
 
 import { FullCalendarModule } from '@fullcalendar/angular';
 import { CalendarOptions } from '@fullcalendar/core';
@@ -12,15 +12,25 @@ import {
 	NgbTimeStruct,
 	NgbInputDatepicker,
 	NgbTimepicker,
-	NgbActiveModal,
+	NgbModalRef,
 } from '@ng-bootstrap/ng-bootstrap';
 
+import { notBeforeToday } from '../../forms/rules';
+import { serverErrors } from '../../forms/server-errors';
 import { Schedule } from '../../model/schedule/schedule';
 import { ScheduleInfo } from '../../model/schedule/schedule-info';
 import { ScheduleUpdate } from '../../model/schedule/schedule-update';
 import { DateUtility } from '../../utility/date-utility';
-import { minDateValidator } from '../../validators/min-date-validator';
 import { EmployeeScheduleStore } from './employee-schedule.store';
+
+/** A shift as the dialog edits it: its day and its start and end on that day. */
+interface ShiftDraft {
+	startShiftDate: NgbDateStruct | null;
+	startShiftTime: NgbTimeStruct | null;
+	endShiftTime: NgbTimeStruct | null;
+}
+
+const NO_SHIFT: ShiftDraft = { startShiftDate: null, startShiftTime: null, endShiftTime: null };
 
 /** An employee's shifts in a week calendar, with the dialog that adds or edits a shift. */
 @Component({
@@ -28,12 +38,11 @@ import { EmployeeScheduleStore } from './employee-schedule.store';
 	templateUrl: './employee-schedule.component.html',
 	styleUrls: ['./employee-schedule.component.scss'],
 	providers: [EmployeeScheduleStore],
-	imports: [ReactiveFormsModule, NgbInputDatepicker, NgbTimepicker, FullCalendarModule],
+	imports: [FormRoot, FormField, NgbInputDatepicker, NgbTimepicker, FullCalendarModule],
 })
 export class EmployeeScheduleComponent {
 	protected readonly store = inject(EmployeeScheduleStore);
 	private modalService = inject(NgbModal);
-	private fb = inject(FormBuilder);
 	private calendar = inject(NgbCalendar);
 
 	private readonly eventForm = viewChild<TemplateRef<unknown>>('eventForm');
@@ -101,48 +110,65 @@ export class EmployeeScheduleComponent {
 		...this.calendarSettings,
 		events: this.store.events(),
 	}));
-	protected scheduleForm = this.fb.group({
-		startShiftDate: this.fb.control<NgbDateStruct | null>(null, [
-			Validators.required,
-			minDateValidator(this.calendar),
-		]),
-		startShiftTime: this.fb.control<NgbTimeStruct | null>(null, [Validators.required]),
-		endShiftTime: this.fb.control<NgbTimeStruct | null>(null, [Validators.required]),
-	});
+	private dialog: NgbModalRef | null = null;
+	private readonly shift = signal<ShiftDraft>(NO_SHIFT);
+	protected readonly scheduleForm = form(
+		this.shift,
+		(path) => {
+			required(path.startShiftDate, { message: 'Data rozpoczęcia pracy jest wymagana' });
+			notBeforeToday(path.startShiftDate, this.calendar, 'Data rozpoczęcia pracy nie może być z przeszłości.');
+			required(path.startShiftTime, { message: 'Godzina rozpoczęcia pracy jest wymagana' });
+			required(path.endShiftTime, { message: 'Godzina zakończenia pracy jest wymagana' });
+		},
+		{
+			submission: {
+				action: async (field) => {
+					const { startShiftDate, startShiftTime, endShiftTime } = field().value();
+
+					if (!startShiftDate || !startShiftTime || !endShiftTime) {
+						return undefined;
+					}
+
+					const scheduleId = this.editScheduleId();
+					const startShift = DateUtility.wallClockAsUtc(startShiftDate, startShiftTime);
+					const endShift = DateUtility.wallClockAsUtc(startShiftDate, endShiftTime);
+					const saved = scheduleId
+						? await this.store.change({ id: scheduleId, startShift, endShift } satisfies ScheduleUpdate)
+						: await this.store.add({
+								employeeId: this.employeeId(),
+								startShift,
+								endShift,
+							} satisfies Schedule);
+
+					if (saved) {
+						this.editScheduleId.set(undefined);
+						this.dialog?.close();
+
+						return undefined;
+					}
+
+					return serverErrors(
+						this.store.errors(),
+						{
+							startShiftDate: field.startShiftDate,
+							startShift: field.startShiftTime,
+							endShift: field.endShiftTime,
+						},
+						field,
+					);
+				},
+				onInvalid: (field) => field().errorSummary()[0]?.fieldTree().focusBoundControl(),
+			},
+		},
+	);
 
 	constructor() {
 		this.store.follow(this.shifts);
 	}
 
-	protected get fs() {
-		return this.scheduleForm.controls;
-	}
-
-	protected async onScheduleFormSubmit(modal: NgbActiveModal, scheduleId?: string): Promise<void> {
-		const { startShiftDate, startShiftTime, endShiftTime } = this.scheduleForm.getRawValue();
-
-		if (!startShiftDate || !startShiftTime || !endShiftTime) {
-			return;
-		}
-
-		const startShift = DateUtility.wallClockAsUtc(startShiftDate, startShiftTime);
-		const endShift = DateUtility.wallClockAsUtc(startShiftDate, endShiftTime);
-		const saved =
-			this.editScheduleId() && scheduleId
-				? await this.store.change({ id: scheduleId, startShift, endShift } satisfies ScheduleUpdate)
-				: await this.store.add({ employeeId: this.employeeId(), startShift, endShift } satisfies Schedule);
-
-		if (saved) {
-			this.editScheduleId.set(undefined);
-			modal.close();
-		} else {
-			this.scheduleForm.markAsPristine();
-		}
-	}
-
 	private openNewShift(): void {
 		this.editScheduleId.set(undefined);
-		this.scheduleForm.reset({ startShiftDate: null, startShiftTime: null, endShiftTime: null });
+		this.scheduleForm().reset(NO_SHIFT);
 		this.openShiftDialog();
 	}
 
@@ -161,7 +187,7 @@ export class EmployeeScheduleComponent {
 				second: date.getSeconds(),
 			});
 
-			this.scheduleForm.setValue({
+			this.scheduleForm().reset({
 				startShiftDate: DateUtility.localDayOf(shift.startShift),
 				startShiftTime: timeOf(shift.startShift),
 				endShiftTime: timeOf(shift.endShift),
@@ -174,6 +200,6 @@ export class EmployeeScheduleComponent {
 
 	private openShiftDialog(): void {
 		this.store.clearErrors();
-		this.modalService.open(this.eventForm(), {});
+		this.dialog = this.modalService.open(this.eventForm(), {});
 	}
 }
