@@ -21,18 +21,10 @@
 			</div>
 		</ng-template>
 
-		<button
-			class="basket-button btn btn-grey w-auto position-fixed"
-			style="right: 20px; bottom: 20px; font-size: 20px"
-			(click)="open(content)"
-		>
+		<button class="basket-button btn btn-grey fs-5 w-auto position-fixed" (click)="open(content)">
 			<fa-icon class="me-2" [icon]="faBasketShopping" />Koszyk
 		</button>
-		<div
-			id="basket"
-			class="basket-panel col-xl-3 bg-white py-3 overflow-auto sticky-top"
-			style="border-radius: 10px; height: 100vh"
-		>
+		<div id="basket" class="basket-panel col-xl-3 bg-white rounded-3 vh-100 py-3 overflow-auto sticky-top">
 			<app-basket />
 		</div>
 	</div>

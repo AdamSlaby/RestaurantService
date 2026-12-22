@@ -1,5 +1,10 @@
 @use 'breakpoints' as bp;
 
+.basket-button {
+	right: 1.25rem;
+	bottom: 1.25rem;
+}
+
 @media (width < bp.$wide) {
 	.basket-panel {
 		display: none;
