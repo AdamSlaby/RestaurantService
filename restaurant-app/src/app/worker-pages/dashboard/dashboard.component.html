@@ -8,25 +8,24 @@
 @let completionError = store.completionError();
 <div class="row m-0 px-2 py-3">
 	<div class="col-lg-6 col-xl-3 pb-3">
-		<div class="bg-white p-2" style="border-radius: 10px">
+		<div class="bg-white p-2 rounded-3">
 			<div>
 				<fa-icon class="me-2" [icon]="faClock" />
 				<span>Stan na godzinę {{ lastUpdateTime | zonedTime: 'time' }}</span>
 			</div>
 			<hr class="my-2" />
-			<div>
+			<div class="clearfix">
 				<div class="float-start">
-					<fa-icon style="font-size: 36px; color: #79e879" [icon]="faCoins" />
+					<fa-icon class="stat-icon stat-icon-income" [icon]="faCoins" />
 				</div>
 				<div class="float-end">
 					<div class="d-block">
-						<span class="d-flex fw-light" style="font-size: 16px">Dzisiejszy dochód</span>
-						<span style="font-size: 20px" class="d-flex fw-bold justify-content-center">
+						<span class="d-flex fw-light">Dzisiejszy dochód</span>
+						<span class="d-flex fs-5 fw-bold justify-content-center">
 							{{ income | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}
 						</span>
 					</div>
 				</div>
-				<div style="clear: both"></div>
 			</div>
 			<hr class="my-2" />
 			<div>
@@ -44,25 +43,24 @@
 	</div>
 
 	<div class="col-lg-6 col-xl-3 pb-3">
-		<div class="bg-white p-2" style="border-radius: 10px">
+		<div class="bg-white p-2 rounded-3">
 			<div>
 				<fa-icon class="me-2" [icon]="faClock" />
 				<span>Stan na godzinę {{ lastUpdateTime | zonedTime: 'time' }}</span>
 			</div>
 			<hr class="my-2" />
-			<div>
+			<div class="clearfix">
 				<div class="float-start">
-					<fa-icon style="font-size: 36px; color: silver" [icon]="faCartPlus" />
+					<fa-icon class="stat-icon stat-icon-orders" [icon]="faCartPlus" />
 				</div>
 				<div class="float-end">
 					<div class="d-block">
-						<span class="d-flex fw-light" style="font-size: 16px">Obsłużone zamówienia</span>
-						<span style="font-size: 20px" class="d-flex fw-bold justify-content-center">
+						<span class="d-flex fw-light">Obsłużone zamówienia</span>
+						<span class="d-flex fs-5 fw-bold justify-content-center">
 							{{ ordersAmount }}
 						</span>
 					</div>
 				</div>
-				<div style="clear: both"></div>
 			</div>
 			<hr class="my-2" />
 			<div>
@@ -80,25 +78,24 @@
 	</div>
 
 	<div class="col-lg-6 col-xl-3 pb-3">
-		<div class="bg-white p-2" style="border-radius: 10px">
+		<div class="bg-white p-2 rounded-3">
 			<div>
 				<fa-icon class="me-2" [icon]="faClock" />
 				<span>Stan na godzinę {{ lastUpdateTime | zonedTime: 'time' }}</span>
 			</div>
 			<hr class="my-2" />
-			<div>
+			<div class="clearfix">
 				<div class="float-start">
-					<fa-icon style="font-size: 36px; color: #f6f679" [icon]="faBowlFood" />
+					<fa-icon class="stat-icon stat-icon-dishes" [icon]="faBowlFood" />
 				</div>
 				<div class="float-end">
 					<div class="d-block">
-						<span class="d-flex fw-light" style="font-size: 16px">Wydane potrawy</span>
-						<span style="font-size: 20px" class="d-flex fw-bold justify-content-center">
+						<span class="d-flex fw-light">Wydane potrawy</span>
+						<span class="d-flex fs-5 fw-bold justify-content-center">
 							{{ mealsAmount }}
 						</span>
 					</div>
 				</div>
-				<div style="clear: both"></div>
 			</div>
 			<hr class="my-2" />
 			<div>
@@ -116,25 +113,24 @@
 	</div>
 
 	<div class="col-lg-6 col-xl-3 pb-3">
-		<div class="bg-white p-2" style="border-radius: 10px">
+		<div class="bg-white p-2 rounded-3">
 			<div>
 				<fa-icon class="me-2" [icon]="faClock" />
 				<span>Stan na godzinę {{ lastUpdateTime | zonedTime: 'time' }}</span>
 			</div>
 			<hr class="my-2" />
-			<div>
+			<div class="clearfix">
 				<div class="float-start">
-					<fa-icon style="font-size: 36px; color: lightcoral" [icon]="faHourglassStart" />
+					<fa-icon class="stat-icon stat-icon-active" [icon]="faHourglassStart" />
 				</div>
 				<div class="float-end">
 					<div class="d-block">
-						<span class="d-flex fw-light" style="font-size: 16px">Aktywne zamówienia</span>
-						<span style="font-size: 20px" class="d-flex fw-bold justify-content-center">
+						<span class="d-flex fw-light">Aktywne zamówienia</span>
+						<span class="d-flex fs-5 fw-bold justify-content-center">
 							{{ activeOrdersAmount }}
 						</span>
 					</div>
 				</div>
-				<div style="clear: both"></div>
 			</div>
 			<hr class="my-2" />
 			<div>
@@ -152,7 +148,7 @@
 	</div>
 
 	<div class="col-xl-6 pb-3">
-		<div class="bg-white p-2" style="border-radius: 10px">
+		<div class="bg-white p-2 rounded-3">
 			<div class="text-center">
 				<h5>Aktywne zamówienia</h5>
 			</div>
@@ -173,28 +169,24 @@
 							@for (info of dish.dishesInfo; track info; let i = $index) {
 								<tr>
 									@if (i === 0) {
-										<th
-											style="vertical-align: middle"
-											[rowSpan]="dish.dishesInfo.length"
-											scope="rowgroup"
-										>
+										<th class="align-middle" [rowSpan]="dish.dishesInfo.length" scope="rowgroup">
 											{{ dish.id }}
 										</th>
 									}
 									<td>{{ info.name }}</td>
 									<td>{{ info.amount }}</td>
 									@if (i === 0) {
-										<td [rowSpan]="dish.dishesInfo.length" style="vertical-align: middle">
+										<td class="align-middle" [rowSpan]="dish.dishesInfo.length">
 											{{ dish.orderType }}
 										</td>
 									}
 									@if (i === 0) {
-										<td [rowSpan]="dish.dishesInfo.length" style="vertical-align: middle">
+										<td class="align-middle" [rowSpan]="dish.dishesInfo.length">
 											{{ dish.orderDate | zonedTime: 'time' }}
 										</td>
 									}
 									@if (i === 0) {
-										<td style="vertical-align: middle" [rowSpan]="dish.dishesInfo.length">
+										<td class="align-middle" [rowSpan]="dish.dishesInfo.length">
 											<button
 												type="button"
 												class="icon-button icon-button-row"
@@ -203,7 +195,7 @@
 												[attr.aria-label]="'Zrealizuj zamówienie ' + dish.id"
 												(click)="open(content, dish)"
 											>
-												<fa-icon style="color: green" [icon]="faCheck" />
+												<fa-icon class="text-success" [icon]="faCheck" />
 											</button>
 										</td>
 									}
@@ -218,7 +210,7 @@
 
 	@if (chartData.length > 0) {
 		<div class="col-xl-6 pb-3">
-			<div id="orderChart" class="bg-white p-2" style="border-radius: 10px; height: 400px">
+			<div id="orderChart" class="order-chart bg-white p-2 rounded-3">
 				<ngx-charts-line-chart
 					[scheme]="'forest'"
 					[view]="view()"

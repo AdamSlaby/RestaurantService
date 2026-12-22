@@ -21,6 +21,7 @@ import { DashboardStore } from './dashboard.store';
 @Component({
 	selector: 'app-dashboard',
 	templateUrl: './dashboard.component.html',
+	styleUrls: ['./dashboard.component.scss'],
 	providers: [DashboardStore],
 	imports: [FaIconComponent, NgbTooltip, LineChartModule, CurrencyPipe, ZonedTimePipe],
 })
