@@ -32,6 +32,8 @@ eureka:
       defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
 
 app:
+  reservation:
+    length: 2h
   messaging:
     reservation-queue: reservation
   keycloak:

@@ -9,6 +9,7 @@ import pl.restaurant.restaurantservice.api.response.RestaurantShortInfo;
 import pl.restaurant.restaurantservice.data.entity.ReservationEntity;
 import pl.restaurant.restaurantservice.data.entity.ReservationTableEntity;
 
+import java.time.Duration;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -40,14 +41,14 @@ public class ReservationMapper {
                 .build();
     }
 
-    public static ReservationEntity mapObjectToData(Reservation reservation) {
+    public static ReservationEntity mapObjectToData(Reservation reservation, Duration length) {
         return ReservationEntity.builder()
                 .name(reservation.getName())
                 .surname(reservation.getSurname())
                 .email(reservation.getEmail())
                 .phoneNr(reservation.getPhoneNr())
                 .fromHour(reservation.getFromHour())
-                .toHour(reservation.getFromHour().plusHours(2))
+                .toHour(reservation.getFromHour().plus(length))
                 .build();
     }
 

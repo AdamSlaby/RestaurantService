@@ -4,6 +4,7 @@ import pl.restaurant.restaurantservice.api.response.AvailableHour;
 import pl.restaurant.restaurantservice.data.entity.FoodTableEntity;
 import pl.restaurant.restaurantservice.data.entity.ReservationEntity;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -13,11 +14,11 @@ import java.util.stream.Collectors;
 
 public abstract class AvailableHoursTemplate {
     public List<AvailableHour> getAvailableHours(Set<FoodTableEntity> tables, LocalDateTime dateTime,
-                                                 List<ReservationEntity> reservations, int peopleNr) {
+                                                 List<ReservationEntity> reservations, int peopleNr, Duration slotLength) {
         if (peopleNr <= 0)
             throw new IllegalArgumentException("People number cannot be 0 or negative number");
         List<AvailableHour> hours = new ArrayList<>();
-        for (int i = 10; i <= 20; i += 2) {
+        for (int i = 10; i <= 20; i += (int) slotLength.toHours()) {
             Set<FoodTableEntity> availableTables = new LinkedHashSet<>(tables);
             removeUnavailableTables(reservations, availableTables, i);
             int availableSeats = getAvailableSeatsAmount(availableTables);

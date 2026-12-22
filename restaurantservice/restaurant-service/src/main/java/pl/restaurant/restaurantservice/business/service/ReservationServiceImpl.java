@@ -40,6 +40,7 @@ public class ReservationServiceImpl implements ReservationService {
     private RestaurantRepo restaurantRepo;
     private BusinessTime businessTime;
     private MessagingPolicy messagingPolicy;
+    private ReservationPolicy reservationPolicy;
 
     @Override
     public ReservationInfo getReservationInfo(Long reservationId) {
@@ -70,7 +71,7 @@ public class ReservationServiceImpl implements ReservationService {
             template = new AvailableHoursForSmallGroupTemplate();
         else
             template = new AvailableHoursForLargeGroupTemplate();
-        return template.getAvailableHours(tables, dateTime, reservations, peopleNr);
+        return template.getAvailableHours(tables, dateTime, reservations, peopleNr, reservationPolicy.length());
     }
 
     @Override
@@ -78,7 +79,7 @@ public class ReservationServiceImpl implements ReservationService {
     public void addReservation(Reservation reservation) {
         if (reservationTableRepo.isReservationExists(reservation.getTableIds(), reservation.getFromHour()) != 0)
             throw new ReservationAlreadyExistsException();
-        ReservationEntity save = reservationRepo.save(ReservationMapper.mapObjectToData(reservation));
+        ReservationEntity save = reservationRepo.save(ReservationMapper.mapObjectToData(reservation, reservationPolicy.length()));
         for (Long id : reservation.getTableIds()) {
             reservationTableRepo.save(ReservationTableEntity.builder()
                     .reservationTableId(new ReservationTableId(save.getReservationId(),
