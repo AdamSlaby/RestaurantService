@@ -5,12 +5,12 @@
 @let hours = store.hours();
 <div class="row my-5">
 	<div class="col-xl-6 offset-xl-3" id="form">
-		<h2 class="text-center mb-4">Zarezerwuj stolik już dzisiaj</h2>
+		<h2 class="text-center mb-4">{{ 'reservation.date.title' | translate }}</h2>
 		<div>
 			<div>
 				<div class="fs-5 pb-2">
 					<fa-icon class="me-2" [icon]="faUserGroup" />
-					Liczba osób
+					{{ 'reservation.date.guests' | translate }}
 				</div>
 				<div class="">
 					@for (number of guestsNumberArray; track number) {
@@ -25,7 +25,9 @@
 					}
 				</div>
 				<div class="pt-2">
-					<label for="groupGuests" class="me-2 d-inline-block">Grupa osób</label>
+					<label for="groupGuests" class="me-2 d-inline-block">{{
+						'reservation.date.groupGuests' | translate
+					}}</label>
 					<select
 						id="groupGuests"
 						class="p-1 bg-white rounded-1"
@@ -43,7 +45,10 @@
 			<div class="pt-2 row m-0 mt-5">
 				@if (guests || groupGuests) {
 					<div class="fs-5 pb-2 col-xl-6 d-inline-block">
-						<span class="mb-2 d-block"><fa-icon class="me-2" [icon]="faCalendar" /> Wybierz datę</span>
+						<span class="mb-2 d-block"
+							><fa-icon class="me-2" [icon]="faCalendar" />
+							{{ 'reservation.date.chooseDay' | translate }}</span
+						>
 						<ngb-datepicker
 							[minDate]="today"
 							[formField]="chosenDay"
@@ -56,7 +61,10 @@
 				}
 				@if ((guests || groupGuests) && moment && hours) {
 					<div class="fs-5 pb-2 col-xl-6 d-inline-block">
-						<span class="mb-2 d-flex"><fa-icon class="me-2" [icon]="faClock" /> Wybierz czas</span>
+						<span class="mb-2 d-flex"
+							><fa-icon class="me-2" [icon]="faClock" />
+							{{ 'reservation.date.chooseTime' | translate }}</span
+						>
 						@for (hour of hours; track hour) {
 							<button type="button" (click)="hourClick(hour)" class="btn btn-outline-grey me-2 mb-2">
 								{{ hour.hour | date: 'HH:mm' }}

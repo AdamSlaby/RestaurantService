@@ -6,6 +6,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faUserGroup, faCalendar, faClock } from '@fortawesome/free-solid-svg-icons';
 import { NgbCalendar, NgbDatepicker, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { textOf } from '../../../forms/filters';
 import { AvailableHour } from '../../../model/reservation/available-hours';
@@ -15,7 +16,7 @@ import { DateReservationStore } from './date-reservation.store';
 	selector: 'app-date-reservation',
 	templateUrl: './date-reservation.component.html',
 	providers: [DateReservationStore],
-	imports: [FaIconComponent, FormField, NgbDatepicker, DatePipe],
+	imports: [TranslatePipe, FaIconComponent, FormField, NgbDatepicker, DatePipe],
 })
 export class DateReservationComponent implements AfterViewInit {
 	protected readonly store = inject(DateReservationStore);

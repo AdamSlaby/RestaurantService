@@ -265,5 +265,50 @@
       "hasErrors": "Formularz zawiera błędy",
       "back": "Wróć"
     }
+  },
+  "reservation": {
+    "page": {
+      "title": "Rezerwacja"
+    },
+    "date": {
+      "title": "Zarezerwuj stolik już dzisiaj",
+      "guests": "Liczba osób",
+      "groupGuests": "Grupa osób",
+      "chooseDay": "Wybierz datę",
+      "chooseTime": "Wybierz czas"
+    },
+    "customer": {
+      "title": "Podaj swoje dane",
+      "name": {
+        "label": "Imię",
+        "placeholder": "Imię",
+        "required": "Imię jest wymagane",
+        "invalid": "Imię jest nieprawidłowe",
+        "tooLong": "Imię jest za długie. Może mieć maksymalnie 32 znaki"
+      },
+      "surname": {
+        "label": "Nazwisko",
+        "placeholder": "Nazwisko",
+        "required": "Nazwisko jest wymagane",
+        "invalid": "Nazwisko jest nieprawidłowe",
+        "tooLong": "Nazwisko jest za długie. Może mieć maksymalnie 32 znaki"
+      },
+      "emailField": {
+        "label": "E-mail",
+        "placeholder": "Email",
+        "required": "Email jest wymagany",
+        "invalid": "Email jest nieprawidłowy"
+      },
+      "phoneNumber": {
+        "label": "Numer telefonu",
+        "placeholder": "Numer telefonu",
+        "required": "Numer telefonu jest wymagany",
+        "invalid": "Numer telefonu jest nieprawidłowy"
+      },
+      "submit": "Zarezerwuj",
+      "sent": "Termin został zarezerwowany. Potwierdzenie znajduje się na podanej skrzynce pocztowej.",
+      "hasErrors": "Formularz zawiera błędy",
+      "back": "Wróć"
+    }
   }
 }

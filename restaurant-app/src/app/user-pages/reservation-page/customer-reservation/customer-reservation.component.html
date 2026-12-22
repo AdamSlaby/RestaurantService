@@ -5,7 +5,7 @@
 @let phoneNr = customerForm.phoneNr();
 <div class="row my-5">
 	<div class="col-xl-6 offset-xl-3" id="customerForm">
-		<h2 class="text-center mb-4">Podaj swoje dane</h2>
+		<h2 class="text-center mb-4">{{ 'reservation.customer.title' | translate }}</h2>
 		<div class="text-center">
 			<span class="pe-2">
 				<fa-icon class="me-2" [icon]="faCalendar" />
@@ -22,10 +22,10 @@
 		</div>
 		<form [formRoot]="customerForm">
 			<div class="form-group mb-4">
-				<label for="name">Imię</label>
+				<label for="name">{{ 'reservation.customer.name.label' | translate }}</label>
 				<input
 					type="text"
-					placeholder="Imię"
+					[placeholder]="'reservation.customer.name.placeholder' | translate"
 					[formField]="customerForm.name"
 					class="form-control"
 					id="name"
@@ -34,10 +34,10 @@
 				<app-field-errors [state]="name" />
 			</div>
 			<div class="form-group mb-4">
-				<label for="surname">Nazwisko</label>
+				<label for="surname">{{ 'reservation.customer.surname.label' | translate }}</label>
 				<input
 					type="text"
-					placeholder="Nazwisko"
+					[placeholder]="'reservation.customer.surname.placeholder' | translate"
 					[formField]="customerForm.surname"
 					class="form-control"
 					id="surname"
@@ -46,10 +46,10 @@
 				<app-field-errors [state]="surname" />
 			</div>
 			<div class="form-group mb-4">
-				<label for="email">E-mail</label>
+				<label for="email">{{ 'reservation.customer.emailField.label' | translate }}</label>
 				<input
 					type="text"
-					placeholder="Email"
+					[placeholder]="'reservation.customer.emailField.placeholder' | translate"
 					[formField]="customerForm.email"
 					class="form-control"
 					id="email"
@@ -58,10 +58,10 @@
 				<app-field-errors [state]="email" />
 			</div>
 			<div class="form-group mb-4">
-				<label for="phoneNumber">Numer telefonu</label>
+				<label for="phoneNumber">{{ 'reservation.customer.phoneNumber.label' | translate }}</label>
 				<input
 					type="text"
-					placeholder="Numer telefonu"
+					[placeholder]="'reservation.customer.phoneNumber.placeholder' | translate"
 					[formField]="customerForm.phoneNr"
 					class="form-control"
 					id="phoneNumber"
@@ -72,7 +72,7 @@
 			<div class="form-group">
 				<div class="d-grid gap-2">
 					<button type="submit" class="btn btn-outline-grey" [disabled]="customerForm().submitting()">
-						Zarezerwuj
+						{{ 'reservation.customer.submit' | translate }}
 					</button>
 				</div>
 			</div>
@@ -80,21 +80,21 @@
 			@if (sent) {
 				<div class="d-block alert-success">
 					<div class="d-grid text-center fs-xl mt-2">
-						Termin został zarezerwowany. Potwierdzenie znajduje się na podanej skrzynce pocztowej.
+						{{ 'reservation.customer.sent' | translate }}
 					</div>
 				</div>
 			}
 
 			@for (error of customerForm().errors(); track error.message) {
-				<div class="invalid-feedback d-block">{{ error.message }}</div>
+				<div class="invalid-feedback d-block">{{ error | messageText }}</div>
 			}
 			@if (customerForm().touched() && customerForm().invalid()) {
-				<div class="invalid-feedback d-block">Formularz zawiera błędy</div>
+				<div class="invalid-feedback d-block">{{ 'reservation.customer.hasErrors' | translate }}</div>
 			}
 		</form>
 		<div class="mt-4">
 			<a [routerLink]="['/reservation']" fragment="form" class="fw-light text-grey back-anchor">
-				<span class="fw-bold">&lt;</span> Wróć
+				<span class="fw-bold">&lt;</span> {{ 'reservation.customer.back' | translate }}
 			</a>
 		</div>
 	</div>
