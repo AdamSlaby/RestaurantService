@@ -65,7 +65,7 @@ spring:
           globalcors:
             corsConfigurations:
               '[/**]':
-                allowedOrigins: "http://localhost:4200"
+                allowedOrigins: "${FRONTEND_ORIGIN:http://localhost:4200}"
                 allowedMethods:
                   - GET
                   - POST
