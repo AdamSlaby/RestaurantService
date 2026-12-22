@@ -140,19 +140,12 @@ the field. Hidden wins over the other two.
   and runs the form's submission. No `(ngSubmit)`, no `#form="ngForm"`.
 - Each control gets `[formField]="exampleForm.field"` and nothing else that the field
   decides (no `[value]`, `[disabled]`, `required`, `min`, `maxlength`, `name`).
-- Read each field's state once at the top with `@let field = exampleForm.field();` and show
-  its messages while it is touched and invalid:
-
-  ```html
-  [class.is-invalid]="email.touched() && email.invalid()"
-  @if (email.touched() && email.invalid()) {
-  	<div class="invalid-feedback">
-  		@for (error of email.errors(); track $index) {
-  			<div>{{ error.message }}</div>
-  		}
-  	</div>
-  }
-  ```
+- Read each field's state once at the top with `@let field = exampleForm.field();`, mark the
+  control invalid while it is touched and invalid
+  (`[class.is-invalid]="email.touched() && email.invalid()"`), and put the shared
+  field-messages component right after it, given the same state: it lists the field's
+  messages under the same condition. Do not write the message block by hand; it is the
+  same in every form.
 
   `submit()` marks every field touched, so an empty submit shows every message; leaving a
   field marks it too, so a message also appears when an emptied field is left. That is the

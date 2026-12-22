@@ -81,13 +81,7 @@ rule, address schema, server-error helper and select directive.
 	<label for="name">Imię</label>
 	<input id="name" type="text" class="form-control" [formField]="bookingForm.name"
 		[class.is-invalid]="name.touched() && name.invalid()" />
-	@if (name.touched() && name.invalid()) {
-		<div class="invalid-feedback">
-			@for (error of name.errors(); track $index) {
-				<div>{{ error.message }}</div>
-			}
-		</div>
-	}
+	<!-- the shared field-messages component, given name -->
 
 	<label for="table">Stolik</label>
 	<select id="table" class="form-select" [formField]="bookingForm.tableId"
@@ -105,7 +99,9 @@ rule, address schema, server-error helper and select directive.
 </form>
 ```
 
-The other fields repeat the name's pattern; the day is
+The comment stands for the shared component that lists a field's messages while it is
+touched and invalid; it takes the field's state, here `name`. The other fields repeat the
+name's pattern; the day is
 `<input ngbDatepicker #d="ngbDatepicker" [formField]="bookingForm.day" />` with its calendar
 button `(click)="d.toggle()"`.
 
