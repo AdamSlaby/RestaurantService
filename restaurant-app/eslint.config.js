@@ -125,6 +125,10 @@ module.exports = defineConfig([
 			'@angular-eslint/template/interactive-supports-focus': 'warn',
 			'@angular-eslint/template/label-has-associated-control': 'warn',
 			'@angular-eslint/template/prefer-control-flow': 'off',
+			'@angular-eslint/template/no-inline-styles': [
+				'warn',
+				{ allowNgStyle: 'dynamic', allowBindToStyle: 'dynamic' },
+			],
 		},
 	},
 ]);

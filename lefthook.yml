@@ -10,6 +10,10 @@ pre-commit:
       glob: 'restaurant-app/src/**/*.{ts,html}'
       run: pnpm exec eslint --fix {staged_files}
       stage_fixed: true
+    - name: lint styles
+      root: restaurant-app/
+      glob: 'restaurant-app/src/**/*.scss'
+      run: pnpm exec stylelint {staged_files}
     - name: format
       root: restaurant-app/
       glob: '*.{ts,js,mjs,html,scss,json,yaml,yml}'
