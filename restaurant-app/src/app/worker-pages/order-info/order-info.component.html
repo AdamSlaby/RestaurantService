@@ -9,7 +9,7 @@
 @let tables = store.tables();
 @let table = restaurantOrderForm.tableId();
 <div class="pb-3">
-	<div class="bg-white p-2" style="border-radius: 10px">
+	<div class="bg-white p-2 rounded-3">
 		<div class="d-flex justify-content-between align-items-center">
 			<div></div>
 			<div>
@@ -18,10 +18,9 @@
 			<div>
 				<button
 					type="button"
-					class="icon-button"
+					class="icon-button fs-xl"
 					aria-label="Zamknij detale zamówienia"
 					(click)="closeComponent()"
-					style="font-size: 1.5rem"
 				>
 					<fa-icon [icon]="faXmark" />
 				</button>
@@ -45,13 +44,13 @@
 						<div class="row m-0">
 							<div class="mb-2 mb-md-4 col-md-6">
 								<span class="d-block">Metoda płatności:</span>
-								<span style="font-size: 1rem">{{ onlineOrderForm.paymentMethod().value() }}</span>
+								<span class="fs-6">{{ onlineOrderForm.paymentMethod().value() }}</span>
 							</div>
 
 							@if (!isNew && details) {
 								<div class="mb-2 mb-md-4 col-md-6">
 									<span class="d-block">Stan realizacji płatności:</span>
-									<span style="font-size: 1rem">{{ paid ? 'Zapłacone' : 'Niezapłacone' }}</span>
+									<span class="fs-6">{{ paid ? 'Zapłacone' : 'Niezapłacone' }}</span>
 								</div>
 							}
 						</div>
@@ -122,9 +121,7 @@
 
 						@if (orderSaved) {
 							<div class="d-block alert-success mt-2">
-								<div class="d-grid text-center" style="font-size: 1.5rem">
-									Zamówienie zostało zapisane
-								</div>
+								<div class="d-grid text-center fs-xl">Zamówienie zostało zapisane</div>
 							</div>
 						}
 
@@ -229,9 +226,7 @@
 
 						@if (orderSaved) {
 							<div class="d-block alert-success mt-2">
-								<div class="d-grid text-center" style="font-size: 1.5rem">
-									Zamówienie zostało zapisane
-								</div>
+								<div class="d-grid text-center fs-xl">Zamówienie zostało zapisane</div>
 							</div>
 						}
 

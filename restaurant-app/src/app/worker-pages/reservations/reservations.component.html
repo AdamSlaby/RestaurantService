@@ -5,7 +5,7 @@
 @let removalError = store.removalError();
 <div id="reservationContent" class="row m-0 py-3 px-2">
 	<div class="col-12 pb-3">
-		<div class="bg-white p-2" style="border-radius: 10px">
+		<div class="bg-white p-2 rounded-3">
 			<h4 class="text-center">Lista rezerwacji z: {{ shownDay | date: 'longDate' : '+0000' : 'pl-PL' }}</h4>
 
 			@if (!restaurantChosen) {

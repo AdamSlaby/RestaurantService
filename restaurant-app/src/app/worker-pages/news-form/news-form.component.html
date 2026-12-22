@@ -5,7 +5,7 @@
 @let content = newsForm.content();
 @let saved = store.saved();
 <div class="pb-3">
-	<div class="bg-white p-2" style="border-radius: 10px">
+	<div class="bg-white p-2 rounded-3">
 		<div class="d-flex justify-content-between align-items-center">
 			<div></div>
 			<div>
@@ -14,10 +14,9 @@
 			<div>
 				<button
 					type="button"
-					class="icon-button"
+					class="icon-button fs-xl"
 					aria-label="Zamknij detale wiadomości"
 					(click)="closeComponent()"
-					style="font-size: 1.5rem"
 				>
 					<fa-icon [icon]="faXmark" />
 				</button>
@@ -117,7 +116,7 @@
 
 					@if (saved) {
 						<div class="d-block alert-success mt-2">
-							<div class="d-grid text-center" style="font-size: 1.5rem">Dane zostały zaktualizowane</div>
+							<div class="d-grid text-center fs-xl">Dane zostały zaktualizowane</div>
 						</div>
 					}
 
