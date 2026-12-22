@@ -91,3 +91,21 @@ springdoc:
         url: /v3/api-docs/supply
       - name: order
         url: /v3/api-docs/order
+
+app:
+  rate-limit:
+    trusted-proxies: 0
+    max-clients: 100000
+    rules:
+      - method: POST
+        path: /order/reserve
+        requests: 10
+        window: 10m
+      - method: POST
+        path: /restaurant/reservation/
+        requests: 5
+        window: 10m
+      - method: POST
+        path: /mail/
+        requests: 3
+        window: 10m
