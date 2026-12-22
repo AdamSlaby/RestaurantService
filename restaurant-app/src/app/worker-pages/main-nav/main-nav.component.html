@@ -16,7 +16,6 @@
 						<a
 							aria-label="Panel główny"
 							class="menu-link nav-link"
-							style="font-size: 18px"
 							routerLink="/admin/dashboard"
 							routerLinkActive="active"
 						>
@@ -29,7 +28,6 @@
 							<a
 								aria-label="Restauracja"
 								class="menu-link nav-link"
-								style="font-size: 18px"
 								routerLink="/admin/restaurant"
 								routerLinkActive="active"
 							>
@@ -42,7 +40,6 @@
 						<a
 							aria-label="Zamówienia"
 							class="menu-link nav-link"
-							style="font-size: 18px"
 							routerLink="/admin/orders"
 							routerLinkActive="active"
 						>
@@ -55,7 +52,6 @@
 							<a
 								aria-label="Rezerwacje"
 								class="menu-link nav-link"
-								style="font-size: 18px"
 								routerLink="/admin/reservations"
 								routerLinkActive="active"
 							>
@@ -69,7 +65,6 @@
 							<a
 								aria-label="Pracownicy"
 								class="menu-link nav-link"
-								style="font-size: 18px"
 								routerLink="/admin/employees"
 								routerLinkActive="active"
 							>
@@ -83,7 +78,6 @@
 							<a
 								aria-label="Faktury"
 								class="menu-link nav-link"
-								style="font-size: 18px"
 								routerLink="/admin/invoices"
 								routerLinkActive="active"
 							>
@@ -97,7 +91,6 @@
 							<a
 								aria-label="Zaopatrzenie"
 								class="menu-link nav-link"
-								style="font-size: 18px"
 								routerLink="/admin/supply"
 								routerLinkActive="active"
 							>
@@ -111,7 +104,6 @@
 							<a
 								aria-label="Aktualności"
 								class="menu-link nav-link"
-								style="font-size: 18px"
 								routerLink="/admin/news"
 								routerLinkActive="active"
 							>
@@ -125,7 +117,6 @@
 							<a
 								aria-label="Menu"
 								class="menu-link nav-link"
-								style="font-size: 18px"
 								routerLink="/admin/menu"
 								routerLinkActive="active"
 							>
@@ -139,7 +130,6 @@
 							<a
 								aria-label="Statystyki"
 								class="menu-link nav-link"
-								style="font-size: 18px"
 								routerLink="/admin/statistics"
 								routerLinkActive="active"
 							>
@@ -172,15 +162,14 @@
 				</div>
 			</nav>
 		</div>
-		<div class="content px-0" style="background-color: #f1f1f1">
+		<div class="content px-0">
 			<div class="content-column">
-				<div class="py-3 m-0">
-					<div class="float-start px-2">
+				<div class="d-flex justify-content-between align-items-start py-3 m-0">
+					<div class="px-2">
 						<button
 							type="button"
 							class="menu-toggle ps-3 me-2"
 							(click)="showMenu()"
-							style="font-size: 26px"
 							[attr.aria-label]="isNavCollapsed() ? 'Pokaż menu' : 'Ukryj menu'"
 							[attr.aria-expanded]="!isNavCollapsed()"
 						>
@@ -190,7 +179,7 @@
 					</div>
 
 					@if (isAdmin) {
-						<div class="float-end" style="padding-right: 36px">
+						<div class="pe-4">
 							<select
 								class="form-select"
 								aria-label="Restauracja"
@@ -208,8 +197,6 @@
 							</select>
 						</div>
 					}
-
-					<div style="clear: both"></div>
 				</div>
 				<hr class="my-0" />
 				<div class="content-scroll">
