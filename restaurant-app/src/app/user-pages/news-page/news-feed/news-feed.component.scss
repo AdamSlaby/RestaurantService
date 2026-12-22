@@ -10,7 +10,3 @@
 .news:not(:last-child) {
 	border-bottom: var(--bs-border-width) var(--bs-border-style) var(--bs-border-color);
 }
-
-.news-date {
-	color: var(--color-grey-500);
-}

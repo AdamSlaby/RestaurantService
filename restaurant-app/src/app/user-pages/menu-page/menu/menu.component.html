@@ -7,7 +7,8 @@
 @let active = activeFragment();
 <app-header />
 <section class="container-fluid">
-	<app-topic-image id="soup" [urlImage]="soupImg" [minHeight]="600" content="Zupy" />
+	<h1 class="visually-hidden">Menu</h1>
+	<app-topic-image id="soup" [urlImage]="soupImg" [minHeight]="600" content="Zupy" [primary]="false" />
 	<div id="soupContent" class="row">
 		<div class="col-xl-4 offset-xl-2 px-2 px-lg-4">
 			<app-dish-list [dishes]="soups[0]" [showBest]="true" />
@@ -16,7 +17,13 @@
 			<app-dish-list [dishes]="soups[1]" [showBest]="true" />
 		</div>
 	</div>
-	<app-topic-image id="main-dish" [urlImage]="mainDishImg" [minHeight]="500" content="Dania główne" />
+	<app-topic-image
+		id="main-dish"
+		[urlImage]="mainDishImg"
+		[minHeight]="500"
+		content="Dania główne"
+		[primary]="false"
+	/>
 	<div id="main-dishContent" class="row">
 		<div class="col-xl-4 offset-xl-2 px-2 px-lg-4">
 			<app-dish-list [dishes]="mainDishes[0]" [showBest]="true" />
@@ -25,7 +32,7 @@
 			<app-dish-list [dishes]="mainDishes[1]" [showBest]="true" />
 		</div>
 	</div>
-	<app-topic-image id="fish" [urlImage]="fishImg" [minHeight]="500" content="Ryby" />
+	<app-topic-image id="fish" [urlImage]="fishImg" [minHeight]="500" content="Ryby" [primary]="false" />
 	<div id="fishContent" class="row">
 		<div class="col-xl-4 offset-xl-2 px-2 px-lg-4">
 			<app-dish-list [dishes]="fish[0]" [showBest]="true" />
@@ -34,7 +41,7 @@
 			<app-dish-list [dishes]="fish[1]" [showBest]="true" />
 		</div>
 	</div>
-	<app-topic-image id="salad" [urlImage]="saladImg" [minHeight]="500" content="Sałatki" />
+	<app-topic-image id="salad" [urlImage]="saladImg" [minHeight]="500" content="Sałatki" [primary]="false" />
 	<div id="saladContent" class="row">
 		<div class="col-xl-4 offset-xl-2 px-2 px-lg-4">
 			<app-dish-list [dishes]="salads[0]" [showBest]="true" />
@@ -43,7 +50,7 @@
 			<app-dish-list [dishes]="salads[1]" [showBest]="true" />
 		</div>
 	</div>
-	<app-topic-image id="dessert" [urlImage]="dessertImg" [minHeight]="500" content="Desery" />
+	<app-topic-image id="dessert" [urlImage]="dessertImg" [minHeight]="500" content="Desery" [primary]="false" />
 	<div id="dessertContent" class="row">
 		<div class="col-xl-4 offset-xl-2 px-2 px-lg-4">
 			<app-dish-list [dishes]="desserts[0]" [showBest]="true" />
@@ -52,7 +59,7 @@
 			<app-dish-list [dishes]="desserts[1]" [showBest]="true" />
 		</div>
 	</div>
-	<app-topic-image id="beverage" [urlImage]="beverageImg" [minHeight]="500" content="Napoje" />
+	<app-topic-image id="beverage" [urlImage]="beverageImg" [minHeight]="500" content="Napoje" [primary]="false" />
 	<div id="beverageContent" class="row">
 		<div class="col-xl-4 offset-xl-2 px-2 px-lg-4">
 			<app-dish-list [dishes]="beverages[0]" [showBest]="true" />

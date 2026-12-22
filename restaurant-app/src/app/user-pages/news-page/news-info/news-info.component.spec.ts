@@ -34,7 +34,7 @@ describe('News detail', () => {
 	it("shows the news item's title and date", async () => {
 		await openNews(aNewsInfo({ newsId: 7, title: 'Wigilia w restauracji', date: '2026-12-10' }));
 
-		expect(screen.queryByRole('heading', { name: 'Wigilia w restauracji', level: 1 })).toBeInTheDocument();
+		expect(screen.queryByRole('heading', { name: 'Wigilia w restauracji', level: 2 })).toBeInTheDocument();
 		expect(screen.queryByText('10 grudnia 2026')).toBeInTheDocument();
 	});
 

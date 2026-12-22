@@ -81,7 +81,7 @@ describe('News list', () => {
 		await user.click(screen.getByRole('link', { name: 'Nowe menu zimowe' }));
 		await backend.settled();
 
-		expect(screen.queryByRole('heading', { name: 'Nowe menu zimowe', level: 1 })).toBeInTheDocument();
+		expect(screen.queryByRole('heading', { name: 'Nowe menu zimowe', level: 2 })).toBeInTheDocument();
 	});
 
 	it('opens a news item from its read-more link', async () => {
@@ -93,7 +93,7 @@ describe('News list', () => {
 		await user.click(screen.getByRole('link', { name: 'Czytaj więcej: Nowe menu zimowe' }));
 		await backend.settled();
 
-		expect(screen.queryByRole('heading', { name: 'Nowe menu zimowe', level: 1 })).toBeInTheDocument();
+		expect(screen.queryByRole('heading', { name: 'Nowe menu zimowe', level: 2 })).toBeInTheDocument();
 	});
 
 	it('adds the next page of news below a full first page when more are asked for', async () => {

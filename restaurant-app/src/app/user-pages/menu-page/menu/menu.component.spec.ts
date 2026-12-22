@@ -17,7 +17,7 @@ function menuWith(...dishes: Dish[]): (backend: FakeBackend) => void {
 /** The text of the section heading that comes last before `element` on the page. */
 function headingAbove(element: HTMLElement): string | undefined {
 	const above = screen
-		.getAllByRole('heading', { level: 1 })
+		.getAllByRole('heading', { level: 2 })
 		.filter((heading) => heading.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING);
 
 	return above[above.length - 1]?.textContent?.trim();
@@ -36,6 +36,14 @@ function entryOf(name: string): HTMLElement {
 
 describe('Menu page', () => {
 	afterEach(() => expectNoUnansweredRequests());
+
+	it('has the menu as its only main heading', async () => {
+		await renderApp('/menu', { replies: menuWith() });
+
+		const mainHeadings = screen.getAllByRole('heading', { level: 1 }).map((heading) => heading.textContent?.trim());
+
+		expect(mainHeadings).toEqual(['Menu']);
+	});
 
 	it('shows each dish under the heading of its type', async () => {
 		await renderApp('/menu', {

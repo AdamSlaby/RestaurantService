@@ -21,6 +21,14 @@ async function openMainPage(...bestDishes: Dish[]): Promise<FakeBackend> {
 describe('Main page', () => {
 	afterEach(() => expectNoUnansweredRequests());
 
+	it('has the welcome title as its only main heading', async () => {
+		await openMainPage();
+
+		const mainHeadings = screen.getAllByRole('heading', { level: 1 }).map((heading) => heading.textContent?.trim());
+
+		expect(mainHeadings).toEqual(['Witaj w naszej kuchni']);
+	});
+
 	it('shows the best dishes the backend sends', async () => {
 		await openMainPage(aDish({ id: 1, name: 'Żurek' }), aDish({ id: 2, name: 'Sernik' }));
 

@@ -24,7 +24,7 @@
 			<a routerLink="/news" class="btn btn-grey d-table mx-auto"> Zobacz więcej </a>
 		</div>
 	</div>
-	<app-topic-image [urlImage]="menuImg" [minHeight]="500" content="Najlepsze dania" />
+	<app-topic-image [urlImage]="menuImg" [minHeight]="500" content="Najlepsze dania" [primary]="false" />
 	<div class="row">
 		<div class="col-lg-6 mt-5 mb-2">
 			<h2 class="text-center script-title">Najciekawsze pozycje w naszym menu</h2>
@@ -39,9 +39,9 @@
 	<div class="row mb-5">
 		<a [routerLink]="['/menu']" fragment="soup" class="btn btn-grey fs-md w-auto d-flex mx-auto">Zobacz menu</a>
 	</div>
-	<app-topic-image [urlImage]="tableImg" [minHeight]="500" content="Zamówienia" />
+	<app-topic-image [urlImage]="tableImg" [minHeight]="500" content="Zamówienia" [primary]="false" />
 	<div class="row my-5">
-		<h1 class="text-center script-title">Odwiedź nas już dzisiaj</h1>
+		<h2 class="h1 text-center script-title">Odwiedź nas już dzisiaj</h2>
 		<h5 class="text-center mb-5 script-title">Restauracja czynna 7 dni w tygodniu</h5>
 		<div class="w-auto mx-auto mb-5">
 			<a routerLink="/reservation" class="btn btn-grey fs-md d-inline-block me-5 text-uppercase p-3"

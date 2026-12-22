@@ -1,13 +1,6 @@
-.header1 {
+.display-title {
 	font-family: var(--font-display);
-	font-size: 3.75rem;
-}
-
-@media only screen and (width <= 1200px) {
-	.header1 {
-		font-family: var(--font-display);
-		font-size: 2.5rem;
-	}
+	font-size: clamp(2.5rem, 5vw, var(--fs-display));
 }
 
 .back-anchor {
@@ -38,6 +31,11 @@
 
 .text-justify {
 	text-align: justify;
+}
+
+.caption {
+	font-size: var(--fs-xs);
+	color: var(--color-grey-500);
 }
 
 .item-title {
