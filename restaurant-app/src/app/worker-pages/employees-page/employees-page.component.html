@@ -12,25 +12,33 @@
 				<input
 					type="text"
 					class="form-control"
-					[(ngModel)]="chosenEmployeeId"
+					[formField]="filters.employeeId"
 					placeholder="Identyfikator pracownika"
 				/>
 			</div>
 			<div class="form-group mb-3">
-				<input type="text" class="form-control" [(ngModel)]="chosenSurname" placeholder="Nazwisko pracownika" />
+				<input
+					type="text"
+					class="form-control"
+					[formField]="filters.surname"
+					placeholder="Nazwisko pracownika"
+				/>
 			</div>
 			<div class="form-group mb-3">
-				<select class="form-select" aria-label="Status" [(ngModel)]="chosenActive">
+				<select class="form-select" aria-label="Status" [formField]="filters.active">
 					<option [ngValue]="null">Brak</option>
 					<option [ngValue]="true">Aktywny</option>
 					<option [ngValue]="false">Nieaktywny</option>
 				</select>
 			</div>
 			<div class="mb-3">
-				<select class="form-select" id="workstation" [(ngModel)]="chosenWorkstation" aria-label="Stanowisko">
-					<option disabled hidden [selected]="chosenWorkstation === null" [ngValue]="null">
-						Wybierz stanowisko pracy
-					</option>
+				<select
+					class="form-select"
+					id="workstation"
+					[formField]="filters.workstationId"
+					aria-label="Stanowisko"
+				>
+					<option disabled hidden [ngValue]="null">Wybierz stanowisko pracy</option>
 					@for (workstation of workstations; track workstation.id) {
 						<option [ngValue]="workstation.id">
 							{{ workstation.name }}

@@ -6,7 +6,7 @@
 		<div class="bg-white p-2" style="border-radius: 10px">
 			<h4 class="text-center mb-4">Filtrowanie</h4>
 			<div class="form-group mb-3">
-				<input type="text" class="form-control" [(ngModel)]="chosenInvoice" placeholder="Numer faktury" />
+				<input type="text" class="form-control" [formField]="filters.nr" placeholder="Numer faktury" />
 			</div>
 			<div class="input-group mb-3">
 				<input
@@ -14,7 +14,7 @@
 					placeholder="Data wystawienia faktury"
 					ngbDatepicker
 					#d="ngbDatepicker"
-					[(ngModel)]="chosenInvoiceDate"
+					[formField]="filters.date"
 					class="form-control"
 				/>
 				<button
@@ -25,7 +25,12 @@
 				></button>
 			</div>
 			<div class="form-group mb-3">
-				<input type="text" class="form-control" placeholder="Nazwa sprzedawcy" [(ngModel)]="chosenSellerName" />
+				<input
+					type="text"
+					class="form-control"
+					placeholder="Nazwa sprzedawcy"
+					[formField]="filters.sellerName"
+				/>
 			</div>
 			<div class="d-grid">
 				<button class="btn btn-outline-grey mb-2" type="button" (click)="filterInvoices()">Szukaj</button>

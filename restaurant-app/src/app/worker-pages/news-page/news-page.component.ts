@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, TemplateRef, viewChildren } from '@angular/core';
-import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { Component, inject, signal, TemplateRef, viewChildren } from '@angular/core';
+import { form, FormField } from '@angular/forms/signals';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faEye, faPenToSquare, faPlus, faXmark } from '@fortawesome/free-solid-svg-icons';
@@ -16,11 +16,22 @@ import {
 import { NgbDateToDateAdapter } from 'src/app/adapter/datepicker-date-adapter';
 
 import { NgbdSortableHeaderDirective } from '../../directive/ngbd-sortable-header.directive';
+import { withoutEmpty } from '../../forms/filters';
 import { SortDirection } from '../../model/sort-direction';
 import { SortEvent } from '../../model/sort-event';
 import { HtmlUtility } from '../../utility/html-utility';
 import { NewsFormComponent } from '../news-form/news-form.component';
 import { NewsPageStore } from './news-page.store';
+
+/** The news list's filters as typed. */
+interface NewsFilterDraft {
+	newsId: string;
+	employeeId: string;
+	title: string;
+	date: Date | null;
+}
+
+const NO_FILTERS: NewsFilterDraft = { newsId: '', employeeId: '', title: '', date: null };
 
 @Component({
 	selector: 'app-news-page',
@@ -28,8 +39,7 @@ import { NewsPageStore } from './news-page.store';
 	styleUrls: ['./news-page.component.scss'],
 	providers: [{ provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }, NewsPageStore],
 	imports: [
-		ReactiveFormsModule,
-		FormsModule,
+		FormField,
 		NgbInputDatepicker,
 		FaIconComponent,
 		NgbdSortableHeaderDirective,
@@ -48,27 +58,18 @@ export class NewsPageComponent {
 	protected faEye = faEye;
 	protected faPenToSquare = faPenToSquare;
 	protected faXmark = faXmark;
-	protected chosenNewsId?: string | null;
-	protected chosenTitle?: string | null;
-	protected chosenEmployeeId?: string | null;
-	protected chosenDate?: Date | null;
+	private readonly filterDraft = signal<NewsFilterDraft>(NO_FILTERS);
+	/** The filters as typed, applied by Szukaj. */
+	protected readonly filters = form(this.filterDraft);
 	protected selectedNewsId = -1;
 	protected showNewsDetails = false;
 
 	protected filterNews(): void {
-		this.store.search({
-			newsId: this.chosenNewsId,
-			employeeId: this.chosenEmployeeId,
-			title: this.chosenTitle,
-			date: this.chosenDate,
-		});
+		this.store.search(withoutEmpty(this.filters().value()));
 	}
 
 	protected resetFilters(): void {
-		this.chosenNewsId = null;
-		this.chosenEmployeeId = null;
-		this.chosenTitle = null;
-		this.chosenDate = null;
+		this.filters().reset(NO_FILTERS);
 		this.headers().forEach((header) => (header.direction = SortDirection.EMPTY));
 		this.store.reset();
 	}

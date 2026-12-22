@@ -17,13 +17,13 @@
 				<input
 					type="text"
 					class="form-control"
-					[(ngModel)]="chosenMeal"
+					[formField]="filters.mealName"
 					placeholder="Nazwa dania bądź napoju"
 				/>
 			</div>
 			<div class="mb-3">
-				<select class="form-select" [(ngModel)]="chosenType" aria-label="Typ">
-					<option disabled hidden [selected]="chosenType === null" [ngValue]="null">Wybierz typ</option>
+				<select class="form-select" [formField]="filters.typeId" aria-label="Typ">
+					<option disabled hidden [ngValue]="null">Wybierz typ</option>
 					@for (type of types; track type.id) {
 						<option [ngValue]="type.id">{{ type.name.toString() }}</option>
 					}

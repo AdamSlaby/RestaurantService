@@ -1,11 +1,14 @@
-import { Component, inject, linkedSignal, TemplateRef, viewChildren } from '@angular/core';
-import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { Component, inject, linkedSignal, signal, TemplateRef, viewChildren } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { form, FormField } from '@angular/forms/signals';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faEye, faPenToSquare, faUserPlus, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { NgbActiveModal, NgbModal, NgbPagination, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 
+import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
 import { NgbdSortableHeaderDirective } from '../../directive/ngbd-sortable-header.directive';
+import { withoutEmpty } from '../../forms/filters';
 import { SortDirection } from '../../model/sort-direction';
 import { SortEvent } from '../../model/sort-event';
 import { SessionStore } from '../../store/session.store';
@@ -13,14 +16,25 @@ import { HtmlUtility } from '../../utility/html-utility';
 import { EmployeeInfoComponent } from '../employee-info/employee-info.component';
 import { EmployeesPageStore } from './employees-page.store';
 
+/** The employees list's filters as typed; the id and the surname are sent only once typed. */
+interface EmployeeFilterDraft {
+	employeeId: string;
+	surname: string;
+	workstationId: number | null;
+	active: boolean | null;
+}
+
+const NO_FILTERS: EmployeeFilterDraft = { employeeId: '', surname: '', workstationId: null, active: true };
+
 @Component({
 	selector: 'app-employees-page',
 	templateUrl: './employees-page.component.html',
 	styleUrls: ['./employees-page.component.scss'],
 	providers: [EmployeesPageStore],
 	imports: [
-		ReactiveFormsModule,
+		FormField,
 		FormsModule,
+		FormFieldSelectDirective,
 		FaIconComponent,
 		NgbdSortableHeaderDirective,
 		NgbTooltip,
@@ -43,10 +57,9 @@ export class EmployeesPageComponent {
 		source: inject(SessionStore).chosenRestaurant,
 		computation: () => false,
 	});
-	protected chosenWorkstation: number | null = null;
-	protected chosenEmployeeId?: string | null;
-	protected chosenSurname?: string | null;
-	protected chosenActive: boolean | null = true;
+	private readonly filterDraft = signal<EmployeeFilterDraft>(NO_FILTERS);
+	/** The filters as typed, applied by Szukaj. */
+	protected readonly filters = form(this.filterDraft);
 
 	protected editEmployee(id: number): void {
 		this.showEmployeeDetails.set(true);
@@ -74,19 +87,13 @@ export class EmployeesPageComponent {
 	}
 
 	protected filterEmployees(): void {
-		this.store.search({
-			employeeId: this.chosenEmployeeId,
-			surname: this.chosenSurname,
-			workstationId: this.chosenWorkstation,
-			active: this.chosenActive,
-		});
+		const { employeeId, surname, workstationId, active } = this.filters().value();
+
+		this.store.search({ ...withoutEmpty({ employeeId, surname }), workstationId, active });
 	}
 
 	protected resetFilters(): void {
-		this.chosenActive = true;
-		this.chosenEmployeeId = null;
-		this.chosenSurname = null;
-		this.chosenWorkstation = null;
+		this.filters().reset(NO_FILTERS);
 		this.headers().forEach((header) => (header.direction = SortDirection.EMPTY));
 		this.store.reset();
 	}

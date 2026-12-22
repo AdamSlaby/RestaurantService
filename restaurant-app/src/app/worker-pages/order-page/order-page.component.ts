@@ -1,6 +1,7 @@
 import { NgClass, CurrencyPipe } from '@angular/common';
-import { Component, inject, linkedSignal, viewChildren } from '@angular/core';
-import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { Component, inject, linkedSignal, signal, viewChildren } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { form, FormField } from '@angular/forms/signals';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faPlus, faEye, faPenToSquare } from '@fortawesome/free-solid-svg-icons';
@@ -9,7 +10,9 @@ import { NgbDateAdapter, NgbInputDatepicker, NgbPagination, NgbTooltip } from '@
 import { NgbDateToDateAdapter } from 'src/app/adapter/datepicker-date-adapter';
 import { SortDirection } from 'src/app/model/sort-direction';
 
+import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
 import { NgbdSortableHeaderDirective } from '../../directive/ngbd-sortable-header.directive';
+import { withoutEmpty } from '../../forms/filters';
 import { OrderShortInfo } from '../../model/order/order-short-info';
 import { SortEvent } from '../../model/sort-event';
 import { ZonedTimePipe } from '../../pipe/zoned-time.pipe';
@@ -18,14 +21,25 @@ import { HtmlUtility } from '../../utility/html-utility';
 import { OrderInfoComponent } from '../order-info/order-info.component';
 import { OrderPageStore } from './order-page.store';
 
+/** The orders list's filters as typed; the id and the day are sent only once given. */
+interface OrderFilterDraft {
+	orderId: number | null;
+	type: string;
+	orderDate: Date | null;
+	isCompleted: boolean | null;
+}
+
+const NO_FILTERS: OrderFilterDraft = { orderId: null, type: 'Online', orderDate: null, isCompleted: null };
+
 @Component({
 	selector: 'app-order-page',
 	templateUrl: './order-page.component.html',
 	styleUrls: ['./order-page.component.scss'],
 	providers: [OrderPageStore, { provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }],
 	imports: [
-		ReactiveFormsModule,
+		FormField,
 		FormsModule,
+		FormFieldSelectDirective,
 		NgbInputDatepicker,
 		FaIconComponent,
 		NgbdSortableHeaderDirective,
@@ -44,10 +58,9 @@ export class OrderPageComponent {
 	protected faPlus = faPlus;
 	protected faEye = faEye;
 	protected faPenToSquare = faPenToSquare;
-	protected chosenType = 'Online';
-	protected chosenOrder?: number | null;
-	protected chosenDate?: Date | null;
-	protected isCompleted: boolean | null = null;
+	private readonly filterDraft = signal<OrderFilterDraft>(NO_FILTERS);
+	/** The filters as typed, applied by Szukaj. */
+	protected readonly filters = form(this.filterDraft);
 	protected selectedOrder: OrderShortInfo | 'Online' | 'Restaurant' = 'Online';
 	/** Whether the details panel is open; it closes when another restaurant is chosen. */
 	protected readonly showOrderDetails = linkedSignal({
@@ -56,12 +69,9 @@ export class OrderPageComponent {
 	});
 
 	protected filterOrders(): void {
-		this.store.search({
-			orderId: this.chosenOrder,
-			type: this.chosenType,
-			orderDate: this.chosenDate,
-			isCompleted: this.isCompleted,
-		});
+		const { orderId, type, orderDate, isCompleted } = this.filters().value();
+
+		this.store.search({ ...withoutEmpty({ orderId, orderDate }), type, isCompleted });
 	}
 
 	protected addOnlineOrder(): void {
@@ -73,11 +83,11 @@ export class OrderPageComponent {
 	}
 
 	protected resetFilters(): void {
-		this.chosenOrder = null;
-		this.isCompleted = null;
-		this.chosenDate = null;
+		const { type } = this.filters().value();
+
+		this.filters().reset({ ...NO_FILTERS, type });
 		this.headers().forEach((header) => (header.direction = SortDirection.EMPTY));
-		this.store.reset(this.chosenType);
+		this.store.reset(type);
 	}
 
 	protected onSort($event: SortEvent): void {

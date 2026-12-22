@@ -10,7 +10,7 @@
 				<input
 					type="text"
 					class="form-control"
-					[(ngModel)]="chosenNewsId"
+					[formField]="filters.newsId"
 					placeholder="Identyfikator wiadomości"
 				/>
 			</div>
@@ -18,18 +18,18 @@
 				<input
 					type="text"
 					class="form-control"
-					[(ngModel)]="chosenEmployeeId"
+					[formField]="filters.employeeId"
 					placeholder="Identyfikator pracownika"
 				/>
 			</div>
 			<div class="form-group mb-3">
-				<input type="text" class="form-control" [(ngModel)]="chosenTitle" placeholder="Tytuł wiadomości" />
+				<input type="text" class="form-control" [formField]="filters.title" placeholder="Tytuł wiadomości" />
 			</div>
 			<div class="input-group mb-3">
 				<input
 					type="text"
 					class="form-control"
-					[(ngModel)]="chosenDate"
+					[formField]="filters.date"
 					ngbDatepicker
 					#d="ngbDatepicker"
 					placeholder="Data publikacji wiadomości"

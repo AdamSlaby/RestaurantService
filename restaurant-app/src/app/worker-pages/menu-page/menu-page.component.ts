@@ -1,12 +1,15 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, inject, signal, viewChildren, TemplateRef } from '@angular/core';
-import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
+import { form, FormField } from '@angular/forms/signals';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faEye, faPenToSquare, faPlus, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { NgbModal, NgbPagination, NgbTooltip, NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 
+import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
 import { NgbdSortableHeaderDirective } from '../../directive/ngbd-sortable-header.directive';
+import { withoutEmpty } from '../../forms/filters';
 import { Type } from '../../model/meal/type';
 import { Season } from '../../model/season';
 import { SortDirection } from '../../model/sort-direction';
@@ -15,14 +18,23 @@ import { MealFormComponent } from '../meal-form/meal-form.component';
 import { SeasonMenuComponent } from '../season-menu/season-menu.component';
 import { MenuPageStore } from './menu-page.store';
 
+/** The meals list's filters as typed; the name is sent only once typed. */
+interface MealFilterDraft {
+	mealName: string;
+	typeId: number | null;
+}
+
+const NO_FILTERS: MealFilterDraft = { mealName: '', typeId: null };
+
 @Component({
 	selector: 'app-menu-page',
 	templateUrl: './menu-page.component.html',
 	styleUrls: ['./menu-page.component.scss'],
 	providers: [MenuPageStore],
 	imports: [
-		ReactiveFormsModule,
+		FormField,
 		FormsModule,
+		FormFieldSelectDirective,
 		FaIconComponent,
 		NgbdSortableHeaderDirective,
 		NgbTooltip,
@@ -42,8 +54,9 @@ export class MenuPageComponent {
 	protected faPenToSquare = faPenToSquare;
 	protected faXmark = faXmark;
 	protected season = Season;
-	protected chosenMeal?: string | null;
-	protected chosenType: number | null = null;
+	private readonly filterDraft = signal<MealFilterDraft>(NO_FILTERS);
+	/** The filters as typed, applied by Szukaj. */
+	protected readonly filters = form(this.filterDraft);
 	protected selectedMealId = -1;
 	protected typeName = '';
 	protected chosenMealId = -1;
@@ -51,12 +64,13 @@ export class MenuPageComponent {
 	protected readonly typeDrafts = signal<ReadonlyMap<number, string>>(new Map());
 
 	protected filterMeals(): void {
-		this.store.search({ mealName: this.chosenMeal, typeId: this.chosenType });
+		const { mealName, typeId } = this.filters().value();
+
+		this.store.search({ ...withoutEmpty({ mealName }), typeId });
 	}
 
 	protected resetFilters(): void {
-		this.chosenType = null;
-		this.chosenMeal = null;
+		this.filters().reset(NO_FILTERS);
 		this.headers().forEach((header) => (header.direction = SortDirection.EMPTY));
 		this.store.reset();
 	}

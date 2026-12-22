@@ -1,6 +1,6 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, inject, linkedSignal, viewChildren } from '@angular/core';
-import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { Component, inject, linkedSignal, signal, viewChildren } from '@angular/core';
+import { form, FormField } from '@angular/forms/signals';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faPlus, faEye, faPenToSquare } from '@fortawesome/free-solid-svg-icons';
@@ -10,11 +10,21 @@ import { NgbDateToDateAdapter } from 'src/app/adapter/datepicker-date-adapter';
 import { SortDirection } from 'src/app/model/sort-direction';
 
 import { NgbdSortableHeaderDirective } from '../../../directive/ngbd-sortable-header.directive';
+import { withoutEmpty } from '../../../forms/filters';
 import { SortEvent } from '../../../model/sort-event';
 import { SessionStore } from '../../../store/session.store';
 import { HtmlUtility } from '../../../utility/html-utility';
 import { InvoiceFormComponent } from '../invoice-form/invoice-form.component';
 import { InvoicesStore } from './invoices.store';
+
+/** The invoices list's filters as typed; the day is sent only once chosen. */
+interface InvoiceFilterDraft {
+	nr: string;
+	date: Date | null;
+	sellerName: string;
+}
+
+const NO_FILTERS: InvoiceFilterDraft = { nr: '', date: null, sellerName: '' };
 
 @Component({
 	selector: 'app-invoices',
@@ -22,8 +32,7 @@ import { InvoicesStore } from './invoices.store';
 	styleUrls: ['./invoices.component.scss'],
 	providers: [InvoicesStore, { provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }],
 	imports: [
-		ReactiveFormsModule,
-		FormsModule,
+		FormField,
 		NgbInputDatepicker,
 		FaIconComponent,
 		NgbdSortableHeaderDirective,
@@ -41,9 +50,9 @@ export class InvoicesComponent {
 	protected faPlus = faPlus;
 	protected faEye = faEye;
 	protected faPenToSquare = faPenToSquare;
-	protected chosenInvoice = '';
-	protected chosenInvoiceDate?: Date | null;
-	protected chosenSellerName = '';
+	private readonly filterDraft = signal<InvoiceFilterDraft>(NO_FILTERS);
+	/** The filters as typed, applied by Szukaj. */
+	protected readonly filters = form(this.filterDraft);
 	/** Whether the details panel is open; it closes when another restaurant is chosen. */
 	protected readonly showInvoiceDetails = linkedSignal({
 		source: inject(SessionStore).chosenRestaurant,
@@ -52,13 +61,13 @@ export class InvoicesComponent {
 	protected selectedInvoiceNr = '';
 
 	protected filterInvoices(): void {
-		this.store.search({ nr: this.chosenInvoice, date: this.chosenInvoiceDate, sellerName: this.chosenSellerName });
+		const { nr, date, sellerName } = this.filters().value();
+
+		this.store.search({ nr, ...withoutEmpty({ date }), sellerName });
 	}
 
 	protected resetFilters(): void {
-		this.chosenInvoice = '';
-		this.chosenInvoiceDate = null;
-		this.chosenSellerName = '';
+		this.filters().reset(NO_FILTERS);
 		this.headers().forEach((header) => (header.direction = SortDirection.EMPTY));
 		this.store.reset();
 	}
