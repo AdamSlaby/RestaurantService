@@ -90,5 +90,27 @@
       "message": "Strony nie znaleziono",
       "toMainPage": "Przejdź do strony głównej"
     }
+  },
+  "restaurantChoice": {
+    "page": {
+      "logo": "Icon",
+      "title": "Wybierz lokal w Polsce"
+    }
+  },
+  "main": {
+    "page": {
+      "welcome": "Witaj w naszej kuchni",
+      "restaurant": "Restaurant",
+      "about": "Jesteśmy młodym, zdolnym, dynamicznym zespołem kucharzy, którzy pewnego dnia zamarzyli o posiadaniu własnej restauracji. Dzięki ciężkiej pracy i odrobinie szczęścia udało nam się zrealizować nasze marzenia. Każdy kolejny dzień poświęcamy na polepszanie naszych dań, by wciąż zaskakiwać nowym nietuzinkowym doznaniem. Aby odwdzięczyć się naszym klientom za obdarowanie nas zaufaniem, wkładamy 100% sił i serca, aby przygotować najlepsze posiłki, jakie kiedykolwiek jedli. W naszych daniach znajdziecie dużo miłości, pasji i ciężkiej pracy. Podczas posiłku przeżyjecie niezapomniane wrażenia, które będą kazały wam wrócić po więcej. Prócz pysznych dań możecie także liczyć na cudowną, kameralną atmosferę. Nutka jazzu wzbogaci i dopełni wasz pobyt u nas. Obsługa jest niesamowicie miła i pomocna. Jeśli będziecie mieć jakieś zastrzeżenia lub uwagi, nasz manager bardzo chętnie ich wysłucha. Wasze opinie są dla nas niezmiennie ważne, bo dzięki nim możemy się rozwijać i być coraz lepsi. Nasza restauracja jest czynna przez większość dni tygodnia, dlatego czekamy na was przy ulicy Niewiadomskiego 102 w Kielcach.",
+      "seeMore": "Zobacz więcej",
+      "bestDishes": "Najlepsze dania",
+      "bestDishesTitle": "Najciekawsze pozycje w naszym menu",
+      "seeMenu": "Zobacz menu",
+      "orders": "Zamówienia",
+      "visitUs": "Odwiedź nas już dzisiaj",
+      "openDays": "Restauracja czynna 7 dni w tygodniu",
+      "bookTable": "Zarezerwuj stolik",
+      "orderOnline": "Zamów online"
+    }
   }
 }

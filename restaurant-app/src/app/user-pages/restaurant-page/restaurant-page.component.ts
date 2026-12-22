@@ -1,6 +1,8 @@
 import { Component, effect, inject, untracked } from '@angular/core';
 import { Router } from '@angular/router';
 
+import { TranslatePipe } from '@ngx-translate/core';
+
 import { RestaurantShortInfo } from '../../model/restaurant/restaurant-short-info';
 import { RestaurantPageStore } from './restaurant-page.store';
 
@@ -8,7 +10,7 @@ import { RestaurantPageStore } from './restaurant-page.store';
 	selector: 'app-restaurant',
 	templateUrl: './restaurant-page.component.html',
 	providers: [RestaurantPageStore],
-	imports: [],
+	imports: [TranslatePipe],
 })
 export class RestaurantPageComponent {
 	protected readonly store = inject(RestaurantPageStore);
