@@ -120,7 +120,7 @@ module.exports = defineConfig([
 		rules: {
 			'max-lines': ['warn', { max: 400, skipBlankLines: true, skipComments: true }],
 			'@angular-eslint/template/prefer-self-closing-tags': 'error',
-			'@angular-eslint/template/eqeqeq': 'warn',
+			'@angular-eslint/template/eqeqeq': ['warn', { allowNullOrUndefined: true }],
 			'@angular-eslint/template/click-events-have-key-events': 'warn',
 			'@angular-eslint/template/interactive-supports-focus': 'warn',
 			'@angular-eslint/template/label-has-associated-control': 'warn',
