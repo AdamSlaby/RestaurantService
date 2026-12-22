@@ -12,3 +12,17 @@ export function withoutEmpty<T extends object>(draft: T): Partial<T> {
 
 	return kept;
 }
+
+/** The text of the input or select an event came from. */
+export function textOf(event: Event): string {
+	const target = event.target;
+
+	return target instanceof HTMLInputElement || target instanceof HTMLSelectElement ? target.value : '';
+}
+
+/** The number in the number input an event came from; null while it is empty or holds no number. */
+export function numberOf(event: Event): number | null {
+	const target = event.target;
+
+	return target instanceof HTMLInputElement && !Number.isNaN(target.valueAsNumber) ? target.valueAsNumber : null;
+}

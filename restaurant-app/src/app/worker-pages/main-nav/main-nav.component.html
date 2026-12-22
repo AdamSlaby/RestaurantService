@@ -194,15 +194,17 @@
 							<select
 								class="form-select"
 								aria-label="Restauracja"
-								[ngModel]="session.chosenRestaurant()"
-								(ngModelChange)="changeRestaurant($event)"
+								(change)="changeRestaurant(textOf($event) || null)"
 							>
 								@for (restaurant of restaurants; track restaurant.restaurantId) {
-									<option [ngValue]="restaurant.restaurantId.toString()">
+									<option
+										[value]="restaurant.restaurantId.toString()"
+										[selected]="session.chosenRestaurant() === restaurant.restaurantId.toString()"
+									>
 										{{ restaurant.city }}, ul. {{ restaurant.street }}
 									</option>
 								}
-								<option [ngValue]="null">Wszystkie</option>
+								<option value="" [selected]="session.chosenRestaurant() === null">Wszystkie</option>
 							</select>
 						</div>
 					}

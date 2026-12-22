@@ -1,6 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -29,6 +28,7 @@ import {
 } from '@ng-bootstrap/ng-bootstrap';
 import { map } from 'rxjs';
 
+import { textOf } from '../../forms/filters';
 import { SessionStore } from '../../store/session.store';
 import { MainNavStore } from './main-nav.store';
 
@@ -62,8 +62,6 @@ const HEADERS: Record<string, string> = {
 		NgbDropdownMenu,
 		NgbDropdownButtonItem,
 		NgbDropdownItem,
-		ReactiveFormsModule,
-		FormsModule,
 		RouterOutlet,
 	],
 })
@@ -94,6 +92,7 @@ export class MainNavComponent {
 		},
 	);
 	protected readonly isNavCollapsed = signal(false);
+	protected readonly textOf = textOf;
 
 	protected collapseMenu(): void {
 		this.isNavCollapsed.set(true);

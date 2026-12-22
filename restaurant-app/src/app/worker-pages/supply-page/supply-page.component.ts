@@ -7,6 +7,7 @@ import { faSearch, faCheck } from '@fortawesome/free-solid-svg-icons';
 import { NgbModal, NgbModalRef, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 
 import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
+import { numberOf, textOf } from '../../forms/filters';
 import { serverErrors } from '../../forms/server-errors';
 import { SupplyChange } from '../../model/supply/supply-info';
 import { SupplyDraft, SupplyPageStore } from './supply-page.store';
@@ -31,6 +32,8 @@ export class SupplyPageComponent {
 	protected faCheck = faCheck;
 	/** The rows changed and not saved yet, by ingredient id. */
 	protected readonly rowDrafts = signal(new Map<number, RowDraft>());
+	protected readonly textOf = textOf;
+	protected readonly numberOf = numberOf;
 	private dialog: NgbModalRef | null = null;
 	private readonly supply = signal<SupplyDraft>(EMPTY_SUPPLY);
 	protected readonly supplyForm = form(
@@ -73,6 +76,11 @@ export class SupplyPageComponent {
 		drafts.set(supply.ingredientId, { ...this.rowOf(supply), ...change });
 		this.rowDrafts.set(drafts);
 		this.store.clearSaveMark();
+	}
+
+	/** The unit chosen in a row's list. */
+	protected unitIdOf(event: Event): number {
+		return Number(textOf(event));
 	}
 
 	protected saveSupplyState(supply: SupplyChange): void {

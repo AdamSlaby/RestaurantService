@@ -19,8 +19,8 @@
 							<input
 								type="text"
 								class="form-control"
-								[ngModel]="nameFilter"
-								(ngModelChange)="store.filterByName($event)"
+								[value]="nameFilter"
+								(input)="store.filterByName(textOf($event))"
 								placeholder="Wpisz nazwę składnika"
 							/>
 							<span class="input-group-text">
@@ -61,8 +61,8 @@
 											placeholder="Ilość składnika"
 											[attr.aria-label]="'Ilość: ' + supply.ingredientName"
 											[class.is-valid]="savedSupplyId === supply.ingredientId"
-											[ngModel]="(drafts.get(supply.ingredientId) ?? supply).quantity"
-											(ngModelChange)="changeRow(supply, { quantity: $event })"
+											[value]="(drafts.get(supply.ingredientId) ?? supply).quantity"
+											(input)="changeRow(supply, { quantity: numberOf($event) })"
 										/>
 										@if (errors.has('quantity' + supply.ingredientId)) {
 											<div class="invalid-feedback d-block">
@@ -73,12 +73,18 @@
 									<td>
 										<select
 											class="form-select"
-											[ngModel]="(drafts.get(supply.ingredientId) ?? supply).unitId"
-											(ngModelChange)="changeRow(supply, { unitId: $event })"
+											(change)="changeRow(supply, { unitId: unitIdOf($event) })"
 											[attr.aria-label]="'Jednostka miary: ' + supply.ingredientName"
 										>
 											@for (unit of units; track unit.id) {
-												<option [ngValue]="unit.id">{{ unit.name }}</option>
+												<option
+													[value]="unit.id"
+													[selected]="
+														unit.id === (drafts.get(supply.ingredientId) ?? supply).unitId
+													"
+												>
+													{{ unit.name }}
+												</option>
 											}
 										</select>
 										@if (errors.has('unitId' + supply.ingredientId)) {

@@ -1,12 +1,13 @@
 import { DatePipe } from '@angular/common';
-import { AfterViewInit, Component, inject } from '@angular/core';
-import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { AfterViewInit, Component, inject, linkedSignal } from '@angular/core';
+import { form, FormField } from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faUserGroup, faCalendar, faClock } from '@fortawesome/free-solid-svg-icons';
-import { NgbCalendar, NgbDatepicker } from '@ng-bootstrap/ng-bootstrap';
+import { NgbCalendar, NgbDatepicker, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 
+import { textOf } from '../../../forms/filters';
 import { AvailableHour } from '../../../model/reservation/available-hours';
 import { DateReservationStore } from './date-reservation.store';
 
@@ -15,7 +16,7 @@ import { DateReservationStore } from './date-reservation.store';
 	templateUrl: './date-reservation.component.html',
 	styleUrls: ['./date-reservation.component.scss'],
 	providers: [DateReservationStore],
-	imports: [FaIconComponent, ReactiveFormsModule, FormsModule, NgbDatepicker, DatePipe],
+	imports: [FaIconComponent, FormField, NgbDatepicker, DatePipe],
 })
 export class DateReservationComponent implements AfterViewInit {
 	protected readonly store = inject(DateReservationStore);
@@ -29,6 +30,14 @@ export class DateReservationComponent implements AfterViewInit {
 	protected today = this.calendar.getNext(this.calendar.getToday());
 	/** The month the calendar opens on when no day is picked yet, as ng-bootstrap does without a start date. */
 	protected calendarToday = this.calendar.getToday();
+	/** The chosen day, which the calendar shows; a pick goes to the store through `dateSelect`. */
+	protected readonly chosenDay = form(
+		linkedSignal((): NgbDateStruct | null => {
+			const day = this.store.day();
+
+			return day ? { year: day.year, month: day.month, day: day.day } : null;
+		}),
+	);
 	protected guestsNumberArray = Array.from({ length: 8 }, (_, i) => i + 1);
 	protected guestsGroupNumberArray = Array.from({ length: 20 }, (_, i) => i + 10);
 
@@ -40,6 +49,13 @@ export class DateReservationComponent implements AfterViewInit {
 				element.scrollIntoView();
 			}
 		});
+	}
+
+	/** The group size chosen in the list; null for its empty choice. */
+	protected groupOf(event: Event): number | null {
+		const value = textOf(event);
+
+		return value === '' ? null : Number(value);
 	}
 
 	protected hourClick(hour: AvailableHour): void {

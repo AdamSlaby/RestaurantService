@@ -30,12 +30,11 @@
 						id="groupGuests"
 						class="p-1 bg-white"
 						style="border-radius: 5px"
-						[ngModel]="groupGuests"
-						(ngModelChange)="store.chooseGroup($event)"
+						(change)="store.chooseGroup(groupOf($event))"
 					>
-						<option [selected]="!groupGuests" [ngValue]="null"></option>
+						<option [selected]="!groupGuests" value=""></option>
 						@for (number of guestsGroupNumberArray; track number) {
-							<option [selected]="groupGuests === number" [ngValue]="number">
+							<option [selected]="groupGuests === number" [value]="number">
 								{{ number }}
 							</option>
 						}
@@ -48,7 +47,7 @@
 						<span class="mb-2 d-block"><fa-icon class="me-2" [icon]="faCalendar" /> Wybierz datę</span>
 						<ngb-datepicker
 							[minDate]="today"
-							[ngModel]="day"
+							[formField]="chosenDay"
 							[startDate]="day ?? calendarToday"
 							(dateSelect)="store.pickDay($event)"
 							class="d-inline-block w-auto"

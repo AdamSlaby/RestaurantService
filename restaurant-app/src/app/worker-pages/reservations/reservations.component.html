@@ -1,14 +1,12 @@
-@let day = store.day();
+@let shownDay = store.day();
 @let restaurantChosen = store.restaurantChosen();
 @let shown = store.shown();
-@let tableId = store.tableId();
-@let reservationId = store.reservationId();
 @let detailsError = store.detailsError();
 @let removalError = store.removalError();
 <div id="reservationContent" class="row m-0 py-3 px-2">
 	<div class="col-12 pb-3">
 		<div class="bg-white p-2" style="border-radius: 10px">
-			<h4 class="text-center">Lista rezerwacji z: {{ day | date: 'longDate' : '+0000' : 'pl-PL' }}</h4>
+			<h4 class="text-center">Lista rezerwacji z: {{ shownDay | date: 'longDate' : '+0000' : 'pl-PL' }}</h4>
 
 			@if (!restaurantChosen) {
 				<p class="text-center">Wybierz restaurację z listy u góry, aby zobaczyć rezerwacje.</p>
@@ -23,8 +21,7 @@
 							class="form-control"
 							ngbDatepicker
 							#d="ngbDatepicker"
-							[ngModel]="day"
-							(ngModelChange)="dayChanged($event)"
+							[formField]="day"
 							placeholder="yyyy-mm-dd"
 							aria-label="Dzień rezerwacji"
 						/>
@@ -42,8 +39,8 @@
 						<input
 							type="number"
 							class="form-control"
-							[ngModel]="tableId"
-							(ngModelChange)="store.filterByTable($event)"
+							[value]="store.tableId()"
+							(input)="store.filterByTable(numberOf($event))"
 							placeholder="Wpisz numer stolika"
 						/>
 						<span class="input-group-text">
@@ -57,8 +54,8 @@
 						<input
 							type="number"
 							class="form-control"
-							[ngModel]="reservationId"
-							(ngModelChange)="store.filterById($event)"
+							[value]="store.reservationId()"
+							(input)="store.filterById(numberOf($event))"
 							placeholder="Wpisz identyfikator rezerwacji"
 						/>
 						<span class="input-group-text">
