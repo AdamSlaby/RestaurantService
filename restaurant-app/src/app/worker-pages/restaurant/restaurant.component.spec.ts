@@ -720,4 +720,16 @@ describe('Restaurant page', () => {
 		expect(backend.requests('PUT', UPDATE)).toHaveLength(1);
 		expect(screen.getByLabelText(LABELS.email)).toHaveFocus();
 	});
+
+	it("shows the delivery fee's and the minimal order value's messages where they can be seen", async () => {
+		const user = userEvent.setup();
+		const backend = await openRestaurantPage();
+
+		await retype(user, LABELS.deliveryFee, '');
+		await retype(user, LABELS.minimalDeliveryPrice, '-1');
+		await save(user, backend);
+
+		expect(screen.getByText('Opłata za dowóz jest wymagana')).toBeVisible();
+		expect(screen.getByText('Minimalna kwota zakupu online nie może być liczbą ujemną')).toBeVisible();
+	});
 });

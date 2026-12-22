@@ -112,7 +112,7 @@
 											<span class="input-group-text">zł</span>
 										</div>
 										@if (deliveryFee.touched() && deliveryFee.invalid()) {
-											<div class="invalid-feedback">
+											<div class="invalid-feedback d-block">
 												@for (error of deliveryFee.errors(); track $index) {
 													<div>{{ error.message }}</div>
 												}
@@ -140,7 +140,7 @@
 											<span class="input-group-text">zł</span>
 										</div>
 										@if (minimalDeliveryPrice.touched() && minimalDeliveryPrice.invalid()) {
-											<div class="invalid-feedback">
+											<div class="invalid-feedback d-block">
 												@for (error of minimalDeliveryPrice.errors(); track $index) {
 													<div>{{ error.message }}</div>
 												}
