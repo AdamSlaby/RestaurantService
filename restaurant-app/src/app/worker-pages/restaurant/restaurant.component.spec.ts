@@ -6,6 +6,7 @@ import { aRestaurantShortInfo } from '../../../testing/builders/restaurant-short
 import { aServerError } from '../../../testing/builders/server-error';
 import { aSession } from '../../../testing/builders/session';
 import { FakeBackend } from '../../../testing/fake-backend';
+import { Queries } from '../../../testing/queries';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
 import { asInstance, fieldOf, itemsOf, keysOf } from '../../../testing/typed';
 import { ADMIN_IN_KRAKOW, chooseGdansk, TWO_RESTAURANTS } from '../../../testing/worker-restaurant';
@@ -97,6 +98,11 @@ async function fill(user: User, values: Fields): Promise<void> {
 	for (const field of keysOf(values)) {
 		await retype(user, LABELS[field], values[field]);
 	}
+}
+
+/** The field with this label, with its messages: the label's own group. */
+function fieldGroup(label: string): Queries {
+	return within(asInstance(screen.getByText(label).parentElement, HTMLElement));
 }
 
 async function save(user: User, backend: FakeBackend): Promise<void> {
@@ -563,5 +569,155 @@ describe('Restaurant page', () => {
 		await chooseGdansk(user, backend);
 
 		expect(valueOf('E-mail:')).toBe('gdansk@restauracja.example');
+	});
+
+	it('marks every field of the restaurant as required', async () => {
+		await openRestaurantPage();
+
+		const required = Object.values(LABELS).map((label) => screen.getByLabelText(label).hasAttribute('required'));
+
+		expect(required).toEqual([true, true, true, true, true, true, true, true, true]);
+	});
+
+	it('shows the required-email message once an emptied email is left', async () => {
+		const user = userEvent.setup();
+
+		await openRestaurantPage();
+
+		await user.clear(screen.getByLabelText(LABELS.email));
+		await user.tab();
+
+		expect(fieldGroup(LABELS.email).queryByText('Email jest wymagany')).toBeInTheDocument();
+	});
+
+	it('shows no message while the emptied email still has the focus', async () => {
+		const user = userEvent.setup();
+
+		await openRestaurantPage();
+
+		await user.clear(screen.getByLabelText(LABELS.email));
+
+		expect(screen.queryByText('Email jest wymagany')).not.toBeInTheDocument();
+	});
+
+	it("shows the form's error summary once an emptied field is left", async () => {
+		const user = userEvent.setup();
+
+		await openRestaurantPage();
+
+		await user.clear(screen.getByLabelText(LABELS.email));
+		await user.tab();
+
+		expect(screen.queryByText('Formularz zawiera błędy')).toBeInTheDocument();
+	});
+
+	it('puts the focus on the first field with an error when an empty new restaurant is saved', async () => {
+		const user = userEvent.setup();
+		const backend = await openRestaurantPage();
+
+		await startNewRestaurant(user);
+		await save(user, backend);
+
+		expect(screen.getByLabelText(LABELS.phoneNr)).toHaveFocus();
+	});
+
+	it('puts the focus on the minimal order value when it is the only field with an error', async () => {
+		const user = userEvent.setup();
+		const backend = await openRestaurantPage();
+
+		await retype(user, LABELS.minimalDeliveryPrice, '-1');
+		await save(user, backend);
+
+		expect(screen.getByLabelText(LABELS.minimalDeliveryPrice)).toHaveFocus();
+	});
+
+	it('keeps the fields locked until the restaurant has arrived', async () => {
+		let release = (): void => undefined;
+		const { backend } = await renderApp('/admin/restaurant', {
+			session: aSession({ role: 'admin', restaurantId: '1' }),
+			replies: (replies) => {
+				replies.on('GET', '/restaurant/').reply(200, [aRestaurantShortInfo()]);
+				release = replies.on('GET', '/restaurant/details/1').replyLater(200, aRestaurantDetails()).release;
+			},
+		});
+
+		const whileLoading = screen.getByLabelText(LABELS.email).hasAttribute('disabled');
+
+		release();
+		await backend.settled();
+
+		expect(whileLoading).toBe(true);
+		expect(screen.getByLabelText(LABELS.email)).toBeEnabled();
+	});
+
+	const BACKEND_FIELDS: [string, string][] = [
+		['email', LABELS.email],
+		['deliveryFee', LABELS.deliveryFee],
+		['address.flatNr', LABELS.flatNr],
+	];
+
+	BACKEND_FIELDS.forEach(([backendField, label]) => {
+		it(`shows the backend's message about ${backendField} under its field`, async () => {
+			const user = userEvent.setup();
+			const backend = await openRestaurantPage();
+
+			backend.on('PUT', UPDATE).reply(400, { [backendField]: 'Pole odrzucone przez serwer' });
+
+			await save(user, backend);
+
+			expect(fieldGroup(label).queryByText('Pole odrzucone przez serwer')).toBeInTheDocument();
+		});
+	});
+
+	it("shows the backend's message about an opening hour under its day", async () => {
+		const user = userEvent.setup();
+		const backend = await openRestaurantPage();
+
+		backend.on('PUT', UPDATE).reply(400, { 'openingHours[1].toHour': 'Godzina zamknięcia jest wymagana' });
+
+		await save(user, backend);
+
+		const tuesday = screen.getByRole('group', { name: 'Wtorek:' }).parentElement;
+
+		expect(
+			within(asInstance(tuesday, HTMLElement)).queryByText('Godzina zamknięcia jest wymagana'),
+		).toBeInTheDocument();
+	});
+
+	it("shows the backend's message about a field the form does not have under Zapisz", async () => {
+		const user = userEvent.setup();
+		const backend = await openRestaurantPage();
+
+		backend.on('PUT', UPDATE).reply(400, { restaurantId: 'Restauracja nie istnieje' });
+
+		await save(user, backend);
+
+		expect(screen.queryByText('Restauracja nie istnieje')).toBeInTheDocument();
+	});
+
+	it("drops the backend's message and the error summary once the rejected field is changed", async () => {
+		const user = userEvent.setup();
+		const backend = await openRestaurantPage();
+
+		backend.on('PUT', UPDATE).reply(400, { email: 'Email jest już zajęty' });
+		await save(user, backend);
+
+		await user.type(screen.getByLabelText(LABELS.email), 'x');
+
+		expect(screen.queryByText('Email jest już zajęty')).not.toBeInTheDocument();
+		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeInTheDocument();
+	});
+
+	it('saves again only once the rejected field is changed, putting the focus there until then', async () => {
+		const user = userEvent.setup();
+		const backend = await openRestaurantPage();
+
+		backend.on('PUT', UPDATE).reply(400, { email: 'Email jest już zajęty' });
+		await save(user, backend);
+
+		await save(user, backend);
+
+		expect(backend.requests('PUT', UPDATE)).toHaveLength(1);
+		expect(screen.getByLabelText(LABELS.email)).toHaveFocus();
 	});
 });

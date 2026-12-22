@@ -3,9 +3,15 @@
 @let tables = store.tables();
 @let busy = store.busy();
 @let saved = store.saved();
-@let errors = store.errors();
-@let hoursWithErrors = store.hoursWithErrors();
-@let hours = openingHours();
+@let phoneNr = restaurantForm.phoneNr();
+@let email = restaurantForm.email();
+@let deliveryFee = restaurantForm.deliveryFee();
+@let minimalDeliveryPrice = restaurantForm.minimalDeliveryPrice();
+@let city = restaurantForm.address.city();
+@let street = restaurantForm.address.street();
+@let houseNr = restaurantForm.address.houseNr();
+@let flatNr = restaurantForm.address.flatNr();
+@let postcode = restaurantForm.address.postcode();
 <div id="supplyContent" class="row m-0 py-3 px-2">
 	<div class="col-12 pb-3">
 		<div class="bg-white p-2" style="border-radius: 10px">
@@ -42,11 +48,7 @@
 					}
 					@if (restaurantChosen || isNew) {
 						<h5 class="fw-light">Kontakt</h5>
-						<form
-							[formGroup]="restaurantForm"
-							#form="ngForm"
-							(ngSubmit)="!restaurantForm.invalid && onRestaurantFormSubmit()"
-						>
+						<form [formRoot]="restaurantForm">
 							<div class="row m-0">
 								<div class="col-md-6">
 									<div class="form-group">
@@ -54,27 +56,16 @@
 										<input
 											type="text"
 											placeholder="Wpisz numer telefonu restauracji"
-											formControlName="phoneNr"
+											[formField]="restaurantForm.phoneNr"
 											class="form-control"
 											id="phoneNr"
-											[class.is-invalid]="
-												(form.submitted && f['phoneNr'].errors) ||
-												(errors.has('phoneNr') && f['phoneNr'].pristine)
-											"
+											[class.is-invalid]="phoneNr.touched() && phoneNr.invalid()"
 										/>
-										@if (form.submitted && f['phoneNr'].errors) {
+										@if (phoneNr.touched() && phoneNr.invalid()) {
 											<div class="invalid-feedback">
-												@if (f['phoneNr'].errors['required']) {
-													<div>Numer telefonu jest wymagany</div>
+												@for (error of phoneNr.errors(); track $index) {
+													<div>{{ error.message }}</div>
 												}
-												@if (f['phoneNr'].errors['pattern']) {
-													<div>Numer telefonu jest nieprawidłowy</div>
-												}
-											</div>
-										}
-										@if (errors.has('phoneNr') && f['phoneNr'].valid && f['phoneNr'].pristine) {
-											<div class="invalid-feedback d-block">
-												{{ errors.get('phoneNr') }}
 											</div>
 										}
 									</div>
@@ -86,27 +77,16 @@
 										<input
 											type="text"
 											placeholder="Wpisz email restauracji"
-											formControlName="email"
+											[formField]="restaurantForm.email"
 											class="form-control"
 											id="email"
-											[class.is-invalid]="
-												(form.submitted && f['email'].errors) ||
-												(errors.has('email') && f['email'].pristine)
-											"
+											[class.is-invalid]="email.touched() && email.invalid()"
 										/>
-										@if (form.submitted && f['email'].errors) {
+										@if (email.touched() && email.invalid()) {
 											<div class="invalid-feedback">
-												@if (f['email'].errors['required']) {
-													<div>Email jest wymagany</div>
+												@for (error of email.errors(); track $index) {
+													<div>{{ error.message }}</div>
 												}
-												@if (f['email'].errors['email']) {
-													<div>Email jest nieprawidłowy</div>
-												}
-											</div>
-										}
-										@if (errors.has('email') && f['email'].valid && f['email'].pristine) {
-											<div class="invalid-feedback d-block">
-												{{ errors.get('email') }}
 											</div>
 										}
 									</div>
@@ -124,33 +104,18 @@
 											<input
 												type="number"
 												placeholder="Wpisz wymaganą opłatę za dowóz"
-												formControlName="deliveryFee"
+												[formField]="restaurantForm.deliveryFee"
 												class="form-control"
 												id="deliveryFee"
-												[class.is-invalid]="
-													(form.submitted && f['deliveryFee'].errors) ||
-													(errors.has('deliveryFee') && f['deliveryFee'].pristine)
-												"
+												[class.is-invalid]="deliveryFee.touched() && deliveryFee.invalid()"
 											/>
 											<span class="input-group-text">zł</span>
 										</div>
-										@if (form.submitted && f['deliveryFee'].errors) {
+										@if (deliveryFee.touched() && deliveryFee.invalid()) {
 											<div class="invalid-feedback">
-												@if (f['deliveryFee'].errors['required']) {
-													<div>Opłata za dowóz jest wymagana</div>
+												@for (error of deliveryFee.errors(); track $index) {
+													<div>{{ error.message }}</div>
 												}
-												@if (f['deliveryFee'].errors['min']) {
-													<div>Opłata za dowóz nie może być liczbą ujemną</div>
-												}
-											</div>
-										}
-										@if (
-											errors.has('deliveryFee') &&
-											f['deliveryFee'].valid &&
-											f['deliveryFee'].pristine
-										) {
-											<div class="invalid-feedback d-block">
-												{{ errors.get('deliveryFee') }}
 											</div>
 										}
 									</div>
@@ -165,34 +130,20 @@
 											<input
 												type="number"
 												placeholder="Wpisz minimalną kwotę zakupu online"
-												formControlName="minimalDeliveryPrice"
+												[formField]="restaurantForm.minimalDeliveryPrice"
 												class="form-control"
 												id="minimalDeliveryPrice"
 												[class.is-invalid]="
-													(form.submitted && f['minimalDeliveryPrice'].errors) ||
-													(errors.has('minimalDeliveryPrice') &&
-														f['minimalDeliveryPrice'].pristine)
+													minimalDeliveryPrice.touched() && minimalDeliveryPrice.invalid()
 												"
 											/>
 											<span class="input-group-text">zł</span>
 										</div>
-										@if (form.submitted && f['minimalDeliveryPrice'].errors) {
+										@if (minimalDeliveryPrice.touched() && minimalDeliveryPrice.invalid()) {
 											<div class="invalid-feedback">
-												@if (f['minimalDeliveryPrice'].errors['required']) {
-													<div>Minimalna kwota zakupu online jest wymagana</div>
+												@for (error of minimalDeliveryPrice.errors(); track $index) {
+													<div>{{ error.message }}</div>
 												}
-												@if (f['minimalDeliveryPrice'].errors['min']) {
-													<div>Minimalna kwota zakupu online nie może być liczbą ujemną</div>
-												}
-											</div>
-										}
-										@if (
-											errors.has('minimalDeliveryPrice') &&
-											f['minimalDeliveryPrice'].valid &&
-											f['minimalDeliveryPrice'].pristine
-										) {
-											<div class="invalid-feedback d-block">
-												{{ errors.get('minimalDeliveryPrice') }}
 											</div>
 										}
 									</div>
@@ -209,27 +160,16 @@
 										<input
 											type="text"
 											placeholder="Wpisz miasto"
-											formControlName="city"
+											[formField]="restaurantForm.address.city"
 											class="form-control"
 											id="city"
-											[class.is-invalid]="
-												(form.submitted && f['city'].errors) ||
-												(errors.has('address.city') && f['city'].pristine)
-											"
+											[class.is-invalid]="city.touched() && city.invalid()"
 										/>
-										@if (form.submitted && f['city'].errors) {
+										@if (city.touched() && city.invalid()) {
 											<div class="invalid-feedback">
-												@if (f['city'].errors['required']) {
-													<div>Miasto jest wymagane</div>
+												@for (error of city.errors(); track $index) {
+													<div>{{ error.message }}</div>
 												}
-												@if (f['city'].errors['pattern']) {
-													<div>Miasto jest nieprawidłowe</div>
-												}
-											</div>
-										}
-										@if (errors.has('address.city') && f['city'].valid && f['city'].pristine) {
-											<div class="invalid-feedback d-block">
-												{{ errors.get('address.city') }}
 											</div>
 										}
 									</div>
@@ -241,29 +181,16 @@
 										<input
 											type="text"
 											placeholder="Podaj ulicę"
-											formControlName="street"
+											[formField]="restaurantForm.address.street"
 											class="form-control"
 											id="street"
-											[class.is-invalid]="
-												(form.submitted && f['street'].errors) ||
-												(errors.has('address.street') && f['street'].pristine)
-											"
+											[class.is-invalid]="street.touched() && street.invalid()"
 										/>
-										@if (form.submitted && f['street'].errors) {
+										@if (street.touched() && street.invalid()) {
 											<div class="invalid-feedback">
-												@if (f['street'].errors['required']) {
-													<div>Nazwa ulicy jest wymagana</div>
+												@for (error of street.errors(); track $index) {
+													<div>{{ error.message }}</div>
 												}
-												@if (f['street'].errors['pattern']) {
-													<div>Nazwa ulicy jest nieprawidłowa</div>
-												}
-											</div>
-										}
-										@if (
-											errors.has('address.street') && f['street'].valid && f['street'].pristine
-										) {
-											<div class="invalid-feedback d-block">
-												{{ errors.get('address.street') }}
 											</div>
 										}
 									</div>
@@ -275,29 +202,16 @@
 										<input
 											type="text"
 											placeholder="Podaj numer domu"
-											formControlName="houseNr"
+											[formField]="restaurantForm.address.houseNr"
 											class="form-control"
 											id="houseNr"
-											[class.is-invalid]="
-												(form.submitted && f['houseNr'].errors) ||
-												(errors.has('address.houseNr') && f['houseNr'].pristine)
-											"
+											[class.is-invalid]="houseNr.touched() && houseNr.invalid()"
 										/>
-										@if (form.submitted && f['houseNr'].errors) {
+										@if (houseNr.touched() && houseNr.invalid()) {
 											<div class="invalid-feedback">
-												@if (f['houseNr'].errors['required']) {
-													<div>Numer domu jest wymagany</div>
+												@for (error of houseNr.errors(); track $index) {
+													<div>{{ error.message }}</div>
 												}
-												@if (f['houseNr'].errors['pattern']) {
-													<div>Numer domu jest nieprawidłowy</div>
-												}
-											</div>
-										}
-										@if (
-											errors.has('address.houseNr') && f['houseNr'].valid && f['houseNr'].pristine
-										) {
-											<div class="invalid-feedback d-block">
-												{{ errors.get('address.houseNr') }}
 											</div>
 										}
 									</div>
@@ -309,29 +223,16 @@
 										<input
 											type="text"
 											placeholder="Podaj numer mieszkania"
-											formControlName="flatNr"
+											[formField]="restaurantForm.address.flatNr"
 											class="form-control"
 											id="flatNr"
-											[class.is-invalid]="
-												(form.submitted && f['flatNr'].errors) ||
-												(errors.has('address.flatNr') && f['flatNr'].pristine)
-											"
+											[class.is-invalid]="flatNr.touched() && flatNr.invalid()"
 										/>
-										@if (form.submitted && f['flatNr'].errors) {
+										@if (flatNr.touched() && flatNr.invalid()) {
 											<div class="invalid-feedback">
-												@if (f['flatNr'].errors['required']) {
-													<div>Numer mieszkania jest wymagany</div>
+												@for (error of flatNr.errors(); track $index) {
+													<div>{{ error.message }}</div>
 												}
-												@if (f['flatNr'].errors['pattern']) {
-													<div>Numer mieszkania jest nieprawidłowy</div>
-												}
-											</div>
-										}
-										@if (
-											errors.has('address.flatNr') && f['flatNr'].valid && f['flatNr'].pristine
-										) {
-											<div class="invalid-feedback d-block">
-												{{ errors.get('address.flatNr') }}
 											</div>
 										}
 									</div>
@@ -343,31 +244,16 @@
 										<input
 											type="text"
 											placeholder="Podaj kod pocztowy"
-											formControlName="postcode"
+											[formField]="restaurantForm.address.postcode"
 											class="form-control"
 											id="postcode"
-											[class.is-invalid]="
-												(form.submitted && f['postcode'].errors) ||
-												(errors.has('address.postcode') && f['postcode'].pristine)
-											"
+											[class.is-invalid]="postcode.touched() && postcode.invalid()"
 										/>
-										@if (form.submitted && f['postcode'].errors) {
+										@if (postcode.touched() && postcode.invalid()) {
 											<div class="invalid-feedback">
-												@if (f['postcode'].errors['required']) {
-													<div>Kod pocztowy jest wymagany</div>
+												@for (error of postcode.errors(); track $index) {
+													<div>{{ error.message }}</div>
 												}
-												@if (f['postcode'].errors['pattern']) {
-													<div>Kod pocztowy jest nieprawidłowy</div>
-												}
-											</div>
-										}
-										@if (
-											errors.has('address.postcode') &&
-											f['postcode'].valid &&
-											f['postcode'].pristine
-										) {
-											<div class="invalid-feedback d-block">
-												{{ errors.get('address.postcode') }}
 											</div>
 										}
 									</div>
@@ -377,58 +263,48 @@
 							<hr class="mt-0 mb-2 mb-md-4" />
 							<h5 class="fw-light">Godziny otwarcia</h5>
 
-							@if (hours) {
-								<div class="row m-0">
-									@for (hour of hours; track hour.weekDayNr; let i = $index) {
-										<div class="col-md-6 mb-2 mb-md-4">
-											<span class="fw-bolder d-inline-block" [id]="'openingDay' + i"
-												>{{ i + 1 | day }}:</span
-											>
+							<div class="row m-0">
+								@for (hour of restaurantForm.openingHours; track hour; let i = $index) {
+									@let dayErrors = hour().errorSummary();
+									<div class="col-md-6 mb-2 mb-md-4">
+										<span class="fw-bolder d-inline-block" [id]="'openingDay' + i"
+											>{{ i + 1 | day }}:</span
+										>
+										<div
+											class="d-flex justify-content-start align-items-start"
+											role="group"
+											[attr.aria-labelledby]="'openingDay' + i"
+										>
 											<div
-												class="d-flex justify-content-start align-items-start"
+												class="position-relative"
 												role="group"
-												[attr.aria-labelledby]="'openingDay' + i"
+												[attr.aria-label]="(i + 1 | day) + ': otwarcie'"
 											>
-												<div
-													class="position-relative"
-													role="group"
-													[attr.aria-label]="(i + 1 | day) + ': otwarcie'"
-												>
-													<ngb-timepicker
-														[ngModelOptions]="{ standalone: true }"
-														[ngModel]="hour.fromHour"
-														(ngModelChange)="changeHour(i, { fromHour: $event })"
-													/>
-												</div>
-												<div class="mx-2 text-center" style="font-size: 2rem; height: 114px">
-													<div class="d-flex justify-content-center align-items-center h-100">
-														-
-													</div>
-												</div>
-												<div
-													class="position-relative"
-													role="group"
-													[attr.aria-label]="(i + 1 | day) + ': zamknięcie'"
-												>
-													<ngb-timepicker
-														[ngModelOptions]="{ standalone: true }"
-														[ngModel]="hour.toHour"
-														(ngModelChange)="changeHour(i, { toHour: $event })"
-													/>
+												<ngb-timepicker [formField]="hour.fromHour" />
+											</div>
+											<div class="mx-2 text-center" style="font-size: 2rem; height: 114px">
+												<div class="d-flex justify-content-center align-items-center h-100">
+													-
 												</div>
 											</div>
-											@if (hoursWithErrors.has(i)) {
-												<div class="invalid-feedback d-block">
-													{{ errors.get('openingHours[' + i + '].fromHour') }}
-													{{ errors.get('openingHours[' + i + '].toHour') }}
-													{{ errors.get('openingHours[' + i + '].weekDayNr') }}
-													{{ errors.get('openingHours[' + i + '].hourId') }}
-												</div>
-											}
+											<div
+												class="position-relative"
+												role="group"
+												[attr.aria-label]="(i + 1 | day) + ': zamknięcie'"
+											>
+												<ngb-timepicker [formField]="hour.toHour" />
+											</div>
 										</div>
-									}
-								</div>
-							}
+										@if (dayErrors.length > 0) {
+											<div class="invalid-feedback d-block">
+												@for (error of dayErrors; track $index) {
+													{{ error.message }}
+												}
+											</div>
+										}
+									</div>
+								}
+							</div>
 
 							<hr class="mt-0 mb-2 mb-md-4" />
 							<h5 class="fw-light">Stoliki w restauracji</h5>
@@ -484,7 +360,7 @@
 
 							<div class="form-group">
 								<div class="d-flex justify-content-center align-items-center">
-									<button class="btn btn-outline-grey" [disabled]="busy">Zapisz</button>
+									<button type="submit" class="btn btn-outline-grey" [disabled]="busy">Zapisz</button>
 								</div>
 							</div>
 
@@ -496,7 +372,10 @@
 								</div>
 							}
 
-							@if ((form.submitted && form.invalid) || errors.size > 0) {
+							@for (error of restaurantForm().errors(); track error.message) {
+								<div class="invalid-feedback d-block text-center">{{ error.message }}</div>
+							}
+							@if (restaurantForm().touched() && restaurantForm().invalid()) {
 								<div class="invalid-feedback d-block">
 									<div class="d-flex justify-content-center align-items-center">
 										Formularz zawiera błędy

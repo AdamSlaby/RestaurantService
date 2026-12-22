@@ -4,6 +4,7 @@ import { patchState, signalStore, withComputed, withHooks, withMethods, withStat
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { catchError, EMPTY, filter, firstValueFrom, pipe, switchMap, tap } from 'rxjs';
 
+import { Address } from '../../model/address';
 import { Restaurant, RestaurantOpeningHour } from '../../model/restaurant/restaurant';
 import { Table } from '../../model/table';
 import { RestaurantService } from '../../service/restaurant.service';
@@ -14,17 +15,14 @@ import { ErrorUtility } from '../../utility/error-utility';
 /** The id the backend takes for the tables of a restaurant not saved yet. */
 const NEW_RESTAURANT_ID = '-1';
 
-/** What the worker filled in on the restaurant form. */
+/** What the worker filled in on the restaurant form, in the shape of the restaurant the backend takes. */
 export interface RestaurantDraft {
 	email: string;
 	phoneNr: string;
 	deliveryFee: number | null;
 	minimalDeliveryPrice: number | null;
-	city: string;
-	street: string;
-	houseNr: string;
-	flatNr: string;
-	postcode: string;
+	address: Address;
+	openingHours: RestaurantOpeningHour[];
 }
 
 interface RestaurantState {
@@ -63,7 +61,7 @@ export const RestaurantStore = signalStore(
 		saved: false,
 		errors: new Map(),
 	})),
-	withComputed(({ isNew, ownTables, newTables, loading, saving, errors }, session = inject(SessionStore)) => ({
+	withComputed(({ isNew, ownTables, newTables, loading, saving }, session = inject(SessionStore)) => ({
 		/** The restaurant whose data is loaded; null while no single restaurant is chosen. */
 		request: computed(() => session.workerRestaurant()?.id ?? null),
 		restaurantChosen: computed(() => session.chosenRestaurant() !== null),
@@ -72,16 +70,6 @@ export const RestaurantStore = signalStore(
 		tablesOf: computed(() => (isNew() ? NEW_RESTAURANT_ID : session.chosenRestaurant())),
 		/** The save button waits for the restaurant to load and for a save. */
 		busy: computed(() => loading() || saving()),
-		/** The days, counted from 0, whose opening hours the backend rejected. */
-		hoursWithErrors: computed(
-			() =>
-				new Set(
-					[...errors().keys()]
-						.map((key) => /^openingHours\[(\d+)\]/.exec(key)?.[1])
-						.filter((day) => day !== undefined)
-						.map(Number),
-				),
-		),
 	})),
 	withMethods((store, restaurantService = inject(RestaurantService)) => ({
 		_load: rxMethod<string | null>(
@@ -152,22 +140,13 @@ export const RestaurantStore = signalStore(
 	})),
 	withMethods((store, restaurantService = inject(RestaurantService), session = inject(SessionStore)) => ({
 		/** Adds the new restaurant or changes the chosen one; false, with the reasons in `errors`, when it fails. */
-		save(draft: RestaurantDraft, openingHours: RestaurantOpeningHour[]): Promise<boolean> {
+		save(draft: RestaurantDraft): Promise<boolean> {
 			const isNew = store.isNew();
 			const restaurant: Restaurant = {
 				restaurantId: isNew ? null : (store.restaurant()?.restaurantId ?? null),
-				email: draft.email,
-				phoneNr: draft.phoneNr,
+				...draft,
 				deliveryFee: draft.deliveryFee ?? 0,
 				minimalDeliveryPrice: draft.minimalDeliveryPrice ?? 0,
-				address: {
-					city: draft.city,
-					street: draft.street,
-					houseNr: draft.houseNr,
-					flatNr: draft.flatNr,
-					postcode: draft.postcode,
-				},
-				openingHours,
 				tables: store.tables(),
 			};
 			const failed = (error: unknown): boolean => {

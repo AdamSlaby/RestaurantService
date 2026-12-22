@@ -1,19 +1,61 @@
-import { Component, effect, inject, signal, untracked, viewChild } from '@angular/core';
-import { FormBuilder, FormGroupDirective, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { Component, effect, inject, signal, untracked } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { apply, disabled, email, FieldTree, form, FormField, FormRoot, min, required } from '@angular/forms/signals';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faInfo, faMinus, faPenToSquare, faPlus } from '@fortawesome/free-solid-svg-icons';
 import { NgbTimeAdapter, NgbTimepicker } from '@ng-bootstrap/ng-bootstrap';
 
 import { NgbTimeDateAdapter } from '../../adapter/timepicker-adapter';
+import { addressSchema } from '../../forms/address-schema';
+import { requiredMatching } from '../../forms/rules';
+import { serverErrors } from '../../forms/server-errors';
 import { RegexPattern } from '../../model/regex-pattern';
 import { Restaurant, RestaurantOpeningHour } from '../../model/restaurant/restaurant';
 import { DayPipe } from '../../pipe/day.pipe';
-import { RestaurantStore } from './restaurant.store';
+import { RestaurantDraft, RestaurantStore } from './restaurant.store';
 
 /** A new restaurant's seven days, without an id and without times yet. */
 function emptyWeek(): RestaurantOpeningHour[] {
 	return [1, 2, 3, 4, 5, 6, 7].map((day) => ({ hourId: null, weekDayNr: day, fromHour: null, toHour: null }));
+}
+
+/** The form before a restaurant is loaded or started: no days yet. */
+const NO_RESTAURANT: RestaurantDraft = {
+	email: '',
+	phoneNr: '',
+	deliveryFee: null,
+	minimalDeliveryPrice: null,
+	address: { city: '', street: '', houseNr: '', flatNr: '', postcode: '' },
+	openingHours: [],
+};
+
+/** The loaded restaurant as the form holds it. */
+function draftOf(restaurant: Restaurant): RestaurantDraft {
+	return {
+		email: restaurant.email,
+		phoneNr: restaurant.phoneNr,
+		deliveryFee: restaurant.deliveryFee,
+		minimalDeliveryPrice: restaurant.minimalDeliveryPrice,
+		address: restaurant.address,
+		openingHours: restaurant.openingHours,
+	};
+}
+
+/** The backend's names of each day's fields (`openingHours[0].fromHour` …), with the field that shows their messages. */
+function hourFields(field: FieldTree<RestaurantDraft>, days: number): Record<string, FieldTree<unknown>> {
+	const entries = Array.from({ length: days }, (_day, i): [string, FieldTree<unknown>][] => {
+		const day = field.openingHours[i];
+
+		return [
+			[`openingHours[${i}].fromHour`, day.fromHour],
+			[`openingHours[${i}].toHour`, day.toHour],
+			[`openingHours[${i}].weekDayNr`, day],
+			[`openingHours[${i}].hourId`, day],
+		];
+	});
+
+	return Object.fromEntries(entries.flat());
 }
 
 @Component({
@@ -21,56 +63,69 @@ function emptyWeek(): RestaurantOpeningHour[] {
 	templateUrl: './restaurant.component.html',
 	styleUrls: ['./restaurant.component.scss'],
 	providers: [RestaurantStore, { provide: NgbTimeAdapter, useClass: NgbTimeDateAdapter }],
-	imports: [FaIconComponent, ReactiveFormsModule, NgbTimepicker, FormsModule, DayPipe],
+	imports: [FaIconComponent, FormRoot, FormField, NgbTimepicker, FormsModule, DayPipe],
 })
 export class RestaurantComponent {
 	protected readonly store = inject(RestaurantStore);
-	private fb = inject(FormBuilder);
 
-	protected readonly form = viewChild<FormGroupDirective>('form');
 	protected faInfo = faInfo;
 	protected faMinus = faMinus;
 	protected faPlus = faPlus;
 	protected faPenToSquare = faPenToSquare;
 	protected seatsAmount: number | null = null;
-	/** The opening hours on the form, null until the restaurant is loaded or a new one is started. */
-	protected readonly openingHours = signal<RestaurantOpeningHour[] | null>(null);
-	protected restaurantForm = this.fb.group({
-		email: this.fb.nonNullable.control('', [Validators.required, Validators.email]),
-		phoneNr: this.fb.nonNullable.control('', [Validators.required, Validators.pattern(RegexPattern.PHONE)]),
-		deliveryFee: this.fb.control<number | null>(null, [Validators.required, Validators.min(0)]),
-		minimalDeliveryPrice: this.fb.control<number | null>(null, [Validators.required, Validators.min(0)]),
-		city: this.fb.nonNullable.control('', [Validators.required, Validators.pattern(RegexPattern.CITY)]),
-		street: this.fb.nonNullable.control('', [Validators.required, Validators.pattern(RegexPattern.STREET)]),
-		houseNr: this.fb.nonNullable.control('', [Validators.required, Validators.pattern(RegexPattern.HOUSE_NR)]),
-		flatNr: this.fb.nonNullable.control('', [Validators.required, Validators.pattern(RegexPattern.FLAT_NR)]),
-		postcode: this.fb.nonNullable.control('', [Validators.required, Validators.pattern(RegexPattern.POSTCODE)]),
-	});
+
+	private readonly restaurant = signal<RestaurantDraft>(NO_RESTAURANT);
+	protected readonly restaurantForm = form(
+		this.restaurant,
+		(path) => {
+			disabled(path, { when: () => this.store.loading() });
+			required(path.email, { message: 'Email jest wymagany' });
+			email(path.email, { message: 'Email jest nieprawidłowy' });
+			requiredMatching(path.phoneNr, RegexPattern.PHONE, {
+				required: 'Numer telefonu jest wymagany',
+				invalid: 'Numer telefonu jest nieprawidłowy',
+			});
+			required(path.deliveryFee, { message: 'Opłata za dowóz jest wymagana' });
+			min(path.deliveryFee, 0, { message: 'Opłata za dowóz nie może być liczbą ujemną' });
+			required(path.minimalDeliveryPrice, { message: 'Minimalna kwota zakupu online jest wymagana' });
+			min(path.minimalDeliveryPrice, 0, { message: 'Minimalna kwota zakupu online nie może być liczbą ujemną' });
+			apply(path.address, addressSchema);
+		},
+		{
+			submission: {
+				action: async (field) => {
+					const isNew = this.store.isNew();
+
+					if (await this.store.save(field().value())) {
+						field().reset(isNew ? { ...NO_RESTAURANT, openingHours: emptyWeek() } : undefined);
+
+						return undefined;
+					}
+
+					return serverErrors(
+						this.store.errors(),
+						{
+							email: field.email,
+							phoneNr: field.phoneNr,
+							deliveryFee: field.deliveryFee,
+							minimalDeliveryPrice: field.minimalDeliveryPrice,
+							'address.city': field.address.city,
+							'address.street': field.address.street,
+							'address.houseNr': field.address.houseNr,
+							'address.flatNr': field.address.flatNr,
+							'address.postcode': field.address.postcode,
+							...hourFields(field, field().value().openingHours.length),
+						},
+						field,
+					);
+				},
+				onInvalid: (field) => field().errorSummary()[0]?.fieldTree().focusBoundControl(),
+			},
+		},
+	);
 
 	constructor() {
 		this.fillFormWithLoadedRestaurant();
-	}
-
-	protected get f() {
-		return this.restaurantForm.controls;
-	}
-
-	protected async onRestaurantFormSubmit(): Promise<void> {
-		const isNew = this.store.isNew();
-
-		if (await this.store.save(this.restaurantForm.getRawValue(), this.openingHours() ?? [])) {
-			if (isNew) {
-				this.emptyForm();
-			}
-		} else {
-			this.restaurantForm.markAsPristine();
-		}
-	}
-
-	protected changeHour(index: number, change: Partial<RestaurantOpeningHour>): void {
-		this.openingHours.update((hours) =>
-			(hours ?? []).map((hour, position) => (position === index ? { ...hour, ...change } : hour)),
-		);
 	}
 
 	protected removeTable(tableId: number): void {
@@ -85,7 +140,7 @@ export class RestaurantComponent {
 
 	protected addNewRestaurant(): void {
 		this.store.startNew();
-		this.emptyForm();
+		this.restaurantForm().reset({ ...NO_RESTAURANT, openingHours: emptyWeek() });
 	}
 
 	protected editRestaurantData(): void {
@@ -93,34 +148,10 @@ export class RestaurantComponent {
 		this.fill(this.store.restaurant());
 	}
 
-	private emptyForm(): void {
-		const directive = this.form();
-
-		if (directive?.form) {
-			directive.resetForm();
-		}
-
-		this.restaurantForm.reset();
-		this.openingHours.set(emptyWeek());
-	}
-
 	private fill(restaurant: Restaurant | null): void {
-		if (restaurant === null) {
-			return;
+		if (restaurant !== null) {
+			this.restaurantForm().reset(draftOf(restaurant));
 		}
-
-		this.restaurantForm.patchValue({
-			email: restaurant.email,
-			phoneNr: restaurant.phoneNr,
-			deliveryFee: restaurant.deliveryFee,
-			minimalDeliveryPrice: restaurant.minimalDeliveryPrice,
-			city: restaurant.address.city,
-			street: restaurant.address.street,
-			houseNr: restaurant.address.houseNr,
-			flatNr: restaurant.address.flatNr,
-			postcode: restaurant.address.postcode,
-		});
-		this.openingHours.set(restaurant.openingHours);
 	}
 
 	private fillFormWithLoadedRestaurant(): void {
