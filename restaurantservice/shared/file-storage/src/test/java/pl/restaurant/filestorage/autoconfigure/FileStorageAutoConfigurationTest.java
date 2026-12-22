@@ -15,6 +15,7 @@ import pl.restaurant.filestorage.local.LocalFileStorage;
 
 import java.io.InputStream;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.Arrays;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -28,7 +29,8 @@ class FileStorageAutoConfigurationTest {
             "app.file-storage.base-path=../../images/menu/",
             "app.file-storage.max-size=5MB",
             "app.file-storage.allowed-types=image/jpeg,image/png,image/webp",
-            "app.file-storage.public-url-template=https://shop.example.test/menu/image/{key}"
+            "app.file-storage.public-url-template=https://shop.example.test/menu/image/{key}",
+            "app.file-storage.cache-max-age=365d"
     };
 
     @Test
@@ -42,6 +44,7 @@ class FileStorageAutoConfigurationTest {
             assertThat(policy.maxSize()).isEqualTo(DataSize.ofMegabytes(5));
             assertThat(policy.allowedTypes()).containsExactlyInAnyOrder("image/jpeg", "image/png", "image/webp");
             assertThat(policy.publicUrl("abc.jpg")).isEqualTo("https://shop.example.test/menu/image/abc.jpg");
+            assertThat(policy.cacheMaxAge()).isEqualTo(Duration.ofDays(365));
         });
     }
 
@@ -50,6 +53,14 @@ class FileStorageAutoConfigurationTest {
         runner.withPropertyValues(without("app.file-storage.base-path")).run(context -> {
             assertThat(context).hasFailed();
             assertThat(context.getStartupFailure()).rootCause().hasMessageContaining("basePath");
+        });
+    }
+
+    @Test
+    void withoutACacheAgeTheServiceDoesNotStart() {
+        runner.withPropertyValues(without("app.file-storage.cache-max-age")).run(context -> {
+            assertThat(context).hasFailed();
+            assertThat(context.getStartupFailure()).rootCause().hasMessageContaining("cacheMaxAge");
         });
     }
 

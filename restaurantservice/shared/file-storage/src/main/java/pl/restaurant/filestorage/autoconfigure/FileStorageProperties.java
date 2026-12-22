@@ -10,13 +10,15 @@ import org.springframework.validation.annotation.Validated;
 import pl.restaurant.filestorage.FileStoragePolicy;
 
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.Set;
 
 @Validated
 @ConfigurationProperties(prefix = "app.file-storage")
 public record FileStorageProperties(@NotNull Path basePath, @NotNull DataSize maxSize,
                                     @NotEmpty Set<@NotBlank String> allowedTypes,
-                                    @NotBlank @Pattern(regexp = ".*\\{key}.*") String publicUrlTemplate)
+                                    @NotBlank @Pattern(regexp = ".*\\{key}.*") String publicUrlTemplate,
+                                    @NotNull Duration cacheMaxAge)
         implements FileStoragePolicy {
 
     @Override

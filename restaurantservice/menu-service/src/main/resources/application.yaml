@@ -42,6 +42,7 @@ app:
     zone: Europe/Warsaw
   file-storage:
     max-size: 5000000B
+    cache-max-age: 365d
     allowed-types:
       - image/jpeg
       - image/png

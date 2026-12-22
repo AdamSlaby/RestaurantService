@@ -3,6 +3,7 @@ package pl.restaurant.filestorage;
 import org.springframework.util.unit.DataSize;
 
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.Set;
 
 public interface FileStoragePolicy {
@@ -13,4 +14,6 @@ public interface FileStoragePolicy {
     Set<String> allowedTypes();
 
     String publicUrl(String key);
+
+    Duration cacheMaxAge();
 }
