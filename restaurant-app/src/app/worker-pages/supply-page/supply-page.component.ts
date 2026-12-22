@@ -10,6 +10,7 @@ import { FormFieldSelectDirective } from '../../directive/form-field-select.dire
 import { numberOf, textOf } from '../../forms/filters';
 import { serverErrors } from '../../forms/server-errors';
 import { SupplyChange } from '../../model/supply/supply-info';
+import { FieldErrorsComponent } from '../../shared/field-errors/field-errors.component';
 import { SupplyDraft, SupplyPageStore } from './supply-page.store';
 
 const EMPTY_SUPPLY: SupplyDraft = { ingredientName: '', quantity: null, unitId: null };
@@ -22,7 +23,15 @@ type RowDraft = Pick<SupplyChange, 'quantity' | 'unitId'>;
 	templateUrl: './supply-page.component.html',
 	styleUrls: ['./supply-page.component.scss'],
 	providers: [SupplyPageStore],
-	imports: [FormRoot, FormField, FormsModule, FormFieldSelectDirective, FaIconComponent, NgbTooltip],
+	imports: [
+		FieldErrorsComponent,
+		FormRoot,
+		FormField,
+		FormsModule,
+		FormFieldSelectDirective,
+		FaIconComponent,
+		NgbTooltip,
+	],
 })
 export class SupplyPageComponent {
 	protected readonly store = inject(SupplyPageStore);

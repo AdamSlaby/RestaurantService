@@ -199,13 +199,7 @@
 										<option [ngValue]="tableId">Stolik nr {{ tableId }}</option>
 									}
 								</select>
-								@if (table.touched() && table.invalid()) {
-									<div class="invalid-feedback">
-										@for (error of table.errors(); track $index) {
-											<div>{{ error.message }}</div>
-										}
-									</div>
-								}
+								<app-field-errors [state]="table" />
 							</div>
 						</div>
 

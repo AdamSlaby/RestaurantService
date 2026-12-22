@@ -21,6 +21,7 @@ import { Schedule } from '../../model/schedule/schedule';
 import { ScheduleInfo } from '../../model/schedule/schedule-info';
 import { ScheduleUpdate } from '../../model/schedule/schedule-update';
 import { CalendarToggleComponent } from '../../shared/calendar-toggle/calendar-toggle.component';
+import { FieldErrorsComponent } from '../../shared/field-errors/field-errors.component';
 import { DateUtility } from '../../utility/date-utility';
 import { EmployeeScheduleStore } from './employee-schedule.store';
 
@@ -39,7 +40,15 @@ const NO_SHIFT: ShiftDraft = { startShiftDate: null, startShiftTime: null, endSh
 	templateUrl: './employee-schedule.component.html',
 	styleUrls: ['./employee-schedule.component.scss'],
 	providers: [EmployeeScheduleStore],
-	imports: [CalendarToggleComponent, FormRoot, FormField, NgbInputDatepicker, NgbTimepicker, FullCalendarModule],
+	imports: [
+		FieldErrorsComponent,
+		CalendarToggleComponent,
+		FormRoot,
+		FormField,
+		NgbInputDatepicker,
+		NgbTimepicker,
+		FullCalendarModule,
+	],
 })
 export class EmployeeScheduleComponent {
 	protected readonly store = inject(EmployeeScheduleStore);

@@ -60,13 +60,7 @@
 											id="phoneNr"
 											[class.is-invalid]="phoneNr.touched() && phoneNr.invalid()"
 										/>
-										@if (phoneNr.touched() && phoneNr.invalid()) {
-											<div class="invalid-feedback">
-												@for (error of phoneNr.errors(); track $index) {
-													<div>{{ error.message }}</div>
-												}
-											</div>
-										}
+										<app-field-errors [state]="phoneNr" />
 									</div>
 								</div>
 
@@ -81,13 +75,7 @@
 											id="email"
 											[class.is-invalid]="email.touched() && email.invalid()"
 										/>
-										@if (email.touched() && email.invalid()) {
-											<div class="invalid-feedback">
-												@for (error of email.errors(); track $index) {
-													<div>{{ error.message }}</div>
-												}
-											</div>
-										}
+										<app-field-errors [state]="email" />
 									</div>
 								</div>
 							</div>
@@ -110,13 +98,7 @@
 											/>
 											<span class="input-group-text">zł</span>
 										</div>
-										@if (deliveryFee.touched() && deliveryFee.invalid()) {
-											<div class="invalid-feedback d-block">
-												@for (error of deliveryFee.errors(); track $index) {
-													<div>{{ error.message }}</div>
-												}
-											</div>
-										}
+										<app-field-errors [state]="deliveryFee" />
 									</div>
 								</div>
 
@@ -138,13 +120,7 @@
 											/>
 											<span class="input-group-text">zł</span>
 										</div>
-										@if (minimalDeliveryPrice.touched() && minimalDeliveryPrice.invalid()) {
-											<div class="invalid-feedback d-block">
-												@for (error of minimalDeliveryPrice.errors(); track $index) {
-													<div>{{ error.message }}</div>
-												}
-											</div>
-										}
+										<app-field-errors [state]="minimalDeliveryPrice" />
 									</div>
 								</div>
 							</div>
@@ -164,13 +140,7 @@
 											id="city"
 											[class.is-invalid]="city.touched() && city.invalid()"
 										/>
-										@if (city.touched() && city.invalid()) {
-											<div class="invalid-feedback">
-												@for (error of city.errors(); track $index) {
-													<div>{{ error.message }}</div>
-												}
-											</div>
-										}
+										<app-field-errors [state]="city" />
 									</div>
 								</div>
 
@@ -185,13 +155,7 @@
 											id="street"
 											[class.is-invalid]="street.touched() && street.invalid()"
 										/>
-										@if (street.touched() && street.invalid()) {
-											<div class="invalid-feedback">
-												@for (error of street.errors(); track $index) {
-													<div>{{ error.message }}</div>
-												}
-											</div>
-										}
+										<app-field-errors [state]="street" />
 									</div>
 								</div>
 
@@ -206,13 +170,7 @@
 											id="houseNr"
 											[class.is-invalid]="houseNr.touched() && houseNr.invalid()"
 										/>
-										@if (houseNr.touched() && houseNr.invalid()) {
-											<div class="invalid-feedback">
-												@for (error of houseNr.errors(); track $index) {
-													<div>{{ error.message }}</div>
-												}
-											</div>
-										}
+										<app-field-errors [state]="houseNr" />
 									</div>
 								</div>
 
@@ -227,13 +185,7 @@
 											id="flatNr"
 											[class.is-invalid]="flatNr.touched() && flatNr.invalid()"
 										/>
-										@if (flatNr.touched() && flatNr.invalid()) {
-											<div class="invalid-feedback">
-												@for (error of flatNr.errors(); track $index) {
-													<div>{{ error.message }}</div>
-												}
-											</div>
-										}
+										<app-field-errors [state]="flatNr" />
 									</div>
 								</div>
 
@@ -248,13 +200,7 @@
 											id="postcode"
 											[class.is-invalid]="postcode.touched() && postcode.invalid()"
 										/>
-										@if (postcode.touched() && postcode.invalid()) {
-											<div class="invalid-feedback">
-												@for (error of postcode.errors(); track $index) {
-													<div>{{ error.message }}</div>
-												}
-											</div>
-										}
+										<app-field-errors [state]="postcode" />
 									</div>
 								</div>
 							</div>

@@ -22,13 +22,7 @@
 			id="name"
 			[class.is-invalid]="name.touched() && name.invalid()"
 		/>
-		@if (name.touched() && name.invalid()) {
-			<div class="invalid-feedback">
-				@for (error of name.errors(); track $index) {
-					<div>{{ error.message }}</div>
-				}
-			</div>
-		}
+		<app-field-errors [state]="name" />
 	</div>
 	<div class="form-group mb-2 mb-md-4 col-md-6">
 		<label for="surname">Nazwisko</label>
@@ -40,13 +34,7 @@
 			id="surname"
 			[class.is-invalid]="surname.touched() && surname.invalid()"
 		/>
-		@if (surname.touched() && surname.invalid()) {
-			<div class="invalid-feedback">
-				@for (error of surname.errors(); track $index) {
-					<div>{{ error.message }}</div>
-				}
-			</div>
-		}
+		<app-field-errors [state]="surname" />
 	</div>
 	<div class="form-group mb-2 mb-md-4 col-md-6">
 		<label for="email">E-mail</label>
@@ -58,13 +46,7 @@
 			id="email"
 			[class.is-invalid]="email.touched() && email.invalid()"
 		/>
-		@if (email.touched() && email.invalid()) {
-			<div class="invalid-feedback">
-				@for (error of email.errors(); track $index) {
-					<div>{{ error.message }}</div>
-				}
-			</div>
-		}
+		<app-field-errors [state]="email" />
 	</div>
 	<div class="form-group mb-2 mb-md-4 col-md-6">
 		<label for="phoneNumber">Numer telefonu</label>
@@ -76,13 +58,7 @@
 			id="phoneNumber"
 			[class.is-invalid]="phoneNr.touched() && phoneNr.invalid()"
 		/>
-		@if (phoneNr.touched() && phoneNr.invalid()) {
-			<div class="invalid-feedback">
-				@for (error of phoneNr.errors(); track $index) {
-					<div>{{ error.message }}</div>
-				}
-			</div>
-		}
+		<app-field-errors [state]="phoneNr" />
 	</div>
 </div>
 
@@ -103,13 +79,7 @@
 				<option [value]="option">{{ option }}</option>
 			}
 		</select>
-		@if (city.touched() && city.invalid()) {
-			<div class="invalid-feedback">
-				@for (error of city.errors(); track $index) {
-					<div>{{ error.message }}</div>
-				}
-			</div>
-		}
+		<app-field-errors [state]="city" />
 	</div>
 	<div class="form-group mb-2 mb-md-4 col-md-6">
 		<label for="street">Ulica:</label>
@@ -121,13 +91,7 @@
 			id="street"
 			[class.is-invalid]="street.touched() && street.invalid()"
 		/>
-		@if (street.touched() && street.invalid()) {
-			<div class="invalid-feedback">
-				@for (error of street.errors(); track $index) {
-					<div>{{ error.message }}</div>
-				}
-			</div>
-		}
+		<app-field-errors [state]="street" />
 	</div>
 	<div class="form-group mb-2 mb-md-4 col-md-6">
 		<label for="houseNr">Numer domu:</label>
@@ -139,13 +103,7 @@
 			id="houseNr"
 			[class.is-invalid]="houseNr.touched() && houseNr.invalid()"
 		/>
-		@if (houseNr.touched() && houseNr.invalid()) {
-			<div class="invalid-feedback">
-				@for (error of houseNr.errors(); track $index) {
-					<div>{{ error.message }}</div>
-				}
-			</div>
-		}
+		<app-field-errors [state]="houseNr" />
 	</div>
 	<div class="form-group mb-2 mb-md-4 col-md-6">
 		<label for="flatNr">Numer mieszkania:</label>
@@ -157,13 +115,7 @@
 			id="flatNr"
 			[class.is-invalid]="flatNr.touched() && flatNr.invalid()"
 		/>
-		@if (flatNr.touched() && flatNr.invalid()) {
-			<div class="invalid-feedback">
-				@for (error of flatNr.errors(); track $index) {
-					<div>{{ error.message }}</div>
-				}
-			</div>
-		}
+		<app-field-errors [state]="flatNr" />
 	</div>
 	<div class="form-group mb-2 mb-md-4 col-md-6">
 		<label for="postcode">Kod pocztowy:</label>
@@ -175,13 +127,7 @@
 			id="postcode"
 			[class.is-invalid]="postcode.touched() && postcode.invalid()"
 		/>
-		@if (postcode.touched() && postcode.invalid()) {
-			<div class="invalid-feedback">
-				@for (error of postcode.errors(); track $index) {
-					<div>{{ error.message }}</div>
-				}
-			</div>
-		}
+		<app-field-errors [state]="postcode" />
 	</div>
 	<div class="form-group mb-2 mb-md-4 col-md-6">
 		<label for="floor">Piętro (opcjonalne):</label>
@@ -193,12 +139,6 @@
 			id="floor"
 			[class.is-invalid]="floor.touched() && floor.invalid()"
 		/>
-		@if (floor.touched() && floor.invalid()) {
-			<div class="invalid-feedback">
-				@for (error of floor.errors(); track $index) {
-					<div>{{ error.message }}</div>
-				}
-			</div>
-		}
+		<app-field-errors [state]="floor" />
 	</div>
 </div>

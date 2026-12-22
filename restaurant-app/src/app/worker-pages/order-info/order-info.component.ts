@@ -15,6 +15,7 @@ import { OrderInfo } from '../../model/order/order-info';
 import { PaymentMethod } from '../../model/payment-method';
 import { RegexPattern } from '../../model/regex-pattern';
 import { ZonedTimePipe } from '../../pipe/zoned-time.pipe';
+import { FieldErrorsComponent } from '../../shared/field-errors/field-errors.component';
 import { OrderCustomerComponent } from '../order-customer/order-customer.component';
 import { OrderDishesComponent } from '../order-dishes/order-dishes.component';
 import { OnlineOrderDraft, OrderInfoStore, RestaurantOrderDraft, ShownOrder } from './order-info.store';
@@ -61,6 +62,7 @@ function notEmpty(rows: OrderInfo[]): { kind: string; message: string } | undefi
 	templateUrl: './order-info.component.html',
 	providers: [OrderInfoStore],
 	imports: [
+		FieldErrorsComponent,
 		FaIconComponent,
 		FormRoot,
 		FormField,

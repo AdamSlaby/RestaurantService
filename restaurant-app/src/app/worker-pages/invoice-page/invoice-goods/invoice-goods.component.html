@@ -35,13 +35,7 @@
 						}
 					</datalist>
 				</div>
-				@if (good.ingredient().touched() && good.ingredient().invalid()) {
-					<div class="invalid-feedback d-block">
-						@for (error of good.ingredient().errors(); track $index) {
-							<div>{{ error.message }}</div>
-						}
-					</div>
-				}
+				<app-field-errors [state]="good.ingredient()" />
 			</div>
 		</div>
 
@@ -72,20 +66,8 @@
 						}
 					</select>
 				</div>
-				@if (good.quantity().touched() && good.quantity().invalid()) {
-					<div class="invalid-feedback d-block">
-						@for (error of good.quantity().errors(); track $index) {
-							<div>{{ error.message }}</div>
-						}
-					</div>
-				}
-				@if (good.unitId().touched() && good.unitId().invalid()) {
-					<div class="invalid-feedback d-block">
-						@for (error of good.unitId().errors(); track $index) {
-							<div>{{ error.message }}</div>
-						}
-					</div>
-				}
+				<app-field-errors [state]="good.quantity()" />
+				<app-field-errors [state]="good.unitId()" />
 			</div>
 		</div>
 
@@ -104,13 +86,7 @@
 					/>
 					<span class="input-group-text">zł</span>
 				</div>
-				@if (good.unitNetPrice().touched() && good.unitNetPrice().invalid()) {
-					<div class="invalid-feedback d-block">
-						@for (error of good.unitNetPrice().errors(); track $index) {
-							<div>{{ error.message }}</div>
-						}
-					</div>
-				}
+				<app-field-errors [state]="good.unitNetPrice()" />
 			</div>
 		</div>
 
@@ -129,13 +105,7 @@
 					/>
 					<span class="input-group-text">zł</span>
 				</div>
-				@if (good.discount().touched() && good.discount().invalid()) {
-					<div class="invalid-feedback d-block">
-						@for (error of good.discount().errors(); track $index) {
-							<div>{{ error.message }}</div>
-						}
-					</div>
-				}
+				<app-field-errors [state]="good.discount()" />
 			</div>
 		</div>
 
@@ -154,13 +124,7 @@
 					/>
 					<span class="input-group-text">zł</span>
 				</div>
-				@if (good.netPrice().touched() && good.netPrice().invalid()) {
-					<div class="invalid-feedback d-block">
-						@for (error of good.netPrice().errors(); track $index) {
-							<div>{{ error.message }}</div>
-						}
-					</div>
-				}
+				<app-field-errors [state]="good.netPrice()" />
 			</div>
 		</div>
 
@@ -179,13 +143,7 @@
 						<option [ngValue]="type">{{ type }}</option>
 					}
 				</select>
-				@if (good.taxType().touched() && good.taxType().invalid()) {
-					<div class="invalid-feedback d-block">
-						@for (error of good.taxType().errors(); track $index) {
-							<div>{{ error.message }}</div>
-						}
-					</div>
-				}
+				<app-field-errors [state]="good.taxType()" />
 			</div>
 		</div>
 
@@ -204,13 +162,7 @@
 					/>
 					<span class="input-group-text">zł</span>
 				</div>
-				@if (good.taxPrice().touched() && good.taxPrice().invalid()) {
-					<div class="invalid-feedback d-block">
-						@for (error of good.taxPrice().errors(); track $index) {
-							<div>{{ error.message }}</div>
-						}
-					</div>
-				}
+				<app-field-errors [state]="good.taxPrice()" />
 			</div>
 		</div>
 

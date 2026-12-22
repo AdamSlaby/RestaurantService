@@ -11,6 +11,7 @@ import { MailInfo } from '../../model/mail-info';
 import { RegexPattern } from '../../model/regex-pattern';
 import { DayPipe } from '../../pipe/day.pipe';
 import { PhonePipe } from '../../pipe/phone.pipe';
+import { FieldErrorsComponent } from '../../shared/field-errors/field-errors.component';
 import { FooterComponent } from '../common/footer/footer.component';
 import { HeaderComponent } from '../common/header/header.component';
 import { TopicImageComponent } from '../common/topic-image/topic-image.component';
@@ -24,6 +25,7 @@ const EMPTY_MAIL: MailInfo = { name: '', email: '', phoneNumber: '', subject: ''
 	styleUrls: ['./contact.component.scss'],
 	providers: [ContactPageStore],
 	imports: [
+		FieldErrorsComponent,
 		HeaderComponent,
 		TopicImageComponent,
 		FaIconComponent,

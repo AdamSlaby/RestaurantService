@@ -31,13 +31,7 @@
 					id="name"
 					[class.is-invalid]="name.touched() && name.invalid()"
 				/>
-				@if (name.touched() && name.invalid()) {
-					<div class="invalid-feedback">
-						@for (error of name.errors(); track $index) {
-							<div>{{ error.message }}</div>
-						}
-					</div>
-				}
+				<app-field-errors [state]="name" />
 			</div>
 			<div class="form-group mb-4">
 				<label for="surname">Nazwisko</label>
@@ -49,13 +43,7 @@
 					id="surname"
 					[class.is-invalid]="surname.touched() && surname.invalid()"
 				/>
-				@if (surname.touched() && surname.invalid()) {
-					<div class="invalid-feedback">
-						@for (error of surname.errors(); track $index) {
-							<div>{{ error.message }}</div>
-						}
-					</div>
-				}
+				<app-field-errors [state]="surname" />
 			</div>
 			<div class="form-group mb-4">
 				<label for="email">E-mail</label>
@@ -67,13 +55,7 @@
 					id="email"
 					[class.is-invalid]="email.touched() && email.invalid()"
 				/>
-				@if (email.touched() && email.invalid()) {
-					<div class="invalid-feedback">
-						@for (error of email.errors(); track $index) {
-							<div>{{ error.message }}</div>
-						}
-					</div>
-				}
+				<app-field-errors [state]="email" />
 			</div>
 			<div class="form-group mb-4">
 				<label for="phoneNumber">Numer telefonu</label>
@@ -85,13 +67,7 @@
 					id="phoneNumber"
 					[class.is-invalid]="phoneNr.touched() && phoneNr.invalid()"
 				/>
-				@if (phoneNr.touched() && phoneNr.invalid()) {
-					<div class="invalid-feedback">
-						@for (error of phoneNr.errors(); track $index) {
-							<div>{{ error.message }}</div>
-						}
-					</div>
-				}
+				<app-field-errors [state]="phoneNr" />
 			</div>
 			<div class="form-group">
 				<div class="d-grid gap-2">

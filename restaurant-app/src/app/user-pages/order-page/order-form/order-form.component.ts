@@ -11,6 +11,7 @@ import { requiredMatching } from '../../../forms/rules';
 import { serverErrors } from '../../../forms/server-errors';
 import { PaymentMethod } from '../../../model/payment-method';
 import { RegexPattern } from '../../../model/regex-pattern';
+import { FieldErrorsComponent } from '../../../shared/field-errors/field-errors.component';
 import { OrderDraft, OrderFormStore } from './order-form.store';
 
 /** A new order: nothing filled in, PayPal chosen. */
@@ -28,7 +29,7 @@ const EMPTY_ORDER: OrderDraft = {
 	selector: 'app-order-form',
 	templateUrl: './order-form.component.html',
 	providers: [OrderFormStore],
-	imports: [FormRoot, FormField, FaIconComponent, RouterLink],
+	imports: [FieldErrorsComponent, FormRoot, FormField, FaIconComponent, RouterLink],
 })
 export class OrderFormComponent implements AfterViewInit {
 	protected readonly store = inject(OrderFormStore);

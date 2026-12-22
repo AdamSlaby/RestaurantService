@@ -9,6 +9,7 @@ import { faUserGroup, faCalendar, faClock } from '@fortawesome/free-solid-svg-ic
 import { requiredMatching } from '../../../forms/rules';
 import { serverErrors } from '../../../forms/server-errors';
 import { RegexPattern } from '../../../model/regex-pattern';
+import { FieldErrorsComponent } from '../../../shared/field-errors/field-errors.component';
 import { CustomerDraft, CustomerReservationStore } from './customer-reservation.store';
 
 const EMPTY_CUSTOMER: CustomerDraft = { name: '', surname: '', email: '', phoneNr: '' };
@@ -17,7 +18,7 @@ const EMPTY_CUSTOMER: CustomerDraft = { name: '', surname: '', email: '', phoneN
 	selector: 'app-customer-reservation',
 	templateUrl: './customer-reservation.component.html',
 	providers: [CustomerReservationStore],
-	imports: [FaIconComponent, FormRoot, FormField, RouterLink, DatePipe],
+	imports: [FieldErrorsComponent, FaIconComponent, FormRoot, FormField, RouterLink, DatePipe],
 })
 export class CustomerReservationComponent implements AfterViewInit {
 	protected readonly store = inject(CustomerReservationStore);

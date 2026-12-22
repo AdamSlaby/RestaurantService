@@ -13,6 +13,7 @@ import { serverErrors } from '../../forms/server-errors';
 import { RegexPattern } from '../../model/regex-pattern';
 import { Restaurant, RestaurantOpeningHour } from '../../model/restaurant/restaurant';
 import { DayPipe } from '../../pipe/day.pipe';
+import { FieldErrorsComponent } from '../../shared/field-errors/field-errors.component';
 import { RestaurantDraft, RestaurantStore } from './restaurant.store';
 
 /** A new restaurant's seven days, without an id and without times yet. */
@@ -63,7 +64,7 @@ function hourFields(field: FieldTree<RestaurantDraft>, days: number): Record<str
 	templateUrl: './restaurant.component.html',
 	styleUrls: ['./restaurant.component.scss'],
 	providers: [RestaurantStore, { provide: NgbTimeAdapter, useClass: NgbTimeDateAdapter }],
-	imports: [FaIconComponent, FormRoot, FormField, NgbTimepicker, DayPipe],
+	imports: [FieldErrorsComponent, FaIconComponent, FormRoot, FormField, NgbTimepicker, DayPipe],
 })
 export class RestaurantComponent {
 	protected readonly store = inject(RestaurantStore);

@@ -137,13 +137,7 @@
 					id="ingredientName"
 					[formField]="supplyForm.ingredientName"
 				/>
-				@if (ingredientName.touched() && ingredientName.invalid()) {
-					<div class="invalid-feedback d-block">
-						@for (error of ingredientName.errors(); track $index) {
-							<div>{{ error.message }}</div>
-						}
-					</div>
-				}
+				<app-field-errors [state]="ingredientName" />
 			</div>
 
 			<div class="form-group mb-3">
@@ -169,20 +163,8 @@
 						}
 					</select>
 				</div>
-				@if (quantity.touched() && quantity.invalid()) {
-					<div class="invalid-feedback d-block">
-						@for (error of quantity.errors(); track $index) {
-							<div>{{ error.message }}</div>
-						}
-					</div>
-				}
-				@if (unit.touched() && unit.invalid()) {
-					<div class="invalid-feedback d-block">
-						@for (error of unit.errors(); track $index) {
-							<div>{{ error.message }}</div>
-						}
-					</div>
-				}
+				<app-field-errors [state]="quantity" />
+				<app-field-errors [state]="unit" />
 			</div>
 
 			<div class="form-group">

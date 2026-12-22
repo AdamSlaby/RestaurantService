@@ -8,6 +8,7 @@ import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 
 import { numberOf, textOf } from '../../forms/filters';
 import { OrderInfo } from '../../model/order/order-info';
+import { FieldErrorsComponent } from '../../shared/field-errors/field-errors.component';
 import { dishCheckOf, OrderInfoStore } from '../order-info/order-info.store';
 
 /** An order's dishes, kept in the parent form's `orders` field, with the row that adds a dish after a stock check. */
@@ -16,7 +17,7 @@ import { dishCheckOf, OrderInfoStore } from '../order-info/order-info.store';
 	templateUrl: './order-dishes.component.html',
 	styleUrls: ['./order-dishes.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [FaIconComponent, NgbTooltip, CurrencyPipe],
+	imports: [FieldErrorsComponent, FaIconComponent, NgbTooltip, CurrencyPipe],
 })
 export class OrderDishesComponent {
 	protected readonly store = inject(OrderInfoStore);

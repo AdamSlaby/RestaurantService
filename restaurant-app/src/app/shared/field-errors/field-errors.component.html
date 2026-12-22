@@ -1,0 +1,8 @@
+@let field = state();
+@if (field.touched() && field.invalid()) {
+	<div class="invalid-feedback d-block">
+		@for (error of field.errors(); track $index) {
+			<div>{{ error.message }}</div>
+		}
+	</div>
+}

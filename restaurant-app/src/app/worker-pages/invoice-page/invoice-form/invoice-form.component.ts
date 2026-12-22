@@ -23,6 +23,7 @@ import { GoodView } from '../../../model/invoice/good-view';
 import { InvoiceView } from '../../../model/invoice/invoice-view';
 import { RegexPattern } from '../../../model/regex-pattern';
 import { CalendarToggleComponent } from '../../../shared/calendar-toggle/calendar-toggle.component';
+import { FieldErrorsComponent } from '../../../shared/field-errors/field-errors.component';
 import { InvoiceGoodsComponent } from '../invoice-goods/invoice-goods.component';
 import { InvoicePartyComponent } from '../invoice-party/invoice-party.component';
 import { GoodDraft, InvoiceDraft, InvoiceFormStore, InvoiceParty } from './invoice-form.store';
@@ -120,6 +121,7 @@ function goodFields(field: FieldTree<InvoiceDraft>, count: number): Record<strin
 	templateUrl: './invoice-form.component.html',
 	providers: [InvoiceFormStore, { provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }],
 	imports: [
+		FieldErrorsComponent,
 		CalendarToggleComponent,
 		FaIconComponent,
 		FormRoot,

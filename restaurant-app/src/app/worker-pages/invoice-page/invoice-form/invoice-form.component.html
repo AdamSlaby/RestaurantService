@@ -46,13 +46,7 @@
 									id="nr"
 									[class.is-invalid]="nr.touched() && nr.invalid()"
 								/>
-								@if (nr.touched() && nr.invalid()) {
-									<div class="invalid-feedback">
-										@for (error of nr.errors(); track $index) {
-											<div>{{ error.message }}</div>
-										}
-									</div>
-								}
+								<app-field-errors [state]="nr" />
 							</div>
 						</div>
 
@@ -89,13 +83,7 @@
 										aria-label="Wybierz datę wystawienia faktury"
 									></button>
 								</div>
-								@if (date.touched() && date.invalid()) {
-									<div class="invalid-feedback d-block">
-										@for (error of date.errors(); track $index) {
-											<div>{{ error.message }}</div>
-										}
-									</div>
-								}
+								<app-field-errors [state]="date" />
 							</div>
 						</div>
 
@@ -120,13 +108,7 @@
 										aria-label="Wybierz datę realizacji faktury"
 									></button>
 								</div>
-								@if (completionDate.touched() && completionDate.invalid()) {
-									<div class="invalid-feedback d-block">
-										@for (error of completionDate.errors(); track $index) {
-											<div>{{ error.message }}</div>
-										}
-									</div>
-								}
+								<app-field-errors [state]="completionDate" />
 							</div>
 						</div>
 
@@ -141,13 +123,7 @@
 									id="price"
 									[class.is-invalid]="price.touched() && price.invalid()"
 								/>
-								@if (price.touched() && price.invalid()) {
-									<div class="invalid-feedback">
-										@for (error of price.errors(); track $index) {
-											<div>{{ error.message }}</div>
-										}
-									</div>
-								}
+								<app-field-errors [state]="price" />
 							</div>
 						</div>
 					</div>

@@ -47,13 +47,7 @@
 			}
 		</tbody>
 	</table>
-	@if (list.touched() && list.invalid()) {
-		<div class="invalid-feedback d-block">
-			@for (error of list.errors(); track $index) {
-				<div>{{ error.message }}</div>
-			}
-		</div>
-	}
+	<app-field-errors [state]="list" />
 
 	@if (addable()) {
 		<div class="form-group mb-2 mb-md-4">

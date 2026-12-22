@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { notBlank, notLongerThan } from '../../forms/rules';
 import { serverErrors } from '../../forms/server-errors';
 import { Credentials } from '../../model/credentials';
+import { FieldErrorsComponent } from '../../shared/field-errors/field-errors.component';
 import { FooterComponent } from '../../user-pages/common/footer/footer.component';
 import { HeaderComponent } from '../../user-pages/common/header/header.component';
 import { LoginPageStore } from './login-page.store';
@@ -14,7 +15,7 @@ import { LoginPageStore } from './login-page.store';
 	templateUrl: './login-page.component.html',
 	styleUrls: ['./login-page.component.scss'],
 	providers: [LoginPageStore],
-	imports: [HeaderComponent, FormRoot, FormField, FooterComponent],
+	imports: [FieldErrorsComponent, HeaderComponent, FormRoot, FormField, FooterComponent],
 })
 export class LoginPageComponent {
 	protected readonly store = inject(LoginPageStore);

@@ -13,6 +13,7 @@ import { IngredientInfo } from '../../model/meal/ingredient-info';
 import { MealInfo } from '../../model/meal/meal-info';
 import { Type } from '../../model/meal/type';
 import { Unit } from '../../model/meal/unit';
+import { FieldErrorsComponent } from '../../shared/field-errors/field-errors.component';
 import { MealFormStore } from './meal-form.store';
 
 /** An ingredient as the dialog edits it: a new one has the id -1 until the save finds it by its name. */
@@ -59,7 +60,7 @@ function ingredientFields(field: FieldTree<MealDraftForm>, count: number): Recor
 	templateUrl: './meal-form.component.html',
 	styleUrls: ['./meal-form.component.scss'],
 	providers: [MealFormStore],
-	imports: [FormRoot, FormField, FormsModule, FormFieldSelectDirective, FaIconComponent],
+	imports: [FieldErrorsComponent, FormRoot, FormField, FormsModule, FormFieldSelectDirective, FaIconComponent],
 })
 export class MealFormComponent implements OnInit {
 	protected readonly store = inject(MealFormStore);

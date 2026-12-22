@@ -10,6 +10,7 @@ import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { FormFieldSelectDirective } from '../../../directive/form-field-select.directive';
 import { TaxType } from '../../../model/invoice/tax-type';
 import { Unit } from '../../../model/meal/unit';
+import { FieldErrorsComponent } from '../../../shared/field-errors/field-errors.component';
 import { GoodDraft } from '../invoice-form/invoice-form.store';
 
 const TAX_RATES: Record<string, number> = { A: 0.23, B: 0.08, C: 0.05, D: 0, E: 0 };
@@ -41,7 +42,15 @@ interface TaxBasis {
 	templateUrl: './invoice-goods.component.html',
 	styleUrls: ['./invoice-goods.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	imports: [FaIconComponent, FormField, FormsModule, FormFieldSelectDirective, NgbTooltip, KeyValuePipe],
+	imports: [
+		FieldErrorsComponent,
+		FaIconComponent,
+		FormField,
+		FormsModule,
+		FormFieldSelectDirective,
+		NgbTooltip,
+		KeyValuePipe,
+	],
 })
 export class InvoiceGoodsComponent {
 	public readonly goods = input.required<FieldTree<GoodDraft[]>>();

@@ -35,13 +35,7 @@
 						aria-label="Wybierz datę rozpoczęcia"
 					></button>
 				</div>
-				@if (startShiftDate.touched() && startShiftDate.invalid()) {
-					<div class="invalid-feedback d-block">
-						@for (error of startShiftDate.errors(); track $index) {
-							<div>{{ error.message }}</div>
-						}
-					</div>
-				}
+				<app-field-errors [state]="startShiftDate" />
 			</div>
 
 			<div class="form-group mb-3">
@@ -54,13 +48,7 @@
 				>
 					<ngb-timepicker [formField]="scheduleForm.startShiftTime" />
 				</div>
-				@if (startShiftTime.touched() && startShiftTime.invalid()) {
-					<div class="invalid-feedback d-block">
-						@for (error of startShiftTime.errors(); track $index) {
-							<div>{{ error.message }}</div>
-						}
-					</div>
-				}
+				<app-field-errors [state]="startShiftTime" />
 			</div>
 
 			<div class="form-group mb-3">
@@ -73,13 +61,7 @@
 				>
 					<ngb-timepicker [formField]="scheduleForm.endShiftTime" />
 				</div>
-				@if (endShiftTime.touched() && endShiftTime.invalid()) {
-					<div class="invalid-feedback d-block">
-						@for (error of endShiftTime.errors(); track $index) {
-							<div>{{ error.message }}</div>
-						}
-					</div>
-				}
+				<app-field-errors [state]="endShiftTime" />
 			</div>
 
 			<div class="form-group">

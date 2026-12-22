@@ -19,13 +19,7 @@
 								id="username"
 								[class.is-invalid]="username.touched() && username.invalid()"
 							/>
-							@if (username.touched() && username.invalid()) {
-								<div class="invalid-feedback">
-									@for (error of username.errors(); track $index) {
-										<div>{{ error.message }}</div>
-									}
-								</div>
-							}
+							<app-field-errors [state]="username" />
 						</div>
 						<div class="form-group mb-4">
 							<input
@@ -36,13 +30,7 @@
 								id="password"
 								[class.is-invalid]="password.touched() && password.invalid()"
 							/>
-							@if (password.touched() && password.invalid()) {
-								<div class="invalid-feedback">
-									@for (error of password.errors(); track $index) {
-										<div>{{ error.message }}</div>
-									}
-								</div>
-							}
+							<app-field-errors [state]="password" />
 						</div>
 						<div class="form-group">
 							<div class="d-grid gap-2">

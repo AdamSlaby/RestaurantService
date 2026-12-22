@@ -6,6 +6,7 @@ import { faXmark, faNewspaper } from '@fortawesome/free-solid-svg-icons';
 
 import { notLongerThan } from '../../forms/rules';
 import { serverErrors } from '../../forms/server-errors';
+import { FieldErrorsComponent } from '../../shared/field-errors/field-errors.component';
 import { NewsFormStore } from './news-form.store';
 
 /** What the form edits; the picture is a file, kept next to the form, since a form model holds plain values only. */
@@ -26,7 +27,7 @@ function withoutImage(errors: ReadonlyMap<string, string>): Map<string, string> 
 	templateUrl: './news-form.component.html',
 	styleUrls: ['./news-form.component.scss'],
 	providers: [NewsFormStore],
-	imports: [FaIconComponent, FormRoot, FormField],
+	imports: [FieldErrorsComponent, FaIconComponent, FormRoot, FormField],
 })
 export class NewsFormComponent {
 	protected readonly store = inject(NewsFormStore);

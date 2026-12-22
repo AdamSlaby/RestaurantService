@@ -61,13 +61,7 @@
 							id="name"
 							[class.is-invalid]="name.touched() && name.invalid()"
 						/>
-						@if (name.touched() && name.invalid()) {
-							<div class="invalid-feedback">
-								@for (error of name.errors(); track $index) {
-									<div>{{ error.message }}</div>
-								}
-							</div>
-						}
+						<app-field-errors [state]="name" />
 					</div>
 					<div class="form-group mb-4">
 						<label for="email">E-mail</label>
@@ -79,13 +73,7 @@
 							id="email"
 							[class.is-invalid]="email.touched() && email.invalid()"
 						/>
-						@if (email.touched() && email.invalid()) {
-							<div class="invalid-feedback">
-								@for (error of email.errors(); track $index) {
-									<div>{{ error.message }}</div>
-								}
-							</div>
-						}
+						<app-field-errors [state]="email" />
 					</div>
 					<div class="form-group mb-4">
 						<label for="phoneNumber">Numer telefonu</label>
@@ -97,13 +85,7 @@
 							id="phoneNumber"
 							[class.is-invalid]="phoneNumber.touched() && phoneNumber.invalid()"
 						/>
-						@if (phoneNumber.touched() && phoneNumber.invalid()) {
-							<div class="invalid-feedback">
-								@for (error of phoneNumber.errors(); track $index) {
-									<div>{{ error.message }}</div>
-								}
-							</div>
-						}
+						<app-field-errors [state]="phoneNumber" />
 					</div>
 					<div class="form-group mb-4">
 						<label for="subject">Temat</label>
@@ -115,13 +97,7 @@
 							id="subject"
 							[class.is-invalid]="subject.touched() && subject.invalid()"
 						/>
-						@if (subject.touched() && subject.invalid()) {
-							<div class="invalid-feedback">
-								@for (error of subject.errors(); track $index) {
-									<div>{{ error.message }}</div>
-								}
-							</div>
-						}
+						<app-field-errors [state]="subject" />
 					</div>
 					<div class="form-group mb-4">
 						<label for="content">Treść</label>
@@ -134,13 +110,7 @@
 							id="content"
 							[class.is-invalid]="content.touched() && content.invalid()"
 						></textarea>
-						@if (content.touched() && content.invalid()) {
-							<div class="invalid-feedback">
-								@for (error of content.errors(); track $index) {
-									<div>{{ error.message }}</div>
-								}
-							</div>
-						}
+						<app-field-errors [state]="content" />
 					</div>
 
 					<div class="form-group">

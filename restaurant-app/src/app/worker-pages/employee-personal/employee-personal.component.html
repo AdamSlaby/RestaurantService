@@ -22,13 +22,7 @@
 				id="personId"
 				[class.is-invalid]="pesel.touched() && pesel.invalid()"
 			/>
-			@if (pesel.touched() && pesel.invalid()) {
-				<div class="invalid-feedback">
-					@for (error of pesel.errors(); track $index) {
-						<div>{{ error.message }}</div>
-					}
-				</div>
-			}
+			<app-field-errors [state]="pesel" />
 		</div>
 	</div>
 	<div class="col-md-4 mb-2 mb-md-4">
@@ -42,13 +36,7 @@
 				id="firstName"
 				[class.is-invalid]="name.touched() && name.invalid()"
 			/>
-			@if (name.touched() && name.invalid()) {
-				<div class="invalid-feedback">
-					@for (error of name.errors(); track $index) {
-						<div>{{ error.message }}</div>
-					}
-				</div>
-			}
+			<app-field-errors [state]="name" />
 		</div>
 	</div>
 	<div class="col-md-4 mb-2 mb-md-4">
@@ -62,13 +50,7 @@
 				id="surname"
 				[class.is-invalid]="surname.touched() && surname.invalid()"
 			/>
-			@if (surname.touched() && surname.invalid()) {
-				<div class="invalid-feedback">
-					@for (error of surname.errors(); track $index) {
-						<div>{{ error.message }}</div>
-					}
-				</div>
-			}
+			<app-field-errors [state]="surname" />
 		</div>
 	</div>
 	<div class="col-md-4 mb-2 mb-md-4">
@@ -82,13 +64,7 @@
 				id="phoneNr"
 				[class.is-invalid]="phoneNr.touched() && phoneNr.invalid()"
 			/>
-			@if (phoneNr.touched() && phoneNr.invalid()) {
-				<div class="invalid-feedback">
-					@for (error of phoneNr.errors(); track $index) {
-						<div>{{ error.message }}</div>
-					}
-				</div>
-			}
+			<app-field-errors [state]="phoneNr" />
 		</div>
 	</div>
 	<div class="col-md-4 mb-2 mb-md-4">
@@ -102,13 +78,7 @@
 				id="accountNr"
 				[class.is-invalid]="accountNr.touched() && accountNr.invalid()"
 			/>
-			@if (accountNr.touched() && accountNr.invalid()) {
-				<div class="invalid-feedback">
-					@for (error of accountNr.errors(); track $index) {
-						<div>{{ error.message }}</div>
-					}
-				</div>
-			}
+			<app-field-errors [state]="accountNr" />
 		</div>
 	</div>
 </div>
@@ -126,13 +96,7 @@
 				id="city"
 				[class.is-invalid]="city.touched() && city.invalid()"
 			/>
-			@if (city.touched() && city.invalid()) {
-				<div class="invalid-feedback">
-					@for (error of city.errors(); track $index) {
-						<div>{{ error.message }}</div>
-					}
-				</div>
-			}
+			<app-field-errors [state]="city" />
 		</div>
 	</div>
 	<div class="col-md-4 mb-2 mb-md-4">
@@ -146,13 +110,7 @@
 				id="street"
 				[class.is-invalid]="street.touched() && street.invalid()"
 			/>
-			@if (street.touched() && street.invalid()) {
-				<div class="invalid-feedback">
-					@for (error of street.errors(); track $index) {
-						<div>{{ error.message }}</div>
-					}
-				</div>
-			}
+			<app-field-errors [state]="street" />
 		</div>
 	</div>
 	<div class="col-md-4 mb-2 mb-md-4">
@@ -166,13 +124,7 @@
 				id="houseNr"
 				[class.is-invalid]="houseNr.touched() && houseNr.invalid()"
 			/>
-			@if (houseNr.touched() && houseNr.invalid()) {
-				<div class="invalid-feedback">
-					@for (error of houseNr.errors(); track $index) {
-						<div>{{ error.message }}</div>
-					}
-				</div>
-			}
+			<app-field-errors [state]="houseNr" />
 		</div>
 	</div>
 	<div class="col-md-4 mb-2 mb-md-4">
@@ -186,13 +138,7 @@
 				id="flatNr"
 				[class.is-invalid]="flatNr.touched() && flatNr.invalid()"
 			/>
-			@if (flatNr.touched() && flatNr.invalid()) {
-				<div class="invalid-feedback">
-					@for (error of flatNr.errors(); track $index) {
-						<div>{{ error.message }}</div>
-					}
-				</div>
-			}
+			<app-field-errors [state]="flatNr" />
 		</div>
 	</div>
 	<div class="col-md-4 mb-2 mb-md-4">
@@ -206,13 +152,7 @@
 				id="postcode"
 				[class.is-invalid]="postcode.touched() && postcode.invalid()"
 			/>
-			@if (postcode.touched() && postcode.invalid()) {
-				<div class="invalid-feedback">
-					@for (error of postcode.errors(); track $index) {
-						<div>{{ error.message }}</div>
-					}
-				</div>
-			}
+			<app-field-errors [state]="postcode" />
 		</div>
 	</div>
 </div>
