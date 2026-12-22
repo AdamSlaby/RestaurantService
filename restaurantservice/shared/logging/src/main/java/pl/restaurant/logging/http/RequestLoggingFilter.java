@@ -68,6 +68,7 @@ public class RequestLoggingFilter extends OncePerRequestFilter implements Ordere
                 .field("durationMs", durationMs)
                 .field("exception", type)
                 .field("exceptionAt", site)
+                .field("userId", request.getAttribute(UserIdInterceptor.USER_ID))
                 .payload("request", (String) request.getAttribute(PayloadCapturingAdvice.REQUEST_PAYLOAD))
                 .payload("response", (String) request.getAttribute(PayloadCapturingAdvice.RESPONSE_PAYLOAD));
         if (serverError) {

@@ -1,6 +1,12 @@
 package pl.restaurant.logging.boundary;
 
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
+import io.micrometer.tracing.Span;
+import io.micrometer.tracing.Tracer;
 import org.junit.jupiter.api.Test;
+import org.slf4j.LoggerFactory;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.core.MessageProperties;
@@ -36,6 +42,9 @@ class RabbitLoggingTest {
     @Autowired
     private RabbitTemplate rabbitTemplate;
 
+    @Autowired
+    private Tracer tracer;
+
     @Test
     void aFailingListenerIsLoggedOnceWithTheListenersExceptionItsThrowSiteAndAMaskedPayload(CapturedOutput output)
             throws InterruptedException {
@@ -61,6 +70,33 @@ class RabbitLoggingTest {
         assertThat(output).contains("Message from " + GUEST_QUEUE + " handled in ")
                 .contains("payload {\"name\":\"Jan\",\"email\":\"***\"}")
                 .doesNotContain("jan@example.com");
+    }
+
+    @Test
+    void theListenersLogLineContinuesTheTraceOfTheSender() throws InterruptedException {
+        Logger logger = (Logger) LoggerFactory.getLogger("pl.restaurant.logging.rabbit");
+        ListAppender<ILoggingEvent> events = new ListAppender<>();
+        events.start();
+        logger.addAppender(events);
+        Span span = tracer.nextSpan().name("send").start();
+        Tracer.SpanInScope scope = tracer.withSpan(span);
+        try {
+            rabbitTemplate.convertAndSend(GUEST_QUEUE, new Guest("Anna", "anna@example.com"));
+        } finally {
+            scope.close();
+            span.end();
+        }
+
+        ILoggingEvent handled = null;
+        for (int i = 0; i < 200 && handled == null; i++) {
+            handled = events.list.stream().filter(event -> event.getFormattedMessage().contains("payload {\"name\":\"Anna\""))
+                    .findFirst().orElse(null);
+            Thread.sleep(50);
+        }
+        logger.detachAppender(events);
+
+        assertThat(handled).isNotNull();
+        assertThat(handled.getMDCPropertyMap()).containsEntry("traceId", span.context().traceId());
     }
 
     private static void waitFor(CapturedOutput output, String text) throws InterruptedException {

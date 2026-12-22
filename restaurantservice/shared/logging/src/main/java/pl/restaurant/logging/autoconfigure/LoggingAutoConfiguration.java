@@ -13,6 +13,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import pl.restaurant.logging.ClientLoggingPolicy;
 import pl.restaurant.logging.PayloadLoggingPolicy;
 import pl.restaurant.logging.ThrowSite;
@@ -21,6 +23,7 @@ import pl.restaurant.logging.client.PayloadLoggingRestClientCustomizer;
 import pl.restaurant.logging.feign.PayloadFeignLogger;
 import pl.restaurant.logging.http.PayloadCapturingAdvice;
 import pl.restaurant.logging.http.RequestLoggingFilter;
+import pl.restaurant.logging.http.UserIdInterceptor;
 import pl.restaurant.logging.masking.PayloadMasker;
 import pl.restaurant.logging.rabbit.LoggingContainerCustomizer;
 import pl.restaurant.logging.rabbit.MessageConverterMaskingPostProcessor;
@@ -58,6 +61,27 @@ public class LoggingAutoConfiguration {
         @ConditionalOnMissingBean
         PayloadCapturingAdvice payloadCapturingAdvice(PayloadMasker masker, PayloadLoggingPolicy policy) {
             return new PayloadCapturingAdvice(masker, policy);
+        }
+    }
+
+    @Configuration(proxyBeanMethods = false)
+    @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
+    @ConditionalOnClass(name = {"org.springframework.web.servlet.DispatcherServlet",
+            "org.springframework.security.core.context.SecurityContextHolder"})
+    static class UserIdLogging {
+        @Bean
+        UserIdInterceptor userIdInterceptor() {
+            return new UserIdInterceptor();
+        }
+
+        @Bean
+        WebMvcConfigurer userIdInterceptorRegistration(UserIdInterceptor interceptor) {
+            return new WebMvcConfigurer() {
+                @Override
+                public void addInterceptors(InterceptorRegistry registry) {
+                    registry.addInterceptor(interceptor);
+                }
+            };
         }
     }
 
