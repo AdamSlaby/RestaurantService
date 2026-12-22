@@ -38,6 +38,9 @@ eureka:
       defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
 
 app:
+  paging:
+    customer-page-size: 5
+    staff-page-size: 10
   keycloak:
     client-id: news-service
   time:

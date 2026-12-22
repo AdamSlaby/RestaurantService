@@ -35,22 +35,21 @@ import java.util.List;
 
 @Service
 public class NewsServiceImpl implements NewsService {
-    private static final int CLIENT_PAGE_AMOUNT = 5;
-    private static final int USER_PAGE_AMOUNT = 10;
-
     private final NewsRepo newsRepo;
     private final EmployeeServiceClient serviceClient;
     private final ImageStore imageStore;
     private final FileStoragePolicy fileStoragePolicy;
     private final BusinessTime businessTime;
+    private final PagingPolicy pagingPolicy;
 
     public NewsServiceImpl(NewsRepo newsRepo, EmployeeServiceClient serviceClient, ImageStore imageStore,
-                           FileStoragePolicy fileStoragePolicy, BusinessTime businessTime) {
+                           FileStoragePolicy fileStoragePolicy, BusinessTime businessTime, PagingPolicy pagingPolicy) {
         this.newsRepo = newsRepo;
         this.serviceClient = serviceClient;
         this.imageStore = imageStore;
         this.fileStoragePolicy = fileStoragePolicy;
         this.businessTime = businessTime;
+        this.pagingPolicy = pagingPolicy;
     }
 
     @Override
@@ -60,7 +59,7 @@ public class NewsServiceImpl implements NewsService {
 
     @Override
     public List<NewsInfo> getNews(Integer pageNr) {
-        Pageable pageable = PageRequest.of(pageNr, CLIENT_PAGE_AMOUNT,
+        Pageable pageable = PageRequest.of(pageNr, pagingPolicy.customerPageSize(),
                 Sort.by(Sort.Direction.DESC, "publishedDate"));
         List<NewsInfo> content = newsRepo.findAll(pageable).map(this::toNewsInfo).getContent();
         content.forEach(el -> {
@@ -136,17 +135,17 @@ public class NewsServiceImpl implements NewsService {
 
     private Pageable mapSortEventToPageable(NewsFilters filters) {
         if (filters.getSortEvent() == null) {
-            return PageRequest.of(filters.getPageNr(), USER_PAGE_AMOUNT);
+            return PageRequest.of(filters.getPageNr(), pagingPolicy.staffPageSize());
         } else {
             try {
                 String column = filters.getSortEvent().getColumn();
                 NewsEntity.class.getDeclaredField(column);
                 if (filters.getSortEvent().getDirection().equals(SortDirection.ASC))
-                    return PageRequest.of(filters.getPageNr(), USER_PAGE_AMOUNT, Sort.by(Sort.Direction.ASC, column));
+                    return PageRequest.of(filters.getPageNr(), pagingPolicy.staffPageSize(), Sort.by(Sort.Direction.ASC, column));
                 else if (filters.getSortEvent().getDirection().equals(SortDirection.DESC)) {
-                    return PageRequest.of(filters.getPageNr(), USER_PAGE_AMOUNT, Sort.by(Sort.Direction.DESC, column));
+                    return PageRequest.of(filters.getPageNr(), pagingPolicy.staffPageSize(), Sort.by(Sort.Direction.DESC, column));
                 } else
-                    return PageRequest.of(filters.getPageNr(), USER_PAGE_AMOUNT, Sort.by(column));
+                    return PageRequest.of(filters.getPageNr(), pagingPolicy.staffPageSize(), Sort.by(column));
             } catch (NoSuchFieldException e) {
                 throw new ColumnNotFoundException();
             }
