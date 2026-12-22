@@ -13,6 +13,7 @@ import { Type } from '../../model/meal/type';
 import { Season } from '../../model/season';
 import { SortDirection } from '../../model/sort-direction';
 import { SortEvent } from '../../model/sort-event';
+import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
 import { SortableHeaderComponent } from '../../shared/sortable-header/sortable-header.component';
 import { MealFormComponent } from '../meal-form/meal-form.component';
 import { SeasonMenuComponent } from '../season-menu/season-menu.component';
@@ -31,6 +32,7 @@ const NO_FILTERS: MealFilterDraft = { mealName: '', typeId: null };
 	templateUrl: './menu-page.component.html',
 	providers: [MenuPageStore],
 	imports: [
+		ConfirmDialogComponent,
 		FormField,
 		FormsModule,
 		FormFieldSelectDirective,

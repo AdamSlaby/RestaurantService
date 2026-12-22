@@ -1,0 +1,13 @@
+<div class="modal-header">
+	<h4 class="modal-title" id="modal-basic-title">{{ question() }}</h4>
+	<button type="button" class="btn-close" aria-label="Zamknij" (click)="dismissed.emit()"></button>
+</div>
+<div class="modal-body">
+	<div class="d-flex justify-content-center align-items-center">
+		<button type="button" class="btn btn-outline-success me-4" (click)="confirmed.emit()">Tak</button>
+		<button type="button" class="btn btn-outline-danger" (click)="cancelled.emit()">Anuluj</button>
+	</div>
+	@if (error()) {
+		<div class="invalid-feedback d-block text-center mt-3" role="alert">{{ error() }}</div>
+	}
+</div>

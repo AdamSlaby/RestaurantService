@@ -154,19 +154,11 @@
 </div>
 
 <ng-template #dismissEmployeeForm let-modal>
-	<div class="modal-header">
-		<h4 class="modal-title" id="modal-basic-title">
-			Czy zwolnić pracownika o identyfikatorze {{ selectedEmployeeId }}?
-		</h4>
-		<button type="button" class="btn-close" aria-label="Zamknij" (click)="modal.dismiss()"></button>
-	</div>
-	<div class="modal-body">
-		<div class="d-flex justify-content-center align-items-center">
-			<button type="button" class="btn btn-outline-success me-4" (click)="dismissEmployee(modal)">Tak</button>
-			<button type="button" class="btn btn-outline-danger" (click)="modal.close()">Anuluj</button>
-		</div>
-		@if (dismissError) {
-			<div class="invalid-feedback d-block text-center mt-3" role="alert">{{ dismissError }}</div>
-		}
-	</div>
+	<app-confirm-dialog
+		[question]="'Czy zwolnić pracownika o identyfikatorze ' + (selectedEmployeeId ?? '') + '?'"
+		[error]="dismissError"
+		(confirmed)="dismissEmployee(modal)"
+		(cancelled)="modal.close()"
+		(dismissed)="modal.dismiss()"
+	/>
 </ng-template>

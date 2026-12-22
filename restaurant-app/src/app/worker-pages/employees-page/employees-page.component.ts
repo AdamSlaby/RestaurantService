@@ -10,6 +10,7 @@ import { FormFieldSelectDirective } from '../../directive/form-field-select.dire
 import { withoutEmpty } from '../../forms/filters';
 import { SortDirection } from '../../model/sort-direction';
 import { SortEvent } from '../../model/sort-event';
+import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
 import { SortableHeaderComponent } from '../../shared/sortable-header/sortable-header.component';
 import { SessionStore } from '../../store/session.store';
 import { HtmlUtility } from '../../utility/html-utility';
@@ -31,6 +32,7 @@ const NO_FILTERS: EmployeeFilterDraft = { employeeId: '', surname: '', workstati
 	templateUrl: './employees-page.component.html',
 	providers: [EmployeesPageStore],
 	imports: [
+		ConfirmDialogComponent,
 		FormField,
 		FormsModule,
 		FormFieldSelectDirective,

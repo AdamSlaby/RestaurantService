@@ -16,6 +16,7 @@ import { LineChartModule } from '@swimlane/ngx-charts';
 
 import { ActiveOrder } from '../../model/order/active-order';
 import { ZonedTimePipe } from '../../pipe/zoned-time.pipe';
+import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
 import { DashboardStore } from './dashboard.store';
 
 @Component({
@@ -23,7 +24,7 @@ import { DashboardStore } from './dashboard.store';
 	templateUrl: './dashboard.component.html',
 	styleUrls: ['./dashboard.component.scss'],
 	providers: [DashboardStore],
-	imports: [FaIconComponent, NgbTooltip, LineChartModule, CurrencyPipe, ZonedTimePipe],
+	imports: [ConfirmDialogComponent, FaIconComponent, NgbTooltip, LineChartModule, CurrencyPipe, ZonedTimePipe],
 })
 export class DashboardComponent implements AfterViewInit, OnDestroy {
 	protected readonly store = inject(DashboardStore);
