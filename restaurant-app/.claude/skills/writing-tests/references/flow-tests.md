@@ -117,7 +117,9 @@ expect(bodies).toEqual([{username: 'jkowalski', password: 'tajne-haslo'}]);
   `text/plain` (the payment links), anything else as JSON. Header names are given in
   their usual capitalisation (`Authorization`), as the browser reports them in lower case.
 - A request without a declared reply gets a network error at once (status 0), and
-  `expectNoUnansweredRequests()` fails the test after it.
+  `expectNoUnansweredRequests()` fails the test after it. It fails softly (`expect.soft`), without
+  throwing: a throwing `afterEach` skips the hooks after it (TestBed's reset, the window's size),
+  and then every later test of the file failed or timed out too.
 - `settled()` counts the requests in flight through the fake's own HTTP interceptor,
   which `renderApp` adds after the app's (`appInterceptors` from `app.config.ts`), until
   each answer has reached the page's code, and also waits

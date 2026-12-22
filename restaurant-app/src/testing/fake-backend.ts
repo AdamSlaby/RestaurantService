@@ -159,11 +159,13 @@ export class FakeBackend {
 		return next(request).pipe(finalize(() => this.requestsInFlight--));
 	};
 
-	/** Fails if the app sent a request for which the test declared no reply. */
+	/**
+	 * Fails the test if the app sent a request for which the test declared no reply. A soft failure: it runs in
+	 * `afterEach`, and a throwing hook would skip the cleanup hooks after it (TestBed's reset, the window's size),
+	 * so every later test of the file would fail too.
+	 */
 	public verify(): void {
-		if (this.unanswered.length > 0) {
-			throw new Error(`Requests without a declared reply: ${this.unanswered.join(', ')}`);
-		}
+		expect.soft(this.unanswered, 'Requests without a declared reply').toEqual([]);
 	}
 
 	/** Records a request the app sent and answers it as declared; msw calls it for every request. */

@@ -6,8 +6,15 @@ const DEFAULT_HEIGHT = 600;
 
 let resized = false;
 
-/** Resizes the test window and waits for its `resize` event, so it cannot reach a page started later. */
+/**
+ * Resizes the test window and waits for its `resize` event, so it cannot reach a page started later. A window that
+ * has the size already gets no such event, so it is left as it is.
+ */
 async function resize(width: number): Promise<void> {
+	if (window.innerWidth === width && window.innerHeight === DEFAULT_HEIGHT) {
+		return;
+	}
+
 	const settled = new Promise((resolve) => window.addEventListener('resize', resolve, { once: true }));
 
 	await page.viewport(width, DEFAULT_HEIGHT);
