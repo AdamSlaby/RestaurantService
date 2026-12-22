@@ -10,16 +10,15 @@ import java.util.stream.Collectors;
 
 @UtilityClass
 public class PayuMapper {
-    private static final String CURRENCY_CODE = "PLN";
 
     public static Payload mapOrderToPayload(OnlineOrderEntity order, String notifyUrl, String continueUrl,
-                                            String orderDescription, String customerIp) {
+                                            String orderDescription, String customerIp, String currency) {
         return Payload.builder()
                 .notifyUrl(notifyUrl)
                 .customerIp(customerIp)
                 .continueUrl(continueUrl)
                 .description(orderDescription)
-                .currencyCode(CURRENCY_CODE)
+                .currencyCode(currency)
                 .totalAmount(order.getPrice().multiply(BigDecimal.valueOf(100)).setScale(0, RoundingMode.UNNECESSARY).toString())
                 .products(order.getMeals().stream()
                         .map(ProductMapper::mapDataToProduct)

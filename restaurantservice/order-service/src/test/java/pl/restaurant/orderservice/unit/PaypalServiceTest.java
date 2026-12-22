@@ -50,7 +50,8 @@ class PaypalServiceTest {
                 return "https://shop.example.test";
             }
         };
-        paypalService = new PaypalServiceImpl(orderService, paypalClient, site, new TestCallbackPolicy());
+        paypalService = new PaypalServiceImpl(orderService, paypalClient, site, new TestCallbackPolicy(),
+                TestPaymentTerms.inEuroWithinAQuarterOfAnHour());
         order = new OnlineOrderEntity();
         order.setPrice(new BigDecimal("45.50"));
         when(orderService.getOrder(5L)).thenReturn(order);
@@ -69,7 +70,7 @@ class PaypalServiceTest {
         verify(orderService).savePaypalPayment(eq(5L), eq("PAYPAL-1"), key.capture());
         assertThat(key.getValue()).hasSize(36);
         assertThat(request.getValue()).isEqualTo(new PaypalOrderRequest("5", "Zamówienie", new BigDecimal("45.50"),
-                "PLN", "https://shop.example.test/order/success/5/" + key.getValue(),
+                "EUR", "https://shop.example.test/order/success/5/" + key.getValue(),
                 "https://shop.example.test/order/cancel/5/" + key.getValue()));
     }
 

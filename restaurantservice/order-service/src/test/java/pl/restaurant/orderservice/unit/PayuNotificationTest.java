@@ -46,7 +46,8 @@ class PayuNotificationTest {
             }
         };
         payuService = new PayuServiceImpl(orderService, new JsonMapper(), site, new TestCallbackPolicy(),
-                mock(PayuClient.class), new Md5PayuSignatureVerifier(TestPayuPolicy.withSecondKey(SECOND_KEY)));
+                mock(PayuClient.class), new Md5PayuSignatureVerifier(TestPayuPolicy.withSecondKey(SECOND_KEY)),
+                TestPaymentTerms.inEuroWithinAQuarterOfAnHour());
     }
 
     @Test

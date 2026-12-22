@@ -13,7 +13,6 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import static pl.restaurant.orderservice.business.service.order.OnlineOrderServiceImpl.ONLINE_TYPE;
-import static pl.restaurant.orderservice.business.service.order.OnlineOrderServiceImpl.TIME_TO_PAID;
 
 @UtilityClass
 public class OnlineOrderMapper {
@@ -51,9 +50,9 @@ public class OnlineOrderMapper {
     }
 
     public static OnlineOrderEntity mapObjectToData(OnlineOrder order, BigDecimal price, AddressEntity address,
-                                                    Instant now) {
+                                                    Instant now, Duration paymentDeadline) {
         Instant timeToPaid = order.getPaymentMethod() == PaymentMethod.PAYPAL ||
-                order.getPaymentMethod() == PaymentMethod.PAYU ? now.plus(Duration.ofMinutes(TIME_TO_PAID)) : null;
+                order.getPaymentMethod() == PaymentMethod.PAYU ? now.plus(paymentDeadline) : null;
         boolean isPaid = order.getPaymentMethod() != PaymentMethod.PAYPAL &&
                 order.getPaymentMethod() != PaymentMethod.PAYU;
         return OnlineOrderEntity.builder()

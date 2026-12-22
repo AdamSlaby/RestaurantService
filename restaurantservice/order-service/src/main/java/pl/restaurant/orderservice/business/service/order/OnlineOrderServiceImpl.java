@@ -23,6 +23,7 @@ import pl.restaurant.orderservice.business.exception.OrderNotFoundException;
 import pl.restaurant.orderservice.business.exception.RestaurantNotFoundException;
 import pl.restaurant.orderservice.business.model.MealAmount;
 import pl.restaurant.orderservice.business.service.MessagingPolicy;
+import pl.restaurant.orderservice.business.service.payment.PaymentTermsPolicy;
 import pl.restaurant.orderservice.business.service.client.keycloak.KeycloakClient;
 import pl.restaurant.orderservice.business.service.client.MenuServiceClient;
 import pl.restaurant.orderservice.business.service.client.RestaurantServiceClient;
@@ -37,7 +38,6 @@ import pl.restaurant.orderservice.data.repository.OnlineOrderRepo;
 import pl.restaurant.time.BusinessTime;
 
 import java.math.BigDecimal;
-import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -52,7 +52,6 @@ import java.util.stream.Collectors;
 public class OnlineOrderServiceImpl implements OnlineOrderService {
     public static final String ONLINE_TYPE = "Online";
     private static final String BEARER_TOKEN = "Bearer ";
-    public static final int TIME_TO_PAID = 30;
     private OnlineOrderRepo orderRepo;
     private AddressRepo addressRepo;
     private OnlineOrderMealRepo mealRepo;
@@ -62,6 +61,7 @@ public class OnlineOrderServiceImpl implements OnlineOrderService {
     private ApplicationContext applicationContext;
     private KeycloakClient keycloakClient;
     private MessagingPolicy messagingPolicy;
+    private PaymentTermsPolicy paymentTerms;
     private BusinessTime businessTime;
 
     @Override
@@ -135,7 +135,7 @@ public class OnlineOrderServiceImpl implements OnlineOrderService {
             price = price.add(fee == null ? BigDecimal.ZERO : fee);
             AddressEntity address = addressRepo.save(AddressMapper.mapObjectToData(onlineOrder.getAddress()));
             OnlineOrderEntity onlineOrderEntity = orderRepo
-                    .save(OnlineOrderMapper.mapObjectToData(onlineOrder, price, address, businessTime.now()));
+                    .save(OnlineOrderMapper.mapObjectToData(onlineOrder, price, address, businessTime.now(), paymentTerms.paymentDeadline()));
             Set<OnlineOrderMealEntity> meals = new HashSet<>();
             for (Order order : onlineOrder.getOrders())
                 meals.add(mealRepo.save(OnlineOrderMapper.mapOrderToData(order, onlineOrderEntity)));
@@ -277,10 +277,9 @@ public class OnlineOrderServiceImpl implements OnlineOrderService {
                 .collect(Collectors.toMap(MealAmount::getMealId, v -> v));
     }
 
-    //method will be invoked every 30 minutes (1000 milis * 60 sec * 30 min = 1800000 milis)
-    @Scheduled(fixedRate = 1800000)
+    @Scheduled(fixedRateString = "${app.payment.terms.unpaid-check-interval}")
     public void checkIfOrderWasPaid() {
-        Instant from = businessTime.now().minus(Duration.ofHours(1));
+        Instant from = businessTime.now().minus(paymentTerms.unpaidCheckWindow());
         Instant to = businessTime.startOf(businessTime.today().plusDays(1)).minusSeconds(1);
         List<OnlineOrderEntity> orders = orderRepo.getOrdersByDate(from, to);
         for (OnlineOrderEntity order : orders) {

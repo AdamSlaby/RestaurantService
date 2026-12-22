@@ -16,19 +16,19 @@ import java.util.UUID;
 
 @Service
 public class PaypalServiceImpl implements PaypalService {
-    private static final String CURRENCY = "PLN";
-
     private final OnlineOrderService orderService;
     private final PaypalClient paypalClient;
     private final SitePolicy sitePolicy;
     private final PaymentCallbackPolicy callbackPolicy;
+    private final PaymentTermsPolicy paymentTerms;
 
     public PaypalServiceImpl(OnlineOrderService orderService, PaypalClient paypalClient, SitePolicy sitePolicy,
-                             PaymentCallbackPolicy callbackPolicy) {
+                             PaymentCallbackPolicy callbackPolicy, PaymentTermsPolicy paymentTerms) {
         this.orderService = orderService;
         this.paypalClient = paypalClient;
         this.sitePolicy = sitePolicy;
         this.callbackPolicy = callbackPolicy;
+        this.paymentTerms = paymentTerms;
     }
 
     @Override
@@ -39,7 +39,7 @@ public class PaypalServiceImpl implements PaypalService {
                 orderId.toString(),
                 orderService.getOrderDescription(order),
                 order.getPrice(),
-                CURRENCY,
+                paymentTerms.currency(),
                 callbackPolicy.paypalSuccessUrl(sitePolicy.orderServiceUrl(), orderId, key),
                 callbackPolicy.paypalCancelUrl(sitePolicy.orderServiceUrl(), orderId, key)));
         orderService.savePaypalPayment(orderId, paypalOrder.id(), key);

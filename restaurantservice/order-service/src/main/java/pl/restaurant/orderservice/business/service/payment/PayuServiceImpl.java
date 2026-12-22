@@ -22,16 +22,18 @@ public class PayuServiceImpl implements PayuService {
     private final PaymentCallbackPolicy callbackPolicy;
     private final PayuClient payuClient;
     private final PayuSignatureVerifier signatureVerifier;
+    private final PaymentTermsPolicy paymentTerms;
 
     public PayuServiceImpl(OnlineOrderService orderService, ObjectMapper objectMapper, SitePolicy sitePolicy,
                            PaymentCallbackPolicy callbackPolicy, PayuClient payuClient,
-                           PayuSignatureVerifier signatureVerifier) {
+                           PayuSignatureVerifier signatureVerifier, PaymentTermsPolicy paymentTerms) {
         this.orderService = orderService;
         this.objectMapper = objectMapper;
         this.sitePolicy = sitePolicy;
         this.callbackPolicy = callbackPolicy;
         this.payuClient = payuClient;
         this.signatureVerifier = signatureVerifier;
+        this.paymentTerms = paymentTerms;
     }
 
     @Override
@@ -40,7 +42,7 @@ public class PayuServiceImpl implements PayuService {
         return payuClient.createOrder(PayuMapper.mapOrderToPayload(order,
                 callbackPolicy.payuNotifyUrl(sitePolicy.orderServiceUrl(), orderId),
                 sitePolicy.frontendUrl(),
-                orderService.getOrderDescription(order), customerIp));
+                orderService.getOrderDescription(order), customerIp, paymentTerms.currency()));
     }
 
     @Override

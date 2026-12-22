@@ -48,6 +48,12 @@ management:
       enabled: true
 
 app:
+  payment:
+    terms:
+      payment-deadline: 30m
+      currency: PLN
+      unpaid-check-interval: 30m
+      unpaid-check-window: 1h
   messaging:
     order-queue: order
   logging:

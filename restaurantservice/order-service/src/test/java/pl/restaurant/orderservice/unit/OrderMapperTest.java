@@ -20,6 +20,7 @@ import pl.restaurant.orderservice.data.entity.RestaurantOrderEntity;
 import pl.restaurant.orderservice.data.entity.RestaurantOrderMealEntity;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.Instant;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -87,16 +88,16 @@ public class OrderMapperTest {
     }
 
     @Test
-    public void aNewOnlineOrderPaidOnlineIsStampedWithTheMomentAndGetsAPaymentDeadline() {
+    public void aNewOnlineOrderPaidOnlineIsStampedWithTheMomentAndGetsTheConfiguredPaymentDeadline() {
         //given
         Instant now = Instant.parse("2026-10-25T00:45:00Z");
         OnlineOrder order = new OnlineOrder();
         order.setPaymentMethod(PaymentMethod.PAYU);
         //when
-        OnlineOrderEntity entity = OnlineOrderMapper.mapObjectToData(order, BigDecimal.TEN, null, now);
+        OnlineOrderEntity entity = OnlineOrderMapper.mapObjectToData(order, BigDecimal.TEN, null, now, Duration.ofMinutes(15));
         //then
         assertThat(entity.getOrderDate()).isEqualTo(now);
-        assertThat(entity.getTimeToPaid()).isEqualTo(Instant.parse("2026-10-25T01:15:00Z"));
+        assertThat(entity.getTimeToPaid()).isEqualTo(Instant.parse("2026-10-25T01:00:00Z"));
         assertThat(entity.isPaid()).isFalse();
     }
 
@@ -107,7 +108,7 @@ public class OrderMapperTest {
         OnlineOrder order = new OnlineOrder();
         order.setPaymentMethod(PaymentMethod.CASH);
         //when
-        OnlineOrderEntity entity = OnlineOrderMapper.mapObjectToData(order, BigDecimal.TEN, null, now);
+        OnlineOrderEntity entity = OnlineOrderMapper.mapObjectToData(order, BigDecimal.TEN, null, now, Duration.ofMinutes(15));
         //then
         assertThat(entity.getOrderDate()).isEqualTo(now);
         assertThat(entity.getTimeToPaid()).isNull();
