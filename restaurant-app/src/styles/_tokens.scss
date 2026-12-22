@@ -10,10 +10,30 @@ $theme-colors: (
 	'grey': #333,
 );
 $link-decoration: none;
+$border-radius-lg: 0.625rem;
 
 :root {
-	--grey: #333;
 	--fa-width: auto;
+	--color-black: #000;
+	--color-white: #fff;
+	--color-grey-900: #1a1a1a;
+	--color-grey-800: #333;
+	--color-grey-500: #808080;
+	--color-grey-100: #f1f1f1;
+	--color-income: #79e879;
+	--color-orders: #c0c0c0;
+	--color-dishes: #f6f679;
+	--color-active: #f08080;
+	--fs-xs: 0.75rem;
+	--fs-sm: 0.875rem;
+	--fs-base: 1rem;
+	--fs-md: 1.125rem;
+	--fs-lg: 1.25rem;
+	--fs-xl: 1.5rem;
+	--fs-2xl: 2rem;
+	--fs-display: 3.75rem;
+	--shadow-card: -10px 10px 67px -12px rgb(0 0 0 / 20%);
+	--shadow-panel: 0 30px 60px 0 rgb(0 0 0 / 30%);
 	--font-item-title: 'Lato', sans-serif;
 	--font-display: 'Permanent Marker', cursive;
 	--font-accent: 'Kaushan Script', cursive;

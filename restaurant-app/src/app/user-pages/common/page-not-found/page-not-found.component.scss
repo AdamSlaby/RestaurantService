@@ -5,15 +5,15 @@
 
 h1 {
 	font-size: 6.25rem;
-	background: linear-gradient(#000, #848484);
+	background: linear-gradient(var(--color-black), var(--color-grey-500));
 	background-clip: text;
 	-webkit-text-fill-color: transparent;
 }
 
 .content {
-	background: white;
+	background: var(--color-white);
 	text-align: center;
-	box-shadow: -10px 10px 67px -12px rgb(0 0 0 / 20%);
+	box-shadow: var(--shadow-card);
 
 	p {
 		font-size: 1.3rem;

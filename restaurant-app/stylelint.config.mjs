@@ -7,7 +7,12 @@ export default {
 			['px'],
 			{
 				ignoreProperties: {
-					px: ['/^border(-(top|right|bottom|left))?(-width)?$/', 'outline-width', 'box-shadow'],
+					px: [
+						'/^border(-(top|right|bottom|left))?(-width)?$/',
+						'outline-width',
+						'box-shadow',
+						'/^--shadow-/',
+					],
 				},
 				ignoreMediaFeatureNames: {
 					px: ['width', 'min-width', 'max-width', 'height', 'min-height', 'max-height'],

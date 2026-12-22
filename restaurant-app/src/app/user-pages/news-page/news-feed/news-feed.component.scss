@@ -1,10 +1,10 @@
 .read-more {
 	font-weight: 300;
-	color: black;
+	color: var(--color-black);
 }
 
 .read-more:hover {
-	color: grey;
+	color: var(--color-grey-500);
 }
 
 .news:not(:last-child) {

@@ -4,7 +4,8 @@
 @use 'styles/tokens';
 @use 'bootstrap/scss/bootstrap' with (
 	$theme-colors: tokens.$theme-colors,
-	$link-decoration: tokens.$link-decoration
+	$link-decoration: tokens.$link-decoration,
+	$border-radius-lg: tokens.$border-radius-lg
 );
 @use 'styles/typography';
 @use 'styles/components';

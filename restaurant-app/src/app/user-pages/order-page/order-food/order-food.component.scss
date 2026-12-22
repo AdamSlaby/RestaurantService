@@ -12,10 +12,10 @@ ul > li > a {
 }
 
 .nav-pills .nav-link.active {
-	background-color: var(--grey);
-	color: white;
+	background-color: var(--color-grey-800);
+	color: var(--color-white);
 }
 
 .nav-pills .nav-link {
-	color: black;
+	color: var(--color-black);
 }

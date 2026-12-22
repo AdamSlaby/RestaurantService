@@ -13,9 +13,9 @@
 .back-anchor {
 	font-weight: 300;
 	font-size: 0.8125rem;
-	color: black;
+	color: var(--color-black);
 }
 
 .back-anchor:hover {
-	color: grey;
+	color: var(--color-grey-500);
 }
