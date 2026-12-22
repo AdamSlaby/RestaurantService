@@ -1,12 +1,17 @@
 import { Component, inject, signal, TemplateRef } from '@angular/core';
-import { FormBuilder, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
+import { form, FormField, FormRoot, min, required } from '@angular/forms/signals';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faSearch, faCheck } from '@fortawesome/free-solid-svg-icons';
-import { NgbModal, NgbTooltip, NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal, NgbModalRef, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 
+import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
+import { serverErrors } from '../../forms/server-errors';
 import { SupplyChange } from '../../model/supply/supply-info';
-import { SupplyPageStore } from './supply-page.store';
+import { SupplyDraft, SupplyPageStore } from './supply-page.store';
+
+const EMPTY_SUPPLY: SupplyDraft = { ingredientName: '', quantity: null, unitId: null };
 
 /** A row's quantity and unit as typed, before the row is saved. */
 type RowDraft = Pick<SupplyChange, 'quantity' | 'unitId'>;
@@ -16,31 +21,50 @@ type RowDraft = Pick<SupplyChange, 'quantity' | 'unitId'>;
 	templateUrl: './supply-page.component.html',
 	styleUrls: ['./supply-page.component.scss'],
 	providers: [SupplyPageStore],
-	imports: [ReactiveFormsModule, FormsModule, FaIconComponent, NgbTooltip],
+	imports: [FormRoot, FormField, FormsModule, FormFieldSelectDirective, FaIconComponent, NgbTooltip],
 })
 export class SupplyPageComponent {
 	protected readonly store = inject(SupplyPageStore);
 	private modalService = inject(NgbModal);
-	private fb = inject(FormBuilder);
 
 	protected faSearch = faSearch;
 	protected faCheck = faCheck;
 	/** The rows changed and not saved yet, by ingredient id. */
 	protected readonly rowDrafts = signal(new Map<number, RowDraft>());
-	protected supplyForm = this.fb.group({
-		ingredientName: this.fb.nonNullable.control('', [Validators.required]),
-		quantity: this.fb.control<number | null>(null, [Validators.required, Validators.min(0)]),
-		unit: this.fb.control<number | null>(null, [Validators.required]),
-	});
+	private dialog: NgbModalRef | null = null;
+	private readonly supply = signal<SupplyDraft>(EMPTY_SUPPLY);
+	protected readonly supplyForm = form(
+		this.supply,
+		(path) => {
+			required(path.ingredientName, { message: 'Nazwa składnika jest wymagana' });
+			required(path.quantity, { message: 'Ilość składnika jest wymagana' });
+			min(path.quantity, 0, { message: 'Ilość składnika nie może być liczbą ujemną' });
+			required(path.unitId, { message: 'Jednostka miary jest wymagana' });
+		},
+		{
+			submission: {
+				action: async (field) => {
+					if (await this.store.add(field().value())) {
+						this.dialog?.close();
 
-	protected get f() {
-		return this.supplyForm.controls;
-	}
+						return undefined;
+					}
+
+					return serverErrors(
+						this.store.errors(),
+						{ ingredientName: field.ingredientName, quantity: field.quantity, unitId: field.unitId },
+						field,
+					);
+				},
+				onInvalid: (field) => field().errorSummary()[0]?.fieldTree().focusBoundControl(),
+			},
+		},
+	);
 
 	protected open(content: TemplateRef<unknown>): void {
-		this.supplyForm.reset();
+		this.supplyForm().reset(EMPTY_SUPPLY);
 		this.store.startNew();
-		this.modalService.open(content, {});
+		this.dialog = this.modalService.open(content, {});
 	}
 
 	protected changeRow(supply: SupplyChange, change: Partial<RowDraft>): void {
@@ -53,14 +77,6 @@ export class SupplyPageComponent {
 
 	protected saveSupplyState(supply: SupplyChange): void {
 		void this.store.save({ ...supply, ...this.rowOf(supply) });
-	}
-
-	protected async onIngredientFormSubmit(modal: NgbActiveModal): Promise<void> {
-		if (await this.store.add(this.supplyForm.getRawValue())) {
-			modal.close();
-		} else {
-			this.supplyForm.markAsPristine();
-		}
 	}
 
 	private rowOf(supply: SupplyChange): RowDraft {

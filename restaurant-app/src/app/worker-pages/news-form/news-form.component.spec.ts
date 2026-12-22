@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/angular';
+import { screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
 import { aNews, aNewsShortInfo } from '../../../testing/builders/news-info';
@@ -6,6 +6,7 @@ import { aRestaurantShortInfo } from '../../../testing/builders/restaurant-short
 import { aServerError } from '../../../testing/builders/server-error';
 import { aSession } from '../../../testing/builders/session';
 import { FakeBackend } from '../../../testing/fake-backend';
+import { Queries } from '../../../testing/queries';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
 import { asInstance } from '../../../testing/typed';
 
@@ -71,6 +72,11 @@ async function retype(user: User, label: string, value: string): Promise<void> {
 	await user.type(screen.getByLabelText(label), value);
 }
 
+/** The field with this label, with its messages. */
+function fieldGroup(label: string): Queries {
+	return within(asInstance(screen.getByLabelText(label).parentElement, HTMLElement));
+}
+
 async function save(user: User, backend: FakeBackend): Promise<void> {
 	await user.click(screen.getByRole('button', { name: 'Zapisz' }));
 	await backend.settled();
@@ -100,6 +106,28 @@ interface Rule {
 const RULES: Rule[] = [
 	{ field: 'title', values: { title: '', content: 'Od poniedziałku nowe dania.' }, message: 'Tytuł jest wymagany' },
 	{ field: 'content', values: { title: 'Nowe menu zimowe', content: '' }, message: 'Treść wiadomości jest wymagana' },
+];
+
+interface LengthRule {
+	field: string;
+	label: string;
+	max: number;
+	message: string;
+}
+
+const LENGTH_RULES: LengthRule[] = [
+	{
+		field: 'title',
+		label: 'Tytuł',
+		max: 200,
+		message: 'Wpisany tytuł jest za długi. Może mieć maksymalnie 200 znaków.',
+	},
+	{
+		field: 'content',
+		label: 'Treść wiadomości',
+		max: 2500,
+		message: 'Wpisana treść wiadomości jest za długa. Może mieć maksymalnie 2500 znaków.',
+	},
 ];
 
 describe('News form', () => {
@@ -151,34 +179,6 @@ describe('News form', () => {
 			expect(screen.queryByText(rule.message)).toBeInTheDocument();
 			expect(backend.requests('POST', ADD_NEWS)).toEqual([]);
 		});
-	});
-
-	it('cuts the title at 200 characters', async () => {
-		const user = userEvent.setup();
-		const backend = await openNewNewsForm(user);
-
-		backend.on('POST', ADD_NEWS).reply(200, null);
-
-		await user.click(screen.getByLabelText('Tytuł'));
-		await user.paste('x'.repeat(201));
-		await fillNewNews(user, { title: '', content: 'Od poniedziałku nowe dania.' });
-		await save(user, backend);
-
-		expect(sent(backend, 'POST', ADD_NEWS).map((fields) => fields['title'])).toEqual(['x'.repeat(200)]);
-	});
-
-	it('cuts the content at 2500 characters', async () => {
-		const user = userEvent.setup();
-		const backend = await openNewNewsForm(user);
-
-		backend.on('POST', ADD_NEWS).reply(200, null);
-
-		await fillNewNews(user, { title: 'Nowe menu zimowe', content: '' });
-		await user.click(screen.getByLabelText('Treść wiadomości'));
-		await user.paste('x'.repeat(2501));
-		await save(user, backend);
-
-		expect(sent(backend, 'POST', ADD_NEWS).map((fields) => fields['content'])).toEqual(['x'.repeat(2500)]);
 	});
 
 	it('sends a new news item with its picture and the logged-in employee as author', async () => {
@@ -377,5 +377,172 @@ describe('News form', () => {
 			title: 'Nowe menu na zimę',
 			content: 'Od poniedziałku nowe dania.',
 		});
+	});
+
+	LENGTH_RULES.forEach((rule) => {
+		it(`shows a message and sends nothing when the ${rule.field} is longer than ${rule.max} characters`, async () => {
+			const user = userEvent.setup();
+			const backend = await openNewNewsForm(user);
+
+			await fillNewNews(user, { title: 'Nowe menu zimowe', content: 'Od poniedziałku nowe dania.' });
+			await user.clear(screen.getByLabelText(rule.label));
+			await user.click(screen.getByLabelText(rule.label));
+			await user.paste('x'.repeat(rule.max + 1));
+			await save(user, backend);
+
+			expect(screen.queryByText(rule.message)).toBeInTheDocument();
+			expect(backend.requests('POST', ADD_NEWS)).toEqual([]);
+		});
+	});
+
+	it('keeps a title longer than allowed whole instead of cutting it', async () => {
+		const user = userEvent.setup();
+
+		await openNewNewsForm(user);
+
+		await user.click(screen.getByLabelText('Tytuł'));
+		await user.paste('x'.repeat(201));
+
+		expect(screen.getByLabelText('Tytuł')).toHaveValue('x'.repeat(201));
+	});
+
+	it('marks the title and the content as required', async () => {
+		const user = userEvent.setup();
+
+		await openNewNewsForm(user);
+
+		const required = ['Tytuł', 'Treść wiadomości'].map((label) =>
+			screen.getByLabelText(label).hasAttribute('required'),
+		);
+
+		expect(required).toEqual([true, true]);
+	});
+
+	it('shows the required-title message once an emptied title is left', async () => {
+		const user = userEvent.setup();
+
+		await openNewNewsForm(user);
+
+		await user.type(screen.getByLabelText('Tytuł'), 'N');
+		await user.clear(screen.getByLabelText('Tytuł'));
+		await user.tab();
+
+		expect(fieldGroup('Tytuł').queryByText('Tytuł jest wymagany')).toBeInTheDocument();
+	});
+
+	it('shows no message while the emptied title still has the focus', async () => {
+		const user = userEvent.setup();
+
+		await openNewNewsForm(user);
+
+		await user.type(screen.getByLabelText('Tytuł'), 'N');
+		await user.clear(screen.getByLabelText('Tytuł'));
+
+		expect(screen.queryByText('Tytuł jest wymagany')).not.toBeInTheDocument();
+	});
+
+	it("shows the form's error summary once an emptied field is left", async () => {
+		const user = userEvent.setup();
+
+		await openNewNewsForm(user);
+
+		await user.type(screen.getByLabelText('Tytuł'), 'N');
+		await user.clear(screen.getByLabelText('Tytuł'));
+		await user.tab();
+
+		expect(screen.queryByText('Formularz zawiera błędy')).toBeInTheDocument();
+	});
+
+	it('puts the focus on the title when an empty news item is saved', async () => {
+		const user = userEvent.setup();
+		const backend = await openNewNewsForm(user);
+
+		await save(user, backend);
+
+		expect(screen.getByLabelText('Tytuł')).toHaveFocus();
+	});
+
+	it('puts the focus on the content when it is the only field with an error', async () => {
+		const user = userEvent.setup();
+		const backend = await openNewNewsForm(user);
+
+		await fillNewNews(user, { title: 'Nowe menu zimowe', content: '' });
+		await save(user, backend);
+
+		expect(screen.getByLabelText('Treść wiadomości')).toHaveFocus();
+	});
+
+	it('keeps the fields locked until the news item to edit has arrived', async () => {
+		const user = userEvent.setup();
+		const backend = await openNewsPage();
+		const details = backend.on('GET', '/news/details/1').replyLater(200, aNews());
+
+		await user.click(screen.getByRole('button', { name: 'Edytuj: Nowe menu zimowe' }));
+		await backend.settled();
+
+		const whileLoading = [screen.getByLabelText('Tytuł'), screen.getByLabelText('Treść wiadomości')].map((field) =>
+			field.hasAttribute('disabled'),
+		);
+
+		details.release();
+		await backend.settled();
+
+		expect(whileLoading).toEqual([true, true]);
+		expect(screen.getByLabelText('Tytuł')).toBeEnabled();
+	});
+
+	const BACKEND_FIELDS: [string, string][] = [
+		['title', 'Tytuł'],
+		['content', 'Treść wiadomości'],
+	];
+
+	BACKEND_FIELDS.forEach(([backendField, label]) => {
+		it(`shows the backend's message about the ${backendField} under its field`, async () => {
+			const user = userEvent.setup();
+			const backend = await openNewsDetails(user);
+
+			backend.on('PATCH', UPDATE_NEWS).reply(400, { [backendField]: 'Pole odrzucone przez serwer' });
+
+			await save(user, backend);
+
+			expect(fieldGroup(label).queryByText('Pole odrzucone przez serwer')).toBeInTheDocument();
+		});
+	});
+
+	it("shows the backend's message about a field the form does not have under Zapisz", async () => {
+		const user = userEvent.setup();
+		const backend = await openNewsDetails(user);
+
+		backend.on('PATCH', UPDATE_NEWS).reply(404, { newsId: 'Wiadomość o podanym iddentyfikatorze nie istnieje' });
+
+		await save(user, backend);
+
+		expect(screen.queryByText('Wiadomość o podanym iddentyfikatorze nie istnieje')).toBeInTheDocument();
+	});
+
+	it("drops the backend's message and the error summary once the rejected field is changed", async () => {
+		const user = userEvent.setup();
+		const backend = await openNewsDetails(user);
+
+		backend.on('PATCH', UPDATE_NEWS).reply(400, { title: 'Tytuł jest już zajęty' });
+		await save(user, backend);
+
+		await user.type(screen.getByLabelText('Tytuł'), '!');
+
+		expect(screen.queryByText('Tytuł jest już zajęty')).not.toBeInTheDocument();
+		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeInTheDocument();
+	});
+
+	it('saves again only once the rejected field is changed, putting the focus there until then', async () => {
+		const user = userEvent.setup();
+		const backend = await openNewsDetails(user);
+
+		backend.on('PATCH', UPDATE_NEWS).reply(400, { title: 'Tytuł jest już zajęty' });
+		await save(user, backend);
+
+		await save(user, backend);
+
+		expect(backend.requests('PATCH', UPDATE_NEWS)).toHaveLength(1);
+		expect(screen.getByLabelText('Tytuł')).toHaveFocus();
 	});
 });

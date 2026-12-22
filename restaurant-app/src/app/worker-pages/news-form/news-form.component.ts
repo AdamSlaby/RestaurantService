@@ -1,23 +1,35 @@
 import { Component, ElementRef, effect, inject, input, output, signal, untracked, viewChild } from '@angular/core';
-import { FormBuilder, FormGroupDirective, Validators, ReactiveFormsModule } from '@angular/forms';
+import { disabled, form, FormField, FormRoot, required } from '@angular/forms/signals';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faXmark, faNewspaper } from '@fortawesome/free-solid-svg-icons';
 
+import { notLongerThan } from '../../forms/rules';
+import { serverErrors } from '../../forms/server-errors';
 import { NewsFormStore } from './news-form.store';
+
+/** What the form edits; the picture is a file, kept next to the form, since a form model holds plain values only. */
+interface NewsText {
+	title: string;
+	content: string;
+}
+
+const EMPTY_NEWS: NewsText = { title: '', content: '' };
+
+/** The backend's messages without the picture's, which the picture's own field shows. */
+function withoutImage(errors: ReadonlyMap<string, string>): Map<string, string> {
+	return new Map([...errors].filter(([field]) => field !== 'image'));
+}
 
 @Component({
 	selector: 'app-news-form',
 	templateUrl: './news-form.component.html',
 	styleUrls: ['./news-form.component.scss'],
 	providers: [NewsFormStore],
-	imports: [FaIconComponent, ReactiveFormsModule],
+	imports: [FaIconComponent, FormRoot, FormField],
 })
 export class NewsFormComponent {
 	protected readonly store = inject(NewsFormStore);
-	private fb = inject(FormBuilder);
-
-	protected readonly form = viewChild(FormGroupDirective);
 	protected readonly imageInput = viewChild<ElementRef<HTMLInputElement>>('imageInput');
 	public readonly newsId = input.required<number>();
 	public readonly closeNewsDetails = output<void>();
@@ -25,43 +37,53 @@ export class NewsFormComponent {
 	protected faXmark = faXmark;
 	protected faNewspaper = faNewspaper;
 	protected readonly imageUrl = signal<string | null>(null);
-	protected newsForm = this.fb.group({
-		image: this.fb.control<File | null>(null),
-		title: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(200)]),
-		content: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(2500)]),
-	});
+	protected readonly image = signal<File | null>(null);
+	private readonly text = signal<NewsText>(EMPTY_NEWS);
+	protected readonly newsForm = form(
+		this.text,
+		(path) => {
+			disabled(path, { when: () => !this.store.isNew() && this.store.news() === null });
+			required(path.title, { message: 'Tytuł jest wymagany' });
+			notLongerThan(path.title, 200, 'Wpisany tytuł jest za długi. Może mieć maksymalnie 200 znaków.');
+			required(path.content, { message: 'Treść wiadomości jest wymagana' });
+			notLongerThan(
+				path.content,
+				2500,
+				'Wpisana treść wiadomości jest za długa. Może mieć maksymalnie 2500 znaków.',
+			);
+		},
+		{
+			submission: {
+				action: async (field) => {
+					const isNew = this.store.isNew();
+
+					if (await this.store.save({ ...field().value(), image: this.image() })) {
+						if (isNew) {
+							this.empty();
+						} else {
+							field().reset();
+						}
+
+						this.saved.emit();
+
+						return undefined;
+					}
+
+					return serverErrors(
+						withoutImage(this.store.errors()),
+						{ title: field.title, content: field.content },
+						field,
+					);
+				},
+				onInvalid: (field) => field().errorSummary()[0]?.fieldTree().focusBoundControl(),
+			},
+		},
+	);
 
 	constructor() {
 		this.store.show(this.newsId);
 		this.fillFormWithLoadedNews();
 		this.emptyFormForNewNews();
-	}
-
-	protected get f() {
-		return this.newsForm.controls;
-	}
-
-	protected async onNewsFormSubmit(): Promise<void> {
-		const isNew = this.store.isNew();
-
-		if (!(await this.store.save(this.newsForm.getRawValue()))) {
-			this.newsForm.markAsPristine();
-
-			return;
-		}
-
-		if (isNew) {
-			this.form()?.resetForm();
-			this.imageUrl.set(null);
-
-			const imageInput = this.imageInput();
-
-			if (imageInput) {
-				imageInput.nativeElement.value = '';
-			}
-		}
-
-		this.saved.emit();
 	}
 
 	protected closeComponent(): void {
@@ -72,9 +94,7 @@ export class NewsFormComponent {
 		const file = $event.target instanceof HTMLInputElement ? $event.target.files?.[0] : undefined;
 
 		if (file) {
-			this.newsForm.patchValue({
-				image: file,
-			});
+			this.image.set(file);
 
 			const reader = new FileReader();
 
@@ -83,9 +103,7 @@ export class NewsFormComponent {
 			};
 			reader.readAsDataURL(file);
 		} else {
-			this.newsForm.patchValue({
-				image: null,
-			});
+			this.image.set(null);
 		}
 	}
 
@@ -94,7 +112,7 @@ export class NewsFormComponent {
 			const news = this.store.news();
 
 			if (news) {
-				untracked(() => this.newsForm.patchValue({ title: news.info.title, content: news.info.content }));
+				untracked(() => this.newsForm().reset({ title: news.info.title, content: news.info.content }));
 			}
 		});
 	}
@@ -108,12 +126,14 @@ export class NewsFormComponent {
 	}
 
 	private empty(): void {
-		const directive = this.form();
+		this.newsForm().reset(EMPTY_NEWS);
+		this.image.set(null);
+		this.imageUrl.set(null);
 
-		if (directive?.form) {
-			directive.resetForm();
-		} else {
-			this.newsForm.reset();
+		const imageInput = this.imageInput();
+
+		if (imageInput) {
+			imageInput.nativeElement.value = '';
 		}
 	}
 }

@@ -365,8 +365,11 @@ describe('Supply page', () => {
 		await fillNewIngredient(user, BURAKI);
 		await saveDialog(user, backend);
 
+		const unitGroup = within(screen.getByRole('dialog')).getByRole('combobox', { name: 'Jednostka miary' })
+			.parentElement?.parentElement;
+
 		expect(
-			within(screen.getByRole('dialog')).queryByText('Jednostka o podanej nazwie nie istnieje'),
+			within(asInstance(unitGroup, HTMLElement)).queryByText('Jednostka o podanej nazwie nie istnieje'),
 		).toBeInTheDocument();
 	});
 
@@ -417,5 +420,161 @@ describe('Supply page', () => {
 		await chooseGdansk(user, backend);
 
 		expect(rows().map((row) => row[1])).toEqual(['Ziemniaki']);
+	});
+
+	it("marks the new ingredient's name, quantity and unit as required", async () => {
+		const user = userEvent.setup();
+
+		await openSupplyPage();
+
+		const dialog = await openAddDialog(user);
+
+		const required = [
+			dialog.getByLabelText('Nazwa składnika'),
+			dialog.getByLabelText('Ilość składnika'),
+			dialog.getByRole('combobox', { name: 'Jednostka miary' }),
+		].map((field) => field.hasAttribute('required'));
+
+		expect(required).toEqual([true, true, true]);
+	});
+
+	it("shows the required-name message once the new ingredient's emptied name is left", async () => {
+		const user = userEvent.setup();
+
+		await openSupplyPage();
+
+		const dialog = await openAddDialog(user);
+
+		await user.type(dialog.getByLabelText('Nazwa składnika'), 'B');
+		await user.clear(dialog.getByLabelText('Nazwa składnika'));
+		await user.tab();
+
+		expect(dialog.queryByText('Nazwa składnika jest wymagana')).toBeInTheDocument();
+	});
+
+	it("shows no message while the new ingredient's emptied name still has the focus", async () => {
+		const user = userEvent.setup();
+
+		await openSupplyPage();
+
+		const dialog = await openAddDialog(user);
+
+		await user.type(dialog.getByLabelText('Nazwa składnika'), 'B');
+		await user.clear(dialog.getByLabelText('Nazwa składnika'));
+
+		expect(dialog.queryByText('Nazwa składnika jest wymagana')).not.toBeInTheDocument();
+	});
+
+	it("shows the dialog's error summary once an emptied field is left", async () => {
+		const user = userEvent.setup();
+
+		await openSupplyPage();
+
+		const dialog = await openAddDialog(user);
+
+		await user.type(dialog.getByLabelText('Nazwa składnika'), 'B');
+		await user.clear(dialog.getByLabelText('Nazwa składnika'));
+		await user.tab();
+
+		expect(dialog.queryByText('Formularz zawiera błędy')).toBeInTheDocument();
+	});
+
+	it('puts the focus on the name when an empty new ingredient is saved', async () => {
+		const user = userEvent.setup();
+		const backend = await openSupplyPage();
+		const dialog = await openAddDialog(user);
+
+		await saveDialog(user, backend);
+
+		expect(dialog.getByLabelText('Nazwa składnika')).toHaveFocus();
+	});
+
+	it('puts the focus on the unit when it is the only field missing', async () => {
+		const user = userEvent.setup();
+		const backend = await openSupplyPage();
+		const dialog = await openAddDialog(user);
+
+		await fillNewIngredient(user, { ...BURAKI, unit: '' });
+		await saveDialog(user, backend);
+
+		expect(dialog.getByRole('combobox', { name: 'Jednostka miary' })).toHaveFocus();
+	});
+
+	it('disables Zapisz in the dialog while the new ingredient is being saved', async () => {
+		const user = userEvent.setup();
+		const backend = await openSupplyPage();
+		const answer = backend.on('POST', ADD_SUPPLY).replyLater(200, aSupply({ ingredientId: 3 }));
+		const dialog = await openAddDialog(user);
+
+		await fillNewIngredient(user, BURAKI);
+		await saveDialog(user, backend);
+
+		expect(dialog.getByRole('button', { name: 'Zapisz' })).toBeDisabled();
+		answer.release();
+		await backend.settled();
+	});
+
+	it("shows the backend's message about the quantity under the new ingredient's quantity", async () => {
+		const user = userEvent.setup();
+		const backend = await openSupplyPage();
+
+		backend.on('POST', ADD_SUPPLY).reply(400, { quantity: 'Ilość jest za duża' });
+
+		const dialog = await openAddDialog(user);
+
+		await fillNewIngredient(user, BURAKI);
+		await saveDialog(user, backend);
+
+		const quantityGroup = dialog.getByLabelText('Ilość składnika').parentElement?.parentElement;
+
+		expect(within(asInstance(quantityGroup, HTMLElement)).queryByText('Ilość jest za duża')).toBeInTheDocument();
+	});
+
+	it("shows the backend's message about a field the dialog does not have under Zapisz", async () => {
+		const user = userEvent.setup();
+		const backend = await openSupplyPage();
+
+		backend.on('POST', ADD_SUPPLY).reply(400, { restaurantId: 'Restauracja nie istnieje' });
+
+		const dialog = await openAddDialog(user);
+
+		await fillNewIngredient(user, BURAKI);
+		await saveDialog(user, backend);
+
+		expect(dialog.queryByText('Restauracja nie istnieje')).toBeInTheDocument();
+	});
+
+	it("drops the backend's message and the dialog's summary once the rejected name is changed", async () => {
+		const user = userEvent.setup();
+		const backend = await openSupplyPage();
+
+		backend.on('POST', ADD_SUPPLY).reply(400, { ingredientName: 'Zaopatrzenie dla tego składnika już istnieje' });
+
+		const dialog = await openAddDialog(user);
+
+		await fillNewIngredient(user, { ...BURAKI, name: 'Mąka' });
+		await saveDialog(user, backend);
+
+		await user.type(dialog.getByLabelText('Nazwa składnika'), 'x');
+
+		expect(dialog.queryByText('Zaopatrzenie dla tego składnika już istnieje')).not.toBeInTheDocument();
+		expect(dialog.queryByText('Formularz zawiera błędy')).not.toBeInTheDocument();
+	});
+
+	it('saves the new ingredient again only once the rejected name is changed, putting the focus there until then', async () => {
+		const user = userEvent.setup();
+		const backend = await openSupplyPage();
+
+		backend.on('POST', ADD_SUPPLY).reply(400, { ingredientName: 'Zaopatrzenie dla tego składnika już istnieje' });
+
+		const dialog = await openAddDialog(user);
+
+		await fillNewIngredient(user, { ...BURAKI, name: 'Mąka' });
+		await saveDialog(user, backend);
+
+		await saveDialog(user, backend);
+
+		expect(backend.requests('POST', ADD_SUPPLY)).toHaveLength(1);
+		expect(dialog.getByLabelText('Nazwa składnika')).toHaveFocus();
 	});
 });

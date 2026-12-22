@@ -16,7 +16,7 @@ import { ErrorUtility } from '../../utility/error-utility';
 export interface SupplyDraft {
 	ingredientName: string;
 	quantity: number | null;
-	unit: number | null;
+	unitId: number | null;
 }
 
 interface SupplyPageState {
@@ -161,7 +161,7 @@ export const SupplyPageStore = signalStore(
 					restaurantId: session.chosenRestaurant(),
 					ingredientName: draft.ingredientName,
 					quantity: draft.quantity ?? 0,
-					unitId: draft.unit ?? 0,
+					unitId: draft.unitId ?? 0,
 				}),
 			).then(
 				(supply) => {
@@ -176,7 +176,7 @@ export const SupplyPageStore = signalStore(
 					return true;
 				},
 				(error: unknown) => {
-					const errors = ErrorUtility.fieldErrors(error, { unitId: 'unit' });
+					const errors = ErrorUtility.fieldErrors(error);
 
 					patchState(store, {
 						saving: false,
