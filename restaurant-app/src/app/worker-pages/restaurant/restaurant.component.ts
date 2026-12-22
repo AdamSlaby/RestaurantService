@@ -61,6 +61,7 @@ function hourFields(field: FieldTree<RestaurantDraft>, days: number): Record<str
 @Component({
 	selector: 'app-restaurant',
 	templateUrl: './restaurant.component.html',
+	styleUrls: ['./restaurant.component.scss'],
 	providers: [RestaurantStore, { provide: NgbTimeAdapter, useClass: NgbTimeDateAdapter }],
 	imports: [FaIconComponent, FormRoot, FormField, NgbTimepicker, DayPipe],
 })

@@ -12,7 +12,7 @@
 	<h4 class="modal-title">Dodaj/Edytuj posiłek</h4>
 	<button type="button" class="btn-close" aria-label="Zamknij" (click)="modal().dismiss()"></button>
 </div>
-<div class="modal-body overflow-auto" style="max-height: 80vh">
+<div class="meal-body modal-body overflow-auto">
 	<form [formRoot]="mealForm">
 		@if (mealInfo?.imageUrl && mealId() !== -1) {
 			<div class="form-group mb-3">

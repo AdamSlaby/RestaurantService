@@ -30,9 +30,8 @@
 					<div class="d-flex justify-content-center align-items-center mt-2">
 						<button
 							type="button"
-							class="btn btn-outline-grey"
+							class="edit-restaurant btn btn-outline-grey"
 							(click)="editRestaurantData()"
-							style="width: 214px"
 							[disabled]="!restaurantChosen"
 						>
 							<fa-icon [icon]="faPenToSquare" />
@@ -282,7 +281,7 @@
 											>
 												<ngb-timepicker [formField]="hour.fromHour" />
 											</div>
-											<div class="mx-2 text-center" style="font-size: 2rem; height: 114px">
+											<div class="hours-dash mx-2 text-center">
 												<div class="d-flex justify-content-center align-items-center h-100">
 													-
 												</div>
@@ -313,23 +312,15 @@
 								@for (table of tables; track table.id) {
 									<div class="col-md-6 mb-2 mb-md-4">
 										<div class="d-flex">
-											<div
-												class="border flex-fill"
-												style="
-													font-size: 1rem;
-													vertical-align: middle;
-													padding: 0.375rem 0.75rem;
-												"
-											>
+											<div class="table-label border flex-fill fs-6">
 												Stolik nr {{ table.id }}, liczba miejsc: {{ table.seatsNr }}
 											</div>
-											<div style="flex: 0">
+											<div class="table-remove">
 												<button
 													type="button"
-													class="btn btn-outline-danger"
+													class="btn btn-outline-danger rounded-start-0"
 													(click)="removeTable(table.id)"
 													[attr.aria-label]="'Usuń stolik nr ' + table.id"
-													style="border-bottom-left-radius: 0; border-top-left-radius: 0"
 												>
 													<fa-icon [icon]="faMinus" />
 												</button>

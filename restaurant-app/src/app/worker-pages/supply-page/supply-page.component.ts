@@ -20,6 +20,7 @@ type RowDraft = Pick<SupplyChange, 'quantity' | 'unitId'>;
 @Component({
 	selector: 'app-supply-page',
 	templateUrl: './supply-page.component.html',
+	styleUrls: ['./supply-page.component.scss'],
 	providers: [SupplyPageStore],
 	imports: [FormRoot, FormField, FormsModule, FormFieldSelectDirective, FaIconComponent, NgbTooltip],
 })
