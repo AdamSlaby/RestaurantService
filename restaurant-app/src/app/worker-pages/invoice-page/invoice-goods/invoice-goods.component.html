@@ -25,7 +25,7 @@
 						[id]="'ingredient-' + i"
 						[attr.list]="'ingredients-' + i"
 						[attr.aria-label]="'Nazwa towaru ' + (i + 1)"
-						[class.is-invalid]="good.ingredient().invalid()"
+						[class.is-invalid]="good.ingredient().touched() && good.ingredient().invalid()"
 					/>
 					<datalist [id]="'ingredients-' + i">
 						@for (ingredientInfo of ingredientList | keyvalue; track ingredientInfo.key) {
@@ -35,7 +35,7 @@
 						}
 					</datalist>
 				</div>
-				@if (good.ingredient().invalid()) {
+				@if (good.ingredient().touched() && good.ingredient().invalid()) {
 					<div class="invalid-feedback d-block">
 						@for (error of good.ingredient().errors(); track $index) {
 							<div>{{ error.message }}</div>
@@ -56,13 +56,13 @@
 						class="form-control"
 						[id]="'quantity-' + i"
 						[attr.aria-label]="'Ilość towaru ' + (i + 1)"
-						[class.is-invalid]="good.quantity().invalid()"
+						[class.is-invalid]="good.quantity().touched() && good.quantity().invalid()"
 					/>
 					<select
 						[formField]="good.unitId"
 						class="form-select"
 						[attr.aria-label]="'Jednostka miary towaru ' + (i + 1)"
-						[class.is-invalid]="good.unitId().invalid()"
+						[class.is-invalid]="good.unitId().touched() && good.unitId().invalid()"
 					>
 						<option disabled hidden [ngValue]="-1">Wybierz jednostkę</option>
 						@for (unit of units(); track unit.id) {
@@ -72,14 +72,14 @@
 						}
 					</select>
 				</div>
-				@if (good.quantity().invalid()) {
+				@if (good.quantity().touched() && good.quantity().invalid()) {
 					<div class="invalid-feedback d-block">
 						@for (error of good.quantity().errors(); track $index) {
 							<div>{{ error.message }}</div>
 						}
 					</div>
 				}
-				@if (good.unitId().invalid()) {
+				@if (good.unitId().touched() && good.unitId().invalid()) {
 					<div class="invalid-feedback d-block">
 						@for (error of good.unitId().errors(); track $index) {
 							<div>{{ error.message }}</div>
@@ -100,11 +100,11 @@
 						class="form-control"
 						[id]="'unitNetPrice-' + i"
 						[attr.aria-label]="'Cena jednostkowa towaru netto ' + (i + 1)"
-						[class.is-invalid]="good.unitNetPrice().invalid()"
+						[class.is-invalid]="good.unitNetPrice().touched() && good.unitNetPrice().invalid()"
 					/>
 					<span class="input-group-text">zł</span>
 				</div>
-				@if (good.unitNetPrice().invalid()) {
+				@if (good.unitNetPrice().touched() && good.unitNetPrice().invalid()) {
 					<div class="invalid-feedback d-block">
 						@for (error of good.unitNetPrice().errors(); track $index) {
 							<div>{{ error.message }}</div>
@@ -125,11 +125,11 @@
 						class="form-control"
 						[id]="'discount-' + i"
 						[attr.aria-label]="'Rabat towaru ' + (i + 1)"
-						[class.is-invalid]="good.discount().invalid()"
+						[class.is-invalid]="good.discount().touched() && good.discount().invalid()"
 					/>
 					<span class="input-group-text">zł</span>
 				</div>
-				@if (good.discount().invalid()) {
+				@if (good.discount().touched() && good.discount().invalid()) {
 					<div class="invalid-feedback d-block">
 						@for (error of good.discount().errors(); track $index) {
 							<div>{{ error.message }}</div>
@@ -150,11 +150,11 @@
 						class="form-control"
 						[id]="'netPrice-' + i"
 						[attr.aria-label]="'Cena netto towaru ' + (i + 1)"
-						[class.is-invalid]="good.netPrice().invalid()"
+						[class.is-invalid]="good.netPrice().touched() && good.netPrice().invalid()"
 					/>
 					<span class="input-group-text">zł</span>
 				</div>
-				@if (good.netPrice().invalid()) {
+				@if (good.netPrice().touched() && good.netPrice().invalid()) {
 					<div class="invalid-feedback d-block">
 						@for (error of good.netPrice().errors(); track $index) {
 							<div>{{ error.message }}</div>
@@ -172,14 +172,14 @@
 					class="form-select"
 					[id]="'taxType-' + i"
 					[attr.aria-label]="'Typ opodatkowania towaru ' + (i + 1)"
-					[class.is-invalid]="good.taxType().invalid()"
+					[class.is-invalid]="good.taxType().touched() && good.taxType().invalid()"
 				>
 					<option disabled hidden [ngValue]="null">Wybierz typ opodatkowania towaru</option>
 					@for (type of taxTypes; track type) {
 						<option [ngValue]="type">{{ type }}</option>
 					}
 				</select>
-				@if (good.taxType().invalid()) {
+				@if (good.taxType().touched() && good.taxType().invalid()) {
 					<div class="invalid-feedback d-block">
 						@for (error of good.taxType().errors(); track $index) {
 							<div>{{ error.message }}</div>
@@ -200,11 +200,11 @@
 						class="form-control"
 						[id]="'taxPrice-' + i"
 						[attr.aria-label]="'Kwota podatku Vat towaru ' + (i + 1)"
-						[class.is-invalid]="good.taxPrice().invalid()"
+						[class.is-invalid]="good.taxPrice().touched() && good.taxPrice().invalid()"
 					/>
 					<span class="input-group-text">zł</span>
 				</div>
-				@if (good.taxPrice().invalid()) {
+				@if (good.taxPrice().touched() && good.taxPrice().invalid()) {
 					<div class="invalid-feedback d-block">
 						@for (error of good.taxPrice().errors(); track $index) {
 							<div>{{ error.message }}</div>

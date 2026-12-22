@@ -122,7 +122,7 @@
 						class="form-control"
 						type="text"
 						[formField]="ingredient.name"
-						[class.is-invalid]="ingredient.name().invalid()"
+						[class.is-invalid]="ingredient.name().touched() && ingredient.name().invalid()"
 						placeholder="Wpisz nazwę składnika"
 						autocomplete="off"
 						list="ingredients"
@@ -133,13 +133,13 @@
 						class="form-control"
 						type="number"
 						[formField]="ingredient.amount"
-						[class.is-invalid]="ingredient.amount().invalid()"
+						[class.is-invalid]="ingredient.amount().touched() && ingredient.amount().invalid()"
 						placeholder="Wpisz ilość składnika"
 					/>
 					<select
 						class="form-select"
 						[formField]="ingredient.unitId"
-						[class.is-invalid]="ingredient.unitId().invalid()"
+						[class.is-invalid]="ingredient.unitId().touched() && ingredient.unitId().invalid()"
 						aria-label="Jednostka"
 					>
 						<option disabled hidden [ngValue]="null">Wybierz miarę</option>
@@ -148,7 +148,7 @@
 						}
 					</select>
 				</div>
-				@if (rowErrors.length > 0) {
+				@if (ingredient().touched() && rowErrors.length > 0) {
 					<div class="invalid-feedback d-block">
 						@for (error of rowErrors; track $index) {
 							<div>{{ error.message }}</div>

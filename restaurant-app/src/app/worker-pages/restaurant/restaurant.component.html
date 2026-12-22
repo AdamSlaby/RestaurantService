@@ -295,7 +295,7 @@
 												<ngb-timepicker [formField]="hour.toHour" />
 											</div>
 										</div>
-										@if (dayErrors.length > 0) {
+										@if (hour().touched() && dayErrors.length > 0) {
 											<div class="invalid-feedback d-block">
 												@for (error of dayErrors; track $index) {
 													{{ error.message }}
