@@ -129,5 +129,18 @@
     "dishList": {
       "recommended": "polecane"
     }
+  },
+  "news": {
+    "page": {
+      "title": "Aktualności"
+    },
+    "feed": {
+      "readMore": "Czytaj więcej",
+      "readMoreLabel": "Czytaj więcej: {{ title }}",
+      "loadMore": "Wczytaj więcej"
+    },
+    "info": {
+      "back": "Powrót do aktualności"
+    }
   }
 }

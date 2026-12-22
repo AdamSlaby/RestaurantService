@@ -27,9 +27,9 @@
 								[routerLink]="['/news/' + news.newsId]"
 								fragment="newsContent"
 								class="read-more"
-								[attr.aria-label]="'Czytaj więcej: ' + news.title"
+								[attr.aria-label]="'news.feed.readMoreLabel' | translate: { title: news.title }"
 							>
-								Czytaj więcej <span class="fw-bold">&gt;</span>
+								{{ 'news.feed.readMore' | translate }} <span class="fw-bold">&gt;</span>
 							</a>
 						</p>
 					</div>
@@ -40,6 +40,8 @@
 }
 @if (!lastPage) {
 	<div class="row mb-5">
-		<button (click)="store.loadMore()" class="btn btn-grey w-auto mx-auto">Wczytaj więcej</button>
+		<button (click)="store.loadMore()" class="btn btn-grey w-auto mx-auto">
+			{{ 'news.feed.loadMore' | translate }}
+		</button>
 	</div>
 }
