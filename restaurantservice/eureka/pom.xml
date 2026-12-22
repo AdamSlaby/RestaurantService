@@ -16,6 +16,8 @@
     <properties>
         <java.version>25</java.version>
         <spring-cloud.version>2026.0.1</spring-cloud.version>
+        <httpclient.version>4.5.14</httpclient.version>
+        <guava.version>33.8.0-jre</guava.version>
     </properties>
     <dependencies>
         <dependency>
@@ -31,6 +33,16 @@
     </dependencies>
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>org.apache.httpcomponents</groupId>
+                <artifactId>httpclient</artifactId>
+                <version>${httpclient.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.google.guava</groupId>
+                <artifactId>guava</artifactId>
+                <version>${guava.version}</version>
+            </dependency>
             <dependency>
                 <groupId>org.springframework.cloud</groupId>
                 <artifactId>spring-cloud-dependencies</artifactId>
