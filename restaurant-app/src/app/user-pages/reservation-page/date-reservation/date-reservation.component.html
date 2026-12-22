@@ -8,7 +8,7 @@
 		<h2 class="text-center mb-4">Zarezerwuj stolik już dzisiaj</h2>
 		<div>
 			<div>
-				<div style="font-size: 20px" class="pb-2">
+				<div class="fs-5 pb-2">
 					<fa-icon class="me-2" [icon]="faUserGroup" />
 					Liczba osób
 				</div>
@@ -28,8 +28,7 @@
 					<label for="groupGuests" class="me-2 d-inline-block">Grupa osób</label>
 					<select
 						id="groupGuests"
-						class="p-1 bg-white"
-						style="border-radius: 5px"
+						class="p-1 bg-white rounded-1"
 						(change)="store.chooseGroup(groupOf($event))"
 					>
 						<option [selected]="!groupGuests" value=""></option>
@@ -43,7 +42,7 @@
 			</div>
 			<div class="pt-2 row m-0 mt-5">
 				@if (guests || groupGuests) {
-					<div style="font-size: 20px" class="pb-2 col-xl-6 d-inline-block">
+					<div class="fs-5 pb-2 col-xl-6 d-inline-block">
 						<span class="mb-2 d-block"><fa-icon class="me-2" [icon]="faCalendar" /> Wybierz datę</span>
 						<ngb-datepicker
 							[minDate]="today"
@@ -56,7 +55,7 @@
 					</div>
 				}
 				@if ((guests || groupGuests) && moment && hours) {
-					<div style="font-size: 20px" class="pb-2 col-xl-6 d-inline-block">
+					<div class="fs-5 pb-2 col-xl-6 d-inline-block">
 						<span class="mb-2 d-flex"><fa-icon class="me-2" [icon]="faClock" /> Wybierz czas</span>
 						@for (hour of hours; track hour) {
 							<button type="button" (click)="hourClick(hour)" class="btn btn-outline-grey me-2 mb-2">
