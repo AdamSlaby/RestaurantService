@@ -11,12 +11,12 @@ import { NgbDateToDateAdapter } from 'src/app/adapter/datepicker-date-adapter';
 import { SortDirection } from 'src/app/model/sort-direction';
 
 import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
-import { NgbdSortableHeaderDirective } from '../../directive/ngbd-sortable-header.directive';
 import { withoutEmpty } from '../../forms/filters';
 import { OrderShortInfo } from '../../model/order/order-short-info';
 import { SortEvent } from '../../model/sort-event';
 import { ZonedTimePipe } from '../../pipe/zoned-time.pipe';
 import { CalendarToggleComponent } from '../../shared/calendar-toggle/calendar-toggle.component';
+import { SortableHeaderComponent } from '../../shared/sortable-header/sortable-header.component';
 import { SessionStore } from '../../store/session.store';
 import { HtmlUtility } from '../../utility/html-utility';
 import { OrderInfoComponent } from '../order-info/order-info.component';
@@ -43,7 +43,7 @@ const NO_FILTERS: OrderFilterDraft = { orderId: null, type: 'Online', orderDate:
 		FormFieldSelectDirective,
 		NgbInputDatepicker,
 		FaIconComponent,
-		NgbdSortableHeaderDirective,
+		SortableHeaderComponent,
 		NgClass,
 		NgbTooltip,
 		NgbPagination,
@@ -55,7 +55,7 @@ const NO_FILTERS: OrderFilterDraft = { orderId: null, type: 'Online', orderDate:
 export class OrderPageComponent {
 	protected readonly store = inject(OrderPageStore);
 
-	private readonly headers = viewChildren(NgbdSortableHeaderDirective);
+	private readonly headers = viewChildren(SortableHeaderComponent);
 	protected faPlus = faPlus;
 	protected faEye = faEye;
 	protected faPenToSquare = faPenToSquare;
@@ -87,14 +87,14 @@ export class OrderPageComponent {
 		const { type } = this.filters().value();
 
 		this.filters().reset({ ...NO_FILTERS, type });
-		this.headers().forEach((header) => (header.direction = SortDirection.EMPTY));
+		this.headers().forEach((header) => header.direction.set(SortDirection.EMPTY));
 		this.store.reset(type);
 	}
 
 	protected onSort($event: SortEvent): void {
 		this.headers()
 			.filter((header) => header.appSortable() !== $event.column)
-			.forEach((header) => (header.direction = SortDirection.EMPTY));
+			.forEach((header) => header.direction.set(SortDirection.EMPTY));
 		this.store.sortBy($event);
 	}
 

@@ -15,11 +15,11 @@ import {
 
 import { NgbDateToDateAdapter } from 'src/app/adapter/datepicker-date-adapter';
 
-import { NgbdSortableHeaderDirective } from '../../directive/ngbd-sortable-header.directive';
 import { withoutEmpty } from '../../forms/filters';
 import { SortDirection } from '../../model/sort-direction';
 import { SortEvent } from '../../model/sort-event';
 import { CalendarToggleComponent } from '../../shared/calendar-toggle/calendar-toggle.component';
+import { SortableHeaderComponent } from '../../shared/sortable-header/sortable-header.component';
 import { HtmlUtility } from '../../utility/html-utility';
 import { NewsFormComponent } from '../news-form/news-form.component';
 import { NewsPageStore } from './news-page.store';
@@ -43,7 +43,7 @@ const NO_FILTERS: NewsFilterDraft = { newsId: '', employeeId: '', title: '', dat
 		FormField,
 		NgbInputDatepicker,
 		FaIconComponent,
-		NgbdSortableHeaderDirective,
+		SortableHeaderComponent,
 		NgbTooltip,
 		NgbPagination,
 		NewsFormComponent,
@@ -54,7 +54,7 @@ export class NewsPageComponent {
 	protected readonly store = inject(NewsPageStore);
 	private modalService = inject(NgbModal);
 
-	private readonly headers = viewChildren(NgbdSortableHeaderDirective);
+	private readonly headers = viewChildren(SortableHeaderComponent);
 	protected faPlus = faPlus;
 	protected faEye = faEye;
 	protected faPenToSquare = faPenToSquare;
@@ -71,14 +71,14 @@ export class NewsPageComponent {
 
 	protected resetFilters(): void {
 		this.filters().reset(NO_FILTERS);
-		this.headers().forEach((header) => (header.direction = SortDirection.EMPTY));
+		this.headers().forEach((header) => header.direction.set(SortDirection.EMPTY));
 		this.store.reset();
 	}
 
 	protected onSort($event: SortEvent): void {
 		this.headers()
 			.filter((header) => header.appSortable() !== $event.column)
-			.forEach((header) => (header.direction = SortDirection.EMPTY));
+			.forEach((header) => header.direction.set(SortDirection.EMPTY));
 		this.store.sortBy($event);
 	}
 

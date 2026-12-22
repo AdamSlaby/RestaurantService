@@ -7,10 +7,10 @@ import { faEye, faPenToSquare, faUserPlus, faXmark } from '@fortawesome/free-sol
 import { NgbActiveModal, NgbModal, NgbPagination, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 
 import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
-import { NgbdSortableHeaderDirective } from '../../directive/ngbd-sortable-header.directive';
 import { withoutEmpty } from '../../forms/filters';
 import { SortDirection } from '../../model/sort-direction';
 import { SortEvent } from '../../model/sort-event';
+import { SortableHeaderComponent } from '../../shared/sortable-header/sortable-header.component';
 import { SessionStore } from '../../store/session.store';
 import { HtmlUtility } from '../../utility/html-utility';
 import { EmployeeInfoComponent } from '../employee-info/employee-info.component';
@@ -35,7 +35,7 @@ const NO_FILTERS: EmployeeFilterDraft = { employeeId: '', surname: '', workstati
 		FormsModule,
 		FormFieldSelectDirective,
 		FaIconComponent,
-		NgbdSortableHeaderDirective,
+		SortableHeaderComponent,
 		NgbTooltip,
 		NgbPagination,
 		EmployeeInfoComponent,
@@ -45,7 +45,7 @@ export class EmployeesPageComponent {
 	protected readonly store = inject(EmployeesPageStore);
 	private modalService = inject(NgbModal);
 
-	private readonly headers = viewChildren(NgbdSortableHeaderDirective);
+	private readonly headers = viewChildren(SortableHeaderComponent);
 	protected faEye = faEye;
 	protected faPenToSquare = faPenToSquare;
 	protected faXmark = faXmark;
@@ -81,7 +81,7 @@ export class EmployeesPageComponent {
 	protected onSort(event: SortEvent): void {
 		this.headers()
 			.filter((header) => header.appSortable() !== event.column)
-			.forEach((header) => (header.direction = SortDirection.EMPTY));
+			.forEach((header) => header.direction.set(SortDirection.EMPTY));
 		this.store.sortBy(event);
 	}
 
@@ -93,7 +93,7 @@ export class EmployeesPageComponent {
 
 	protected resetFilters(): void {
 		this.filters().reset(NO_FILTERS);
-		this.headers().forEach((header) => (header.direction = SortDirection.EMPTY));
+		this.headers().forEach((header) => header.direction.set(SortDirection.EMPTY));
 		this.store.reset();
 	}
 

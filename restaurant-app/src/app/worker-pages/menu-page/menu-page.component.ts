@@ -8,12 +8,12 @@ import { faEye, faPenToSquare, faPlus, faXmark } from '@fortawesome/free-solid-s
 import { NgbModal, NgbPagination, NgbTooltip, NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 
 import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
-import { NgbdSortableHeaderDirective } from '../../directive/ngbd-sortable-header.directive';
 import { textOf, withoutEmpty } from '../../forms/filters';
 import { Type } from '../../model/meal/type';
 import { Season } from '../../model/season';
 import { SortDirection } from '../../model/sort-direction';
 import { SortEvent } from '../../model/sort-event';
+import { SortableHeaderComponent } from '../../shared/sortable-header/sortable-header.component';
 import { MealFormComponent } from '../meal-form/meal-form.component';
 import { SeasonMenuComponent } from '../season-menu/season-menu.component';
 import { MenuPageStore } from './menu-page.store';
@@ -35,7 +35,7 @@ const NO_FILTERS: MealFilterDraft = { mealName: '', typeId: null };
 		FormsModule,
 		FormFieldSelectDirective,
 		FaIconComponent,
-		NgbdSortableHeaderDirective,
+		SortableHeaderComponent,
 		NgbTooltip,
 		NgbPagination,
 		CurrencyPipe,
@@ -47,7 +47,7 @@ export class MenuPageComponent {
 	protected readonly store = inject(MenuPageStore);
 	private modalService = inject(NgbModal);
 
-	private readonly headers = viewChildren(NgbdSortableHeaderDirective);
+	private readonly headers = viewChildren(SortableHeaderComponent);
 	protected faPlus = faPlus;
 	protected faEye = faEye;
 	protected faPenToSquare = faPenToSquare;
@@ -71,7 +71,7 @@ export class MenuPageComponent {
 
 	protected resetFilters(): void {
 		this.filters().reset(NO_FILTERS);
-		this.headers().forEach((header) => (header.direction = SortDirection.EMPTY));
+		this.headers().forEach((header) => header.direction.set(SortDirection.EMPTY));
 		this.store.reset();
 	}
 
@@ -89,7 +89,7 @@ export class MenuPageComponent {
 	protected onSort($event: SortEvent): void {
 		this.headers()
 			.filter((header) => header.appSortable() !== $event.column)
-			.forEach((header) => (header.direction = SortDirection.EMPTY));
+			.forEach((header) => header.direction.set(SortDirection.EMPTY));
 		this.store.sortBy($event);
 	}
 

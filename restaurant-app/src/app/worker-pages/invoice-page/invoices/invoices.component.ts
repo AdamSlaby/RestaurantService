@@ -9,10 +9,10 @@ import { NgbDateAdapter, NgbInputDatepicker, NgbPagination, NgbTooltip } from '@
 import { NgbDateToDateAdapter } from 'src/app/adapter/datepicker-date-adapter';
 import { SortDirection } from 'src/app/model/sort-direction';
 
-import { NgbdSortableHeaderDirective } from '../../../directive/ngbd-sortable-header.directive';
 import { withoutEmpty } from '../../../forms/filters';
 import { SortEvent } from '../../../model/sort-event';
 import { CalendarToggleComponent } from '../../../shared/calendar-toggle/calendar-toggle.component';
+import { SortableHeaderComponent } from '../../../shared/sortable-header/sortable-header.component';
 import { SessionStore } from '../../../store/session.store';
 import { HtmlUtility } from '../../../utility/html-utility';
 import { InvoiceFormComponent } from '../invoice-form/invoice-form.component';
@@ -36,7 +36,7 @@ const NO_FILTERS: InvoiceFilterDraft = { nr: '', date: null, sellerName: '' };
 		FormField,
 		NgbInputDatepicker,
 		FaIconComponent,
-		NgbdSortableHeaderDirective,
+		SortableHeaderComponent,
 		NgbTooltip,
 		NgbPagination,
 		InvoiceFormComponent,
@@ -47,7 +47,7 @@ const NO_FILTERS: InvoiceFilterDraft = { nr: '', date: null, sellerName: '' };
 export class InvoicesComponent {
 	protected readonly store = inject(InvoicesStore);
 
-	private readonly headers = viewChildren(NgbdSortableHeaderDirective);
+	private readonly headers = viewChildren(SortableHeaderComponent);
 	protected faPlus = faPlus;
 	protected faEye = faEye;
 	protected faPenToSquare = faPenToSquare;
@@ -69,7 +69,7 @@ export class InvoicesComponent {
 
 	protected resetFilters(): void {
 		this.filters().reset(NO_FILTERS);
-		this.headers().forEach((header) => (header.direction = SortDirection.EMPTY));
+		this.headers().forEach((header) => header.direction.set(SortDirection.EMPTY));
 		this.store.reset();
 	}
 
@@ -80,7 +80,7 @@ export class InvoicesComponent {
 	protected onSort($event: SortEvent): void {
 		this.headers()
 			.filter((header) => header.appSortable() !== $event.column)
-			.forEach((header) => (header.direction = SortDirection.EMPTY));
+			.forEach((header) => header.direction.set(SortDirection.EMPTY));
 		this.store.sortBy($event);
 	}
 

@@ -1,0 +1,6 @@
+@if (direction() === sortDirection.ASC) {
+	<fa-icon class="sort-arrow" [icon]="faArrowUp" />
+} @else if (direction() === sortDirection.DESC) {
+	<fa-icon class="sort-arrow" [icon]="faArrowDown" />
+}
+<ng-content />
