@@ -34,6 +34,7 @@ export const appConfig: ApplicationConfig = {
 		provideHttpClient(withXhr(), withInterceptors(appInterceptors)),
 		{ provide: LOCALE_ID, useValue: 'pl-PL' },
 		{ provide: NgbDatepickerI18n, useClass: LanguageDatepickerI18n },
+		// eslint-disable-next-line @typescript-eslint/no-deprecated -- ngx-charts 25 still animates with @angular/animations
 		provideAnimations(),
 		provideTranslateService({
 			fallbackLang: LANGUAGES[0],
