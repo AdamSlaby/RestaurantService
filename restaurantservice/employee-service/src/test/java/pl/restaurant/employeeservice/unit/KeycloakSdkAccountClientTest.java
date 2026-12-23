@@ -115,8 +115,19 @@ class KeycloakSdkAccountClientTest {
         when(users.searchByUsername("ola-1", true)).thenReturn(List.of());
         when(users.search("ola-1")).thenReturn(List.of(account("other-uuid", "ola-12")));
 
-        assertThatThrownBy(() -> client.deleteAccount("ola-1")).isInstanceOf(KeycloakAccountNotFoundException.class);
+        assertThatThrownBy(() -> client.updateAccount("ola-1", new AccountDetails("ola-1", "Ola", "Nowak")))
+                .isInstanceOf(KeycloakAccountNotFoundException.class);
         verify(users, never()).get("other-uuid");
+    }
+
+    @Test
+    void deletingAnAccountThatIsAlreadyGoneDeletesNothing() {
+        when(users.searchByUsername("ola-1", true)).thenReturn(List.of());
+        when(users.search("ola-1")).thenReturn(List.of(account("other-uuid", "ola-12")));
+
+        client.deleteAccount("ola-1");
+
+        verify(users, never()).get(org.mockito.ArgumentMatchers.anyString());
     }
 
     private static UserRepresentation account(String id, String username) {

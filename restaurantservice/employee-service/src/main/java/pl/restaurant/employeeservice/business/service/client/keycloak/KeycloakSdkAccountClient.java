@@ -1,5 +1,6 @@
 package pl.restaurant.employeeservice.business.service.client.keycloak;
 
+import lombok.extern.slf4j.Slf4j;
 import org.keycloak.admin.client.Keycloak;
 import org.keycloak.admin.client.resource.RealmResource;
 import org.keycloak.admin.client.resource.UserResource;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Component;
 import java.util.Collections;
 import java.util.List;
 
+@Slf4j
 @Component
 public class KeycloakSdkAccountClient implements KeycloakAccountClient {
     private final Keycloak keycloak;
@@ -52,7 +54,12 @@ public class KeycloakSdkAccountClient implements KeycloakAccountClient {
 
     @Override
     public void deleteAccount(String username) {
-        user(username).remove();
+        List<UserRepresentation> found = find(username);
+        if (found.isEmpty()) {
+            log.warn("Keycloak account to delete is already gone");
+            return;
+        }
+        realm().users().get(found.get(0).getId()).remove();
     }
 
     @Override
@@ -68,11 +75,15 @@ public class KeycloakSdkAccountClient implements KeycloakAccountClient {
     }
 
     private UserResource user(String username) {
-        List<UserRepresentation> found = realm().users().searchByUsername(username, true);
+        List<UserRepresentation> found = find(username);
         if (found.isEmpty()) {
             throw new KeycloakAccountNotFoundException();
         }
         return realm().users().get(found.get(0).getId());
+    }
+
+    private List<UserRepresentation> find(String username) {
+        return realm().users().searchByUsername(username, true);
     }
 
     private ClientRepresentation client(String clientId) {
