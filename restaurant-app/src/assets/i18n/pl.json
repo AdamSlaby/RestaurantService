@@ -414,7 +414,7 @@
       "orderType": "Typ zamówienia",
       "generate": "Generuj wykres",
       "figure": "{{ type }}: {{ name }}",
-      "legend": "Legend"
+      "legend": "Legenda"
     }
   },
   "dashboard": {
@@ -449,7 +449,7 @@
       "completeLabel": "Zrealizuj zamówienie {{ id }}",
       "completeQuestion": "Czy zrealizować zamówienie {{ id }}?",
       "completionFailed": "Nie udało się zrealizować zamówienia.",
-      "chartLegend": "Legend"
+      "chartLegend": "Legenda"
     }
   },
   "reservations": {
