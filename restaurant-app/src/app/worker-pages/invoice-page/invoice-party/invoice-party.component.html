@@ -1,5 +1,4 @@
 @let key = prefix();
-@let who = party();
 @let form = fields();
 @let name = form.name();
 @let nip = form.nip();
@@ -9,15 +8,17 @@
 @let flatNr = form.address.flatNr();
 @let postcode = form.address.postcode();
 
-<h5 class="fw-light">{{ heading() }}</h5>
+<h5 class="fw-light">{{ 'invoices.party.' + key + '.heading' | translate }}</h5>
 
 <div class="row m-0">
 	<div class="col-md-4 mb-2 mb-md-4">
 		<div class="form-group">
-			<label class="fw-bolder" [for]="key + 'Name'">Nazwa {{ who }}</label>
+			<label class="fw-bolder" [for]="key + 'Name'">{{
+				'invoices.party.' + key + '.name.label' | translate
+			}}</label>
 			<input
 				type="text"
-				[placeholder]="'Wpisz nazwę ' + who"
+				[placeholder]="'invoices.party.' + key + '.name.placeholder' | translate"
 				[formField]="form.name"
 				class="form-control"
 				[id]="key + 'Name'"
@@ -28,10 +29,12 @@
 	</div>
 	<div class="col-md-4 mb-2 mb-md-4">
 		<div class="form-group">
-			<label class="fw-bolder" [for]="key + 'Nip'">Numer NIP {{ who }}</label>
+			<label class="fw-bolder" [for]="key + 'Nip'">{{
+				'invoices.party.' + key + '.nip.label' | translate
+			}}</label>
 			<input
 				type="text"
-				[placeholder]="'Wpisz numer NIP ' + who"
+				[placeholder]="'invoices.party.' + key + '.nip.placeholder' | translate"
 				[formField]="form.nip"
 				class="form-control"
 				[id]="key + 'Nip'"
@@ -40,14 +43,14 @@
 			<app-field-errors [state]="nip" />
 		</div>
 	</div>
-	<h6 class="fw-light">Adres</h6>
+	<h6 class="fw-light">{{ 'invoices.party.address.title' | translate }}</h6>
 
 	<div class="col-md-4 mb-2 mb-md-4">
 		<div class="form-group">
-			<label class="fw-bolder" [for]="key + 'City'">Miasto</label>
+			<label class="fw-bolder" [for]="key + 'City'">{{ 'invoices.party.address.city.label' | translate }}</label>
 			<input
 				type="text"
-				placeholder="Wpisz miasto"
+				[placeholder]="'invoices.party.address.city.placeholder' | translate"
 				[formField]="form.address.city"
 				class="form-control"
 				[id]="key + 'City'"
@@ -58,10 +61,12 @@
 	</div>
 	<div class="col-md-4 mb-2 mb-md-4">
 		<div class="form-group">
-			<label class="fw-bolder" [for]="key + 'Street'">Ulica:</label>
+			<label class="fw-bolder" [for]="key + 'Street'">{{
+				'invoices.party.address.street.label' | translate
+			}}</label>
 			<input
 				type="text"
-				placeholder="Podaj ulicę"
+				[placeholder]="'invoices.party.address.street.placeholder' | translate"
 				[formField]="form.address.street"
 				class="form-control"
 				[id]="key + 'Street'"
@@ -72,10 +77,12 @@
 	</div>
 	<div class="col-md-4 mb-2 mb-md-4">
 		<div class="form-group">
-			<label class="fw-bolder" [for]="key + 'HouseNr'">Numer domu:</label>
+			<label class="fw-bolder" [for]="key + 'HouseNr'">{{
+				'invoices.party.address.houseNr.label' | translate
+			}}</label>
 			<input
 				type="text"
-				placeholder="Podaj numer domu"
+				[placeholder]="'invoices.party.address.houseNr.placeholder' | translate"
 				[formField]="form.address.houseNr"
 				class="form-control"
 				[id]="key + 'HouseNr'"
@@ -86,10 +93,12 @@
 	</div>
 	<div class="col-md-4 mb-2 mb-md-4">
 		<div class="form-group">
-			<label class="fw-bolder" [for]="key + 'FlatNr'">Numer mieszkania:</label>
+			<label class="fw-bolder" [for]="key + 'FlatNr'">{{
+				'invoices.party.address.flatNr.label' | translate
+			}}</label>
 			<input
 				type="text"
-				placeholder="Podaj numer mieszkania"
+				[placeholder]="'invoices.party.address.flatNr.placeholder' | translate"
 				[formField]="form.address.flatNr"
 				class="form-control"
 				[id]="key + 'FlatNr'"
@@ -100,10 +109,12 @@
 	</div>
 	<div class="col-md-4 mb-2 mb-md-4">
 		<div class="form-group">
-			<label class="fw-bolder" [for]="key + 'Postcode'">Kod pocztowy:</label>
+			<label class="fw-bolder" [for]="key + 'Postcode'">{{
+				'invoices.party.address.postcode.label' | translate
+			}}</label>
 			<input
 				type="text"
-				placeholder="Podaj kod pocztowy"
+				[placeholder]="'invoices.party.address.postcode.placeholder' | translate"
 				[formField]="form.address.postcode"
 				class="form-control"
 				[id]="key + 'Postcode'"

@@ -12,13 +12,13 @@
 		<div class="d-flex justify-content-between align-items-center">
 			<div></div>
 			<div>
-				<h4 class="text-center pt-2">Detale faktury</h4>
+				<h4 class="text-center pt-2">{{ 'invoices.form.title' | translate }}</h4>
 			</div>
 			<div>
 				<button
 					type="button"
 					class="icon-button fs-xl"
-					aria-label="Zamknij detale faktury"
+					[attr.aria-label]="'invoices.form.close' | translate"
 					(click)="closeComponent()"
 				>
 					<fa-icon [icon]="faXmark" />
@@ -32,15 +32,15 @@
 				</div>
 			</div>
 			<div class="col-xl-9 mt-4">
-				<h5 class="fw-light">Informacje wstępne</h5>
+				<h5 class="fw-light">{{ 'invoices.form.basics' | translate }}</h5>
 				<form [formRoot]="invoiceForm">
 					<div class="row m-0">
 						<div class="col-md-4 mb-2 mb-md-4">
 							<div class="form-group">
-								<label class="fw-bolder" for="nr">Numer faktury</label>
+								<label class="fw-bolder" for="nr">{{ 'invoices.form.nr.label' | translate }}</label>
 								<input
 									type="text"
-									placeholder="Wpisz numer faktury"
+									[placeholder]="'invoices.form.nr.placeholder' | translate"
 									[formField]="invoiceForm.nr"
 									class="form-control"
 									id="nr"
@@ -53,10 +53,18 @@
 						@if (invoice && invoice.restaurantInfo && !isNew) {
 							<div class="col-md-4 mb-2 mb-md-4">
 								<div class="form-group">
-									<span class="fw-bolder d-inline-block">Lokal</span>
+									<span class="fw-bolder d-inline-block">{{
+										'invoices.form.restaurant.label' | translate
+									}}</span>
 									<span class="form-control">
-										{{ invoice.restaurantInfo.city }}, ul
-										{{ invoice.restaurantInfo.street }}
+										{{
+											'invoices.form.restaurant.value'
+												| translate
+													: {
+															city: invoice.restaurantInfo.city,
+															street: invoice.restaurantInfo.street,
+													  }
+										}}
 									</span>
 								</div>
 							</div>
@@ -64,11 +72,11 @@
 
 						<div class="col-md-4 mb-2 mb-md-4">
 							<div class="form-group">
-								<label class="fw-bolder" for="date">Data wystawienia faktury</label>
+								<label class="fw-bolder" for="date">{{ 'invoices.form.date.label' | translate }}</label>
 								<div class="input-group">
 									<input
 										type="text"
-										placeholder="Wpisz datę wystawienia faktury"
+										[placeholder]="'invoices.form.date.placeholder' | translate"
 										[formField]="invoiceForm.date"
 										class="form-control"
 										id="date"
@@ -80,7 +88,7 @@
 										type="button"
 										appCalendarToggle
 										(click)="d.toggle()"
-										aria-label="Wybierz datę wystawienia faktury"
+										[attr.aria-label]="'invoices.form.date.calendar' | translate"
 									></button>
 								</div>
 								<app-field-errors [state]="date" />
@@ -89,11 +97,13 @@
 
 						<div class="col-md-4 mb-2 mb-md-4">
 							<div class="form-group">
-								<label class="fw-bolder" for="completionDate">Data realizacji faktury</label>
+								<label class="fw-bolder" for="completionDate">{{
+									'invoices.form.completionDate.label' | translate
+								}}</label>
 								<div class="input-group">
 									<input
 										type="text"
-										placeholder="Wpisz datę realizacji faktury"
+										[placeholder]="'invoices.form.completionDate.placeholder' | translate"
 										[formField]="invoiceForm.completionDate"
 										class="form-control"
 										id="completionDate"
@@ -105,7 +115,7 @@
 										type="button"
 										appCalendarToggle
 										(click)="dr.toggle()"
-										aria-label="Wybierz datę realizacji faktury"
+										[attr.aria-label]="'invoices.form.completionDate.calendar' | translate"
 									></button>
 								</div>
 								<app-field-errors [state]="completionDate" />
@@ -114,10 +124,12 @@
 
 						<div class="col-md-4 mb-2 mb-md-4">
 							<div class="form-group">
-								<label class="fw-bolder" for="price">Cena brutto faktury</label>
+								<label class="fw-bolder" for="price">{{
+									'invoices.form.price.label' | translate
+								}}</label>
 								<input
 									type="number"
-									placeholder="Wpisz cenę brutto faktury"
+									[placeholder]="'invoices.form.price.placeholder' | translate"
 									[formField]="invoiceForm.price"
 									class="form-control"
 									id="price"
@@ -129,15 +141,10 @@
 					</div>
 
 					<hr />
-					<app-invoice-party
-						heading="Sprzedawca"
-						party="sprzedawcy"
-						prefix="seller"
-						[fields]="invoiceForm.seller"
-					/>
+					<app-invoice-party prefix="seller" [fields]="invoiceForm.seller" />
 
 					<hr />
-					<app-invoice-party heading="Kupiec" party="kupca" prefix="buyer" [fields]="invoiceForm.buyer" />
+					<app-invoice-party prefix="buyer" [fields]="invoiceForm.buyer" />
 
 					<hr />
 					<app-invoice-goods [goods]="invoiceForm.goods" [ingredients]="names" [units]="units" />
@@ -145,24 +152,26 @@
 					<div class="form-group">
 						<div class="d-flex justify-content-center align-items-center">
 							<button type="submit" class="btn btn-outline-grey" [disabled]="invoiceForm().submitting()">
-								Zapisz
+								{{ 'invoices.form.submit' | translate }}
 							</button>
 						</div>
 					</div>
 
 					@if (invoiceSaved) {
 						<div class="d-block alert-success mt-2">
-							<div class="d-grid text-center fs-xl">Dane zostały zaktualizowane</div>
+							<div class="d-grid text-center fs-xl">{{ 'invoices.form.saved' | translate }}</div>
 						</div>
 					}
 
 					@for (error of invoiceForm().errors(); track error.message) {
-						<div class="invalid-feedback d-block text-center">{{ error.message }}</div>
+						<div class="invalid-feedback d-block text-center">{{ error | messageText }}</div>
 					}
 
 					@if (invoiceForm().touched() && invoiceForm().invalid()) {
 						<div class="invalid-feedback d-block">
-							<div class="d-flex justify-content-center align-items-center">Formularz zawiera błędy</div>
+							<div class="d-flex justify-content-center align-items-center">
+								{{ 'invoices.form.hasErrors' | translate }}
+							</div>
 						</div>
 					}
 				</form>

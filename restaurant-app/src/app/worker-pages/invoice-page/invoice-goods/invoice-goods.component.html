@@ -1,30 +1,32 @@
 @let ingredientList = ingredients();
 
-<h5 class="fw-light">Zakupione towary</h5>
+<h5 class="fw-light">{{ 'invoices.goods.title' | translate }}</h5>
 
 <div class="row m-0">
 	@for (good of goods(); track good; let i = $index) {
 		<div class="col-md-4 mb-2 mb-md-4">
 			<div class="form-group">
-				<label class="fw-bolder" [for]="'ingredient-' + i">Nazwa towaru</label>
+				<label class="fw-bolder" [for]="'ingredient-' + i">{{
+					'invoices.goods.ingredient.label' | translate
+				}}</label>
 				<div class="input-group">
 					<button
 						type="button"
 						class="btn btn-outline-danger"
 						(click)="removeGoodFromInvoice(i)"
-						ngbTooltip="Usuń towar"
-						[attr.aria-label]="'Usuń towar ' + (i + 1)"
+						[ngbTooltip]="'invoices.goods.remove' | translate"
+						[attr.aria-label]="'invoices.goods.removeLabel' | translate: { number: i + 1 }"
 					>
 						<fa-icon [icon]="faXmark" />
 					</button>
 					<input
 						type="text"
-						placeholder="Nazwa składnika"
+						[placeholder]="'invoices.goods.ingredient.placeholder' | translate"
 						[formField]="good.ingredient"
 						class="form-control"
 						[id]="'ingredient-' + i"
 						[attr.list]="'ingredients-' + i"
-						[attr.aria-label]="'Nazwa towaru ' + (i + 1)"
+						[attr.aria-label]="'invoices.goods.ingredient.name' | translate: { number: i + 1 }"
 						[class.is-invalid]="good.ingredient().touched() && good.ingredient().invalid()"
 					/>
 					<datalist [id]="'ingredients-' + i">
@@ -41,24 +43,26 @@
 
 		<div class="col-md-4 mb-2 mb-md-4">
 			<div class="form-group">
-				<label class="fw-bolder" [for]="'quantity-' + i">Ilość towaru</label>
+				<label class="fw-bolder" [for]="'quantity-' + i">{{
+					'invoices.goods.quantity.label' | translate
+				}}</label>
 				<div class="input-group">
 					<input
 						type="number"
-						placeholder="Wpisz ilość towaru"
+						[placeholder]="'invoices.goods.quantity.placeholder' | translate"
 						[formField]="good.quantity"
 						class="form-control"
 						[id]="'quantity-' + i"
-						[attr.aria-label]="'Ilość towaru ' + (i + 1)"
+						[attr.aria-label]="'invoices.goods.quantity.name' | translate: { number: i + 1 }"
 						[class.is-invalid]="good.quantity().touched() && good.quantity().invalid()"
 					/>
 					<select
 						[formField]="good.unitId"
 						class="form-select"
-						[attr.aria-label]="'Jednostka miary towaru ' + (i + 1)"
+						[attr.aria-label]="'invoices.goods.unit.name' | translate: { number: i + 1 }"
 						[class.is-invalid]="good.unitId().touched() && good.unitId().invalid()"
 					>
-						<option disabled hidden [ngValue]="-1">Wybierz jednostkę</option>
+						<option disabled hidden [ngValue]="-1">{{ 'invoices.goods.unit.choose' | translate }}</option>
 						@for (unit of units(); track unit.id) {
 							<option [ngValue]="unit.id">
 								{{ unit.name }}
@@ -73,18 +77,20 @@
 
 		<div class="col-md-4 mb-2 mb-md-4">
 			<div class="form-group">
-				<label class="fw-bolder" [for]="'unitNetPrice-' + i">Cena jednostkowa towaru netto</label>
+				<label class="fw-bolder" [for]="'unitNetPrice-' + i">{{
+					'invoices.goods.unitNetPrice.label' | translate
+				}}</label>
 				<div class="input-group">
 					<input
 						type="number"
-						placeholder="Wpisz cenę jednostkową towaru netto"
+						[placeholder]="'invoices.goods.unitNetPrice.placeholder' | translate"
 						[formField]="good.unitNetPrice"
 						class="form-control"
 						[id]="'unitNetPrice-' + i"
-						[attr.aria-label]="'Cena jednostkowa towaru netto ' + (i + 1)"
+						[attr.aria-label]="'invoices.goods.unitNetPrice.name' | translate: { number: i + 1 }"
 						[class.is-invalid]="good.unitNetPrice().touched() && good.unitNetPrice().invalid()"
 					/>
-					<span class="input-group-text">zł</span>
+					<span class="input-group-text">{{ 'invoices.goods.currency' | translate }}</span>
 				</div>
 				<app-field-errors [state]="good.unitNetPrice()" />
 			</div>
@@ -92,18 +98,20 @@
 
 		<div class="col-md-4 mb-2 mb-md-4">
 			<div class="form-group">
-				<label class="fw-bolder" [for]="'discount-' + i">Rabat</label>
+				<label class="fw-bolder" [for]="'discount-' + i">{{
+					'invoices.goods.discount.label' | translate
+				}}</label>
 				<div class="input-group">
 					<input
 						type="number"
-						placeholder="Wpisz rabat"
+						[placeholder]="'invoices.goods.discount.placeholder' | translate"
 						[formField]="good.discount"
 						class="form-control"
 						[id]="'discount-' + i"
-						[attr.aria-label]="'Rabat towaru ' + (i + 1)"
+						[attr.aria-label]="'invoices.goods.discount.name' | translate: { number: i + 1 }"
 						[class.is-invalid]="good.discount().touched() && good.discount().invalid()"
 					/>
-					<span class="input-group-text">zł</span>
+					<span class="input-group-text">{{ 'invoices.goods.currency' | translate }}</span>
 				</div>
 				<app-field-errors [state]="good.discount()" />
 			</div>
@@ -111,18 +119,20 @@
 
 		<div class="col-md-4 mb-2 mb-md-4">
 			<div class="form-group">
-				<label class="fw-bolder" [for]="'netPrice-' + i">Cena netto</label>
+				<label class="fw-bolder" [for]="'netPrice-' + i">{{
+					'invoices.goods.netPrice.label' | translate
+				}}</label>
 				<div class="input-group">
 					<input
 						type="number"
-						placeholder="Wpisz cenę netto za towar"
+						[placeholder]="'invoices.goods.netPrice.placeholder' | translate"
 						[formField]="good.netPrice"
 						class="form-control"
 						[id]="'netPrice-' + i"
-						[attr.aria-label]="'Cena netto towaru ' + (i + 1)"
+						[attr.aria-label]="'invoices.goods.netPrice.name' | translate: { number: i + 1 }"
 						[class.is-invalid]="good.netPrice().touched() && good.netPrice().invalid()"
 					/>
-					<span class="input-group-text">zł</span>
+					<span class="input-group-text">{{ 'invoices.goods.currency' | translate }}</span>
 				</div>
 				<app-field-errors [state]="good.netPrice()" />
 			</div>
@@ -130,15 +140,15 @@
 
 		<div class="col-md-4 mb-2 mb-md-4">
 			<div class="form-group">
-				<label class="fw-bolder" [for]="'taxType-' + i">Typ opodatkowania</label>
+				<label class="fw-bolder" [for]="'taxType-' + i">{{ 'invoices.goods.taxType.label' | translate }}</label>
 				<select
 					[formField]="good.taxType"
 					class="form-select"
 					[id]="'taxType-' + i"
-					[attr.aria-label]="'Typ opodatkowania towaru ' + (i + 1)"
+					[attr.aria-label]="'invoices.goods.taxType.name' | translate: { number: i + 1 }"
 					[class.is-invalid]="good.taxType().touched() && good.taxType().invalid()"
 				>
-					<option disabled hidden [ngValue]="null">Wybierz typ opodatkowania towaru</option>
+					<option disabled hidden [ngValue]="null">{{ 'invoices.goods.taxType.choose' | translate }}</option>
 					@for (type of taxTypes; track type) {
 						<option [ngValue]="type">{{ type }}</option>
 					}
@@ -149,18 +159,20 @@
 
 		<div class="col-md-4 mb-2 mb-md-4">
 			<div class="form-group">
-				<label class="fw-bolder" [for]="'taxPrice-' + i">Kwota podatku Vat</label>
+				<label class="fw-bolder" [for]="'taxPrice-' + i">{{
+					'invoices.goods.taxPrice.label' | translate
+				}}</label>
 				<div class="input-group">
 					<input
 						type="number"
-						placeholder="Wpisz kwotę podatku vat"
+						[placeholder]="'invoices.goods.taxPrice.placeholder' | translate"
 						[formField]="good.taxPrice"
 						class="form-control"
 						[id]="'taxPrice-' + i"
-						[attr.aria-label]="'Kwota podatku Vat towaru ' + (i + 1)"
+						[attr.aria-label]="'invoices.goods.taxPrice.name' | translate: { number: i + 1 }"
 						[class.is-invalid]="good.taxPrice().touched() && good.taxPrice().invalid()"
 					/>
-					<span class="input-group-text">zł</span>
+					<span class="input-group-text">{{ 'invoices.goods.currency' | translate }}</span>
 				</div>
 				<app-field-errors [state]="good.taxPrice()" />
 			</div>
@@ -172,7 +184,7 @@
 	@if (list.touched() && list.errors().length > 0) {
 		<div class="invalid-feedback d-block">
 			@for (error of list.errors(); track $index) {
-				<div>{{ error.message }}</div>
+				<div>{{ error | messageText }}</div>
 			}
 		</div>
 	}
@@ -180,7 +192,7 @@
 	<div class="d-flex justify-content-center align-items-center mb-2 mb-md-4">
 		<button type="button" class="btn btn-outline-success" (click)="addGoodToInvoice()">
 			<fa-icon [icon]="faPlus" />
-			Dodaj nowy towar
+			{{ 'invoices.goods.add' | translate }}
 		</button>
 	</div>
 </div>

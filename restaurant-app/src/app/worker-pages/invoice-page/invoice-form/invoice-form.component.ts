@@ -14,11 +14,13 @@ import {
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faFileInvoice, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { NgbDateAdapter, NgbInputDatepicker } from '@ng-bootstrap/ng-bootstrap';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { NgbDateToDateAdapter } from '../../../adapter/datepicker-date-adapter';
 import { addressSchema } from '../../../forms/address-schema';
 import { notLongerThan, requiredMatching } from '../../../forms/rules';
 import { serverErrors } from '../../../forms/server-errors';
+import { MessageTextPipe } from '../../../i18n/message-text.pipe';
 import { GoodView } from '../../../model/invoice/good-view';
 import { InvoiceView } from '../../../model/invoice/invoice-view';
 import { RegexPattern } from '../../../model/regex-pattern';
@@ -121,6 +123,8 @@ function goodFields(field: FieldTree<InvoiceDraft>, count: number): Record<strin
 	templateUrl: './invoice-form.component.html',
 	providers: [InvoiceFormStore, { provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }],
 	imports: [
+		MessageTextPipe,
+		TranslatePipe,
 		FieldErrorsComponent,
 		CalendarToggleComponent,
 		FaIconComponent,
@@ -145,28 +149,26 @@ export class InvoiceFormComponent {
 	protected readonly invoiceForm = form(
 		this.draft,
 		(path) => {
-			required(path.nr, { message: 'Numer faktury jest wymagany' });
-			notLongerThan(path.nr, 20, 'Numer faktury nie może przekraczać 20 znaków');
-			required(path.date, { message: 'Data wystawienia faktury jest wymagana' });
-			required(path.completionDate, { message: 'Data realizacji faktury jest wymagana' });
-			required(path.price, { message: 'Cena brutto faktury jest wymagana' });
-			min(path.price, 0, { message: 'Cena brutto faktury nie może być liczbą ujemną' });
+			required(path.nr, { message: 'invoices.form.nr.required' });
+			notLongerThan(path.nr, 20, 'invoices.form.nr.tooLong');
+			required(path.date, { message: 'invoices.form.date.required' });
+			required(path.completionDate, { message: 'invoices.form.completionDate.required' });
+			required(path.price, { message: 'invoices.form.price.required' });
+			min(path.price, 0, { message: 'invoices.form.price.notNegative' });
 			partyRules(path.seller, {
-				nameRequired: 'Nazwa sprzedawcy jest wymagana',
-				nameTooLong: 'Nazwa sprzedawcy nie może przekraczać 65 znaków',
-				nipRequired: 'Numer NIP sprzedawcy jest wymagany',
-				nipInvalid: 'Numer NIP sprzedawcy jest nieprawidłowy',
+				nameRequired: 'invoices.party.seller.name.required',
+				nameTooLong: 'invoices.party.seller.name.tooLong',
+				nipRequired: 'invoices.party.seller.nip.required',
+				nipInvalid: 'invoices.party.seller.nip.invalid',
 			});
 			partyRules(path.buyer, {
-				nameRequired: 'Nazwa kupca jest wymagana',
-				nameTooLong: 'Nazwa kupca nie może przekraczać 65 znaków',
-				nipRequired: 'Numer NIP kupca jest wymagany',
-				nipInvalid: 'Numer NIP kupca jest nieprawidłowy',
+				nameRequired: 'invoices.party.buyer.name.required',
+				nameTooLong: 'invoices.party.buyer.name.tooLong',
+				nipRequired: 'invoices.party.buyer.nip.required',
+				nipInvalid: 'invoices.party.buyer.nip.invalid',
 			});
 			validate(path.goods, ({ value }) =>
-				value().length === 0
-					? { kind: 'required', message: 'Lista towarów na fakturze nie może być pusta' }
-					: undefined,
+				value().length === 0 ? { kind: 'required', message: 'invoices.goods.required' } : undefined,
 			);
 		},
 		{

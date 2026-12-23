@@ -4,14 +4,19 @@
 <div id="invoicesContent" class="row m-0 py-3 px-2">
 	<div class="col-xl-6 pb-3">
 		<div class="bg-white p-2 rounded-3">
-			<h4 class="text-center mb-4">Filtrowanie</h4>
+			<h4 class="text-center mb-4">{{ 'invoices.page.filtering' | translate }}</h4>
 			<div class="form-group mb-3">
-				<input type="text" class="form-control" [formField]="filters.nr" placeholder="Numer faktury" />
+				<input
+					type="text"
+					class="form-control"
+					[formField]="filters.nr"
+					[placeholder]="'invoices.page.filters.nr' | translate"
+				/>
 			</div>
 			<div class="input-group mb-3">
 				<input
 					type="text"
-					placeholder="Data wystawienia faktury"
+					[placeholder]="'invoices.page.filters.date' | translate"
 					ngbDatepicker
 					#d="ngbDatepicker"
 					[formField]="filters.date"
@@ -21,32 +26,36 @@
 					type="button"
 					appCalendarToggle
 					(click)="d.toggle()"
-					aria-label="Wybierz datę wystawienia faktury do wyszukania"
+					[attr.aria-label]="'invoices.page.filters.dateCalendar' | translate"
 				></button>
 			</div>
 			<div class="form-group mb-3">
 				<input
 					type="text"
 					class="form-control"
-					placeholder="Nazwa sprzedawcy"
+					[placeholder]="'invoices.page.filters.seller' | translate"
 					[formField]="filters.sellerName"
 				/>
 			</div>
 			<div class="d-grid">
-				<button class="btn btn-outline-grey mb-2" type="button" (click)="filterInvoices()">Szukaj</button>
-				<button type="button" (click)="resetFilters()" class="btn btn-outline-grey">Reset</button>
+				<button class="btn btn-outline-grey mb-2" type="button" (click)="filterInvoices()">
+					{{ 'invoices.page.filters.search' | translate }}
+				</button>
+				<button type="button" (click)="resetFilters()" class="btn btn-outline-grey">
+					{{ 'invoices.page.filters.reset' | translate }}
+				</button>
 			</div>
 		</div>
 
 		<div class="bg-white p-2 mt-3 rounded-3">
-			<h4 class="text-center mb-4">Opcje</h4>
+			<h4 class="text-center mb-4">{{ 'invoices.page.options' | translate }}</h4>
 			<div class="d-grid">
 				<button class="btn btn-outline-grey" (click)="addNewInvoice()" [disabled]="!restaurantChosen">
 					<fa-icon class="me-2" [icon]="faPlus" />
-					<span>Dodaj nową fakturę</span>
+					<span>{{ 'invoices.page.addNew' | translate }}</span>
 				</button>
 				@if (!restaurantChosen) {
-					<p class="text-center mt-2 mb-0">Wybierz restaurację z listy u góry, aby dodać fakturę.</p>
+					<p class="text-center mt-2 mb-0">{{ 'invoices.page.chooseRestaurant' | translate }}</p>
 				}
 			</div>
 		</div>
@@ -54,16 +63,20 @@
 
 	<div class="col-xl-6 pb-3">
 		<div class="bg-white p-2 rounded-3">
-			<h4 class="text-center">Lista faktur</h4>
+			<h4 class="text-center">{{ 'invoices.page.listTitle' | translate }}</h4>
 			<div>
 				<table class="table table-striped table-hover text-center overflow-auto">
 					<thead>
 						<tr>
-							<th scope="col">Nr</th>
-							<th scope="col" appSortable="date" (sort)="onSort($event)">Data wystawienia</th>
-							<th scope="col">Nazwa sprzedawcy</th>
-							<th scope="col" appSortable="price" (sort)="onSort($event)">Cena</th>
-							<th scope="col">Opcje</th>
+							<th scope="col">{{ 'invoices.page.table.nr' | translate }}</th>
+							<th scope="col" appSortable="date" (sort)="onSort($event)">
+								<span>{{ 'invoices.page.table.date' | translate }}</span>
+							</th>
+							<th scope="col">{{ 'invoices.page.table.seller' | translate }}</th>
+							<th scope="col" appSortable="price" (sort)="onSort($event)">
+								<span>{{ 'invoices.page.table.price' | translate }}</span>
+							</th>
+							<th scope="col">{{ 'invoices.page.table.options' | translate }}</th>
 						</tr>
 					</thead>
 					@if (list) {
@@ -81,8 +94,10 @@
 											type="button"
 											class="icon-button icon-button-row me-2 text-info"
 											placement="top"
-											ngbTooltip="Zobacz detale"
-											[attr.aria-label]="'Zobacz detale faktury ' + invoice.nr"
+											[ngbTooltip]="'invoices.page.showDetails' | translate"
+											[attr.aria-label]="
+												'invoices.page.showDetailsLabel' | translate: { nr: invoice.nr }
+											"
 											(click)="editInvoice(invoice.nr)"
 										>
 											<fa-icon [icon]="faEye" />
@@ -91,8 +106,10 @@
 											type="button"
 											class="icon-button icon-button-row me-2 text-warning"
 											placement="top"
-											ngbTooltip="Edytuj"
-											[attr.aria-label]="'Edytuj fakturę ' + invoice.nr"
+											[ngbTooltip]="'invoices.page.edit' | translate"
+											[attr.aria-label]="
+												'invoices.page.editLabel' | translate: { nr: invoice.nr }
+											"
 											(click)="editInvoice(invoice.nr)"
 										>
 											<fa-icon [icon]="faPenToSquare" />

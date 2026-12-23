@@ -869,5 +869,171 @@
         "hasErrors": "Formularz zawiera błędy"
       }
     }
+  },
+  "invoices": {
+    "party": {
+      "address": {
+        "title": "Adres",
+        "city": {
+          "label": "Miasto",
+          "placeholder": "Wpisz miasto"
+        },
+        "street": {
+          "label": "Ulica:",
+          "placeholder": "Podaj ulicę"
+        },
+        "houseNr": {
+          "label": "Numer domu:",
+          "placeholder": "Podaj numer domu"
+        },
+        "flatNr": {
+          "label": "Numer mieszkania:",
+          "placeholder": "Podaj numer mieszkania"
+        },
+        "postcode": {
+          "label": "Kod pocztowy:",
+          "placeholder": "Podaj kod pocztowy"
+        }
+      },
+      "seller": {
+        "heading": "Sprzedawca",
+        "name": {
+          "label": "Nazwa sprzedawcy",
+          "placeholder": "Wpisz nazwę sprzedawcy",
+          "required": "Nazwa sprzedawcy jest wymagana",
+          "tooLong": "Nazwa sprzedawcy nie może przekraczać 65 znaków"
+        },
+        "nip": {
+          "label": "Numer NIP sprzedawcy",
+          "placeholder": "Wpisz numer NIP sprzedawcy",
+          "required": "Numer NIP sprzedawcy jest wymagany",
+          "invalid": "Numer NIP sprzedawcy jest nieprawidłowy"
+        }
+      },
+      "buyer": {
+        "heading": "Kupiec",
+        "name": {
+          "label": "Nazwa kupca",
+          "placeholder": "Wpisz nazwę kupca",
+          "required": "Nazwa kupca jest wymagana",
+          "tooLong": "Nazwa kupca nie może przekraczać 65 znaków"
+        },
+        "nip": {
+          "label": "Numer NIP kupca",
+          "placeholder": "Wpisz numer NIP kupca",
+          "required": "Numer NIP kupca jest wymagany",
+          "invalid": "Numer NIP kupca jest nieprawidłowy"
+        }
+      }
+    },
+    "form": {
+      "nr": {
+        "placeholder": "Wpisz numer faktury",
+        "label": "Numer faktury",
+        "required": "Numer faktury jest wymagany",
+        "tooLong": "Numer faktury nie może przekraczać 20 znaków"
+      },
+      "date": {
+        "placeholder": "Wpisz datę wystawienia faktury",
+        "calendar": "Wybierz datę wystawienia faktury",
+        "label": "Data wystawienia faktury",
+        "required": "Data wystawienia faktury jest wymagana"
+      },
+      "completionDate": {
+        "placeholder": "Wpisz datę realizacji faktury",
+        "calendar": "Wybierz datę realizacji faktury",
+        "label": "Data realizacji faktury",
+        "required": "Data realizacji faktury jest wymagana"
+      },
+      "price": {
+        "placeholder": "Wpisz cenę brutto faktury",
+        "label": "Cena brutto faktury",
+        "required": "Cena brutto faktury jest wymagana",
+        "notNegative": "Cena brutto faktury nie może być liczbą ujemną"
+      },
+      "close": "Zamknij detale faktury",
+      "title": "Detale faktury",
+      "basics": "Informacje wstępne",
+      "restaurant": {
+        "label": "Lokal",
+        "value": "{{ city }}, ul {{ street }}"
+      },
+      "submit": "Zapisz",
+      "saved": "Dane zostały zaktualizowane",
+      "hasErrors": "Formularz zawiera błędy"
+    },
+    "goods": {
+      "required": "Lista towarów na fakturze nie może być pusta",
+      "removeLabel": "Usuń towar {{ number }}",
+      "ingredient": {
+        "name": "Nazwa towaru {{ number }}",
+        "placeholder": "Nazwa składnika",
+        "label": "Nazwa towaru"
+      },
+      "quantity": {
+        "name": "Ilość towaru {{ number }}",
+        "placeholder": "Wpisz ilość towaru",
+        "label": "Ilość towaru"
+      },
+      "unit": {
+        "name": "Jednostka miary towaru {{ number }}",
+        "choose": "Wybierz jednostkę"
+      },
+      "unitNetPrice": {
+        "name": "Cena jednostkowa towaru netto {{ number }}",
+        "placeholder": "Wpisz cenę jednostkową towaru netto",
+        "label": "Cena jednostkowa towaru netto"
+      },
+      "discount": {
+        "name": "Rabat towaru {{ number }}",
+        "placeholder": "Wpisz rabat",
+        "label": "Rabat"
+      },
+      "netPrice": {
+        "name": "Cena netto towaru {{ number }}",
+        "placeholder": "Wpisz cenę netto za towar",
+        "label": "Cena netto"
+      },
+      "taxType": {
+        "name": "Typ opodatkowania towaru {{ number }}",
+        "label": "Typ opodatkowania",
+        "choose": "Wybierz typ opodatkowania towaru"
+      },
+      "taxPrice": {
+        "name": "Kwota podatku Vat towaru {{ number }}",
+        "placeholder": "Wpisz kwotę podatku vat",
+        "label": "Kwota podatku Vat"
+      },
+      "remove": "Usuń towar",
+      "title": "Zakupione towary",
+      "currency": "zł",
+      "add": "Dodaj nowy towar"
+    },
+    "page": {
+      "showDetailsLabel": "Zobacz detale faktury {{ nr }}",
+      "editLabel": "Edytuj fakturę {{ nr }}",
+      "options": "Opcje",
+      "filters": {
+        "nr": "Numer faktury",
+        "date": "Data wystawienia faktury",
+        "seller": "Nazwa sprzedawcy",
+        "dateCalendar": "Wybierz datę wystawienia faktury do wyszukania",
+        "search": "Szukaj",
+        "reset": "Reset"
+      },
+      "showDetails": "Zobacz detale",
+      "edit": "Edytuj",
+      "filtering": "Filtrowanie",
+      "addNew": "Dodaj nową fakturę",
+      "chooseRestaurant": "Wybierz restaurację z listy u góry, aby dodać fakturę.",
+      "listTitle": "Lista faktur",
+      "table": {
+        "nr": "Nr",
+        "date": "Data wystawienia",
+        "seller": "Nazwa sprzedawcy",
+        "price": "Cena",
+        "options": "Opcje"
+      }
+    }
   }
 }
