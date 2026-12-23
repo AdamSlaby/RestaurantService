@@ -2,8 +2,11 @@ import { Component, inject, signal } from '@angular/core';
 import { form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { Router } from '@angular/router';
 
+import { TranslatePipe } from '@ngx-translate/core';
+
 import { notBlank, notLongerThan } from '../../forms/rules';
 import { serverErrors } from '../../forms/server-errors';
+import { MessageTextPipe } from '../../i18n/message-text.pipe';
 import { Credentials } from '../../model/credentials';
 import { FieldErrorsComponent } from '../../shared/field-errors/field-errors.component';
 import { FooterComponent } from '../../user-pages/common/footer/footer.component';
@@ -15,7 +18,15 @@ import { LoginPageStore } from './login-page.store';
 	templateUrl: './login-page.component.html',
 	styleUrls: ['./login-page.component.scss'],
 	providers: [LoginPageStore],
-	imports: [FieldErrorsComponent, HeaderComponent, FormRoot, FormField, FooterComponent],
+	imports: [
+		MessageTextPipe,
+		TranslatePipe,
+		FieldErrorsComponent,
+		HeaderComponent,
+		FormRoot,
+		FormField,
+		FooterComponent,
+	],
 })
 export class LoginPageComponent {
 	protected readonly store = inject(LoginPageStore);
@@ -25,10 +36,10 @@ export class LoginPageComponent {
 	protected readonly loginForm = form(
 		this.credentials,
 		(path) => {
-			notBlank(path.username, 'Nazwa użytkownika jest wymagana');
-			notLongerThan(path.username, 30, 'Nazwa użytkownika jest za długa. Może mieć maksymalnie 30 znaków');
-			required(path.password, { message: 'Hasło jest wymagane' });
-			notLongerThan(path.password, 30, 'Hasło jest za długie. Może mieć maksymalnie 30 znaków');
+			notBlank(path.username, 'login.page.username.required');
+			notLongerThan(path.username, 30, 'login.page.username.tooLong');
+			required(path.password, { message: 'login.page.password.required' });
+			notLongerThan(path.password, 30, 'login.page.password.tooLong');
 		},
 		{
 			submission: {

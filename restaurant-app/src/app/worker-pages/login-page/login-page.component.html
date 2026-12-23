@@ -6,14 +6,14 @@
 		<div class="d-flex justify-content-center align-items-center">
 			<div class="login-panel d-block p-5 bg-white">
 				<div class="mb-4 text-center">
-					<h2>Formularz logowania</h2>
+					<h2>{{ 'login.page.title' | translate }}</h2>
 				</div>
 				<div>
 					<form [formRoot]="loginForm">
 						<div class="form-group mb-4">
 							<input
 								type="text"
-								placeholder="Nazwa użytkownika"
+								[placeholder]="'login.page.username.placeholder' | translate"
 								[formField]="loginForm.username"
 								class="form-control text-center"
 								id="username"
@@ -24,7 +24,7 @@
 						<div class="form-group mb-4">
 							<input
 								type="password"
-								placeholder="Hasło"
+								[placeholder]="'login.page.password.placeholder' | translate"
 								[formField]="loginForm.password"
 								class="form-control text-center"
 								id="password"
@@ -39,13 +39,13 @@
 									class="btn btn-outline-grey"
 									[disabled]="loginForm().submitting()"
 								>
-									Zaloguj się
+									{{ 'login.page.submit' | translate }}
 								</button>
 							</div>
 						</div>
 						@for (error of loginForm().errors(); track error.message) {
 							<div class="invalid-feedback d-block text-center pt-2">
-								{{ error.message }}
+								{{ error | messageText }}
 							</div>
 						}
 					</form>

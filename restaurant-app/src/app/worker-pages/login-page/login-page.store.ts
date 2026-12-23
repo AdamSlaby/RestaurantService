@@ -10,7 +10,7 @@ import { SessionStore } from '../../store/session.store';
 import { ErrorUtility } from '../../utility/error-utility';
 
 /** The same for a wrong username and a wrong password, so the page does not tell which one exists. */
-const INVALID_CREDENTIALS = 'Hasło lub nazwa użytkownika są nieprawidłowe';
+const INVALID_CREDENTIALS = 'login.page.invalidCredentials';
 
 interface LoginPageState {
 	/** The reasons the last login failed, by form field. */
