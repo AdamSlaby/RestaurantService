@@ -38,7 +38,6 @@ import java.util.*;
 @Service
 @AllArgsConstructor
 public class EmployeeServiceImpl implements EmployeeService {
-    private static final int AMOUNT = 10;
     private static final String ADMIN = "Administrator";
     private static final String MANAGER = "Menedżer";
     private static final String WAITER = "Kelner";
@@ -50,6 +49,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     private LoginService loginService;
     private KeycloakService keycloakService;
     private BusinessTime businessTime;
+    private PagingPolicy pagingPolicy;
 
     @Override
     public EmployeeListView getEmployees(EmployeeFilters filter) {
@@ -219,7 +219,7 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     private Pageable mapSortEventToPageable(EmployeeFilters filter) {
         if (filter.getSortEvent() == null) {
-            return PageRequest.of(filter.getPageNr(), AMOUNT);
+            return PageRequest.of(filter.getPageNr(), pagingPolicy.pageSize());
         } else {
             try {
                 String column = filter.getSortEvent().getColumn();
@@ -227,11 +227,11 @@ public class EmployeeServiceImpl implements EmployeeService {
                 if (column.equals("workstation"))
                     column = "workstation.name";
                 if (filter.getSortEvent().getDirection().equals(SortDirection.ASC))
-                    return PageRequest.of(filter.getPageNr(), AMOUNT, Sort.by(Sort.Direction.ASC, column));
+                    return PageRequest.of(filter.getPageNr(), pagingPolicy.pageSize(), Sort.by(Sort.Direction.ASC, column));
                 else if (filter.getSortEvent().getDirection().equals(SortDirection.DESC)) {
-                    return PageRequest.of(filter.getPageNr(), AMOUNT, Sort.by(Sort.Direction.DESC, column));
+                    return PageRequest.of(filter.getPageNr(), pagingPolicy.pageSize(), Sort.by(Sort.Direction.DESC, column));
                 } else
-                    return PageRequest.of(filter.getPageNr(), AMOUNT, Sort.by(column));
+                    return PageRequest.of(filter.getPageNr(), pagingPolicy.pageSize(), Sort.by(column));
             } catch (NoSuchFieldException e) {
                 throw new ColumnNotFoundException();
             }
