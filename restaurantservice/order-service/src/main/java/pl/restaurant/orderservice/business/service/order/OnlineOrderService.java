@@ -14,7 +14,7 @@ import pl.restaurant.orderservice.business.service.statistic.Time;
 import pl.restaurant.orderservice.data.entity.OnlineOrderEntity;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
@@ -32,17 +32,19 @@ public interface OnlineOrderService {
 
     void changePaymentStatus(Long orderId);
 
+    void savePaypalPayment(Long orderId, String paypalOrderId, String paymentKey);
+
     void completeOrder(Long orderId);
 
-    BigDecimal getTodayIncome(Long restaurantId, LocalDateTime from, LocalDateTime to);
+    BigDecimal getTodayIncome(Long restaurantId, Instant from, Instant to);
 
-    Integer getTodayDeliveredOrders(Long restaurantId, LocalDateTime from, LocalDateTime to);
+    Integer getTodayDeliveredOrders(Long restaurantId, Instant from, Instant to);
 
-    Integer getTodayDeliveredMealsAmount(Long restaurantId, LocalDateTime from, LocalDateTime to);
+    Integer getTodayDeliveredMealsAmount(Long restaurantId, Instant from, Instant to);
 
-    Integer getActiveOrdersAmount(Long restaurantId, LocalDateTime from, LocalDateTime to);
+    Integer getActiveOrdersAmount(Long restaurantId, Instant from, Instant to);
 
-    List<LocalDateTime> getOrderAmountFromHours(Long restaurantId, LocalDateTime from, LocalDateTime to);
+    List<Instant> getOrderAmountFromHours(Long restaurantId, Instant from, Instant to);
 
     Long getCompareOrderChart(Time time, GenerateChartOptions data);
 

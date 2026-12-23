@@ -1,0 +1,33 @@
+package pl.restaurant.menuservice.unit;
+
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import pl.restaurant.menuservice.business.service.MenuServiceImpl;
+import pl.restaurant.time.ClockBusinessTime;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class MenuSeasonTest {
+
+    @ParameterizedTest(name = "at {0} the menu season is {1}")
+    @CsvSource({
+            "2026-02-28T22:59:59Z, Zima",
+            "2026-02-28T23:30:00Z, Wiosna",
+            "2026-05-31T21:59:59Z, Wiosna",
+            "2026-05-31T22:30:00Z, Lato",
+            "2026-08-31T22:30:00Z, Jesień",
+            "2026-11-30T23:30:00Z, Zima",
+            "2026-12-31T23:30:00Z, Zima"
+    })
+    void picksTheSeasonOfTheRestaurantsDay(String now, String season) {
+        MenuServiceImpl menuService = new MenuServiceImpl(null, null, null, new ClockBusinessTime(
+                Clock.fixed(Instant.parse(now), ZoneOffset.UTC), () -> ZoneId.of("Europe/Warsaw")));
+
+        assertThat(menuService.getCurrentSeason()).isEqualTo(season);
+    }
+}

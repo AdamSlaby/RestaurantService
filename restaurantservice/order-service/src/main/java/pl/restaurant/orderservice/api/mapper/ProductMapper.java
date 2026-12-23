@@ -11,7 +11,7 @@ import java.math.RoundingMode;
 public class ProductMapper {
 
     public static Product mapDataToProduct(OnlineOrderMealEntity order) {
-        return new Product().builder()
+        return Product.builder()
                 .name(order.getMealName())
                 .unitPrice(order.getPrice().multiply(BigDecimal.valueOf(100)).setScale(0, RoundingMode.UNNECESSARY).toString())
                 .quantity(order.getQuantity().toString())

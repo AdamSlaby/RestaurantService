@@ -242,3 +242,7 @@ replay_pid*
 # https://plugins.jetbrains.com/plugin/12206-codestream
 
 # End of https://www.toptal.com/developers/gitignore/api/intellij,java,webstorm,angular
+
+# Images the services store locally, one folder per service
+/images/menu/
+/images/news/

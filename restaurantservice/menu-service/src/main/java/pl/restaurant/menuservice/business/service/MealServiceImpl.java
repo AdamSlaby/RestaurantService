@@ -1,9 +1,6 @@
 package pl.restaurant.menuservice.business.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.ApplicationContext;
+import tools.jackson.databind.json.JsonMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -21,20 +18,28 @@ import pl.restaurant.menuservice.business.exception.ColumnNotFoundException;
 import pl.restaurant.menuservice.business.exception.meal.CannotDeserializeIngredientsException;
 import pl.restaurant.menuservice.business.exception.meal.MealAlreadyExistsException;
 import pl.restaurant.menuservice.business.exception.meal.MealNotFoundException;
+import pl.restaurant.menuservice.business.exception.meal.MealOnMenuException;
 import pl.restaurant.menuservice.business.exception.type.TypeNotFoundException;
 import pl.restaurant.menuservice.business.service.client.OrderServiceClient;
 import pl.restaurant.menuservice.business.service.client.SupplyServiceClient;
-import pl.restaurant.menuservice.business.utility.FileUtility;
-import pl.restaurant.menuservice.business.utility.ImageValidator;
 import pl.restaurant.menuservice.data.entity.MealEntity;
 import pl.restaurant.menuservice.data.entity.MealIngredientEntity;
 import pl.restaurant.menuservice.data.entity.TypeEntity;
 import pl.restaurant.menuservice.data.repository.MealIngredientRepo;
 import pl.restaurant.menuservice.data.repository.MealRepo;
 import pl.restaurant.menuservice.data.repository.TypeRepo;
-
+import tools.jackson.core.JacksonException;
 import org.springframework.transaction.annotation.Transactional;
+import pl.restaurant.filestorage.FileStorageException;
+import pl.restaurant.filestorage.FileStoragePolicy;
+import pl.restaurant.filestorage.ImageStore;
+import pl.restaurant.filestorage.RejectedFileException;
+import pl.restaurant.menuservice.business.exception.image.CannotSaveImageException;
+import pl.restaurant.menuservice.business.exception.image.IncorrectImageException;
+import pl.restaurant.menuservice.business.exception.image.IncorrectImageExtensionException;
+import pl.restaurant.menuservice.business.exception.image.InvalidImageSizeException;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -45,33 +50,34 @@ import java.util.stream.Collectors;
 @Service
 @Validated
 public class MealServiceImpl implements MealService {
+    private static final JsonMapper MAPPER = JsonMapper.builderWithJackson2Defaults().build();
     private final static int AMOUNT = 10;
     private final static int BEST_MEALS_AMOUNT = 7;
-    public static final String IMAGE_URL = "http://localhost:9000/menu/image/";
 
-    @Value("${app.file.path}")
-    private String path;
     private MealRepo mealRepo;
     private MealIngredientRepo mealIngredientRepo;
     private IngredientService ingredientService;
     private SupplyServiceClient supplyClient;
     private TypeRepo typeRepo;
-    private ApplicationContext applicationContext;
     private MenuService menuService;
     private OrderServiceClient orderClient;
+    private ImageStore imageStore;
+    private FileStoragePolicy fileStoragePolicy;
 
     public MealServiceImpl(MealRepo mealRepo, MealIngredientRepo mealIngredientRepo,
                            IngredientService ingredientService, SupplyServiceClient supplyClient,
-                           TypeRepo typeRepo, ApplicationContext applicationContext,
-                           MenuService menuService, OrderServiceClient orderClient) {
+                           TypeRepo typeRepo,
+                           MenuService menuService, OrderServiceClient orderClient,
+                           ImageStore imageStore, FileStoragePolicy fileStoragePolicy) {
         this.mealRepo = mealRepo;
         this.mealIngredientRepo = mealIngredientRepo;
         this.ingredientService = ingredientService;
         this.supplyClient = supplyClient;
         this.typeRepo = typeRepo;
-        this.applicationContext = applicationContext;
         this.menuService = menuService;
         this.orderClient = orderClient;
+        this.imageStore = imageStore;
+        this.fileStoragePolicy = fileStoragePolicy;
     }
 
     @Override
@@ -79,7 +85,8 @@ public class MealServiceImpl implements MealService {
         MealEntity mealEntity = mealRepo.findById(mealId)
                 .orElseThrow(MealNotFoundException::new);
         List<MealIngredientEntity> ingredients = mealIngredientRepo.findByMeal(mealEntity);
-        return MealMapper.mapDataToInfo(mealEntity, ingredients);
+        return MealMapper.mapDataToInfo(mealEntity, ingredients,
+                fileStoragePolicy.publicUrl(mealEntity.getImageKey()));
     }
 
     @Override
@@ -109,30 +116,24 @@ public class MealServiceImpl implements MealService {
         List<Ingredient> ingredients = deserializeStringToList(meal.getIngredients());
         if (mealRepo.existsByName(meal.getName()))
             throw new MealAlreadyExistsException();
-        validateImage(meal.getImage());
+        requireImage(meal.getImage());
+        String imageKey = storeImage(meal.getImage());
         TypeEntity type = typeRepo.findById(meal.getTypeId())
                 .orElseThrow(TypeNotFoundException::new);
-        MealEntity mealEntity = mealRepo.save(MealMapper.mapObjectToData(meal, type, IMAGE_URL));
+        MealEntity mealEntity = mealRepo.save(MealMapper.mapObjectToData(meal, type, imageKey));
         for (int i = 0; i < ingredients.size(); i++)
             ingredientService.addIngredientsForMeal(ingredients, mealEntity, i);
-        String filename = FileUtility.fileUpload(meal.getImage(), path);
-        mealEntity.setImageUrl(IMAGE_URL + filename);
-        mealRepo.save(mealEntity);
     }
 
     @Override
+    @Transactional
     public void updateMeal(Integer mealId, Meal meal) {
         List<Ingredient> ingredients = deserializeStringToList(meal.getIngredients());
         MealEntity mealEntity = mealRepo.findById(mealId)
                 .orElseThrow(MealNotFoundException::new);
         if (mealRepo.existsByName(meal.getName()) && !mealEntity.getName().equals(meal.getName()))
             throw new MealAlreadyExistsException();
-        getMealServiceProxy().removeIngredientsFromMeal(mealEntity);
-        getMealServiceProxy().updateMeal(mealEntity, meal, ingredients);
-    }
-
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void updateMeal(MealEntity mealEntity, Meal meal, List<Ingredient> ingredients) {
+        mealIngredientRepo.deleteAllByMeal(mealEntity);
         TypeEntity type = typeRepo.findById(meal.getTypeId())
                 .orElseThrow(TypeNotFoundException::new);
         mealEntity.setName(meal.getName());
@@ -145,20 +146,17 @@ public class MealServiceImpl implements MealService {
         mealRepo.save(mealEntity);
     }
 
-    @Transactional
-    public void removeIngredientsFromMeal(MealEntity mealEntity) {
-        mealIngredientRepo.deleteAllByMeal(mealEntity);
-    }
-
     @Override
     @Transactional
     public void deleteMeal(Integer mealId) {
         MealEntity mealEntity = mealRepo.findById(mealId)
                 .orElseThrow(MealNotFoundException::new);
-        String[] parts = mealEntity.getImageUrl().split("/");
-        FileUtility.deleteFile(parts[parts.length - 1], path);
+        if (mealEntity.getMenus() != null && !mealEntity.getMenus().isEmpty()) {
+            throw new MealOnMenuException();
+        }
         mealIngredientRepo.deleteAllByMeal(mealEntity);
         mealRepo.delete(mealEntity);
+        imageStore.deleteAfterCommit(mealEntity.getImageKey());
     }
 
     @Override
@@ -174,7 +172,7 @@ public class MealServiceImpl implements MealService {
             MealEntity mealEntity = meals.get(order.getDishId());
             if (mealEntity.getPrice().multiply(BigDecimal.valueOf(order.getAmount())).compareTo(order.getPrice()) != 0)
                 return "Nieprawidłowa cena posiłku";
-            orderList.add(new OrderValidation().builder()
+            orderList.add(OrderValidation.builder()
                     .dishId(order.getDishId())
                     .name(mealEntity.getName())
                     .amount(order.getAmount())
@@ -191,7 +189,7 @@ public class MealServiceImpl implements MealService {
     public void validateOrder(Long restaurantId, Order order) {
         MealEntity mealEntity = mealRepo.getByMealId(order.getDishId())
                 .orElseThrow(MealNotFoundException::new);
-        OrderValidation orderValidation = new OrderValidation().builder()
+        OrderValidation orderValidation = OrderValidation.builder()
                 .dishId(order.getDishId())
                 .name(mealEntity.getName())
                 .amount(order.getAmount())
@@ -210,7 +208,7 @@ public class MealServiceImpl implements MealService {
         for (int i = 0; i < orders.size(); i++) {
             Order order = orders.get(i);
             MealEntity mealEntity = meals.get(i);
-            orderList.add(new OrderValidation().builder()
+            orderList.add(OrderValidation.builder()
                     .dishId(order.getDishId())
                     .name(mealEntity.getName())
                     .amount(order.getAmount())
@@ -222,8 +220,7 @@ public class MealServiceImpl implements MealService {
         supplyClient.rollbackOrderSupplies(restaurantId, orderList, authHeader);
     }
 
-    //cron for every first day of every month at 6 am
-    @Scheduled(cron = "0 0 6 1 * ?")
+    @Scheduled(cron = "${app.meal-ranking.cron}", zone = "${app.time.zone}")
     @Transactional(propagation = Propagation.REQUIRED)
     public void updateMostPopularMeals() {
         List<Integer> mostPopularMeals = orderClient.getMostPopularMeals();
@@ -252,30 +249,37 @@ public class MealServiceImpl implements MealService {
         }
     }
 
-    private MealServiceImpl getMealServiceProxy() {
-        return applicationContext.getBean(this.getClass());
-    }
-
     private void updateMealImage(Meal meal, MealEntity mealEntity) {
-        validateImage(meal.getImage());
-        String filename = FileUtility.fileUpload(meal.getImage(), path);
-        String[] parts = mealEntity.getImageUrl().split("/");
-        FileUtility.deleteFile(parts[parts.length - 1], path);
-        mealEntity.setImageUrl(IMAGE_URL + filename);
+        String imageKey = storeImage(meal.getImage());
+        imageStore.deleteAfterCommit(mealEntity.getImageKey());
+        mealEntity.setImageKey(imageKey);
     }
 
-    private void validateImage(MultipartFile image) {
-        ImageValidator.validateImageNull(image);
-        ImageValidator.validateImageExtension(image);
-        ImageValidator.validateImageSize(image);
+    private void requireImage(MultipartFile image) {
+        if (image == null) {
+            throw new IncorrectImageException();
+        }
+    }
+
+    private String storeImage(MultipartFile image) {
+        try {
+            return imageStore.storeForTransaction(image.getInputStream());
+        } catch (RejectedFileException ex) {
+            throw switch (ex.reason()) {
+                case EMPTY -> new IncorrectImageException();
+                case TOO_LARGE -> new InvalidImageSizeException();
+                case TYPE_NOT_ALLOWED -> new IncorrectImageExtensionException();
+            };
+        } catch (IOException | FileStorageException ex) {
+            throw new CannotSaveImageException();
+        }
     }
 
     private List<Ingredient> deserializeStringToList(String json) {
-        ObjectMapper mapper = new ObjectMapper();
         try {
-            List<Ingredient> ingredients = Arrays.asList(mapper.readValue(json, Ingredient[].class));
+            List<Ingredient> ingredients = Arrays.asList(MAPPER.readValue(json, Ingredient[].class));
             return ingredients;
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new CannotDeserializeIngredientsException();
         }
     }

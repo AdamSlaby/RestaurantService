@@ -10,22 +10,26 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import pl.restaurant.menuservice.api.request.MealMenu;
 import pl.restaurant.menuservice.api.response.Dish;
+import pl.restaurant.menuservice.api.response.DishOrderView;
 import pl.restaurant.menuservice.api.response.MealShortView;
 import pl.restaurant.menuservice.api.response.MenuView;
 import pl.restaurant.menuservice.business.exception.meal.MealAlreadyAddedToMenuException;
 import pl.restaurant.menuservice.business.exception.meal.MealNotFoundException;
 import pl.restaurant.menuservice.business.exception.menu.MenuNotFoundException;
 import pl.restaurant.menuservice.business.service.MenuService;
-import pl.restaurant.menuservice.business.service.MenuServiceImpl;
 import pl.restaurant.menuservice.data.entity.MealEntity;
 import pl.restaurant.menuservice.data.entity.MenuEntity;
 import pl.restaurant.menuservice.data.entity.TypeEntity;
 import pl.restaurant.menuservice.data.repository.MealRepo;
 import pl.restaurant.menuservice.data.repository.MenuRepo;
 import pl.restaurant.menuservice.data.repository.TypeRepo;
+import pl.restaurant.testdatabase.PostgresTest;
 
 import java.math.BigDecimal;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -33,7 +37,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @ActiveProfiles("test")
-public class MenuServiceTest {
+public class MenuServiceTest extends PostgresTest {
     @Autowired
     private MenuService menuService;
 
@@ -76,6 +80,17 @@ public class MenuServiceTest {
         //then
         assertThat(dishes).hasSize(1);
         assertThat(meal.getName()).isEqualTo(dishes.get(0).getName());
+    }
+
+    @Test
+    public void dishOrderViewsCarryThePublicImageUrl() {
+        //given
+        //when
+        List<DishOrderView> dishes = menuService.getDishOrderViewsFromMenu();
+        MealEntity meal = new ArrayList<>(menuRepo.getBySeason(menuService.getCurrentSeason()).get().getMeals()).get(0);
+        //then
+        assertThat(dishes).hasSize(1);
+        assertThat(dishes.get(0).getImageUrl()).isEqualTo("http://localhost:9000/menu/image/" + meal.getImageKey());
     }
 
     @Test
@@ -202,7 +217,7 @@ public class MenuServiceTest {
     }
 
     private MenuEntity getMenu(String season, List<MealEntity> meals) {
-        return new MenuEntity().builder()
+        return MenuEntity.builder()
                 .season(season)
                 .meals(new HashSet<>(meals))
                 .build();
@@ -222,10 +237,7 @@ public class MenuServiceTest {
     }
 
     private TypeEntity getTypeEntity(String typeName) {
-        Optional<TypeEntity> optType = typeRepo.findByName(typeName);
-        return optType.orElseGet(() -> typeRepo.save(new TypeEntity().builder()
-                .name(typeName)
-                .build()));
+        return typeRepo.findByName(typeName).orElseThrow();
     }
 
     private EasyRandomParameters getParameters() {

@@ -8,7 +8,7 @@ import pl.restaurant.orderservice.api.response.RestaurantShortInfo;
 
 import java.math.BigDecimal;
 
-@FeignClient(url = "http://localhost:9998", name = "RESTAURANT-SERVICE")
+@FeignClient(name = "RESTAURANT-SERVICE")
 public interface RestaurantServiceClient {
     @GetMapping("/exist/{id}")
     boolean isRestaurantExist(@PathVariable("id") Long restaurantId);

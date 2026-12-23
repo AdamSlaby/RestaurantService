@@ -1,9 +1,8 @@
 package pl.restaurant.restaurantservice.business.service;
 
 import lombok.AllArgsConstructor;
-import lombok.extern.log4j.Log4j2;
-import org.apache.logging.log4j.Level;
 import org.springframework.stereotype.Service;
+import org.springframework.util.Assert;
 import pl.restaurant.restaurantservice.api.mapper.*;
 import pl.restaurant.restaurantservice.api.request.OpeningHour;
 import pl.restaurant.restaurantservice.api.request.Restaurant;
@@ -14,16 +13,14 @@ import pl.restaurant.restaurantservice.business.exception.RestaurantNotFoundExce
 import pl.restaurant.restaurantservice.business.exception.TableNotFoundException;
 import pl.restaurant.restaurantservice.data.entity.*;
 import pl.restaurant.restaurantservice.data.repository.*;
+import pl.restaurant.time.BusinessTime;
 
-import javax.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static org.hibernate.validator.internal.util.Contracts.assertNotNull;
-
 @Service
-@Log4j2
 @AllArgsConstructor
 public class RestaurantServiceImpl implements RestaurantService {
     private RestaurantRepo restaurantRepo;
@@ -32,13 +29,14 @@ public class RestaurantServiceImpl implements RestaurantService {
     private TableRepo tableRepo;
     private RestaurantTableEntityRepo restaurantTableRepo;
     private TableService tableService;
+    private BusinessTime businessTime;
     @Override
     @Transactional
     public RestaurantInfo getRestaurantInfo(Long id) {
         RestaurantEntity restaurantEntity = restaurantRepo.findById(id)
                 .orElseThrow(RestaurantNotFoundException::new);
-        List<OpeningHour> hours = OpeningHourMapper.mapDataToObject(openingHourRepo.getHoursByRestaurant(id));
-        log.log(Level.INFO, hours.toString());
+        List<OpeningHour> hours = OpeningHourMapper.mapDataToObject(openingHourRepo.getHoursByRestaurant(id),
+                businessTime.today());
         return RestaurantMapper.mapRestaurantToInfo(restaurantEntity, hours);
     }
 
@@ -59,7 +57,7 @@ public class RestaurantServiceImpl implements RestaurantService {
                     .map(RestaurantTableEntity::getTable)
                     .collect(Collectors.toList());
             for (FoodTableEntity table:tables) {
-                assertNotNull(restTables);
+                Assert.notNull(restTables, "must not be null");
                 if (!restTables.contains(table)) {
                     restaurantTableRepo.save(RestaurantTableMapper.mapToData(restaurant, table));
                     return TableMapper.mapDataToObject(table);
@@ -79,7 +77,8 @@ public class RestaurantServiceImpl implements RestaurantService {
         RestaurantEntity restaurantEntity = restaurantRepo
                 .findById(id)
                 .orElseThrow(RestaurantNotFoundException::new);
-        List<OpeningHour> hours = OpeningHourMapper.mapDataToObject(openingHourRepo.getHoursByRestaurant(id));
+        List<OpeningHour> hours = OpeningHourMapper.mapDataToObject(openingHourRepo.getHoursByRestaurant(id),
+                businessTime.today());
         return RestaurantMapper.mapDataToObject(restaurantEntity, hours);
     }
 

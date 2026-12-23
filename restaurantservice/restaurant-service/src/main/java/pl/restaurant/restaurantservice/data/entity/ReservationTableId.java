@@ -2,7 +2,9 @@ package pl.restaurant.restaurantservice.data.entity;
 
 import lombok.*;
 
-import javax.persistence.Embeddable;
+import jakarta.persistence.Embeddable;
+
+import java.io.Serial;
 import java.io.Serializable;
 
 @Embeddable
@@ -12,6 +14,7 @@ import java.io.Serializable;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ReservationTableId implements Serializable {
+    @Serial
     private static final long serialVersionUID = 4086854802682547113L;
 
     private Long reservationId;

@@ -9,13 +9,31 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
-import javax.validation.ConstraintViolationException;
+import jakarta.validation.ConstraintViolationException;
 import java.time.format.DateTimeParseException;
 import java.util.HashMap;
 import java.util.Map;
 
 @ControllerAdvice
 public class IncorrectDataAdvice {
+
+    @ResponseBody
+    @ExceptionHandler(InvalidPayuNotificationException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, String> invalidPayuNotificationHandler(InvalidPayuNotificationException ex) {
+        Map<String, String> errors = new HashMap<>();
+        errors.put("notification", ex.getMessage());
+        return errors;
+    }
+
+    @ResponseBody
+    @ExceptionHandler(InvalidPayuSignatureException.class)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public Map<String, String> invalidPayuSignatureHandler(InvalidPayuSignatureException ex) {
+        Map<String, String> errors = new HashMap<>();
+        errors.put("signature", ex.getMessage());
+        return errors;
+    }
 
     @ResponseBody
     @ExceptionHandler(InvalidOrderException.class)
@@ -95,6 +113,15 @@ public class IncorrectDataAdvice {
     public Map<String, String> columnNotFoundHandler(ColumnNotFoundException ex) {
         Map<String, String> errors = new HashMap<>();
         errors.put("column", ex.getMessage());
+        return errors;
+    }
+
+    @ResponseBody
+    @ExceptionHandler(PayuErrorException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, String> payuErrorHandler(PayuErrorException ex) {
+        Map<String, String> errors = new HashMap<>();
+        errors.put("payu", ex.getMessage());
         return errors;
     }
 

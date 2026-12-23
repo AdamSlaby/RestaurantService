@@ -1,0 +1,40 @@
+spring:
+  rabbitmq:
+    template:
+      observation-enabled: true
+    listener:
+      simple:
+        observation-enabled: true
+
+logging:
+  structured:
+    format:
+      console: ecs
+  level:
+    org.springframework.web.servlet.mvc.support.DefaultHandlerExceptionResolver: error
+    "[org.apache.catalina.core.ContainerBase.[Tomcat].[localhost].[/].[dispatcherServlet]]": off
+app:
+  logging:
+    payload-max-length: 8192
+    response-payloads: false
+    skipped-client-paths:
+      - /eureka/**
+    masked-fields:
+      - pesel
+      - accountNr
+      - buyerNip
+      - buyerAddress
+      - customerIp
+      - salary
+      - username
+      - userName
+      - password
+      - secret
+      - token
+      - accessToken
+      - refreshToken
+      - clientSecret
+      - access_token
+      - refresh_token
+      - id_token
+      - client_secret

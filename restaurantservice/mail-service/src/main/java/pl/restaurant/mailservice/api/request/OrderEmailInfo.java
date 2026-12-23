@@ -1,6 +1,7 @@
 package pl.restaurant.mailservice.api.request;
 
 import lombok.*;
+import pl.restaurant.logging.Sensitive;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -8,7 +9,6 @@ import java.util.List;
 @Getter
 @Setter
 @Builder
-@ToString
 @AllArgsConstructor
 @NoArgsConstructor
 public class OrderEmailInfo {
@@ -16,8 +16,11 @@ public class OrderEmailInfo {
     private RestaurantShortInfo restaurantInfo;
     private String name;
     private String surname;
+    @Sensitive
     private String email;
+    @Sensitive
     private String phoneNr;
+    @Sensitive
     private Address address;
     private Integer floor;
     private String paymentMethod;

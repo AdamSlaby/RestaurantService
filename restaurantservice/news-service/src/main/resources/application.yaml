@@ -1,0 +1,54 @@
+spring:
+  application:
+    name: NEWS-SERVICE
+  profiles:
+    active: dev
+  jackson:
+    deserialization:
+      fail-on-null-for-primitives: false
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: news
+  flyway:
+    default-schema: news
+  mvc:
+    static-path-pattern: /image/**
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8080/realms/restaurant}
+
+server:
+  tomcat:
+    threads:
+      max: 50
+    max-connections: 20
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+
+app:
+  paging:
+    customer-page-size: 5
+    staff-page-size: 10
+  keycloak:
+    client-id: news-service
+  time:
+    zone: Europe/Warsaw
+  file-storage:
+    max-size: 5000000B
+    cache-max-age: 365d
+    allowed-types:
+      - image/jpeg
+      - image/png
+      - image/webp

@@ -1,12 +1,25 @@
 package pl.restaurant.orderservice.data.entity;
 
 import lombok.*;
-import org.hibernate.annotations.Formula;
 
-import javax.persistence.*;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+
+import java.io.Serial;
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.Set;
 
 @Entity
@@ -17,6 +30,7 @@ import java.util.Set;
 @NoArgsConstructor
 @Table(name = "Online_Order")
 public class OnlineOrderEntity implements Serializable {
+    @Serial
     private static final long serialVersionUID = 4375707022599619239L;
 
     @Id
@@ -41,14 +55,20 @@ public class OnlineOrderEntity implements Serializable {
     private Integer floor;
 
     @Column(nullable = false)
-    private LocalDateTime orderDate;
+    private Instant orderDate;
 
-    private LocalDateTime timeToPaid;
+    private Instant timeToPaid;
 
     @Column(nullable = false)
     private boolean isPaid;
 
-    private LocalDateTime deliveryDate;
+    @Column(length = 36)
+    private String paypalOrderId;
+
+    @Column(length = 36)
+    private String paymentKey;
+
+    private Instant deliveryDate;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

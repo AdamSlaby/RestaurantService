@@ -9,14 +9,15 @@ import pl.restaurant.mailservice.api.request.OrderEmailInfo;
 import pl.restaurant.mailservice.api.request.OrderInfo;
 import pl.restaurant.mailservice.api.request.ReservationEmailInfo;
 
-import javax.mail.MessagingException;
-import javax.mail.internet.MimeMessage;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
 import java.util.List;
 
 @Service
 @AllArgsConstructor
 public class MailSenderImpl implements MailSender {
     private JavaMailSender javaMailSender;
+    private SenderPolicy senderPolicy;
 
     public static final String RESERVATION_CONFIRMATION = "Potwierdzenie dokonania rezerwacji";
     public static final String ORDER_CONFIRMATION = "Dziękujemy za zamówienie w Restaurant";
@@ -26,6 +27,7 @@ public class MailSenderImpl implements MailSender {
             throws MessagingException {
         MimeMessage mimeMessage = javaMailSender.createMimeMessage();
         MimeMessageHelper mimeMessageHelper = new MimeMessageHelper(mimeMessage, true);
+        mimeMessageHelper.setFrom(senderPolicy.from());
         mimeMessageHelper.setTo(addressee);
         mimeMessageHelper.setSubject(subject);
         mimeMessageHelper.setText(content, isHtmlContent);
@@ -37,6 +39,7 @@ public class MailSenderImpl implements MailSender {
             throws MessagingException {
         MimeMessage mimeMessage = javaMailSender.createMimeMessage();
         MimeMessageHelper mimeMessageHelper = new MimeMessageHelper(mimeMessage, true);
+        mimeMessageHelper.setFrom(senderPolicy.from());
         mimeMessageHelper.setTo(addressee);
         mimeMessageHelper.setSubject(subject);
         mimeMessageHelper.setText(content, isHtmlContent);

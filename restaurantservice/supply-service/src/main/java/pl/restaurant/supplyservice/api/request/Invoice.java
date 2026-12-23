@@ -5,8 +5,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import javax.validation.Valid;
-import javax.validation.constraints.*;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -57,6 +57,5 @@ public class Invoice {
     @Digits(integer = 5, fraction = 2, message = "Cena na fakturze nie nieprawidłowa")
     private BigDecimal price;
 
-    @Valid
-    private List<Good> goods;
+    private List<@Valid Good> goods;
 }

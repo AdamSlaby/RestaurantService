@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: RESTAURANT-SERVICE
+  profiles:
+    active: dev
+  jackson:
+    deserialization:
+      fail-on-null-for-primitives: false
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: restaurant
+  flyway:
+    default-schema: restaurant
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8080/realms/restaurant}
+
+server:
+  tomcat:
+    threads:
+      max: 50
+    max-connections: 20
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+
+app:
+  reservation:
+    length: 2h
+  messaging:
+    reservation-queue: reservation
+  keycloak:
+    client-id: restaurant-service
+  time:
+    zone: Europe/Warsaw

@@ -52,7 +52,7 @@ public class InvoiceServiceImpl implements InvoiceService {
         Page<InvoiceShortInfo> page = invoiceRepo.
                 getInvoiceList(filters.getNr(), filters.getDate(), filters.getSellerName(),
                         filters.getRestaurantId(), pageable);
-        return new InvoiceListView().builder()
+        return InvoiceListView.builder()
                 .totalElements(page.getTotalElements())
                 .invoices(page.getContent())
                 .build();
@@ -60,8 +60,8 @@ public class InvoiceServiceImpl implements InvoiceService {
 
     @Override
     @Transactional
-    public void addInvoice(Invoice invoice) {
-        validateInvoice(invoice);
+    public void addInvoice(Invoice invoice, String authorizationHeader) {
+        validateInvoice(invoice, authorizationHeader);
         if (invoiceRepo.existsByInvoiceNr(invoice.getNr()))
             throw new InvoiceAlreadyExistsException();
         AddressEntity buyerAddress = addressRepo
@@ -74,8 +74,8 @@ public class InvoiceServiceImpl implements InvoiceService {
     }
 
     @Override
-    public void updateInvoice(String invoiceNr, Invoice invoice) {
-        validateInvoice(invoice);
+    public void updateInvoice(String invoiceNr, Invoice invoice, String authorizationHeader) {
+        validateInvoice(invoice, authorizationHeader);
         InvoiceEntity invoiceEntity = invoiceRepo.getByInvoiceNr(invoiceNr)
                 .orElseThrow(InvoiceNotFoundException::new);
         if (invoiceRepo.existsByInvoiceNr(invoice.getNr()) && !invoiceEntity.getInvoiceNr().equals(invoice.getNr()))
@@ -114,13 +114,13 @@ public class InvoiceServiceImpl implements InvoiceService {
         }
     }
 
-    private void validateInvoice(Invoice invoice) {
+    private void validateInvoice(Invoice invoice, String authorizationHeader) {
         Validator.validateNip(invoice.getBuyerNip(), "buyerNip");
         Validator.validateNip(invoice.getSellerNip(), "sellerNip");
         if (!restaurantClient.isRestaurantExist(invoice.getRestaurantId()))
             throw new RestaurantNotFoundException();
         if (!menuClientService.isIngredientsExists(invoice.getGoods().stream()
-                .map(Good::getIngredientId).collect(Collectors.toList())))
+                .map(Good::getIngredientId).collect(Collectors.toList()), authorizationHeader))
             throw new IngredientNotFoundException();
     }
 

@@ -11,12 +11,11 @@ import pl.restaurant.menuservice.api.response.MealInfo;
 import pl.restaurant.menuservice.api.response.MealListView;
 import pl.restaurant.menuservice.business.service.MealService;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import java.util.List;
 
 @RestController
-@CrossOrigin
 @RequestMapping("/meal")
 @AllArgsConstructor
 public class MealController {
@@ -44,7 +43,7 @@ public class MealController {
 
     @PostMapping("/rollback/{id}")
     public void rollbackOrderSupplies(@PathVariable("id") Long restaurantId,
-                                      @RequestBody @Valid List<Order> orders,
+                                      @RequestBody List<@Valid Order> orders,
                                       HttpServletRequest request) {
         mealService.rollbackOrderSupplies(restaurantId, orders, request.getHeader("Authorization"));
     }
@@ -55,7 +54,7 @@ public class MealController {
     }
 
     @PostMapping("/meals/{id}")
-    public String validateOrders(@PathVariable("id") Long restaurantId, @RequestBody @Valid List<Order> orders,
+    public String validateOrders(@PathVariable("id") Long restaurantId, @RequestBody List<@Valid Order> orders,
                                  HttpServletRequest request) {
         return mealService.validateOrders(restaurantId, orders, request.getHeader("Authorization"));
     }

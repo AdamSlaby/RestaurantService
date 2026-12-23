@@ -1,7 +1,5 @@
 package pl.restaurant.newsservice.business.service;
 
-import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -15,46 +13,55 @@ import pl.restaurant.newsservice.api.response.News;
 import pl.restaurant.newsservice.api.response.NewsInfo;
 import pl.restaurant.newsservice.api.response.NewsListView;
 import pl.restaurant.newsservice.api.response.NewsShortInfo;
+import pl.restaurant.filestorage.FileStorageException;
+import pl.restaurant.filestorage.FileStoragePolicy;
+import pl.restaurant.filestorage.ImageStore;
+import pl.restaurant.filestorage.RejectedFileException;
+import pl.restaurant.newsservice.business.exception.CannotSaveImageException;
 import pl.restaurant.newsservice.business.exception.ColumnNotFoundException;
 import pl.restaurant.newsservice.business.exception.EmployeeNotFoundException;
+import pl.restaurant.newsservice.business.exception.IncorrectImageException;
+import pl.restaurant.newsservice.business.exception.IncorrectImageExtensionException;
+import pl.restaurant.newsservice.business.exception.InvalidImageSizeException;
 import pl.restaurant.newsservice.business.exception.NewsNotFoundException;
-import pl.restaurant.newsservice.business.utility.FileUtility;
-import pl.restaurant.newsservice.business.utility.ImageValidator;
 import pl.restaurant.newsservice.data.entity.NewsEntity;
 import pl.restaurant.newsservice.data.repository.NewsRepo;
+import pl.restaurant.time.BusinessTime;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.transaction.Transactional;
-import java.time.LocalDate;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.transaction.annotation.Transactional;
+import java.io.IOException;
 import java.util.List;
 
 @Service
-@Log4j2
 public class NewsServiceImpl implements NewsService {
-    private static final int CLIENT_PAGE_AMOUNT = 5;
-    private static final int USER_PAGE_AMOUNT = 10;
-    public static final String IMAGE_URL = "http://localhost:9000/news/image/";
-
-    @Value("${app.file.path}")
-    private String path;
     private final NewsRepo newsRepo;
     private final EmployeeServiceClient serviceClient;
+    private final ImageStore imageStore;
+    private final FileStoragePolicy fileStoragePolicy;
+    private final BusinessTime businessTime;
+    private final PagingPolicy pagingPolicy;
 
-    public NewsServiceImpl(NewsRepo newsRepo, EmployeeServiceClient serviceClient) {
+    public NewsServiceImpl(NewsRepo newsRepo, EmployeeServiceClient serviceClient, ImageStore imageStore,
+                           FileStoragePolicy fileStoragePolicy, BusinessTime businessTime, PagingPolicy pagingPolicy) {
         this.newsRepo = newsRepo;
         this.serviceClient = serviceClient;
+        this.imageStore = imageStore;
+        this.fileStoragePolicy = fileStoragePolicy;
+        this.businessTime = businessTime;
+        this.pagingPolicy = pagingPolicy;
     }
 
     @Override
     public NewsInfo getNewsInfo(Long newsId) {
-        return newsRepo.getNewsInfoById(newsId).orElseThrow(NewsNotFoundException::new);
+        return newsRepo.findById(newsId).map(this::toNewsInfo).orElseThrow(NewsNotFoundException::new);
     }
 
     @Override
     public List<NewsInfo> getNews(Integer pageNr) {
-        Pageable pageable = PageRequest.of(pageNr, CLIENT_PAGE_AMOUNT,
+        Pageable pageable = PageRequest.of(pageNr, pagingPolicy.customerPageSize(),
                 Sort.by(Sort.Direction.DESC, "publishedDate"));
-        List<NewsInfo> content = newsRepo.getNewsList(pageable).getContent();
+        List<NewsInfo> content = newsRepo.findAll(pageable).map(this::toNewsInfo).getContent();
         content.forEach(el -> {
                     int index = el.getContent().indexOf(".", 200);
                     if (index >= 200)
@@ -65,11 +72,11 @@ public class NewsServiceImpl implements NewsService {
 
     @Override
     public News getNewsDetails(Long newsId, HttpServletRequest request) {
-        NewsInfo info = newsRepo.getNewsInfoById(newsId).orElseThrow(NewsNotFoundException::new);
+        NewsInfo info = newsRepo.findById(newsId).map(this::toNewsInfo).orElseThrow(NewsNotFoundException::new);
         String fullName = serviceClient.getEmployeeFullName(request.getHeader("Authorization"), newsRepo
                 .getNewsEmployeeId(newsId)
                 .orElseThrow(NewsNotFoundException::new));
-        return new News().builder()
+        return News.builder()
                 .employeeName(fullName)
                 .info(info)
                 .build();
@@ -80,7 +87,7 @@ public class NewsServiceImpl implements NewsService {
         Pageable pageable = mapSortEventToPageable(filters);
         Page<NewsShortInfo> page = newsRepo.getNews(filters.getNewsId(), filters.getEmployeeId(),
                 filters.getTitle(), filters.getDate(), pageable);
-        return new NewsListView().builder()
+        return NewsListView.builder()
                 .totalElements(page.getTotalElements())
                 .news(page.getContent())
                 .build();
@@ -89,16 +96,16 @@ public class NewsServiceImpl implements NewsService {
     @Override
     @Transactional
     public void createNews(NewsRequest news) {
-        validateImage(news.getImage());
+        requireImage(news.getImage());
+        String imageKey = storeImage(news.getImage());
         if (!serviceClient.isAdminEmployeeExist(news.getEmployeeId()))
             throw new EmployeeNotFoundException();
-        String filename = FileUtility.fileUpload(news.getImage(), path);
-        newsRepo.save(new NewsEntity().builder()
+        newsRepo.save(NewsEntity.builder()
                 .employeeId(news.getEmployeeId())
                 .title(news.getTitle())
                 .content(news.getContent())
-                .imageUrl(IMAGE_URL + filename)
-                .publishedDate(LocalDate.now())
+                .imageKey(imageKey)
+                .publishedDate(businessTime.today())
                 .build());
     }
 
@@ -109,11 +116,9 @@ public class NewsServiceImpl implements NewsService {
             throw new EmployeeNotFoundException();
         NewsEntity newsEntity = newsRepo.findById(newsId).orElseThrow(NewsNotFoundException::new);
         if (news.getImage() != null) {
-            validateImage(news.getImage());
-            String filename = FileUtility.fileUpload(news.getImage(), path);
-            String[] parts = newsEntity.getImageUrl().split("/");
-            FileUtility.deleteFile(parts[parts.length - 1], path);
-            newsEntity.setImageUrl(IMAGE_URL + filename);
+            String imageKey = storeImage(news.getImage());
+            imageStore.deleteAfterCommit(newsEntity.getImageKey());
+            newsEntity.setImageKey(imageKey);
         }
         newsEntity.setTitle(news.getTitle());
         newsEntity.setContent(news.getContent());
@@ -124,33 +129,51 @@ public class NewsServiceImpl implements NewsService {
     @Transactional
     public void removeNews(Long newsId) {
         NewsEntity newsEntity = newsRepo.findById(newsId).orElseThrow(NewsNotFoundException::new);
-        String[] parts = newsEntity.getImageUrl().split("/");
-        FileUtility.deleteFile(parts[parts.length - 1], path);
+        imageStore.deleteAfterCommit(newsEntity.getImageKey());
         newsRepo.deleteById(newsId);
     }
 
     private Pageable mapSortEventToPageable(NewsFilters filters) {
         if (filters.getSortEvent() == null) {
-            return PageRequest.of(filters.getPageNr(), USER_PAGE_AMOUNT);
+            return PageRequest.of(filters.getPageNr(), pagingPolicy.staffPageSize());
         } else {
             try {
                 String column = filters.getSortEvent().getColumn();
                 NewsEntity.class.getDeclaredField(column);
                 if (filters.getSortEvent().getDirection().equals(SortDirection.ASC))
-                    return PageRequest.of(filters.getPageNr(), USER_PAGE_AMOUNT, Sort.by(Sort.Direction.ASC, column));
+                    return PageRequest.of(filters.getPageNr(), pagingPolicy.staffPageSize(), Sort.by(Sort.Direction.ASC, column));
                 else if (filters.getSortEvent().getDirection().equals(SortDirection.DESC)) {
-                    return PageRequest.of(filters.getPageNr(), USER_PAGE_AMOUNT, Sort.by(Sort.Direction.DESC, column));
+                    return PageRequest.of(filters.getPageNr(), pagingPolicy.staffPageSize(), Sort.by(Sort.Direction.DESC, column));
                 } else
-                    return PageRequest.of(filters.getPageNr(), USER_PAGE_AMOUNT, Sort.by(column));
+                    return PageRequest.of(filters.getPageNr(), pagingPolicy.staffPageSize(), Sort.by(column));
             } catch (NoSuchFieldException e) {
                 throw new ColumnNotFoundException();
             }
         }
     }
 
-    private void validateImage(MultipartFile image) {
-        ImageValidator.validateImageNull(image);
-        ImageValidator.validateImageExtension(image);
-        ImageValidator.validateImageSize(image);
+    private NewsInfo toNewsInfo(NewsEntity news) {
+        return new NewsInfo(news.getNewsId(), fileStoragePolicy.publicUrl(news.getImageKey()), news.getTitle(),
+                news.getContent(), news.getPublishedDate());
+    }
+
+    private void requireImage(MultipartFile image) {
+        if (image == null) {
+            throw new IncorrectImageException();
+        }
+    }
+
+    private String storeImage(MultipartFile image) {
+        try {
+            return imageStore.storeForTransaction(image.getInputStream());
+        } catch (RejectedFileException ex) {
+            throw switch (ex.reason()) {
+                case EMPTY -> new IncorrectImageException();
+                case TOO_LARGE -> new InvalidImageSizeException();
+                case TYPE_NOT_ALLOWED -> new IncorrectImageExtensionException();
+            };
+        } catch (IOException | FileStorageException ex) {
+            throw new CannotSaveImageException();
+        }
     }
 }

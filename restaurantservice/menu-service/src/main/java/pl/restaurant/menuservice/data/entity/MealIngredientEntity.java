@@ -2,7 +2,16 @@ package pl.restaurant.menuservice.data.entity;
 
 import lombok.*;
 
-import javax.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.EmbeddedId;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.MapsId;
+import jakarta.persistence.Table;
+
+import java.io.Serial;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
@@ -14,6 +23,7 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @Table(name = "Meal_Ingredient")
 public class MealIngredientEntity implements Serializable {
+    @Serial
     private static final long serialVersionUID = -3873842537062627963L;
 
     @EmbeddedId

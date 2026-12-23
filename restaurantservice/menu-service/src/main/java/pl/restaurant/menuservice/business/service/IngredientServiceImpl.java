@@ -6,7 +6,6 @@ import org.springframework.validation.annotation.Validated;
 import pl.restaurant.menuservice.api.mapper.MealIngredientMapper;
 import pl.restaurant.menuservice.api.request.Ingredient;
 import pl.restaurant.menuservice.api.response.IngredientInfo;
-import pl.restaurant.menuservice.business.exception.ingredient.IngredientAlreadyExistsException;
 import pl.restaurant.menuservice.business.exception.ingredient.IngredientNotFoundException;
 import pl.restaurant.menuservice.data.entity.IngredientEntity;
 import pl.restaurant.menuservice.data.entity.MealEntity;
@@ -14,7 +13,7 @@ import pl.restaurant.menuservice.data.entity.UnitEntity;
 import pl.restaurant.menuservice.data.repository.IngredientRepo;
 import pl.restaurant.menuservice.data.repository.MealIngredientRepo;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -46,7 +45,7 @@ public class IngredientServiceImpl implements IngredientService {
 
     @Validated
     @Override
-    public void addIngredientsForMeal(@Valid List<Ingredient> ingredients, MealEntity mealEntity, int index) {
+    public void addIngredientsForMeal(List<@Valid Ingredient> ingredients, MealEntity mealEntity, int index) {
         IngredientEntity ingredientEntity;
         Ingredient ingredient = ingredients.get(index);
         if (ingredient.getId() == -1)

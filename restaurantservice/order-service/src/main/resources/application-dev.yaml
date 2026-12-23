@@ -1,0 +1,54 @@
+server:
+  port: 9992
+
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${POSTGRES_PORT:5432}/restaurant
+    username: ${ORDER_DB_USERNAME}
+    password: ${ORDER_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
+  rabbitmq:
+    addresses: ${RABBITMQ_ADDRESSES}
+
+logging:
+  structured:
+    format:
+      console: ""
+  level:
+    org.hibernate.SQL: debug
+
+paypal:
+  api-url: ${PAYPAL_API_URL:https://api-m.sandbox.paypal.com}
+  paths:
+    token: /v1/oauth2/token
+    orders: /v2/checkout/orders
+    capture: /v2/checkout/orders/{id}/capture
+  client:
+    app: ${PAYPAL_CLIENT_ID}
+    secret: ${PAYPAL_CLIENT_SECRET}
+
+payu:
+  api-url: ${PAYU_API_URL:https://secure.snd.payu.com}
+  paths:
+    token: /pl/standard/user/oauth/authorize
+    orders: /api/v2_1/orders
+  pos-id: ${PAYU_POS_ID:435993}
+  client-id: ${PAYU_CLIENT_ID:435993}
+  client-secret: ${PAYU_CLIENT_SECRET}
+  second-key: ${PAYU_MD5_KEY}
+
+app:
+  logging:
+    response-payloads: true
+  payment:
+    callback:
+      paypal-success-path: /pay/success?id={orderId}&key={key}
+      paypal-cancel-path: /pay/cancel?id={orderId}&key={key}
+      payu-notify-path: /pay/payu/notify?id={orderId}
+  site:
+    order-service-url: ${ORDER_SERVICE_PUBLIC_URL:http://localhost:9992}
+    frontend-url: ${FRONTEND_URL:http://localhost:4200/order}
+  keycloak:
+    server-url: ${KEYCLOAK_URL:http://localhost:8080/}
+    client-secret: ${ORDER_KEYCLOAK_CLIENT_SECRET}

@@ -16,13 +16,14 @@ public interface InvoiceRepo extends JpaRepository<InvoiceEntity, String> {
     @EntityGraph(attributePaths = {"goods", "goods.unit", "sellerAddress", "buyerAddress"})
     Optional<InvoiceEntity> getByInvoiceNr(String nr);
 
-    @Query("select new pl.restaurant.supplyservice.api.response." +
-            "InvoiceShortInfo(i.invoiceNr, i.date, i.sellerName, i.price) " +
-            "from InvoiceEntity i " +
-            "where (:rId is null or i.restaurantId = :rId) and " +
-            "(:date is null or i.date = :date) and " +
-            "(:nr is null or i.invoiceNr like %:nr%) and " +
-            "(:name is null or i.sellerName like %:name%)")
+    @Query("""
+            select new pl.restaurant.supplyservice.api.response.InvoiceShortInfo(i.invoiceNr, i.date, i.sellerName, i.price)
+            from InvoiceEntity i
+            where (:rId is null or i.restaurantId = :rId)
+              and (cast(:date as LocalDate) is null or i.date = :date)
+              and (:nr is null or i.invoiceNr like %:nr%)
+              and (:name is null or i.sellerName like %:name%)
+            """)
     Page<InvoiceShortInfo> getInvoiceList(@Param("nr") String nr,
                                           @Param("date") LocalDate date,
                                           @Param("name") String sellerName,

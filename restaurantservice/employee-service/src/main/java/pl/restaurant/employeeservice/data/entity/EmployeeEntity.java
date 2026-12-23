@@ -2,7 +2,20 @@ package pl.restaurant.employeeservice.data.entity;
 
 import lombok.*;
 
-import javax.persistence.*;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+
+import java.io.Serial;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -17,6 +30,7 @@ import java.util.Set;
 @NoArgsConstructor
 @Table(name = "Employee")
 public class EmployeeEntity implements Serializable {
+    @Serial
     private static final long serialVersionUID = 2423727561641877294L;
 
     @Id
@@ -61,5 +75,6 @@ public class EmployeeEntity implements Serializable {
     private WorkstationEntity workstation;
 
     @OneToMany(mappedBy = "employee", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @Builder.Default
     private Set<ScheduleEntity> schedules = new HashSet<>();
 }

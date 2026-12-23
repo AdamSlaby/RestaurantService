@@ -2,10 +2,10 @@ package pl.restaurant.orderservice.api.request;
 
 import lombok.*;
 
-import javax.validation.Valid;
-import javax.validation.constraints.Digits;
-import javax.validation.constraints.Min;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -23,8 +23,7 @@ public class RestaurantOrder {
     @Min(value = 1, message = "Numer stolika musi być liczbą dodatnią")
     private Long tableId;
 
-    @Valid
-    private List<Order> orders;
+    private List<@Valid Order> orders;
 
     @NotNull(message = "Cena zamówienia nie może być pusta")
     @Digits(integer = 5, fraction = 2, message = "Cena zamówienia jest nieprawidłowa")

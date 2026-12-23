@@ -19,11 +19,12 @@ import pl.restaurant.menuservice.business.exception.meal.CannotDeserializeIngred
 import pl.restaurant.menuservice.business.exception.meal.MealAlreadyAddedToMenuException;
 import pl.restaurant.menuservice.business.exception.meal.MealAlreadyExistsException;
 import pl.restaurant.menuservice.business.exception.meal.MealNotFoundException;
+import pl.restaurant.menuservice.business.exception.meal.MealOnMenuException;
 import pl.restaurant.menuservice.business.exception.menu.MenuNotFoundException;
 import pl.restaurant.menuservice.business.exception.type.TypeAlreadyExistsException;
 import pl.restaurant.menuservice.business.exception.type.TypeNotFoundException;
 
-import javax.validation.ConstraintViolationException;
+import jakarta.validation.ConstraintViolationException;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -104,6 +105,15 @@ public class IncorrectDataAdvice {
     public Map<String, String> mealAlreadyExistsHandler(MealAlreadyExistsException ex) {
         Map<String, String> errors = new HashMap<>();
         errors.put("name", ex.getMessage());
+        return errors;
+    }
+
+    @ResponseBody
+    @ExceptionHandler(MealOnMenuException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, String> mealOnMenuHandler(MealOnMenuException ex) {
+        Map<String, String> errors = new HashMap<>();
+        errors.put("meal", ex.getMessage());
         return errors;
     }
 

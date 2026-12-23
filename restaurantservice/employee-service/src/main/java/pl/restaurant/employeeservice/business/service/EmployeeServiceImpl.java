@@ -1,13 +1,6 @@
 package pl.restaurant.employeeservice.business.service;
 
 import lombok.AllArgsConstructor;
-import lombok.extern.log4j.Log4j2;
-import org.keycloak.admin.client.resource.UserResource;
-import org.keycloak.admin.client.resource.UsersResource;
-import org.keycloak.representations.idm.ClientRepresentation;
-import org.keycloak.representations.idm.CredentialRepresentation;
-import org.keycloak.representations.idm.RoleRepresentation;
-import org.keycloak.representations.idm.UserRepresentation;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -21,7 +14,9 @@ import pl.restaurant.employeeservice.api.request.*;
 import pl.restaurant.employeeservice.api.response.*;
 import pl.restaurant.employeeservice.business.exception.*;
 import pl.restaurant.employeeservice.business.utility.CredentialsGenerator;
-import pl.restaurant.employeeservice.api.mapper.PasswordMapper;
+import pl.restaurant.employeeservice.business.service.client.keycloak.AccountDetails;
+import pl.restaurant.employeeservice.business.service.client.keycloak.AccountSummary;
+import pl.restaurant.employeeservice.business.service.client.keycloak.KeycloakAccountClient;
 import pl.restaurant.employeeservice.business.utility.ValidationUtility;
 import pl.restaurant.employeeservice.data.entity.AddressEntity;
 import pl.restaurant.employeeservice.data.entity.EmployeeEntity;
@@ -31,16 +26,16 @@ import pl.restaurant.employeeservice.data.repository.AddressRepo;
 import pl.restaurant.employeeservice.data.repository.EmployeeRepo;
 import pl.restaurant.employeeservice.data.repository.ScheduleRepo;
 import pl.restaurant.employeeservice.data.repository.WorkstationRepo;
+import pl.restaurant.time.BusinessTime;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 @Service
-@Log4j2
 @AllArgsConstructor
 public class EmployeeServiceImpl implements EmployeeService {
-    private static final int AMOUNT = 10;
     private static final String ADMIN = "Administrator";
     private static final String MANAGER = "Menedżer";
     private static final String WAITER = "Kelner";
@@ -50,7 +45,9 @@ public class EmployeeServiceImpl implements EmployeeService {
     private AddressRepo addressRepo;
     private WorkstationRepo workstationRepo;
     private LoginService loginService;
-    private KeycloakService keycloakService;
+    private KeycloakAccountClient keycloakAccountClient;
+    private BusinessTime businessTime;
+    private PagingPolicy pagingPolicy;
 
     @Override
     public EmployeeListView getEmployees(EmployeeFilters filter) {
@@ -58,7 +55,7 @@ public class EmployeeServiceImpl implements EmployeeService {
         Page<EmployeeShortInfo> page = employeeRepo.getEmployees(filter.getRestaurantId(), filter.getEmployeeId(),
                 filter.getActive(), filter.getSurname(), filter.getWorkstationId(),
                 pageable);
-        return new EmployeeListView().builder()
+        return EmployeeListView.builder()
                 .totalElements(page.getTotalElements())
                 .employees(page.getContent())
                 .build();
@@ -69,7 +66,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     public EmployeeInfo getEmployeeInfo(Long employeeId) {
         EmployeeEntity employee = employeeRepo.findById(employeeId)
                 .orElseThrow(EmployeeNotFoundException::new);
-        LocalDateTime dateTime = LocalDateTime.now().withHour(1);
+        LocalDateTime dateTime = businessTime.localNow().withHour(1);
         List<ScheduleInfo> schedules = scheduleRepo.getSchedulesFromDate(dateTime, employee.getEmployeeId());
         RestaurantShortInfo restaurantInfo = restaurantServiceClient
                 .getRestaurantShortInfo(employee.getRestaurantId());
@@ -80,20 +77,19 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override
     public LoginResponse logIn(Credentials credentials) {
         KeycloakResponse response = loginService.login(credentials);
-        UserResource user = keycloakService.getUser(credentials.getUsername());
+        AccountSummary account = keycloakAccountClient.account(credentials.getUsername());
         Long employeeId = Long.parseLong(credentials.getUsername().split("-")[1]);
         Long restaurantId = null;
         Optional<Long> restaurantIdOpt = employeeRepo.getEmployeeRestaurantId(employeeId);
         if (restaurantIdOpt.isPresent())
             restaurantId = restaurantIdOpt.get();
 
-        return new LoginResponse().builder()
+        return LoginResponse.builder()
                 .accessToken(response.getAccess_token())
                 .refreshToken(response.getRefresh_token())
                 .employeeId(employeeId)
-                .fullName(user.toRepresentation().getFirstName() + " " + user.toRepresentation().getLastName())
-                .role(user.roles().clientLevel(keycloakService.getClientRep().getId())
-                        .listAll().get(0).toString())
+                .fullName(account.firstName() + " " + account.lastName())
+                .role(account.role())
                 .restaurantId(restaurantId)
                 .build();
     }
@@ -111,7 +107,7 @@ public class EmployeeServiceImpl implements EmployeeService {
         }
         EmployeeEntity employee = employeeRepo.findById(schedule.getEmployeeId())
                 .orElseThrow(EmployeeNotFoundException::new);
-        ScheduleEntity savedSchedule = scheduleRepo.save(new ScheduleEntity().builder()
+        ScheduleEntity savedSchedule = scheduleRepo.save(ScheduleEntity.builder()
                 .employee(employee)
                 .startShift(schedule.getStartShift())
                 .endShift(schedule.getEndShift())
@@ -178,12 +174,9 @@ public class EmployeeServiceImpl implements EmployeeService {
         employeeEntity.getAddress().setPostcode(employee.getAddress().getPostcode());
         employeeRepo.save(employeeEntity);
         if (isKeycloakUser(employeeEntity.getWorkstation())) {
-            UserRepresentation user = new UserRepresentation();
-            user.setFirstName(employee.getName());
-            user.setLastName(employee.getSurname());
-            user.setUsername(CredentialsGenerator.generateUsername(employee.getName(), employeeId));
-            keycloakService.getUser(CredentialsGenerator.generateUsername(oldName, employeeId)).
-                    update(user);
+            keycloakAccountClient.updateAccount(CredentialsGenerator.generateUsername(oldName, employeeId),
+                    new AccountDetails(CredentialsGenerator.generateUsername(employee.getName(), employeeId),
+                            employee.getName(), employee.getSurname()));
         }
     }
 
@@ -193,12 +186,11 @@ public class EmployeeServiceImpl implements EmployeeService {
         EmployeeEntity employee = employeeRepo.findById(employeeId)
                 .orElseThrow(EmployeeNotFoundException::new);
         employee.setActive(false);
-        employee.setDismissalDate(LocalDate.now());
+        employee.setDismissalDate(businessTime.today());
         employeeRepo.save(employee);
         if (isKeycloakUser(employee.getWorkstation())) {
-            keycloakService.getUser(CredentialsGenerator
-                            .generateUsername(employee.getName(), employee.getEmployeeId()))
-                    .remove();
+            keycloakAccountClient.deleteAccount(CredentialsGenerator
+                    .generateUsername(employee.getName(), employee.getEmployeeId()));
         }
     }
 
@@ -220,7 +212,7 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     private Pageable mapSortEventToPageable(EmployeeFilters filter) {
         if (filter.getSortEvent() == null) {
-            return PageRequest.of(filter.getPageNr(), AMOUNT);
+            return PageRequest.of(filter.getPageNr(), pagingPolicy.pageSize());
         } else {
             try {
                 String column = filter.getSortEvent().getColumn();
@@ -228,11 +220,11 @@ public class EmployeeServiceImpl implements EmployeeService {
                 if (column.equals("workstation"))
                     column = "workstation.name";
                 if (filter.getSortEvent().getDirection().equals(SortDirection.ASC))
-                    return PageRequest.of(filter.getPageNr(), AMOUNT, Sort.by(Sort.Direction.ASC, column));
+                    return PageRequest.of(filter.getPageNr(), pagingPolicy.pageSize(), Sort.by(Sort.Direction.ASC, column));
                 else if (filter.getSortEvent().getDirection().equals(SortDirection.DESC)) {
-                    return PageRequest.of(filter.getPageNr(), AMOUNT, Sort.by(Sort.Direction.DESC, column));
+                    return PageRequest.of(filter.getPageNr(), pagingPolicy.pageSize(), Sort.by(Sort.Direction.DESC, column));
                 } else
-                    return PageRequest.of(filter.getPageNr(), AMOUNT, Sort.by(column));
+                    return PageRequest.of(filter.getPageNr(), pagingPolicy.pageSize(), Sort.by(column));
             } catch (NoSuchFieldException e) {
                 throw new ColumnNotFoundException();
             }
@@ -244,10 +236,6 @@ public class EmployeeServiceImpl implements EmployeeService {
         ValidationUtility.validateAccountNr(employee.getAccountNr());
     }
 
-    private UsersResource getInstance() {
-        return keycloakService.getInstance().realm(keycloakService.getRealm()).users();
-    }
-
     private boolean isKeycloakUser(WorkstationEntity workstation) {
         return Objects.equals(workstation.getName(), ADMIN) || Objects.equals(workstation.getName(), MANAGER) ||
                 Objects.equals(workstation.getName(), WAITER);
@@ -256,33 +244,22 @@ public class EmployeeServiceImpl implements EmployeeService {
     private Credentials createKeycloakUser(EmployeeEntity employee, WorkstationEntity workstation) {
         String password = CredentialsGenerator.generatePassword();
         String username = CredentialsGenerator.generateUsername(employee.getName(), employee.getEmployeeId());
-        CredentialRepresentation credential = PasswordMapper.mapPasswordToCredentials(password);
-        UserRepresentation user = new UserRepresentation();
-        user.setId(employee.getEmployeeId().toString());
-        user.setFirstName(employee.getName());
-        user.setLastName(employee.getSurname());
-        user.setUsername(username);
-        user.setCredentials(Collections.singletonList(credential));
-        user.setEnabled(true);
-        getInstance().create(user);
+        keycloakAccountClient.createAccount(employee.getEmployeeId().toString(),
+                new AccountDetails(username, employee.getName(), employee.getSurname()), password);
 
         addRoles(username, workstation);
         return new Credentials(username, password);
     }
 
     private void addRoles(String username, WorkstationEntity workstation) {
-        UserResource userResource = keycloakService.getUser(username);
-        List<RoleRepresentation> roles;
-        for (String clientId : keycloakService.getClients()) {
-            ClientRepresentation clientRepresentation = keycloakService.getClientRep(clientId);
-            if (Objects.equals(workstation.getName(), ADMIN)) {
-                roles = keycloakService.getRoles(new String[]{"admin"}, clientRepresentation.getId());
-            } else if (Objects.equals(workstation.getName(), MANAGER)){
-                roles = keycloakService.getRoles(new String[]{"manager"}, clientRepresentation.getId());
-            } else {
-                roles = keycloakService.getRoles(new String[]{"waiter"}, clientRepresentation.getId());
-            }
-            userResource.roles().clientLevel(clientRepresentation.getId()).add(roles);
+        String role;
+        if (Objects.equals(workstation.getName(), ADMIN)) {
+            role = "admin";
+        } else if (Objects.equals(workstation.getName(), MANAGER)) {
+            role = "manager";
+        } else {
+            role = "waiter";
         }
+        keycloakAccountClient.grantRoleInEveryService(username, role);
     }
 }

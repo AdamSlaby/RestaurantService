@@ -5,7 +5,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.ActiveProfiles;
 import pl.restaurant.supplyservice.api.request.IngredientView;
 import pl.restaurant.supplyservice.api.request.NewSupply;
@@ -23,11 +23,11 @@ import pl.restaurant.supplyservice.data.entity.SupplyEntity;
 import pl.restaurant.supplyservice.data.entity.UnitEntity;
 import pl.restaurant.supplyservice.data.repository.SupplyRepo;
 import pl.restaurant.supplyservice.data.repository.UnitRepo;
+import pl.restaurant.testdatabase.PostgresTest;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -37,7 +37,7 @@ import static org.mockito.Mockito.when;
 
 @SpringBootTest
 @ActiveProfiles("test")
-public class SupplyServiceTest {
+public class SupplyServiceTest extends PostgresTest {
     @Autowired
     private SupplyService supplyService;
 
@@ -47,17 +47,14 @@ public class SupplyServiceTest {
     @Autowired
     private UnitRepo unitRepo;
 
-    @MockBean
+    @MockitoBean
     private RestaurantServiceClient restaurantClient;
 
-    @MockBean
+    @MockitoBean
     private MenuServiceClient menuClient;
 
     @BeforeEach
     public void fillDatabase() {
-        unitRepo.save(getUnit("kg"));
-        unitRepo.save(getUnit("dag"));
-        unitRepo.save(getUnit("g"));
         supplyRepo.save(getSupply(1, 1));
         supplyRepo.save(getSupply(1, 2));
         supplyRepo.save(getSupply(1, 3));
@@ -66,7 +63,6 @@ public class SupplyServiceTest {
     @AfterEach
     public void clear() {
         supplyRepo.deleteAll();
-        unitRepo.deleteAll();
     }
 
     @Test
@@ -159,7 +155,7 @@ public class SupplyServiceTest {
     }
 
     private SupplyEntity getSupply(long restaurantId, int ingredientId) {
-        return new SupplyEntity().builder()
+        return SupplyEntity.builder()
                 .restaurantIngredientId(new RestaurantIngredientId(restaurantId, ingredientId))
                 .quantity(BigDecimal.valueOf(1))
                 .unit(getUnit("kg"))
@@ -167,14 +163,11 @@ public class SupplyServiceTest {
     }
 
     private UnitEntity getUnit(String name) {
-        Optional<UnitEntity> unit = unitRepo.findByName(name);
-        return unit.orElseGet(() -> unitRepo.save(new UnitEntity().builder()
-                .name(name)
-                .build()));
+        return unitRepo.findByName(name).orElseThrow();
     }
 
     private OrderValidation getOrderValidation(BigDecimal quantity) {
-        return new OrderValidation().builder()
+        return OrderValidation.builder()
                 .dishId(1)
                 .name("Pomidorowa")
                 .amount(2)

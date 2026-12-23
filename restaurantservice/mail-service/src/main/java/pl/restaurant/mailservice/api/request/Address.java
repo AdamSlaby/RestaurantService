@@ -1,10 +1,7 @@
 package pl.restaurant.mailservice.api.request;
 
 import lombok.*;
-
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.Pattern;
-import javax.validation.constraints.Size;
+import pl.restaurant.logging.Sensitive;
 
 @Getter
 @Setter
@@ -12,10 +9,15 @@ import javax.validation.constraints.Size;
 @AllArgsConstructor
 @NoArgsConstructor
 public class Address {
+    @Sensitive
     private String city;
+    @Sensitive
     private String street;
+    @Sensitive
     private String houseNr;
+    @Sensitive
     private String flatNr;
+    @Sensitive
     private String postcode;
 
     @Override

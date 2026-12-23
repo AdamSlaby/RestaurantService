@@ -1,53 +1,47 @@
 package pl.restaurant.orderservice.integration;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+
 import org.jeasy.random.EasyRandom;
 import org.jeasy.random.EasyRandomParameters;
-import org.junit.ClassRule;
+import org.jeasy.random.FieldPredicates;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.boot.test.util.TestPropertyValues;
-import org.springframework.context.ApplicationContextInitializer;
-import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.ContextConfiguration;
-import org.springframework.web.client.RestTemplate;
-import org.testcontainers.containers.MySQLContainer;
-import org.testcontainers.junit.jupiter.Testcontainers;
+
+import jakarta.persistence.GeneratedValue;
 import pl.restaurant.orderservice.api.response.OrderShortInfo;
 import pl.restaurant.orderservice.data.entity.AddressEntity;
 import pl.restaurant.orderservice.data.entity.OnlineOrderEntity;
 import pl.restaurant.orderservice.data.repository.OnlineOrderRepo;
-
-import java.time.LocalDateTime;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import pl.restaurant.testdatabase.PostgresTest;
 
 @DataJpaTest
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-public class OnlineOrderRepoTest extends MysqlTest {
+public class OnlineOrderRepoTest extends PostgresTest {
     @Autowired
     private OnlineOrderRepo orderRepo;
 
-    @MockBean
-    private RestTemplate restTemplate;
 
     private long orderId;
 
     @BeforeEach
     public void fillDatabase() {
-        this.orderId = orderRepo.save(getOnlineOrder(1L, LocalDateTime.now(), true)).getOrderId();
-        orderRepo.save(getOnlineOrder(2L, LocalDateTime.now(), false));
-        orderRepo.save(getOnlineOrder(1L, LocalDateTime.now().plusHours(3), false));
-        orderRepo.save(getOnlineOrder(2L, LocalDateTime.now().minusHours(3), false));
+        this.orderId = orderRepo.save(getOnlineOrder(1L, Instant.now(), true)).getOrderId();
+        orderRepo.save(getOnlineOrder(2L, Instant.now(), false));
+        orderRepo.save(getOnlineOrder(1L, Instant.now().plus(3, ChronoUnit.HOURS), false));
+        orderRepo.save(getOnlineOrder(2L, Instant.now().minus(3, ChronoUnit.HOURS), false));
     }
 
     @Test
@@ -82,8 +76,8 @@ public class OnlineOrderRepoTest extends MysqlTest {
     public void getDeliveredOrdersByDateSuccess() {
         //given
         Pageable pageable = PageRequest.of(0, 10);
-        LocalDateTime from = LocalDateTime.now().minusHours(1);
-        LocalDateTime to = LocalDateTime.now().plusHours(1);
+        Instant from = Instant.now().minus(1, ChronoUnit.HOURS);
+        Instant to = Instant.now().plus(1, ChronoUnit.HOURS);
         //when
         Page<OrderShortInfo> page = orderRepo
                 .getDeliveredOrders(null, null, from, to, null, pageable);
@@ -101,7 +95,7 @@ public class OnlineOrderRepoTest extends MysqlTest {
         //when
         Page<OrderShortInfo> page = orderRepo
                 .getDeliveredOrders(null, null, null, null, isCompleted, pageable);
-        LocalDateTime deliveryDate = orderRepo.findById(page.getContent().get(0).getId()).get().getDeliveryDate();
+        Instant deliveryDate = orderRepo.findById(page.getContent().get(0).getId()).get().getDeliveryDate();
         //then
         assertThat(page.getContent()).hasSize(1);
         assertNotNull(deliveryDate);
@@ -113,8 +107,8 @@ public class OnlineOrderRepoTest extends MysqlTest {
         Pageable pageable = PageRequest.of(0, 10);
         Long restaurantId = 1L;
 
-        LocalDateTime from = LocalDateTime.now().minusHours(1);
-        LocalDateTime to = LocalDateTime.now().plusHours(1);
+        Instant from = Instant.now().minus(1, ChronoUnit.HOURS);
+        Instant to = Instant.now().plus(1, ChronoUnit.HOURS);
         //when
         Page<OrderShortInfo> page = orderRepo
                 .getDeliveredOrders(restaurantId, null, from, to, null, pageable);
@@ -130,8 +124,8 @@ public class OnlineOrderRepoTest extends MysqlTest {
     public void getDeliveredOrdersByAllParametersSuccess() {
         //given
         Pageable pageable = PageRequest.of(0, 10);
-        LocalDateTime from = LocalDateTime.now().minusHours(1);
-        LocalDateTime to = LocalDateTime.now().plusHours(1);
+        Instant from = Instant.now().minus(1, ChronoUnit.HOURS);
+        Instant to = Instant.now().plus(1, ChronoUnit.HOURS);
         Long restaurantId = 1L;
         boolean isCompleted = true;
         //when
@@ -158,7 +152,7 @@ public class OnlineOrderRepoTest extends MysqlTest {
         assertThat(page.getContent()).hasSize(4);
     }
 
-    private OnlineOrderEntity getOnlineOrder(Long restaurantId, LocalDateTime from, Boolean isCompleted) {
+    private OnlineOrderEntity getOnlineOrder(Long restaurantId, Instant from, Boolean isCompleted) {
         EasyRandom generator = new EasyRandom(getParameters());
         OnlineOrderEntity order = generator.nextObject(OnlineOrderEntity.class);
         order.setRestaurantId(restaurantId);
@@ -177,10 +171,12 @@ public class OnlineOrderRepoTest extends MysqlTest {
         return addressEntity;
     }
 
+    @SuppressWarnings("unchecked")
     private EasyRandomParameters getParameters() {
         EasyRandomParameters parameters = new EasyRandomParameters();
         parameters.stringLengthRange(3, 3);
         parameters.collectionSizeRange(1, 1);
+        parameters.excludeField(FieldPredicates.isAnnotatedWith(GeneratedValue.class));
         return parameters;
     }
 }

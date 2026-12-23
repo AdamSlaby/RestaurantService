@@ -1,11 +1,17 @@
 package pl.restaurant.restaurantservice.api.request;
 
 import lombok.*;
-import org.springframework.validation.annotation.Validated;
 import pl.restaurant.restaurantservice.api.response.Table;
 
-import javax.validation.Valid;
-import javax.validation.constraints.*;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -41,11 +47,9 @@ public class Restaurant {
     @Digits(integer = 3, fraction = 2, message = "Podana minimalna cena dostawy jest nieprawidłowa")
     private BigDecimal minimalDeliveryPrice;
 
-    @Valid
     @NotEmpty(message = "Lista godzin otwarcia nie może być pusta")
     @Size(min = 7, max = 7, message = "Lista godzin otwarcia musi zawierać wszystkie 7 dni")
-    private List<OpeningHour> openingHours;
+    private List<@Valid OpeningHour> openingHours;
 
-    @Valid
-    private List<Table> tables;
+    private List<@Valid Table> tables;
 }

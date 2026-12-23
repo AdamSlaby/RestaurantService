@@ -9,6 +9,7 @@ import pl.restaurant.restaurantservice.business.templetemethod.AvailableHoursTem
 import pl.restaurant.restaurantservice.data.entity.FoodTableEntity;
 import pl.restaurant.restaurantservice.data.entity.ReservationEntity;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -28,7 +29,7 @@ public class AvailableHoursTemplateTest {
         LocalDateTime date = LocalDateTime.now();
         List<ReservationEntity> reservations = getReservations();
         //when
-        List<AvailableHour> availableHours = template.getAvailableHours(tables, date, reservations, 4);
+        List<AvailableHour> availableHours = template.getAvailableHours(tables, date, reservations, 4, Duration.ofHours(2));
         //then
         assertThat(availableHours).hasSize(5);
         assertThat(availableHours.get(0).getHour().getHour()).isEqualTo(10);
@@ -37,6 +38,16 @@ public class AvailableHoursTemplateTest {
         assertThat(availableHours.get(3).getHour().getHour()).isEqualTo(16);
         assertThat(availableHours.get(4).getHour().getHour()).isEqualTo(20);
         assertThat(availableHours.get(0).getTables().get(0)).isEqualTo(3);
+    }
+
+    @Test
+    public void theSlotsFollowTheConfiguredReservationLength() {
+        AvailableHoursTemplate template = new AvailableHoursForSmallGroupTemplate();
+
+        List<AvailableHour> availableHours = template.getAvailableHours(new LinkedHashSet<>(getTables()), LocalDateTime.now(),
+                List.of(), 4, Duration.ofHours(3));
+
+        assertThat(availableHours).extracting(hour -> hour.getHour().getHour()).containsExactly(10, 13, 16, 19);
     }
 
     @Test
@@ -49,7 +60,7 @@ public class AvailableHoursTemplateTest {
         //when
         //then
         assertThrows(IllegalArgumentException.class,
-                () -> template.getAvailableHours(tables, date, reservations, 0));
+                () -> template.getAvailableHours(tables, date, reservations, 0, Duration.ofHours(2)));
     }
 
     @Test
@@ -60,7 +71,7 @@ public class AvailableHoursTemplateTest {
         LocalDateTime date = LocalDateTime.now();
         List<ReservationEntity> reservations = getReservations();
         //when
-        List<AvailableHour> availableHours = template.getAvailableHours(tables, date, reservations, 14);
+        List<AvailableHour> availableHours = template.getAvailableHours(tables, date, reservations, 14, Duration.ofHours(2));
         //then
         assertThat(availableHours).hasSize(5);
         assertThat(availableHours.get(0).getHour().getHour()).isEqualTo(10);
@@ -79,17 +90,17 @@ public class AvailableHoursTemplateTest {
         LocalDateTime date = LocalDateTime.now();
         List<ReservationEntity> reservations = getReservations();
         //when
-        List<AvailableHour> availableHours = template.getAvailableHours(tables, date, reservations, 15);
+        List<AvailableHour> availableHours = template.getAvailableHours(tables, date, reservations, 15, Duration.ofHours(2));
         //then
         assertThat(availableHours).hasSize(0);
     }
 
     private List<FoodTableEntity> getTables() {
         List<FoodTableEntity> tables = new ArrayList<>();
-        tables.add(new FoodTableEntity().builder().tableId(1L).seatsNr(2).build());
-        tables.add(new FoodTableEntity().builder().tableId(2L).seatsNr(3).build());
-        tables.add(new FoodTableEntity().builder().tableId(3L).seatsNr(4).build());
-        tables.add(new FoodTableEntity().builder().tableId(4L).seatsNr(5).build());
+        tables.add(FoodTableEntity.builder().tableId(1L).seatsNr(2).build());
+        tables.add(FoodTableEntity.builder().tableId(2L).seatsNr(3).build());
+        tables.add(FoodTableEntity.builder().tableId(3L).seatsNr(4).build());
+        tables.add(FoodTableEntity.builder().tableId(4L).seatsNr(5).build());
         return tables;
     }
 

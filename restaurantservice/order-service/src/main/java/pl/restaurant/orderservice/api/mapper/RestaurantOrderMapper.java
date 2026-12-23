@@ -11,7 +11,7 @@ import pl.restaurant.orderservice.data.entity.OrderMealId;
 import pl.restaurant.orderservice.data.entity.RestaurantOrderEntity;
 import pl.restaurant.orderservice.data.entity.RestaurantOrderMealEntity;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.stream.Collectors;
 
 import static pl.restaurant.orderservice.business.service.order.RestaurantOrderServiceImpl.RESTAURANT_TYPE;
@@ -19,7 +19,7 @@ import static pl.restaurant.orderservice.business.service.order.RestaurantOrderS
 @UtilityClass
 public class RestaurantOrderMapper {
     public static RestaurantOrderInfo mapDataToInfo(RestaurantOrderEntity order, RestaurantShortInfo restaurant) {
-        return new RestaurantOrderInfo().builder()
+        return RestaurantOrderInfo.builder()
                 .id(order.getOrderId())
                 .tableId(order.getTableId())
                 .restaurantInfo(restaurant)
@@ -33,7 +33,7 @@ public class RestaurantOrderMapper {
     }
 
     public static ActiveOrder mapDataToActive(RestaurantOrderEntity order) {
-        return new ActiveOrder().builder()
+        return ActiveOrder.builder()
                 .id(order.getOrderId())
                 .dishesInfo(order.getMeals().stream()
                         .map(el -> new DishShortInfo(el.getMealName(), el.getQuantity()))
@@ -43,18 +43,18 @@ public class RestaurantOrderMapper {
                 .build();
     }
 
-    public static RestaurantOrderEntity mapObjectToData(RestaurantOrder order) {
-        return new RestaurantOrderEntity().builder()
+    public static RestaurantOrderEntity mapObjectToData(RestaurantOrder order, Instant now) {
+        return RestaurantOrderEntity.builder()
                 .restaurantId(order.getRestaurantId())
                 .tableId(order.getTableId())
-                .orderDate(LocalDateTime.now())
+                .orderDate(now)
                 .price(order.getPrice())
                 .deliveryDate(null)
                 .build();
     }
 
     public static RestaurantOrderMealEntity mapOrderToData(Order order, RestaurantOrderEntity restaurantOrder) {
-        return new RestaurantOrderMealEntity().builder()
+        return RestaurantOrderMealEntity.builder()
                 .id(new OrderMealId(restaurantOrder.getOrderId(), order.getDishId()))
                 .order(restaurantOrder)
                 .mealName(order.getName())

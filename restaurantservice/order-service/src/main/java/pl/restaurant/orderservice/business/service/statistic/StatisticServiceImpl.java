@@ -12,9 +12,10 @@ import pl.restaurant.orderservice.business.service.strategy.DayTimePeriodStrateg
 import pl.restaurant.orderservice.business.service.strategy.MonthTimePeriodStrategy;
 import pl.restaurant.orderservice.business.service.strategy.TimePeriodStrategyContext;
 import pl.restaurant.orderservice.business.service.strategy.YearTimePeriodStrategy;
+import pl.restaurant.time.BusinessTime;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,6 +25,7 @@ import java.util.stream.Collectors;
 @AllArgsConstructor
 public class StatisticServiceImpl implements StatisticService {
     private OrderService orderService;
+    private BusinessTime businessTime;
 
     @Override
     public BigDecimal getTodayIncome(Long restaurantId) {
@@ -46,14 +48,16 @@ public class StatisticServiceImpl implements StatisticService {
     }
 
     @Override
-    public Chart getOrderAmountFromHours(Long restaurantId, LocalDateTime from, LocalDateTime to, OrderType type) {
-        List<LocalDateTime> orders = orderService.getOrderAmountFromHours(restaurantId, from, to, type);
+    public Chart getOrderAmountFromHours(Long restaurantId, Instant from, Instant to, OrderType type) {
+        List<Instant> orders = orderService.getOrderAmountFromHours(restaurantId, from, to, type);
         Map<Integer, Integer> map = new LinkedHashMap<>();
         for (int i = 8; i <= 20; i++)
             map.put(i, 0);
-        for (LocalDateTime time : orders)
-            map.put(time.getHour(), (map.get(time.getHour()) == null ? 0 : map.get(time.getHour())) + 1);
-        return new Chart().builder()
+        for (Instant time : orders) {
+            int hour = time.atZone(businessTime.zone()).getHour();
+            map.put(hour, (map.get(hour) == null ? 0 : map.get(hour)) + 1);
+        }
+        return Chart.builder()
                 .Xlabel("Godzina")
                 .Ylabel("Liczba zamówień")
                 .name("Liczba zamówień w zależności od godziny")
@@ -90,7 +94,7 @@ public class StatisticServiceImpl implements StatisticService {
 
     private Chart getAvgCompletionTimeWithDishesAmountChart(Time time, GenerateChartOptions data) {
         List<ChartData> list = orderService.getAvgCompletionTimeWithDishesAmountChart(time, data);
-        return new Chart().builder()
+        return Chart.builder()
                 .Xlabel("Liczba potraw z zamówieniu")
                 .Ylabel("Średni czas dostawy potaw w minutach")
                 .name("Średni czas dostaw zamówień w zależności od liczby posiłków")
@@ -100,7 +104,7 @@ public class StatisticServiceImpl implements StatisticService {
 
     private Chart getOrdersAmountWithDishesAmountChart(Time time, GenerateChartOptions data) {
         List<ChartData> list = orderService.getOrdersAmountWithDishesAmountChart(time, data);
-        return new Chart().builder()
+        return Chart.builder()
                 .Xlabel("Liczba potraw w zamówieniu")
                 .Ylabel("Liczba takich zamówień")
                 .name("Liczba zamówień pod względem ilości potraw w nich")
@@ -110,7 +114,7 @@ public class StatisticServiceImpl implements StatisticService {
 
     private Chart getDishIncomeChart(Time time, GenerateChartOptions data) {
         List<ChartData> list = orderService.getDishIncomeChart(time, data);
-        return new Chart().builder()
+        return Chart.builder()
                 .Xlabel("Potrawa")
                 .Ylabel("Dochód ze sprzedanych potraw")
                 .name("Dochód ze sprzedanych poszczególnych potraw")
@@ -120,7 +124,7 @@ public class StatisticServiceImpl implements StatisticService {
 
     private Chart getDishAmountChart(Time time, GenerateChartOptions data) {
         List<ChartData> list = orderService.getDishAmountChart(time, data);
-        return new Chart().builder()
+        return Chart.builder()
                 .Xlabel("Potrawa")
                 .Ylabel("Liczba sprzedanych potraw")
                 .name("Liczba sprzedanych poszczególnych potraw")
@@ -134,7 +138,7 @@ public class StatisticServiceImpl implements StatisticService {
 
     private Chart getPaymentMethodAmountChart(Time time, GenerateChartOptions data) {
         List<ChartData> list = orderService.getPaymentMethodAmountChart(time, data);
-        return new Chart().builder()
+        return Chart.builder()
                 .Xlabel("Typ płatności")
                 .Ylabel("Liczba zamówień")
                 .name("Liczba zamówień z użyciem różnych metod płatności")
@@ -144,7 +148,7 @@ public class StatisticServiceImpl implements StatisticService {
 
     private Chart getCompareOrderIncomeChart(Time time, GenerateChartOptions data) {
         Map<OrderType, BigDecimal> map = orderService.getCompareOrderIncomeChart(time, data);
-        return new Chart().builder()
+        return Chart.builder()
                 .Xlabel("Typ zamówienia")
                 .Ylabel("Dochód z zamówień")
                 .name("Przychód z zamówień online w stosunku do liczby zamówień na miejscu")
@@ -156,7 +160,7 @@ public class StatisticServiceImpl implements StatisticService {
 
     private Chart getCompareOrderChart(Time time, GenerateChartOptions data) {
         Map<OrderType, Long> map = orderService.getCompareOrderChart(time, data);
-        return new Chart().builder()
+        return Chart.builder()
                 .Xlabel("Typ zamówienia")
                 .Ylabel("Liczba zamówień")
                 .name("Liczba zamówień online w stosunku do liczby zamówień na miejscu")
@@ -169,11 +173,11 @@ public class StatisticServiceImpl implements StatisticService {
     private Time setTime(GenerateChartOptions data) {
         TimePeriodStrategyContext context = new TimePeriodStrategyContext();
         if (data.getPeriodType() == PeriodType.DAY)
-            context.setStrategy(new DayTimePeriodStrategy());
+            context.setStrategy(new DayTimePeriodStrategy(businessTime));
         else if (data.getPeriodType() == PeriodType.MONTH)
-            context.setStrategy(new MonthTimePeriodStrategy());
+            context.setStrategy(new MonthTimePeriodStrategy(businessTime));
         else if (data.getPeriodType() == PeriodType.YEAR)
-            context.setStrategy(new YearTimePeriodStrategy());
+            context.setStrategy(new YearTimePeriodStrategy(businessTime));
         return context.execute(data);
     }
 }

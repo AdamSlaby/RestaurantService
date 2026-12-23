@@ -1,0 +1,24 @@
+server:
+  port: 9994
+
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${POSTGRES_PORT:5432}/restaurant
+    username: ${MENU_DB_USERNAME}
+    password: ${MENU_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
+
+logging:
+  structured:
+    format:
+      console: ""
+  level:
+    org.hibernate.SQL: debug
+
+app:
+  logging:
+    response-payloads: true
+  file-storage:
+    base-path: ${IMAGES_PATH:../../images/}menu/
+    public-url-template: ${PUBLIC_URL:http://localhost:9000}/menu/image/{key}

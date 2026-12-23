@@ -1,7 +1,7 @@
 package pl.restaurant.restaurantservice.api.response;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.*;
+import pl.restaurant.logging.Sensitive;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -16,10 +16,10 @@ public class ReservationInfo {
     private List<Long> tableIds;
     private String name;
     private String surname;
+    @Sensitive
     private String email;
+    @Sensitive
     private String phoneNr;
-    @JsonFormat(pattern="yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime fromHour;
-    @JsonFormat(pattern="yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime toHour;
 }

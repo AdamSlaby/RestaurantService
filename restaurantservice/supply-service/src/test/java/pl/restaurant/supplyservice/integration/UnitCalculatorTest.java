@@ -104,14 +104,14 @@ public class UnitCalculatorTest {
     }
 
     private SupplyEntity getSupply(BigDecimal quantity, String unit) {
-        return new SupplyEntity().builder()
+        return SupplyEntity.builder()
                 .quantity(quantity)
                 .unit(getUnit(unit))
                 .build();
     }
 
     private UnitEntity getUnit(String unit) {
-        return new UnitEntity().builder()
+        return UnitEntity.builder()
                 .name(unit)
                 .build();
     }

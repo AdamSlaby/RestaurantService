@@ -1,0 +1,31 @@
+spring:
+  application:
+    name: MAIL-SERVICE
+  profiles:
+    active: dev
+  rabbitmq:
+    listener:
+      simple:
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-retries: 2
+          initial-interval: 1s
+          multiplier: 2
+
+server:
+  tomcat:
+    threads:
+      max: 50
+    max-connections: 20
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+
+app:
+  messaging:
+    reservation-queue: reservation
+    order-queue: order
+    failed-queue-prefix: failed.

@@ -6,9 +6,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import pl.restaurant.orderservice.data.entity.PaymentMethod;
 
-import javax.validation.Valid;
-import javax.validation.constraints.*;
-import java.math.BigDecimal;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
 import java.util.List;
 
 @Getter
@@ -47,6 +46,5 @@ public class OnlineOrder {
     @NotNull(message = "Metoda płatności nie może być pusta")
     private PaymentMethod paymentMethod;
 
-    @Valid
-    private List<Order> orders;
+    private List<@Valid Order> orders;
 }

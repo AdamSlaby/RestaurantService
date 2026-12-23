@@ -1,9 +1,14 @@
 package pl.restaurant.employeeservice.api.request;
 
 import lombok.*;
+import pl.restaurant.logging.Sensitive;
 
-import javax.validation.Valid;
-import javax.validation.constraints.*;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
@@ -30,6 +35,7 @@ public class Employee {
     @Min(value = 0, message = "Identyfikator stanowsika pracy nie może być liczbą ujemną")
     private Integer workstationId;
 
+    @Sensitive
     @NotBlank(message = "Numer telefonu pracownika jest wymagany")
     @Pattern(regexp = "^(?<!\\w)(\\(?(\\+|00)?48\\)?)?[ -]?\\d{3}[ -]?\\d{3}[ -]?\\d{3}(?!\\w)$",
             message = "Podany numer telefonu jest nieprawidłowy")
@@ -56,6 +62,7 @@ public class Employee {
 
     private LocalDate dismissalDate;
 
+    @Sensitive
     @Valid
     private Address address;
 }

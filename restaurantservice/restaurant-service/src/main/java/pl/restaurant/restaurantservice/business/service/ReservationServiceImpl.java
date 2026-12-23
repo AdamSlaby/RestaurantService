@@ -1,8 +1,6 @@
 package pl.restaurant.restaurantservice.business.service;
 
 import lombok.AllArgsConstructor;
-import lombok.extern.log4j.Log4j2;
-import org.apache.logging.log4j.Level;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 import pl.restaurant.restaurantservice.api.mapper.ReservationMapper;
@@ -22,8 +20,9 @@ import pl.restaurant.restaurantservice.data.repository.ReservationRepo;
 import pl.restaurant.restaurantservice.data.repository.ReservationTableRepo;
 import pl.restaurant.restaurantservice.data.repository.RestaurantRepo;
 import pl.restaurant.restaurantservice.data.repository.RestaurantTableEntityRepo;
+import pl.restaurant.time.BusinessTime;
 
-import javax.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -32,7 +31,6 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
-@Log4j2
 @AllArgsConstructor
 public class ReservationServiceImpl implements ReservationService {
     private ReservationRepo reservationRepo;
@@ -40,6 +38,9 @@ public class ReservationServiceImpl implements ReservationService {
     private RestaurantTableEntityRepo restaurantTableRepo;
     private RabbitTemplate rabbitTemplate;
     private RestaurantRepo restaurantRepo;
+    private BusinessTime businessTime;
+    private MessagingPolicy messagingPolicy;
+    private ReservationPolicy reservationPolicy;
 
     @Override
     public ReservationInfo getReservationInfo(Long reservationId) {
@@ -70,7 +71,7 @@ public class ReservationServiceImpl implements ReservationService {
             template = new AvailableHoursForSmallGroupTemplate();
         else
             template = new AvailableHoursForLargeGroupTemplate();
-        return template.getAvailableHours(tables, dateTime, reservations, peopleNr);
+        return template.getAvailableHours(tables, dateTime, reservations, peopleNr, reservationPolicy.length());
     }
 
     @Override
@@ -78,17 +79,17 @@ public class ReservationServiceImpl implements ReservationService {
     public void addReservation(Reservation reservation) {
         if (reservationTableRepo.isReservationExists(reservation.getTableIds(), reservation.getFromHour()) != 0)
             throw new ReservationAlreadyExistsException();
-        ReservationEntity save = reservationRepo.save(ReservationMapper.mapObjectToData(reservation));
+        ReservationEntity save = reservationRepo.save(ReservationMapper.mapObjectToData(reservation, reservationPolicy.length()));
         for (Long id : reservation.getTableIds()) {
-            reservationTableRepo.save(new ReservationTableEntity().builder()
+            reservationTableRepo.save(ReservationTableEntity.builder()
                     .reservationTableId(new ReservationTableId(save.getReservationId(),
                             new RestaurantTableId(reservation.getRestaurantId(), id)))
                     .reservation(save)
-                    .restaurantTable(restaurantTableRepo.getById(new RestaurantTableId(reservation.getRestaurantId(), id)))
+                    .restaurantTable(restaurantTableRepo.getReferenceById(new RestaurantTableId(reservation.getRestaurantId(), id)))
                     .build());
         }
         Optional<RestaurantShortInfo> restaurant = restaurantRepo.getRestaurant(reservation.getRestaurantId());
-        restaurant.ifPresent(restaurantShortInfo -> rabbitTemplate.convertAndSend("reservation",
+        restaurant.ifPresent(restaurantShortInfo -> rabbitTemplate.convertAndSend(messagingPolicy.reservationQueue(),
                 ReservationMapper.mapDataToEmailInfo(save, reservation, restaurantShortInfo)));
     }
 
@@ -97,7 +98,7 @@ public class ReservationServiceImpl implements ReservationService {
     public void deleteReservation(Long reservationId) {
         LocalDateTime fromHour = reservationRepo.getReservationFromHour(reservationId)
                 .orElseThrow(ReservationNotFoundException::new);
-        if (LocalDateTime.now().isAfter(fromHour))
+        if (businessTime.localNow().isAfter(fromHour))
             throw new CannotDeleteReservationException();
         reservationTableRepo.deleteAllByReservationId(reservationId);
         reservationRepo.deleteById(reservationId);

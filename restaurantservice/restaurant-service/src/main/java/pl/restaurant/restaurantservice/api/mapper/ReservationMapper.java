@@ -9,13 +9,14 @@ import pl.restaurant.restaurantservice.api.response.RestaurantShortInfo;
 import pl.restaurant.restaurantservice.data.entity.ReservationEntity;
 import pl.restaurant.restaurantservice.data.entity.ReservationTableEntity;
 
+import java.time.Duration;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 @UtilityClass
 public class ReservationMapper {
     public static ReservationInfo mapDataToInfo(ReservationEntity reservation, Set<ReservationTableEntity> tables) {
-        return new ReservationInfo().builder()
+        return ReservationInfo.builder()
                 .id(reservation.getReservationId())
                 .tableIds(tables.stream()
                         .map(el -> el.getRestaurantTable().getTable().getTableId())
@@ -30,7 +31,7 @@ public class ReservationMapper {
     }
 
     public static ReservationShortInfo mapDataToShosrtInfo(ReservationEntity reservation) {
-        return new ReservationShortInfo().builder()
+        return ReservationShortInfo.builder()
                 .id(reservation.getReservationId())
                 .tableIds(reservation.getTables().stream()
                         .map(el -> el.getRestaurantTable().getTable().getTableId())
@@ -40,20 +41,20 @@ public class ReservationMapper {
                 .build();
     }
 
-    public static ReservationEntity mapObjectToData(Reservation reservation) {
-        return new ReservationEntity().builder()
+    public static ReservationEntity mapObjectToData(Reservation reservation, Duration length) {
+        return ReservationEntity.builder()
                 .name(reservation.getName())
                 .surname(reservation.getSurname())
                 .email(reservation.getEmail())
                 .phoneNr(reservation.getPhoneNr())
                 .fromHour(reservation.getFromHour())
-                .toHour(reservation.getFromHour().plusHours(2))
+                .toHour(reservation.getFromHour().plus(length))
                 .build();
     }
 
     public static ReservationEmailInfo mapDataToEmailInfo(ReservationEntity reservationEntity, Reservation reservation
             , RestaurantShortInfo restaurant) {
-        return new ReservationEmailInfo().builder()
+        return ReservationEmailInfo.builder()
                 .id(reservationEntity.getReservationId())
                 .restaurantInfo(restaurant.getCity() + " ul." + restaurant.getStreet())
                 .tableIds(reservation.getTableIds())

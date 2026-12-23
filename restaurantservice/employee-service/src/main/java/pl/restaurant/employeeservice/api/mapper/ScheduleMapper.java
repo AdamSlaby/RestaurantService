@@ -7,7 +7,7 @@ import pl.restaurant.employeeservice.data.entity.ScheduleEntity;
 @UtilityClass
 public class ScheduleMapper {
     public ScheduleInfo mapDataToInfo(ScheduleEntity schedule) {
-        return new ScheduleInfo().builder()
+        return ScheduleInfo.builder()
                 .id(schedule.getScheduleId())
                 .startShift(schedule.getStartShift())
                 .endShift(schedule.getEndShift())

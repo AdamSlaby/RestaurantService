@@ -5,13 +5,14 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 @FeignClient(name = "MENU-SERVICE")
 public interface MenuServiceClient {
     @PostMapping("/ingredient/exists")
-    boolean isIngredientsExists(@RequestBody List<@NotNull Integer> ingredientIds);
+    boolean isIngredientsExists(@RequestBody List<@NotNull Integer> ingredientIds,
+                                @RequestHeader(value = "Authorization") String authorizationHeader);
 
     @PostMapping("/ingredient/name")
     Integer getIngredient(@RequestBody String ingredient,

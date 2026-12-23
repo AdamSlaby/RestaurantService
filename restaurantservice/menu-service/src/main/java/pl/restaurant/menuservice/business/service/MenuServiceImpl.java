@@ -3,6 +3,7 @@ package pl.restaurant.menuservice.business.service;
 import lombok.AllArgsConstructor;
 import org.apache.commons.lang3.math.NumberUtils;
 import org.springframework.stereotype.Service;
+import pl.restaurant.filestorage.FileStoragePolicy;
 import pl.restaurant.menuservice.api.mapper.MealMapper;
 import pl.restaurant.menuservice.api.mapper.MenuMapper;
 import pl.restaurant.menuservice.api.request.MealMenu;
@@ -14,8 +15,8 @@ import pl.restaurant.menuservice.data.entity.MealEntity;
 import pl.restaurant.menuservice.data.entity.MenuEntity;
 import pl.restaurant.menuservice.data.repository.MealRepo;
 import pl.restaurant.menuservice.data.repository.MenuRepo;
+import pl.restaurant.time.BusinessTime;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -28,6 +29,8 @@ public class MenuServiceImpl implements MenuService {
     };
     private MenuRepo menuRepo;
     private MealRepo mealRepo;
+    private FileStoragePolicy fileStoragePolicy;
+    private BusinessTime businessTime;
 
     @Override
     public List<Dish> getDishesFromMenu() {
@@ -55,7 +58,7 @@ public class MenuServiceImpl implements MenuService {
         MenuEntity menu = menuRepo.getBySeason(season)
                 .orElseThrow(MenuNotFoundException::new);
         return menu.getMeals().stream()
-                .map(MealMapper::mapDataToOrderView)
+                .map(meal -> MealMapper.mapDataToOrderView(meal, fileStoragePolicy.publicUrl(meal.getImageKey())))
                 .collect(Collectors.toList());
     }
     @Override
@@ -96,6 +99,6 @@ public class MenuServiceImpl implements MenuService {
     }
 
     public String getCurrentSeason() {
-        return SEASONS[LocalDate.now().getMonth().getValue() - 1];
+        return SEASONS[businessTime.today().getMonthValue() - 1];
     }
 }

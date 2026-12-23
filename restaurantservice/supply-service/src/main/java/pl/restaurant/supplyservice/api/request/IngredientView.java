@@ -3,10 +3,10 @@ package pl.restaurant.supplyservice.api.request;
 import lombok.*;
 import pl.restaurant.supplyservice.api.response.Unit;
 
-import javax.validation.Valid;
-import javax.validation.constraints.Digits;
-import javax.validation.constraints.Min;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 
 @Getter

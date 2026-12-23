@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 public class MealIngredientMapper {
     public static MealIngredientEntity mapToData(MealEntity meal, IngredientEntity ingredient,
                                                  UnitEntity unit, BigDecimal quantity) {
-        return new MealIngredientEntity().builder()
+        return MealIngredientEntity.builder()
                 .mealIngredientId(new MealIngredientId(meal.getMealId(), ingredient.getIngredientId()))
                 .meal(meal)
                 .ingredient(ingredient)
@@ -22,7 +22,7 @@ public class MealIngredientMapper {
 
 
     public static IngredientView mapDataToView(MealIngredientEntity ingredient) {
-        return new IngredientView().builder()
+        return IngredientView.builder()
                 .id(ingredient.getIngredient().getIngredientId())
                 .name(ingredient.getIngredient().getName())
                 .amount(ingredient.getQuantity())

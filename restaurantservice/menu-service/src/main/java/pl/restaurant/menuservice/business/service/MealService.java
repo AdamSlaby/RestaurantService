@@ -8,7 +8,6 @@ import pl.restaurant.menuservice.api.response.Dish;
 import pl.restaurant.menuservice.api.response.DishListView;
 import pl.restaurant.menuservice.api.response.MealInfo;
 import pl.restaurant.menuservice.api.response.MealListView;
-import pl.restaurant.menuservice.data.entity.MealEntity;
 
 import java.util.List;
 

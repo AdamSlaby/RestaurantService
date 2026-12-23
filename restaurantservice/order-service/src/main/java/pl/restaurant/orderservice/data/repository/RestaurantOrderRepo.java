@@ -11,7 +11,7 @@ import pl.restaurant.orderservice.api.response.chart.ChartData;
 import pl.restaurant.orderservice.data.entity.RestaurantOrderEntity;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -21,12 +21,12 @@ public interface RestaurantOrderRepo extends JpaRepository<RestaurantOrderEntity
             "from RestaurantOrderEntity o " +
             "where (:rId is null or o.restaurantId = :rId) and " +
             "(:oId is null or o.orderId = :oId) and " +
-            "(:from is null or (o.orderDate > :from and o.orderDate < :to)) and " +
+            "(cast(:from as Instant) is null or (o.orderDate > :from and o.orderDate < :to)) and " +
             "(:done is null or o.deliveryDate is not null)")
     Page<OrderShortInfo> getDeliveredOrders(@Param("rId") Long restaurantId,
                                             @Param("oId") Long orderId,
-                                            @Param("from") LocalDateTime from,
-                                            @Param("to") LocalDateTime to,
+                                            @Param("from") Instant from,
+                                            @Param("to") Instant to,
                                             @Param("done") Boolean isCompleted,
                                             Pageable pageable);
 
@@ -35,12 +35,12 @@ public interface RestaurantOrderRepo extends JpaRepository<RestaurantOrderEntity
             "from RestaurantOrderEntity o " +
             "where (:rId is null or o.restaurantId = :rId) and " +
             "(:oId is null or o.orderId = :oId) and " +
-            "(:from is null or (o.orderDate > :from and o.orderDate < :to)) and " +
+            "(cast(:from as Instant) is null or (o.orderDate > :from and o.orderDate < :to)) and " +
             "(:done is null or o.deliveryDate is null)")
     Page<OrderShortInfo> getNotDeliveredOrders(@Param("rId") Long restaurantId,
                                             @Param("oId") Long orderId,
-                                            @Param("from") LocalDateTime from,
-                                            @Param("to") LocalDateTime to,
+                                            @Param("from") Instant from,
+                                            @Param("to") Instant to,
                                             @Param("done") Boolean isCompleted,
                                             Pageable pageable);
 
@@ -56,68 +56,72 @@ public interface RestaurantOrderRepo extends JpaRepository<RestaurantOrderEntity
             "o.orderDate <= :to and o.deliveryDate is not null and " +
             "(:rId is null or o.restaurantId = :rId)")
     BigDecimal getTodayIncome(@Param("rId") Long restaurantId,
-                              @Param("from") LocalDateTime from,
-                              @Param("to") LocalDateTime to);
+                              @Param("from") Instant from,
+                              @Param("to") Instant to);
 
     @Query("select count(o) from RestaurantOrderEntity o where o.orderDate > :from and " +
             "o.orderDate <= :to and o.deliveryDate is not null and " +
             "(:rId is null or o.restaurantId = :rId)")
     Integer getTodayDeliveredOrders(@Param("rId") Long restaurantId,
-                                    @Param("from") LocalDateTime from,
-                                    @Param("to") LocalDateTime to);
+                                    @Param("from") Instant from,
+                                    @Param("to") Instant to);
 
 //    @Query("select count(o.meals.size) from RestaurantOrderEntity o where o.orderDate > :from and " +
 //            "o.orderDate <= :to and o.deliveryDate is not null and " +
 //            "(:rId is null or o.restaurantId = :rId)")
 //    Integer getTodayDeliveredMealsAmount(@Param("rId") Long restaurantId,
-//                                         @Param("from") LocalDateTime from,
-//                                         @Param("to") LocalDateTime to);
+//                                         @Param("from") Instant from,
+//                                         @Param("to") Instant to);
 
     @Query("select count(o) from RestaurantOrderEntity o where o.orderDate > :from and " +
             "o.orderDate <= :to and o.deliveryDate is null and " +
             "(:rId is null or o.restaurantId = :rId)")
     Integer getActiveOrdersAmount(@Param("rId") Long restaurantId,
-                                  @Param("from") LocalDateTime from,
-                                  @Param("to") LocalDateTime to);
+                                  @Param("from") Instant from,
+                                  @Param("to") Instant to);
 
     @Query("select o.orderDate from RestaurantOrderEntity o where o.orderDate > :from and " +
             "o.orderDate <= :to and " +
             "(:rId is null or o.restaurantId = :rId)")
-    List<LocalDateTime> getOrderAmountFromHours(@Param("rId") Long restaurantId,
-                                                @Param("from") LocalDateTime from,
-                                                @Param("to") LocalDateTime to);
+    List<Instant> getOrderAmountFromHours(@Param("rId") Long restaurantId,
+                                                @Param("from") Instant from,
+                                                @Param("to") Instant to);
 
     @Query("select count(o) from RestaurantOrderEntity o where o.orderDate > :from and " +
             "o.orderDate <= :to and o.deliveryDate is not null and " +
             "(:rId is null or o.restaurantId = :rId)")
     Long getCompareOrderChart(@Param("rId") Long restaurantId,
-                              @Param("from") LocalDateTime from,
-                              @Param("to") LocalDateTime to);
+                              @Param("from") Instant from,
+                              @Param("to") Instant to);
 
 
     @Query("select sum(o.price) from RestaurantOrderEntity o where o.orderDate > :from and " +
             "o.orderDate <= :to and o.deliveryDate is not null and " +
             "(:rId is null or o.restaurantId = :rId)")
     BigDecimal getCompareOrderIncomeChart(@Param("rId") Long restaurantId,
-                                          @Param("from") LocalDateTime from,
-                                          @Param("to") LocalDateTime to);
+                                          @Param("from") Instant from,
+                                          @Param("to") Instant to);
 
-    @Query("select new pl.restaurant.orderservice.api.response.chart.ChartData(concat(o.meals.size, '') , count(o)) " +
-            "from RestaurantOrderEntity o where o.orderDate > :from and " +
+    @Query("select new pl.restaurant.orderservice.api.response.chart.ChartData(cast(t.dishes as Integer), count(*)) " +
+            "from (select o.orderId as id, count(m) as dishes " +
+            "from RestaurantOrderEntity o join o.meals m where o.orderDate > :from and " +
             "o.orderDate <= :to and o.deliveryDate is not null and " +
             "(:rId is null or o.restaurantId = :rId) " +
-            "group by o.meals.size")
+            "group by o.orderId) t " +
+            "group by t.dishes")
     List<ChartData> getOrdersAmountWithDishesAmountChart(@Param("rId") Long placeId,
-                                                         @Param("from") LocalDateTime from,
-                                                         @Param("to") LocalDateTime to);
+                                                         @Param("from") Instant from,
+                                                         @Param("to") Instant to);
 
-    @Query("select new pl.restaurant.orderservice.api.response.chart" +
-            ".ChartData(size(o.meals) , avg(function('TIME_TO_SEC', function('TIMEDIFF', o.deliveryDate, o.orderDate)))) " +
-            "from RestaurantOrderEntity o where o.orderDate > :from and " +
+    @Query("select new pl.restaurant.orderservice.api.response.chart.ChartData(cast(t.dishes as Integer), avg(t.seconds)) " +
+            "from (select o.orderId as id, count(m) as dishes, " +
+            "((o.deliveryDate - o.orderDate) by second) as seconds " +
+            "from RestaurantOrderEntity o join o.meals m where o.orderDate > :from and " +
             "o.orderDate <= :to and o.deliveryDate is not null and " +
             "(:rId is null or o.restaurantId = :rId) " +
-            "group by size(o.meals)")
+            "group by o.orderId, o.orderDate, o.deliveryDate) t " +
+            "group by t.dishes")
     List<ChartData> getAvgCompletionTimeWithDishesAmountChart(@Param("rId") Long placeId,
-                                                              @Param("from") LocalDateTime from,
-                                                              @Param("to") LocalDateTime to);
+                                                              @Param("from") Instant from,
+                                                              @Param("to") Instant to);
 }

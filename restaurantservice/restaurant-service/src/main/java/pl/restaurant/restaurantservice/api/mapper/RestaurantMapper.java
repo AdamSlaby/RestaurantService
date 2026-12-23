@@ -13,7 +13,7 @@ import java.util.List;
 @UtilityClass
 public class RestaurantMapper {
     public RestaurantShortInfo mapRestaurantToShortInfo(RestaurantEntity restaurant) {
-        return new RestaurantShortInfo().builder()
+        return RestaurantShortInfo.builder()
                 .restaurantId(restaurant.getRestaurantId())
                 .city(restaurant.getAddress().getCity())
                 .street(restaurant.getAddress().getStreet())
@@ -21,7 +21,7 @@ public class RestaurantMapper {
     }
 
     public RestaurantInfo mapRestaurantToInfo(RestaurantEntity restaurantEntity, List<OpeningHour> hours) {
-        return new RestaurantInfo().builder()
+        return RestaurantInfo.builder()
                 .email(restaurantEntity.getEmail())
                 .phoneNr(restaurantEntity.getPhoneNr())
                 .address(AddressMapper.mapDataToObject(restaurantEntity.getAddress()))
@@ -30,7 +30,7 @@ public class RestaurantMapper {
     }
 
     public Restaurant mapDataToObject(RestaurantEntity restaurantEntity, List<OpeningHour> hours) {
-        return new Restaurant().builder()
+        return Restaurant.builder()
                 .restaurantId(restaurantEntity.getRestaurantId())
                 .phoneNr(restaurantEntity.getPhoneNr())
                 .email(restaurantEntity.getEmail())
@@ -43,7 +43,7 @@ public class RestaurantMapper {
     }
 
     public RestaurantEntity mapObjectToData(Restaurant restaurant, AddressEntity address) {
-        return new RestaurantEntity().builder()
+        return RestaurantEntity.builder()
                 .email(restaurant.getEmail())
                 .phoneNr(restaurant.getPhoneNr())
                 .address(address)

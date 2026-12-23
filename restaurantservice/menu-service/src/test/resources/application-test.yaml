@@ -1,0 +1,26 @@
+server:
+  port: 0
+
+spring:
+  application:
+    name: MENU-SERVICE
+  cloud:
+    service-registry:
+      auto-registration:
+        enabled: false
+
+eureka:
+  client:
+    enabled: false
+    service-url:
+      registerWithEureka: false
+
+logging:
+  structured:
+    format:
+      console: ""
+
+app:
+  file-storage:
+    base-path: ${java.io.tmpdir}/menu-images-test/
+    public-url-template: http://localhost:9000/menu/image/{key}

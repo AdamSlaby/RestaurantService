@@ -1,0 +1,73 @@
+spring:
+  application:
+    name: ORDER-SERVICE
+  profiles:
+    active: dev
+  jackson:
+    deserialization:
+      fail-on-null-for-primitives: false
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: orders
+        jdbc:
+          time_zone: UTC
+  flyway:
+    default-schema: orders
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8080/realms/restaurant}
+
+server:
+  request:
+    header:
+      forwarded:
+        strategy: web-server
+        naming: x-forwarded
+  tomcat:
+    threads:
+      max: 50
+    max-connections: 20
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    httptrace:
+      enabled: true
+
+app:
+  payment:
+    terms:
+      payment-deadline: 30m
+      currency: PLN
+      unpaid-check-interval: 30m
+      unpaid-check-window: 1h
+  messaging:
+    order-queue: order
+  logging:
+    additional-masked-fields:
+      - email
+      - phone
+      - phoneNr
+      - address
+      - return_url
+      - cancel_url
+  keycloak:
+    client-id: order-service
+    realm: restaurant
+    token-path: /realms/{realm}/protocol/openid-connect/token
+    renew-before: 60s
+  time:
+    zone: Europe/Warsaw

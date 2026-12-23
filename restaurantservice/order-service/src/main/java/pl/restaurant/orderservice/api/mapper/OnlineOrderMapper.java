@@ -7,18 +7,18 @@ import pl.restaurant.orderservice.api.response.*;
 import pl.restaurant.orderservice.data.entity.*;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 import static pl.restaurant.orderservice.business.service.order.OnlineOrderServiceImpl.ONLINE_TYPE;
-import static pl.restaurant.orderservice.business.service.order.OnlineOrderServiceImpl.TIME_TO_PAID;
 
 @UtilityClass
 public class OnlineOrderMapper {
 
     public static OnlineOrderInfo mapDataToInfo(OnlineOrderEntity order, RestaurantShortInfo restaurant) {
-        return new OnlineOrderInfo().builder()
+        return OnlineOrderInfo.builder()
                 .id(order.getOrderId())
                 .restaurantInfo(restaurant)
                 .name(order.getName())
@@ -39,7 +39,7 @@ public class OnlineOrderMapper {
     }
 
     public static ActiveOrder mapDataToActive(OnlineOrderEntity order) {
-        return new ActiveOrder().builder()
+        return ActiveOrder.builder()
                 .id(order.getOrderId())
                 .dishesInfo(order.getMeals().stream()
                         .map(el -> new DishShortInfo(el.getMealName(), el.getQuantity()))
@@ -49,19 +49,20 @@ public class OnlineOrderMapper {
                 .build();
     }
 
-    public static OnlineOrderEntity mapObjectToData(OnlineOrder order, BigDecimal price, AddressEntity address) {
-        LocalDateTime timeToPaid = order.getPaymentMethod() == PaymentMethod.PAYPAL ||
-                order.getPaymentMethod() == PaymentMethod.PAYU ? LocalDateTime.now().plusMinutes(TIME_TO_PAID) : null;
+    public static OnlineOrderEntity mapObjectToData(OnlineOrder order, BigDecimal price, AddressEntity address,
+                                                    Instant now, Duration paymentDeadline) {
+        Instant timeToPaid = order.getPaymentMethod() == PaymentMethod.PAYPAL ||
+                order.getPaymentMethod() == PaymentMethod.PAYU ? now.plus(paymentDeadline) : null;
         boolean isPaid = order.getPaymentMethod() != PaymentMethod.PAYPAL &&
                 order.getPaymentMethod() != PaymentMethod.PAYU;
-        return new OnlineOrderEntity().builder()
+        return OnlineOrderEntity.builder()
                 .restaurantId(order.getRestaurantId())
                 .name(order.getName())
                 .surname(order.getSurname())
                 .email(order.getEmail())
                 .phoneNr(order.getPhoneNr())
                 .floor(order.getFloor())
-                .orderDate(LocalDateTime.now())
+                .orderDate(now)
                 .timeToPaid(timeToPaid)
                 .isPaid(isPaid)
                 .deliveryDate(null)
@@ -72,7 +73,7 @@ public class OnlineOrderMapper {
     }
 
     public static OnlineOrderMealEntity mapOrderToData(Order order, OnlineOrderEntity onlineOrder) {
-        return new OnlineOrderMealEntity().builder()
+        return OnlineOrderMealEntity.builder()
                 .id(new OrderMealId(onlineOrder.getOrderId(), order.getDishId()))
                 .order(onlineOrder)
                 .mealName(order.getName())
@@ -84,14 +85,14 @@ public class OnlineOrderMapper {
     public static Order mapDataToOrder(OnlineOrderMealEntity order) {
         return Order.builder()
                 .dishId(order.getId().getMealId())
-                .name(null)
+                .name(order.getMealName())
                 .amount(order.getQuantity())
-                .price(null)
+                .price(order.getPrice())
                 .build();
     }
 
     public static OrderEmailInfo mapDataToEmailInfo(OnlineOrderEntity order, RestaurantShortInfo restaurant) {
-        return new OrderEmailInfo().builder()
+        return OrderEmailInfo.builder()
                 .id(order.getOrderId())
                 .restaurantInfo(restaurant)
                 .name(order.getName())
@@ -110,7 +111,7 @@ public class OnlineOrderMapper {
 
     public static OrderEmailInfo mapDataToEmailInfo(OnlineOrderEntity order, Set<OnlineOrderMealEntity> meals,
                                                     RestaurantShortInfo restaurant) {
-        return new OrderEmailInfo().builder()
+        return OrderEmailInfo.builder()
                 .id(order.getOrderId())
                 .restaurantInfo(restaurant)
                 .name(order.getName())

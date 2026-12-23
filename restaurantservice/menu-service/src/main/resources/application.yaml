@@ -1,0 +1,51 @@
+spring:
+  application:
+    name: MENU-SERVICE
+  profiles:
+    active: dev
+  jackson:
+    deserialization:
+      fail-on-null-for-primitives: false
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: menu
+  flyway:
+    default-schema: menu
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8080/realms/restaurant}
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+server:
+  tomcat:
+    threads:
+      max: 50
+    max-connections: 20
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+
+app:
+  meal-ranking:
+    cron: "0 0 6 1 * ?"
+  keycloak:
+    client-id: menu-service
+  time:
+    zone: Europe/Warsaw
+  file-storage:
+    max-size: 5000000B
+    cache-max-age: 365d
+    allowed-types:
+      - image/jpeg
+      - image/png
+      - image/webp

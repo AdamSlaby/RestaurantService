@@ -7,7 +7,6 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 @Builder
-@ToString
 @AllArgsConstructor
 @NoArgsConstructor
 public class OrderInfo {

@@ -21,7 +21,9 @@ import pl.restaurant.orderservice.business.service.statistic.Time;
 import pl.restaurant.orderservice.data.entity.OnlineOrderEntity;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import pl.restaurant.time.BusinessTime;
+
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -36,6 +38,7 @@ public class OrderServiceImpl implements OrderService {
     private final static int AMOUNT = 10;
     private OnlineOrderService onlineService;
     private RestaurantOrderService restaurantService;
+    private BusinessTime businessTime;
 
     @Override
     public OrderListView getOrderList(OrderFilters filters) {
@@ -45,7 +48,7 @@ public class OrderServiceImpl implements OrderService {
             page = onlineService.getOrderList(filters, pageable);
         else
             page = restaurantService.getOrderList(filters, pageable);
-        return new OrderListView().builder()
+        return OrderListView.builder()
                 .totalElements(page.getTotalElements())
                 .orders(page.getContent())
                 .build();
@@ -68,8 +71,8 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     public List<Integer> getMostPopularMeals() {
-        LocalDateTime from = LocalDateTime.now().minusDays(31);
-        LocalDateTime to = LocalDateTime.now();
+        Instant to = businessTime.now();
+        Instant from = to.atZone(businessTime.zone()).minusDays(31).toInstant();
         //map<mealId, mealAmount>
         Time time = new Time(from, to);
         Map<Integer, MealAmount> resultSoldMealsAmount = onlineService
@@ -91,44 +94,44 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     public BigDecimal getTodayIncome(Long restaurantId) {
-        LocalDateTime from = LocalDateTime.now().withHour(0).withMinute(0).withSecond(0);
-        LocalDateTime to = LocalDateTime.now();
+        Instant from = businessTime.startOf(businessTime.today());
+        Instant to = businessTime.now();
         BigDecimal value = onlineService.getTodayIncome(restaurantId, from, to);
         return value.add(restaurantService.getTodayIncome(restaurantId, from, to));
     }
 
     @Override
     public Integer getTodayDeliveredOrders(Long restaurantId) {
-        LocalDateTime from = LocalDateTime.now().withHour(0).withMinute(0).withSecond(0);
-        LocalDateTime to = LocalDateTime.now();
+        Instant from = businessTime.startOf(businessTime.today());
+        Instant to = businessTime.now();
         Integer amount = onlineService.getTodayDeliveredOrders(restaurantId, from, to);
         return amount + restaurantService.getTodayDeliveredOrders(restaurantId, from, to);
     }
 
     @Override
     public Integer getTodayDeliveredMealsAmount(Long restaurantId) {
-        LocalDateTime from = LocalDateTime.now().withHour(0).withMinute(0).withSecond(0);
-        LocalDateTime to = LocalDateTime.now();
+        Instant from = businessTime.startOf(businessTime.today());
+        Instant to = businessTime.now();
         Integer amount = onlineService.getTodayDeliveredMealsAmount(restaurantId, from, to);
         return amount + restaurantService.getTodayDeliveredMealsAmount(restaurantId, from, to);
     }
 
     @Override
     public Integer getActiveOrdersAmount(Long restaurantId) {
-        LocalDateTime from = LocalDateTime.now().withHour(0).withMinute(0).withSecond(0);
-        LocalDateTime to = LocalDateTime.now();
+        Instant from = businessTime.startOf(businessTime.today());
+        Instant to = businessTime.now();
         Integer amount = onlineService.getActiveOrdersAmount(restaurantId, from, to);
         return amount + restaurantService.getActiveOrdersAmount(restaurantId, from, to);
     }
 
     @Override
-    public List<LocalDateTime> getOrderAmountFromHours(Long restaurantId, LocalDateTime from, LocalDateTime to, OrderType type) {
+    public List<Instant> getOrderAmountFromHours(Long restaurantId, Instant from, Instant to, OrderType type) {
         if (type == OrderType.ONLINE)
             return onlineService.getOrderAmountFromHours(restaurantId, from, to);
         if (type == OrderType.RESTAURANT)
             return restaurantService.getOrderAmountFromHours(restaurantId, from, to);
         else {
-            List<LocalDateTime> orders = onlineService.getOrderAmountFromHours(restaurantId, from, to);
+            List<Instant> orders = onlineService.getOrderAmountFromHours(restaurantId, from, to);
             orders.addAll(restaurantService.getOrderAmountFromHours(restaurantId, from, to));
             return orders;
         }

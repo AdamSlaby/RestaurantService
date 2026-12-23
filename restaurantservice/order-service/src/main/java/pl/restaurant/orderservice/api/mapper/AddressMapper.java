@@ -8,7 +8,7 @@ import pl.restaurant.orderservice.data.entity.AddressEntity;
 @UtilityClass
 public class AddressMapper {
     public Address mapDataToObject(AddressEntity addressEntity) {
-        return new Address().builder()
+        return Address.builder()
                 .city(addressEntity.getCity())
                 .street(addressEntity.getStreet())
                 .houseNr(addressEntity.getHouseNr())
@@ -18,7 +18,7 @@ public class AddressMapper {
     }
 
     public AddressEntity mapObjectToData(Address address) {
-        return new AddressEntity().builder()
+        return AddressEntity.builder()
                 .city(address.getCity())
                 .street(address.getStreet())
                 .houseNr(address.getHouseNr())

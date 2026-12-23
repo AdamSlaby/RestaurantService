@@ -6,12 +6,10 @@ import org.springframework.web.bind.annotation.*;
 import pl.restaurant.menuservice.api.response.Type;
 import pl.restaurant.menuservice.business.service.TypeService;
 
-import javax.validation.Valid;
-import javax.validation.constraints.Size;
+import jakarta.validation.constraints.Size;
 import java.util.List;
 
 @RestController
-@CrossOrigin
 @RequestMapping("/type")
 @Validated
 @AllArgsConstructor

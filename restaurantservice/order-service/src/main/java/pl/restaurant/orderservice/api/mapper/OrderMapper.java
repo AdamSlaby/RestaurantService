@@ -9,7 +9,7 @@ import pl.restaurant.orderservice.data.entity.RestaurantOrderMealEntity;
 public class OrderMapper {
 
     public static OrderInfo mapDataToObject(OnlineOrderMealEntity order) {
-        return new OrderInfo().builder()
+        return OrderInfo.builder()
                 .dishId(order.getId().getMealId())
                 .name(order.getMealName())
                 .amount(order.getQuantity())
@@ -18,7 +18,7 @@ public class OrderMapper {
     }
 
     public static OrderInfo mapDataToObject(RestaurantOrderMealEntity order) {
-        return new OrderInfo().builder()
+        return OrderInfo.builder()
                 .dishId(order.getId().getMealId())
                 .name(order.getMealName())
                 .amount(order.getQuantity())

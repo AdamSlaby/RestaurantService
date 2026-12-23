@@ -3,7 +3,7 @@ package pl.restaurant.orderservice.api.response;
 import lombok.*;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 
 @Getter
@@ -15,8 +15,8 @@ public class RestaurantOrderInfo {
     private Long id;
     private Long tableId;
     private RestaurantShortInfo restaurantInfo;
-    private LocalDateTime orderDate;
-    private LocalDateTime deliveryDate;
+    private Instant orderDate;
+    private Instant deliveryDate;
     private List<OrderInfo> orders;
     private BigDecimal price;
 }

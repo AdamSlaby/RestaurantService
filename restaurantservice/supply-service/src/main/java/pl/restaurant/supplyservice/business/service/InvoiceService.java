@@ -10,7 +10,7 @@ public interface InvoiceService {
 
     InvoiceListView getInvoiceList(InvoiceFilters filters);
 
-    void addInvoice(Invoice invoice);
+    void addInvoice(Invoice invoice, String authorizationHeader);
 
-    void updateInvoice(String invoiceNr, Invoice invoice);
+    void updateInvoice(String invoiceNr, Invoice invoice, String authorizationHeader);
 }

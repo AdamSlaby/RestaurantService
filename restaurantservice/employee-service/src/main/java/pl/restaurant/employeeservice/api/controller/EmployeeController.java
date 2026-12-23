@@ -1,7 +1,6 @@
 package pl.restaurant.employeeservice.api.controller;
 
 import lombok.AllArgsConstructor;
-import lombok.extern.log4j.Log4j2;
 import org.springframework.web.bind.annotation.*;
 import pl.restaurant.employeeservice.api.request.*;
 import pl.restaurant.employeeservice.api.response.EmployeeInfo;
@@ -10,12 +9,10 @@ import pl.restaurant.employeeservice.api.response.LoginResponse;
 import pl.restaurant.employeeservice.api.response.ScheduleInfo;
 import pl.restaurant.employeeservice.business.service.EmployeeService;
 
-import javax.servlet.ServletException;
-import javax.validation.Valid;
+import jakarta.servlet.ServletException;
+import jakarta.validation.Valid;
 
 @RestController
-@CrossOrigin
-@Log4j2
 @AllArgsConstructor
 public class EmployeeController {
     private EmployeeService employeeService;

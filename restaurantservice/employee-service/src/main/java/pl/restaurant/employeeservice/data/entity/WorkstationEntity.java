@@ -5,7 +5,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
+
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.HashSet;
 import java.util.Set;
@@ -17,6 +19,7 @@ import java.util.Set;
 @NoArgsConstructor
 @Table(name = "Workstation")
 public class WorkstationEntity implements Serializable {
+    @Serial
     private static final long serialVersionUID = 3304231517994776393L;
 
     @Id

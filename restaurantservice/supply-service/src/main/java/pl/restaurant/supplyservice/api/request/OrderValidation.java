@@ -2,9 +2,9 @@ package pl.restaurant.supplyservice.api.request;
 
 import lombok.*;
 
-import javax.validation.Valid;
-import javax.validation.constraints.Min;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 @Getter
@@ -23,6 +23,5 @@ public class OrderValidation {
     @Min(value = 1, message = "Ilość posiłków musi być liczbą dodatnią")
     private Integer amount;
 
-    @Valid
-    private List<IngredientView> ingredients;
+    private List<@Valid IngredientView> ingredients;
 }

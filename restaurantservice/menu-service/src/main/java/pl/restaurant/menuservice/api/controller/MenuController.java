@@ -9,11 +9,10 @@ import pl.restaurant.menuservice.api.response.MealShortView;
 import pl.restaurant.menuservice.api.response.MenuView;
 import pl.restaurant.menuservice.business.service.MenuService;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.List;
 
 @RestController
-@CrossOrigin
 @AllArgsConstructor
 public class MenuController {
     private MenuService menuService;

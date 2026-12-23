@@ -1,0 +1,28 @@
+server:
+  port: 9998
+
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${POSTGRES_PORT:5432}/restaurant
+    username: ${RESTAURANT_DB_USERNAME}
+    password: ${RESTAURANT_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
+  rabbitmq:
+    addresses: ${RABBITMQ_ADDRESSES}
+  jackson:
+    datatype:
+      datetime:
+        write-dates-as-timestamps: false
+
+logging:
+  structured:
+    format:
+      console: ""
+  level:
+    org.hibernate.SQL: debug
+
+app:
+  logging:
+    response-payloads: true
+

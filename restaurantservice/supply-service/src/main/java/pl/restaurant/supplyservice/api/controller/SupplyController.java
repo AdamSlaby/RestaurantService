@@ -7,12 +7,11 @@ import pl.restaurant.supplyservice.api.request.OrderValidation;
 import pl.restaurant.supplyservice.api.request.SupplyInfo;
 import pl.restaurant.supplyservice.business.service.SupplyService;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import java.util.List;
 
 @RestController
-@CrossOrigin
 @AllArgsConstructor
 public class SupplyController {
     private SupplyService supplyService;
@@ -36,13 +35,13 @@ public class SupplyController {
 
     @PutMapping("/update/{id}")
     public void updateSupplies(@PathVariable("id") Long restaurantId,
-                                 @RequestBody @Valid List<OrderValidation> orders) {
+                                 @RequestBody List<@Valid OrderValidation> orders) {
         supplyService.updateSupplies(restaurantId, orders);
     }
 
     @PutMapping("/rollback/{id}")
     public void rollbackOrderSupplies(@PathVariable("id") Long restaurantId,
-                                      @RequestBody @Valid List<OrderValidation> orders) {
+                                      @RequestBody List<@Valid OrderValidation> orders) {
         supplyService.rollbackOrderSupplies(restaurantId, orders);
     }
 

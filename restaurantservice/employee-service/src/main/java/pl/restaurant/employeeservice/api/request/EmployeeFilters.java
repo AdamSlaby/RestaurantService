@@ -2,7 +2,7 @@ package pl.restaurant.employeeservice.api.request;
 
 import lombok.*;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 @Getter
 @Setter

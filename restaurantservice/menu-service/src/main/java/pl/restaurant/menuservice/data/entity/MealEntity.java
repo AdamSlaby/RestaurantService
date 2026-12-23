@@ -2,7 +2,19 @@ package pl.restaurant.menuservice.data.entity;
 
 import lombok.*;
 
-import javax.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+
+import java.io.Serial;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Objects;
@@ -16,6 +28,7 @@ import java.util.Set;
 @NoArgsConstructor
 @Table(name = "Meal")
 public class MealEntity implements Serializable {
+    @Serial
     private static final long serialVersionUID = 6665079410674423943L;
 
     @Id
@@ -28,8 +41,8 @@ public class MealEntity implements Serializable {
     @Column(precision = 5, scale = 2, nullable = false)
     private BigDecimal price;
 
-    @Column(length = 101, nullable = false)
-    private String imageUrl;
+    @Column(length = 64, nullable = false)
+    private String imageKey;
 
     @Column(nullable = false)
     private boolean isBest;
@@ -50,11 +63,11 @@ public class MealEntity implements Serializable {
         if (o == null || getClass() != o.getClass()) return false;
         MealEntity that = (MealEntity) o;
         return isBest == that.isBest && Objects.equals(mealId, that.mealId) &&
-                Objects.equals(name, that.name) && Objects.equals(price, that.price) && Objects.equals(imageUrl, that.imageUrl);
+                Objects.equals(name, that.name) && Objects.equals(price, that.price) && Objects.equals(imageKey, that.imageKey);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(mealId, name, price, imageUrl, isBest);
+        return Objects.hash(mealId, name, price, imageKey, isBest);
     }
 }

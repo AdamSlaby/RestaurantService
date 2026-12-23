@@ -1,0 +1,22 @@
+server:
+  port: 9993
+
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${POSTGRES_PORT:5432}/restaurant
+    username: ${SUPPLY_DB_USERNAME}
+    password: ${SUPPLY_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
+
+logging:
+  structured:
+    format:
+      console: ""
+  level:
+    org.hibernate.SQL: debug
+
+app:
+  logging:
+    response-payloads: true
+

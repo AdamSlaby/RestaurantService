@@ -8,7 +8,6 @@ import pl.restaurant.menuservice.data.entity.MenuEntity;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @UtilityClass
 public class MenuMapper {
@@ -19,7 +18,7 @@ public class MenuMapper {
                     mealMap.computeIfAbsent(el.getType().getName(), k -> new ArrayList<>());
                     mealMap.get(el.getType().getName()).add(new MealShortView(el.getMealId(), el.getName()));
                 });
-        return new MenuView().builder()
+        return MenuView.builder()
                 .id(menu.getMenuId())
                 .season(menu.getSeason())
                 .mealMap(mealMap)

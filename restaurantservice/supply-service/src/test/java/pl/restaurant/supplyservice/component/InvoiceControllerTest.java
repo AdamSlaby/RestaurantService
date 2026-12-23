@@ -6,14 +6,14 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.client.EntityExchangeResult;
+import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
 import pl.restaurant.supplyservice.api.mapper.AddressMapper;
 import pl.restaurant.supplyservice.api.mapper.InvoiceMapper;
@@ -30,6 +30,7 @@ import pl.restaurant.supplyservice.data.entity.UnitEntity;
 import pl.restaurant.supplyservice.data.repository.InvoiceRepo;
 import pl.restaurant.supplyservice.data.repository.SupplyRepo;
 import pl.restaurant.supplyservice.data.repository.UnitRepo;
+import pl.restaurant.testdatabase.PostgresTest;
 
 import java.math.BigDecimal;
 import java.net.URI;
@@ -45,9 +46,10 @@ import static org.mockito.Mockito.when;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
-public class InvoiceControllerTest {
+@AutoConfigureRestTestClient
+public class InvoiceControllerTest extends PostgresTest {
     @Autowired
-    private TestRestTemplate restTemplate;
+    private RestTestClient restTestClient;
 
     @LocalServerPort
     private int port;
@@ -61,29 +63,25 @@ public class InvoiceControllerTest {
     @Autowired
     private SupplyRepo supplyRepo;
 
-    @MockBean
+    @MockitoBean
     private RestaurantServiceClient restaurantClient;
 
-    @MockBean
+    @MockitoBean
     private MenuServiceClient menuClient;
 
     private URL url;
 
     @BeforeEach
     public void setUp() throws Exception {
-        unitRepo.save(getUnit("kg"));
-        unitRepo.save(getUnit("dag"));
-        unitRepo.save(getUnit("g"));
         supplyRepo.save(getSupply(1, 1));
         supplyRepo.save(getSupply(1, 2));
         supplyRepo.save(getSupply(1, 3));
-        this.url = new URL("http://localhost:" + port + "/");
+        this.url = URI.create("http://localhost:" + port + "/").toURL();
     }
 
     @AfterEach
     public void clear() {
         supplyRepo.deleteAll();
-        unitRepo.deleteAll();
         invoiceRepo.deleteAll();
     }
 
@@ -94,14 +92,13 @@ public class InvoiceControllerTest {
         Invoice invoice = getInvoice();
         //when
         when(restaurantClient.isRestaurantExist(any(Long.class))).thenReturn(true);
-        when(menuClient.isIngredientsExists(any())).thenReturn(true);
-        HttpEntity<Invoice> entity = new HttpEntity<>(invoice);
-        ResponseEntity<String> response = restTemplate
-                .postForEntity(URI.create(this.url + "invoice/"), entity, String.class);
+        when(menuClient.isIngredientsExists(any(), any())).thenReturn(true);
+        EntityExchangeResult<String> response = restTestClient
+                .post().uri(URI.create(this.url + "invoice/")).body(invoice).exchange().returnResult(String.class);
         InvoiceEntity savedInvoice = invoiceRepo.findAll().get(0);
         SupplyEntity supply = supplyRepo.findById(new RestaurantIngredientId(1L, 1)).get();
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
         assertNotNull(savedInvoice);
         assertThat(savedInvoice.getInvoiceNr()).isEqualTo(invoiceNr);
         assertThat(supply.getQuantity().compareTo(BigDecimal.valueOf(1.5))).isEqualTo(0);
@@ -113,13 +110,12 @@ public class InvoiceControllerTest {
         Invoice invoice = getInvoice();
         //when
         when(restaurantClient.isRestaurantExist(any(Long.class))).thenReturn(false);
-        when(menuClient.isIngredientsExists(any())).thenReturn(true);
-        HttpEntity<Invoice> entity = new HttpEntity<>(invoice);
-        ResponseEntity<String> response = restTemplate
-                .postForEntity(URI.create(this.url + "invoice/"), entity, String.class);
+        when(menuClient.isIngredientsExists(any(), any())).thenReturn(true);
+        EntityExchangeResult<String> response = restTestClient
+                .post().uri(URI.create(this.url + "invoice/")).body(invoice).exchange().returnResult(String.class);
         List<InvoiceEntity> all = invoiceRepo.findAll();
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
         assertThat(all.size()).isEqualTo(0);
     }
 
@@ -129,13 +125,12 @@ public class InvoiceControllerTest {
         Invoice invoice = getInvoice();
         //when
         when(restaurantClient.isRestaurantExist(any(Long.class))).thenReturn(true);
-        when(menuClient.isIngredientsExists(any())).thenReturn(false);
-        HttpEntity<Invoice> entity = new HttpEntity<>(invoice);
-        ResponseEntity<String> response = restTemplate
-                .postForEntity(URI.create(this.url + "invoice/"), entity, String.class);
+        when(menuClient.isIngredientsExists(any(), any())).thenReturn(false);
+        EntityExchangeResult<String> response = restTestClient
+                .post().uri(URI.create(this.url + "invoice/")).body(invoice).exchange().returnResult(String.class);
         List<InvoiceEntity> all = invoiceRepo.findAll();
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
         assertThat(all.size()).isEqualTo(0);
     }
 
@@ -146,13 +141,12 @@ public class InvoiceControllerTest {
         invoice.getGoods().get(0).setIngredientId(0);
         //when
         when(restaurantClient.isRestaurantExist(any(Long.class))).thenReturn(true);
-        when(menuClient.isIngredientsExists(any())).thenReturn(true);
-        HttpEntity<Invoice> entity = new HttpEntity<>(invoice);
-        ResponseEntity<String> response = restTemplate
-                .postForEntity(URI.create(this.url + "invoice/"), entity, String.class);
+        when(menuClient.isIngredientsExists(any(), any())).thenReturn(true);
+        EntityExchangeResult<String> response = restTestClient
+                .post().uri(URI.create(this.url + "invoice/")).body(invoice).exchange().returnResult(String.class);
         List<InvoiceEntity> all = invoiceRepo.findAll();
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
         assertThat(all.size()).isEqualTo(0);
     }
 
@@ -164,11 +158,11 @@ public class InvoiceControllerTest {
         invoiceRepo.save(InvoiceMapper.mapObjectToData(invoice, AddressMapper
                 .mapObjectToData(invoice.getBuyerAddress()), AddressMapper.mapObjectToData(invoice.getSellerAddress())));
         //when
-        ResponseEntity<InvoiceView> response = restTemplate
-                .getForEntity(this.url + "invoice/?nr=" + invoiceNr, InvoiceView.class);
+        EntityExchangeResult<InvoiceView> response = restTestClient
+                .get().uri(this.url + "invoice/?nr=" + invoiceNr).exchange().returnResult(InvoiceView.class);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody().getNr()).isEqualTo(invoiceNr);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getResponseBody().getNr()).isEqualTo(invoiceNr);
     }
 
     @Test
@@ -179,10 +173,10 @@ public class InvoiceControllerTest {
         invoiceRepo.save(InvoiceMapper.mapObjectToData(invoice, AddressMapper
                 .mapObjectToData(invoice.getBuyerAddress()), AddressMapper.mapObjectToData(invoice.getSellerAddress())));
         //when
-        ResponseEntity<InvoiceView> response = restTemplate
-                .getForEntity(this.url + "invoice/?nr=" + invoiceNr, InvoiceView.class);
+        EntityExchangeResult<InvoiceView> response = restTestClient
+                .get().uri(this.url + "invoice/?nr=" + invoiceNr).exchange().returnResult(InvoiceView.class);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
     }
 
     @Test
@@ -196,13 +190,13 @@ public class InvoiceControllerTest {
         invoice.setNr(updatedInvoiceNr);
         //when
         when(restaurantClient.isRestaurantExist(any(Long.class))).thenReturn(true);
-        when(menuClient.isIngredientsExists(any())).thenReturn(true);
-        HttpEntity<Invoice> entity = new HttpEntity<>(invoice);
-        ResponseEntity<String> response = restTemplate
-                .exchange(this.url + "invoice/?nr=" + invoiceNr, HttpMethod.PUT, entity, String.class);
+        when(menuClient.isIngredientsExists(any(), any())).thenReturn(true);
+        EntityExchangeResult<String> response = restTestClient
+                .method(HttpMethod.PUT).uri(this.url + "invoice/?nr=" + invoiceNr).body(invoice)
+                .exchange().returnResult(String.class);
         Optional<InvoiceEntity> optInvoice = invoiceRepo.getByInvoiceNr(updatedInvoiceNr);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
         assertTrue(optInvoice.isPresent());
         assertNotNull(optInvoice.get().getInvoiceId());
     }
@@ -218,13 +212,13 @@ public class InvoiceControllerTest {
         invoice.setNr(updatedInvoiceNr);
         //when
         when(restaurantClient.isRestaurantExist(any(Long.class))).thenReturn(true);
-        when(menuClient.isIngredientsExists(any())).thenReturn(true);
-        HttpEntity<Invoice> entity = new HttpEntity<>(invoice);
-        ResponseEntity<String> response = restTemplate
-                .exchange(this.url + "invoice/?nr=" + invoiceNr, HttpMethod.PUT, entity, String.class);
+        when(menuClient.isIngredientsExists(any(), any())).thenReturn(true);
+        EntityExchangeResult<String> response = restTestClient
+                .method(HttpMethod.PUT).uri(this.url + "invoice/?nr=" + invoiceNr).body(invoice)
+                .exchange().returnResult(String.class);
         Optional<InvoiceEntity> optInvoice = invoiceRepo.getByInvoiceNr(invoiceNr);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
         assertFalse(optInvoice.isPresent());
     }
 
@@ -243,7 +237,7 @@ public class InvoiceControllerTest {
     }
 
     private Address getAddress() {
-        return new Address().builder()
+        return Address.builder()
                 .city("Kielce")
                 .street("Warszawska")
                 .flatNr("102")
@@ -268,7 +262,7 @@ public class InvoiceControllerTest {
     }
 
     private SupplyEntity getSupply(long restaurantId, int ingredientId) {
-        return new SupplyEntity().builder()
+        return SupplyEntity.builder()
                 .restaurantIngredientId(new RestaurantIngredientId(restaurantId, ingredientId))
                 .quantity(BigDecimal.valueOf(1))
                 .unit(getUnit("kg"))
@@ -276,10 +270,7 @@ public class InvoiceControllerTest {
     }
 
     private UnitEntity getUnit(String name) {
-        Optional<UnitEntity> unit = unitRepo.findByName(name);
-        return unit.orElseGet(() -> unitRepo.save(new UnitEntity().builder()
-                .name(name)
-                .build()));
+        return unitRepo.findByName(name).orElseThrow();
     }
 
     private EasyRandomParameters getParameters() {

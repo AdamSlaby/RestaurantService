@@ -7,7 +7,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pl.restaurant.orderservice.api.mapper.RestaurantOrderMapper;
-import pl.restaurant.orderservice.api.request.*;
+import pl.restaurant.orderservice.api.request.GenerateChartOptions;
+import pl.restaurant.orderservice.api.request.Order;
+import pl.restaurant.orderservice.api.request.OrderFilters;
+import pl.restaurant.orderservice.api.request.RestaurantOrder;
 import pl.restaurant.orderservice.api.response.ActiveOrder;
 import pl.restaurant.orderservice.api.response.OrderShortInfo;
 import pl.restaurant.orderservice.api.response.RestaurantOrderInfo;
@@ -18,15 +21,18 @@ import pl.restaurant.orderservice.business.exception.InvalidOrderException;
 import pl.restaurant.orderservice.business.exception.OrderNotFoundException;
 import pl.restaurant.orderservice.business.exception.TableNotFoundException;
 import pl.restaurant.orderservice.business.model.MealAmount;
-import pl.restaurant.orderservice.business.service.authentication.LoginService;
+import pl.restaurant.orderservice.business.service.client.keycloak.KeycloakClient;
 import pl.restaurant.orderservice.business.service.client.MenuServiceClient;
 import pl.restaurant.orderservice.business.service.client.RestaurantServiceClient;
 import pl.restaurant.orderservice.business.service.statistic.Time;
 import pl.restaurant.orderservice.data.entity.RestaurantOrderEntity;
 import pl.restaurant.orderservice.data.repository.RestaurantOrderMealRepo;
 import pl.restaurant.orderservice.data.repository.RestaurantOrderRepo;
+import pl.restaurant.time.BusinessTime;
 
 import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -42,16 +48,18 @@ public class RestaurantOrderServiceImpl implements RestaurantOrderService {
     private MenuServiceClient menuClient;
     private RestaurantServiceClient restaurantClient;
     private ApplicationContext applicationContext;
-    private LoginService loginService;
+    private KeycloakClient keycloakClient;
+    private BusinessTime businessTime;
 
     @Override
     public Page<OrderShortInfo> getOrderList(OrderFilters filters, Pageable pageable) {
         LocalDateTime orderDate = filters.getOrderDate();
-        LocalDateTime from = null;
-        LocalDateTime to = null;
+        Instant from = null;
+        Instant to = null;
         if (orderDate != null) {
-            from = orderDate.withHour(0).withMinute(0).withSecond(0);
-            to = orderDate.withHour(23).withMinute(59).withSecond(59);
+            LocalDate day = orderDate.toLocalDate();
+            from = businessTime.startOf(day);
+            to = businessTime.startOf(day.plusDays(1)).minusSeconds(1);
         }
         if (filters.getIsCompleted() != null && filters.getIsCompleted()) {
             return orderRepo.getDeliveredOrders(filters.getRestaurantId(), filters.getOrderId(), from, to,
@@ -80,10 +88,9 @@ public class RestaurantOrderServiceImpl implements RestaurantOrderService {
     public void addRestaurantOrder(RestaurantOrder restaurantOrder) {
         if (!restaurantClient.isRestaurantTableExists(restaurantOrder.getRestaurantId(), restaurantOrder.getTableId()))
             throw new TableNotFoundException();
-        KeycloakResponse response = loginService.login();
+        String token = keycloakClient.accessToken();
         String error = menuClient.validateOrders(restaurantOrder.getRestaurantId(), restaurantOrder.getOrders(),
-                BEARER_TOKEN + response.getAccess_token());
-        loginService.logout(response.getRefresh_token());
+                BEARER_TOKEN + token);
         if (error != null)
             throw new InvalidOrderException(error);
         getRestaurantOrderServiceProxy().saveOrder(restaurantOrder);
@@ -92,7 +99,7 @@ public class RestaurantOrderServiceImpl implements RestaurantOrderService {
     @Transactional
     public void saveOrder(RestaurantOrder restaurantOrder) {
         RestaurantOrderEntity restaurantOrderEntity = orderRepo
-                .save(RestaurantOrderMapper.mapObjectToData(restaurantOrder));
+                .save(RestaurantOrderMapper.mapObjectToData(restaurantOrder, businessTime.now()));
         for (Order order : restaurantOrder.getOrders())
             mealRepo.save(RestaurantOrderMapper.mapOrderToData(order, restaurantOrderEntity));
     }
@@ -104,10 +111,9 @@ public class RestaurantOrderServiceImpl implements RestaurantOrderService {
                 .orElseThrow(OrderNotFoundException::new);
         if (restaurantOrderEntity.getDeliveryDate() != null)
             throw new CannotUpdateOrderException();
-        KeycloakResponse response = loginService.login();
+        String token = keycloakClient.accessToken();
         String error = menuClient.validateOrders(order.getRestaurantId(), order.getOrders(),
-                BEARER_TOKEN + response.getAccess_token());
-        loginService.logout(response.getRefresh_token());
+                BEARER_TOKEN + token);
         if (error != null)
             throw new InvalidOrderException(error);
         getRestaurantOrderServiceProxy().updateOrder(restaurantOrderEntity, order);
@@ -125,36 +131,36 @@ public class RestaurantOrderServiceImpl implements RestaurantOrderService {
     public void completeOrder(Long orderId) {
         RestaurantOrderEntity order = orderRepo.findById(orderId)
                 .orElseThrow(OrderNotFoundException::new);
-        order.setDeliveryDate(LocalDateTime.now());
+        order.setDeliveryDate(businessTime.now());
         orderRepo.save(order);
     }
 
     @Override
-    public BigDecimal getTodayIncome(Long restaurantId, LocalDateTime from, LocalDateTime to) {
+    public BigDecimal getTodayIncome(Long restaurantId, Instant from, Instant to) {
         BigDecimal income = orderRepo.getTodayIncome(restaurantId, from, to);
         return income == null ? BigDecimal.ZERO : income;
     }
 
     @Override
-    public Integer getTodayDeliveredOrders(Long restaurantId, LocalDateTime from, LocalDateTime to) {
+    public Integer getTodayDeliveredOrders(Long restaurantId, Instant from, Instant to) {
         Integer amount = orderRepo.getTodayDeliveredOrders(restaurantId, from, to);
         return amount == null ? 0 : amount;
     }
 
     @Override
-    public Integer getTodayDeliveredMealsAmount(Long restaurantId, LocalDateTime from, LocalDateTime to) {
+    public Integer getTodayDeliveredMealsAmount(Long restaurantId, Instant from, Instant to) {
         Integer amount = mealRepo.getTodayDeliveredMealsAmount(restaurantId, from, to);
         return amount == null ? 0 : amount;
     }
 
     @Override
-    public Integer getActiveOrdersAmount(Long restaurantId, LocalDateTime from, LocalDateTime to) {
+    public Integer getActiveOrdersAmount(Long restaurantId, Instant from, Instant to) {
         Integer amount = orderRepo.getActiveOrdersAmount(restaurantId, from, to);
         return amount == null ? 0 : amount;
     }
 
     @Override
-    public List<LocalDateTime> getOrderAmountFromHours(Long restaurantId, LocalDateTime from, LocalDateTime to) {
+    public List<Instant> getOrderAmountFromHours(Long restaurantId, Instant from, Instant to) {
         return orderRepo.getOrderAmountFromHours(restaurantId, from, to);
     }
 

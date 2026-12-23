@@ -1,64 +1,89 @@
 package pl.restaurant.orderservice.business.service.payment;
 
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.UriComponentsBuilder;
 import pl.restaurant.orderservice.api.mapper.PayuMapper;
-import pl.restaurant.orderservice.api.request.payu.PayuAuthResponse;
-import pl.restaurant.orderservice.api.request.payu.PayuResponse;
-import pl.restaurant.orderservice.api.response.payu.Payload;
+import pl.restaurant.orderservice.api.request.payu.Notification;
+import pl.restaurant.orderservice.business.exception.InvalidPayuNotificationException;
+import pl.restaurant.orderservice.business.exception.OrderNotFoundException;
+import pl.restaurant.orderservice.business.service.SitePolicy;
+import pl.restaurant.orderservice.business.service.client.payu.PayuClient;
+import pl.restaurant.orderservice.business.service.client.payu.PayuSignatureVerifier;
 import pl.restaurant.orderservice.business.service.order.OnlineOrderService;
 import pl.restaurant.orderservice.data.entity.OnlineOrderEntity;
+import tools.jackson.core.JacksonException;
 
 @Service
 public class PayuServiceImpl implements PayuService {
-    //change it every time when start ngrok
-    private static final String NOTIFY_URL = "https://86d9-31-178-44-241.eu.ngrok.io/pay/payu/notify?id=";
+    private final OnlineOrderService orderService;
+    private final ObjectMapper objectMapper;
+    private final SitePolicy sitePolicy;
+    private final PaymentCallbackPolicy callbackPolicy;
+    private final PayuClient payuClient;
+    private final PayuSignatureVerifier signatureVerifier;
+    private final PaymentTermsPolicy paymentTerms;
 
-    @Value("${app.payu.posId}")
-    private String posId;
-
-    @Value("${app.payu.md5}")
-    private String secondKey;
-
-    @Value("${app.payu.clientId}")
-    private String clientId;
-
-    @Value("${app.payu.secret}")
-    private String secret;
-
-    private OnlineOrderService orderService;
-
-    public PayuServiceImpl(OnlineOrderService orderService) {
+    public PayuServiceImpl(OnlineOrderService orderService, ObjectMapper objectMapper, SitePolicy sitePolicy,
+                           PaymentCallbackPolicy callbackPolicy, PayuClient payuClient,
+                           PayuSignatureVerifier signatureVerifier, PaymentTermsPolicy paymentTerms) {
         this.orderService = orderService;
+        this.objectMapper = objectMapper;
+        this.sitePolicy = sitePolicy;
+        this.callbackPolicy = callbackPolicy;
+        this.payuClient = payuClient;
+        this.signatureVerifier = signatureVerifier;
+        this.paymentTerms = paymentTerms;
     }
 
     @Override
-    public String createPayment(Long orderId) {
+    public String createPayment(Long orderId, String customerIp) {
         OnlineOrderEntity order = orderService.getOrder(orderId);
-        PayuAuthResponse payuResponse = getAccessToken();
-        Payload data = PayuMapper.mapOrderToPayload(order, posId, NOTIFY_URL + orderId,
-                orderService.getOrderDescription(order));
-        RestTemplate restTemplate = new RestTemplate();
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-        headers.setBearerAuth(payuResponse.getAccess_token());
-        HttpEntity<Payload> request = new HttpEntity<>(data, headers);
-        PayuResponse payuDetails = restTemplate.postForObject("https://secure.snd.payu.com/api/v2_1/orders",
-                request, PayuResponse.class);
-        assert payuDetails != null;
-        return payuDetails.getRedirectUri();
+        return payuClient.createOrder(PayuMapper.mapOrderToPayload(order,
+                callbackPolicy.payuNotifyUrl(sitePolicy.orderServiceUrl(), orderId),
+                sitePolicy.frontendUrl(),
+                orderService.getOrderDescription(order), customerIp, paymentTerms.currency()));
     }
 
-    private PayuAuthResponse getAccessToken() {
-        RestTemplate restTemplate = new RestTemplate();
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
-        HttpEntity<String> request = new HttpEntity<>("grant_type=client_credentials&client_id=" + clientId + "&client_secret=" + secret, headers);
-        return restTemplate.postForObject("https://secure.snd.payu.com/pl/standard/user/oauth/authorize",
-                request, PayuAuthResponse.class);
+    @Override
+    public void handleNotification(byte[] body, String signatureHeader, Long orderId) {
+        signatureVerifier.verify(body, signatureHeader);
+        Notification notification = readNotification(body);
+        if (!orderId.toString().equals(notifiedOrderId(notification))) {
+            throw new InvalidPayuNotificationException("Powiadomienie dotyczy innego zamówienia");
+        }
+        String status = notification.getOrder().getStatus();
+        if (status.equals("COMPLETED")) {
+            if (!orderService.getOrder(orderId).isPaid()) {
+                orderService.changePaymentStatus(orderId);
+            }
+        } else if (status.equals("CANCELED")) {
+            try {
+                if (!orderService.getOrder(orderId).isPaid()) {
+                    orderService.rollbackOrder(orderId);
+                }
+            } catch (OrderNotFoundException ignored) {
+            }
+        }
+    }
+
+    private Notification readNotification(byte[] body) {
+        try {
+            Notification notification = objectMapper.readValue(body, Notification.class);
+            if (notification.getOrder() == null || notification.getOrder().getStatus() == null) {
+                throw new InvalidPayuNotificationException("Powiadomienie nie zawiera statusu zamówienia");
+            }
+            return notification;
+        } catch (JacksonException ex) {
+            throw new InvalidPayuNotificationException("Powiadomienie ma nieprawidłowy format");
+        }
+    }
+
+    private String notifiedOrderId(Notification notification) {
+        String notifyUrl = notification.getOrder().getNotifyUrl();
+        if (notifyUrl == null) {
+            return null;
+        }
+        return UriComponentsBuilder.fromUriString(notifyUrl).build().getQueryParams().getFirst("id");
     }
 }

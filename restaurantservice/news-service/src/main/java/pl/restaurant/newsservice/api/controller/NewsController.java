@@ -1,7 +1,6 @@
 package pl.restaurant.newsservice.api.controller;
 
 import lombok.AllArgsConstructor;
-import lombok.extern.log4j.Log4j2;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import pl.restaurant.newsservice.api.request.NewsFilters;
@@ -11,15 +10,13 @@ import pl.restaurant.newsservice.api.response.NewsInfo;
 import pl.restaurant.newsservice.api.response.NewsListView;
 import pl.restaurant.newsservice.business.service.NewsService;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.validation.Valid;
-import javax.validation.constraints.Min;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
 import java.util.List;
 
 @RestController
-@CrossOrigin
 @Validated
-@Log4j2
 @AllArgsConstructor
 public class NewsController {
     private NewsService newsService;

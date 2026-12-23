@@ -2,15 +2,14 @@ package pl.restaurant.employeeservice.integration;
 
 import org.jeasy.random.EasyRandom;
 import org.jeasy.random.EasyRandomParameters;
+import org.jeasy.random.FieldPredicates;
+import jakarta.persistence.GeneratedValue;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
-import org.springframework.web.client.RestTemplate;
 import pl.restaurant.employeeservice.api.mapper.AddressMapper;
 import pl.restaurant.employeeservice.api.mapper.EmployeeMapper;
 import pl.restaurant.employeeservice.api.request.Address;
@@ -20,7 +19,7 @@ import pl.restaurant.employeeservice.api.request.Schedule;
 import pl.restaurant.employeeservice.business.exception.EmployeeNotFoundException;
 import pl.restaurant.employeeservice.business.exception.InvalidPeselException;
 import pl.restaurant.employeeservice.business.service.EmployeeService;
-import pl.restaurant.employeeservice.business.service.KeycloakService;
+import pl.restaurant.employeeservice.business.service.client.keycloak.KeycloakAccountClient;
 import pl.restaurant.employeeservice.business.service.LoginService;
 import pl.restaurant.employeeservice.business.service.RestaurantServiceClient;
 import pl.restaurant.employeeservice.data.entity.AddressEntity;
@@ -31,6 +30,8 @@ import pl.restaurant.employeeservice.data.repository.AddressRepo;
 import pl.restaurant.employeeservice.data.repository.EmployeeRepo;
 import pl.restaurant.employeeservice.data.repository.ScheduleRepo;
 import pl.restaurant.employeeservice.data.repository.WorkstationRepo;
+import pl.restaurant.time.BusinessTime;
+import pl.restaurant.testdatabase.PostgresTest;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -41,12 +42,11 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
 @SpringBootTest
 @ActiveProfiles("test")
-public class EmployeeServiceTest {
+public class EmployeeServiceTest extends PostgresTest {
     @Autowired
     private EmployeeService employeeService;
 
@@ -62,17 +62,17 @@ public class EmployeeServiceTest {
     @Autowired
     private WorkstationRepo workstationRepo;
 
-    @MockBean
-    private KeycloakService keycloakService;
+    @Autowired
+    private BusinessTime businessTime;
 
-    @MockBean
+    @MockitoBean
+    private KeycloakAccountClient keycloakAccountClient;
+
+    @MockitoBean
     private LoginService loginService;
 
-    @MockBean
+    @MockitoBean
     private RestaurantServiceClient client;
-
-    @MockBean
-    private RestTemplate restTemplate;
 
     @AfterEach
     public void clear() {
@@ -116,7 +116,7 @@ public class EmployeeServiceTest {
         EmployeeEntity updatedEmployee = employeeRepo.findById(employeeId).get();
         //then
         assertNotNull(updatedEmployee);
-        assertThat(updatedEmployee.getDismissalDate()).isEqualTo(LocalDate.now());
+        assertThat(updatedEmployee.getDismissalDate()).isEqualTo(businessTime.today());
         assertFalse(updatedEmployee.isActive());
     }
 
@@ -156,7 +156,7 @@ public class EmployeeServiceTest {
     }
 
     private Schedule getSchedule(Long employeeId) {
-        return new Schedule().builder()
+        return Schedule.builder()
                 .employeeId(employeeId)
                 .startShift(LocalDateTime.now().withHour(8).withMinute(0).withSecond(0).withNano(0))
                 .endShift(LocalDateTime.now().withHour(16).withMinute(0).withSecond(0).withNano(0))
@@ -164,7 +164,7 @@ public class EmployeeServiceTest {
     }
 
     private Employee getEmployee(String role) {
-        return new Employee().builder()
+        return Employee.builder()
                 .restaurantId(1L)
                 .name("Marek")
                 .surname("Kowalski")
@@ -181,11 +181,7 @@ public class EmployeeServiceTest {
     }
 
     private Integer getWorkstationId(String role) {
-        EasyRandom easyRandom = new EasyRandom(getParameters());
-        WorkstationEntity workstationEntity = easyRandom.nextObject(WorkstationEntity.class);
-        workstationEntity.setName(role);
-        workstationEntity.setEmployees(null);
-        return workstationRepo.save(workstationEntity).getWorkstationId();
+        return seededWorkstation(role).getWorkstationId();
     }
     
     private Address getAddress() {
@@ -193,10 +189,18 @@ public class EmployeeServiceTest {
         return easyRandom.nextObject(Address.class);
     }
 
+    @SuppressWarnings("unchecked")
     private EasyRandomParameters getParameters() {
         EasyRandomParameters parameters = new EasyRandomParameters();
         parameters.stringLengthRange(3, 3);
         parameters.collectionSizeRange(1, 1);
+        parameters.excludeField(FieldPredicates.isAnnotatedWith(GeneratedValue.class));
         return parameters;
+    }
+
+    private WorkstationEntity seededWorkstation(String name) {
+        return workstationRepo.findAll().stream()
+                .filter(workstation -> workstation.getName().equals(name))
+                .findFirst().orElseThrow();
     }
 }

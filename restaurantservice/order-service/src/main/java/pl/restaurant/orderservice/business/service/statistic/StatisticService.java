@@ -5,7 +5,7 @@ import pl.restaurant.orderservice.api.response.chart.Chart;
 import pl.restaurant.orderservice.api.response.chart.OrderType;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 public interface StatisticService {
     BigDecimal getTodayIncome(Long restaurantId);
@@ -16,7 +16,7 @@ public interface StatisticService {
 
     Integer getActiveOrdersAmount(Long restaurantId);
 
-    Chart getOrderAmountFromHours(Long restaurantId, LocalDateTime from, LocalDateTime to, OrderType type);
+    Chart getOrderAmountFromHours(Long restaurantId, Instant from, Instant to, OrderType type);
 
     Chart getStatistics(GenerateChartOptions data);
 }

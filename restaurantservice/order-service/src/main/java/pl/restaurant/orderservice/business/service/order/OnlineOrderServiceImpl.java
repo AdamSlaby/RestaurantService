@@ -11,7 +11,10 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import pl.restaurant.orderservice.api.mapper.AddressMapper;
 import pl.restaurant.orderservice.api.mapper.OnlineOrderMapper;
-import pl.restaurant.orderservice.api.request.*;
+import pl.restaurant.orderservice.api.request.GenerateChartOptions;
+import pl.restaurant.orderservice.api.request.OnlineOrder;
+import pl.restaurant.orderservice.api.request.Order;
+import pl.restaurant.orderservice.api.request.OrderFilters;
 import pl.restaurant.orderservice.api.response.ActiveOrder;
 import pl.restaurant.orderservice.api.response.OnlineOrderInfo;
 import pl.restaurant.orderservice.api.response.OrderShortInfo;
@@ -22,7 +25,9 @@ import pl.restaurant.orderservice.business.exception.InvalidOrderException;
 import pl.restaurant.orderservice.business.exception.OrderNotFoundException;
 import pl.restaurant.orderservice.business.exception.RestaurantNotFoundException;
 import pl.restaurant.orderservice.business.model.MealAmount;
-import pl.restaurant.orderservice.business.service.authentication.LoginService;
+import pl.restaurant.orderservice.business.service.MessagingPolicy;
+import pl.restaurant.orderservice.business.service.payment.PaymentTermsPolicy;
+import pl.restaurant.orderservice.business.service.client.keycloak.KeycloakClient;
 import pl.restaurant.orderservice.business.service.client.MenuServiceClient;
 import pl.restaurant.orderservice.business.service.client.RestaurantServiceClient;
 import pl.restaurant.orderservice.business.service.statistic.Time;
@@ -33,8 +38,11 @@ import pl.restaurant.orderservice.data.entity.PaymentMethod;
 import pl.restaurant.orderservice.data.repository.AddressRepo;
 import pl.restaurant.orderservice.data.repository.OnlineOrderMealRepo;
 import pl.restaurant.orderservice.data.repository.OnlineOrderRepo;
+import pl.restaurant.time.BusinessTime;
 
 import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
@@ -47,7 +55,6 @@ import java.util.stream.Collectors;
 public class OnlineOrderServiceImpl implements OnlineOrderService {
     public static final String ONLINE_TYPE = "Online";
     private static final String BEARER_TOKEN = "Bearer ";
-    public static final int TIME_TO_PAID = 30;
     private OnlineOrderRepo orderRepo;
     private AddressRepo addressRepo;
     private OnlineOrderMealRepo mealRepo;
@@ -55,7 +62,10 @@ public class OnlineOrderServiceImpl implements OnlineOrderService {
     private RestaurantServiceClient restaurantClient;
     private RabbitTemplate rabbitTemplate;
     private ApplicationContext applicationContext;
-    private LoginService loginService;
+    private KeycloakClient keycloakClient;
+    private MessagingPolicy messagingPolicy;
+    private PaymentTermsPolicy paymentTerms;
+    private BusinessTime businessTime;
 
     @Override
     public OnlineOrderEntity getOrder(Long orderId) {
@@ -74,11 +84,12 @@ public class OnlineOrderServiceImpl implements OnlineOrderService {
     @Override
     public Page<OrderShortInfo> getOrderList(OrderFilters filters, Pageable pageable) {
         LocalDateTime orderDate = filters.getOrderDate();
-        LocalDateTime from = null;
-        LocalDateTime to = null;
+        Instant from = null;
+        Instant to = null;
         if (orderDate != null) {
-            from = orderDate.withHour(0).withMinute(0).withSecond(0);
-            to = orderDate.withHour(23).withMinute(59).withSecond(59);
+            LocalDate day = orderDate.toLocalDate();
+            from = businessTime.startOf(day);
+            to = businessTime.startOf(day.plusDays(1)).minusSeconds(1);
         }
         if (filters.getIsCompleted() != null && filters.getIsCompleted())
             return orderRepo.getDeliveredOrders(filters.getRestaurantId(), filters.getOrderId(), from, to,
@@ -109,10 +120,9 @@ public class OnlineOrderServiceImpl implements OnlineOrderService {
     public Long reserveOrder(OnlineOrder onlineOrder) {
         if (!restaurantClient.isRestaurantExist(onlineOrder.getRestaurantId()))
             throw new RestaurantNotFoundException();
-        KeycloakResponse response = loginService.login();
+        String token = keycloakClient.accessToken();
         String error = menuClient.validateOrders(onlineOrder.getRestaurantId(), onlineOrder.getOrders(),
-                BEARER_TOKEN + response.getAccess_token());
-        loginService.logout(response.getRefresh_token());
+                BEARER_TOKEN + token);
         if (error != null)
             throw new InvalidOrderException(error);
         return getOnlineOrderServiceProxy().saveOrder(onlineOrder);
@@ -128,22 +138,21 @@ public class OnlineOrderServiceImpl implements OnlineOrderService {
             price = price.add(fee == null ? BigDecimal.ZERO : fee);
             AddressEntity address = addressRepo.save(AddressMapper.mapObjectToData(onlineOrder.getAddress()));
             OnlineOrderEntity onlineOrderEntity = orderRepo
-                    .save(OnlineOrderMapper.mapObjectToData(onlineOrder, price, address));
+                    .save(OnlineOrderMapper.mapObjectToData(onlineOrder, price, address, businessTime.now(), paymentTerms.paymentDeadline()));
             Set<OnlineOrderMealEntity> meals = new HashSet<>();
             for (Order order : onlineOrder.getOrders())
                 meals.add(mealRepo.save(OnlineOrderMapper.mapOrderToData(order, onlineOrderEntity)));
             if (onlineOrder.getPaymentMethod() != PaymentMethod.PAYPAL &&
                     onlineOrder.getPaymentMethod() != PaymentMethod.PAYU) {
                 RestaurantShortInfo restaurant = restaurantClient.getRestaurantShortInfo(onlineOrder.getRestaurantId());
-                rabbitTemplate.convertAndSend("order",
+                rabbitTemplate.convertAndSend(messagingPolicy.orderQueue(),
                         OnlineOrderMapper.mapDataToEmailInfo(onlineOrderEntity, meals, restaurant));
             }
             return onlineOrderEntity.getOrderId();
         } catch (Exception ex) {
-            KeycloakResponse response = loginService.login();
+            String token = keycloakClient.accessToken();
             menuClient.rollbackOrderSupplies(onlineOrder.getRestaurantId(), onlineOrder.getOrders(),
-                    BEARER_TOKEN + response.getAccess_token());
-            loginService.logout(response.getRefresh_token());
+                    BEARER_TOKEN + token);
             throw ex;
         }
     }
@@ -158,10 +167,9 @@ public class OnlineOrderServiceImpl implements OnlineOrderService {
         List<Order> orders = order.getMeals().stream()
                 .map(OnlineOrderMapper::mapDataToOrder)
                 .collect(Collectors.toList());
-        KeycloakResponse response = loginService.login();
+        String token = keycloakClient.accessToken();
         menuClient.rollbackOrderSupplies(order.getRestaurantId(), orders,
-                BEARER_TOKEN + response.getAccess_token());
-        loginService.logout(response.getRefresh_token());
+                BEARER_TOKEN + token);
         deleteOrder(order);
     }
 
@@ -177,7 +185,16 @@ public class OnlineOrderServiceImpl implements OnlineOrderService {
         order.setPaid(true);
         orderRepo.save(order);
         RestaurantShortInfo restaurant = restaurantClient.getRestaurantShortInfo(order.getRestaurantId());
-        rabbitTemplate.convertAndSend("order", OnlineOrderMapper.mapDataToEmailInfo(order, restaurant));
+        rabbitTemplate.convertAndSend(messagingPolicy.orderQueue(), OnlineOrderMapper.mapDataToEmailInfo(order, restaurant));
+    }
+
+    @Override
+    @Transactional
+    public void savePaypalPayment(Long orderId, String paypalOrderId, String paymentKey) {
+        OnlineOrderEntity order = orderRepo.getByOrderId(orderId).orElseThrow(OrderNotFoundException::new);
+        order.setPaypalOrderId(paypalOrderId);
+        order.setPaymentKey(paymentKey);
+        orderRepo.save(order);
     }
 
     @Override
@@ -188,36 +205,36 @@ public class OnlineOrderServiceImpl implements OnlineOrderService {
             throw new CannotCompleteOrderException();
         else
             order.setPaid(true);
-        order.setDeliveryDate(LocalDateTime.now());
+        order.setDeliveryDate(businessTime.now());
         orderRepo.save(order);
     }
 
     @Override
-    public BigDecimal getTodayIncome(Long restaurantId, LocalDateTime from, LocalDateTime to) {
+    public BigDecimal getTodayIncome(Long restaurantId, Instant from, Instant to) {
         BigDecimal income = orderRepo.getTodayIncome(restaurantId, from, to);
         return income == null ? BigDecimal.ZERO : income;
     }
 
     @Override
-    public Integer getTodayDeliveredOrders(Long restaurantId, LocalDateTime from, LocalDateTime to) {
+    public Integer getTodayDeliveredOrders(Long restaurantId, Instant from, Instant to) {
         Integer amount = orderRepo.getTodayDeliveredOrders(restaurantId, from, to);
         return amount == null ? 0 : amount;
     }
 
     @Override
-    public Integer getTodayDeliveredMealsAmount(Long restaurantId, LocalDateTime from, LocalDateTime to) {
+    public Integer getTodayDeliveredMealsAmount(Long restaurantId, Instant from, Instant to) {
         Integer amount = mealRepo.getTodayDeliveredMealsAmount(restaurantId, from, to);
         return amount == null ? 0 : amount;
     }
 
     @Override
-    public Integer getActiveOrdersAmount(Long restaurantId, LocalDateTime from, LocalDateTime to) {
+    public Integer getActiveOrdersAmount(Long restaurantId, Instant from, Instant to) {
         Integer amount = orderRepo.getActiveOrdersAmount(restaurantId, from, to);
         return amount == null ? 0 : amount;
     }
 
     @Override
-    public List<LocalDateTime> getOrderAmountFromHours(Long restaurantId, LocalDateTime from, LocalDateTime to) {
+    public List<Instant> getOrderAmountFromHours(Long restaurantId, Instant from, Instant to) {
         return orderRepo.getOrderAmountFromHours(restaurantId, from, to);
     }
 
@@ -263,11 +280,10 @@ public class OnlineOrderServiceImpl implements OnlineOrderService {
                 .collect(Collectors.toMap(MealAmount::getMealId, v -> v));
     }
 
-    //method will be invoked every 30 minutes (1000 milis * 60 sec * 30 min = 1800000 milis)
-    @Scheduled(fixedRate = 1800000)
+    @Scheduled(fixedRateString = "${app.payment.terms.unpaid-check-interval}")
     public void checkIfOrderWasPaid() {
-        LocalDateTime from = LocalDateTime.now().minusHours(1);
-        LocalDateTime to = LocalDateTime.now().withHour(23).withMinute(59).withSecond(59);
+        Instant from = businessTime.now().minus(paymentTerms.unpaidCheckWindow());
+        Instant to = businessTime.startOf(businessTime.today().plusDays(1)).minusSeconds(1);
         List<OnlineOrderEntity> orders = orderRepo.getOrdersByDate(from, to);
         for (OnlineOrderEntity order : orders) {
             if (isOrderUnpaid(order))
@@ -280,9 +296,9 @@ public class OnlineOrderServiceImpl implements OnlineOrderService {
     }
 
     private boolean isOrderUnpaid(OnlineOrderEntity order) {
-        LocalDateTime now = LocalDateTime.now();
+        Instant now = businessTime.now();
         if (order.getTimeToPaid() != null)
-            return (now.compareTo(order.getTimeToPaid()) >= 0 && !order.isPaid());
+            return (!now.isBefore(order.getTimeToPaid()) && !order.isPaid());
         else
             return false;
     }
