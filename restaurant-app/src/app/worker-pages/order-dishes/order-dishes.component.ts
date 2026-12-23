@@ -5,6 +5,7 @@ import { FieldTree } from '@angular/forms/signals';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faXmark } from '@fortawesome/free-solid-svg-icons';
 import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { numberOf, textOf } from '../../forms/filters';
 import { OrderInfo } from '../../model/order/order-info';
@@ -16,7 +17,7 @@ import { dishCheckOf, OrderInfoStore } from '../order-info/order-info.store';
 	selector: 'app-order-dishes',
 	templateUrl: './order-dishes.component.html',
 	styleUrls: ['./order-dishes.component.scss'],
-	imports: [FieldErrorsComponent, FaIconComponent, NgbTooltip, CurrencyPipe],
+	imports: [TranslatePipe, FieldErrorsComponent, FaIconComponent, NgbTooltip, CurrencyPipe],
 })
 export class OrderDishesComponent {
 	protected readonly store = inject(OrderInfoStore);

@@ -10,13 +10,13 @@
 @let postcode = form.address.postcode();
 @let floor = form.floor();
 
-<h5>Dane klienta</h5>
+<h5>{{ 'orders.customer.title' | translate }}</h5>
 <div class="row m-0">
 	<div class="form-group mb-2 mb-md-4 col-md-6">
-		<label for="name">Imię</label>
+		<label for="name">{{ 'orders.customer.name.label' | translate }}</label>
 		<input
 			type="text"
-			placeholder="Podaj imię"
+			[placeholder]="'orders.customer.name.placeholder' | translate"
 			[formField]="form.name"
 			class="form-control"
 			id="name"
@@ -25,10 +25,10 @@
 		<app-field-errors [state]="name" />
 	</div>
 	<div class="form-group mb-2 mb-md-4 col-md-6">
-		<label for="surname">Nazwisko</label>
+		<label for="surname">{{ 'orders.customer.surname.label' | translate }}</label>
 		<input
 			type="text"
-			placeholder="Podaj nazwisko"
+			[placeholder]="'orders.customer.surname.placeholder' | translate"
 			[formField]="form.surname"
 			class="form-control"
 			id="surname"
@@ -37,10 +37,10 @@
 		<app-field-errors [state]="surname" />
 	</div>
 	<div class="form-group mb-2 mb-md-4 col-md-6">
-		<label for="email">E-mail</label>
+		<label for="email">{{ 'orders.customer.emailField.label' | translate }}</label>
 		<input
 			type="text"
-			placeholder="Podaj email"
+			[placeholder]="'orders.customer.emailField.placeholder' | translate"
 			[formField]="form.email"
 			class="form-control"
 			id="email"
@@ -49,10 +49,10 @@
 		<app-field-errors [state]="email" />
 	</div>
 	<div class="form-group mb-2 mb-md-4 col-md-6">
-		<label for="phoneNumber">Numer telefonu</label>
+		<label for="phoneNumber">{{ 'orders.customer.phoneNumber.label' | translate }}</label>
 		<input
 			type="text"
-			placeholder="Podaj numer telefonu"
+			[placeholder]="'orders.customer.phoneNumber.placeholder' | translate"
 			[formField]="form.phoneNr"
 			class="form-control"
 			id="phoneNumber"
@@ -63,18 +63,18 @@
 </div>
 
 <hr class="mt-0 mb-2 mb-md-4" />
-<h5>Adres dostawy</h5>
+<h5>{{ 'orders.customer.address' | translate }}</h5>
 
 <div class="row m-0">
 	<div class="form-group mb-2 mb-md-4 col-md-6">
-		<label for="citySelect">Miasto:</label>
+		<label for="citySelect">{{ 'orders.customer.city.label' | translate }}</label>
 		<select
 			class="form-select"
 			id="citySelect"
 			[formField]="form.address.city"
 			[class.is-invalid]="city.touched() && city.invalid()"
 		>
-			<option value="" disabled hidden>Wybierz miasto</option>
+			<option value="" disabled hidden>{{ 'orders.customer.city.choose' | translate }}</option>
 			@for (option of cities(); track option) {
 				<option [value]="option">{{ option }}</option>
 			}
@@ -82,10 +82,10 @@
 		<app-field-errors [state]="city" />
 	</div>
 	<div class="form-group mb-2 mb-md-4 col-md-6">
-		<label for="street">Ulica:</label>
+		<label for="street">{{ 'orders.customer.street.label' | translate }}</label>
 		<input
 			type="text"
-			placeholder="Podaj ulicę"
+			[placeholder]="'orders.customer.street.placeholder' | translate"
 			[formField]="form.address.street"
 			class="form-control"
 			id="street"
@@ -94,10 +94,10 @@
 		<app-field-errors [state]="street" />
 	</div>
 	<div class="form-group mb-2 mb-md-4 col-md-6">
-		<label for="houseNr">Numer domu:</label>
+		<label for="houseNr">{{ 'orders.customer.houseNr.label' | translate }}</label>
 		<input
 			type="text"
-			placeholder="Podaj numer domu"
+			[placeholder]="'orders.customer.houseNr.placeholder' | translate"
 			[formField]="form.address.houseNr"
 			class="form-control"
 			id="houseNr"
@@ -106,10 +106,10 @@
 		<app-field-errors [state]="houseNr" />
 	</div>
 	<div class="form-group mb-2 mb-md-4 col-md-6">
-		<label for="flatNr">Numer mieszkania:</label>
+		<label for="flatNr">{{ 'orders.customer.flatNr.label' | translate }}</label>
 		<input
 			type="text"
-			placeholder="Podaj numer mieszkania"
+			[placeholder]="'orders.customer.flatNr.placeholder' | translate"
 			[formField]="form.address.flatNr"
 			class="form-control"
 			id="flatNr"
@@ -118,10 +118,10 @@
 		<app-field-errors [state]="flatNr" />
 	</div>
 	<div class="form-group mb-2 mb-md-4 col-md-6">
-		<label for="postcode">Kod pocztowy:</label>
+		<label for="postcode">{{ 'orders.customer.postcode.label' | translate }}</label>
 		<input
 			type="text"
-			placeholder="Podaj kod pocztowy"
+			[placeholder]="'orders.customer.postcode.placeholder' | translate"
 			[formField]="form.address.postcode"
 			class="form-control"
 			id="postcode"
@@ -130,10 +130,10 @@
 		<app-field-errors [state]="postcode" />
 	</div>
 	<div class="form-group mb-2 mb-md-4 col-md-6">
-		<label for="floor">Piętro (opcjonalne):</label>
+		<label for="floor">{{ 'orders.customer.floor.label' | translate }}</label>
 		<input
 			type="number"
-			placeholder="Podaj numer piętra"
+			[placeholder]="'orders.customer.floor.placeholder' | translate"
 			[formField]="form.floor"
 			class="form-control"
 			id="floor"

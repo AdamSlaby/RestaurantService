@@ -13,13 +13,13 @@
 		<div class="d-flex justify-content-between align-items-center">
 			<div></div>
 			<div>
-				<h4 class="text-center pt-2">Detale zamówienia</h4>
+				<h4 class="text-center pt-2">{{ 'orders.info.title' | translate }}</h4>
 			</div>
 			<div>
 				<button
 					type="button"
 					class="icon-button fs-xl"
-					aria-label="Zamknij detale zamówienia"
+					[attr.aria-label]="'orders.info.close' | translate"
 					(click)="closeComponent()"
 				>
 					<fa-icon [icon]="faXmark" />
@@ -39,30 +39,32 @@
 						<app-order-customer [order]="onlineOrderForm" [cities]="cities" />
 
 						<hr class="mt-0 mb-2 mb-md-4" />
-						<h5>Płatność</h5>
+						<h5>{{ 'orders.info.payment' | translate }}</h5>
 
 						<div class="row m-0">
 							<div class="mb-2 mb-md-4 col-md-6">
-								<span class="d-block">Metoda płatności:</span>
+								<span class="d-block">{{ 'orders.info.paymentMethod' | translate }}</span>
 								<span class="fs-6">{{ paymentLabels[onlineOrderForm.paymentMethod().value()] }}</span>
 							</div>
 
 							@if (!isNew && details) {
 								<div class="mb-2 mb-md-4 col-md-6">
-									<span class="d-block">Stan realizacji płatności:</span>
-									<span class="fs-6">{{ paid ? 'Zapłacone' : 'Niezapłacone' }}</span>
+									<span class="d-block">{{ 'orders.info.paymentState' | translate }}</span>
+									<span class="fs-6">{{
+										(paid ? 'orders.info.paid' : 'orders.info.unpaid') | translate
+									}}</span>
 								</div>
 							}
 						</div>
 
 						@if (!isNew) {
 							<hr class="mt-0 mb-2 mb-md-4" />
-							<h5>Detale zamówienia</h5>
+							<h5>{{ 'orders.info.details' | translate }}</h5>
 
 							<div class="row m-0">
 								@if (details) {
 									<div class="mb-2 mb-md-4 col-md-6">
-										<span class="d-block">Data zamówienia:</span>
+										<span class="d-block">{{ 'orders.info.orderDate' | translate }}</span>
 										<span id="orderDate">
 											{{ details.orderDate | zonedTime }}
 										</span>
@@ -71,13 +73,13 @@
 
 								@if (details) {
 									<div class="mb-2 mb-md-4 col-md-6">
-										<span class="d-block">Data realizacji zamówienia:</span>
+										<span class="d-block">{{ 'orders.info.deliveryDate' | translate }}</span>
 										<span id="deliveryDate">
 											@if (details.deliveryDate !== null) {
 												{{ details.deliveryDate | zonedTime }}
 											}
 											@if (details.deliveryDate === null) {
-												Brak
+												{{ 'orders.info.noDeliveryDate' | translate }}
 											}
 										</span>
 									</div>
@@ -85,7 +87,7 @@
 
 								@if (details) {
 									<div class="mb-2 mb-md-4 col-md-6">
-										<span class="d-block">Całkowity koszt zamówienia:</span>
+										<span class="d-block">{{ 'orders.info.price' | translate }}</span>
 										<span id="price">
 											{{ details.price | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}
 										</span>
@@ -94,10 +96,16 @@
 
 								@if (details) {
 									<div class="mb-2 mb-md-4 col-md-6">
-										<span class="d-block">Lokal zamówienia:</span>
+										<span class="d-block">{{ 'orders.info.restaurant.label' | translate }}</span>
 										<span id="restaurant">
-											{{ details.restaurantInfo.city }}, ul.
-											{{ details.restaurantInfo.street }}
+											{{
+												'orders.info.restaurant.value'
+													| translate
+														: {
+																city: details.restaurantInfo.city,
+																street: details.restaurantInfo.street,
+														  }
+											}}
 										</span>
 									</div>
 								}
@@ -114,24 +122,26 @@
 						<div class="form-group">
 							<div class="d-grid">
 								@if (!readOnly) {
-									<button type="submit" class="btn btn-outline-grey" [disabled]="busy">Zapisz</button>
+									<button type="submit" class="btn btn-outline-grey" [disabled]="busy">
+										{{ 'orders.info.submit' | translate }}
+									</button>
 								}
 							</div>
 						</div>
 
 						@if (orderSaved) {
 							<div class="d-block alert-success mt-2">
-								<div class="d-grid text-center fs-xl">Zamówienie zostało zapisane</div>
+								<div class="d-grid text-center fs-xl">{{ 'orders.info.saved' | translate }}</div>
 							</div>
 						}
 
 						@for (error of onlineOrderForm().errors(); track error.message) {
-							<div class="invalid-feedback d-block text-center">{{ error.message }}</div>
+							<div class="invalid-feedback d-block text-center">{{ error | messageText }}</div>
 						}
 						@if (onlineOrderForm().touched() && onlineOrderForm().invalid()) {
 							<div class="invalid-feedback d-block">
 								<div class="d-flex justify-content-center align-items-center">
-									Formularz zawiera błędy
+									{{ 'orders.info.hasErrors' | translate }}
 								</div>
 							</div>
 						}
@@ -141,13 +151,13 @@
 				@if (!isOnline) {
 					<form [formRoot]="restaurantOrderForm">
 						<hr class="mt-0 mb-2 mb-md-4" />
-						<h5>Detale zamówienia</h5>
+						<h5>{{ 'orders.info.details' | translate }}</h5>
 
 						<div class="row m-0">
 							@if (!isNew) {
 								@if (details) {
 									<div class="mb-2 mb-md-4 col-md-6">
-										<span class="d-block">Data zamówienia:</span>
+										<span class="d-block">{{ 'orders.info.orderDate' | translate }}</span>
 										<span id="restaurantOrderDate">
 											{{ details.orderDate | zonedTime }}
 										</span>
@@ -155,20 +165,20 @@
 								}
 
 								<div class="mb-2 mb-md-4 col-md-6">
-									<span class="d-block">Data realizacji zamówienia:</span>
+									<span class="d-block">{{ 'orders.info.deliveryDate' | translate }}</span>
 									<span id="restaurantDeliveryDate">
 										@if (details && details.deliveryDate !== null) {
 											{{ details.deliveryDate | zonedTime }}
 										}
 										@if (details && details.deliveryDate === null) {
-											Brak
+											{{ 'orders.info.noDeliveryDate' | translate }}
 										}
 									</span>
 								</div>
 
 								@if (details) {
 									<div class="mb-2 mb-md-4 col-md-6">
-										<span class="d-block">Całkowity koszt zamówienia:</span>
+										<span class="d-block">{{ 'orders.info.price' | translate }}</span>
 										<span id="restaurantPrice">
 											{{ details.price | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}
 										</span>
@@ -177,26 +187,36 @@
 
 								@if (details) {
 									<div class="mb-2 mb-md-4 col-md-6">
-										<span class="d-block">Lokal zamówienia:</span>
+										<span class="d-block">{{ 'orders.info.restaurant.label' | translate }}</span>
 										<span id="_restaurant">
-											{{ details.restaurantInfo.city }}, ul.
-											{{ details.restaurantInfo.street }}
+											{{
+												'orders.info.restaurant.value'
+													| translate
+														: {
+																city: details.restaurantInfo.city,
+																street: details.restaurantInfo.street,
+														  }
+											}}
 										</span>
 									</div>
 								}
 							}
 
 							<div class="form-group mb-2 mb-md-4 col-md-6">
-								<label for="tableSelect">Numer stolika:</label>
+								<label for="tableSelect">{{ 'orders.info.table.label' | translate }}</label>
 								<select
 									class="form-select"
 									id="tableSelect"
 									[formField]="restaurantOrderForm.tableId"
 									[class.is-invalid]="table.touched() && table.invalid()"
 								>
-									<option disabled hidden [ngValue]="null">Wybierz numer stolika</option>
+									<option disabled hidden [ngValue]="null">
+										{{ 'orders.info.table.choose' | translate }}
+									</option>
 									@for (tableId of tables; track tableId) {
-										<option [ngValue]="tableId">Stolik nr {{ tableId }}</option>
+										<option [ngValue]="tableId">
+											{{ 'orders.info.table.option' | translate: { id: tableId } }}
+										</option>
 									}
 								</select>
 								<app-field-errors [state]="table" />
@@ -213,24 +233,26 @@
 						<div class="form-group">
 							<div class="d-grid">
 								@if (!readOnly) {
-									<button type="submit" class="btn btn-outline-grey" [disabled]="busy">Zapisz</button>
+									<button type="submit" class="btn btn-outline-grey" [disabled]="busy">
+										{{ 'orders.info.submit' | translate }}
+									</button>
 								}
 							</div>
 						</div>
 
 						@if (orderSaved) {
 							<div class="d-block alert-success mt-2">
-								<div class="d-grid text-center fs-xl">Zamówienie zostało zapisane</div>
+								<div class="d-grid text-center fs-xl">{{ 'orders.info.saved' | translate }}</div>
 							</div>
 						}
 
 						@for (error of restaurantOrderForm().errors(); track error.message) {
-							<div class="invalid-feedback d-block text-center">{{ error.message }}</div>
+							<div class="invalid-feedback d-block text-center">{{ error | messageText }}</div>
 						}
 						@if (restaurantOrderForm().touched() && restaurantOrderForm().invalid()) {
 							<div class="invalid-feedback d-block">
 								<div class="d-flex justify-content-center align-items-center">
-									Formularz zawiera błędy
+									{{ 'orders.info.hasErrors' | translate }}
 								</div>
 							</div>
 						}

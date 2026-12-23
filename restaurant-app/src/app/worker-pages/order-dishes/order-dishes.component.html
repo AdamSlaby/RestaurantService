@@ -3,18 +3,18 @@
 @let list = orders()();
 
 <hr class="mt-0 mb-2 mb-md-4" />
-<h5>Zamówienie</h5>
+<h5>{{ 'orders.dishes.title' | translate }}</h5>
 
 <div class="row m-0">
 	<table class="table table-striped table-hover text-center overflow-auto">
 		<thead>
 			<tr>
-				<th scope="col">ID</th>
-				<th scope="col">Nazwa</th>
-				<th scope="col">Ilość</th>
-				<th scope="col">Cena</th>
+				<th scope="col">{{ 'orders.dishes.table.id' | translate }}</th>
+				<th scope="col">{{ 'orders.dishes.table.name' | translate }}</th>
+				<th scope="col">{{ 'orders.dishes.table.amount' | translate }}</th>
+				<th scope="col">{{ 'orders.dishes.table.price' | translate }}</th>
 				@if (removable()) {
-					<th scope="col">Opcje</th>
+					<th scope="col">{{ 'orders.dishes.table.options' | translate }}</th>
 				}
 			</tr>
 		</thead>
@@ -35,8 +35,8 @@
 								type="button"
 								class="icon-button icon-button-row text-danger"
 								placement="top"
-								ngbTooltip="Usuń"
-								[attr.aria-label]="'Usuń: ' + order.name"
+								[ngbTooltip]="'orders.dishes.remove' | translate"
+								[attr.aria-label]="'orders.dishes.removeLabel' | translate: { name: order.name }"
 								(click)="removeDish(i)"
 							>
 								<fa-icon [icon]="faXmark" />
@@ -54,7 +54,7 @@
 			<div class="input-group">
 				<input
 					type="text"
-					placeholder="Wpisz nazwę posiłku"
+					[placeholder]="'orders.dishes.dish.placeholder' | translate"
 					[value]="selectedDishId"
 					(input)="selectedDishId = textOf($event)"
 					[class.is-invalid]="dishError !== null"
@@ -70,7 +70,7 @@
 				</datalist>
 				<input
 					type="number"
-					placeholder="Wpisz ilość"
+					[placeholder]="'orders.dishes.amount.placeholder' | translate"
 					[value]="selectedDishAmount"
 					(input)="selectedDishAmount = numberOf($event)"
 					[class.is-invalid]="dishError !== null"
@@ -81,7 +81,9 @@
 						{{ dishError }}
 					</div>
 				}
-				<button (click)="addDish()" class="btn btn-outline-grey" type="button">Dodaj</button>
+				<button (click)="addDish()" class="btn btn-outline-grey" type="button">
+					{{ 'orders.dishes.add' | translate }}
+				</button>
 			</div>
 		</div>
 	}

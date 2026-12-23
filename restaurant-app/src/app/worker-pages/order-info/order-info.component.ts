@@ -5,11 +5,13 @@ import { apply, disabled, email, form, FormField, FormRoot, min, required, valid
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCartShopping, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
 import { addressSchema } from '../../forms/address-schema';
 import { requiredMatching } from '../../forms/rules';
 import { serverErrors } from '../../forms/server-errors';
+import { MessageTextPipe } from '../../i18n/message-text.pipe';
 import { OnlineOrderInfo } from '../../model/order/online-order-info';
 import { OrderInfo } from '../../model/order/order-info';
 import { PAYMENT_METHOD_LABELS, PaymentMethod } from '../../model/payment-method';
@@ -35,8 +37,8 @@ const EMPTY_ONLINE_ORDER: OnlineOrderDraft = {
 /** A new restaurant order: no table, no dishes. */
 const EMPTY_RESTAURANT_ORDER: RestaurantOrderDraft = { orders: [], tableId: null };
 
-const NO_DISHES = 'Lista zamówionych potraw nie może być pusta';
-const NO_TABLE = 'Numer stolika jest wymagany';
+const NO_DISHES = 'orders.dishes.required';
+const NO_TABLE = 'orders.info.table.required';
 
 /** The online order loaded from the backend, as the form holds it. */
 function onlineDraftOf(order: OnlineOrderInfo): OnlineOrderDraft {
@@ -62,6 +64,8 @@ function notEmpty(rows: OrderInfo[]): { kind: string; message: string } | undefi
 	templateUrl: './order-info.component.html',
 	providers: [OrderInfoStore],
 	imports: [
+		MessageTextPipe,
+		TranslatePipe,
 		FieldErrorsComponent,
 		FaIconComponent,
 		FormRoot,
@@ -90,20 +94,20 @@ export class OrderInfoComponent {
 		(path) => {
 			disabled(path, { when: () => this.store.completed() });
 			requiredMatching(path.name, RegexPattern.NAME, {
-				required: 'Imię jest wymagane',
-				invalid: 'Imię jest nieprawidłowe',
-				tooLong: { max: 32, message: 'Imię jest za długie. Może mieć maksymalnie 32 znaki' },
+				required: 'orders.customer.name.required',
+				invalid: 'orders.customer.name.invalid',
+				tooLong: { max: 32, message: 'orders.customer.name.tooLong' },
 			});
 			requiredMatching(path.surname, RegexPattern.SURNAME, {
-				required: 'Nazwisko jest wymagane',
-				invalid: 'Nazwisko jest nieprawidłowe',
-				tooLong: { max: 32, message: 'Nazwisko jest za długie. Może mieć maksymalnie 32 znaki' },
+				required: 'orders.customer.surname.required',
+				invalid: 'orders.customer.surname.invalid',
+				tooLong: { max: 32, message: 'orders.customer.surname.tooLong' },
 			});
-			required(path.email, { message: 'Email jest wymagany' });
-			email(path.email, { message: 'Email jest nieprawidłowy' });
+			required(path.email, { message: 'orders.customer.emailField.required' });
+			email(path.email, { message: 'orders.customer.emailField.invalid' });
 			requiredMatching(path.phoneNr, RegexPattern.PHONE, {
-				required: 'Numer telefonu jest wymagany',
-				invalid: 'Numer telefonu jest nieprawidłowy',
+				required: 'orders.customer.phoneNumber.required',
+				invalid: 'orders.customer.phoneNumber.invalid',
 			});
 			apply(path.address, addressSchema);
 			validate(path.orders, ({ value }) => notEmpty(value()));

@@ -1035,5 +1035,142 @@
         "options": "Opcje"
       }
     }
+  },
+  "orders": {
+    "page": {
+      "showDetailsLabel": "Zobacz detale zamówienia {{ id }}",
+      "editLabel": "Edytuj zamówienie {{ id }}",
+      "options": "Opcje",
+      "table": {
+        "orderDate": "Data zamówienia",
+        "completed": "Zrealizowane",
+        "id": "ID",
+        "type": "Typ",
+        "price": "Cena",
+        "options": "Opcje"
+      },
+      "filters": {
+        "orderId": "Identyfikator zamówienia",
+        "date": "Data złożenia zamówienia",
+        "type": "Typ zamówienia",
+        "state": "Stan realizacji",
+        "dateCalendar": "Wybierz datę złożenia zamówienia",
+        "online": "Online",
+        "restaurant": "Na miejscu",
+        "chooseState": "Wybierz zamówienia ze względu na ich stan realizacji",
+        "completed": "Zrealizowane",
+        "active": "Aktywne",
+        "search": "Szukaj",
+        "reset": "Reset"
+      },
+      "showDetails": "Zobacz detale",
+      "edit": "Edytuj",
+      "filtering": "Filtrowanie",
+      "addOnline": "Dodaj nowe zamówienie online",
+      "addRestaurant": "Dodaj nowe zamówienie na miejscu",
+      "chooseRestaurant": "Wybierz restaurację z listy u góry, aby dodać zamówienie.",
+      "listTitle": "Lista dokonanych zamówień"
+    },
+    "info": {
+      "details": "Detale zamówienia",
+      "restaurant": {
+        "value": "{{ city }}, ul. {{ street }}",
+        "label": "Lokal zamówienia:"
+      },
+      "paid": "Zapłacone",
+      "unpaid": "Niezapłacone",
+      "table": {
+        "option": "Stolik nr {{ id }}",
+        "label": "Numer stolika:",
+        "choose": "Wybierz numer stolika",
+        "required": "Numer stolika jest wymagany"
+      },
+      "close": "Zamknij detale zamówienia",
+      "title": "Detale zamówienia",
+      "payment": "Płatność",
+      "paymentMethod": "Metoda płatności:",
+      "paymentState": "Stan realizacji płatności:",
+      "orderDate": "Data zamówienia:",
+      "deliveryDate": "Data realizacji zamówienia:",
+      "noDeliveryDate": "Brak",
+      "price": "Całkowity koszt zamówienia:",
+      "submit": "Zapisz",
+      "saved": "Zamówienie zostało zapisane",
+      "hasErrors": "Formularz zawiera błędy"
+    },
+    "dishes": {
+      "required": "Lista zamówionych potraw nie może być pusta",
+      "removeLabel": "Usuń: {{ name }}",
+      "dish": {
+        "placeholder": "Wpisz nazwę posiłku"
+      },
+      "amount": {
+        "placeholder": "Wpisz ilość"
+      },
+      "remove": "Usuń",
+      "title": "Zamówienie",
+      "table": {
+        "id": "ID",
+        "name": "Nazwa",
+        "amount": "Ilość",
+        "price": "Cena",
+        "options": "Opcje"
+      },
+      "add": "Dodaj"
+    },
+    "customer": {
+      "name": {
+        "required": "Imię jest wymagane",
+        "invalid": "Imię jest nieprawidłowe",
+        "tooLong": "Imię jest za długie. Może mieć maksymalnie 32 znaki",
+        "placeholder": "Podaj imię",
+        "label": "Imię"
+      },
+      "surname": {
+        "required": "Nazwisko jest wymagane",
+        "invalid": "Nazwisko jest nieprawidłowe",
+        "tooLong": "Nazwisko jest za długie. Może mieć maksymalnie 32 znaki",
+        "placeholder": "Podaj nazwisko",
+        "label": "Nazwisko"
+      },
+      "emailField": {
+        "required": "Email jest wymagany",
+        "invalid": "Email jest nieprawidłowy",
+        "placeholder": "Podaj email",
+        "label": "E-mail"
+      },
+      "phoneNumber": {
+        "required": "Numer telefonu jest wymagany",
+        "invalid": "Numer telefonu jest nieprawidłowy",
+        "placeholder": "Podaj numer telefonu",
+        "label": "Numer telefonu"
+      },
+      "street": {
+        "placeholder": "Podaj ulicę",
+        "label": "Ulica:"
+      },
+      "houseNr": {
+        "placeholder": "Podaj numer domu",
+        "label": "Numer domu:"
+      },
+      "flatNr": {
+        "placeholder": "Podaj numer mieszkania",
+        "label": "Numer mieszkania:"
+      },
+      "postcode": {
+        "placeholder": "Podaj kod pocztowy",
+        "label": "Kod pocztowy:"
+      },
+      "floor": {
+        "placeholder": "Podaj numer piętra",
+        "label": "Piętro (opcjonalne):"
+      },
+      "title": "Dane klienta",
+      "address": "Adres dostawy",
+      "city": {
+        "label": "Miasto:",
+        "choose": "Wybierz miasto"
+      }
+    }
   }
 }

@@ -1,6 +1,8 @@
 import { Component, input } from '@angular/core';
 import { FieldTree, FormField } from '@angular/forms/signals';
 
+import { TranslatePipe } from '@ngx-translate/core';
+
 import { FieldErrorsComponent } from '../../shared/field-errors/field-errors.component';
 import { OnlineOrderDraft } from '../order-info/order-info.store';
 
@@ -9,7 +11,7 @@ import { OnlineOrderDraft } from '../order-info/order-info.store';
 	selector: 'app-order-customer',
 	templateUrl: './order-customer.component.html',
 	styleUrls: ['./order-customer.component.scss'],
-	imports: [FieldErrorsComponent, FormField],
+	imports: [TranslatePipe, FieldErrorsComponent, FormField],
 })
 export class OrderCustomerComponent {
 	public readonly order = input.required<FieldTree<OnlineOrderDraft>>();
