@@ -327,5 +327,28 @@
       "submit": "Zaloguj się",
       "invalidCredentials": "Hasło lub nazwa użytkownika są nieprawidłowe"
     }
+  },
+  "workerNav": {
+    "page": {
+      "links": {
+        "dashboard": "Panel główny",
+        "restaurant": "Restauracja",
+        "orders": "Zamówienia",
+        "reservations": "Rezerwacje",
+        "employees": "Pracownicy",
+        "invoices": "Faktury",
+        "supply": "Zaopatrzenie",
+        "news": "Aktualności",
+        "menu": "Menu",
+        "statistics": "Statystyki"
+      },
+      "account": "Konto: {{ name }}",
+      "logout": "Wyloguj się",
+      "showMenu": "Pokaż menu",
+      "hideMenu": "Ukryj menu",
+      "restaurant": "Restauracja",
+      "restaurantOption": "{{ city }}, ul. {{ street }}",
+      "allRestaurants": "Wszystkie"
+    }
   }
 }

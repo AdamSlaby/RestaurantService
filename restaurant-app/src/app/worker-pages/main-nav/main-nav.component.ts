@@ -26,6 +26,7 @@ import {
 	NgbDropdownButtonItem,
 	NgbDropdownItem,
 } from '@ng-bootstrap/ng-bootstrap';
+import { TranslatePipe } from '@ngx-translate/core';
 import { map } from 'rxjs';
 
 import { textOf } from '../../forms/filters';
@@ -54,6 +55,7 @@ const HEADERS: Record<string, string> = {
 	providers: [MainNavStore],
 	host: { '(window:resize)': 'collapseMenu()' },
 	imports: [
+		TranslatePipe,
 		RouterLink,
 		RouterLinkActive,
 		FaIconComponent,

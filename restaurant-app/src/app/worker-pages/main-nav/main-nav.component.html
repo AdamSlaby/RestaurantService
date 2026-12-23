@@ -7,134 +7,154 @@
 		<div class="side-nav px-0">
 			<nav class="side-nav-panel d-flex flex-column flex-shrink-0 text-white bg-grey h-100">
 				<a class="d-flex justify-content-center align-items-center" routerLink="/admin/dashboard">
-					<img class="logo-wide img-fluid" src="assets/restaurantIcon.jpg" alt="Panel główny" />
-					<img class="logo-narrow img-fluid" src="assets/icon.jpg" alt="Panel główny" />
+					<img
+						class="logo-wide img-fluid"
+						src="assets/restaurantIcon.jpg"
+						[alt]="'workerNav.page.links.dashboard' | translate"
+					/>
+					<img
+						class="logo-narrow img-fluid"
+						src="assets/icon.jpg"
+						[alt]="'workerNav.page.links.dashboard' | translate"
+					/>
 				</a>
 				<hr />
 				<ul class="menu-list nav nav-pills flex-column mb-auto active">
 					<li class="nav-item">
 						<a
-							aria-label="Panel główny"
+							[attr.aria-label]="'workerNav.page.links.dashboard' | translate"
 							class="menu-link nav-link"
 							routerLink="/admin/dashboard"
 							routerLinkActive="active"
 						>
 							<fa-icon class="menu-icon me-1" [icon]="faHouseChimney" />
-							<span class="label text-uppercase">Panel główny</span>
+							<span class="label text-uppercase">{{ 'workerNav.page.links.dashboard' | translate }}</span>
 						</a>
 					</li>
 					@if (isAdmin) {
 						<li class="nav-item">
 							<a
-								aria-label="Restauracja"
+								[attr.aria-label]="'workerNav.page.links.restaurant' | translate"
 								class="menu-link nav-link"
 								routerLink="/admin/restaurant"
 								routerLinkActive="active"
 							>
 								<fa-icon class="menu-icon me-1" [icon]="faInfo" />
-								<span class="label text-uppercase">Restauracja</span>
+								<span class="label text-uppercase">{{
+									'workerNav.page.links.restaurant' | translate
+								}}</span>
 							</a>
 						</li>
 					}
 					<li class="nav-item">
 						<a
-							aria-label="Zamówienia"
+							[attr.aria-label]="'workerNav.page.links.orders' | translate"
 							class="menu-link nav-link"
 							routerLink="/admin/orders"
 							routerLinkActive="active"
 						>
 							<fa-icon class="menu-icon me-1" [icon]="faCartShopping" />
-							<span class="label text-uppercase">Zamówienia</span>
+							<span class="label text-uppercase">{{ 'workerNav.page.links.orders' | translate }}</span>
 						</a>
 					</li>
 					@if (isNotWaiter) {
 						<li class="nav-item">
 							<a
-								aria-label="Rezerwacje"
+								[attr.aria-label]="'workerNav.page.links.reservations' | translate"
 								class="menu-link nav-link"
 								routerLink="/admin/reservations"
 								routerLinkActive="active"
 							>
 								<fa-icon class="menu-icon me-1" [icon]="faCalendarDays" />
-								<span class="label text-uppercase">Rezerwacje</span>
+								<span class="label text-uppercase">{{
+									'workerNav.page.links.reservations' | translate
+								}}</span>
 							</a>
 						</li>
 					}
 					@if (isNotWaiter) {
 						<li class="nav-item">
 							<a
-								aria-label="Pracownicy"
+								[attr.aria-label]="'workerNav.page.links.employees' | translate"
 								class="menu-link nav-link"
 								routerLink="/admin/employees"
 								routerLinkActive="active"
 							>
 								<fa-icon class="menu-icon me-1" [icon]="faPeopleGroup" />
-								<span class="label text-uppercase">Pracownicy</span>
+								<span class="label text-uppercase">{{
+									'workerNav.page.links.employees' | translate
+								}}</span>
 							</a>
 						</li>
 					}
 					@if (isNotWaiter) {
 						<li class="nav-item">
 							<a
-								aria-label="Faktury"
+								[attr.aria-label]="'workerNav.page.links.invoices' | translate"
 								class="menu-link nav-link"
 								routerLink="/admin/invoices"
 								routerLinkActive="active"
 							>
 								<fa-icon class="menu-icon me-1" [icon]="faFileInvoice" />
-								<span class="label text-uppercase">Faktury</span>
+								<span class="label text-uppercase">{{
+									'workerNav.page.links.invoices' | translate
+								}}</span>
 							</a>
 						</li>
 					}
 					@if (isNotWaiter) {
 						<li class="nav-item">
 							<a
-								aria-label="Zaopatrzenie"
+								[attr.aria-label]="'workerNav.page.links.supply' | translate"
 								class="menu-link nav-link"
 								routerLink="/admin/supply"
 								routerLinkActive="active"
 							>
 								<fa-icon class="menu-icon me-1" [icon]="faBoxesStacked" />
-								<span class="label text-uppercase">Zaopatrzenie</span>
+								<span class="label text-uppercase">{{
+									'workerNav.page.links.supply' | translate
+								}}</span>
 							</a>
 						</li>
 					}
 					@if (isAdmin) {
 						<li class="nav-item">
 							<a
-								aria-label="Aktualności"
+								[attr.aria-label]="'workerNav.page.links.news' | translate"
 								class="menu-link nav-link"
 								routerLink="/admin/news"
 								routerLinkActive="active"
 							>
 								<fa-icon class="menu-icon me-1" [icon]="faNewspaper" />
-								<span class="label text-uppercase">Aktualności</span>
+								<span class="label text-uppercase">{{ 'workerNav.page.links.news' | translate }}</span>
 							</a>
 						</li>
 					}
 					@if (isAdmin) {
 						<li class="nav-item">
 							<a
-								aria-label="Menu"
+								[attr.aria-label]="'workerNav.page.links.menu' | translate"
 								class="menu-link nav-link"
 								routerLink="/admin/menu"
 								routerLinkActive="active"
 							>
 								<fa-icon class="menu-icon me-1" [icon]="faUtensils" />
-								<span class="label text-uppercase">Menu</span>
+								<span class="label text-uppercase">{{ 'workerNav.page.links.menu' | translate }}</span>
 							</a>
 						</li>
 					}
 					@if (isNotWaiter) {
 						<li class="nav-item">
 							<a
-								aria-label="Statystyki"
+								[attr.aria-label]="'workerNav.page.links.statistics' | translate"
 								class="menu-link nav-link"
 								routerLink="/admin/statistics"
 								routerLinkActive="active"
 							>
 								<fa-icon class="menu-icon me-1" [icon]="faChartLine" />
-								<span class="label text-uppercase">Statystyki</span>
+								<span class="label text-uppercase">{{
+									'workerNav.page.links.statistics' | translate
+								}}</span>
 							</a>
 						</li>
 					}
@@ -147,7 +167,7 @@
 							class="user-toggle text-white"
 							id="userDropdown"
 							ngbDropdownToggle
-							[attr.aria-label]="'Konto: ' + fullName"
+							[attr.aria-label]="'workerNav.page.account' | translate: { name: fullName }"
 						>
 							<fa-icon class="me-2" [icon]="faUser" />
 							<span class="label">{{ fullName }}</span>
@@ -155,7 +175,7 @@
 						<div class="text-start w-auto" ngbDropdownMenu aria-labelledby="userDropdown">
 							<button (click)="logout()" ngbDropdownItem>
 								<fa-icon class="me-1" [icon]="faArrowRightFromBracket" />
-								<span>Wyloguj się</span>
+								<span>{{ 'workerNav.page.logout' | translate }}</span>
 							</button>
 						</div>
 					</div>
@@ -170,7 +190,9 @@
 							type="button"
 							class="menu-toggle ps-3 me-2"
 							(click)="showMenu()"
-							[attr.aria-label]="isNavCollapsed() ? 'Pokaż menu' : 'Ukryj menu'"
+							[attr.aria-label]="
+								(isNavCollapsed() ? 'workerNav.page.showMenu' : 'workerNav.page.hideMenu') | translate
+							"
 							[attr.aria-expanded]="!isNavCollapsed()"
 						>
 							<fa-icon [icon]="isNavCollapsed() ? faBars : faXmark" />
@@ -182,7 +204,7 @@
 						<div class="pe-4">
 							<select
 								class="form-select"
-								aria-label="Restauracja"
+								[attr.aria-label]="'workerNav.page.restaurant' | translate"
 								(change)="changeRestaurant(textOf($event) || null)"
 							>
 								@for (restaurant of restaurants; track restaurant.restaurantId) {
@@ -190,10 +212,15 @@
 										[value]="restaurant.restaurantId.toString()"
 										[selected]="session.chosenRestaurant() === restaurant.restaurantId.toString()"
 									>
-										{{ restaurant.city }}, ul. {{ restaurant.street }}
+										{{
+											'workerNav.page.restaurantOption'
+												| translate: { city: restaurant.city, street: restaurant.street }
+										}}
 									</option>
 								}
-								<option value="" [selected]="session.chosenRestaurant() === null">Wszystkie</option>
+								<option value="" [selected]="session.chosenRestaurant() === null">
+									{{ 'workerNav.page.allRestaurants' | translate }}
+								</option>
 							</select>
 						</div>
 					}
