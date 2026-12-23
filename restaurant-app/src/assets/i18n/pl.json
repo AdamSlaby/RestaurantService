@@ -568,5 +568,61 @@
       "saved": "Dane zostały zaktualizowane",
       "hasErrors": "Formularz zawiera błędy"
     }
+  },
+  "newsEditor": {
+    "page": {
+      "filters": {
+        "newsId": "Identyfikator wiadomości",
+        "employeeId": "Identyfikator pracownika",
+        "title": "Tytuł wiadomości",
+        "date": "Data publikacji wiadomości",
+        "dateCalendar": "Wybierz datę publikacji",
+        "search": "Szukaj",
+        "reset": "Reset"
+      },
+      "showDetails": "Zobacz pełne informacje",
+      "edit": "Edytuj",
+      "remove": "Usuń",
+      "filtering": "Filtrowanie",
+      "addNew": "Stwórz nową wiadomość",
+      "listTitle": "Lista opublikowanych wiadomości",
+      "table": {
+        "id": "ID",
+        "employeeId": "ID pracownika",
+        "title": "Tytuł",
+        "date": "Data publikacji",
+        "options": "Opcje"
+      },
+      "options": "Opcje",
+      "showDetailsLabel": "Zobacz pełne informacje: {{ title }}",
+      "editLabel": "Edytuj: {{ title }}",
+      "removeLabel": "Usuń: {{ title }}"
+    },
+    "form": {
+      "titleField": {
+        "placeholder": "Wpisz tytuł wiadomości",
+        "label": "Tytuł",
+        "required": "Tytuł jest wymagany",
+        "tooLong": "Wpisany tytuł jest za długi. Może mieć maksymalnie 200 znaków."
+      },
+      "content": {
+        "placeholder": "Wpisz treść wiadomości",
+        "label": "Treść wiadomości",
+        "required": "Treść wiadomości jest wymagana",
+        "tooLong": "Wpisana treść wiadomości jest za długa. Może mieć maksymalnie 2500 znaków."
+      },
+      "image": {
+        "current": "Aktualne zdjęcie wiadomości",
+        "previewAlt": "Podgląd wybranego zdjęcia",
+        "label": "Zdjęcie wiadomości",
+        "preview": "Podgląd"
+      },
+      "close": "Zamknij detale wiadomości",
+      "title": "Detale wiadomości",
+      "submit": "Zapisz",
+      "saved": "Dane zostały zaktualizowane",
+      "hasErrors": "Formularz zawiera błędy",
+      "author": "Twórca: {{ name }}"
+    }
   }
 }

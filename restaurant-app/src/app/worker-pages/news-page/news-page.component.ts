@@ -12,6 +12,7 @@ import {
 	NgbPagination,
 	NgbTooltip,
 } from '@ng-bootstrap/ng-bootstrap';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { NgbDateToDateAdapter } from 'src/app/adapter/datepicker-date-adapter';
 
@@ -40,6 +41,7 @@ const NO_FILTERS: NewsFilterDraft = { newsId: '', employeeId: '', title: '', dat
 	templateUrl: './news-page.component.html',
 	providers: [{ provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }, NewsPageStore],
 	imports: [
+		TranslatePipe,
 		ConfirmDialogComponent,
 		CalendarToggleComponent,
 		FormField,
