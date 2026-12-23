@@ -3,14 +3,6 @@
 Angular frontend of RestaurantService. The Spring backend in `../restaurantservice`
 is read-only reference for work in this folder.
 
-## Migration in progress
-
-The app is being migrated from Angular 13 to 22 step by step.
-At the start of every session read `MIGRATION_PLAN.md` (the plan and the working
-agreement in its section 1) and `MIGRATION_PROGRESS.md` (what is done, decided and
-found), run `git log --oneline -15` and `git status`, and continue from the first step
-not marked done. One step at a time; stop after each step for the owner's review.
-
 ## State
 
 For any work on state (a page's loading, filters, sorting, paging, saving or removing,
