@@ -103,3 +103,14 @@ The services run in UTC and decide "today" in the business zone (`app.time.zone`
 ```
 
 The tests need Docker but no other infrastructure and no `.env`: the database tests of each service run against PostgreSQL in Testcontainers with the service's migrations, one container per module, and every table except the seeded ones and Flyway's history is emptied before each test.
+
+## Container images
+
+Every service has the same `Dockerfile`: it takes the jar Maven built in the module's `target/`, unpacks it into Spring Boot's layers (dependencies first, our own code last, so a code change rebuilds only the last layer) and runs it on `eclipse-temurin:25-jre` in UTC as the unprivileged user `1000:1000`. Build the jars first, then an image per service, for example:
+
+```
+./mvnw -B clean package -DskipTests
+docker buildx build --platform linux/arm64 -t restaurant/news-service:0.0.1 news-service
+```
+
+The unpacking runs on the build machine's own platform, so images for `linux/arm64` (the Oracle Cloud target) build on an x86 machine without emulation. Both platforms in one image (`--platform linux/amd64,linux/arm64`) build and stay local with Docker's containerd image store; to publish them, add `--push` and a registry tag. The heap is limited to 75 % of the container's memory through `JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=75.0`; set a memory limit per container and override the variable where needed. The services that store images (`news-service`, `menu-service`) need a volume for `IMAGES_PATH` that the user `1000` can write.
