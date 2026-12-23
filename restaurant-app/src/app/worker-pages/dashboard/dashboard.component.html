@@ -177,7 +177,7 @@
 									<td>{{ info.amount }}</td>
 									@if (i === 0) {
 										<td class="align-middle" [rowSpan]="dish.dishesInfo.length">
-											{{ orderTypeLabels[dish.orderType] }}
+											{{ orderTypeLabels[dish.orderType] | translate }}
 										</td>
 									}
 									@if (i === 0) {

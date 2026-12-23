@@ -30,6 +30,38 @@
         "required": "Kod pocztowy jest wymagany",
         "invalid": "Kod pocztowy jest nieprawidłowy"
       }
+    },
+    "orderType": {
+      "online": "Online",
+      "restaurant": "W restauracji",
+      "all": "Wszystkie"
+    },
+    "paymentMethod": {
+      "cash": "Gotówka",
+      "card": "Karta",
+      "paypal": "PayPal",
+      "payu": "PayU"
+    },
+    "periodType": {
+      "day": "Dzień",
+      "month": "Miesiąc",
+      "year": "Rok"
+    },
+    "chartType": {
+      "pie": "Wykres kołowy",
+      "verticalBar": "Wykres kolumnowy",
+      "area": "Wykres liniowy",
+      "groupedVerticalBar": "Wykres kolumnowy grupowy"
+    },
+    "chartName": {
+      "compareOrdersAmount": "Liczba zamówień online w stosunku do liczby zamówień na miejscu",
+      "compareOrdersIncome": "Przychód z zamówień online w stosunku do liczby zamówień na miejscu",
+      "ordersByPaymentMethod": "Liczba zamówień z użyciem różnych metod płatności",
+      "ordersByHour": "Liczba zamówień w zależności od godziny",
+      "soldDishAmount": "Liczba sprzedanych poszczególnych potraw",
+      "soldDishIncome": "Zarobek ze sprzedanych poszczególnych potraw",
+      "averageCompletionTime": "Średni czas realizacji zamówienia w zależności od ilości dań",
+      "ordersByDishCount": "Liczba zamówień pod względem liczby potraw w zamówieniu"
     }
   },
   "contact": {
@@ -372,7 +404,8 @@
       "period": "Okres:",
       "chartType": "Typ wykresu",
       "orderType": "Typ zamówienia",
-      "generate": "Generuj wykres"
+      "generate": "Generuj wykres",
+      "figure": "{{ type }}: {{ name }}"
     }
   },
   "dashboard": {

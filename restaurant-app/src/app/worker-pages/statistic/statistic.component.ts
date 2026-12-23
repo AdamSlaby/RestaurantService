@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnDestroy, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { form, FormField } from '@angular/forms/signals';
 
@@ -8,6 +8,7 @@ import { LegendPosition, BarChartModule, LineChartModule, PieChartModule } from 
 
 import { NgbDateToStringAdapter } from '../../adapter/datepicker-string-adapter';
 import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
+import { translatedText } from '../../i18n/translated-text';
 import { ChartGenerateDataOptions } from '../../model/chart/chart-generate-data-options';
 import { ChartName } from '../../model/chart/chart-name';
 import { CHART_TYPE_LABELS, ChartType } from '../../model/chart/chart-type';
@@ -61,12 +62,16 @@ export class StatisticComponent implements AfterViewInit, OnDestroy {
 	protected readonly periodTypeLabels = PERIOD_TYPE_LABELS;
 	protected readonly chartTypeLabels = CHART_TYPE_LABELS;
 	protected readonly orderTypeLabels = ORDER_TYPE_LABELS;
-	/** The chart's accessible name: its type and its title. */
-	protected readonly figureLabel = computed(() => {
+	private readonly shownTypeText = translatedText(() => {
 		const type = this.store.shownType();
 
-		return `${type ? CHART_TYPE_LABELS[type] : ''}: ${this.store.chart()?.name ?? ''}`;
+		return type ? CHART_TYPE_LABELS[type] : '';
 	});
+	/** The chart's accessible name: its type and its title. */
+	protected readonly figureLabel = translatedText('statistics.chart.figure', () => ({
+		type: this.shownTypeText(),
+		name: this.store.chart()?.name ?? '',
+	}));
 	protected chartType = ChartType;
 	protected position = LegendPosition;
 	private observer?: ResizeObserver;

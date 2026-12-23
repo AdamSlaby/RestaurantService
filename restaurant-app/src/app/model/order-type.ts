@@ -4,9 +4,9 @@ export enum OrderType {
 	ALL = 'ALL',
 }
 
-/** What the app shows for each order type. */
+/** The text key of each order type. */
 export const ORDER_TYPE_LABELS: Record<OrderType, string> = {
-	[OrderType.ONLINE]: 'Online',
-	[OrderType.RESTAURANT]: 'W restauracji',
-	[OrderType.ALL]: 'Wszystkie',
+	[OrderType.ONLINE]: 'shared.orderType.online',
+	[OrderType.RESTAURANT]: 'shared.orderType.restaurant',
+	[OrderType.ALL]: 'shared.orderType.all',
 };

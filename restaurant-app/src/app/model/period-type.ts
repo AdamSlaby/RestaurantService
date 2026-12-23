@@ -4,9 +4,9 @@ export enum PeriodType {
 	YEAR = 'YEAR',
 }
 
-/** What the app shows for each statistics period. */
+/** The text key of each statistics period. */
 export const PERIOD_TYPE_LABELS: Record<PeriodType, string> = {
-	[PeriodType.DAY]: 'Dzień',
-	[PeriodType.MONTH]: 'Miesiąc',
-	[PeriodType.YEAR]: 'Rok',
+	[PeriodType.DAY]: 'shared.periodType.day',
+	[PeriodType.MONTH]: 'shared.periodType.month',
+	[PeriodType.YEAR]: 'shared.periodType.year',
 };

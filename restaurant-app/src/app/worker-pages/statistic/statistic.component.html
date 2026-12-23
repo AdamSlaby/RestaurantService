@@ -15,9 +15,11 @@
 						(change)="periodChanged()"
 						[formField]="options.periodType"
 					>
-						<option [ngValue]="periodType.DAY">{{ periodTypeLabels[periodType.DAY] }}</option>
-						<option [ngValue]="periodType.MONTH">{{ periodTypeLabels[periodType.MONTH] }}</option>
-						<option [ngValue]="periodType.YEAR">{{ periodTypeLabels[periodType.YEAR] }}</option>
+						<option [ngValue]="periodType.DAY">{{ periodTypeLabels[periodType.DAY] | translate }}</option>
+						<option [ngValue]="periodType.MONTH">
+							{{ periodTypeLabels[periodType.MONTH] | translate }}
+						</option>
+						<option [ngValue]="periodType.YEAR">{{ periodTypeLabels[periodType.YEAR] | translate }}</option>
 					</select>
 				</div>
 				@if (errors.has('periodType')) {
@@ -111,7 +113,7 @@
 					<label for="chartType">{{ 'statistics.chart.chartType' | translate }}</label>
 					<select id="chartType" class="form-select" [formField]="options.chartType">
 						@for (type of chartTypes; track type) {
-							<option [ngValue]="type">{{ chartTypeLabels[type] }}</option>
+							<option [ngValue]="type">{{ chartTypeLabels[type] | translate }}</option>
 						}
 					</select>
 				</div>
@@ -129,7 +131,7 @@
 					<label for="orderType">{{ 'statistics.chart.orderType' | translate }}</label>
 					<select id="orderType" class="form-select" [formField]="options.orderType">
 						@for (type of orderTypes; track type) {
-							<option [ngValue]="type">{{ orderTypeLabels[type] }}</option>
+							<option [ngValue]="type">{{ orderTypeLabels[type] | translate }}</option>
 						}
 					</select>
 				</div>

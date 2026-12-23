@@ -5,10 +5,10 @@ export enum ChartType {
 	GROUPED_VERTICAL_BAR_CHART = 'GROUPED_VERTICAL_BAR_CHART',
 }
 
-/** What the app shows for each chart type. */
+/** The text key of each chart type. */
 export const CHART_TYPE_LABELS: Record<ChartType, string> = {
-	[ChartType.PIE_CHART]: 'Wykres kołowy',
-	[ChartType.VERTICAL_BAR_CHART]: 'Wykres kolumnowy',
-	[ChartType.AREA_CHART]: 'Wykres liniowy',
-	[ChartType.GROUPED_VERTICAL_BAR_CHART]: 'Wykres kolumnowy grupowy',
+	[ChartType.PIE_CHART]: 'shared.chartType.pie',
+	[ChartType.VERTICAL_BAR_CHART]: 'shared.chartType.verticalBar',
+	[ChartType.AREA_CHART]: 'shared.chartType.area',
+	[ChartType.GROUPED_VERTICAL_BAR_CHART]: 'shared.chartType.groupedVerticalBar',
 };

@@ -5,10 +5,10 @@ export enum PaymentMethod {
 	PAYU = 'PAYU',
 }
 
-/** What the app shows for each payment method. */
+/** The text key of each payment method. */
 export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
-	[PaymentMethod.CASH]: 'Gotówka',
-	[PaymentMethod.CARD]: 'Karta',
-	[PaymentMethod.PAYPAL]: 'PayPal',
-	[PaymentMethod.PAYU]: 'PayU',
+	[PaymentMethod.CASH]: 'shared.paymentMethod.cash',
+	[PaymentMethod.CARD]: 'shared.paymentMethod.card',
+	[PaymentMethod.PAYPAL]: 'shared.paymentMethod.paypal',
+	[PaymentMethod.PAYU]: 'shared.paymentMethod.payu',
 };
