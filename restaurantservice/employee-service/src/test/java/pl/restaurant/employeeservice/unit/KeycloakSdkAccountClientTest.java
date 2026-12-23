@@ -14,15 +14,19 @@ import org.keycloak.representations.idm.RoleRepresentation;
 import org.keycloak.representations.idm.UserRepresentation;
 import pl.restaurant.employeeservice.business.service.client.keycloak.AccountDetails;
 import pl.restaurant.employeeservice.business.service.client.keycloak.AccountSummary;
+import pl.restaurant.employeeservice.business.service.client.keycloak.KeycloakAccountNotFoundException;
 import pl.restaurant.employeeservice.business.service.client.keycloak.KeycloakAdminPolicy;
 import pl.restaurant.employeeservice.business.service.client.keycloak.KeycloakSdkAccountClient;
 
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 class KeycloakSdkAccountClientTest {
@@ -36,9 +40,7 @@ class KeycloakSdkAccountClientTest {
     KeycloakSdkAccountClientTest() {
         when(keycloak.realm("restaurant")).thenReturn(realm);
         when(realm.users()).thenReturn(users);
-        UserRepresentation found = new UserRepresentation();
-        found.setId("user-uuid");
-        when(users.search("marek-7")).thenReturn(List.of(found));
+        when(users.searchByUsername("marek-7", true)).thenReturn(List.of(account("user-uuid", "marek-7")));
         when(users.get("user-uuid")).thenReturn(user);
         when(user.roles()).thenReturn(roleMappings);
     }
@@ -94,6 +96,34 @@ class KeycloakSdkAccountClientTest {
         when(ownRoles.listAll()).thenReturn(List.of(role("employee-uuid", "manager")));
 
         assertThat(client.account("marek-7")).isEqualTo(new AccountSummary("Marek", "Kowalski", "manager"));
+    }
+
+    @Test
+    void findsTheAccountByItsExactUsernameNotByAPartOfIt() {
+        UserResource otherUser = mock(UserResource.class);
+        when(users.search("marek-7")).thenReturn(List.of(account("other-uuid", "marek-70"), account("user-uuid", "marek-7")));
+        when(users.get("other-uuid")).thenReturn(otherUser);
+
+        client.deleteAccount("marek-7");
+
+        verify(user).remove();
+        verifyNoInteractions(otherUser);
+    }
+
+    @Test
+    void aMissingAccountIsReportedInsteadOfTakingAnother() {
+        when(users.searchByUsername("ola-1", true)).thenReturn(List.of());
+        when(users.search("ola-1")).thenReturn(List.of(account("other-uuid", "ola-12")));
+
+        assertThatThrownBy(() -> client.deleteAccount("ola-1")).isInstanceOf(KeycloakAccountNotFoundException.class);
+        verify(users, never()).get("other-uuid");
+    }
+
+    private static UserRepresentation account(String id, String username) {
+        UserRepresentation account = new UserRepresentation();
+        account.setId(id);
+        account.setUsername(username);
+        return account;
     }
 
     private RoleScopeResource givenClient(String clientId, String uuid) {

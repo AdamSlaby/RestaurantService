@@ -68,8 +68,11 @@ public class KeycloakSdkAccountClient implements KeycloakAccountClient {
     }
 
     private UserResource user(String username) {
-        String userId = realm().users().search(username).get(0).getId();
-        return realm().users().get(userId);
+        List<UserRepresentation> found = realm().users().searchByUsername(username, true);
+        if (found.isEmpty()) {
+            throw new KeycloakAccountNotFoundException();
+        }
+        return realm().users().get(found.get(0).getId());
     }
 
     private ClientRepresentation client(String clientId) {
