@@ -82,13 +82,13 @@
 						<tr>
 							<th scope="col">{{ 'employees.page.table.id' | translate }}</th>
 							<th scope="col" appSortable="surname" (sort)="onSort($event)">
-								{{ 'employees.page.table.surname' | translate }}
+								<span>{{ 'employees.page.table.surname' | translate }}</span>
 							</th>
 							<th scope="col" appSortable="name" (sort)="onSort($event)">
-								{{ 'employees.page.table.name' | translate }}
+								<span>{{ 'employees.page.table.name' | translate }}</span>
 							</th>
 							<th scope="col" appSortable="workstation" (sort)="onSort($event)">
-								{{ 'employees.page.table.workstation' | translate }}
+								<span>{{ 'employees.page.table.workstation' | translate }}</span>
 							</th>
 							<th scope="col">{{ 'employees.page.table.options' | translate }}</th>
 						</tr>

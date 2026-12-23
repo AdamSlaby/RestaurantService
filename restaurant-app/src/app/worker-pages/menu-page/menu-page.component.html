@@ -69,11 +69,11 @@
 						<tr>
 							<th scope="col">{{ 'menuEditor.page.table.id' | translate }}</th>
 							<th scope="col" appSortable="type" (sort)="onSort($event)">
-								{{ 'menuEditor.page.table.type' | translate }}
+								<span>{{ 'menuEditor.page.table.type' | translate }}</span>
 							</th>
 							<th scope="col">{{ 'menuEditor.page.table.name' | translate }}</th>
 							<th scope="col" appSortable="price" (sort)="onSort($event)">
-								{{ 'menuEditor.page.table.price' | translate }}
+								<span>{{ 'menuEditor.page.table.price' | translate }}</span>
 							</th>
 							<th scope="col">{{ 'menuEditor.page.table.options' | translate }}</th>
 						</tr>
