@@ -34,9 +34,9 @@
         <httpclient.version>4.5.14</httpclient.version>
         <guava.version>33.8.0-jre</guava.version>
         <commons-io.version>2.22.0</commons-io.version>
-        <springdoc.version>3.3.0</springdoc.version>
+        <springdoc.version>3.3.1</springdoc.version>
         <keycloak-admin-client.version>26.0.13</keycloak-admin-client.version>
-        <passay.version>1.6.1</passay.version>
+        <passay.version>1.6.6</passay.version>
         <tika.version>4.3.0</tika.version>
         <easy-random.version>5.0.0</easy-random.version>
     </properties>
