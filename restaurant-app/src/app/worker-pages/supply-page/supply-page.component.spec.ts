@@ -224,6 +224,40 @@ describe('Supply page', () => {
 		]).toEqual([true, false]);
 	});
 
+	const ROW_FIELDS = [
+		{
+			field: 'quantity',
+			message: 'Ilość składnika jest wymagana',
+			cell: 'Ilość: Mąka',
+			other: 'Jednostka miary: Mąka',
+		},
+		{
+			field: 'unitId',
+			message: 'Jednostka miary jest wymagana',
+			cell: 'Jednostka miary: Mąka',
+			other: 'Ilość: Mąka',
+		},
+	];
+
+	ROW_FIELDS.forEach(({ field, message, cell, other }) => {
+		it(`shows the backend's message about ${field} in the row's cell of that field`, async () => {
+			const user = userEvent.setup();
+			const backend = await openSupplyPage();
+
+			backend.on('PUT', SUPPLY).reply(400, { [field]: message });
+
+			await saveRow(user, backend, 'Mąka');
+
+			const cellOf = (name: string): HTMLElement | null =>
+				screen.getByRole(/^Ilość/.test(name) ? 'spinbutton' : 'combobox', { name }).closest('td');
+
+			expect([
+				cellOf(cell)?.textContent?.includes(message),
+				cellOf(other)?.textContent?.includes(message),
+			]).toEqual([true, false]);
+		});
+	});
+
 	it("keeps a row's error under its own ingredient while the list is filtered", async () => {
 		const user = userEvent.setup();
 		const backend = await openSupplyPage();

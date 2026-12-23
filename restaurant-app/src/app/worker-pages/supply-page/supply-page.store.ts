@@ -30,9 +30,18 @@ interface SupplyPageState {
 	/** The name of the ingredient whose row was saved last, for the status line; empty until one is saved. */
 	savedName: string;
 	saving: boolean;
-	/** The backend's messages: by field for the dialog, by field and ingredient id for a row. */
+	/** The backend's messages for the new ingredient dialog, by field. */
 	errors: Map<string, string>;
+	/** Why the backend refused the last row saved, by the row's fields; null when no row was refused. */
+	rowRefusal: RowRefusal | null;
 	saveError: string | null;
+}
+
+/** The backend's messages for a row it refused to save. */
+interface RowRefusal {
+	ingredientId: number;
+	quantity: string | null;
+	unitId: string | null;
 }
 
 /** Loads something the page needs once a single restaurant is chosen, again for each restaurant chosen. */
@@ -64,6 +73,7 @@ export const SupplyPageStore = signalStore(
 		savedName: '',
 		saving: false,
 		errors: new Map(),
+		rowRefusal: null,
 		saveError: null,
 	})),
 	withComputed(({ supplies, names, nameFilter }, session = inject(SessionStore)) => ({
@@ -110,16 +120,21 @@ export const SupplyPageStore = signalStore(
 			clearSaveMark(): void {
 				patchState(store, { savedSupplyId: null, savedName: '' });
 			},
-			/** Empties the dialog's messages and every row's before the new ingredient dialog opens. */
+			/** Empties the dialog's messages and the refused row's before the new ingredient dialog opens. */
 			startNew(): void {
-				patchState(store, { errors: new Map<string, string>(), saveError: null });
+				patchState(store, { errors: new Map<string, string>(), rowRefusal: null, saveError: null });
 			},
 		};
 	}),
 	withMethods((store, supplyService = inject(SupplyService)) => ({
 		/** Saves a row's quantity and unit; false, with the reasons under the row, when it fails. */
 		save(row: SupplyChange): Promise<boolean> {
-			patchState(store, { savedSupplyId: null, savedName: '', errors: new Map<string, string>() });
+			patchState(store, {
+				savedSupplyId: null,
+				savedName: '',
+				errors: new Map<string, string>(),
+				rowRefusal: null,
+			});
 
 			return firstValueFrom(supplyService.updateSupply(row)).then(
 				() => {
@@ -138,13 +153,14 @@ export const SupplyPageStore = signalStore(
 					return true;
 				},
 				(error: unknown) => {
+					const messages = ErrorUtility.fieldErrors(error);
+
 					patchState(store, {
-						errors: new Map(
-							[...ErrorUtility.fieldErrors(error)].map(([field, message]) => [
-								field + row.ingredientId,
-								message,
-							]),
-						),
+						rowRefusal: {
+							ingredientId: row.ingredientId,
+							quantity: messages.get('quantity') ?? null,
+							unitId: messages.get('unitId') ?? null,
+						},
 					});
 
 					return false;
@@ -155,7 +171,7 @@ export const SupplyPageStore = signalStore(
 	withMethods((store, supplyService = inject(SupplyService), session = inject(SessionStore)) => ({
 		/** Adds a new ingredient to the stock; false, with the reasons in the dialog, when it fails. */
 		add(draft: SupplyDraft): Promise<boolean> {
-			patchState(store, { saving: true, errors: new Map<string, string>(), saveError: null });
+			patchState(store, { saving: true, errors: new Map<string, string>(), rowRefusal: null, saveError: null });
 
 			return firstValueFrom(
 				supplyService.addSupply({

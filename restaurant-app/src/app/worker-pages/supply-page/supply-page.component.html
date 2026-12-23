@@ -4,7 +4,7 @@
 @let nameFilter = store.nameFilter();
 @let savedSupplyId = store.savedSupplyId();
 @let savedName = store.savedName();
-@let errors = store.errors();
+@let rowRefusal = store.rowRefusal();
 @let saveError = store.saveError();
 @let drafts = rowDrafts();
 <div id="supplyContent" class="row m-0 py-3 px-2">
@@ -55,6 +55,7 @@
 						</thead>
 						<tbody>
 							@for (supply of shown; track supply.ingredientId) {
+								@let refusal = rowRefusal?.ingredientId === supply.ingredientId ? rowRefusal : null;
 								<tr>
 									<th scope="row">{{ supply.ingredientId }}</th>
 									<td>{{ supply.ingredientName }}</td>
@@ -71,9 +72,9 @@
 											[value]="(drafts.get(supply.ingredientId) ?? supply).quantity"
 											(input)="changeRow(supply, { quantity: numberOf($event) })"
 										/>
-										@if (errors.has('quantity' + supply.ingredientId)) {
+										@if (refusal?.quantity) {
 											<div class="invalid-feedback d-block">
-												{{ errors.get('quantity' + supply.ingredientId) | messageText }}
+												{{ refusal?.quantity | messageText }}
 											</div>
 										}
 									</td>
@@ -97,9 +98,9 @@
 												</option>
 											}
 										</select>
-										@if (errors.has('unitId' + supply.ingredientId)) {
+										@if (refusal?.unitId) {
 											<div class="invalid-feedback d-block">
-												{{ errors.get('unitId' + supply.ingredientId) | messageText }}
+												{{ refusal?.unitId | messageText }}
 											</div>
 										}
 									</td>
