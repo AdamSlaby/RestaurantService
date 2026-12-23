@@ -8,7 +8,7 @@ import pl.restaurant.employeeservice.api.request.EmployeeFilters;
 import pl.restaurant.employeeservice.api.request.SortDirection;
 import pl.restaurant.employeeservice.api.request.SortEvent;
 import pl.restaurant.employeeservice.business.service.EmployeeServiceImpl;
-import pl.restaurant.employeeservice.business.service.KeycloakService;
+import pl.restaurant.employeeservice.business.service.client.keycloak.KeycloakAccountClient;
 import pl.restaurant.employeeservice.business.service.LoginService;
 import pl.restaurant.employeeservice.business.service.RestaurantServiceClient;
 import pl.restaurant.employeeservice.data.repository.AddressRepo;
@@ -30,7 +30,7 @@ class EmployeePagingTest {
     private final EmployeeRepo employeeRepo = mock(EmployeeRepo.class);
     private final EmployeeServiceImpl service = new EmployeeServiceImpl(employeeRepo, mock(ScheduleRepo.class),
             mock(RestaurantServiceClient.class), mock(AddressRepo.class), mock(WorkstationRepo.class), mock(LoginService.class),
-            mock(KeycloakService.class), mock(BusinessTime.class), () -> 4);
+            mock(KeycloakAccountClient.class), mock(BusinessTime.class), () -> 4);
 
     @Test
     void theEmployeeListAsksForPagesOfTheConfiguredSizeAlsoWhenSorted() {

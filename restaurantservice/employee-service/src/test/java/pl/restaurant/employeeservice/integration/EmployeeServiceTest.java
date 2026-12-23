@@ -22,7 +22,7 @@ import pl.restaurant.employeeservice.api.request.Schedule;
 import pl.restaurant.employeeservice.business.exception.EmployeeNotFoundException;
 import pl.restaurant.employeeservice.business.exception.InvalidPeselException;
 import pl.restaurant.employeeservice.business.service.EmployeeService;
-import pl.restaurant.employeeservice.business.service.KeycloakService;
+import pl.restaurant.employeeservice.business.service.client.keycloak.KeycloakAccountClient;
 import pl.restaurant.employeeservice.business.service.LoginService;
 import pl.restaurant.employeeservice.business.service.RestaurantServiceClient;
 import pl.restaurant.employeeservice.data.entity.AddressEntity;
@@ -70,7 +70,7 @@ public class EmployeeServiceTest extends PostgresTest {
     private BusinessTime businessTime;
 
     @MockitoBean
-    private KeycloakService keycloakService;
+    private KeycloakAccountClient keycloakAccountClient;
 
     @MockitoBean
     private LoginService loginService;

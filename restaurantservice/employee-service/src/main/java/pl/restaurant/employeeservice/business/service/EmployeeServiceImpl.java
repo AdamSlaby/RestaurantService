@@ -1,12 +1,6 @@
 package pl.restaurant.employeeservice.business.service;
 
 import lombok.AllArgsConstructor;
-import org.keycloak.admin.client.resource.UserResource;
-import org.keycloak.admin.client.resource.UsersResource;
-import org.keycloak.representations.idm.ClientRepresentation;
-import org.keycloak.representations.idm.CredentialRepresentation;
-import org.keycloak.representations.idm.RoleRepresentation;
-import org.keycloak.representations.idm.UserRepresentation;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -20,7 +14,9 @@ import pl.restaurant.employeeservice.api.request.*;
 import pl.restaurant.employeeservice.api.response.*;
 import pl.restaurant.employeeservice.business.exception.*;
 import pl.restaurant.employeeservice.business.utility.CredentialsGenerator;
-import pl.restaurant.employeeservice.api.mapper.PasswordMapper;
+import pl.restaurant.employeeservice.business.service.client.keycloak.AccountDetails;
+import pl.restaurant.employeeservice.business.service.client.keycloak.AccountSummary;
+import pl.restaurant.employeeservice.business.service.client.keycloak.KeycloakAccountClient;
 import pl.restaurant.employeeservice.business.utility.ValidationUtility;
 import pl.restaurant.employeeservice.data.entity.AddressEntity;
 import pl.restaurant.employeeservice.data.entity.EmployeeEntity;
@@ -47,7 +43,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     private AddressRepo addressRepo;
     private WorkstationRepo workstationRepo;
     private LoginService loginService;
-    private KeycloakService keycloakService;
+    private KeycloakAccountClient keycloakAccountClient;
     private BusinessTime businessTime;
     private PagingPolicy pagingPolicy;
 
@@ -79,7 +75,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override
     public LoginResponse logIn(Credentials credentials) {
         KeycloakResponse response = loginService.login(credentials);
-        UserResource user = keycloakService.getUser(credentials.getUsername());
+        AccountSummary account = keycloakAccountClient.account(credentials.getUsername());
         Long employeeId = Long.parseLong(credentials.getUsername().split("-")[1]);
         Long restaurantId = null;
         Optional<Long> restaurantIdOpt = employeeRepo.getEmployeeRestaurantId(employeeId);
@@ -90,9 +86,8 @@ public class EmployeeServiceImpl implements EmployeeService {
                 .accessToken(response.getAccess_token())
                 .refreshToken(response.getRefresh_token())
                 .employeeId(employeeId)
-                .fullName(user.toRepresentation().getFirstName() + " " + user.toRepresentation().getLastName())
-                .role(user.roles().clientLevel(keycloakService.getClientRep().getId())
-                        .listAll().get(0).toString())
+                .fullName(account.firstName() + " " + account.lastName())
+                .role(account.role())
                 .restaurantId(restaurantId)
                 .build();
     }
@@ -177,12 +172,9 @@ public class EmployeeServiceImpl implements EmployeeService {
         employeeEntity.getAddress().setPostcode(employee.getAddress().getPostcode());
         employeeRepo.save(employeeEntity);
         if (isKeycloakUser(employeeEntity.getWorkstation())) {
-            UserRepresentation user = new UserRepresentation();
-            user.setFirstName(employee.getName());
-            user.setLastName(employee.getSurname());
-            user.setUsername(CredentialsGenerator.generateUsername(employee.getName(), employeeId));
-            keycloakService.getUser(CredentialsGenerator.generateUsername(oldName, employeeId)).
-                    update(user);
+            keycloakAccountClient.updateAccount(CredentialsGenerator.generateUsername(oldName, employeeId),
+                    new AccountDetails(CredentialsGenerator.generateUsername(employee.getName(), employeeId),
+                            employee.getName(), employee.getSurname()));
         }
     }
 
@@ -195,9 +187,8 @@ public class EmployeeServiceImpl implements EmployeeService {
         employee.setDismissalDate(businessTime.today());
         employeeRepo.save(employee);
         if (isKeycloakUser(employee.getWorkstation())) {
-            keycloakService.getUser(CredentialsGenerator
-                            .generateUsername(employee.getName(), employee.getEmployeeId()))
-                    .remove();
+            keycloakAccountClient.deleteAccount(CredentialsGenerator
+                    .generateUsername(employee.getName(), employee.getEmployeeId()));
         }
     }
 
@@ -243,10 +234,6 @@ public class EmployeeServiceImpl implements EmployeeService {
         ValidationUtility.validateAccountNr(employee.getAccountNr());
     }
 
-    private UsersResource getInstance() {
-        return keycloakService.getInstance().realm(keycloakService.getRealm()).users();
-    }
-
     private boolean isKeycloakUser(WorkstationEntity workstation) {
         return Objects.equals(workstation.getName(), ADMIN) || Objects.equals(workstation.getName(), MANAGER) ||
                 Objects.equals(workstation.getName(), WAITER);
@@ -255,33 +242,22 @@ public class EmployeeServiceImpl implements EmployeeService {
     private Credentials createKeycloakUser(EmployeeEntity employee, WorkstationEntity workstation) {
         String password = CredentialsGenerator.generatePassword();
         String username = CredentialsGenerator.generateUsername(employee.getName(), employee.getEmployeeId());
-        CredentialRepresentation credential = PasswordMapper.mapPasswordToCredentials(password);
-        UserRepresentation user = new UserRepresentation();
-        user.setId(employee.getEmployeeId().toString());
-        user.setFirstName(employee.getName());
-        user.setLastName(employee.getSurname());
-        user.setUsername(username);
-        user.setCredentials(Collections.singletonList(credential));
-        user.setEnabled(true);
-        getInstance().create(user);
+        keycloakAccountClient.createAccount(employee.getEmployeeId().toString(),
+                new AccountDetails(username, employee.getName(), employee.getSurname()), password);
 
         addRoles(username, workstation);
         return new Credentials(username, password);
     }
 
     private void addRoles(String username, WorkstationEntity workstation) {
-        UserResource userResource = keycloakService.getUser(username);
-        List<RoleRepresentation> roles;
-        for (String clientId : keycloakService.getClients()) {
-            ClientRepresentation clientRepresentation = keycloakService.getClientRep(clientId);
-            if (Objects.equals(workstation.getName(), ADMIN)) {
-                roles = keycloakService.getRoles(new String[]{"admin"}, clientRepresentation.getId());
-            } else if (Objects.equals(workstation.getName(), MANAGER)){
-                roles = keycloakService.getRoles(new String[]{"manager"}, clientRepresentation.getId());
-            } else {
-                roles = keycloakService.getRoles(new String[]{"waiter"}, clientRepresentation.getId());
-            }
-            userResource.roles().clientLevel(clientRepresentation.getId()).add(roles);
+        String role;
+        if (Objects.equals(workstation.getName(), ADMIN)) {
+            role = "admin";
+        } else if (Objects.equals(workstation.getName(), MANAGER)) {
+            role = "manager";
+        } else {
+            role = "waiter";
         }
+        keycloakAccountClient.grantRoleInEveryService(username, role);
     }
 }

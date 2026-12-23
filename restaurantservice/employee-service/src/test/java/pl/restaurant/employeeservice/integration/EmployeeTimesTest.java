@@ -17,7 +17,7 @@ import pl.restaurant.employeeservice.api.request.Employee;
 import pl.restaurant.employeeservice.api.response.RestaurantShortInfo;
 import pl.restaurant.employeeservice.api.response.ScheduleInfo;
 import pl.restaurant.employeeservice.business.service.EmployeeService;
-import pl.restaurant.employeeservice.business.service.KeycloakService;
+import pl.restaurant.employeeservice.business.service.client.keycloak.KeycloakAccountClient;
 import pl.restaurant.employeeservice.business.service.LoginService;
 import pl.restaurant.employeeservice.business.service.RestaurantServiceClient;
 import pl.restaurant.employeeservice.config.MutableClock;
@@ -68,7 +68,7 @@ public class EmployeeTimesTest extends PostgresTest {
     private WorkstationRepo workstationRepo;
 
     @MockitoBean
-    private KeycloakService keycloakService;
+    private KeycloakAccountClient keycloakAccountClient;
 
     @MockitoBean
     private LoginService loginService;
