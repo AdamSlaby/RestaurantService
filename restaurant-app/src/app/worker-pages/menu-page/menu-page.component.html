@@ -1,438 +1,279 @@
+@let list = store.list();
+@let page = store.page();
+@let types = store.types();
+@let units = store.units();
+@let ingredients = store.ingredients();
+@let meal = store.meal();
+@let menuBySeason = store.menuBySeason();
+@let removeError = store.removeError();
+@let errors = store.typeErrors();
+@let correctType = store.renamedType();
+@let typeDrafts = this.typeDrafts();
 <div id="menuContent" class="row m-0 py-3 px-2">
-  <div class="col-xl-6 pb-3">
-    <div class="bg-white p-2" style="border-radius: 10px;">
-      <h4 class="text-center mb-4">Filtrowanie</h4>
-      <div class="form-group mb-3">
-        <input type="text" class="form-control" [(ngModel)]="chosenMeal" placeholder="Nazwa dania bądź napoju"/>
-      </div>
-      <div class="mb-3">
-        <select class="form-select"[(ngModel)]="chosenType" aria-label="MealInfo type select">
-          <option disabled hidden [selected]="chosenType === null" [ngValue]="null">
-            Wybierz typ
-          </option>
-          <option *ngFor="let type of types"
-                  [ngValue]="type.id">{{type.name.toString()}}</option>
-        </select>
-      </div>
-      <div class="d-grid">
-        <button class="btn btn-outline-grey mb-2" type="button" (click)="filterMeals()">Szukaj</button>
-        <button (click)="resetFilters()" class="btn btn-outline-grey">Reset</button>
-      </div>
-    </div>
+	<div class="col-xl-6 pb-3">
+		<div class="bg-white p-2 rounded-3">
+			<h4 class="text-center mb-4">{{ 'menuEditor.page.filtering' | translate }}</h4>
+			<div class="form-group mb-3">
+				<input
+					type="text"
+					class="form-control"
+					[formField]="filters.mealName"
+					[placeholder]="'menuEditor.page.filters.name' | translate"
+				/>
+			</div>
+			<div class="mb-3">
+				<select
+					class="form-select"
+					[formField]="filters.typeId"
+					[attr.aria-label]="'menuEditor.page.filters.type' | translate"
+				>
+					<option disabled hidden [ngValue]="null">
+						{{ 'menuEditor.page.filters.chooseType' | translate }}
+					</option>
+					@for (type of types; track type.id) {
+						<option [ngValue]="type.id">{{ type.name.toString() }}</option>
+					}
+				</select>
+			</div>
+			<div class="d-grid">
+				<button class="btn btn-outline-grey mb-2" type="button" (click)="filterMeals()">
+					{{ 'menuEditor.page.filters.search' | translate }}
+				</button>
+				<button (click)="resetFilters()" class="btn btn-outline-grey">
+					{{ 'menuEditor.page.filters.reset' | translate }}
+				</button>
+			</div>
+		</div>
 
-    <div class="bg-white p-2 mt-3" style="border-radius: 10px;">
-      <h4 class="text-center mb-4">Opcje</h4>
-      <div class="d-grid">
-        <button class="btn btn-outline-grey mb-3" (click)="addMeal(mealFormModal)">
-          <fa-icon class="me-2" [icon]="faPlus"></fa-icon>
-          <span>Dodaj nowy posiłek</span>
-        </button>
-        <button class="btn btn-outline-grey" (click)="addMealType(mealTypeForm)">
-          <fa-icon class="me-2" [icon]="faPlus"></fa-icon>
-          <span>Dodaj nowy typ dań</span>
-        </button>
-      </div>
-    </div>
-  </div>
+		<div class="bg-white p-2 mt-3 rounded-3">
+			<h4 class="text-center mb-4">{{ 'menuEditor.page.options' | translate }}</h4>
+			<div class="d-grid">
+				<button class="btn btn-outline-grey mb-3" (click)="addMeal(mealFormModal)">
+					<fa-icon class="me-2" [icon]="faPlus" />
+					<span>{{ 'menuEditor.page.addMeal' | translate }}</span>
+				</button>
+				<button class="btn btn-outline-grey" (click)="addMealType(mealTypeForm)">
+					<fa-icon class="me-2" [icon]="faPlus" />
+					<span>{{ 'menuEditor.page.addType' | translate }}</span>
+				</button>
+			</div>
+		</div>
+	</div>
 
-  <div class="col-xl-6 pb-3">
-    <div class="bg-white p-2" style="border-radius: 10px;">
-      <h4 class="text-center">Lista serwowanych posiłków</h4>
-      <div>
-        <table class="table table-striped table-hover text-center overflow-auto">
-          <thead>
-          <tr>
-            <th scope="col">ID</th>
-            <th scope="col" sortable="type" (sort)="onSort($event)">Typ</th>
-            <th scope="col">Nazwa</th>
-            <th scope="col" sortable="price" (sort)="onSort($event)">Cena</th>
-            <th scope="col">Opcje</th>
-          </tr>
-          </thead>
-          <tbody *ngIf="mealList">
-          <tr *ngFor="let meal of mealList.meals">
-            <th scope="row">{{meal.id}}</th>
-            <td>{{meal.type.toString()}}</td>
-            <td>{{meal.name}}</td>
-            <td>
-              {{meal.price | currency:'PLN':'symbol-narrow':'1.2-2':'pl-PL'}}
-            </td>
-            <td>
-              <fa-icon style="cursor: pointer" class="me-2 text-info" placement="top"
-                       ngbTooltip="Zobacz pełne informacje"
-                       (click)="editMeal(meal.id, mealFormModal)" [icon]="faEye"></fa-icon>
-              <fa-icon style="cursor: pointer" class="me-2 text-warning" placement="top" ngbTooltip="Edytuj"
-                       (click)="editMeal(meal.id, mealFormModal)" [icon]="faPenToSquare"></fa-icon>
-              <fa-icon style="cursor: pointer" class="text-danger" placement="top" ngbTooltip="Usuń"
-                       (click)="openRemoveModal(meal.id, removeMealForm)" [icon]="faXmark"></fa-icon>
-            </td>
-          </tr>
-          </tbody>
-        </table>
-        <div *ngIf="mealList" class="d-flex justify-content-center align-items-center">
-          <ngb-pagination [collectionSize]="mealList.totalElements"
-                          [(page)]="pageNr"
-                          [maxSize]="5"
-                          [rotate]="true"
-                          [boundaryLinks]="true"
-                          (pageChange)="loadPage($event)"></ngb-pagination>
-        </div>
-      </div>
-    </div>
-  </div>
+	<div class="col-xl-6 pb-3">
+		<div class="bg-white p-2 rounded-3">
+			<h4 class="text-center">{{ 'menuEditor.page.listTitle' | translate }}</h4>
+			<div>
+				<table class="table table-striped table-hover text-center overflow-auto">
+					<thead>
+						<tr>
+							<th scope="col">{{ 'menuEditor.page.table.id' | translate }}</th>
+							<th scope="col" appSortable="type" (sort)="onSort($event)">
+								<span>{{ 'menuEditor.page.table.type' | translate }}</span>
+							</th>
+							<th scope="col">{{ 'menuEditor.page.table.name' | translate }}</th>
+							<th scope="col" appSortable="price" (sort)="onSort($event)">
+								<span>{{ 'menuEditor.page.table.price' | translate }}</span>
+							</th>
+							<th scope="col">{{ 'menuEditor.page.table.options' | translate }}</th>
+						</tr>
+					</thead>
+					@if (list) {
+						<tbody>
+							@for (row of list.meals; track row.id) {
+								<tr>
+									<th scope="row">{{ row.id }}</th>
+									<td>{{ row.type.toString() }}</td>
+									<td>{{ row.name }}</td>
+									<td>
+										{{ row.price | money }}
+									</td>
+									<td>
+										<button
+											type="button"
+											class="icon-button icon-button-row me-2 text-info"
+											placement="top"
+											[ngbTooltip]="'menuEditor.page.showDetails' | translate"
+											[attr.aria-label]="
+												'menuEditor.page.showDetailsLabel' | translate: { name: row.name }
+											"
+											(click)="editMeal(row.id, mealFormModal)"
+										>
+											<fa-icon [icon]="faEye" />
+										</button>
+										<button
+											type="button"
+											class="icon-button icon-button-row me-2 text-warning"
+											placement="top"
+											[ngbTooltip]="'menuEditor.page.edit' | translate"
+											[attr.aria-label]="
+												'menuEditor.page.editLabel' | translate: { name: row.name }
+											"
+											(click)="editMeal(row.id, mealFormModal)"
+										>
+											<fa-icon [icon]="faPenToSquare" />
+										</button>
+										<button
+											type="button"
+											class="icon-button icon-button-row text-danger"
+											placement="top"
+											[ngbTooltip]="'menuEditor.page.remove' | translate"
+											[attr.aria-label]="
+												'menuEditor.page.removeLabel' | translate: { name: row.name }
+											"
+											(click)="openRemoveModal(row.id, removeMealForm)"
+										>
+											<fa-icon [icon]="faXmark" />
+										</button>
+									</td>
+								</tr>
+							}
+						</tbody>
+					}
+				</table>
+				@if (list) {
+					<div class="d-flex justify-content-center align-items-center">
+						<ngb-pagination
+							[collectionSize]="list.totalElements"
+							[page]="page"
+							[maxSize]="5"
+							[rotate]="true"
+							[boundaryLinks]="true"
+							(pageChange)="store.goToPage($event)"
+						/>
+					</div>
+				}
+			</div>
+		</div>
+	</div>
 
-  <div class="col-xl-3 col-lg-6 pb-3">
-    <div class="bg-white p-2" style="border-radius: 10px;">
-      <h4 class="text-center">Menu zimowe</h4>
-      <ngb-accordion *ngIf="menus && types" #acc="ngbAccordion" activeIds="ngb-panel-0">
-        <ngb-panel *ngFor="let type of types" [title]="type.name">
-          <ng-template ngbPanelContent>
-            <div *ngFor="let dish of getMenuBySeason(season.WINTER.toString()).mealMap.get(type.name)" class="pb-2">
-              <fa-icon (click)="removeMealFromMenu(season.WINTER.toString(), type.name, dish.id)" style="cursor: pointer"
-                       class="d-inline-block me-2" [icon]="faMinus"></fa-icon>
-              <span class="d-inline-block">{{dish.name}}</span>
-            </div>
-            <div class="input-group mb-2">
-              <input [(ngModel)]="dish" type="text" class="form-control" placeholder="Nazwa lub id potrawy">
-              <button (click)="addMealToMenu(season.WINTER.toString(), type.name)" class="btn btn-outline-grey" type="button">
-                <fa-icon [icon]="faPlus"></fa-icon>
-              </button>
-            </div>
-            <div *ngIf="errors.has('meal')" class="invalid-feedback d-block">
-              {{errors.get('meal')}}
-            </div>
-          </ng-template>
-        </ngb-panel>
-      </ngb-accordion>
-    </div>
-  </div>
+	<div class="col-xl-3 col-lg-6 pb-3">
+		<app-season-menu
+			[heading]="'menuEditor.page.seasons.winter' | translate"
+			[menu]="menuBySeason.get(season.WINTER)"
+			(removed)="store.takeOffMenu(menuBySeason.get(season.WINTER)?.id ?? -1, $event.type, $event.mealId)"
+			[types]="types"
+			[firstOpen]="true"
+			(changed)="store.loadMenus()"
+		/>
+	</div>
 
-  <div class="col-xl-3 col-lg-6 pb-3">
-    <div class="bg-white p-2" style="border-radius: 10px;">
-      <h4 class="text-center">Menu wiosenne</h4>
-      <ngb-accordion *ngIf="menus && types" #acc="ngbAccordion" activeIds="ngb-panel-0">
-        <ngb-panel *ngFor="let type of types" [title]="type.name">
-          <ng-template ngbPanelContent>
-            <div *ngFor="let dish of getMenuBySeason(season.SPRING.toString()).mealMap.get(type.name)" class="pb-2">
-              <fa-icon (click)="removeMealFromMenu(season.SPRING.toString(), type.name, dish.id)" style="cursor: pointer"
-                       class="d-inline-block me-2" [icon]="faMinus"></fa-icon>
-              <span class="d-inline-block">{{dish.name}}</span>
-            </div>
-            <div class="input-group mb-2">
-              <input [(ngModel)]="dish" type="text" class="form-control" placeholder="Nazwa lub id potrawy">
-              <button (click)="addMealToMenu(season.SPRING.toString(), type.name)" class="btn btn-outline-grey" type="button">
-                <fa-icon [icon]="faPlus"></fa-icon>
-              </button>
-            </div>
-            <div *ngIf="errors.has('meal')" class="invalid-feedback d-block">
-              {{errors.get('meal')}}
-            </div>
-          </ng-template>
-        </ngb-panel>
-      </ngb-accordion>
-    </div>
-  </div>
+	<div class="col-xl-3 col-lg-6 pb-3">
+		<app-season-menu
+			[heading]="'menuEditor.page.seasons.spring' | translate"
+			[menu]="menuBySeason.get(season.SPRING)"
+			(removed)="store.takeOffMenu(menuBySeason.get(season.SPRING)?.id ?? -1, $event.type, $event.mealId)"
+			[types]="types"
+			(changed)="store.loadMenus()"
+		/>
+	</div>
 
-  <div class="col-xl-3 col-lg-6 pb-3">
-    <div class="bg-white p-2" style="border-radius: 10px;">
-      <h4 class="text-center">Menu letnie</h4>
-      <ngb-accordion *ngIf="menus && types" #acc="ngbAccordion" activeIds="ngb-panel-0">
-        <ngb-panel *ngFor="let type of types" [title]="type.name">
-          <ng-template ngbPanelContent>
-            <div *ngFor="let dish of getMenuBySeason(season.SUMMER.toString()).mealMap.get(type.name)" class="pb-2">
-              <fa-icon (click)="removeMealFromMenu(season.SUMMER.toString(), type.name, dish.id)" style="cursor: pointer"
-                       class="d-inline-block me-2" [icon]="faMinus"></fa-icon>
-              <span class="d-inline-block">{{dish.name}}</span>
-            </div>
-            <div class="input-group mb-2">
-              <input [(ngModel)]="dish" type="text" class="form-control" placeholder="Nazwa lub id potrawy">
-              <button (click)="addMealToMenu(season.SUMMER.toString(), type.name)" class="btn btn-outline-grey" type="button">
-                <fa-icon [icon]="faPlus"></fa-icon>
-              </button>
-            </div>
-            <div *ngIf="errors.has('meal')" class="invalid-feedback d-block">
-              {{errors.get('meal')}}
-            </div>
-          </ng-template>
-        </ngb-panel>
-      </ngb-accordion>
-    </div>
-  </div>
+	<div class="col-xl-3 col-lg-6 pb-3">
+		<app-season-menu
+			[heading]="'menuEditor.page.seasons.summer' | translate"
+			[menu]="menuBySeason.get(season.SUMMER)"
+			(removed)="store.takeOffMenu(menuBySeason.get(season.SUMMER)?.id ?? -1, $event.type, $event.mealId)"
+			[types]="types"
+			(changed)="store.loadMenus()"
+		/>
+	</div>
 
-  <div class="col-xl-3 col-lg-6 pb-3">
-    <div class="bg-white p-2" style="border-radius: 10px;">
-      <h4 class="text-center">Menu jesienne</h4>
-      <ngb-accordion *ngIf="menus && types" #acc="ngbAccordion" activeIds="ngb-panel-0">
-        <ngb-panel *ngFor="let type of types" [title]="type.name">
-          <ng-template ngbPanelContent>
-            <div *ngFor="let dish of getMenuBySeason(season.AUTUMN.toString()).mealMap.get(type.name)" class="pb-2">
-              <fa-icon (click)="removeMealFromMenu(season.AUTUMN.toString(), type.name, dish.id)" style="cursor: pointer"
-                       class="d-inline-block me-2" [icon]="faMinus"></fa-icon>
-              <span class="d-inline-block">{{dish.name}}</span>
-            </div>
-            <div class="input-group mb-2">
-              <input [(ngModel)]="dish" type="text" class="form-control" placeholder="Nazwa lub id potrawy">
-              <button (click)="addMealToMenu(season.AUTUMN.toString(), type.name)" class="btn btn-outline-grey" type="button">
-                <fa-icon [icon]="faPlus"></fa-icon>
-              </button>
-            </div>
-            <div *ngIf="errors.has('meal')" class="invalid-feedback d-block">
-              {{errors.get('meal')}}
-            </div>
-          </ng-template>
-        </ngb-panel>
-      </ngb-accordion>
-    </div>
-  </div>
+	<div class="col-xl-3 col-lg-6 pb-3">
+		<app-season-menu
+			[heading]="'menuEditor.page.seasons.autumn' | translate"
+			[menu]="menuBySeason.get(season.AUTUMN)"
+			(removed)="store.takeOffMenu(menuBySeason.get(season.AUTUMN)?.id ?? -1, $event.type, $event.mealId)"
+			[types]="types"
+			(changed)="store.loadMenus()"
+		/>
+	</div>
 </div>
 
 <ng-template #removeMealForm let-modal>
-  <div class="modal-header">
-    <h4 class="modal-title">Czy usunąć posiłek o identyfikatorze {{selectedMealId}}?</h4>
-    <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
-  </div>
-  <div class="modal-body">
-    <div class="d-flex justify-content-center align-items-center">
-      <button type="button" class="btn btn-outline-success me-4" (click)="removeMeal(modal)">Tak</button>
-      <button type="button" class="btn btn-outline-danger" (click)="modal.close()">Anuluj</button>
-    </div>
-  </div>
+	<app-confirm-dialog
+		[question]="removeQuestion()"
+		[error]="removeError"
+		(confirmed)="removeMeal(modal)"
+		(cancelled)="modal.close()"
+		(dismissed)="modal.dismiss()"
+	/>
 </ng-template>
 
 <ng-template #mealTypeForm let-modal>
-  <div class="modal-header">
-    <h4 class="modal-title">Typy posiłków</h4>
-    <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
-  </div>
-  <div class="modal-body">
-    <ng-container *ngFor="let type of types; index as i">
-      <div class="input-group mb-2">
-        <input [(ngModel)]="type.name" type="text" 
-               [ngClass]="{'is-valid': correctType === i}"
-                class="form-control" placeholder="Wpisz nazwę typu">
-        <button (click)="editType(type, i)" class="btn btn-outline-grey" type="button">
-          <fa-icon [icon]="faPenToSquare"></fa-icon>
-        </button>
-      </div>
-      <div *ngIf="errors.has('type' + i)" class="invalid-feedback d-block">
-        <div class="d-flex justify-content-center align-items-center">
-          {{errors.get('type' + i)}}
-        </div>
-      </div>
-    </ng-container>
-    <div class="input-group mb-2">
-      <input [(ngModel)]="typeName" type="text" class="form-control" placeholder="Wpisz nazwę nowego typu">
-      <button (click)="addType()" class="btn btn-outline-grey" type="button">
-        <fa-icon [icon]="faPlus"></fa-icon>
-      </button>
-    </div>
-    <div *ngIf="errors.has('type')" class="invalid-feedback d-block">
-      <div class="d-flex justify-content-center align-items-center">
-        {{errors.get('type')}}
-      </div>
-    </div>
-  </div>
+	<div class="modal-header">
+		<h4 class="modal-title">{{ 'menuEditor.page.types.title' | translate }}</h4>
+		<button
+			type="button"
+			class="btn-close"
+			[attr.aria-label]="'menuEditor.page.types.close' | translate"
+			(click)="modal.dismiss()"
+		></button>
+	</div>
+	<div class="modal-body">
+		@for (type of types; track type.id; let i = $index) {
+			<div class="input-group mb-2">
+				<input
+					[value]="typeDrafts.get(type.id) ?? type.name"
+					(input)="draftTypeName(type, textOf($event))"
+					type="text"
+					[class.is-valid]="correctType === i"
+					class="form-control"
+					[placeholder]="'menuEditor.page.types.name' | translate"
+				/>
+				<button
+					(click)="editType(type, i)"
+					class="btn btn-outline-grey"
+					type="button"
+					[attr.aria-label]="
+						'menuEditor.page.types.renameLabel' | translate: { name: typeDrafts.get(type.id) ?? type.name }
+					"
+				>
+					<fa-icon [icon]="faPenToSquare" />
+				</button>
+			</div>
+			@if (errors.has('type' + i)) {
+				<div class="invalid-feedback d-block" role="alert">
+					<div class="d-flex justify-content-center align-items-center">
+						{{ errors.get('type' + i) | messageText }}
+					</div>
+				</div>
+			}
+		}
+		<div class="input-group mb-2">
+			<input
+				[value]="typeName"
+				(input)="typeName = textOf($event)"
+				type="text"
+				class="form-control"
+				[placeholder]="'menuEditor.page.types.newName' | translate"
+			/>
+			<button
+				(click)="addType()"
+				class="btn btn-outline-grey"
+				type="button"
+				[attr.aria-label]="'menuEditor.page.types.add' | translate"
+			>
+				<fa-icon [icon]="faPlus" />
+			</button>
+		</div>
+		@if (errors.has('type')) {
+			<div class="invalid-feedback d-block" role="alert">
+				<div class="d-flex justify-content-center align-items-center">
+					{{ errors.get('type') | messageText }}
+				</div>
+			</div>
+		}
+	</div>
 </ng-template>
 
 <ng-template #mealFormModal let-modal>
-  <div class="modal-header">
-    <h4 class="modal-title">Dodaj/Edytuj posiłek</h4>
-    <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
-  </div>
-  <div class="modal-body overflow-auto" style="max-height: 80vh">
-    <form [formGroup]="mealForm" #form="ngForm"
-          (ngSubmit)="getInvalidControl() && !mealForm.invalid && onMealFormSubmit(modal)">
-      <div *ngIf="meal?.imageUrl && chosenMealId !== -1" class="form-group mb-3">
-        <img class="img-fluid" [src]="meal.imageUrl" alt="MealInfo image"/>
-      </div>
-
-      <div class="form-group mb-3">
-        <label for="type" class="form-label">Typ posiłku</label>
-        <select class="form-select" id="type" formControlName="type"
-                [ngClass]="{ 'is-invalid': form.submitted && f['type'].errors ||
-                    (errors.has('type') && f['type'].pristine)  }"
-                aria-label="MealInfo type select">
-          <option disabled hidden [selected]="mealForm.get('type')?.value === null" [ngValue]="null">
-            Wybierz typ posiłku
-          </option>
-          <option *ngFor="let type of types"
-                  [ngValue]="type.id">{{type.name.toString()}}</option>
-        </select>
-        <div *ngIf="form.submitted && f['type'].errors" class="invalid-feedback">
-          <div *ngIf="f['type'].errors['required']">
-            Typ posiłku jest wymagany
-          </div>
-        </div>
-      </div>
-
-      <div class="form-group mb-3">
-        <label for="name" class="form-label">Nazwa posiłku</label>
-        <input type="text" placeholder="Wpisz nazwę posiłku" formControlName="name" class="form-control"
-               id="name" maxlength="30"
-               [ngClass]="{ 'is-invalid': form.submitted && f['name'].errors ||
-                    (errors.has('name') && f['name'].pristine)  }"/>
-        <div *ngIf="form.submitted && f['name'].errors" class="invalid-feedback">
-          <div *ngIf="f['name'].errors['required']">
-            Nazwa posiłku jest wymagana
-          </div>
-          <div *ngIf="f['name'].errors['maxlength']">
-            Nazwa posiłku jest za długa. Może mieć maksymalnie 30 znaków.
-          </div>
-        </div>
-        <div *ngIf="errors.has('name') && f['name'].valid && f['name'].pristine"
-             class="invalid-feedback d-block">
-          {{errors.get('name')}}
-        </div>
-      </div>
-      <div class="form-group mb-3">
-        <label for="price" class="form-label">Cena posiłku</label>
-        <div class="input-group">
-          <input type="number" placeholder="Wpisz cenę posiłku" formControlName="price"
-                 class="form-control" id="price"
-                 [ngClass]="{ 'is-invalid': form.submitted && f['price'].errors ||
-                    (errors.has('price') && f['price'].pristine)  }"/>
-          <span class="input-group-text" id="basic-addon2">zł</span>
-        </div>
-        <div *ngIf="form.submitted && f['price'].errors" class="invalid-feedback d-block">
-          <div *ngIf="f['price'].errors['required']">
-            Cena posiłku jest wymagana
-          </div>
-          <div *ngIf="f['price'].errors['min']">
-            Cena posiłku musi być liczbą dodatnią
-          </div>
-        </div>
-        <div *ngIf="errors.has('price') && f['price'].valid && f['price'].pristine"
-             class="invalid-feedback d-block">
-          {{errors.get('price')}}
-        </div>
-      </div>
-
-      <div class="form-group mb-3">
-        <label for="image" class="form-label">Zdjęcie posiłku</label>
-        <input class="form-control" type="file" placeholder="Wgraj zdjęcię posiłku"
-               [ngClass]="{ 'is-invalid': form.submitted && f['image'].errors ||
-                    (errors.has('image') && f['image'].pristine)  }"
-               (change)="uploadPhoto($event)" accept=".jpeg,.jpg" id="image">
-        <ng-container *ngIf="mealForm.get('image')?.value !== null">
-          <label class="mt-3 d-block" for="preview">Podgląd</label>
-          <img id="preview" [src]="imageUrl" alt="Preview" class="img-fluid" width="200" height="100"/>
-        </ng-container>
-        <div *ngIf="form.submitted && f['image'].errors" class="invalid-feedback d-block">
-          <div *ngIf="f['image'].errors['required']">
-            Zdjęcie posiłku jest wymagane
-          </div>
-        </div>
-        <div *ngIf="errors.has('image') && f['image'].valid && f['image'].pristine"
-             class="invalid-feedback d-block">
-          {{errors.get('image')}}
-        </div>
-      </div>
-
-      <h5>Składniki:</h5>
-      <ng-container *ngIf="this.chosenMealId !== -1">
-        <div *ngFor="let ingredient of meal.ingredients; index as i" class="form-group mb-3">
-          <div class="input-group">
-            <button class="btn btn-outline-danger" type="button" (click)="removeExistingIngredient(ingredient)">
-              <fa-icon [icon]="faMinus"></fa-icon>
-            </button>
-            <input class="form-control" type="text" [(ngModel)]="ingredient.name" [ngModelOptions]="{standalone: true}"
-                   [ngClass]="{ 'is-invalid': errors.has('ingredients[' + i + '].name')}"
-                   placeholder="Wpisz nazwę składnika"
-                   list="ingredients"/>
-            <datalist id="ingredients">
-              <option *ngFor="let ingredientInfo of ingredients">{{ingredientInfo.name}}</option>
-            </datalist>
-            <div *ngIf="errors.has('ingredients[' + i + '].name')"
-               class="invalid-feedback d-block">
-              {{errors.get('ingredients[' + i + '].name')}}
-            </div>
-          </div>
-
-          <div class="input-group mt-2">
-            <input class="form-control" type="number" [(ngModel)]="ingredient.amount"
-                   [ngClass]="{ 'is-invalid': errors.has('ingredients[' + i + '].amount')}"
-                   [ngModelOptions]="{standalone: true}"
-                   placeholder="Wpisz ilość składnika"/>
-            <select class="form-select" [(ngModel)]="ingredient.unit.id" [ngModelOptions]="{standalone: true}"
-                    [ngClass]="{ 'is-invalid': errors.has('ingredients[' + i + '].unit')}"
-                    aria-label="MealInfo type select">
-              <option disabled hidden [selected]="ingredient.unit === null" [ngValue]="null">
-                Wybierz miarę
-              </option>
-              <option *ngFor="let unit of units"
-                      [ngValue]="unit.id">{{unit.name}}</option>
-            </select>
-          </div>
-          <div *ngIf="errors.has('ingredients[' + i + '].unit') || errors.has('ingredients[' + i + '].amount')"
-               class="invalid-feedback d-block">
-            {{errors.get('ingredients[' + i + '].unit')}} <br>
-            {{errors.get('ingredients[' + i + '].amount')}}
-          </div>
-        </div>
-      </ng-container>
-
-      <div *ngFor="let ingredient of newIngredients; index as i" class="form-group mb-3">
-        <div class="input-group">
-          <button class="btn btn-outline-danger" type="button" (click)="removeIngredient(ingredient)">
-            <fa-icon [icon]="faMinus"></fa-icon>
-          </button>
-          <input class="form-control" type="text" [(ngModel)]="ingredient.name" [ngModelOptions]="{standalone: true}"
-                 placeholder="Wpisz nazwę składnika" [size]="ingredients.length" autocomplete="off"
-                 [ngClass]="{ 'is-invalid': errors.has('ingredients[' + (i + (meal?.ingredients?.length ? meal.ingredients.length : 0)) + '].name')}"
-                 list="newIngredients"/>
-          <datalist id="newIngredients">
-            <option *ngFor="let ingredientInfo of ingredients">{{ingredientInfo.name}}</option>
-          </datalist>
-          <div *ngIf="errors.has('ingredients[' + (i + (meal?.ingredients?.length ? meal.ingredients.length : 0)) + '].name')"
-             class="invalid-feedback d-block">
-            {{errors.get('ingredients[' + (i + (meal?.ingredients?.length ? meal.ingredients.length : 0)) + '].name')}}
-          </div>
-        </div>
-
-        <div class="input-group mt-2">
-          <input class="form-control" type="number" [(ngModel)]="ingredient.amount"
-                 [ngModelOptions]="{standalone: true}"
-                 [ngClass]="{ 'is-invalid': errors.has('ingredients[' + (i + (meal?.ingredients?.length ? meal.ingredients.length : 0)) + '].amount')}"
-                 placeholder="Wpisz ilość składnika"/>
-          <select class="form-select" [(ngModel)]="ingredient.unit" [ngModelOptions]="{standalone: true}"
-                  [ngClass]="{ 'is-invalid': errors.has('ingredients[' + (i + (meal?.ingredients?.length ? meal.ingredients.length : 0)) + '].unit')}"
-                  aria-label="MealInfo type select">
-            <option disabled hidden [selected]="ingredient.unit === null" [ngValue]="null">
-              Wybierz miarę
-            </option>
-            <option *ngFor="let unit of units"
-                    [ngValue]="unit">{{unit.name}}</option>
-          </select>
-        </div>
-        <div *ngIf="errors.has('ingredients[' + (i + (meal?.ingredients?.length ? meal.ingredients.length : 0)) + '].amount') || 
-                    errors.has('ingredients[' + (i + (meal?.ingredients?.length ? meal.ingredients.length : 0)) + '].unit')"
-             class="invalid-feedback d-block">
-          {{errors.get('ingredients[' + (i + (meal?.ingredients?.length ? meal.ingredients.length : 0)) + '].amount')}} <br>
-          {{errors.get('ingredients[' + (i + (meal?.ingredients?.length ? meal.ingredients.length : 0)) + '].unit')}}
-        </div>
-      </div>
-
-      <div class="form-group mb-3">
-        <div class="d-flex justify-content-center align-items-center">
-          <button type="button" (click)="addMealIngredient()" class="btn btn-outline-success">
-            <fa-icon [icon]="faPlus"></fa-icon>
-          </button>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <div class="d-grid">
-          <button class="btn btn-outline-grey">
-            Zapisz
-          </button>
-        </div>
-      </div>
-
-      <div *ngIf="(form.submitted && form.invalid) || errors.size > 0" class="invalid-feedback d-block">
-        <div class="d-flex justify-content-center align-items-center">
-          Formularz zawiera błędy
-        </div>
-      </div>
-    </form>
-  </div>
+	<app-meal-form
+		[modal]="modal"
+		[mealId]="chosenMealId"
+		[meal]="chosenMealId === -1 ? null : meal"
+		[types]="types"
+		[units]="units"
+		[ingredients]="ingredients"
+		(saved)="store.reloadAfterSave()"
+	/>
 </ng-template>

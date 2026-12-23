@@ -1,69 +1,72 @@
-import {Injectable} from '@angular/core';
-import {HttpClient, HttpHeaders} from "@angular/common/http";
-import {GeneralService} from "./general.service";
-import {Observable} from "rxjs";
-import {RestaurantInfo} from "../model/restaurant/restaurant-info";
-import {Table} from "../model/table";
-import {Restaurant} from "../model/restaurant/restaurant";
-import {RestaurantShortInfo} from "../model/restaurant/restaurant-short-info";
+import { HttpClient } from '@angular/common/http';
+import { inject, Service } from '@angular/core';
 
-@Injectable({
-  providedIn: 'root'
-})
+import { Observable, Subject } from 'rxjs';
+
+import { publicRequest } from '../interceptor/public-request';
+import { actionRequest } from '../interceptor/request-kind';
+import { Restaurant } from '../model/restaurant/restaurant';
+import { RestaurantInfo } from '../model/restaurant/restaurant-info';
+import { RestaurantShortInfo } from '../model/restaurant/restaurant-short-info';
+import { Table } from '../model/table';
+import { API_URL } from './api-url';
+
+@Service()
 export class RestaurantService {
-  private COMMON_URL = `${GeneralService.BASE_URL}/restaurant`;
-  private GET_RESTAURANT_INFO = `${this.COMMON_URL}/info/`;
-  private GET_RESTAURANT_SHORT_INFO = `${this.COMMON_URL}/short/`;
-  private GET_TABLE = `${this.COMMON_URL}/table`;
-  private GET_ALL_TABLES = `${this.COMMON_URL}/tables/`;
-  private GET_RESTAURANT = `${this.COMMON_URL}/details/`;
-  private GET_ALL_RESTAURANTS = `${this.COMMON_URL}/`;
-  private ADD_RESTAURANT = `${this.COMMON_URL}/new`;
-  private UPDATE_RESTAURANT = `${this.COMMON_URL}/`;
-  private REMOVE_RESTAURANT_TABLE = `${this.COMMON_URL}/table`;
+	private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) { }
+	private COMMON_URL = `${API_URL}/restaurant`;
+	private GET_RESTAURANT_INFO = `${this.COMMON_URL}/info/`;
+	private GET_RESTAURANT_SHORT_INFO = `${this.COMMON_URL}/short/`;
+	private GET_TABLE = `${this.COMMON_URL}/table`;
+	private GET_ALL_TABLES = `${this.COMMON_URL}/tables/`;
+	private GET_RESTAURANT = `${this.COMMON_URL}/details/`;
+	private GET_ALL_RESTAURANTS = `${this.COMMON_URL}/`;
+	private ADD_RESTAURANT = `${this.COMMON_URL}/new`;
+	private UPDATE_RESTAURANT = `${this.COMMON_URL}/`;
+	private REMOVE_RESTAURANT_TABLE = `${this.COMMON_URL}/table`;
 
-  getRestaurantInfo(restaurantId: any): Observable<RestaurantInfo> {
-    return this.http.get<RestaurantInfo>(this.GET_RESTAURANT_INFO + restaurantId);
-  }
+	public readonly restaurantsChanged = new Subject<void>();
 
-  getRestaurantShortInfo(restaurantId: any): Observable<RestaurantShortInfo> {
-    return this.http.get<RestaurantShortInfo>(this.GET_RESTAURANT_SHORT_INFO + restaurantId);
-  }
+	public getRestaurantInfo(restaurantId: string | null): Observable<RestaurantInfo> {
+		return this.http.get<RestaurantInfo>(this.GET_RESTAURANT_INFO + restaurantId, { context: publicRequest() });
+	}
 
-  getTable(seatsNr: number, restaurantId: any): Observable<Table> {
-    const headers = new HttpHeaders({Authorization: 'Bearer ' + localStorage.getItem('accessToken')});
-    return this.http.get<Table>(this.GET_TABLE + '?seats=' + seatsNr + '&restaurantId=' + restaurantId, {headers});
-  }
+	public getRestaurantShortInfo(restaurantId: string | null): Observable<RestaurantShortInfo> {
+		return this.http.get<RestaurantShortInfo>(this.GET_RESTAURANT_SHORT_INFO + restaurantId, {
+			context: publicRequest(),
+		});
+	}
 
-  getAllTables(restaurantId: any): Observable<number[]> {
-    const headers = new HttpHeaders({Authorization: 'Bearer ' + localStorage.getItem('accessToken')});
-    return this.http.get<number[]>(this.GET_ALL_TABLES + restaurantId, {headers});
-  }
+	public getTable(seatsNr: number | null, restaurantId: string | null): Observable<Table> {
+		return this.http.get<Table>(this.GET_TABLE + '?seats=' + seatsNr + '&restaurantId=' + restaurantId, {
+			context: actionRequest(),
+		});
+	}
 
-  getRestaurant(restaurantId: any): Observable<Restaurant> {
-    const headers = new HttpHeaders({Authorization: 'Bearer ' + localStorage.getItem('accessToken')});
-    return this.http.get<Restaurant>(this.GET_RESTAURANT + restaurantId, {headers});
-  }
+	public getAllTables(restaurantId: string | null): Observable<number[]> {
+		return this.http.get<number[]>(this.GET_ALL_TABLES + restaurantId);
+	}
 
-  getAllRestaurants(): Observable<RestaurantShortInfo[]> {
-    return this.http.get<RestaurantShortInfo[]>(this.GET_ALL_RESTAURANTS);
-  }
+	public getRestaurant(restaurantId: string | null): Observable<Restaurant> {
+		return this.http.get<Restaurant>(this.GET_RESTAURANT + restaurantId);
+	}
 
-  addRestaurant(restaurant: Restaurant): Observable<any> {
-    const headers = new HttpHeaders({Authorization: 'Bearer ' + localStorage.getItem('accessToken')});
-    return this.http.post<any>(this.ADD_RESTAURANT, restaurant, {headers});
-  }
+	public getAllRestaurants(): Observable<RestaurantShortInfo[]> {
+		return this.http.get<RestaurantShortInfo[]>(this.GET_ALL_RESTAURANTS, { context: publicRequest() });
+	}
 
-  updateRestaurant(restaurant: Restaurant, restaurantId: any): Observable<any> {
-    const headers = new HttpHeaders({Authorization: 'Bearer ' + localStorage.getItem('accessToken')});
-    return this.http.put<any>(this.UPDATE_RESTAURANT + restaurantId, restaurant, {headers});
-  }
+	public addRestaurant(restaurant: Restaurant): Observable<void> {
+		return this.http.post<void>(this.ADD_RESTAURANT, restaurant);
+	}
 
-  removeRestaurantTable(restaurantId: any, tableId: number): Observable<any> {
-    const headers = new HttpHeaders({Authorization: 'Bearer ' + localStorage.getItem('accessToken')});
-    return this.http
-      .delete<any>(this.REMOVE_RESTAURANT_TABLE + '?tableId=' + tableId + '&restaurantId=' + restaurantId, {headers});
-  }
+	public updateRestaurant(restaurant: Restaurant, restaurantId: string | null): Observable<void> {
+		return this.http.put<void>(this.UPDATE_RESTAURANT + restaurantId, restaurant);
+	}
+
+	public removeRestaurantTable(restaurantId: string | null, tableId: number): Observable<void> {
+		return this.http.delete<void>(
+			this.REMOVE_RESTAURANT_TABLE + '?tableId=' + tableId + '&restaurantId=' + restaurantId,
+		);
+	}
 }

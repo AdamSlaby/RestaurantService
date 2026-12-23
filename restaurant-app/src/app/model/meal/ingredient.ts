@@ -1,6 +1,6 @@
 export interface Ingredient {
-    id: number;
-    name: string;
-    amount: number;
-    unitId: number;
+	id: number;
+	name: string;
+	amount: number | null;
+	unitId: number;
 }

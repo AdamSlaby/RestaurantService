@@ -1,8 +1,12 @@
-#read-more {
-  font-weight: 300;
-  color: black;
+.read-more {
+	font-weight: 300;
+	color: var(--color-black);
 }
 
-#read-more:hover {
-  color: grey;
+.read-more:hover {
+	color: var(--color-grey-500);
+}
+
+.news:not(:last-child) {
+	border-bottom: var(--bs-border-width) var(--bs-border-style) var(--bs-border-color);
 }

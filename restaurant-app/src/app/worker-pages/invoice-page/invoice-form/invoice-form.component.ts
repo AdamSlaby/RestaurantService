@@ -1,275 +1,235 @@
-import {Component, EventEmitter, Input, OnInit, Output, ViewChild} from '@angular/core';
-import {faFileInvoice, faXmark, faPlus} from "@fortawesome/free-solid-svg-icons";
-import {FormBuilder, NgForm, Validators} from "@angular/forms";
-import {RegexPattern} from "../../../model/regex-pattern";
-import {InvoiceView} from "../../../model/invoice/invoice-view";
-import {NgbDateAdapter} from "@ng-bootstrap/ng-bootstrap";
-import {NgbDateToDateAdapter} from "../../../adapter/datepicker-date-adapter";
-import {Unit} from "../../../model/meal/unit";
-import {TaxType} from "../../../model/invoice/tax-type";
-import {GoodView} from "../../../model/invoice/good-view";
-import { Invoice } from 'src/app/model/invoice/invoice';
-import { IngredientInfo } from 'src/app/model/meal/ingredient-info';
-import { InvoiceService } from 'src/app/service/invoice.service';
-import { Good } from 'src/app/model/invoice/good';
-import { IngredientService } from 'src/app/service/ingredient.service';
-import { UnitService } from 'src/app/service/unit.service';
+import { Component, effect, inject, input, output, signal, untracked } from '@angular/core';
+import {
+	apply,
+	FieldTree,
+	form,
+	FormField,
+	FormRoot,
+	min,
+	required,
+	SchemaPathTree,
+	validate,
+} from '@angular/forms/signals';
+
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faFileInvoice, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { NgbDateAdapter, NgbInputDatepicker } from '@ng-bootstrap/ng-bootstrap';
+import { TranslatePipe } from '@ngx-translate/core';
+
+import { NgbDateToDateAdapter } from '../../../adapter/datepicker-date-adapter';
+import { addressSchema } from '../../../forms/address-schema';
+import { notLongerThan, requiredMatching } from '../../../forms/rules';
+import { serverErrors } from '../../../forms/server-errors';
+import { MessageTextPipe } from '../../../i18n/message-text.pipe';
+import { GoodView } from '../../../model/invoice/good-view';
+import { InvoiceView } from '../../../model/invoice/invoice-view';
+import { RegexPattern } from '../../../model/regex-pattern';
+import { CalendarToggleComponent } from '../../../shared/calendar-toggle/calendar-toggle.component';
+import { FieldErrorsComponent } from '../../../shared/field-errors/field-errors.component';
+import { InvoiceGoodsComponent } from '../invoice-goods/invoice-goods.component';
+import { InvoicePartyComponent } from '../invoice-party/invoice-party.component';
+import { GoodDraft, InvoiceDraft, InvoiceFormStore, InvoiceParty } from './invoice-form.store';
+
+/** The messages of one party's fields; written out per party, as the grammar of each name differs. */
+interface PartyMessages {
+	nameRequired: string;
+	nameTooLong: string;
+	nipRequired: string;
+	nipInvalid: string;
+}
+
+const NO_PARTY: InvoiceParty = {
+	name: '',
+	nip: '',
+	address: { city: '', street: '', houseNr: '', flatNr: '', postcode: '' },
+};
+
+/** A new invoice: nothing filled in, no goods. */
+const NEW_INVOICE_DRAFT: InvoiceDraft = {
+	nr: '',
+	date: null,
+	completionDate: null,
+	price: null,
+	seller: NO_PARTY,
+	buyer: NO_PARTY,
+	goods: [],
+};
+
+function partyRules(path: SchemaPathTree<InvoiceParty>, messages: PartyMessages): void {
+	required(path.name, { message: messages.nameRequired });
+	notLongerThan(path.name, 65, messages.nameTooLong);
+	requiredMatching(path.nip, RegexPattern.NIP, { required: messages.nipRequired, invalid: messages.nipInvalid });
+	apply(path.address, addressSchema);
+}
+
+/** A good loaded with the invoice, as the form edits it. */
+function goodDraftOf(good: GoodView): GoodDraft {
+	return {
+		ingredientId: good.ingredientId,
+		ingredient: good.ingredient ?? '',
+		quantity: good.quantity,
+		unitId: good.unitId,
+		unitNetPrice: good.unitNetPrice,
+		discount: good.discount,
+		netPrice: good.netPrice,
+		taxType: good.taxType,
+		taxPrice: good.taxPrice,
+	};
+}
+
+/** The loaded invoice and its goods as the form holds them. */
+function draftOf(invoice: InvoiceView, goods: GoodView[]): InvoiceDraft {
+	return {
+		nr: invoice.nr,
+		date: invoice.date,
+		completionDate: invoice.completionDate,
+		price: invoice.price,
+		seller: { name: invoice.sellerName, nip: invoice.sellerNip, address: invoice.sellerAddress },
+		buyer: { name: invoice.buyerName, nip: invoice.buyerNip, address: invoice.buyerAddress },
+		goods: goods.map((good) => goodDraftOf(good)),
+	};
+}
+
+/** The backend's names of a party's fields (`sellerName`, `sellerAddress.city` …), with the field that shows them. */
+function partyFields(key: 'seller' | 'buyer', party: FieldTree<InvoiceParty>): Record<string, FieldTree<unknown>> {
+	return {
+		[`${key}Name`]: party.name,
+		[`${key}Nip`]: party.nip,
+		[`${key}Address.city`]: party.address.city,
+		[`${key}Address.street`]: party.address.street,
+		[`${key}Address.houseNr`]: party.address.houseNr,
+		[`${key}Address.flatNr`]: party.address.flatNr,
+		[`${key}Address.postcode`]: party.address.postcode,
+	};
+}
+
+/** The backend's names of each good's fields (`goods[0].quantity` …), with the field that shows them. */
+function goodFields(field: FieldTree<InvoiceDraft>, count: number): Record<string, FieldTree<unknown>> {
+	const names = ['quantity', 'unitId', 'unitNetPrice', 'discount', 'netPrice', 'taxType', 'taxPrice'] as const;
+	const entries = Array.from({ length: count }, (_good, i): [string, FieldTree<unknown>][] => {
+		const good = field.goods[i];
+
+		return [
+			[`goods[${i}].ingredientId`, good.ingredient],
+			...names.map((name): [string, FieldTree<unknown>] => [`goods[${i}].${name}`, good[name]]),
+		];
+	});
+
+	return Object.fromEntries(entries.flat());
+}
 
 @Component({
-  selector: 'app-invoice-form',
-  templateUrl: './invoice-form.component.html',
-  styleUrls: ['./invoice-form.component.scss'],
-  providers: [{provide: NgbDateAdapter, useClass: NgbDateToDateAdapter}],
+	selector: 'app-invoice-form',
+	templateUrl: './invoice-form.component.html',
+	providers: [InvoiceFormStore, { provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }],
+	imports: [
+		MessageTextPipe,
+		TranslatePipe,
+		FieldErrorsComponent,
+		CalendarToggleComponent,
+		FaIconComponent,
+		FormRoot,
+		FormField,
+		NgbInputDatepicker,
+		InvoicePartyComponent,
+		InvoiceGoodsComponent,
+	],
 })
-export class InvoiceFormComponent implements OnInit {
-  @ViewChild('form') form!: NgForm;
-  @Output() closeInvoiceDetails = new EventEmitter<void>();
+export class InvoiceFormComponent {
+	protected readonly store = inject(InvoiceFormStore);
 
-  @Input() set invoiceNr(value: string) {
-    this._invoiceNr = value;
-    if (value === '') {
-      this.ingredientService.getAllIngredientsMap().subscribe(data => {
-        this.ingredients = new Map<number, string>();
-        Object.entries(data).forEach(value => this.ingredients.set(Number.parseInt(value[0]), value[1]));
-      }, error => {
-        console.error(error);
-      });
-      setTimeout(() => {
-        this.form.resetForm();
-        this.invoiceForm.patchValue({goods: []});
-      }, 100);
-    } else {
-      this.invoiceService.getInvoice(this._invoiceNr).subscribe(data => {
-        this.invoiceInfo = data;
-        this.invoiceInfo.date = new Date(this.invoiceInfo.date);
-        this.invoiceInfo.completionDate = new Date(this.invoiceInfo.completionDate);
-        this.ingredientService.getAllIngredientsMap().subscribe(data => {
-          this.ingredients = new Map<number, string>();
-          Object.entries(data).forEach(value => this.ingredients.set(Number.parseInt(value[0]), value[1]));
-          this.invoiceInfo.goods.forEach(el => el.ingredient = this.ingredients.get(el.ingredientId));
-        }, error => {
-          console.error(error);
-        });
+	public readonly invoiceNr = input.required<string>();
+	public readonly closeInvoiceDetails = output<void>();
+	public readonly saved = output<void>();
 
-        this.invoiceForm.patchValue({
-          nr: this.invoiceInfo.nr,
-          date: this.invoiceInfo.date,
-          sellerName: this.invoiceInfo.sellerName,
-          buyerName: this.invoiceInfo.buyerName,
-          sellerCity: this.invoiceInfo.sellerAddress.city,
-          sellerStreet: this.invoiceInfo.sellerAddress.street,
-          sellerHouseNr: this.invoiceInfo.sellerAddress.houseNr,
-          sellerFlatNr: this.invoiceInfo.sellerAddress.flatNr,
-          sellerPostcode: this.invoiceInfo.sellerAddress.postcode,
-          buyerCity: this.invoiceInfo.buyerAddress.city,
-          buyerStreet: this.invoiceInfo.buyerAddress.street,
-          buyerHouseNr: this.invoiceInfo.buyerAddress.houseNr,
-          buyerFlatNr: this.invoiceInfo.buyerAddress.flatNr,
-          buyerPostcode: this.invoiceInfo.buyerAddress.postcode,
-          sellerNip: this.invoiceInfo.sellerNip,
-          buyerNip: this.invoiceInfo.buyerNip,
-          completionDate: this.invoiceInfo.completionDate,
-          price: this.invoiceInfo.price,
-          goods: this.invoiceInfo.goods,
-        });
-      }, error => {
-        console.error(error);
-      });
-    }
-  }
+	protected faXmark = faXmark;
+	protected faFileInvoice = faFileInvoice;
 
-  faXmark = faXmark;
-  faFileInvoice = faFileInvoice;
-  faPlus = faPlus;
-  _invoiceNr!: string;
-  invoiceInfo!: InvoiceView;
-  loading: boolean = false;
-  isSuccessful: boolean = false;
-  units!: Unit[];
-  ingredients!: Map<number, string>;
-  taxType = TaxType;
-  taxTypes = this.keys();
-  errors: Map<string, string> = new Map<string, string>();
-  invoiceForm = this.fb.group({
-    nr: [null, [Validators.required, Validators.maxLength(20)]],
-    date: [null, [Validators.required]],
-    sellerName: [null, [Validators.required, Validators.maxLength(65)]],
-    buyerName: [null, [Validators.required, Validators.maxLength(65)]],
-    sellerCity: [null, [Validators.required, Validators.pattern(RegexPattern.CITY)]],
-    sellerStreet: [null, [Validators.required, Validators.pattern(RegexPattern.STREET)]],
-    sellerHouseNr: [null, [Validators.required, Validators.pattern(RegexPattern.HOUSE_NR)]],
-    sellerFlatNr: [null, [Validators.required, Validators.pattern(RegexPattern.FLAT_NR)]],
-    sellerPostcode: [null, [Validators.required, Validators.pattern(RegexPattern.POSTCODE)]],
-    buyerCity: [null, [Validators.required, Validators.pattern(RegexPattern.CITY)]],
-    buyerStreet: [null, [Validators.required, Validators.pattern(RegexPattern.STREET)]],
-    buyerHouseNr: [null, [Validators.required, Validators.pattern(RegexPattern.HOUSE_NR)]],
-    buyerFlatNr: [null, [Validators.required, Validators.pattern(RegexPattern.FLAT_NR)]],
-    buyerPostcode: [null, [Validators.required, Validators.pattern(RegexPattern.POSTCODE)]],
-    sellerNip: [null, [Validators.required, Validators.pattern(RegexPattern.NIP)]],
-    buyerNip: [null, [Validators.required, Validators.pattern(RegexPattern.NIP)]],
-    completionDate: [null, [Validators.required]],
-    price: [null, [Validators.required, Validators.min(0)]],
-    goods: [null, [Validators.required]],
-  });
+	private readonly draft = signal<InvoiceDraft>(NEW_INVOICE_DRAFT);
+	protected readonly invoiceForm = form(
+		this.draft,
+		(path) => {
+			required(path.nr, { message: 'invoices.form.nr.required' });
+			notLongerThan(path.nr, 20, 'invoices.form.nr.tooLong');
+			required(path.date, { message: 'invoices.form.date.required' });
+			required(path.completionDate, { message: 'invoices.form.completionDate.required' });
+			required(path.price, { message: 'invoices.form.price.required' });
+			min(path.price, 0, { message: 'invoices.form.price.notNegative' });
+			partyRules(path.seller, {
+				nameRequired: 'invoices.party.seller.name.required',
+				nameTooLong: 'invoices.party.seller.name.tooLong',
+				nipRequired: 'invoices.party.seller.nip.required',
+				nipInvalid: 'invoices.party.seller.nip.invalid',
+			});
+			partyRules(path.buyer, {
+				nameRequired: 'invoices.party.buyer.name.required',
+				nameTooLong: 'invoices.party.buyer.name.tooLong',
+				nipRequired: 'invoices.party.buyer.nip.required',
+				nipInvalid: 'invoices.party.buyer.nip.invalid',
+			});
+			validate(path.goods, ({ value }) =>
+				value().length === 0 ? { kind: 'required', message: 'invoices.goods.required' } : undefined,
+			);
+		},
+		{
+			submission: {
+				action: async (field) => {
+					const isNew = this.store.isNew();
 
-  constructor(private fb: FormBuilder, private invoiceService: InvoiceService,
-              private ingredientService: IngredientService, private unitService: UnitService) {
-  }
+					if (await this.store.save(field().value())) {
+						field().reset(isNew ? NEW_INVOICE_DRAFT : undefined);
+						this.saved.emit();
 
-  ngOnInit(): void {
-    this.unitService.getAllInvoiceUnits().subscribe(data => {
-      this.units = data;
-    }, error => {
-      console.error(error);
-    })
-  }
+						return undefined;
+					}
 
-  get f() {
-    return this.invoiceForm.controls;
-  }
+					return serverErrors(
+						this.store.errors(),
+						{
+							nr: field.nr,
+							date: field.date,
+							completionDate: field.completionDate,
+							price: field.price,
+							goods: field.goods,
+							...partyFields('seller', field.seller),
+							...partyFields('buyer', field.buyer),
+							...goodFields(field, field().value().goods.length),
+						},
+						field,
+					);
+				},
+				onInvalid: (field) => field().errorSummary()[0]?.fieldTree().focusBoundControl(),
+			},
+		},
+	);
 
-  keys() : Array<string> {
-    var keys = Object.keys(this.taxType);
-    return keys.slice(keys.length / 2);
-  }
+	constructor() {
+		this.store.show(this.invoiceNr);
+		this.emptyFormForShownInvoice();
+		this.fillFormWithLoadedInvoice();
+	}
 
-  closeComponent() {
-    this.closeInvoiceDetails.emit();
-  }
+	protected closeComponent(): void {
+		this.closeInvoiceDetails.emit();
+	}
 
-  onInvoiceFormSubmit() {
-    this.errors.clear();
+	private emptyFormForShownInvoice(): void {
+		effect(() => {
+			const isNew = this.store.isNew();
 
-    let invoice: Invoice = {
-      nr: this.invoiceForm.get('nr')?.value,
-      restaurantId: localStorage.getItem('restaurantId'),
-      date: this.invoiceForm.get('date')?.value,
-      buyerName: this.invoiceForm.get('buyerName')?.value,
-      sellerName: this.invoiceForm.get('sellerName')?.value,
-      buyerAddress: {
-        city: this.invoiceForm.get('buyerCity')?.value,
-        street: this.invoiceForm.get('buyerStreet')?.value,
-        houseNr: this.invoiceForm.get('buyerHouseNr')?.value,
-        flatNr: this.invoiceForm.get('buyerFlatNr')?.value,
-        postcode: this.invoiceForm.get('buyerPostcode')?.value,
-      },
-      sellerAddress: {
-        city: this.invoiceForm.get('sellerCity')?.value,
-        street: this.invoiceForm.get('sellerStreet')?.value,
-        houseNr: this.invoiceForm.get('sellerHouseNr')?.value,
-        flatNr: this.invoiceForm.get('sellerFlatNr')?.value,
-        postcode: this.invoiceForm.get('sellerPostcode')?.value,
-      },
-      buyerNip: this.invoiceForm.get('buyerNip')?.value,
-      sellerNip: this.invoiceForm.get('sellerNip')?.value,
-      completionDate: this.invoiceForm.get('completionDate')?.value,
-      price: this.invoiceForm.get('price')?.value,
-      goods: this.mapGoodViewToGood()
-    };
-    this.loading = true;
-    if (this._invoiceNr !== '') {
-      this.invoiceService.updateInvoice(invoice, this._invoiceNr).subscribe(data => {
-        this.loading = false;
-        this.isSuccessful = true;
-      }, error => {
-        this.errors = new Map(Object.entries(error.error));
-        this.invoiceForm.markAsPristine();
-        this.loading = false;
-        this.isSuccessful = false;
-        console.error(error);
-      });
-    } else {
-      this.invoiceService.addInvoice(invoice).subscribe(data => {
-        this.loading = false;
-        this.isSuccessful = true;
-      }, error => {
-        this.errors = new Map(Object.entries(error.error));
-        this.invoiceForm.markAsPristine();
-        this.loading = false;
-        this.isSuccessful = false;
-        console.error(error);
-      });
-    }
-  }
+			this.store.shownNr();
+			untracked(() => this.invoiceForm().reset(isNew ? NEW_INVOICE_DRAFT : undefined));
+		});
+	}
 
-  mapGoodViewToGood() {
-    let goods = this.invoiceForm.get('goods')?.value as Array<GoodView>;
-    return goods.map(el => {
-      for (let entry of this.ingredients) {
-        if (entry[1] === el.ingredient) {
-          el.ingredientId = entry[0];
-        }
-      }
-      return {
-        ingredientId: el.ingredientId,
-        quantity: el.quantity,
-        unitId: el.unitId,
-        unitNetPrice: el.unitNetPrice,
-        discount: el.discount,
-        netPrice: el.netPrice,
-        taxType: el.taxType,
-        taxPrice: el.taxPrice
-      } as Good
-    });
-  }
+	private fillFormWithLoadedInvoice(): void {
+		effect(() => {
+			const invoice = this.store.invoice();
+			const goods = this.store.goods();
 
-  getInvalidControl() {
-    let controls = this.f;
-    for (let name in controls) {
-      if (controls[name].invalid)
-        console.log(controls[name]);
-    }
-    return true;
-  }
-
-  removeGoodFromInvoice(index: number) {
-    let goods = this.invoiceForm.get('goods')?.value;
-    goods.splice(index, 1);
-    this.invoiceForm.get('goods')?.setValue(goods);
-  }
-
-  addGoodToInvoice() {
-    let goods = this.invoiceForm.get('goods')?.value;
-      goods.push({
-      id: -1,
-      ingredientId: -1,
-      ingredient: '',
-      quantity: 0,
-      unitId: -1,
-      unit: null,
-      unitNetPrice: 0,
-      taxType: null,
-      taxPrice: 0,
-      netPrice: 0,
-      discount: 0,
-    } as GoodView);
-    this.invoiceForm.get('goods')?.setValue(goods);
-  }
-
-  calculateTaxPrice(index: number) {
-    let goods = this.invoiceForm.get('goods')?.value;
-    if (goods) {
-      let good = goods[index] as GoodView;
-      if (good && good.netPrice > 0) {
-        let value = Object.entries(this.taxType).filter((v, k) => v[0] === good.taxType)[0][1];
-        switch (value) {
-          case TaxType.A:
-            good.taxPrice = good.netPrice * 0.23;
-            break;
-          case TaxType.B:
-            good.taxPrice = good.netPrice * 0.08;
-            break;
-          case TaxType.C:
-            good.taxPrice = good.netPrice * 0.05;
-            break;
-          case TaxType.D:
-            good.taxPrice = 0;
-            break;
-          case TaxType.E:
-            good.taxPrice = 0;
-            break;
-        }
-      }
-    }
-  }
+			if (invoice && goods) {
+				untracked(() => this.invoiceForm().reset(draftOf(invoice, goods)));
+			}
+		});
+	}
 }

@@ -1,0 +1,63 @@
+@let menuView = menu();
+@let typeList = types();
+@let errors = store.errors();
+
+<div class="bg-white p-2 rounded-3">
+	<h4 class="text-center">{{ heading() }}</h4>
+	@if (menuView && typeList) {
+		<div ngbAccordion>
+			@for (type of typeList; track type.id; let i = $index) {
+				<div ngbAccordionItem [collapsed]="!firstOpen() || i !== 0">
+					<div ngbAccordionHeader>
+						<button ngbAccordionButton>{{ type.name }}</button>
+					</div>
+					<div ngbAccordionCollapse>
+						<div ngbAccordionBody>
+							<ng-template>
+								@for (dish of menuView.mealMap.get(type.name); track dish.id) {
+									<div class="pb-2">
+										<button
+											type="button"
+											class="icon-button d-inline-block me-2"
+											[attr.aria-label]="
+												'menuEditor.seasonMenu.removeLabel' | translate: { name: dish.name }
+											"
+											(click)="removeMealFromMenu(type.name, dish.id)"
+										>
+											<fa-icon [icon]="faMinus" />
+										</button>
+										<span class="d-inline-block">{{ dish.name }}</span>
+									</div>
+								}
+								<div class="input-group mb-2">
+									<input
+										[value]="dishes[type.name] ?? ''"
+										(input)="dishes[type.name] = textOf($event)"
+										type="text"
+										class="form-control"
+										[placeholder]="'menuEditor.seasonMenu.dish' | translate"
+									/>
+									<button
+										(click)="addMealToMenu(type.name)"
+										class="btn btn-outline-grey"
+										type="button"
+										[attr.aria-label]="
+											'menuEditor.seasonMenu.addLabel' | translate: { type: type.name }
+										"
+									>
+										<fa-icon [icon]="faPlus" />
+									</button>
+								</div>
+								@if (errors.has(type.name)) {
+									<div class="invalid-feedback d-block">
+										{{ errors.get(type.name) | messageText }}
+									</div>
+								}
+							</ng-template>
+						</div>
+					</div>
+				</div>
+			}
+		</div>
+	}
+</div>

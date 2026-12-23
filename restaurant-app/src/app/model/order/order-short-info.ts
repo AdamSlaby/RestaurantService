@@ -1,7 +1,7 @@
 export interface OrderShortInfo {
-  id: number;
-  type: string;
-  price: number;
-  orderDate: Date;
-  completed: boolean;
+	id: number;
+	type: string;
+	price: number;
+	orderDate: Date;
+	completed: boolean;
 }

@@ -1,33 +1,37 @@
-import { Component, OnInit } from '@angular/core';
-import {RestaurantShortInfo} from "../../model/restaurant/restaurant-short-info";
-import {Router} from "@angular/router";
-import {RestaurantService} from "../../service/restaurant.service";
+import { Component, effect, inject, untracked } from '@angular/core';
+import { Router } from '@angular/router';
+
+import { TranslatePipe } from '@ngx-translate/core';
+
+import { RestaurantShortInfo } from '../../model/restaurant/restaurant-short-info';
+import { RestaurantPageStore } from './restaurant-page.store';
 
 @Component({
-  selector: 'app-restaurant',
-  templateUrl: './restaurant-page.component.html',
-  styleUrls: ['./restaurant-page.component.scss']
+	selector: 'app-restaurant',
+	templateUrl: './restaurant-page.component.html',
+	providers: [RestaurantPageStore],
+	imports: [TranslatePipe],
 })
-export class RestaurantPageComponent implements OnInit {
-  restaurants!: RestaurantShortInfo[];
+export class RestaurantPageComponent {
+	protected readonly store = inject(RestaurantPageStore);
+	private router = inject(Router);
 
-  constructor(private router: Router, private restaurantService: RestaurantService) {
-  }
+	constructor() {
+		this.chooseTheOnlyRestaurant();
+	}
 
-  ngOnInit(): void {
-    this.restaurantService.getAllRestaurants().subscribe(data => {
-      this.restaurants = data;
-      if (this.restaurants.length === 1) {
-        sessionStorage.setItem('restaurantId', this.restaurants[0].restaurantId + '');
-        this.router.navigateByUrl('/main-site');
-      }
-    }, error => {
-      console.error(error);
-    });
-  }
+	protected chooseRestaurant(restaurant: RestaurantShortInfo): void {
+		this.store.choose(restaurant);
+		void this.router.navigateByUrl('/main-site');
+	}
 
-  chooseRestaurant(restaurant: RestaurantShortInfo) {
-    sessionStorage.setItem('restaurantId', restaurant.restaurantId + '');
-    this.router.navigateByUrl('/main-site');
-  }
+	private chooseTheOnlyRestaurant(): void {
+		effect(() => {
+			const restaurants = this.store.restaurants();
+
+			if (restaurants.length === 1) {
+				untracked(() => this.chooseRestaurant(restaurants[0]));
+			}
+		});
+	}
 }

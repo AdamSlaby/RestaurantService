@@ -1,3 +1,5 @@
 export enum SortDirection {
-  ASC, DESC, EMPTY
+	ASC,
+	DESC,
+	EMPTY,
 }

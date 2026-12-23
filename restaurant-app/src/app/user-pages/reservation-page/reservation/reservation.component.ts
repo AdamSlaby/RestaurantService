@@ -1,16 +1,17 @@
-import {Component, OnInit} from '@angular/core';
-import {NgbCalendar} from "@ng-bootstrap/ng-bootstrap";
+import { Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+
+import { TranslatePipe } from '@ngx-translate/core';
+
+import { FooterComponent } from '../../common/footer/footer.component';
+import { HeaderComponent } from '../../common/header/header.component';
+import { TopicImageComponent } from '../../common/topic-image/topic-image.component';
 
 @Component({
-  selector: 'app-reservation',
-  templateUrl: './reservation.component.html',
-  styleUrls: ['./reservation.component.scss']
+	selector: 'app-reservation',
+	templateUrl: './reservation.component.html',
+	imports: [TranslatePipe, HeaderComponent, TopicImageComponent, RouterOutlet, FooterComponent],
 })
-export class ReservationComponent implements OnInit {
-  reservationImgUrl: string = 'assets/reservation_image.jpg';
-
-  constructor(private calendar: NgbCalendar) { }
-
-  ngOnInit(): void {
-  }
+export class ReservationComponent {
+	protected reservationImgUrl = 'assets/reservation_image.jpg';
 }

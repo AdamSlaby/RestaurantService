@@ -1,95 +1,87 @@
-import {Injectable} from '@angular/core';
-import {GeneralService} from "./general.service";
-import {HttpClient, HttpHeaders} from "@angular/common/http";
-import {Observable} from "rxjs";
-import {EmployeeFilters} from "../model/employee/employee-filters";
-import {EmployeeListView} from "../model/employee/employee-list-view";
-import {EmployeeInfo} from "../model/employee/employee-info";
-import {Schedule} from "../model/schedule/schedule";
-import {ScheduleInfo} from "../model/schedule/schedule-info";
-import {Credentials} from "../model/credentials";
-import {Employee} from "../model/employee/employee";
-import {LoginResponse} from "../model/login-response";
-import {WorkstationListView} from "../model/workstation/workstation-list-view";
+import { HttpClient } from '@angular/common/http';
+import { inject, Service } from '@angular/core';
+
+import { Observable } from 'rxjs';
+
+import { publicRequest } from '../interceptor/public-request';
+import { errorsShownByPage, loadRequest } from '../interceptor/request-kind';
+import { Credentials } from '../model/credentials';
+import { Employee } from '../model/employee/employee';
+import { EmployeeFilters } from '../model/employee/employee-filters';
+import { EmployeeInfo } from '../model/employee/employee-info';
+import { EmployeeListView } from '../model/employee/employee-list-view';
+import { LoginResponse } from '../model/login-response';
 import { LogoutRequest } from '../model/logout-request';
+import { Schedule } from '../model/schedule/schedule';
+import { ScheduleInfo } from '../model/schedule/schedule-info';
+import { ScheduleUpdate } from '../model/schedule/schedule-update';
+import { WorkstationListView } from '../model/workstation/workstation-list-view';
+import { SessionStore } from '../store/session.store';
+import { API_URL } from './api-url';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Service()
 export class EmployeeService {
-  private COMMON_URL = `${GeneralService.BASE_URL}/employee`;
-  private GET_EMPLOYEES = `${this.COMMON_URL}/list`;
-  private GET_EMPLOYEE_INFO = `${this.COMMON_URL}/info/`;
-  private ADD_SCHEDULE_FOR_EMPLOYEE = `${this.COMMON_URL}/schedule/new`;
-  private LOGIN = `${this.COMMON_URL}/login`;
-  private LOGOUT = `${this.COMMON_URL}/logout`;
-  private ADD_EMPLOYEE = `${this.COMMON_URL}/`;
-  private UPDATE_EMPLOYEE_SCHEDULE = `${this.COMMON_URL}/schedule`;
-  private UPDATE_EMPLOYEE = `${this.COMMON_URL}/`;
-  private DISMISS_EMPLOYEE = `${this.COMMON_URL}/dismiss/`;
-  private REMOVE_EMPLOYEE_SCHEDULE = `${this.COMMON_URL}/schedule/`;
-  private GET_WORKSTATIONS = `${this.COMMON_URL}/workstation`;
+	private session = inject(SessionStore);
+	private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) { }
+	private COMMON_URL = `${API_URL}/employee`;
+	private GET_EMPLOYEES = `${this.COMMON_URL}/list`;
+	private GET_EMPLOYEE_INFO = `${this.COMMON_URL}/info/`;
+	private ADD_SCHEDULE_FOR_EMPLOYEE = `${this.COMMON_URL}/schedule/new`;
+	private LOGIN = `${this.COMMON_URL}/login`;
+	private LOGOUT = `${this.COMMON_URL}/logout`;
+	private ADD_EMPLOYEE = `${this.COMMON_URL}/`;
+	private UPDATE_EMPLOYEE_SCHEDULE = `${this.COMMON_URL}/schedule`;
+	private UPDATE_EMPLOYEE = `${this.COMMON_URL}/`;
+	private DISMISS_EMPLOYEE = `${this.COMMON_URL}/dismiss/`;
+	private REMOVE_EMPLOYEE_SCHEDULE = `${this.COMMON_URL}/schedule/`;
+	private GET_WORKSTATIONS = `${this.COMMON_URL}/workstation`;
 
-  getEmployees(filter: EmployeeFilters): Observable<EmployeeListView> {
-    const headers = new HttpHeaders({Authorization: 'Bearer ' + localStorage.getItem('accessToken')});
-    return this.http.post<EmployeeListView>(this.GET_EMPLOYEES, filter, {headers});
-  }
+	public getEmployees(filter: EmployeeFilters): Observable<EmployeeListView> {
+		return this.http.post<EmployeeListView>(this.GET_EMPLOYEES, filter, { context: loadRequest() });
+	}
 
-  getEmployeeInfo(employeeId: any): Observable<EmployeeInfo> {
-    const headers = new HttpHeaders({Authorization: 'Bearer ' + localStorage.getItem('accessToken')});
-    return this.http.get<EmployeeInfo>(this.GET_EMPLOYEE_INFO + employeeId, {headers});
-  }
+	public getEmployeeInfo(employeeId: number): Observable<EmployeeInfo> {
+		return this.http.get<EmployeeInfo>(this.GET_EMPLOYEE_INFO + employeeId);
+	}
 
-  addScheduleForEmployee(schedule: Schedule): Observable<ScheduleInfo> {
-    const headers = new HttpHeaders({Authorization: 'Bearer ' + localStorage.getItem('accessToken')});
-    return this.http.post<ScheduleInfo>(this.ADD_SCHEDULE_FOR_EMPLOYEE, schedule, {headers});
-  }
+	public addScheduleForEmployee(schedule: Schedule): Observable<ScheduleInfo> {
+		return this.http.post<ScheduleInfo>(this.ADD_SCHEDULE_FOR_EMPLOYEE, schedule, { context: errorsShownByPage() });
+	}
 
-  login(credentials: Credentials): Observable<LoginResponse> {
-    return this.http.post<LoginResponse>(this.LOGIN, credentials);
-  }
+	public login(credentials: Credentials): Observable<LoginResponse> {
+		return this.http.post<LoginResponse>(this.LOGIN, credentials, { context: publicRequest() });
+	}
 
-  logout(): Observable<any> {
-    let logoutRequest: LogoutRequest = {
-      refreshToken: localStorage.getItem('refreshToken'),
-    }
-    const headers = new HttpHeaders({Authorization: 'Bearer ' + localStorage.getItem('accessToken')});
-    return this.http.post<any>(this.LOGOUT, logoutRequest, {headers});
-  }
+	public logout(): Observable<void> {
+		const logoutRequest: LogoutRequest = {
+			refreshToken: this.session.refreshToken(),
+		};
 
-  addEmployee(employee: Employee): Observable<Credentials> {
-    const headers = new HttpHeaders({Authorization: 'Bearer ' + localStorage.getItem('accessToken')});
-    return this.http.post<Credentials>(this.ADD_EMPLOYEE, employee, {headers});
-  }
+		return this.http.post<void>(this.LOGOUT, logoutRequest, { context: errorsShownByPage() });
+	}
 
-  updateEmployeeSchedule(schedule: ScheduleInfo): Observable<ScheduleInfo> {
-    const headers = new HttpHeaders({Authorization: 'Bearer ' + localStorage.getItem('accessToken')});
-    return this.http.put<ScheduleInfo>(this.UPDATE_EMPLOYEE_SCHEDULE, schedule, {headers});
-  }
+	public addEmployee(employee: Employee): Observable<Credentials> {
+		return this.http.post<Credentials>(this.ADD_EMPLOYEE, employee);
+	}
 
-  updateEmployee(employee: Employee, employeeId: number): Observable<any> {
-    const headers = new HttpHeaders({Authorization: 'Bearer ' + localStorage.getItem('accessToken')});
-    return this.http.put<any>(this.UPDATE_EMPLOYEE + employeeId, employee, {headers});
-  }
+	public updateEmployeeSchedule(schedule: ScheduleUpdate): Observable<ScheduleInfo> {
+		return this.http.put<ScheduleInfo>(this.UPDATE_EMPLOYEE_SCHEDULE, schedule, { context: errorsShownByPage() });
+	}
 
-  dismissEmployee(employeeId: number): Observable<any> {
-    const headers = new HttpHeaders({Authorization: 'Bearer ' + localStorage.getItem('accessToken')});
-    return this.http.delete<any>(this.DISMISS_EMPLOYEE + employeeId, {headers});
-  }
+	public updateEmployee(employee: Employee, employeeId: number): Observable<void> {
+		return this.http.put<void>(this.UPDATE_EMPLOYEE + employeeId, employee);
+	}
 
-  removeEmployeeSchedule(scheduleId: number): Observable<any> {
-    const headers = new HttpHeaders({Authorization: 'Bearer ' + localStorage.getItem('accessToken')});
-    return this.http.delete<any>(this.REMOVE_EMPLOYEE_SCHEDULE + scheduleId, {headers});
-  }
+	public dismissEmployee(employeeId: number): Observable<void> {
+		return this.http.delete<void>(this.DISMISS_EMPLOYEE + employeeId, { context: errorsShownByPage() });
+	}
 
-  getWorkstations(): Observable<WorkstationListView[]> {
-    const headers = new HttpHeaders({Authorization: 'Bearer ' + localStorage.getItem('accessToken')});
-    return this.http.get<WorkstationListView[]>(this.GET_WORKSTATIONS, {headers});
-  }
+	public removeEmployeeSchedule(scheduleId: string): Observable<void> {
+		return this.http.delete<void>(this.REMOVE_EMPLOYEE_SCHEDULE + scheduleId);
+	}
 
-  isLoggedIn() {
-    return localStorage.getItem('accessToken') !== null;
-  }
+	public getWorkstations(): Observable<WorkstationListView[]> {
+		return this.http.get<WorkstationListView[]>(this.GET_WORKSTATIONS);
+	}
 }

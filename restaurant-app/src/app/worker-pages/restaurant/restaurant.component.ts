@@ -1,181 +1,181 @@
-import {ChangeDetectorRef, Component, OnInit, ViewChild} from '@angular/core';
-import {faInfo, faMinus, faPenToSquare, faPlus} from "@fortawesome/free-solid-svg-icons";
-import {FormBuilder, NgForm, Validators} from "@angular/forms";
-import {RegexPattern} from "../../model/regex-pattern";
-import {Restaurant} from "../../model/restaurant/restaurant";
-import {NgbTimeAdapter} from "@ng-bootstrap/ng-bootstrap";
-import {NgbTimeDateAdapter} from "../../adapter/timepicker-adapter";
-import {Table} from "../../model/table";
-import {RestaurantService} from "../../service/restaurant.service";
+import { Component, effect, inject, signal, untracked } from '@angular/core';
+import { apply, disabled, email, FieldTree, form, FormField, FormRoot, min, required } from '@angular/forms/signals';
+
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faInfo, faMinus, faPenToSquare, faPlus } from '@fortawesome/free-solid-svg-icons';
+import { NgbTimeAdapter, NgbTimepicker } from '@ng-bootstrap/ng-bootstrap';
+import { TranslatePipe } from '@ngx-translate/core';
+
+import { NgbTimeDateAdapter } from '../../adapter/timepicker-adapter';
+import { addressSchema } from '../../forms/address-schema';
+import { numberOf } from '../../forms/filters';
+import { requiredMatching } from '../../forms/rules';
+import { serverErrors } from '../../forms/server-errors';
+import { MessageTextPipe } from '../../i18n/message-text.pipe';
+import { RegexPattern } from '../../model/regex-pattern';
+import { Restaurant, RestaurantOpeningHour } from '../../model/restaurant/restaurant';
+import { DayPipe } from '../../pipe/day.pipe';
+import { FieldErrorsComponent } from '../../shared/field-errors/field-errors.component';
+import { RestaurantDraft, RestaurantStore } from './restaurant.store';
+
+/** A new restaurant's seven days, without an id and without times yet. */
+function emptyWeek(): RestaurantOpeningHour[] {
+	return [1, 2, 3, 4, 5, 6, 7].map((day) => ({ hourId: null, weekDayNr: day, fromHour: null, toHour: null }));
+}
+
+/** The form before a restaurant is loaded or started: no days yet. */
+const NO_RESTAURANT: RestaurantDraft = {
+	email: '',
+	phoneNr: '',
+	deliveryFee: null,
+	minimalDeliveryPrice: null,
+	address: { city: '', street: '', houseNr: '', flatNr: '', postcode: '' },
+	openingHours: [],
+};
+
+/** The loaded restaurant as the form holds it. */
+function draftOf(restaurant: Restaurant): RestaurantDraft {
+	return {
+		email: restaurant.email,
+		phoneNr: restaurant.phoneNr,
+		deliveryFee: restaurant.deliveryFee,
+		minimalDeliveryPrice: restaurant.minimalDeliveryPrice,
+		address: restaurant.address,
+		openingHours: restaurant.openingHours,
+	};
+}
+
+/** The backend's names of each day's fields (`openingHours[0].fromHour` …), with the field that shows their messages. */
+function hourFields(field: FieldTree<RestaurantDraft>, days: number): Record<string, FieldTree<unknown>> {
+	const entries = Array.from({ length: days }, (_day, i): [string, FieldTree<unknown>][] => {
+		const day = field.openingHours[i];
+
+		return [
+			[`openingHours[${i}].fromHour`, day.fromHour],
+			[`openingHours[${i}].toHour`, day.toHour],
+			[`openingHours[${i}].weekDayNr`, day],
+			[`openingHours[${i}].hourId`, day],
+		];
+	});
+
+	return Object.fromEntries(entries.flat());
+}
 
 @Component({
-  selector: 'app-restaurant',
-  templateUrl: './restaurant.component.html',
-  styleUrls: ['./restaurant.component.scss'],
-  providers: [{provide: NgbTimeAdapter, useClass: NgbTimeDateAdapter}]
+	selector: 'app-restaurant',
+	templateUrl: './restaurant.component.html',
+	styleUrls: ['./restaurant.component.scss'],
+	providers: [RestaurantStore, { provide: NgbTimeAdapter, useClass: NgbTimeDateAdapter }],
+	imports: [
+		MessageTextPipe,
+		TranslatePipe,
+		FieldErrorsComponent,
+		FaIconComponent,
+		FormRoot,
+		FormField,
+		NgbTimepicker,
+		DayPipe,
+	],
 })
-export class RestaurantComponent implements OnInit {
-  @ViewChild('form') form!: NgForm;
-  faInfo = faInfo;
-  faMinus = faMinus;
-  faPlus = faPlus;
-  faPenToSquare = faPenToSquare;
-  restaurantInfo!: Restaurant;
-  isSuccessful: boolean = false;
-  loading!: boolean;
-  seatsAmount!: any;
-  newRestaurant: boolean = false;
-  tables!: Table[];
-  errors: Map<string, string> =  new Map<string, string>();
-  restaurantForm = this.fb.group({
-    email: [null, [Validators.required, Validators.email]],
-    phoneNr: [null, [Validators.required, Validators.pattern(RegexPattern.PHONE)]],
-    deliveryFee: [null, [Validators.required, Validators.min(0)]],
-    minimalDeliveryPrice: [null, [Validators.required, Validators.min(0)]],
-    city: [null, [Validators.required, Validators.pattern(RegexPattern.CITY)]],
-    street: [null, [Validators.required, Validators.pattern(RegexPattern.STREET)]],
-    houseNr: [null, [Validators.required, Validators.pattern(RegexPattern.HOUSE_NR)]],
-    flatNr: [null, [Validators.required, Validators.pattern(RegexPattern.FLAT_NR)]],
-    postcode: [null, [Validators.required, Validators.pattern(RegexPattern.POSTCODE)]],
-  });
+export class RestaurantComponent {
+	protected readonly store = inject(RestaurantStore);
 
-  constructor(private fb: FormBuilder, private cd: ChangeDetectorRef,
-              private restaurantService: RestaurantService) { }
+	protected faInfo = faInfo;
+	protected faMinus = faMinus;
+	protected faPlus = faPlus;
+	protected faPenToSquare = faPenToSquare;
+	protected seatsAmount: number | null = null;
+	protected readonly numberOf = numberOf;
 
-  ngOnInit(): void {
-    let restaurantId = localStorage.getItem('restaurantId');
-    this.loading = true;
-    this.restaurantService.getRestaurant(restaurantId).subscribe(data => {
-      this.restaurantInfo = data;
-      console.log(this.restaurantInfo);
-      this.restaurantInfo.openingHours.forEach(el => {
-        el.fromHour = new Date(el.fromHour);
-        el.toHour = new Date(el.toHour);
-      });
-      console.log(this.restaurantInfo);
-      this.loading = false;
-      this.updateRestaurantFormValues();
-    }, error => {
-      console.error(error);
-      this.loading = false;
-    })
-  }
+	private readonly restaurant = signal<RestaurantDraft>(NO_RESTAURANT);
+	protected readonly restaurantForm = form(
+		this.restaurant,
+		(path) => {
+			disabled(path, { when: () => this.store.loading() });
+			required(path.email, { message: 'restaurant.page.emailField.required' });
+			email(path.email, { message: 'restaurant.page.emailField.invalid' });
+			requiredMatching(path.phoneNr, RegexPattern.PHONE, {
+				required: 'restaurant.page.phoneNumber.required',
+				invalid: 'restaurant.page.phoneNumber.invalid',
+			});
+			required(path.deliveryFee, { message: 'restaurant.page.deliveryFee.required' });
+			min(path.deliveryFee, 0, { message: 'restaurant.page.deliveryFee.notNegative' });
+			required(path.minimalDeliveryPrice, { message: 'restaurant.page.minimalDeliveryPrice.required' });
+			min(path.minimalDeliveryPrice, 0, { message: 'restaurant.page.minimalDeliveryPrice.notNegative' });
+			apply(path.address, addressSchema);
+		},
+		{
+			submission: {
+				action: async (field) => {
+					const isNew = this.store.isNew();
 
-  get f() {
-    return this.restaurantForm.controls;
-  }
+					if (await this.store.save(field().value())) {
+						field().reset(isNew ? { ...NO_RESTAURANT, openingHours: emptyWeek() } : undefined);
 
-  getInvalidControl() {
-    let controls = this.f;
-    for (let name in controls) {
-      if (controls[name].invalid)
-        console.log(controls[name]);
-    }
-    return true;
-  }
+						return undefined;
+					}
 
-  updateRestaurantFormValues() {
-    this.restaurantForm.patchValue({
-      email: this.restaurantInfo.email,
-      phoneNr: this.restaurantInfo.phoneNr,
-      deliveryFee: this.restaurantInfo.deliveryFee,
-      minimalDeliveryPrice: this.restaurantInfo.minimalDeliveryPrice,
-      city: this.restaurantInfo.address.city,
-      street: this.restaurantInfo.address.street,
-      houseNr: this.restaurantInfo.address.houseNr,
-      flatNr: this.restaurantInfo.address.flatNr,
-      postcode: this.restaurantInfo.address.postcode,
-    });
-    this.tables = this.restaurantInfo.tables;
-  }
+					return serverErrors(
+						this.store.errors(),
+						{
+							email: field.email,
+							phoneNr: field.phoneNr,
+							deliveryFee: field.deliveryFee,
+							minimalDeliveryPrice: field.minimalDeliveryPrice,
+							'address.city': field.address.city,
+							'address.street': field.address.street,
+							'address.houseNr': field.address.houseNr,
+							'address.flatNr': field.address.flatNr,
+							'address.postcode': field.address.postcode,
+							...hourFields(field, field().value().openingHours.length),
+						},
+						field,
+					);
+				},
+				onInvalid: (field) => field().errorSummary()[0]?.fieldTree().focusBoundControl(),
+			},
+		},
+	);
 
-  onRestaurantFormSubmit() {
-    this.errors.clear();
-    let restaurant: Restaurant = {
-      restaurantId: this.restaurantInfo.restaurantId,
-      email: this.restaurantForm.get('email')?.value,
-      phoneNr: this.restaurantForm.get('phoneNr')?.value,
-      deliveryFee: this.restaurantForm.get('deliveryFee')?.value,
-      minimalDeliveryPrice: this.restaurantForm.get('minimalDeliveryPrice')?.value,
-      address: {
-        city: this.restaurantForm.get('city')?.value,
-        street: this.restaurantForm.get('street')?.value,
-        houseNr: this.restaurantForm.get('houseNr')?.value,
-        flatNr: this.restaurantForm.get('flatNr')?.value,
-        postcode: this.restaurantForm.get('postcode')?.value,
-      },
-      openingHours: this.restaurantInfo.openingHours,
-      tables: this.tables,
-    };
-    console.log(restaurant);
-    this.loading = true;
-    if (this.newRestaurant) {
-      this.restaurantService.addRestaurant(restaurant).subscribe(response => {
-        this.loading = false
-        this.isSuccessful = true;
-      }, error => {
-        this.errors = new Map(Object.entries(error.error));
-        this.restaurantForm.markAsPristine();
-        this.loading = false;
-        this.isSuccessful = false;
-        console.error(error);
-      });
-    } else {
-      this.restaurantService.updateRestaurant(restaurant, this.getRestaurantId()).subscribe(response => {
-        this.loading = false;
-        this.isSuccessful = true;
-      }, error => {
-        this.errors = new Map(Object.entries(error.error));
-        this.restaurantForm.markAsPristine();
-        this.loading = false;
-        this.isSuccessful = false;
-        console.error(error);
-      })
-    }
-  }
+	constructor() {
+		this.fillFormWithLoadedRestaurant();
+	}
 
-  removeTable(index: number) {
-    let restaurantId = this.getRestaurantId();
-    this.restaurantService.removeRestaurantTable(restaurantId, this.tables[index].id).subscribe(data => {
-        this.tables.splice(index, 1);
-      },
-      error => {
-        console.error(error);
-      });
-  }
+	protected removeTable(tableId: number): void {
+		void this.store.removeTable(tableId);
+	}
 
-  addTable() {
-    this.restaurantService.getTable(this.seatsAmount, this.getRestaurantId()).subscribe(data => {
-      this.tables.push(data);
-      this.seatsAmount = null;
-    }, error => {
-      console.error(error);
-    });
-  }
+	protected async addTable(): Promise<void> {
+		if (await this.store.addTable(this.seatsAmount)) {
+			this.seatsAmount = null;
+		}
+	}
 
-  addNewRestaurant() {
-    this.newRestaurant = true;
-    this.tables = [];
-    this.form.resetForm();
-  }
+	protected addNewRestaurant(): void {
+		this.store.startNew();
+		this.restaurantForm().reset({ ...NO_RESTAURANT, openingHours: emptyWeek() });
+	}
 
-  editRestaurantData() {
-    this.newRestaurant = false;
-    this.updateRestaurantFormValues();
-  }
+	protected editRestaurantData(): void {
+		this.store.editOwn();
+		this.fill(this.store.restaurant());
+	}
 
-  isErrorsContainsOpeningHour(index: number): boolean {
-    for (let key in this.errors.keys()) {
-      if (key.includes('openingHour[' + index + ']'))
-        return true;
-    }
-    return false;
-  }
+	private fill(restaurant: Restaurant | null): void {
+		if (restaurant !== null) {
+			this.restaurantForm().reset(draftOf(restaurant));
+		}
+	}
 
-  getRestaurantId(): any {
-    if (!this.newRestaurant) {
-      return  localStorage.getItem('restaurantId');
-    } else
-      return -1;
-  }
+	private fillFormWithLoadedRestaurant(): void {
+		effect(() => {
+			const restaurant = this.store.restaurant();
+
+			untracked(() => {
+				if (!this.store.isNew()) {
+					this.fill(restaurant);
+				}
+			});
+		});
+	}
 }

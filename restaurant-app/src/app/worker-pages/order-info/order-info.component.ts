@@ -1,300 +1,227 @@
-import {Component, EventEmitter, Input, OnInit, Output, ViewChild} from '@angular/core';
-import {OrderShortInfo} from "../../model/order/order-short-info";
-import {faCartShopping, faXmark} from "@fortawesome/free-solid-svg-icons";
-import {FormBuilder, NgForm, Validators} from "@angular/forms";
-import {RegexPattern} from "../../model/regex-pattern";
-import {PaymentMethod} from "../../model/payment-method";
-import {OnlineOrderInfo} from "../../model/order/online-order-info";
-import {RestaurantOrderInfo} from "../../model/order/restaurant-order-info";
-import {DishListView} from "../../model/dish/dish-list-view";
-import {OrderInfo} from "../../model/order/order-info";
-import {OnlineOrder} from "../../model/order/online-order";
-import {Order} from "../../model/order/order";
-import {MapperUtility} from "../../utility/mapper-utility";
-import {RestaurantOrder} from "../../model/order/restaurant-order";
-import { MealService } from 'src/app/service/meal.service';
-import { OrderService } from 'src/app/service/order.service';
-import { PaymentService } from 'src/app/service/payment.service';
-import { RestaurantService } from 'src/app/service/restaurant.service';
+import { Component, effect, inject, input, output, signal, untracked } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { apply, disabled, email, form, FormField, FormRoot, min, required, validate } from '@angular/forms/signals';
+
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faCartShopping, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { TranslatePipe } from '@ngx-translate/core';
+
+import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
+import { addressSchema } from '../../forms/address-schema';
+import { requiredMatching } from '../../forms/rules';
+import { serverErrors } from '../../forms/server-errors';
+import { MessageTextPipe } from '../../i18n/message-text.pipe';
+import { OnlineOrderInfo } from '../../model/order/online-order-info';
+import { OrderInfo } from '../../model/order/order-info';
+import { PAYMENT_METHOD_LABELS, PaymentMethod } from '../../model/payment-method';
+import { RegexPattern } from '../../model/regex-pattern';
+import { MoneyPipe } from '../../pipe/money.pipe';
+import { ZonedTimePipe } from '../../pipe/zoned-time.pipe';
+import { FieldErrorsComponent } from '../../shared/field-errors/field-errors.component';
+import { OrderCustomerComponent } from '../order-customer/order-customer.component';
+import { OrderDishesComponent } from '../order-dishes/order-dishes.component';
+import { OnlineOrderDraft, OrderInfoStore, RestaurantOrderDraft, ShownOrder } from './order-info.store';
+
+/** A new online order: nothing filled in, paid in cash. */
+const EMPTY_ONLINE_ORDER: OnlineOrderDraft = {
+	name: '',
+	surname: '',
+	email: '',
+	phoneNr: '',
+	address: { city: '', street: '', houseNr: '', flatNr: '', postcode: '' },
+	floor: null,
+	paymentMethod: PaymentMethod.CASH,
+	orders: [],
+};
+
+/** A new restaurant order: no table, no dishes. */
+const EMPTY_RESTAURANT_ORDER: RestaurantOrderDraft = { orders: [], tableId: null };
+
+const NO_DISHES = 'orders.dishes.required';
+const NO_TABLE = 'orders.info.table.required';
+
+/** The online order loaded from the backend, as the form holds it. */
+function onlineDraftOf(order: OnlineOrderInfo): OnlineOrderDraft {
+	return {
+		name: order.name,
+		surname: order.surname,
+		email: order.email,
+		phoneNr: order.phoneNr,
+		address: order.address,
+		floor: order.floor,
+		paymentMethod: order.paymentMethod,
+		orders: order.orders,
+	};
+}
+
+/** A list of dishes that must not be empty; signal forms' `required` does not count an empty list as empty. */
+function notEmpty(rows: OrderInfo[]): { kind: string; message: string } | undefined {
+	return rows.length === 0 ? { kind: 'required', message: NO_DISHES } : undefined;
+}
 
 @Component({
-  selector: 'app-order-info',
-  templateUrl: './order-info.component.html',
-  styleUrls: ['./order-info.component.scss']
+	selector: 'app-order-info',
+	templateUrl: './order-info.component.html',
+	providers: [OrderInfoStore],
+	imports: [
+		MoneyPipe,
+		MessageTextPipe,
+		TranslatePipe,
+		FieldErrorsComponent,
+		FaIconComponent,
+		FormRoot,
+		FormField,
+		FormsModule,
+		FormFieldSelectDirective,
+		ZonedTimePipe,
+		OrderCustomerComponent,
+		OrderDishesComponent,
+	],
 })
-export class OrderInfoComponent implements OnInit {
-  @ViewChild('form') onlineForm!: NgForm;
-  @ViewChild('form2') restaurantForm!: NgForm;
-  @Output() closeOrderDetails = new EventEmitter<void>();
-  @Input() set orderInfo(value: OrderShortInfo | any) {
-    this._orderInfo = null;
-    this.disabled = false;
-    this.newOrder = false;
-    this.onlineOrderForm.enable();
-    this.restaurantOrderForm.enable();
-    if (typeof value === 'string') {
-      this.newOrder = true;
-      this.showOnlineForm = value === 'Online';
-      setTimeout(() => {
-        if (this.showOnlineForm) {
-          this.onlineForm.resetForm();
-          this.onlineOrderForm.patchValue({paymentMethod: PaymentMethod.CASH, orders: []});
-        }
-        else {
-          this.restaurantForm.resetForm();
-          this.restaurantOrderForm.patchValue({orders: [], tableId: ''});
-        }
-      }, 100);
-    } else {
-      this.showOnlineForm = value.type === 'Online';
-      if (value.type === 'Online')
-        this.disabled = true;
-      if (value.completed) {
-        this.disabled = true;
-        if (value.type === 'Online')
-          this.onlineOrderForm.disable();
-        if (value.type === 'Restaurant')
-          this.restaurantOrderForm.disable();
-      }
-      this.getOrderInfo(value);
-    }
-  }
-  disabled: boolean = false;
-  _orderInfo!: any;
-  showOnlineForm: boolean = false;
-  newOrder: boolean = false;
-  loading: boolean = false;
-  isSuccessful: boolean = false;
-  faXmark = faXmark;
-  faCartShopping = faCartShopping;
-  selectedDishId!: string;
-  selectedDishAmount!: any;
-  availableCities: string[] = [];
-  errors: Map<string, string> = new Map<string, string>();
-  tables!: number[];
-  dishes!: DishListView[];
-  onlineOrderForm = this.fb.group({
-    firstName: ['', [Validators.required, Validators.pattern(RegexPattern.NAME)]],
-    surname: ['', [Validators.required, Validators.pattern(RegexPattern.SURNAME)]],
-    email: ['', [Validators.required, Validators.email]],
-    phoneNumber: ['', [Validators.required, Validators.pattern(RegexPattern.PHONE)]],
-    city: ['', [Validators.required]],
-    street: ['', [Validators.required, Validators.pattern(RegexPattern.STREET)]],
-    houseNr: ['', [Validators.required, Validators.pattern(RegexPattern.HOUSE_NR)]],
-    flatNr: ['', [Validators.required, Validators.pattern(RegexPattern.FLAT_NR)]],
-    postcode: ['', [Validators.required, Validators.pattern(RegexPattern.POSTCODE)]],
-    floor: [''],
-    paymentMethod: [PaymentMethod.CASH, [Validators.required]],
-    orders: [[], [Validators.required]],
-  });
-  restaurantOrderForm = this.fb.group({
-    orders: [[], [Validators.required]],
-    tableId: ['', [Validators.required, Validators.min(1)]],
-  });
+export class OrderInfoComponent {
+	protected readonly store = inject(OrderInfoStore);
 
-  constructor(private fb: FormBuilder, private mealService: MealService, 
-              private orderService: OrderService, private restaurantService: RestaurantService) {
-  }
+	public readonly order = input.required<ShownOrder>();
+	public readonly closeOrderDetails = output<void>();
+	public readonly saved = output<void>();
+	protected faXmark = faXmark;
+	protected readonly paymentLabels = PAYMENT_METHOD_LABELS;
+	protected faCartShopping = faCartShopping;
 
-  ngOnInit(): void {
-    this.mealService.getAllMeals().subscribe(data => {
-      this.dishes = data;
-    }, error => {
-      console.error(error);
-    });
-    let restaurantId = localStorage.getItem('restaurantId');
-    this.restaurantService.getRestaurantShortInfo(restaurantId).subscribe(data => {
-      this.availableCities = [];
-      this.availableCities.push(data.city);
-    }, error => {
-      console.error(error);
-    });
-    this.restaurantService.getAllTables(restaurantId).subscribe(data => {
-      this.tables = data;
-    }, error => {
-      console.error(error);
-    })
-  }
+	private readonly onlineDraft = signal<OnlineOrderDraft>(EMPTY_ONLINE_ORDER);
+	protected readonly onlineOrderForm = form(
+		this.onlineDraft,
+		(path) => {
+			disabled(path, { when: () => this.store.completed() });
+			requiredMatching(path.name, RegexPattern.NAME, {
+				required: 'orders.customer.name.required',
+				invalid: 'orders.customer.name.invalid',
+				tooLong: { max: 32, message: 'orders.customer.name.tooLong' },
+			});
+			requiredMatching(path.surname, RegexPattern.SURNAME, {
+				required: 'orders.customer.surname.required',
+				invalid: 'orders.customer.surname.invalid',
+				tooLong: { max: 32, message: 'orders.customer.surname.tooLong' },
+			});
+			required(path.email, { message: 'orders.customer.emailField.required' });
+			email(path.email, { message: 'orders.customer.emailField.invalid' });
+			requiredMatching(path.phoneNr, RegexPattern.PHONE, {
+				required: 'orders.customer.phoneNumber.required',
+				invalid: 'orders.customer.phoneNumber.invalid',
+			});
+			apply(path.address, addressSchema);
+			validate(path.orders, ({ value }) => notEmpty(value()));
+		},
+		{
+			submission: {
+				action: async (field) => {
+					if (await this.store.placeOnline(field().value())) {
+						field().reset(EMPTY_ONLINE_ORDER);
+						this.saved.emit();
 
-  get fo() {
-    return this.onlineOrderForm.controls;
-  }
+						return undefined;
+					}
 
-  get fr() {
-    return this.restaurantOrderForm.controls;
-  }
+					return serverErrors(
+						this.store.errors(),
+						{
+							name: field.name,
+							surname: field.surname,
+							email: field.email,
+							phoneNr: field.phoneNr,
+							floor: field.floor,
+							'address.floor': field.floor,
+							'address.city': field.address.city,
+							'address.street': field.address.street,
+							'address.houseNr': field.address.houseNr,
+							'address.flatNr': field.address.flatNr,
+							'address.postcode': field.address.postcode,
+							orders: field.orders,
+						},
+						field,
+					);
+				},
+				onInvalid: (field) => field().errorSummary()[0]?.fieldTree().focusBoundControl(),
+			},
+		},
+	);
 
-  closeComponent() {
-    this.closeOrderDetails.emit();
-  }
+	private readonly restaurantDraft = signal<RestaurantOrderDraft>(EMPTY_RESTAURANT_ORDER);
+	protected readonly restaurantOrderForm = form(
+		this.restaurantDraft,
+		(path) => {
+			disabled(path, { when: () => this.store.completed() });
+			required(path.tableId, { message: NO_TABLE });
+			min(path.tableId, 1, { message: NO_TABLE });
+			validate(path.orders, ({ value }) => notEmpty(value()));
+		},
+		{
+			submission: {
+				action: async (field) => {
+					const isNew = this.store.isNew();
 
-  getInvalidControl() {
-    let controls = this.fo;
-    for (let name in controls) {
-      if (controls[name].invalid)
-        console.log(controls[name]);
-    }
-    return true;
-  }
+					if (await this.store.saveRestaurant(field().value())) {
+						if (isNew) {
+							field().reset(EMPTY_RESTAURANT_ORDER);
+						} else {
+							field.orders().value.update((rows) => rows.map((row) => ({ ...row, isNew: false })));
+							field().reset();
+						}
 
-  onOnlineOrderFormSubmit() {
-    this.errors.clear();
-    let orderArr: Order[] = [];
-    this.onlineOrderForm.get('orders')?.value.forEach((el: OrderInfo) => orderArr.push(MapperUtility.mapOrderInfoToOrder(el)));
-    let order: OnlineOrder = {
-      name: this.onlineOrderForm.get('firstName')?.value,
-      surname: this.onlineOrderForm.get('surname')?.value,
-      phoneNr: this.onlineOrderForm.get('phoneNumber')?.value,
-      email: this.onlineOrderForm.get('email')?.value,
-      floor: this.onlineOrderForm.get('floor')?.value,
-      restaurantId: localStorage.getItem('restaurantId'),
-      orders: orderArr,
-      address: {
-        city: this.onlineOrderForm.get('city')?.value,
-        street: this.onlineOrderForm.get('street')?.value,
-        houseNr: this.onlineOrderForm.get('houseNr')?.value,
-        flatNr: this.onlineOrderForm.get('flatNr')?.value,
-        postcode: this.onlineOrderForm.get('postcode')?.value,
-      },
-      paymentMethod: this.onlineOrderForm.get('paymentMethod')?.value,
-    }
-    this.loading = true;
-    if (this.newOrder) {
-      this.orderService.reserveOrder(order).subscribe(data => {
-        this.loading = false;
-        this.isSuccessful = true;
-      }, error => {
-        this.errors = new Map(Object.entries(error.error));
-        this.onlineOrderForm.markAsPristine();
-        this.loading = false;
-        this.isSuccessful = false;
-        console.error(error);
-      });
-    }
-  }
+						this.saved.emit();
 
-  private getOrderInfo(value: OrderShortInfo): void {
-    if (value.type === 'Online') {
-      this.orderService.getOrderInfo(value.id, value.type).subscribe(data => {
-        this._orderInfo = data.onlineOrder;
-        this._orderInfo.orderDate = new Date(this._orderInfo.orderDate);
-        if (this._orderInfo.deliveryDate)
-          this._orderInfo.deliveryDate = new Date(this._orderInfo.deliveryDate);
+						return undefined;
+					}
 
-        this.onlineOrderForm.patchValue({
-          firstName: this._orderInfo.name,
-          surname: this._orderInfo.surname,
-          email: this._orderInfo.email,
-          phoneNumber: this._orderInfo.phoneNr,
-          city: this._orderInfo.address.city,
-          street: this._orderInfo.address.street,
-          houseNr: this._orderInfo.address.houseNr,
-          flatNr: this._orderInfo.address.flatNr,
-          postcode: this._orderInfo.address.postcode,
-          floor: this._orderInfo.address.floor,
-          paymentMethod: this._orderInfo.paymentMethod,
-          orders: this._orderInfo.orders,
-        });
-      }, error => {
-        console.error(error);
-      });
-    } else {
-      this.orderService.getOrderInfo(value.id, value.type).subscribe(data => {
-        this._orderInfo = data.restaurantOrder;
-        this._orderInfo.orderDate = new Date(this._orderInfo.orderDate);
-        if (this._orderInfo.deliveryDate)
-          this._orderInfo.deliveryDate = new Date(this._orderInfo.deliveryDate);
+					return serverErrors(this.store.errors(), { tableId: field.tableId, orders: field.orders }, field);
+				},
+				onInvalid: (field) => field().errorSummary()[0]?.fieldTree().focusBoundControl(),
+			},
+		},
+	);
 
-        this.restaurantOrderForm.patchValue({
-          orders: this._orderInfo.orders,
-          tableId: this._orderInfo.tableId,
-        });
-      }, error => {
-        console.error(error);
-      });
-    }
-  }
+	constructor() {
+		this.store.show(this.order);
+		this.emptyFormForNewOrder();
+		this.fillOnlineFormWithLoadedOrder();
+		this.fillRestaurantFormWithLoadedOrder();
+	}
 
-  removeDish(index: any, controls: any) {
-    controls['orders'].value.splice(index, 1);
-    controls['orders'].setValue(controls['orders'].value);
-  }
+	protected closeComponent(): void {
+		this.closeOrderDetails.emit();
+	}
 
-  addDish(controls: any) {
-    this.errors.clear();
-    let number = Number.parseInt(this.selectedDishId);
-    let dish =  this.dishes.find(el => el.id === number);
-    if (dish) {
-      let restaurantId = localStorage.getItem('restaurantId');
-      this.loading = true;
-      let order = this.mapDishToOrder(dish);
-      this.mealService.validateOrder(restaurantId, order).subscribe(data => {
-        this.loading = false;
-        controls['orders'].value.push({
-          dishId: order.dishId,
-          name: order.name,
-          amount: order.amount,
-          price: order.price,
-          isNew: true
-        } as OrderInfo);
-        controls['orders'].setValue(controls['orders'].value);
+	private emptyFormForNewOrder(): void {
+		effect(() => {
+			const shown = this.store.shown();
 
-        this.selectedDishId = '';
-        this.selectedDishAmount = null;
-      }, error => {
-        this.errors = new Map(Object.entries(error.error));
-        this.loading = false;
-        console.error(error);
-      });
-    }
-  }
+			untracked(() => {
+				if (shown === 'Online') {
+					this.onlineOrderForm().reset(EMPTY_ONLINE_ORDER);
+				} else if (shown === 'Restaurant') {
+					this.restaurantOrderForm().reset(EMPTY_RESTAURANT_ORDER);
+				}
+			});
+		});
+	}
 
-  mapDishToOrder(dish: DishListView): Order {
-    return {
-      dishId: dish.id,
-      amount: this.selectedDishAmount,
-      name: dish.name,
-      price: dish.price * this.selectedDishAmount,
-    } as Order;
-  }
+	private fillOnlineFormWithLoadedOrder(): void {
+		effect(() => {
+			const order = this.store.onlineOrder();
 
-  onRestaurantOrderFormSubmit() {
-    this.errors.clear();
-    let price: number = 0;
-    let orderArr: Order[] = [];
-    this.restaurantOrderForm.get('orders')?.value.forEach((el: OrderInfo) => {
-      if (el.isNew && el.isNew === true)
-        orderArr.push(MapperUtility.mapOrderInfoToOrder(el));
-    });
-    orderArr.forEach(el => price += el.price);
-    let order: RestaurantOrder = {
-     tableId: this.restaurantOrderForm.get('tableId')?.value,
-     restaurantId: localStorage.getItem('restaurantId'),
-     orders: orderArr,
-     price: price,
-    }
-    if (this.newOrder) {
-      this.orderService.addRestaurantOrder(order).subscribe(data => {
-        this.loading = false;
-        this.isSuccessful = true;
-      }, error => {
-        this.errors = new Map(Object.entries(error.error));
-        this.restaurantOrderForm.markAsPristine();
-        this.loading = false;
-        this.isSuccessful = false;
-        console.error(error);
-      });
-    } else {
-      this.orderService.updateRestaurantOrder(this._orderInfo.id, order).subscribe(data => {
-        this.loading = false;
-        this.isSuccessful = true;
-      }, error => {
-        this.errors = new Map(Object.entries(error.error));
-        this.restaurantOrderForm.markAsPristine();
-        this.loading = false;
-        this.isSuccessful = false;
-        console.error(error);
-      });
-    }
-  }
+			if (order) {
+				untracked(() => this.onlineOrderForm().reset(onlineDraftOf(order)));
+			}
+		});
+	}
+
+	private fillRestaurantFormWithLoadedOrder(): void {
+		effect(() => {
+			const order = this.store.restaurantOrder();
+
+			if (order) {
+				untracked(() => this.restaurantOrderForm().reset({ orders: order.orders, tableId: order.tableId }));
+			}
+		});
+	}
 }

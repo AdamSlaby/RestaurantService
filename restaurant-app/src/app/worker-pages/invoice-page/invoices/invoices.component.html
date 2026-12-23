@@ -1,80 +1,147 @@
+@let list = store.list();
+@let page = store.page();
+@let restaurantChosen = store.restaurantChosen();
 <div id="invoicesContent" class="row m-0 py-3 px-2">
-  <div class="col-xl-6 pb-3">
-    <div class="bg-white p-2" style="border-radius: 10px;">
-      <h4 class="text-center mb-4">Filtrowanie</h4>
-      <div class="form-group mb-3">
-        <input type="text" class="form-control" [(ngModel)]="chosenInvoice" placeholder="Numer faktury"/>
-      </div>
-      <div class="input-group mb-3">
-        <input type="text" placeholder="Data wystawienia faktury" ngbDatepicker #d="ngbDatepicker"
-               [(ngModel)]="chosenInvoiceDate"
-               class="form-control">
-        <button type="button" class="btn btn-outline-grey calendar" (click)="d.toggle()"></button>
-      </div>
-      <div class="form-group mb-3">
-        <input type="text" class="form-control" placeholder="Nazwa sprzedawcy" [(ngModel)]="chosenSellerName">
-      </div>
-      <div class="d-grid">
-        <button class="btn btn-outline-grey mb-2" type="button" (click)="filterInvoices()">Szukaj</button>
-        <button type="button" (click)="resetFilters()" class="btn btn-outline-grey">Reset</button>
-      </div>
-    </div>
+	<div class="col-xl-6 pb-3">
+		<div class="bg-white p-2 rounded-3">
+			<h4 class="text-center mb-4">{{ 'invoices.page.filtering' | translate }}</h4>
+			<div class="form-group mb-3">
+				<input
+					type="text"
+					class="form-control"
+					[formField]="filters.nr"
+					[placeholder]="'invoices.page.filters.nr' | translate"
+				/>
+			</div>
+			<div class="input-group mb-3">
+				<input
+					type="text"
+					[placeholder]="'invoices.page.filters.date' | translate"
+					ngbDatepicker
+					#d="ngbDatepicker"
+					[formField]="filters.date"
+					class="form-control"
+				/>
+				<button
+					type="button"
+					appCalendarToggle
+					(click)="d.toggle()"
+					[attr.aria-label]="'invoices.page.filters.dateCalendar' | translate"
+				></button>
+			</div>
+			<div class="form-group mb-3">
+				<input
+					type="text"
+					class="form-control"
+					[placeholder]="'invoices.page.filters.seller' | translate"
+					[formField]="filters.sellerName"
+				/>
+			</div>
+			<div class="d-grid">
+				<button class="btn btn-outline-grey mb-2" type="button" (click)="filterInvoices()">
+					{{ 'invoices.page.filters.search' | translate }}
+				</button>
+				<button type="button" (click)="resetFilters()" class="btn btn-outline-grey">
+					{{ 'invoices.page.filters.reset' | translate }}
+				</button>
+			</div>
+		</div>
 
-    <div class="bg-white p-2 mt-3" style="border-radius: 10px;">
-      <h4 class="text-center mb-4">Opcje</h4>
-      <div class="d-grid">
-        <button class="btn btn-outline-grey" (click)="addNewInvoice()">
-          <fa-icon class="me-2" [icon]="faPlus"></fa-icon>
-          <span>Dodaj nową fakturę</span>
-        </button>
-      </div>
-    </div>
-  </div>
+		<div class="bg-white p-2 mt-3 rounded-3">
+			<h4 class="text-center mb-4">{{ 'invoices.page.options' | translate }}</h4>
+			<div class="d-grid">
+				<button class="btn btn-outline-grey" (click)="addNewInvoice()" [disabled]="!restaurantChosen">
+					<fa-icon class="me-2" [icon]="faPlus" />
+					<span>{{ 'invoices.page.addNew' | translate }}</span>
+				</button>
+				@if (!restaurantChosen) {
+					<p class="text-center mt-2 mb-0">{{ 'invoices.page.chooseRestaurant' | translate }}</p>
+				}
+			</div>
+		</div>
+	</div>
 
-  <div class="col-xl-6 pb-3">
-    <div class="bg-white p-2" style="border-radius: 10px;">
-      <h4 class="text-center">Lista faktur</h4>
-      <div>
-        <table class="table table-striped table-hover text-center overflow-auto">
-          <thead>
-          <tr>
-            <th scope="col">Nr</th>
-            <th scope="col" sortable="date" (sort)="onSort($event)">Data wystawienia</th>
-            <th scope="col">Nazwa sprzedawcy</th>
-            <th scope="col" sortable="price" (sort)="onSort($event)" >Cena</th>
-            <th scope="col">Opcje</th>
-          </tr>
-          </thead>
-          <tbody *ngIf="invoiceList">
-          <tr *ngFor="let invoice of invoiceList.invoices">
-            <th scope="row">{{invoice.nr}}</th>
-            <td>{{invoice.date | date:'longDate':'+0000':'pl-PL'}}</td>
-            <td>{{invoice.sellerName}}</td>
-            <td>
-              {{invoice.price | currency:'PLN':'symbol-narrow':'1.2-2':'pl-PL'}}
-            </td>
-            <td>
-              <fa-icon style="cursor: pointer" class="me-2 text-info" placement="top"
-                       ngbTooltip="Zobacz detale"
-                       (click)="editInvoice(invoice.nr)" [icon]="faEye"></fa-icon>
-              <fa-icon style="cursor: pointer" class="me-2 text-warning" placement="top" ngbTooltip="Edytuj"
-                       (click)="editInvoice(invoice.nr)" [icon]="faPenToSquare"></fa-icon>
-            </td>
-          </tr>
-          </tbody>
-        </table>
-        <div *ngIf="invoiceList" class="d-flex justify-content-center align-items-center">
-          <ngb-pagination [collectionSize]="invoiceList.totalElements"
-                          [(page)]="pageNr"
-                          [maxSize]="5"
-                          [rotate]="true"
-                          [boundaryLinks]="true"
-                          (pageChange)="loadPage($event)"></ngb-pagination>
-        </div>
-      </div>
-    </div>
-  </div>
+	<div class="col-xl-6 pb-3">
+		<div class="bg-white p-2 rounded-3">
+			<h4 class="text-center">{{ 'invoices.page.listTitle' | translate }}</h4>
+			<div>
+				<table class="table table-striped table-hover text-center overflow-auto">
+					<thead>
+						<tr>
+							<th scope="col">{{ 'invoices.page.table.nr' | translate }}</th>
+							<th scope="col" appSortable="date" (sort)="onSort($event)">
+								<span>{{ 'invoices.page.table.date' | translate }}</span>
+							</th>
+							<th scope="col">{{ 'invoices.page.table.seller' | translate }}</th>
+							<th scope="col" appSortable="price" (sort)="onSort($event)">
+								<span>{{ 'invoices.page.table.price' | translate }}</span>
+							</th>
+							<th scope="col">{{ 'invoices.page.table.options' | translate }}</th>
+						</tr>
+					</thead>
+					@if (list) {
+						<tbody>
+							@for (invoice of list.invoices; track invoice) {
+								<tr>
+									<th scope="row">{{ invoice.nr }}</th>
+									<td>{{ invoice.date | localDate: 'longDate' : 'UTC' }}</td>
+									<td>{{ invoice.sellerName }}</td>
+									<td>
+										{{ invoice.price | money }}
+									</td>
+									<td>
+										<button
+											type="button"
+											class="icon-button icon-button-row me-2 text-info"
+											placement="top"
+											[ngbTooltip]="'invoices.page.showDetails' | translate"
+											[attr.aria-label]="
+												'invoices.page.showDetailsLabel' | translate: { nr: invoice.nr }
+											"
+											(click)="editInvoice(invoice.nr)"
+										>
+											<fa-icon [icon]="faEye" />
+										</button>
+										<button
+											type="button"
+											class="icon-button icon-button-row me-2 text-warning"
+											placement="top"
+											[ngbTooltip]="'invoices.page.edit' | translate"
+											[attr.aria-label]="
+												'invoices.page.editLabel' | translate: { nr: invoice.nr }
+											"
+											(click)="editInvoice(invoice.nr)"
+										>
+											<fa-icon [icon]="faPenToSquare" />
+										</button>
+									</td>
+								</tr>
+							}
+						</tbody>
+					}
+				</table>
+				@if (list) {
+					<div class="d-flex justify-content-center align-items-center">
+						<ngb-pagination
+							[collectionSize]="list.totalElements"
+							[page]="page"
+							[maxSize]="5"
+							[rotate]="true"
+							[boundaryLinks]="true"
+							(pageChange)="store.goToPage($event)"
+						/>
+					</div>
+				}
+			</div>
+		</div>
+	</div>
 
-  <app-invoice-form id="invoiceInfo" *ngIf="showInvoiceDetails" (closeInvoiceDetails)="closeInvoiceDetails()"
-                    [invoiceNr]="selectedInvoiceNr"></app-invoice-form>
+	@if (showInvoiceDetails()) {
+		<app-invoice-form
+			id="invoiceInfo"
+			(closeInvoiceDetails)="closeInvoiceDetails()"
+			(saved)="store.reload()"
+			[invoiceNr]="selectedInvoiceNr"
+		/>
+	}
 </div>

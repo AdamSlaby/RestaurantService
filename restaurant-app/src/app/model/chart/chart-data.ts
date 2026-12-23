@@ -1,4 +1,4 @@
 export interface ChartData {
-  name: string;
-  value: number;
+	name: string;
+	value: number;
 }

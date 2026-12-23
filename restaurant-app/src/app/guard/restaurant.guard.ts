@@ -1,22 +1,7 @@
-import { Injectable } from '@angular/core';
-import {ActivatedRouteSnapshot, CanActivate, Router, RouterStateSnapshot, UrlTree} from '@angular/router';
-import { Observable } from 'rxjs';
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
 
-@Injectable({
-  providedIn: 'root'
-})
-export class RestaurantGuard implements CanActivate {
-  constructor(private router: Router) {
-  }
+import { VisitorStore } from '../store/visitor.store';
 
-  canActivate(
-    route: ActivatedRouteSnapshot,
-    state: RouterStateSnapshot): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
-    if (!sessionStorage.getItem('restaurantId')) {
-      this.router.navigateByUrl('/');
-      return false;
-    } else
-      return true;
-  }
-
-}
+export const restaurantGuard: CanActivateFn = () =>
+	Boolean(inject(VisitorStore).restaurantId()) || inject(Router).parseUrl('/');

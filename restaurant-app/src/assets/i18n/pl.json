@@ -1,0 +1,1243 @@
+{
+  "shared": {
+    "unknownMessage": "Wystąpił nieoczekiwany błąd.",
+    "confirmDialog": {
+      "close": "Zamknij",
+      "yes": "Tak",
+      "cancel": "Anuluj"
+    },
+    "notificationToasts": {
+      "close": "Zamknij"
+    },
+    "address": {
+      "city": {
+        "required": "Miasto jest wymagane",
+        "invalid": "Miasto jest nieprawidłowe"
+      },
+      "street": {
+        "required": "Nazwa ulicy jest wymagana",
+        "invalid": "Nazwa ulicy jest nieprawidłowa"
+      },
+      "houseNr": {
+        "required": "Numer domu jest wymagany",
+        "invalid": "Numer domu jest nieprawidłowy"
+      },
+      "flatNr": {
+        "required": "Numer mieszkania jest wymagany",
+        "invalid": "Numer mieszkania jest nieprawidłowy"
+      },
+      "postcode": {
+        "required": "Kod pocztowy jest wymagany",
+        "invalid": "Kod pocztowy jest nieprawidłowy"
+      }
+    },
+    "orderType": {
+      "online": "Online",
+      "restaurant": "W restauracji",
+      "all": "Wszystkie"
+    },
+    "paymentMethod": {
+      "cash": "Gotówka",
+      "card": "Karta",
+      "paypal": "PayPal",
+      "payu": "PayU"
+    },
+    "periodType": {
+      "day": "Dzień",
+      "month": "Miesiąc",
+      "year": "Rok"
+    },
+    "chartType": {
+      "pie": "Wykres kołowy",
+      "verticalBar": "Wykres kolumnowy",
+      "area": "Wykres liniowy",
+      "groupedVerticalBar": "Wykres kolumnowy grupowy"
+    },
+    "chartName": {
+      "compareOrdersAmount": "Liczba zamówień online w stosunku do liczby zamówień na miejscu",
+      "compareOrdersIncome": "Przychód z zamówień online w stosunku do liczby zamówień na miejscu",
+      "ordersByPaymentMethod": "Liczba zamówień z użyciem różnych metod płatności",
+      "ordersByHour": "Liczba zamówień w zależności od godziny",
+      "soldDishAmount": "Liczba sprzedanych poszczególnych potraw",
+      "soldDishIncome": "Zarobek ze sprzedanych poszczególnych potraw",
+      "averageCompletionTime": "Średni czas realizacji zamówienia w zależności od ilości dań",
+      "ordersByDishCount": "Liczba zamówień pod względem liczby potraw w zamówieniu"
+    },
+    "notifications": {
+      "loadFailed": "Nie udało się wczytać danych. Spróbuj ponownie później.",
+      "actionFailed": "Nie udało się zapisać zmian. Spróbuj ponownie."
+    },
+    "languageSwitcher": {
+      "label": "Język"
+    }
+  },
+  "contact": {
+    "page": {
+      "title": "Kontakt",
+      "restaurant": "Restaurant",
+      "address": "Adres:",
+      "street": "ul. {{ street }} {{ houseNr }}",
+      "phone": "Telefon:",
+      "email": "Email:",
+      "openingHours": "Godziny otwarcia:",
+      "formTitle": "Formularz kontaktowy",
+      "sending": "Wysyłanie...",
+      "name": {
+        "label": "Imię",
+        "placeholder": "Imię",
+        "required": "Imię jest wymagane",
+        "invalid": "Imię jest nieprawidłowe",
+        "tooLong": "Imię jest za długie. Może mieć maksymalnie 32 znaki"
+      },
+      "emailField": {
+        "label": "E-mail",
+        "placeholder": "Email",
+        "required": "Email jest wymagany",
+        "invalid": "Email jest nieprawidłowy"
+      },
+      "phoneNumber": {
+        "label": "Numer telefonu",
+        "placeholder": "Numer telefonu",
+        "required": "Numer telefonu jest wymagany",
+        "invalid": "Numer telefonu jest nieprawidłowy"
+      },
+      "subject": {
+        "label": "Temat",
+        "placeholder": "Temat",
+        "required": "Temat maila jest wymagany",
+        "tooLong": "Temat maila jest za długi. Może mieć maksymalnie 100 znaków"
+      },
+      "content": {
+        "label": "Treść",
+        "placeholder": "Treść",
+        "required": "Treść maila jest wymagana",
+        "tooLong": "Treść maila jest za długa. Może mieć maksymalnie 1000 znaków"
+      },
+      "send": "Wyślij",
+      "sent": "Wiadomość została wysłana",
+      "hasErrors": "Formularz zawiera błędy"
+    }
+  },
+  "common": {
+    "header": {
+      "logo": "Icon",
+      "navigation": "Nawigacja",
+      "news": "aktualności",
+      "menu": {
+        "toggle": "menu",
+        "soups": "zupy",
+        "mainDishes": "dania główne",
+        "fish": "ryby",
+        "salads": "sałatki",
+        "desserts": "desery",
+        "beverages": "napoje"
+      },
+      "order": "zamów",
+      "reservation": "rezerwacja",
+      "contact": "kontakt"
+    },
+    "footer": {
+      "about": "o restauracji",
+      "aboutText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam a vestibulum leo. Quisque non diam et justo consectetur luctus et ac leo. Vestibulum porta gravida erat vel vulputate. Nam a luctus ipsum. Cras pharetra mauris tortor, nec egestas massa bibendum vitae.",
+      "openingHours": "godziny otwarcia",
+      "contact": "kontakt",
+      "address": "adres",
+      "street": "ul. {{ street }} {{ houseNr }}",
+      "phone": "telefon",
+      "email": "email",
+      "rights": "WSZELKIE PRAWA ZASTRZEŻONE © 2022"
+    },
+    "pageNotFound": {
+      "message": "Strony nie znaleziono",
+      "toMainPage": "Przejdź do strony głównej"
+    }
+  },
+  "restaurantChoice": {
+    "page": {
+      "logo": "Icon",
+      "title": "Wybierz lokal w Polsce"
+    }
+  },
+  "main": {
+    "page": {
+      "welcome": "Witaj w naszej kuchni",
+      "restaurant": "Restaurant",
+      "about": "Jesteśmy młodym, zdolnym, dynamicznym zespołem kucharzy, którzy pewnego dnia zamarzyli o posiadaniu własnej restauracji. Dzięki ciężkiej pracy i odrobinie szczęścia udało nam się zrealizować nasze marzenia. Każdy kolejny dzień poświęcamy na polepszanie naszych dań, by wciąż zaskakiwać nowym nietuzinkowym doznaniem. Aby odwdzięczyć się naszym klientom za obdarowanie nas zaufaniem, wkładamy 100% sił i serca, aby przygotować najlepsze posiłki, jakie kiedykolwiek jedli. W naszych daniach znajdziecie dużo miłości, pasji i ciężkiej pracy. Podczas posiłku przeżyjecie niezapomniane wrażenia, które będą kazały wam wrócić po więcej. Prócz pysznych dań możecie także liczyć na cudowną, kameralną atmosferę. Nutka jazzu wzbogaci i dopełni wasz pobyt u nas. Obsługa jest niesamowicie miła i pomocna. Jeśli będziecie mieć jakieś zastrzeżenia lub uwagi, nasz manager bardzo chętnie ich wysłucha. Wasze opinie są dla nas niezmiennie ważne, bo dzięki nim możemy się rozwijać i być coraz lepsi. Nasza restauracja jest czynna przez większość dni tygodnia, dlatego czekamy na was przy ulicy Niewiadomskiego 102 w Kielcach.",
+      "seeMore": "Zobacz więcej",
+      "bestDishes": "Najlepsze dania",
+      "bestDishesTitle": "Najciekawsze pozycje w naszym menu",
+      "seeMenu": "Zobacz menu",
+      "orders": "Zamówienia",
+      "visitUs": "Odwiedź nas już dzisiaj",
+      "openDays": "Restauracja czynna 7 dni w tygodniu",
+      "bookTable": "Zarezerwuj stolik",
+      "orderOnline": "Zamów online"
+    }
+  },
+  "menu": {
+    "page": {
+      "title": "Menu",
+      "sectionNav": "Sekcje menu",
+      "sections": {
+        "soups": "Zupy",
+        "mainDishes": "Dania główne",
+        "fish": "Ryby",
+        "salads": "Sałatki",
+        "desserts": "Desery",
+        "beverages": "Napoje"
+      }
+    },
+    "dishList": {
+      "recommended": "polecane"
+    }
+  },
+  "news": {
+    "page": {
+      "title": "Aktualności"
+    },
+    "feed": {
+      "readMore": "Czytaj więcej",
+      "readMoreLabel": "Czytaj więcej: {{ title }}",
+      "loadMore": "Wczytaj więcej"
+    },
+    "info": {
+      "back": "Powrót do aktualności"
+    }
+  },
+  "order": {
+    "page": {
+      "title": "Zamówienia",
+      "close": "Zamknij",
+      "basket": "Koszyk"
+    },
+    "food": {
+      "search": "Szukaj",
+      "closeSearch": "Zamknij wyszukiwanie",
+      "tabs": {
+        "soups": "Zupy",
+        "mainDishes": "Dania główne",
+        "fish": "Ryby",
+        "salads": "Sałatki",
+        "desserts": "Desery",
+        "beverages": "Napoje"
+      }
+    },
+    "list": {
+      "dishImage": "dish",
+      "decrease": "Zmniejsz ilość: {{ dish }}",
+      "increase": "Zwiększ ilość: {{ dish }}",
+      "orderLabel": "Zamów: {{ dish }}",
+      "order": "Zamów"
+    },
+    "basket": {
+      "title": "Zamówienie",
+      "decrease": "Zmniejsz ilość w koszyku: {{ dish }}",
+      "increase": "Zwiększ ilość w koszyku: {{ dish }}",
+      "empty": "Koszyk jest pusty",
+      "belowMinimum": "Minimalna wartość zamówienia z dostawą wynosi {{ minimum }} zł (brakuje {{ missing }}). Dodaj dania do koszyka.",
+      "delivery": "Dostawa",
+      "total": "Razem",
+      "checkout": "Przejdź do kasy"
+    },
+    "form": {
+      "title": "Formularz zamówienia",
+      "customer": "Dane klienta",
+      "name": {
+        "label": "Imię",
+        "placeholder": "Podaj imię",
+        "required": "Imię jest wymagane",
+        "invalid": "Imię jest nieprawidłowe",
+        "tooLong": "Imię jest za długie. Może mieć maksymalnie 32 znaki"
+      },
+      "surname": {
+        "label": "Nazwisko",
+        "placeholder": "Podaj nazwisko",
+        "required": "Nazwisko jest wymagane",
+        "invalid": "Nazwisko jest nieprawidłowe",
+        "tooLong": "Nazwisko jest za długie. Może mieć maksymalnie 32 znaki"
+      },
+      "emailField": {
+        "label": "E-mail",
+        "placeholder": "Podaj email",
+        "required": "Email jest wymagany",
+        "invalid": "Email jest nieprawidłowy"
+      },
+      "phoneNumber": {
+        "label": "Numer telefonu",
+        "placeholder": "Podaj numer telefonu",
+        "required": "Numer telefonu jest wymagany",
+        "invalid": "Numer telefonu jest nieprawidłowy"
+      },
+      "address": "Adres dostawy",
+      "city": {
+        "label": "Miasto:",
+        "choose": "Wybierz miasto"
+      },
+      "street": {
+        "label": "Ulica:",
+        "placeholder": "Podaj ulicę"
+      },
+      "houseNr": {
+        "label": "Numer domu:",
+        "placeholder": "Podaj numer domu"
+      },
+      "flatNr": {
+        "label": "Numer mieszkania:",
+        "placeholder": "Podaj numer mieszkania"
+      },
+      "postcode": {
+        "label": "Kod pocztowy:",
+        "placeholder": "Podaj kod pocztowy"
+      },
+      "floor": {
+        "label": "Piętro (opcjonalne):",
+        "placeholder": "Podaj numer piętra"
+      },
+      "payment": "Forma płatności",
+      "cash": "Gotówka",
+      "card": "Karta",
+      "paypal": "Paypal",
+      "payuLogo": "payU",
+      "payu": "PayU",
+      "submit": "Zamów i zapłać",
+      "accepted": "Dziękujemy! Zamówienie nr {{ orderId }} zostało przyjęte.",
+      "hasErrors": "Formularz zawiera błędy",
+      "back": "Wróć",
+      "paymentFailed": "Nie udało się przejść do płatności. Spróbuj ponownie."
+    }
+  },
+  "reservation": {
+    "page": {
+      "title": "Rezerwacja"
+    },
+    "date": {
+      "title": "Zarezerwuj stolik już dzisiaj",
+      "guests": "Liczba osób",
+      "groupGuests": "Grupa osób",
+      "chooseDay": "Wybierz datę",
+      "chooseTime": "Wybierz czas"
+    },
+    "customer": {
+      "title": "Podaj swoje dane",
+      "name": {
+        "label": "Imię",
+        "placeholder": "Imię",
+        "required": "Imię jest wymagane",
+        "invalid": "Imię jest nieprawidłowe",
+        "tooLong": "Imię jest za długie. Może mieć maksymalnie 32 znaki"
+      },
+      "surname": {
+        "label": "Nazwisko",
+        "placeholder": "Nazwisko",
+        "required": "Nazwisko jest wymagane",
+        "invalid": "Nazwisko jest nieprawidłowe",
+        "tooLong": "Nazwisko jest za długie. Może mieć maksymalnie 32 znaki"
+      },
+      "emailField": {
+        "label": "E-mail",
+        "placeholder": "Email",
+        "required": "Email jest wymagany",
+        "invalid": "Email jest nieprawidłowy"
+      },
+      "phoneNumber": {
+        "label": "Numer telefonu",
+        "placeholder": "Numer telefonu",
+        "required": "Numer telefonu jest wymagany",
+        "invalid": "Numer telefonu jest nieprawidłowy"
+      },
+      "submit": "Zarezerwuj",
+      "sent": "Termin został zarezerwowany. Potwierdzenie znajduje się na podanej skrzynce pocztowej.",
+      "hasErrors": "Formularz zawiera błędy",
+      "back": "Wróć"
+    }
+  },
+  "login": {
+    "page": {
+      "title": "Formularz logowania",
+      "username": {
+        "placeholder": "Nazwa użytkownika",
+        "required": "Nazwa użytkownika jest wymagana",
+        "tooLong": "Nazwa użytkownika jest za długa. Może mieć maksymalnie 30 znaków"
+      },
+      "password": {
+        "placeholder": "Hasło",
+        "required": "Hasło jest wymagane",
+        "tooLong": "Hasło jest za długie. Może mieć maksymalnie 30 znaków"
+      },
+      "submit": "Zaloguj się",
+      "invalidCredentials": "Hasło lub nazwa użytkownika są nieprawidłowe"
+    }
+  },
+  "workerNav": {
+    "page": {
+      "links": {
+        "dashboard": "Panel główny",
+        "restaurant": "Restauracja",
+        "orders": "Zamówienia",
+        "reservations": "Rezerwacje",
+        "employees": "Pracownicy",
+        "invoices": "Faktury",
+        "supply": "Zaopatrzenie",
+        "news": "Aktualności",
+        "menu": "Menu",
+        "statistics": "Statystyki"
+      },
+      "account": "Konto: {{ name }}",
+      "logout": "Wyloguj się",
+      "showMenu": "Pokaż menu",
+      "hideMenu": "Ukryj menu",
+      "restaurant": "Restauracja",
+      "restaurantOption": "{{ city }}, ul. {{ street }}",
+      "allRestaurants": "Wszystkie"
+    }
+  },
+  "statistics": {
+    "page": {
+      "chooseChart": "Wybierz wykres"
+    },
+    "chart": {
+      "day": {
+        "placeholder": "Wybierz datę",
+        "label": "Dzień",
+        "calendar": "Wybierz dzień"
+      },
+      "month": {
+        "label": "Miesiąc",
+        "choose": "Wybierz miesiąc"
+      },
+      "year": {
+        "label": "Rok",
+        "choose": "Wybierz rok"
+      },
+      "period": "Okres:",
+      "chartType": "Typ wykresu",
+      "orderType": "Typ zamówienia",
+      "generate": "Generuj wykres",
+      "figure": "{{ type }}: {{ name }}",
+      "legend": "Legenda"
+    }
+  },
+  "dashboard": {
+    "page": {
+      "income": {
+        "title": "Dzisiejszy dochód",
+        "refresh": "Zaktualizuj: Dzisiejszy dochód"
+      },
+      "servedOrders": {
+        "title": "Obsłużone zamówienia",
+        "refresh": "Zaktualizuj: Obsłużone zamówienia"
+      },
+      "servedDishes": {
+        "title": "Wydane potrawy",
+        "refresh": "Zaktualizuj: Wydane potrawy"
+      },
+      "activeOrders": {
+        "title": "Aktywne zamówienia",
+        "refresh": "Zaktualizuj: Aktywne zamówienia"
+      },
+      "table": {
+        "id": "ID",
+        "dish": "Danie",
+        "amount": "Ilość",
+        "orderType": "Typ zamówienia",
+        "orderTime": "Godzina zamówienia",
+        "options": "Opcje"
+      },
+      "refresh": "Zaktualizuj",
+      "complete": "Zrealizuj",
+      "updatedAt": "Stan na godzinę {{ time }}",
+      "completeLabel": "Zrealizuj zamówienie {{ id }}",
+      "completeQuestion": "Czy zrealizować zamówienie {{ id }}?",
+      "completionFailed": "Nie udało się zrealizować zamówienia.",
+      "chartLegend": "Legenda"
+    }
+  },
+  "reservations": {
+    "page": {
+      "chooseRestaurant": "Wybierz restaurację z listy u góry, aby zobaczyć rezerwacje.",
+      "filters": "Filtry:",
+      "table": {
+        "id": "Id",
+        "tableNr": "Numer stolika",
+        "from": "Od godziny",
+        "to": "Do godziny",
+        "options": "Opcje"
+      },
+      "day": {
+        "placeholder": "yyyy-mm-dd",
+        "label": "Dzień rezerwacji",
+        "calendar": "Wybierz dzień rezerwacji"
+      },
+      "tableNr": {
+        "placeholder": "Wpisz numer stolika"
+      },
+      "reservationId": {
+        "placeholder": "Wpisz identyfikator rezerwacji"
+      },
+      "close": "Zamknij",
+      "showDetails": "Zobacz detale",
+      "remove": "Usuń",
+      "details": {
+        "title": "Detale rezerwacji",
+        "id": "Identyfikator rezerwacji",
+        "from": "Rezerwacja od godziny:",
+        "to": "Rezerwacja do godziny:",
+        "customer": "Imię i nazwisko klienta:",
+        "phone": "Numer telefonu:",
+        "email": "Adres email:",
+        "tableNr": "Numer stolika"
+      },
+      "title": "Lista rezerwacji z: {{ day }}",
+      "showDetailsLabel": "Zobacz detale rezerwacji {{ id }}",
+      "removeLabel": "Usuń rezerwację {{ id }}",
+      "removeQuestion": "Czy chcesz usunąć rezerwację o identyfikatorze {{ id }}?",
+      "detailsFailed": "Nie udało się wczytać detali rezerwacji.",
+      "removeFailed": "Nie udało się usunąć rezerwacji."
+    }
+  },
+  "supply": {
+    "page": {
+      "title": "Stan składników",
+      "addNew": "Dodaj nowy składnik",
+      "table": {
+        "id": "Id",
+        "name": "Nazwa",
+        "quantity": "Ilość",
+        "unit": "Jednostka miary",
+        "options": "Opcje"
+      },
+      "row": {
+        "quantity": {
+          "placeholder": "Ilość składnika",
+          "label": "Ilość: {{ ingredient }}"
+        },
+        "save": "Zapisz",
+        "unit": {
+          "label": "Jednostka miary: {{ ingredient }}"
+        },
+        "saveLabel": "Zapisz: {{ ingredient }}"
+      },
+      "chooseRestaurant": "Wybierz restaurację z listy u góry, aby zobaczyć stan składników.",
+      "form": {
+        "close": "Zamknij",
+        "ingredientName": {
+          "label": "Nazwa składnika",
+          "placeholder": "Wpisz nazwę składnika",
+          "required": "Nazwa składnika jest wymagana"
+        },
+        "quantity": {
+          "label": "Ilość składnika",
+          "placeholder": "Wpisz ilość składnika",
+          "required": "Ilość składnika jest wymagana",
+          "notNegative": "Ilość składnika nie może być liczbą ujemną"
+        },
+        "unit": {
+          "label": "Jednostka miary",
+          "choose": "Wybierz jednostkę miary",
+          "required": "Jednostka miary jest wymagana"
+        },
+        "submit": "Zapisz",
+        "hasErrors": "Formularz zawiera błędy",
+        "saveFailed": "Nie udało się dodać składnika."
+      },
+      "filter": {
+        "placeholder": "Wpisz nazwę składnika"
+      },
+      "savedStatus": "Zapisano: {{ ingredient }}"
+    }
+  },
+  "restaurant": {
+    "page": {
+      "title": "Informacje dotyczące restauracji",
+      "addNew": "Dodaj nową restaurację",
+      "edit": "Edytuj dane restauracji",
+      "chooseRestaurant": "Wybierz restaurację z listy u góry, aby zobaczyć jej dane, albo dodaj nową restaurację.",
+      "contact": "Kontakt",
+      "phoneNumber": {
+        "label": "Numer telefonu:",
+        "placeholder": "Wpisz numer telefonu restauracji",
+        "required": "Numer telefonu jest wymagany",
+        "invalid": "Numer telefonu jest nieprawidłowy"
+      },
+      "emailField": {
+        "label": "E-mail:",
+        "placeholder": "Wpisz email restauracji",
+        "required": "Email jest wymagany",
+        "invalid": "Email jest nieprawidłowy"
+      },
+      "onlineSales": "Detale sprzedaży online",
+      "deliveryFee": {
+        "label": "Opłata za dowóz:",
+        "placeholder": "Wpisz wymaganą opłatę za dowóz",
+        "required": "Opłata za dowóz jest wymagana",
+        "notNegative": "Opłata za dowóz nie może być liczbą ujemną"
+      },
+      "currency": "zł",
+      "minimalDeliveryPrice": {
+        "label": "Minimalna kwota zakupu online:",
+        "placeholder": "Wpisz minimalną kwotę zakupu online",
+        "required": "Minimalna kwota zakupu online jest wymagana",
+        "notNegative": "Minimalna kwota zakupu online nie może być liczbą ujemną"
+      },
+      "address": "Adres",
+      "city": {
+        "label": "Miasto:",
+        "placeholder": "Wpisz miasto"
+      },
+      "street": {
+        "label": "Ulica:",
+        "placeholder": "Podaj ulicę"
+      },
+      "houseNr": {
+        "label": "Numer domu:",
+        "placeholder": "Podaj numer domu"
+      },
+      "flatNr": {
+        "label": "Numer mieszkania:",
+        "placeholder": "Podaj numer mieszkania"
+      },
+      "postcode": {
+        "label": "Kod pocztowy:",
+        "placeholder": "Podaj kod pocztowy"
+      },
+      "openingHours": {
+        "title": "Godziny otwarcia",
+        "from": "{{ day }}: otwarcie",
+        "to": "{{ day }}: zamknięcie"
+      },
+      "tables": {
+        "title": "Stoliki w restauracji",
+        "seats": {
+          "placeholder": "Wpisz liczbę miejsc"
+        },
+        "add": "Dodaj stolik",
+        "removeLabel": "Usuń stolik nr {{ id }}",
+        "table": "Stolik nr {{ id }}, liczba miejsc: {{ seats }}"
+      },
+      "submit": "Zapisz",
+      "saved": "Dane zostały zaktualizowane",
+      "hasErrors": "Formularz zawiera błędy"
+    }
+  },
+  "newsEditor": {
+    "page": {
+      "filters": {
+        "newsId": "Identyfikator wiadomości",
+        "employeeId": "Identyfikator pracownika",
+        "title": "Tytuł wiadomości",
+        "date": "Data publikacji wiadomości",
+        "dateCalendar": "Wybierz datę publikacji",
+        "search": "Szukaj",
+        "reset": "Reset"
+      },
+      "showDetails": "Zobacz pełne informacje",
+      "edit": "Edytuj",
+      "remove": "Usuń",
+      "filtering": "Filtrowanie",
+      "addNew": "Stwórz nową wiadomość",
+      "listTitle": "Lista opublikowanych wiadomości",
+      "table": {
+        "id": "ID",
+        "employeeId": "ID pracownika",
+        "title": "Tytuł",
+        "date": "Data publikacji",
+        "options": "Opcje"
+      },
+      "options": "Opcje",
+      "showDetailsLabel": "Zobacz pełne informacje: {{ title }}",
+      "editLabel": "Edytuj: {{ title }}",
+      "removeLabel": "Usuń: {{ title }}",
+      "removeQuestion": "Czy usunąć wiadomość o identyfikatorze {{ id }}?",
+      "removeFailed": "Nie udało się usunąć wiadomości."
+    },
+    "form": {
+      "titleField": {
+        "placeholder": "Wpisz tytuł wiadomości",
+        "label": "Tytuł",
+        "required": "Tytuł jest wymagany",
+        "tooLong": "Wpisany tytuł jest za długi. Może mieć maksymalnie 200 znaków."
+      },
+      "content": {
+        "placeholder": "Wpisz treść wiadomości",
+        "label": "Treść wiadomości",
+        "required": "Treść wiadomości jest wymagana",
+        "tooLong": "Wpisana treść wiadomości jest za długa. Może mieć maksymalnie 2500 znaków."
+      },
+      "image": {
+        "current": "Aktualne zdjęcie wiadomości",
+        "previewAlt": "Podgląd wybranego zdjęcia",
+        "label": "Zdjęcie wiadomości",
+        "preview": "Podgląd"
+      },
+      "close": "Zamknij detale wiadomości",
+      "title": "Detale wiadomości",
+      "submit": "Zapisz",
+      "saved": "Dane zostały zaktualizowane",
+      "hasErrors": "Formularz zawiera błędy",
+      "author": "Twórca: {{ name }}"
+    }
+  },
+  "menuEditor": {
+    "page": {
+      "filters": {
+        "name": "Nazwa dania bądź napoju",
+        "type": "Typ",
+        "chooseType": "Wybierz typ",
+        "search": "Szukaj",
+        "reset": "Reset"
+      },
+      "filtering": "Filtrowanie",
+      "addMeal": "Dodaj nowy posiłek",
+      "addType": "Dodaj nowy typ dań",
+      "listTitle": "Lista serwowanych posiłków",
+      "table": {
+        "id": "ID",
+        "name": "Nazwa",
+        "price": "Cena",
+        "options": "Opcje",
+        "type": "Typ"
+      },
+      "showDetails": "Zobacz pełne informacje",
+      "edit": "Edytuj",
+      "remove": "Usuń",
+      "types": {
+        "title": "Typy posiłków",
+        "close": "Zamknij",
+        "name": "Wpisz nazwę typu",
+        "newName": "Wpisz nazwę nowego typu",
+        "add": "Dodaj typ",
+        "renameLabel": "Zmień nazwę typu: {{ name }}",
+        "saveFailed": "Nie udało się zapisać typu."
+      },
+      "seasons": {
+        "winter": "Menu zimowe",
+        "spring": "Menu wiosenne",
+        "summer": "Menu letnie",
+        "autumn": "Menu jesienne"
+      },
+      "options": "Opcje",
+      "showDetailsLabel": "Zobacz pełne informacje: {{ name }}",
+      "editLabel": "Edytuj: {{ name }}",
+      "removeLabel": "Usuń: {{ name }}",
+      "removeQuestion": "Czy usunąć posiłek o identyfikatorze {{ id }}?",
+      "removeFailed": "Nie udało się usunąć posiłku."
+    },
+    "mealForm": {
+      "name": {
+        "placeholder": "Wpisz nazwę posiłku",
+        "label": "Nazwa posiłku",
+        "required": "Nazwa posiłku jest wymagana",
+        "tooLong": "Nazwa posiłku jest za długa. Może mieć maksymalnie 30 znaków."
+      },
+      "price": {
+        "placeholder": "Wpisz cenę posiłku",
+        "label": "Cena posiłku",
+        "currency": "zł",
+        "required": "Cena posiłku jest wymagana",
+        "notNegative": "Cena posiłku musi być liczbą dodatnią"
+      },
+      "image": {
+        "placeholder": "Wgraj zdjęcię posiłku",
+        "current": "Aktualne zdjęcie posiłku",
+        "previewAlt": "Podgląd wybranego zdjęcia",
+        "label": "Zdjęcie posiłku",
+        "preview": "Podgląd"
+      },
+      "ingredients": {
+        "name": "Wpisz nazwę składnika",
+        "amount": "Wpisz ilość składnika",
+        "unit": "Jednostka",
+        "add": "Dodaj składnik",
+        "title": "Składniki:",
+        "chooseUnit": "Wybierz miarę",
+        "removeLabel": "Usuń składnik {{ number }}"
+      },
+      "close": "Zamknij",
+      "title": "Dodaj/Edytuj posiłek",
+      "type": {
+        "label": "Typ posiłku",
+        "choose": "Wybierz typ posiłku",
+        "required": "Typ posiłku jest wymagany"
+      },
+      "submit": "Zapisz",
+      "hasErrors": "Formularz zawiera błędy",
+      "saveFailed": "Nie udało się zapisać posiłku."
+    },
+    "seasonMenu": {
+      "removeLabel": "Usuń z menu: {{ name }}",
+      "addLabel": "Dodaj do menu: {{ type }}",
+      "dish": "Nazwa lub id potrawy",
+      "addFailed": "Nie udało się dodać posiłku do menu.",
+      "removeFailed": "Nie udało się usunąć posiłku z menu."
+    }
+  },
+  "employees": {
+    "page": {
+      "filters": {
+        "employeeId": "Identyfikator pracownika",
+        "surname": "Nazwisko pracownika",
+        "status": "Status",
+        "workstation": "Stanowisko",
+        "anyStatus": "Brak",
+        "active": "Aktywny",
+        "inactive": "Nieaktywny",
+        "chooseWorkstation": "Wybierz stanowisko pracy",
+        "search": "Szukaj",
+        "reset": "Reset"
+      },
+      "showDetails": "Zobacz pełne informacje",
+      "edit": "Edytuj",
+      "dismiss": "Zwolnij",
+      "filtering": "Filtrowanie",
+      "addNew": "Dodaj nowego pracownika",
+      "listTitle": "Lista pracowników",
+      "table": {
+        "id": "ID",
+        "surname": "Nazwisko",
+        "name": "Imię",
+        "options": "Opcje",
+        "workstation": "Stanowisko"
+      },
+      "options": "Opcje",
+      "showDetailsLabel": "Zobacz pełne informacje: {{ name }} {{ surname }}",
+      "editLabel": "Edytuj: {{ name }} {{ surname }}",
+      "dismissLabel": "Zwolnij: {{ name }} {{ surname }}",
+      "dismissQuestion": "Czy zwolnić pracownika o identyfikatorze {{ id }}?",
+      "dismissFailed": "Nie udało się zwolnić pracownika."
+    },
+    "info": {
+      "close": "Zamknij informacje o pracowniku",
+      "title": "Informacje na temat pracownika",
+      "personalTitle": "Informacje osobowe",
+      "submit": "Zapisz",
+      "saved": "Dane zostały zaktualizowane",
+      "hasErrors": "Formularz zawiera błędy",
+      "username": "Username: {{ username }}",
+      "password": "Password: {{ password }}"
+    },
+    "job": {
+      "active": {
+        "yes": "TAK",
+        "no": "NIE",
+        "label": "Pracownik aktywny:"
+      },
+      "restaurant": {
+        "option": "{{ city }}, ul {{ street }}",
+        "label": "Miejsce pracy:",
+        "choose": "Wybierz miejsce pracy",
+        "required": "Miejsce pracy jest wymagane"
+      },
+      "title": "Informacje zawodowe",
+      "employmentDate": {
+        "label": "Data zatrudnienia:",
+        "calendar": "Wybierz datę zatrudnienia",
+        "required": "Data zatrudnienia jest wymagana"
+      },
+      "dismissalDate": {
+        "label": "Data zwolnienia:",
+        "calendar": "Wybierz datę zwolnienia"
+      },
+      "datePlaceholder": "yyyy-mm-dd",
+      "workstation": {
+        "label": "Stanowisko pracy:",
+        "choose": "Wybierz stanowisko pracy",
+        "required": "Stanowisko pracy jest wymagane"
+      },
+      "salary": {
+        "label": "Pensja:",
+        "placeholder": "Podaj pensję pracownika",
+        "required": "Pensja jest wymagana",
+        "notPositive": "Pensja musi być liczbą dodatnią"
+      }
+    },
+    "personal": {
+      "pesel": {
+        "label": "Numer pesel",
+        "placeholder": "Wpisz numer pesel pracownika",
+        "required": "Pesel jest wymagany",
+        "invalid": "Pesel musi składać się z 11 liczb",
+        "checksum": "Pesel jest nieprawidłowy"
+      },
+      "name": {
+        "label": "Imię",
+        "placeholder": "Wpisz imię pracownika",
+        "required": "Imię jest wymagane",
+        "invalid": "Wpisane imię jest nieprawidłowe",
+        "tooLong": "Imię jest za długie. Może mieć maksymalnie 32 znaki"
+      },
+      "surname": {
+        "label": "Nazwisko",
+        "placeholder": "Wpisz nazwisko pracownika",
+        "required": "Nazwisko jest wymagane",
+        "invalid": "Nazwisko jest nieprawidłowe"
+      },
+      "phoneNumber": {
+        "label": "Numer telefonu",
+        "placeholder": "Wpisz numer telefonu pracownika",
+        "required": "Numer telefonu jest wymagany",
+        "invalid": "Numer telefonu jest nieprawidłowy"
+      },
+      "accountNr": {
+        "label": "Numer konta bankowego",
+        "placeholder": "Wpisz numer konta bankowego pracownika",
+        "required": "Numer konta bankowego jest wymagany",
+        "invalid": "Numer konta bankowego jest nieprawidłowy"
+      },
+      "address": "Adres zamieszkania",
+      "city": {
+        "label": "Miasto zamieszkania",
+        "placeholder": "Wpisz miasto zamieszkania pracownika"
+      },
+      "street": {
+        "label": "Ulica:",
+        "placeholder": "Podaj ulicę"
+      },
+      "houseNr": {
+        "label": "Numer domu:",
+        "placeholder": "Podaj numer domu"
+      },
+      "flatNr": {
+        "label": "Numer mieszkania:",
+        "placeholder": "Podaj numer mieszkania"
+      },
+      "postcode": {
+        "label": "Kod pocztowy:",
+        "placeholder": "Podaj kod pocztowy"
+      }
+    },
+    "schedule": {
+      "title": "Harmonogram",
+      "dialog": {
+        "title": "Dodaj/Zmień godziny pracy",
+        "close": "Zamknij",
+        "startDate": {
+          "label": "Data rozpoczęcia",
+          "placeholder": "yyyy-mm-dd",
+          "calendar": "Wybierz datę rozpoczęcia",
+          "required": "Data rozpoczęcia pracy jest wymagana",
+          "notPast": "Data rozpoczęcia pracy nie może być z przeszłości."
+        },
+        "startTime": {
+          "label": "Godzina rozpoczęcia pracy",
+          "required": "Godzina rozpoczęcia pracy jest wymagana"
+        },
+        "endTime": {
+          "label": "Godzina zakończenia pracy",
+          "required": "Godzina zakończenia pracy jest wymagana"
+        },
+        "submit": "Dodaj",
+        "hasErrors": "Formularz zawiera błędy",
+        "saveFailed": "Nie udało się zapisać godzin pracy."
+      },
+      "addShift": "Dodaj godziny pracy",
+      "editShiftLabel": "Edytuj godziny pracy: {{ time }}",
+      "removeShiftLabel": "Usuń godziny pracy: {{ time }}"
+    }
+  },
+  "invoices": {
+    "party": {
+      "address": {
+        "title": "Adres",
+        "city": {
+          "label": "Miasto",
+          "placeholder": "Wpisz miasto"
+        },
+        "street": {
+          "label": "Ulica:",
+          "placeholder": "Podaj ulicę"
+        },
+        "houseNr": {
+          "label": "Numer domu:",
+          "placeholder": "Podaj numer domu"
+        },
+        "flatNr": {
+          "label": "Numer mieszkania:",
+          "placeholder": "Podaj numer mieszkania"
+        },
+        "postcode": {
+          "label": "Kod pocztowy:",
+          "placeholder": "Podaj kod pocztowy"
+        }
+      },
+      "seller": {
+        "heading": "Sprzedawca",
+        "name": {
+          "label": "Nazwa sprzedawcy",
+          "placeholder": "Wpisz nazwę sprzedawcy",
+          "required": "Nazwa sprzedawcy jest wymagana",
+          "tooLong": "Nazwa sprzedawcy nie może przekraczać 65 znaków"
+        },
+        "nip": {
+          "label": "Numer NIP sprzedawcy",
+          "placeholder": "Wpisz numer NIP sprzedawcy",
+          "required": "Numer NIP sprzedawcy jest wymagany",
+          "invalid": "Numer NIP sprzedawcy jest nieprawidłowy"
+        }
+      },
+      "buyer": {
+        "heading": "Kupiec",
+        "name": {
+          "label": "Nazwa kupca",
+          "placeholder": "Wpisz nazwę kupca",
+          "required": "Nazwa kupca jest wymagana",
+          "tooLong": "Nazwa kupca nie może przekraczać 65 znaków"
+        },
+        "nip": {
+          "label": "Numer NIP kupca",
+          "placeholder": "Wpisz numer NIP kupca",
+          "required": "Numer NIP kupca jest wymagany",
+          "invalid": "Numer NIP kupca jest nieprawidłowy"
+        }
+      }
+    },
+    "form": {
+      "nr": {
+        "placeholder": "Wpisz numer faktury",
+        "label": "Numer faktury",
+        "required": "Numer faktury jest wymagany",
+        "tooLong": "Numer faktury nie może przekraczać 20 znaków"
+      },
+      "date": {
+        "placeholder": "Wpisz datę wystawienia faktury",
+        "calendar": "Wybierz datę wystawienia faktury",
+        "label": "Data wystawienia faktury",
+        "required": "Data wystawienia faktury jest wymagana"
+      },
+      "completionDate": {
+        "placeholder": "Wpisz datę realizacji faktury",
+        "calendar": "Wybierz datę realizacji faktury",
+        "label": "Data realizacji faktury",
+        "required": "Data realizacji faktury jest wymagana"
+      },
+      "price": {
+        "placeholder": "Wpisz cenę brutto faktury",
+        "label": "Cena brutto faktury",
+        "required": "Cena brutto faktury jest wymagana",
+        "notNegative": "Cena brutto faktury nie może być liczbą ujemną"
+      },
+      "close": "Zamknij detale faktury",
+      "title": "Detale faktury",
+      "basics": "Informacje wstępne",
+      "restaurant": {
+        "label": "Lokal",
+        "value": "{{ city }}, ul {{ street }}"
+      },
+      "submit": "Zapisz",
+      "saved": "Dane zostały zaktualizowane",
+      "hasErrors": "Formularz zawiera błędy"
+    },
+    "goods": {
+      "required": "Lista towarów na fakturze nie może być pusta",
+      "removeLabel": "Usuń towar {{ number }}",
+      "ingredient": {
+        "name": "Nazwa towaru {{ number }}",
+        "placeholder": "Nazwa składnika",
+        "label": "Nazwa towaru",
+        "notFound": "Nie znaleziono składnika o podanej nazwie."
+      },
+      "quantity": {
+        "name": "Ilość towaru {{ number }}",
+        "placeholder": "Wpisz ilość towaru",
+        "label": "Ilość towaru"
+      },
+      "unit": {
+        "name": "Jednostka miary towaru {{ number }}",
+        "choose": "Wybierz jednostkę"
+      },
+      "unitNetPrice": {
+        "name": "Cena jednostkowa towaru netto {{ number }}",
+        "placeholder": "Wpisz cenę jednostkową towaru netto",
+        "label": "Cena jednostkowa towaru netto"
+      },
+      "discount": {
+        "name": "Rabat towaru {{ number }}",
+        "placeholder": "Wpisz rabat",
+        "label": "Rabat"
+      },
+      "netPrice": {
+        "name": "Cena netto towaru {{ number }}",
+        "placeholder": "Wpisz cenę netto za towar",
+        "label": "Cena netto"
+      },
+      "taxType": {
+        "name": "Typ opodatkowania towaru {{ number }}",
+        "label": "Typ opodatkowania",
+        "choose": "Wybierz typ opodatkowania towaru"
+      },
+      "taxPrice": {
+        "name": "Kwota podatku Vat towaru {{ number }}",
+        "placeholder": "Wpisz kwotę podatku vat",
+        "label": "Kwota podatku Vat"
+      },
+      "remove": "Usuń towar",
+      "title": "Zakupione towary",
+      "currency": "zł",
+      "add": "Dodaj nowy towar"
+    },
+    "page": {
+      "showDetailsLabel": "Zobacz detale faktury {{ nr }}",
+      "editLabel": "Edytuj fakturę {{ nr }}",
+      "options": "Opcje",
+      "filters": {
+        "nr": "Numer faktury",
+        "date": "Data wystawienia faktury",
+        "seller": "Nazwa sprzedawcy",
+        "dateCalendar": "Wybierz datę wystawienia faktury do wyszukania",
+        "search": "Szukaj",
+        "reset": "Reset"
+      },
+      "showDetails": "Zobacz detale",
+      "edit": "Edytuj",
+      "filtering": "Filtrowanie",
+      "addNew": "Dodaj nową fakturę",
+      "chooseRestaurant": "Wybierz restaurację z listy u góry, aby dodać fakturę.",
+      "listTitle": "Lista faktur",
+      "table": {
+        "nr": "Nr",
+        "date": "Data wystawienia",
+        "seller": "Nazwa sprzedawcy",
+        "price": "Cena",
+        "options": "Opcje"
+      }
+    }
+  },
+  "orders": {
+    "page": {
+      "showDetailsLabel": "Zobacz detale zamówienia {{ id }}",
+      "editLabel": "Edytuj zamówienie {{ id }}",
+      "options": "Opcje",
+      "table": {
+        "orderDate": "Data zamówienia",
+        "completed": "Zrealizowane",
+        "id": "ID",
+        "type": "Typ",
+        "price": "Cena",
+        "options": "Opcje"
+      },
+      "filters": {
+        "orderId": "Identyfikator zamówienia",
+        "date": "Data złożenia zamówienia",
+        "type": "Typ zamówienia",
+        "state": "Stan realizacji",
+        "dateCalendar": "Wybierz datę złożenia zamówienia",
+        "online": "Online",
+        "restaurant": "Na miejscu",
+        "chooseState": "Wybierz zamówienia ze względu na ich stan realizacji",
+        "completed": "Zrealizowane",
+        "active": "Aktywne",
+        "search": "Szukaj",
+        "reset": "Reset"
+      },
+      "showDetails": "Zobacz detale",
+      "edit": "Edytuj",
+      "filtering": "Filtrowanie",
+      "addOnline": "Dodaj nowe zamówienie online",
+      "addRestaurant": "Dodaj nowe zamówienie na miejscu",
+      "chooseRestaurant": "Wybierz restaurację z listy u góry, aby dodać zamówienie.",
+      "listTitle": "Lista dokonanych zamówień"
+    },
+    "info": {
+      "details": "Detale zamówienia",
+      "restaurant": {
+        "value": "{{ city }}, ul. {{ street }}",
+        "label": "Lokal zamówienia:"
+      },
+      "paid": "Zapłacone",
+      "unpaid": "Niezapłacone",
+      "table": {
+        "option": "Stolik nr {{ id }}",
+        "label": "Numer stolika:",
+        "choose": "Wybierz numer stolika",
+        "required": "Numer stolika jest wymagany"
+      },
+      "close": "Zamknij detale zamówienia",
+      "title": "Detale zamówienia",
+      "payment": "Płatność",
+      "paymentMethod": "Metoda płatności:",
+      "paymentState": "Stan realizacji płatności:",
+      "orderDate": "Data zamówienia:",
+      "deliveryDate": "Data realizacji zamówienia:",
+      "noDeliveryDate": "Brak",
+      "price": "Całkowity koszt zamówienia:",
+      "submit": "Zapisz",
+      "saved": "Zamówienie zostało zapisane",
+      "hasErrors": "Formularz zawiera błędy"
+    },
+    "dishes": {
+      "required": "Lista zamówionych potraw nie może być pusta",
+      "removeLabel": "Usuń: {{ name }}",
+      "dish": {
+        "placeholder": "Wpisz nazwę posiłku"
+      },
+      "amount": {
+        "placeholder": "Wpisz ilość"
+      },
+      "remove": "Usuń",
+      "title": "Zamówienie",
+      "table": {
+        "id": "ID",
+        "name": "Nazwa",
+        "amount": "Ilość",
+        "price": "Cena",
+        "options": "Opcje"
+      },
+      "add": "Dodaj",
+      "notFound": "Nie znaleziono dania o podanej nazwie lub identyfikatorze.",
+      "addFailed": "Nie udało się dodać dania."
+    },
+    "customer": {
+      "name": {
+        "required": "Imię jest wymagane",
+        "invalid": "Imię jest nieprawidłowe",
+        "tooLong": "Imię jest za długie. Może mieć maksymalnie 32 znaki",
+        "placeholder": "Podaj imię",
+        "label": "Imię"
+      },
+      "surname": {
+        "required": "Nazwisko jest wymagane",
+        "invalid": "Nazwisko jest nieprawidłowe",
+        "tooLong": "Nazwisko jest za długie. Może mieć maksymalnie 32 znaki",
+        "placeholder": "Podaj nazwisko",
+        "label": "Nazwisko"
+      },
+      "emailField": {
+        "required": "Email jest wymagany",
+        "invalid": "Email jest nieprawidłowy",
+        "placeholder": "Podaj email",
+        "label": "E-mail"
+      },
+      "phoneNumber": {
+        "required": "Numer telefonu jest wymagany",
+        "invalid": "Numer telefonu jest nieprawidłowy",
+        "placeholder": "Podaj numer telefonu",
+        "label": "Numer telefonu"
+      },
+      "street": {
+        "placeholder": "Podaj ulicę",
+        "label": "Ulica:"
+      },
+      "houseNr": {
+        "placeholder": "Podaj numer domu",
+        "label": "Numer domu:"
+      },
+      "flatNr": {
+        "placeholder": "Podaj numer mieszkania",
+        "label": "Numer mieszkania:"
+      },
+      "postcode": {
+        "placeholder": "Podaj kod pocztowy",
+        "label": "Kod pocztowy:"
+      },
+      "floor": {
+        "placeholder": "Podaj numer piętra",
+        "label": "Piętro (opcjonalne):"
+      },
+      "title": "Dane klienta",
+      "address": "Adres dostawy",
+      "city": {
+        "label": "Miasto:",
+        "choose": "Wybierz miasto"
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+<div class="modal-header">
+	<h4 class="modal-title" id="modal-basic-title">{{ question() }}</h4>
+	<button
+		type="button"
+		class="btn-close"
+		[attr.aria-label]="'shared.confirmDialog.close' | translate"
+		(click)="dismissed.emit()"
+	></button>
+</div>
+<div class="modal-body">
+	<div class="d-flex justify-content-center align-items-center">
+		<button type="button" class="btn btn-outline-success me-4" (click)="confirmed.emit()">
+			{{ 'shared.confirmDialog.yes' | translate }}
+		</button>
+		<button type="button" class="btn btn-outline-danger" (click)="cancelled.emit()">
+			{{ 'shared.confirmDialog.cancel' | translate }}
+		</button>
+	</div>
+	@if (error()) {
+		<div class="invalid-feedback d-block text-center mt-3" role="alert">{{ error() | messageText }}</div>
+	}
+</div>

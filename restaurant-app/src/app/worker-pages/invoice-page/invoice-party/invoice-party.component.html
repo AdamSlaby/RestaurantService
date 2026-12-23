@@ -1,0 +1,126 @@
+@let key = prefix();
+@let form = fields();
+@let name = form.name();
+@let nip = form.nip();
+@let city = form.address.city();
+@let street = form.address.street();
+@let houseNr = form.address.houseNr();
+@let flatNr = form.address.flatNr();
+@let postcode = form.address.postcode();
+
+<h5 class="fw-light">{{ 'invoices.party.' + key + '.heading' | translate }}</h5>
+
+<div class="row m-0">
+	<div class="col-md-4 mb-2 mb-md-4">
+		<div class="form-group">
+			<label class="fw-bolder" [for]="key + 'Name'">{{
+				'invoices.party.' + key + '.name.label' | translate
+			}}</label>
+			<input
+				type="text"
+				[placeholder]="'invoices.party.' + key + '.name.placeholder' | translate"
+				[formField]="form.name"
+				class="form-control"
+				[id]="key + 'Name'"
+				[class.is-invalid]="name.touched() && name.invalid()"
+			/>
+			<app-field-errors [state]="name" />
+		</div>
+	</div>
+	<div class="col-md-4 mb-2 mb-md-4">
+		<div class="form-group">
+			<label class="fw-bolder" [for]="key + 'Nip'">{{
+				'invoices.party.' + key + '.nip.label' | translate
+			}}</label>
+			<input
+				type="text"
+				[placeholder]="'invoices.party.' + key + '.nip.placeholder' | translate"
+				[formField]="form.nip"
+				class="form-control"
+				[id]="key + 'Nip'"
+				[class.is-invalid]="nip.touched() && nip.invalid()"
+			/>
+			<app-field-errors [state]="nip" />
+		</div>
+	</div>
+	<h6 class="fw-light">{{ 'invoices.party.address.title' | translate }}</h6>
+
+	<div class="col-md-4 mb-2 mb-md-4">
+		<div class="form-group">
+			<label class="fw-bolder" [for]="key + 'City'">{{ 'invoices.party.address.city.label' | translate }}</label>
+			<input
+				type="text"
+				[placeholder]="'invoices.party.address.city.placeholder' | translate"
+				[formField]="form.address.city"
+				class="form-control"
+				[id]="key + 'City'"
+				[class.is-invalid]="city.touched() && city.invalid()"
+			/>
+			<app-field-errors [state]="city" />
+		</div>
+	</div>
+	<div class="col-md-4 mb-2 mb-md-4">
+		<div class="form-group">
+			<label class="fw-bolder" [for]="key + 'Street'">{{
+				'invoices.party.address.street.label' | translate
+			}}</label>
+			<input
+				type="text"
+				[placeholder]="'invoices.party.address.street.placeholder' | translate"
+				[formField]="form.address.street"
+				class="form-control"
+				[id]="key + 'Street'"
+				[class.is-invalid]="street.touched() && street.invalid()"
+			/>
+			<app-field-errors [state]="street" />
+		</div>
+	</div>
+	<div class="col-md-4 mb-2 mb-md-4">
+		<div class="form-group">
+			<label class="fw-bolder" [for]="key + 'HouseNr'">{{
+				'invoices.party.address.houseNr.label' | translate
+			}}</label>
+			<input
+				type="text"
+				[placeholder]="'invoices.party.address.houseNr.placeholder' | translate"
+				[formField]="form.address.houseNr"
+				class="form-control"
+				[id]="key + 'HouseNr'"
+				[class.is-invalid]="houseNr.touched() && houseNr.invalid()"
+			/>
+			<app-field-errors [state]="houseNr" />
+		</div>
+	</div>
+	<div class="col-md-4 mb-2 mb-md-4">
+		<div class="form-group">
+			<label class="fw-bolder" [for]="key + 'FlatNr'">{{
+				'invoices.party.address.flatNr.label' | translate
+			}}</label>
+			<input
+				type="text"
+				[placeholder]="'invoices.party.address.flatNr.placeholder' | translate"
+				[formField]="form.address.flatNr"
+				class="form-control"
+				[id]="key + 'FlatNr'"
+				[class.is-invalid]="flatNr.touched() && flatNr.invalid()"
+			/>
+			<app-field-errors [state]="flatNr" />
+		</div>
+	</div>
+	<div class="col-md-4 mb-2 mb-md-4">
+		<div class="form-group">
+			<label class="fw-bolder" [for]="key + 'Postcode'">{{
+				'invoices.party.address.postcode.label' | translate
+			}}</label>
+			<input
+				type="text"
+				[placeholder]="'invoices.party.address.postcode.placeholder' | translate"
+				[formField]="form.address.postcode"
+				class="form-control"
+				[id]="key + 'Postcode'"
+				[class.is-invalid]="postcode.touched() && postcode.invalid()"
+			/>
+			<app-field-errors [state]="postcode" />
+		</div>
+	</div>
+</div>

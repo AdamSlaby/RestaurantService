@@ -1,11 +1,11 @@
-import { SortEvent } from "../sort-event";
+import { SortEvent } from '../sort-event';
 
 export interface OrderFilters {
-    restaurantId: any;
-    orderId: any;
-    type: string;
-    orderDate: any;
-    isCompleted: any;
-    sortEvent: SortEvent | null;
-    pageNr: number;
+	restaurantId: string | null;
+	orderId?: number | null;
+	type: string;
+	orderDate?: Date | null;
+	isCompleted: boolean | null;
+	sortEvent: SortEvent | null;
+	pageNr: number;
 }

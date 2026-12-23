@@ -1,0 +1,144 @@
+@let form = order();
+@let name = form.name();
+@let surname = form.surname();
+@let email = form.email();
+@let phoneNr = form.phoneNr();
+@let city = form.address.city();
+@let street = form.address.street();
+@let houseNr = form.address.houseNr();
+@let flatNr = form.address.flatNr();
+@let postcode = form.address.postcode();
+@let floor = form.floor();
+
+<h5>{{ 'orders.customer.title' | translate }}</h5>
+<div class="row m-0">
+	<div class="form-group mb-2 mb-md-4 col-md-6">
+		<label for="name">{{ 'orders.customer.name.label' | translate }}</label>
+		<input
+			type="text"
+			[placeholder]="'orders.customer.name.placeholder' | translate"
+			[formField]="form.name"
+			class="form-control"
+			id="name"
+			[class.is-invalid]="name.touched() && name.invalid()"
+		/>
+		<app-field-errors [state]="name" />
+	</div>
+	<div class="form-group mb-2 mb-md-4 col-md-6">
+		<label for="surname">{{ 'orders.customer.surname.label' | translate }}</label>
+		<input
+			type="text"
+			[placeholder]="'orders.customer.surname.placeholder' | translate"
+			[formField]="form.surname"
+			class="form-control"
+			id="surname"
+			[class.is-invalid]="surname.touched() && surname.invalid()"
+		/>
+		<app-field-errors [state]="surname" />
+	</div>
+	<div class="form-group mb-2 mb-md-4 col-md-6">
+		<label for="email">{{ 'orders.customer.emailField.label' | translate }}</label>
+		<input
+			type="text"
+			[placeholder]="'orders.customer.emailField.placeholder' | translate"
+			[formField]="form.email"
+			class="form-control"
+			id="email"
+			[class.is-invalid]="email.touched() && email.invalid()"
+		/>
+		<app-field-errors [state]="email" />
+	</div>
+	<div class="form-group mb-2 mb-md-4 col-md-6">
+		<label for="phoneNumber">{{ 'orders.customer.phoneNumber.label' | translate }}</label>
+		<input
+			type="text"
+			[placeholder]="'orders.customer.phoneNumber.placeholder' | translate"
+			[formField]="form.phoneNr"
+			class="form-control"
+			id="phoneNumber"
+			[class.is-invalid]="phoneNr.touched() && phoneNr.invalid()"
+		/>
+		<app-field-errors [state]="phoneNr" />
+	</div>
+</div>
+
+<hr class="mt-0 mb-2 mb-md-4" />
+<h5>{{ 'orders.customer.address' | translate }}</h5>
+
+<div class="row m-0">
+	<div class="form-group mb-2 mb-md-4 col-md-6">
+		<label for="citySelect">{{ 'orders.customer.city.label' | translate }}</label>
+		<select
+			class="form-select"
+			id="citySelect"
+			[formField]="form.address.city"
+			[class.is-invalid]="city.touched() && city.invalid()"
+		>
+			<option value="" disabled hidden>{{ 'orders.customer.city.choose' | translate }}</option>
+			@for (option of cities(); track option) {
+				<option [value]="option">{{ option }}</option>
+			}
+		</select>
+		<app-field-errors [state]="city" />
+	</div>
+	<div class="form-group mb-2 mb-md-4 col-md-6">
+		<label for="street">{{ 'orders.customer.street.label' | translate }}</label>
+		<input
+			type="text"
+			[placeholder]="'orders.customer.street.placeholder' | translate"
+			[formField]="form.address.street"
+			class="form-control"
+			id="street"
+			[class.is-invalid]="street.touched() && street.invalid()"
+		/>
+		<app-field-errors [state]="street" />
+	</div>
+	<div class="form-group mb-2 mb-md-4 col-md-6">
+		<label for="houseNr">{{ 'orders.customer.houseNr.label' | translate }}</label>
+		<input
+			type="text"
+			[placeholder]="'orders.customer.houseNr.placeholder' | translate"
+			[formField]="form.address.houseNr"
+			class="form-control"
+			id="houseNr"
+			[class.is-invalid]="houseNr.touched() && houseNr.invalid()"
+		/>
+		<app-field-errors [state]="houseNr" />
+	</div>
+	<div class="form-group mb-2 mb-md-4 col-md-6">
+		<label for="flatNr">{{ 'orders.customer.flatNr.label' | translate }}</label>
+		<input
+			type="text"
+			[placeholder]="'orders.customer.flatNr.placeholder' | translate"
+			[formField]="form.address.flatNr"
+			class="form-control"
+			id="flatNr"
+			[class.is-invalid]="flatNr.touched() && flatNr.invalid()"
+		/>
+		<app-field-errors [state]="flatNr" />
+	</div>
+	<div class="form-group mb-2 mb-md-4 col-md-6">
+		<label for="postcode">{{ 'orders.customer.postcode.label' | translate }}</label>
+		<input
+			type="text"
+			[placeholder]="'orders.customer.postcode.placeholder' | translate"
+			[formField]="form.address.postcode"
+			class="form-control"
+			id="postcode"
+			[class.is-invalid]="postcode.touched() && postcode.invalid()"
+		/>
+		<app-field-errors [state]="postcode" />
+	</div>
+	<div class="form-group mb-2 mb-md-4 col-md-6">
+		<label for="floor">{{ 'orders.customer.floor.label' | translate }}</label>
+		<input
+			type="number"
+			[placeholder]="'orders.customer.floor.placeholder' | translate"
+			[formField]="form.floor"
+			class="form-control"
+			id="floor"
+			[class.is-invalid]="floor.touched() && floor.invalid()"
+		/>
+		<app-field-errors [state]="floor" />
+	</div>
+</div>

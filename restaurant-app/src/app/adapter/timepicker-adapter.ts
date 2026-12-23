@@ -1,22 +1,24 @@
-import {Injectable} from '@angular/core';
-import {NgbTimeAdapter, NgbTimeStruct} from '@ng-bootstrap/ng-bootstrap';
-import {DateUtility} from "../utility/date-utility";
+import { Service } from '@angular/core';
 
-@Injectable()
+import { NgbTimeAdapter, NgbTimeStruct } from '@ng-bootstrap/ng-bootstrap';
+
+import { DateUtility } from '../utility/date-utility';
+
+@Service({ autoProvided: false })
 export class NgbTimeDateAdapter extends NgbTimeAdapter<Date> {
+	public fromModel(value: Date | null): NgbTimeStruct | null {
+		if (!value) {
+			return null;
+		}
 
-  fromModel(value: Date | null): NgbTimeStruct | null {
-    if (!value) {
-      return null;
-    }
-    return {
-      hour: value.getHours(),
-      minute: value.getMinutes(),
-      second: value.getSeconds(),
-    } as NgbTimeStruct;
-  }
+		return {
+			hour: value.getUTCHours(),
+			minute: value.getUTCMinutes(),
+			second: value.getUTCSeconds(),
+		};
+	}
 
-  toModel(time: NgbTimeStruct | null): Date | null {
-    return time != null ? DateUtility.mapNgbTimeStructToDate(time) : null;
-  }
+	public toModel(time: NgbTimeStruct | null): Date | null {
+		return time ? DateUtility.mapNgbTimeStructToDate(time) : null;
+	}
 }

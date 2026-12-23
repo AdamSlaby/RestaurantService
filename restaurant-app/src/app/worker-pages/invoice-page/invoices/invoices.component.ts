@@ -1,113 +1,105 @@
-import {Component, OnInit} from '@angular/core';
-import {NgbDateAdapter, NgbDateStruct} from "@ng-bootstrap/ng-bootstrap";
-import {faPlus, faEye, faPenToSquare} from "@fortawesome/free-solid-svg-icons";
-import {InvoiceListView} from "../../../model/invoice/invoice-list-view";
-import {SortEvent} from "../../../model/sort-event";
-import {HtmlUtility} from "../../../utility/html-utility";
-import { InvoiceService } from 'src/app/service/invoice.service';
-import { InvoiceFilters } from 'src/app/model/invoice/invoice-filters';
+import { Component, inject, linkedSignal, signal, viewChildren } from '@angular/core';
+import { form, FormField } from '@angular/forms/signals';
+
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faPlus, faEye, faPenToSquare } from '@fortawesome/free-solid-svg-icons';
+import { NgbDateAdapter, NgbInputDatepicker, NgbPagination, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
+import { TranslatePipe } from '@ngx-translate/core';
+
 import { NgbDateToDateAdapter } from 'src/app/adapter/datepicker-date-adapter';
+import { SortDirection } from 'src/app/model/sort-direction';
+
+import { withoutEmpty } from '../../../forms/filters';
+import { SortEvent } from '../../../model/sort-event';
+import { LocalDatePipe } from '../../../pipe/local-date.pipe';
+import { MoneyPipe } from '../../../pipe/money.pipe';
+import { CalendarToggleComponent } from '../../../shared/calendar-toggle/calendar-toggle.component';
+import { SortableHeaderComponent } from '../../../shared/sortable-header/sortable-header.component';
+import { SessionStore } from '../../../store/session.store';
+import { HtmlUtility } from '../../../utility/html-utility';
+import { InvoiceFormComponent } from '../invoice-form/invoice-form.component';
+import { InvoicesStore } from './invoices.store';
+
+/** The invoices list's filters as typed; the day is sent only once chosen. */
+interface InvoiceFilterDraft {
+	nr: string;
+	date: Date | null;
+	sellerName: string;
+}
+
+const NO_FILTERS: InvoiceFilterDraft = { nr: '', date: null, sellerName: '' };
 
 @Component({
-  selector: 'app-invoices',
-  templateUrl: './invoices.component.html',
-  styleUrls: ['./invoices.component.scss'],
-  providers: [{provide: NgbDateAdapter, useClass: NgbDateToDateAdapter}]
+	selector: 'app-invoices',
+	templateUrl: './invoices.component.html',
+	providers: [InvoicesStore, { provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }],
+	imports: [
+		LocalDatePipe,
+		MoneyPipe,
+		TranslatePipe,
+		CalendarToggleComponent,
+		FormField,
+		NgbInputDatepicker,
+		FaIconComponent,
+		SortableHeaderComponent,
+		NgbTooltip,
+		NgbPagination,
+		InvoiceFormComponent,
+	],
 })
-export class InvoicesComponent implements OnInit {
-  faPlus = faPlus;
-  faEye = faEye;
-  faPenToSquare = faPenToSquare;
-  chosenInvoice: any = '';
-  chosenInvoiceDate!: any;
-  chosenSellerName: any = '';
-  pageNr!: number;
-  showInvoiceDetails: boolean = false;
-  previousPage!: number;
-  selectedInvoiceNr!: string;
-  invoiceList!: InvoiceListView;
+export class InvoicesComponent {
+	protected readonly store = inject(InvoicesStore);
 
-  constructor(private invoiceService: InvoiceService) {
-  }
+	private readonly headers = viewChildren(SortableHeaderComponent);
+	protected faPlus = faPlus;
+	protected faEye = faEye;
+	protected faPenToSquare = faPenToSquare;
+	private readonly filterDraft = signal<InvoiceFilterDraft>(NO_FILTERS);
+	/** The filters as typed, applied by Szukaj. */
+	protected readonly filters = form(this.filterDraft);
+	/** Whether the details panel is open; it closes when another restaurant is chosen. */
+	protected readonly showInvoiceDetails = linkedSignal({
+		source: inject(SessionStore).chosenRestaurant,
+		computation: () => false,
+	});
+	protected selectedInvoiceNr = '';
 
-  ngOnInit(): void {
-    this.getInvoiceList(this.filters)
-    this.pageNr = 1;
-    this.previousPage = 1;
-  }
+	protected filterInvoices(): void {
+		const { nr, date, sellerName } = this.filters().value();
 
-  getInvoiceList(filters: InvoiceFilters) {
-    this.invoiceService.getInvoiceList(filters).subscribe(data => {
-      this.invoiceList = data;
-      this.invoiceList.invoices.forEach(el => el.date = new Date(el.date));
-    }, error => {
-      console.error(error);
-    })
-  }
+		this.store.search({ nr, ...withoutEmpty({ date }), sellerName });
+	}
 
-  filterInvoices() {
-    let filters = this.filters
-    filters.pageNr = 0;
-    this.getInvoiceList(filters);
-  }
+	protected resetFilters(): void {
+		this.filters().reset(NO_FILTERS);
+		this.headers().forEach((header) => header.direction.set(SortDirection.EMPTY));
+		this.store.reset();
+	}
 
-  resetFilters() {
-    this.chosenInvoice = "";
-    this.chosenInvoiceDate = null;
-    this.chosenSellerName = "";
-    this.getInvoiceList(this.filters);
-  }
+	protected addNewInvoice(): void {
+		this.showDetails('');
+	}
 
-  addNewInvoice() {
-    this.selectedInvoiceNr = '';
-    this.showInvoiceDetails = true;
-    setTimeout(() => {
-      HtmlUtility.scrollIntoView('invoiceInfo');
-    }, 50);
-  }
+	protected onSort($event: SortEvent): void {
+		this.headers()
+			.filter((header) => header.appSortable() !== $event.column)
+			.forEach((header) => header.direction.set(SortDirection.EMPTY));
+		this.store.sortBy($event);
+	}
 
-  onSort($event: SortEvent) {
-    let filters = this.filters
-    filters.sortEvent = $event;
-    this.getInvoiceList(filters);
-  }
+	protected editInvoice(invoiceNr: string): void {
+		this.showDetails(invoiceNr);
+	}
 
+	protected closeInvoiceDetails(): void {
+		this.showInvoiceDetails.set(false);
+	}
 
-  editInvoice(nr: string) {
-    this.selectedInvoiceNr = nr;
-    this.showInvoiceDetails = true;
-    setTimeout(() => {
-      HtmlUtility.scrollIntoView('invoiceInfo');
-    }, 50);
-  }
-
-  loadPage(page: number) {
-    let filters = this.filters;
-    filters.pageNr = page - 1;
-    if (this.previousPage !== this.pageNr) {
-      this.invoiceService.getInvoiceList(filters).subscribe(data => {
-        this.previousPage = this.pageNr;
-        this.pageNr = page;
-        this.invoiceList = data;
-        this.invoiceList.invoices.forEach(el => el.date = new Date(el.date));
-      }, error => {
-        console.error(error);
-      })
-    }
-  }
-
-  closeInvoiceDetails() {
-    this.showInvoiceDetails = false;
-  }
-
-  get filters() {
-    return {
-      restaurantId: localStorage.getItem('restaurantId'),
-      nr: this.chosenInvoice,
-      date: this.chosenInvoiceDate,
-      sellerName: this.chosenSellerName,
-      sortEvent: null,
-      pageNr: this.pageNr - 1
-    } as InvoiceFilters;
-  }
+	private showDetails(invoiceNr: string): void {
+		this.selectedInvoiceNr = invoiceNr;
+		this.showInvoiceDetails.set(true);
+		setTimeout(() => {
+			HtmlUtility.scrollIntoView('invoiceInfo');
+		}, 50);
+	}
 }

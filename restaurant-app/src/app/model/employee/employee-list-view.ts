@@ -1,6 +1,6 @@
-import {EmployeeShortInfo} from "./employee-short-info";
+import { EmployeeShortInfo } from './employee-short-info';
 
 export interface EmployeeListView {
-  totalElements: number;
-  employees: EmployeeShortInfo[];
+	totalElements: number;
+	employees: EmployeeShortInfo[];
 }

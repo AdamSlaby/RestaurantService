@@ -1,0 +1,11 @@
+<select
+	class="form-select form-select-sm w-auto"
+	[attr.aria-label]="'shared.languageSwitcher.label' | translate"
+	(change)="choose($event)"
+>
+	@for (language of languages; track language) {
+		<option [value]="language" [selected]="language === current()" [attr.lang]="language">
+			{{ names[language] }}
+		</option>
+	}
+</select>

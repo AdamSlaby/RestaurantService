@@ -1,330 +1,363 @@
+@let restaurantChosen = store.restaurantChosen();
+@let isNew = store.isNew();
+@let tables = store.tables();
+@let busy = store.busy();
+@let saved = store.saved();
+@let phoneNr = restaurantForm.phoneNr();
+@let email = restaurantForm.email();
+@let deliveryFee = restaurantForm.deliveryFee();
+@let minimalDeliveryPrice = restaurantForm.minimalDeliveryPrice();
+@let city = restaurantForm.address.city();
+@let street = restaurantForm.address.street();
+@let houseNr = restaurantForm.address.houseNr();
+@let flatNr = restaurantForm.address.flatNr();
+@let postcode = restaurantForm.address.postcode();
 <div id="supplyContent" class="row m-0 py-3 px-2">
-  <div class="col-12 pb-3">
-    <div class="bg-white p-2" style="border-radius: 10px;">
-      <h4 class="text-center pt-2">Informacje dotyczące restauracji</h4>
-      <div class="row m-0">
-        <div class="col-xl-3">
-          <div class="d-flex justify-content-center align-items-center">
-            <fa-icon class="fa-9x" [icon]="faInfo"></fa-icon>
-          </div>
-          <div class="d-flex justify-content-center align-items-center mt-5">
-            <button type="button" class="btn btn-outline-grey" (click)="addNewRestaurant()">
-              <fa-icon [icon]="faPlus"></fa-icon>
-              Dodaj nową restaurację
-            </button>
-          </div>
-          <div class="d-flex justify-content-center align-items-center mt-2">
-            <button type="button" class="btn btn-outline-grey" (click)="editRestaurantData()" style="width: 214px">
-              <fa-icon [icon]="faPenToSquare"></fa-icon>
-              Edytuj dane retauracji
-            </button>
-          </div>
-        </div>
-        <div class="col-xl-9 mt-4">
-          <h5 class="fw-light">Kontakt</h5>
-          <form [formGroup]="restaurantForm" #form="ngForm"
-                (ngSubmit)="getInvalidControl() && !restaurantForm.invalid && onRestaurantFormSubmit()">
+	<div class="col-12 pb-3">
+		<div class="bg-white p-2 rounded-3">
+			<h4 class="text-center pt-2">{{ 'restaurant.page.title' | translate }}</h4>
+			<div class="row m-0">
+				<div class="col-xl-3">
+					<div class="d-flex justify-content-center align-items-center">
+						<fa-icon class="fa-9x" [icon]="faInfo" />
+					</div>
+					<div class="d-flex justify-content-center align-items-center mt-5">
+						<button type="button" class="btn btn-outline-grey" (click)="addNewRestaurant()">
+							<fa-icon [icon]="faPlus" />
+							{{ 'restaurant.page.addNew' | translate }}
+						</button>
+					</div>
+					<div class="d-flex justify-content-center align-items-center mt-2">
+						<button
+							type="button"
+							class="edit-restaurant btn btn-outline-grey"
+							(click)="editRestaurantData()"
+							[disabled]="!restaurantChosen"
+						>
+							<fa-icon [icon]="faPenToSquare" />
+							{{ 'restaurant.page.edit' | translate }}
+						</button>
+					</div>
+				</div>
+				<div class="col-xl-9 mt-4">
+					@if (!restaurantChosen && !isNew) {
+						<p class="text-center">
+							{{ 'restaurant.page.chooseRestaurant' | translate }}
+						</p>
+					}
+					@if (restaurantChosen || isNew) {
+						<h5 class="fw-light">{{ 'restaurant.page.contact' | translate }}</h5>
+						<form [formRoot]="restaurantForm">
+							<div class="row m-0">
+								<div class="col-md-6">
+									<div class="form-group">
+										<label class="fw-bolder" for="phoneNr">{{
+											'restaurant.page.phoneNumber.label' | translate
+										}}</label>
+										<input
+											type="text"
+											[placeholder]="'restaurant.page.phoneNumber.placeholder' | translate"
+											[formField]="restaurantForm.phoneNr"
+											class="form-control"
+											id="phoneNr"
+											[class.is-invalid]="phoneNr.touched() && phoneNr.invalid()"
+										/>
+										<app-field-errors [state]="phoneNr" />
+									</div>
+								</div>
 
-            <div class="row m-0">
-              <div class="col-md-6">
-                <div class="form-group">
-                  <label class="fw-bolder" for="phoneNr">Numer telefonu:</label>
-                  <input type="text" placeholder="Wpisz numer telefonu restauracji" formControlName="phoneNr"
-                         class="form-control" id="phoneNr"
-                         [ngClass]="{ 'is-invalid': form.submitted && f['phoneNr'].errors ||
-                    (errors.has('phoneNr') && f['phoneNr'].pristine)  }"/>
-                  <div *ngIf="form.submitted && f['phoneNr'].errors" class="invalid-feedback">
-                    <div *ngIf="f['phoneNr'].errors['required']">
-                      Numer telefonu jest wymagany
-                    </div>
-                    <div *ngIf="f['phoneNr'].errors['pattern']">
-                      Numer telefonu jest nieprawidłowy
-                    </div>
-                  </div>
-                  <div *ngIf="errors.has('phoneNr') && f['phoneNr'].valid && f['phoneNr'].pristine"
-                       class="invalid-feedback d-block">
-                    {{errors.get('phoneNr')}}
-                  </div>
-                </div>
-              </div>
+								<div class="col-md-6">
+									<div class="form-group mb-4">
+										<label class="fw-bolder" for="email">{{
+											'restaurant.page.emailField.label' | translate
+										}}</label>
+										<input
+											type="text"
+											[placeholder]="'restaurant.page.emailField.placeholder' | translate"
+											[formField]="restaurantForm.email"
+											class="form-control"
+											id="email"
+											[class.is-invalid]="email.touched() && email.invalid()"
+										/>
+										<app-field-errors [state]="email" />
+									</div>
+								</div>
+							</div>
 
-              <div class="col-md-6">
-                <div class="form-group mb-4">
-                  <label class="fw-bolder" for="email">E-mail:</label>
-                  <input type="text" placeholder="Wpisz email restauracji" formControlName="email"
-                         class="form-control" id="email"
-                         [ngClass]="{ 'is-invalid': form.submitted && f['email'].errors ||
-                    (errors.has('email') && f['email'].pristine)  }"/>
-                  <div *ngIf="form.submitted && f['email'].errors" class="invalid-feedback">
-                    <div *ngIf="f['email'].errors['required']">
-                      Email jest wymagany
-                    </div>
-                    <div *ngIf="f['email'].errors['email']">
-                      Email jest nieprawidłowy
-                    </div>
-                  </div>
-                  <div *ngIf="errors.has('email') && f['email'].valid && f['email'].pristine"
-                       class="invalid-feedback d-block">
-                    {{errors.get('email')}}
-                  </div>
-                </div>
-              </div>
-            </div>
+							<hr class="mt-0 mb-2 mb-md-4" />
+							<h5 class="fw-light">{{ 'restaurant.page.onlineSales' | translate }}</h5>
 
-            <hr class="mt-0 mb-2 mb-md-4">
-            <h5 class="fw-light">Detale sprzedaży online</h5>
+							<div class="row m-0">
+								<div class="col-md-6">
+									<div class="form-group mb-4">
+										<label class="fw-bolder" for="deliveryFee">{{
+											'restaurant.page.deliveryFee.label' | translate
+										}}</label>
+										<div class="input-group">
+											<input
+												type="number"
+												[placeholder]="'restaurant.page.deliveryFee.placeholder' | translate"
+												[formField]="restaurantForm.deliveryFee"
+												class="form-control"
+												id="deliveryFee"
+												[class.is-invalid]="deliveryFee.touched() && deliveryFee.invalid()"
+											/>
+											<span class="input-group-text">{{
+												'restaurant.page.currency' | translate
+											}}</span>
+										</div>
+										<app-field-errors [state]="deliveryFee" />
+									</div>
+								</div>
 
-            <div class="row m-0">
-              <div class="col-md-6">
-                <div class="form-group mb-4">
-                  <label class="fw-bolder" for="deliveryFee">Opłata za dowóz:</label>
-                  <div class="input-group">
-                    <input type="number" placeholder="Wpisz wymaganą opłatę za dowóz" formControlName="deliveryFee"
-                           class="form-control" id="deliveryFee"
-                           [ngClass]="{ 'is-invalid': form.submitted && f['deliveryFee'].errors ||
-                    (errors.has('deliveryFee') && f['deliveryFee'].pristine)  }"/>
-                    <span class="input-group-text">zł</span>
-                  </div>
-                  <div *ngIf="form.submitted && f['deliveryFee'].errors" class="invalid-feedback">
-                    <div *ngIf="f['deliveryFee'].errors['required']">
-                      Opłata za dowóz jest wymagana
-                    </div>
-                    <div *ngIf="f['deliveryFee'].errors['min']">
-                      Opłata za dowóz nie może być liczbą ujemną
-                    </div>
-                  </div>
-                  <div *ngIf="errors.has('deliveryFee') && f['deliveryFee'].valid && f['deliveryFee'].pristine"
-                       class="invalid-feedback d-block">
-                    {{errors.get('deliveryFee')}}
-                  </div>
-                </div>
-              </div>
+								<div class="col-md-6">
+									<div class="form-group mb-4">
+										<label class="fw-bolder" for="minimalDeliveryPrice">{{
+											'restaurant.page.minimalDeliveryPrice.label' | translate
+										}}</label>
+										<div class="input-group">
+											<input
+												type="number"
+												[placeholder]="
+													'restaurant.page.minimalDeliveryPrice.placeholder' | translate
+												"
+												[formField]="restaurantForm.minimalDeliveryPrice"
+												class="form-control"
+												id="minimalDeliveryPrice"
+												[class.is-invalid]="
+													minimalDeliveryPrice.touched() && minimalDeliveryPrice.invalid()
+												"
+											/>
+											<span class="input-group-text">{{
+												'restaurant.page.currency' | translate
+											}}</span>
+										</div>
+										<app-field-errors [state]="minimalDeliveryPrice" />
+									</div>
+								</div>
+							</div>
 
-              <div class="col-md-6">
-                <div class="form-group mb-4">
-                  <label class="fw-bolder" for="minimalDeliveryPrice">Minimalna kwota zakupu online:</label>
-                  <div class="input-group">
-                    <input type="number" placeholder="Wpisz minimalną kwotę zakupu online"
-                           formControlName="minimalDeliveryPrice"
-                           class="form-control" id="minimalDeliveryPrice"
-                           [ngClass]="{ 'is-invalid': form.submitted && f['minimalDeliveryPrice'].errors ||
-                    (errors.has('minimalDeliveryPrice') && f['minimalDeliveryPrice'].pristine)  }"/>
-                    <span class="input-group-text">zł</span>
-                  </div>
-                  <div *ngIf="form.submitted && f['minimalDeliveryPrice'].errors" class="invalid-feedback">
-                    <div *ngIf="f['minimalDeliveryPrice'].errors['required']">
-                      Minimalna kwota zakupu online jest wymagana
-                    </div>
-                    <div *ngIf="f['minimalDeliveryPrice'].errors['min']">
-                      Minimalna kwota zakupu online nie może być liczbą ujemną
-                    </div>
-                  </div>
-                  <div
-                    *ngIf="errors.has('minimalDeliveryPrice') && f['minimalDeliveryPrice'].valid && f['minimalDeliveryPrice'].pristine"
-                    class="invalid-feedback d-block">
-                    {{errors.get('minimalDeliveryPrice')}}
-                  </div>
-                </div>
-              </div>
-            </div>
+							<hr class="mt-0 mb-2 mb-md-4" />
+							<h5 class="fw-light">{{ 'restaurant.page.address' | translate }}</h5>
 
-            <hr class="mt-0 mb-2 mb-md-4">
-            <h5 class="fw-light">Adres</h5>
+							<div class="row m-0">
+								<div class="col-md-6 mb-2 mb-md-4">
+									<div class="form-group">
+										<label class="fw-bolder" for="city">{{
+											'restaurant.page.city.label' | translate
+										}}</label>
+										<input
+											type="text"
+											[placeholder]="'restaurant.page.city.placeholder' | translate"
+											[formField]="restaurantForm.address.city"
+											class="form-control"
+											id="city"
+											[class.is-invalid]="city.touched() && city.invalid()"
+										/>
+										<app-field-errors [state]="city" />
+									</div>
+								</div>
 
-            <div class="row m-0">
-              <div class="col-md-6 mb-2 mb-md-4">
-                <div class="form-group">
-                  <label class="fw-bolder" for="city">Miasto:</label>
-                  <input type="text" placeholder="Wpisz miasto" formControlName="city"
-                         class="form-control" id="city"
-                         [ngClass]="{ 'is-invalid': form.submitted && f['city'].errors ||
-                    (errors.has('address.city') && f['city'].pristine)  }"/>
-                  <div *ngIf="form.submitted && f['city'].errors" class="invalid-feedback">
-                    <div *ngIf="f['city'].errors['required']">
-                      Miasto jest wymagane
-                    </div>
-                    <div *ngIf="f['city'].errors['pattern']">
-                      Miasto jest nieprawidłowe
-                    </div>
-                  </div>
-                  <div *ngIf="errors.has('address.city') && f['city'].valid && f['city'].pristine"
-                       class="invalid-feedback d-block">
-                    {{errors.get('address.city')}}
-                  </div>
-                </div>
-              </div>
+								<div class="col-md-6 mb-2 mb-md-4">
+									<div class="form-group">
+										<label class="fw-bolder" for="street">{{
+											'restaurant.page.street.label' | translate
+										}}</label>
+										<input
+											type="text"
+											[placeholder]="'restaurant.page.street.placeholder' | translate"
+											[formField]="restaurantForm.address.street"
+											class="form-control"
+											id="street"
+											[class.is-invalid]="street.touched() && street.invalid()"
+										/>
+										<app-field-errors [state]="street" />
+									</div>
+								</div>
 
-              <div class="col-md-6 mb-2 mb-md-4">
-                <div class="form-group">
-                  <label class="fw-bolder" for="street">Ulica:</label>
-                  <input type="text" placeholder="Podaj ulicę" formControlName="street" class="form-control" id="street"
-                         [ngClass]="{ 'is-invalid': form.submitted && f['street'].errors ||
-                    (errors.has('address.street') && f['street'].pristine)  }"/>
-                  <div *ngIf="form.submitted && f['street'].errors" class="invalid-feedback">
-                    <div *ngIf="f['street'].errors['required']">
-                      Nazwa ulicy jest wymagana
-                    </div>
-                    <div *ngIf="f['street'].errors['pattern']">
-                      Nazwa ulicy jest nieprawidłowa
-                    </div>
-                  </div>
-                  <div *ngIf="errors.has('address.street') && f['street'].valid && f['street'].pristine"
-                       class="invalid-feedback d-block">
-                    {{errors.get('address.street')}}
-                  </div>
-                </div>
-              </div>
+								<div class="col-md-6 mb-2 mb-md-4">
+									<div class="form-group">
+										<label class="fw-bolder" for="houseNr">{{
+											'restaurant.page.houseNr.label' | translate
+										}}</label>
+										<input
+											type="text"
+											[placeholder]="'restaurant.page.houseNr.placeholder' | translate"
+											[formField]="restaurantForm.address.houseNr"
+											class="form-control"
+											id="houseNr"
+											[class.is-invalid]="houseNr.touched() && houseNr.invalid()"
+										/>
+										<app-field-errors [state]="houseNr" />
+									</div>
+								</div>
 
-              <div class="col-md-6 mb-2 mb-md-4">
-                <div class="form-group">
-                  <label class="fw-bolder" for="houseNr">Numer domu:</label>
-                  <input type="text" placeholder="Podaj numer domu" formControlName="houseNr" class="form-control"
-                         id="houseNr"
-                         [ngClass]="{ 'is-invalid': form.submitted && f['houseNr'].errors ||
-                    (errors.has('address.houseNr') && f['houseNr'].pristine)  }"/>
-                  <div *ngIf="form.submitted && f['houseNr'].errors" class="invalid-feedback">
-                    <div *ngIf="f['houseNr'].errors['required']">
-                      Numer domu jest wymagany
-                    </div>
-                    <div *ngIf="f['houseNr'].errors['pattern']">
-                      Numer domu jest nieprawidłowy
-                    </div>
-                  </div>
-                  <div *ngIf="errors.has('address.houseNr') && f['houseNr'].valid && f['houseNr'].pristine"
-                       class="invalid-feedback d-block">
-                    {{errors.get('address.houseNr')}}
-                  </div>
-                </div>
-              </div>
+								<div class="col-md-6 mb-2 mb-md-4">
+									<div class="form-group">
+										<label class="fw-bolder" for="flatNr">{{
+											'restaurant.page.flatNr.label' | translate
+										}}</label>
+										<input
+											type="text"
+											[placeholder]="'restaurant.page.flatNr.placeholder' | translate"
+											[formField]="restaurantForm.address.flatNr"
+											class="form-control"
+											id="flatNr"
+											[class.is-invalid]="flatNr.touched() && flatNr.invalid()"
+										/>
+										<app-field-errors [state]="flatNr" />
+									</div>
+								</div>
 
-              <div class="col-md-6 mb-2 mb-md-4">
-                <div class="form-group">
-                  <label class="fw-bolder" for="flatNr">Numer mieszkania:</label>
-                  <input type="text" placeholder="Podaj numer mieszkania" formControlName="flatNr" class="form-control"
-                         id="flatNr"
-                         [ngClass]="{ 'is-invalid': form.submitted && f['flatNr'].errors ||
-                    (errors.has('address.flatNr') && f['flatNr'].pristine)  }"/>
-                  <div *ngIf="form.submitted && f['flatNr'].errors" class="invalid-feedback">
-                    <div *ngIf="f['flatNr'].errors['required']">
-                      Numer mieszkania jest wymagany
-                    </div>
-                    <div *ngIf="f['flatNr'].errors['pattern']">
-                      Numer mieszkania jest nieprawidłowy
-                    </div>
-                  </div>
-                  <div *ngIf="errors.has('address.flatNr') && f['flatNr'].valid && f['flatNr'].pristine"
-                       class="invalid-feedback d-block">
-                    {{errors.get('address.flatNr')}}
-                  </div>
-                </div>
-              </div>
+								<div class="col-md-6 mb-2 mb-md-4">
+									<div class="form-group">
+										<label class="fw-bolder" for="postcode">{{
+											'restaurant.page.postcode.label' | translate
+										}}</label>
+										<input
+											type="text"
+											[placeholder]="'restaurant.page.postcode.placeholder' | translate"
+											[formField]="restaurantForm.address.postcode"
+											class="form-control"
+											id="postcode"
+											[class.is-invalid]="postcode.touched() && postcode.invalid()"
+										/>
+										<app-field-errors [state]="postcode" />
+									</div>
+								</div>
+							</div>
 
-              <div class="col-md-6 mb-2 mb-md-4">
-                <div class="form-group">
-                  <label class="fw-bolder" for="postcode">Kod pocztowy:</label>
-                  <input type="text" placeholder="Podaj kod pocztowy" formControlName="postcode" class="form-control"
-                         id="postcode"
-                         [ngClass]="{ 'is-invalid': form.submitted && f['postcode'].errors ||
-                    (errors.has('address.postcode') && f['postcode'].pristine)  }"/>
-                  <div *ngIf="form.submitted && f['postcode'].errors" class="invalid-feedback">
-                    <div *ngIf="f['postcode'].errors['required']">
-                      Kod pocztowy jest wymagany
-                    </div>
-                    <div *ngIf="f['postcode'].errors['pattern']">
-                      Kod pocztowy jest nieprawidłowy
-                    </div>
-                  </div>
-                  <div *ngIf="errors.has('address.postcode') && f['postcode'].valid && f['postcode'].pristine"
-                       class="invalid-feedback d-block">
-                    {{errors.get('address.postcode')}}
-                  </div>
-                </div>
-              </div>
-            </div>
+							<hr class="mt-0 mb-2 mb-md-4" />
+							<h5 class="fw-light">{{ 'restaurant.page.openingHours.title' | translate }}</h5>
 
-            <hr class="mt-0 mb-2 mb-md-4">
-            <h5 class="fw-light">Godziny otwarcia</h5>
+							<div class="row m-0">
+								@for (hour of restaurantForm.openingHours; track hour; let i = $index) {
+									@let dayErrors = hour().errorSummary();
+									<div class="col-md-6 mb-2 mb-md-4">
+										<span class="fw-bolder d-inline-block" [id]="'openingDay' + i"
+											>{{ i + 1 | day }}:</span
+										>
+										<div
+											class="d-flex justify-content-start align-items-start"
+											role="group"
+											[attr.aria-labelledby]="'openingDay' + i"
+										>
+											<div
+												class="position-relative"
+												role="group"
+												[attr.aria-label]="
+													'restaurant.page.openingHours.from'
+														| translate: { day: i + 1 | day }
+												"
+											>
+												<ngb-timepicker [formField]="hour.fromHour" />
+											</div>
+											<div class="hours-dash mx-2 text-center">
+												<div class="d-flex justify-content-center align-items-center h-100">
+													-
+												</div>
+											</div>
+											<div
+												class="position-relative"
+												role="group"
+												[attr.aria-label]="
+													'restaurant.page.openingHours.to' | translate: { day: i + 1 | day }
+												"
+											>
+												<ngb-timepicker [formField]="hour.toHour" />
+											</div>
+										</div>
+										@if (hour().touched() && dayErrors.length > 0) {
+											<div class="invalid-feedback d-block">
+												@for (error of dayErrors; track $index) {
+													{{ error | messageText }}
+												}
+											</div>
+										}
+									</div>
+								}
+							</div>
 
-            <div *ngIf="restaurantInfo" class="row m-0">
-              <div *ngFor="let hour of restaurantInfo.openingHours; index as i" class="col-md-6 mb-2 mb-md-4">
-                <label class="fw-bolder" for="monday">{{(i + 1) | day}}:</label>
-                <div class="d-flex justify-content-start align-items-start" id="monday">
-                  <div class="position-relative">
-                    <ngb-timepicker [ngModelOptions]="{standalone: true}"
-                                    [(ngModel)]="restaurantInfo.openingHours[i].fromHour"></ngb-timepicker>
-                  </div>
-                  <div class="mx-2 text-center" style="font-size: 2rem; height: 114px">
-                    <div class="d-flex justify-content-center align-items-center h-100">
-                      -
-                    </div>
-                  </div>
-                  <div class="position-relative">
-                    <ngb-timepicker [ngModelOptions]="{standalone: true}"
-                                    [(ngModel)]="restaurantInfo.openingHours[i].toHour"></ngb-timepicker>
-                  </div>
-                </div>
-                <div *ngIf="isErrorsContainsOpeningHour(i)"
-                     class="invalid-feedback d-block">
-                  {{errors.get('openingHour[' + i + '].fromHour')}}
-                  {{errors.get('openingHour[' + i + '].toHour')}}
-                  {{errors.get('openingHour[' + i + '].weekDayNr')}}
-                  {{errors.get('openingHour[' + i + '].hourId')}}
-                </div>
-              </div>
-            </div>
+							<hr class="mt-0 mb-2 mb-md-4" />
+							<h5 class="fw-light">{{ 'restaurant.page.tables.title' | translate }}</h5>
 
-            <hr class="mt-0 mb-2 mb-md-4">
-            <h5 class="fw-light">Stoliki w restauracji</h5>
+							<div class="row m-0">
+								@for (table of tables; track table.id) {
+									<div class="col-md-6 mb-2 mb-md-4">
+										<div class="d-flex">
+											<div class="table-label border flex-fill fs-6">
+												{{
+													'restaurant.page.tables.table'
+														| translate: { id: table.id, seats: table.seatsNr }
+												}}
+											</div>
+											<div class="table-remove">
+												<button
+													type="button"
+													class="btn btn-outline-danger rounded-start-0"
+													(click)="removeTable(table.id)"
+													[attr.aria-label]="
+														'restaurant.page.tables.removeLabel'
+															| translate: { id: table.id }
+													"
+												>
+													<fa-icon [icon]="faMinus" />
+												</button>
+											</div>
+										</div>
+									</div>
+								}
+								<div class="col-md-6 mb-2 mb-md-4">
+									<div class="input-group">
+										<input
+											type="number"
+											[placeholder]="'restaurant.page.tables.seats.placeholder' | translate"
+											class="form-control"
+											[value]="seatsAmount"
+											(input)="seatsAmount = numberOf($event)"
+										/>
+										<button
+											type="button"
+											class="btn btn-outline-success"
+											(click)="addTable()"
+											[attr.aria-label]="'restaurant.page.tables.add' | translate"
+										>
+											<fa-icon [icon]="faPlus" />
+										</button>
+									</div>
+								</div>
+							</div>
 
-            <div class="row m-0">
-              <div *ngFor="let table of tables; index as i" class="col-md-6 mb-2 mb-md-4">
-                <div class="d-flex">
-                  <div class="border flex-fill"
-                       style="font-size: 1rem; vertical-align: middle; padding: 0.375rem 0.75rem">
-                    Stolik nr {{table.id}}, liczba miejsc: {{table.seatsNr}}
-                  </div>
-                  <div style="flex: 0">
-                    <button type="button" class="btn btn-outline-danger" (click)="removeTable(i)"
-                            style="border-bottom-left-radius: 0; border-top-left-radius: 0">
-                      <fa-icon [icon]="faMinus"></fa-icon>
-                    </button>
-                  </div>
-                </div>
-              </div>
-              <div class="col-md-6 mb-2 mb-md-4">
-                <div class="input-group">
-                  <input type="number" placeholder="Wpisz liczbę miejsc" class="form-control"
-                         [(ngModel)]="seatsAmount" [ngModelOptions]="{standalone: true}">
-                  <button type="button" class="btn btn-outline-success" (click)="addTable()">
-                    <fa-icon [icon]="faPlus"></fa-icon>
-                  </button>
-                </div>
-              </div>
-            </div>
+							<div class="form-group">
+								<div class="d-flex justify-content-center align-items-center">
+									<button type="submit" class="btn btn-outline-grey" [disabled]="busy">
+										{{ 'restaurant.page.submit' | translate }}
+									</button>
+								</div>
+							</div>
 
-            <div class="form-group">
-              <div class="d-flex justify-content-center align-items-center">
-                <button class="btn" [ngClass]="isSuccessful ? 'btn-success': 'btn-outline-grey'">
-                  Zapisz
-                </button>
-              </div>
-            </div>
+							@if (saved) {
+								<div class="d-block alert-success">
+									<div class="d-grid text-center mt-2 fs-xl">
+										{{ 'restaurant.page.saved' | translate }}
+									</div>
+								</div>
+							}
 
-            <div *ngIf="isSuccessful" class="d-block alert-success">
-              <div class="d-grid text-center mt-2" style="font-size: 1.5rem;">
-                Dane zostały zaktualizowane
-              </div>
-            </div>
-
-            <div *ngIf="(form.submitted && form.invalid) || errors.size > 0" class="invalid-feedback d-block">
-              <div class="d-flex justify-content-center align-items-center">
-                Formularz zawiera błędy
-              </div>
-            </div>
-          </form>
-        </div>
-      </div>
-
-    </div>
-  </div>
+							@for (error of restaurantForm().errors(); track error.message) {
+								<div class="invalid-feedback d-block text-center">{{ error | messageText }}</div>
+							}
+							@if (restaurantForm().touched() && restaurantForm().invalid()) {
+								<div class="invalid-feedback d-block">
+									<div class="d-flex justify-content-center align-items-center">
+										{{ 'restaurant.page.hasErrors' | translate }}
+									</div>
+								</div>
+							}
+						</form>
+					}
+				</div>
+			</div>
+		</div>
+	</div>
 </div>

@@ -1,0 +1,196 @@
+@let mealInfo = meal();
+@let typeList = types();
+@let unitList = units();
+@let ingredientList = ingredients();
+@let imageError = store.errors().get('image');
+@let typeId = mealForm.typeId();
+@let name = mealForm.name();
+@let price = mealForm.price();
+@let mealSaveError = store.saveError();
+
+<div class="modal-header">
+	<h4 class="modal-title">{{ 'menuEditor.mealForm.title' | translate }}</h4>
+	<button
+		type="button"
+		class="btn-close"
+		[attr.aria-label]="'menuEditor.mealForm.close' | translate"
+		(click)="modal().dismiss()"
+	></button>
+</div>
+<div class="meal-body modal-body overflow-auto">
+	<form [formRoot]="mealForm">
+		@if (mealInfo?.imageUrl && mealId() !== -1) {
+			<div class="form-group mb-3">
+				<img
+					class="img-fluid"
+					[src]="mealInfo?.imageUrl"
+					[alt]="'menuEditor.mealForm.image.current' | translate"
+				/>
+			</div>
+		}
+		<div class="form-group mb-3">
+			<label for="type" class="form-label">{{ 'menuEditor.mealForm.type.label' | translate }}</label>
+			<select
+				class="form-select"
+				id="type"
+				[formField]="mealForm.typeId"
+				[class.is-invalid]="typeId.touched() && typeId.invalid()"
+			>
+				<option disabled hidden [ngValue]="null">{{ 'menuEditor.mealForm.type.choose' | translate }}</option>
+				@for (type of typeList; track type.id) {
+					<option [ngValue]="type.id">{{ type.name.toString() }}</option>
+				}
+			</select>
+			<app-field-errors [state]="typeId" />
+		</div>
+		<div class="form-group mb-3">
+			<label for="name" class="form-label">{{ 'menuEditor.mealForm.name.label' | translate }}</label>
+			<input
+				type="text"
+				[placeholder]="'menuEditor.mealForm.name.placeholder' | translate"
+				[formField]="mealForm.name"
+				class="form-control"
+				id="name"
+				[class.is-invalid]="name.touched() && name.invalid()"
+			/>
+			<app-field-errors [state]="name" />
+		</div>
+		<div class="form-group mb-3">
+			<label for="price" class="form-label">{{ 'menuEditor.mealForm.price.label' | translate }}</label>
+			<div class="input-group">
+				<input
+					type="number"
+					[placeholder]="'menuEditor.mealForm.price.placeholder' | translate"
+					[formField]="mealForm.price"
+					class="form-control"
+					id="price"
+					[class.is-invalid]="price.touched() && price.invalid()"
+				/>
+				<span class="input-group-text" id="basic-addon2">{{
+					'menuEditor.mealForm.price.currency' | translate
+				}}</span>
+			</div>
+			<app-field-errors [state]="price" />
+		</div>
+		<div class="form-group mb-3">
+			<label for="image" class="form-label">{{ 'menuEditor.mealForm.image.label' | translate }}</label>
+			<input
+				class="form-control"
+				type="file"
+				[placeholder]="'menuEditor.mealForm.image.placeholder' | translate"
+				[class.is-invalid]="imageError !== undefined"
+				(change)="uploadPhoto($event)"
+				accept=".jpeg,.jpg"
+				id="image"
+			/>
+			@if (image() !== null) {
+				<span class="mt-3 d-block">{{ 'menuEditor.mealForm.image.preview' | translate }}</span>
+				<img
+					[src]="imageUrl()"
+					[alt]="'menuEditor.mealForm.image.previewAlt' | translate"
+					class="img-fluid"
+					width="200"
+					height="100"
+				/>
+			}
+			@if (imageError !== undefined) {
+				<div class="invalid-feedback d-block">
+					{{ imageError }}
+				</div>
+			}
+		</div>
+		<h5>{{ 'menuEditor.mealForm.ingredients.title' | translate }}</h5>
+		<datalist id="ingredients">
+			@for (ingredientInfo of ingredientList; track ingredientInfo.id) {
+				<option>{{ ingredientInfo.name }}</option>
+			}
+		</datalist>
+		@for (ingredient of mealForm.ingredients; track ingredient; let i = $index) {
+			@let rowErrors = ingredient().errorSummary();
+			<div class="form-group mb-3">
+				<div class="input-group">
+					<button
+						class="btn btn-outline-danger"
+						type="button"
+						(click)="removeIngredient(i)"
+						[attr.aria-label]="'menuEditor.mealForm.ingredients.removeLabel' | translate: { number: i + 1 }"
+					>
+						<fa-icon [icon]="faMinus" />
+					</button>
+					<input
+						class="form-control"
+						type="text"
+						[formField]="ingredient.name"
+						[class.is-invalid]="ingredient.name().touched() && ingredient.name().invalid()"
+						[placeholder]="'menuEditor.mealForm.ingredients.name' | translate"
+						autocomplete="off"
+						list="ingredients"
+					/>
+				</div>
+				<div class="input-group mt-2">
+					<input
+						class="form-control"
+						type="number"
+						[formField]="ingredient.amount"
+						[class.is-invalid]="ingredient.amount().touched() && ingredient.amount().invalid()"
+						[placeholder]="'menuEditor.mealForm.ingredients.amount' | translate"
+					/>
+					<select
+						class="form-select"
+						[formField]="ingredient.unitId"
+						[class.is-invalid]="ingredient.unitId().touched() && ingredient.unitId().invalid()"
+						[attr.aria-label]="'menuEditor.mealForm.ingredients.unit' | translate"
+					>
+						<option disabled hidden [ngValue]="null">
+							{{ 'menuEditor.mealForm.ingredients.chooseUnit' | translate }}
+						</option>
+						@for (unit of unitList; track unit.id) {
+							<option [ngValue]="unit.id">{{ unit.name }}</option>
+						}
+					</select>
+				</div>
+				@if (ingredient().touched() && rowErrors.length > 0) {
+					<div class="invalid-feedback d-block">
+						@for (error of rowErrors; track $index) {
+							<div>{{ error | messageText }}</div>
+						}
+					</div>
+				}
+			</div>
+		}
+		<div class="form-group mb-3">
+			<div class="d-flex justify-content-center align-items-center">
+				<button
+					type="button"
+					(click)="addMealIngredient()"
+					class="btn btn-outline-success"
+					[attr.aria-label]="'menuEditor.mealForm.ingredients.add' | translate"
+				>
+					<fa-icon [icon]="faPlus" />
+				</button>
+			</div>
+		</div>
+
+		<div class="form-group">
+			<div class="d-grid">
+				<button type="submit" class="btn btn-outline-grey" [disabled]="mealForm().submitting()">
+					{{ 'menuEditor.mealForm.submit' | translate }}
+				</button>
+			</div>
+		</div>
+
+		@for (error of mealForm().errors(); track error.message) {
+			<div class="invalid-feedback d-block text-center">{{ error | messageText }}</div>
+		}
+		@if ((mealForm().touched() && mealForm().invalid()) || imageError !== undefined) {
+			<div class="invalid-feedback d-block">
+				<div class="d-flex justify-content-center align-items-center">
+					{{ 'menuEditor.mealForm.hasErrors' | translate }}
+				</div>
+			</div>
+		}
+		@if (mealSaveError) {
+			<div class="invalid-feedback d-block text-center" role="alert">{{ mealSaveError | messageText }}</div>
+		}
+	</form>
+</div>

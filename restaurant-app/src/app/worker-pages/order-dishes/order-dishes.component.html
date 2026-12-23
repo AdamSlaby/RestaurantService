@@ -1,0 +1,90 @@
+@let dishError = store.dishError();
+@let dishes = store.dishes();
+@let list = orders()();
+
+<hr class="mt-0 mb-2 mb-md-4" />
+<h5>{{ 'orders.dishes.title' | translate }}</h5>
+
+<div class="row m-0">
+	<table class="table table-striped table-hover text-center overflow-auto">
+		<thead>
+			<tr>
+				<th scope="col">{{ 'orders.dishes.table.id' | translate }}</th>
+				<th scope="col">{{ 'orders.dishes.table.name' | translate }}</th>
+				<th scope="col">{{ 'orders.dishes.table.amount' | translate }}</th>
+				<th scope="col">{{ 'orders.dishes.table.price' | translate }}</th>
+				@if (removable()) {
+					<th scope="col">{{ 'orders.dishes.table.options' | translate }}</th>
+				}
+			</tr>
+		</thead>
+		<tbody>
+			@for (order of list.value(); track order; let i = $index) {
+				<tr>
+					<th scope="row">{{ order.dishId }}</th>
+					<td>{{ order.name }}</td>
+					<td>
+						{{ order.amount }}
+					</td>
+					<td>
+						{{ order.price | money }}
+					</td>
+					@if (removable()) {
+						<td>
+							<button
+								type="button"
+								class="icon-button icon-button-row text-danger"
+								placement="top"
+								[ngbTooltip]="'orders.dishes.remove' | translate"
+								[attr.aria-label]="'orders.dishes.removeLabel' | translate: { name: order.name }"
+								(click)="removeDish(i)"
+							>
+								<fa-icon [icon]="faXmark" />
+							</button>
+						</td>
+					}
+				</tr>
+			}
+		</tbody>
+	</table>
+	<app-field-errors [state]="list" />
+
+	@if (addable()) {
+		<div class="form-group mb-2 mb-md-4">
+			<div class="input-group">
+				<input
+					type="text"
+					[placeholder]="'orders.dishes.dish.placeholder' | translate"
+					[value]="selectedDishId"
+					(input)="selectedDishId = textOf($event)"
+					[class.is-invalid]="dishError !== null"
+					class="form-control"
+					[attr.list]="listId()"
+				/>
+				<datalist [id]="listId()">
+					@for (dish of dishes; track dish.id) {
+						<option [value]="dish.id">
+							{{ dish.name }}
+						</option>
+					}
+				</datalist>
+				<input
+					type="number"
+					[placeholder]="'orders.dishes.amount.placeholder' | translate"
+					[value]="selectedDishAmount"
+					(input)="selectedDishAmount = numberOf($event)"
+					[class.is-invalid]="dishError !== null"
+					class="form-control"
+				/>
+				@if (dishError !== null) {
+					<div class="invalid-feedback d-block">
+						{{ dishError | messageText }}
+					</div>
+				}
+				<button (click)="addDish()" class="btn btn-outline-grey" type="button">
+					{{ 'orders.dishes.add' | translate }}
+				</button>
+			</div>
+		</div>
+	}
+</div>

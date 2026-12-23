@@ -1,162 +1,218 @@
+@let chartData = store.chart();
+@let series = store.series();
+@let selectedChartType = store.shownType();
+@let errors = store.errors();
+@let chartView = view();
 <div class="row m-0">
-  <div class="col-md-3">
-    <div *ngIf="periodOption" class="d-grid mb-3">
-      <div class="form-group">
-        <label for="periodSelect">Okres:</label>
-        <select id="periodSelect" class="form-select" (ngModelChange)="periodChanged()"
-                [(ngModel)]="chartOptionsValues.periodType">
-          <option [ngValue]="periodType.DAY">{{periodType.DAY.toString()}}</option>
-          <option [ngValue]="periodType.MONTH">{{periodType.MONTH.toString()}}</option>
-          <option [ngValue]="periodType.YEAR">{{periodType.YEAR.toString()}}</option>
-        </select>
-      </div>
-      <div *ngIf="errors.has('periodType')" class="invalid-feedback d-block">
-          {{errors.get('periodType')}}
-      </div>
-    </div>
+	<div class="col-md-3">
+		@if (periodOption()) {
+			<div class="d-grid mb-3">
+				<div class="form-group">
+					<label for="periodSelect">{{ 'statistics.chart.period' | translate }}</label>
+					<select
+						id="periodSelect"
+						class="form-select"
+						(change)="periodChanged()"
+						[formField]="options.periodType"
+					>
+						<option [ngValue]="periodType.DAY">{{ periodTypeLabels[periodType.DAY] | translate }}</option>
+						<option [ngValue]="periodType.MONTH">
+							{{ periodTypeLabels[periodType.MONTH] | translate }}
+						</option>
+						<option [ngValue]="periodType.YEAR">{{ periodTypeLabels[periodType.YEAR] | translate }}</option>
+					</select>
+				</div>
+				@if (errors.has('periodType')) {
+					<div class="invalid-feedback d-block">
+						{{ errors.get('periodType') | messageText }}
+					</div>
+				}
+			</div>
+		}
 
-    <div *ngIf="chartOptionsValues.periodType === periodType.DAY"
-         class="d-grid mb-3">
-      <div class="form-group">
-        <div class="input-group">
-          <input placeholder="Wybierz datę" [(ngModel)]="chartOptionsValues.period" ngbDatepicker
-                 #d="ngbDatepicker" type="text"
-                 class="form-control">
-          <button class="btn btn-outline-grey calendar" type="button" (click)="d.toggle()"></button>
-        </div>
-      </div>
-      <div *ngIf="errors.has('period')" class="invalid-feedback d-block">
-        {{errors.get('period')}}
-      </div>
-    </div>
+		@if (options.periodType().value() === periodType.DAY) {
+			<div class="d-grid mb-3">
+				<div class="form-group">
+					<div class="input-group">
+						<input
+							[placeholder]="'statistics.chart.day.placeholder' | translate"
+							[formField]="options.period"
+							ngbDatepicker
+							#d="ngbDatepicker"
+							type="text"
+							class="form-control"
+							[attr.aria-label]="'statistics.chart.day.label' | translate"
+						/>
+						<button
+							appCalendarToggle
+							type="button"
+							(click)="d.toggle()"
+							[attr.aria-label]="'statistics.chart.day.calendar' | translate"
+						></button>
+					</div>
+				</div>
+				@if (errors.has('period')) {
+					<div class="invalid-feedback d-block">
+						{{ errors.get('period') | messageText }}
+					</div>
+				}
+			</div>
+		}
 
-    <div *ngIf="chartOptionsValues.periodType === periodType.MONTH"
-         class="d-grid mb-3">
-      <div class="form-group">
-        <select class="form-select" [(ngModel)]="chartOptionsValues.period">
-          <option hidden disabled selected [ngValue]="null">Wybierz miesiąc</option>
-          <option *ngFor="let monthNr of monthArr" [ngValue]="monthNr">{{monthNr | month}}</option>
-        </select>
-      </div>
-      <div *ngIf="errors.has('period')" class="invalid-feedback d-block">
-        {{errors.get('period')}}
-      </div>
-    </div>
+		@if (options.periodType().value() === periodType.MONTH) {
+			<div class="d-grid mb-3">
+				<div class="form-group">
+					<select
+						class="form-select"
+						[formField]="options.period"
+						[attr.aria-label]="'statistics.chart.month.label' | translate"
+					>
+						<option hidden disabled selected [ngValue]="null">
+							{{ 'statistics.chart.month.choose' | translate }}
+						</option>
+						@for (monthNr of monthArr; track monthNr) {
+							<option [ngValue]="monthNr">{{ monthNr | month }}</option>
+						}
+					</select>
+				</div>
+				@if (errors.has('period')) {
+					<div class="invalid-feedback d-block">
+						{{ errors.get('period') | messageText }}
+					</div>
+				}
+			</div>
+		}
 
-    <div *ngIf="chartOptionsValues.periodType === periodType.YEAR"
-         class="d-grid mb-3">
-      <div class="form-group">
-        <select class="form-select" [(ngModel)]="chartOptionsValues.period">
-          <option hidden disabled [ngValue]="null">Wybierz rok</option>
-          <option *ngFor="let year of yearArr" [ngValue]="year">{{year}}</option>
-        </select>
-      </div>
-      <div *ngIf="errors.has('period')" class="invalid-feedback d-block">
-        {{errors.get('period')}}
-      </div>
-    </div>
+		@if (options.periodType().value() === periodType.YEAR) {
+			<div class="d-grid mb-3">
+				<div class="form-group">
+					<select
+						class="form-select"
+						[formField]="options.period"
+						[attr.aria-label]="'statistics.chart.year.label' | translate"
+					>
+						<option hidden disabled [ngValue]="null">
+							{{ 'statistics.chart.year.choose' | translate }}
+						</option>
+						@for (year of yearArr; track year) {
+							<option [ngValue]="year">{{ year }}</option>
+						}
+					</select>
+				</div>
+				@if (errors.has('period')) {
+					<div class="invalid-feedback d-block">
+						{{ errors.get('period') | messageText }}
+					</div>
+				}
+			</div>
+		}
 
-    <div *ngIf="restaurantIdOption" class="d-grid mb-3">
-      <div class="form-group">
-        <label for="restaurantId">Identyfikator restauracji</label>
-        <input id="restaurantId" [(ngModel)]="chartOptionsValues.placeId" class="form-control" list="restaurants">
-        <datalist id="restaurants">
-          <option *ngFor="let restaurant of restaurants" [value]="restaurant.restaurantId">
-            {{restaurant.city}}, ul {{restaurant.street}}
-          </option>
-        </datalist>
-      </div>
-      <div *ngIf="errors.has('placeId')" class="invalid-feedback d-block">
-        {{errors.get('placeId')}}
-      </div>
-    </div>
+		@if (chartTypeOption() && options.periodType().value()) {
+			<div class="d-grid mb-3">
+				<div class="form-group">
+					<label for="chartType">{{ 'statistics.chart.chartType' | translate }}</label>
+					<select id="chartType" class="form-select" [formField]="options.chartType">
+						@for (type of chartTypes; track type) {
+							<option [ngValue]="type">{{ chartTypeLabels[type] | translate }}</option>
+						}
+					</select>
+				</div>
+				@if (errors.has('chartType')) {
+					<div class="invalid-feedback d-block">
+						{{ errors.get('chartType') | messageText }}
+					</div>
+				}
+			</div>
+		}
 
-    <div *ngIf="chartTypeOption && chartOptionsValues.periodType" class="d-grid mb-3">
-      <div class="form-group">
-        <label for="chartType">Typ wykresu</label>
-        <select id="chartType" class="form-select" [(ngModel)]="chartOptionsValues.chartType">
-          <option *ngFor="let type of chartTypes" [ngValue]="type">{{type.toString()}}</option>
-        </select>
-      </div>
-      <div *ngIf="errors.has('chartType')" class="invalid-feedback d-block">
-        {{errors.get('chartType')}}
-      </div>
-    </div>
+		@if (orderTypeOption()) {
+			<div class="d-grid mb-3">
+				<div class="form-group">
+					<label for="orderType">{{ 'statistics.chart.orderType' | translate }}</label>
+					<select id="orderType" class="form-select" [formField]="options.orderType">
+						@for (type of orderTypes; track type) {
+							<option [ngValue]="type">{{ orderTypeLabels[type] | translate }}</option>
+						}
+					</select>
+				</div>
+				@if (errors.has('orderType')) {
+					<div class="invalid-feedback d-block">
+						{{ errors.get('orderType') | messageText }}
+					</div>
+				}
+			</div>
+		}
 
-    <div *ngIf="orderTypeOption" class="d-grid mb-3">
-      <div class="form-group">
-        <label for="orderType">Typ zamówienia</label>
-        <select id="orderType" class="form-select" [(ngModel)]="chartOptionsValues.orderType">
-          <option *ngFor="let type of orderTypes" [ngValue]="type">{{type.toString()}}</option>
-        </select>
-      </div>
-      <div *ngIf="errors.has('orderType')" class="invalid-feedback d-block">
-        {{errors.get('orderType')}}
-      </div>
-    </div>
+		<div class="d-grid mb-3">
+			<button class="btn btn-outline-grey" (click)="generateChart()" type="button">
+				{{ 'statistics.chart.generate' | translate }}
+			</button>
+		</div>
+	</div>
 
-    <div class="d-grid mb-3">
-      <button class="btn btn-outline-grey" (click)="generateChart(_chartName)" type="button">
-        Generuj wykres
-      </button>
-    </div>
-  </div>
+	<div id="chart" class="col-md-9">
+		<h4 class="text-center">{{ chartData?.name }}</h4>
+		@if (chartData) {
+			<div role="figure" [attr.aria-label]="figureLabel()">
+				@if (selectedChartType === chartType.VERTICAL_BAR_CHART && chartData) {
+					<ngx-charts-bar-vertical
+						[view]="chartView"
+						[results]="series"
+						[xAxis]="true"
+						[yAxis]="true"
+						[legend]="true"
+						[legendTitle]="'statistics.chart.legend' | translate"
+						[showXAxisLabel]="true"
+						[showYAxisLabel]="true"
+						[xAxisLabel]="chartData.Xlabel"
+						[yAxisLabel]="chartData.Ylabel"
+					/>
+				}
 
-  <div id="chart" class="col-md-9">
-    <h4 class="text-center">{{this.chartData?.name}}</h4>
-    <ng-container *ngIf="selectedChartType === chartType.VERTICAL_BAR_CHART && chartData">
-      <ngx-charts-bar-vertical
-        [view]="view"
-        [results]="mapDataToBarOrPieChartData(chartData)"
-        [xAxis]="true"
-        [yAxis]="true"
-        [legend]="true"
-        [showXAxisLabel]="true"
-        [showYAxisLabel]="true"
-        [xAxisLabel]="chartData.Xlabel"
-        [yAxisLabel]="chartData.Ylabel">
-      </ngx-charts-bar-vertical>
-    </ng-container>
+				@if (selectedChartType === chartType.GROUPED_VERTICAL_BAR_CHART && chartData) {
+					<ngx-charts-bar-vertical-2d
+						[view]="chartView"
+						[results]="chartData"
+						[xAxis]="true"
+						[yAxis]="true"
+						[legend]="true"
+						[legendTitle]="'statistics.chart.legend' | translate"
+						[showXAxisLabel]="true"
+						[showYAxisLabel]="true"
+						[xAxisLabel]="chartData.Xlabel"
+						[yAxisLabel]="chartData.Ylabel"
+					/>
+				}
 
-    <ng-container *ngIf="selectedChartType === chartType.GROUPED_VERTICAL_BAR_CHART && chartData">
-      <ngx-charts-bar-vertical-2d
-        [view]="view"
-        [results]="chartData"
-        [xAxis]="true"
-        [yAxis]="true"
-        [legend]="true"
-        [showXAxisLabel]="true"
-        [showYAxisLabel]="true"
-        [xAxisLabel]="chartData.Xlabel"
-        [yAxisLabel]="chartData.Ylabel">
-      </ngx-charts-bar-vertical-2d>
-    </ng-container>
+				@if (selectedChartType === chartType.AREA_CHART && chartData) {
+					<ngx-charts-line-chart
+						[scheme]="'forest'"
+						[view]="chartView"
+						[legend]="true"
+						[legendTitle]="'statistics.chart.legend' | translate"
+						[showXAxisLabel]="true"
+						[showYAxisLabel]="true"
+						[xAxis]="true"
+						[yAxis]="true"
+						[xAxisLabel]="chartData.Xlabel"
+						[yAxisLabel]="chartData.Ylabel"
+						[timeline]="true"
+						[results]="[chartData]"
+					/>
+				}
 
-    <ng-container *ngIf="selectedChartType === chartType.AREA_CHART && chartData">
-      <ngx-charts-line-chart
-        [scheme]="'forest'"
-        [view]="view"
-        [legend]="true"
-        [showXAxisLabel]="true"
-        [showYAxisLabel]="true"
-        [xAxis]="true"
-        [yAxis]="true"
-        [xAxisLabel]="chartData.Xlabel"
-        [yAxisLabel]="chartData.Ylabel"
-        [timeline]="true"
-        [results]="[chartData]">
-      </ngx-charts-line-chart>
-    </ng-container>
-
-    <ng-container *ngIf="selectedChartType === chartType.PIE_CHART && chartData">
-      <ngx-charts-pie-chart
-        [view]="view"
-        [results]="mapDataToBarOrPieChartData(chartData)"
-        [legend]="true"
-        [legendPosition]="position.Right"
-        [labels]="true"
-        [doughnut]="true">
-      </ngx-charts-pie-chart>
-    </ng-container>
-  </div>
+				@if (selectedChartType === chartType.PIE_CHART && chartData) {
+					<ngx-charts-pie-chart
+						[view]="chartView"
+						[results]="series"
+						[legend]="true"
+						[legendTitle]="'statistics.chart.legend' | translate"
+						[legendPosition]="position.Right"
+						[labels]="true"
+						[doughnut]="true"
+					/>
+				}
+			</div>
+		}
+	</div>
 </div>

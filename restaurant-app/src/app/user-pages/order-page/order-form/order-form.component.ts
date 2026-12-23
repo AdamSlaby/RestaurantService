@@ -1,118 +1,108 @@
-import {AfterViewInit, Component, OnInit} from '@angular/core';
-import {FormBuilder, Validators} from "@angular/forms";
-import {ActivatedRoute} from "@angular/router";
-import {RegexPattern} from "../../../model/regex-pattern";
-import {faCreditCard, faMoneyBill1Wave} from "@fortawesome/free-solid-svg-icons";
-import {faPaypal} from "@fortawesome/free-brands-svg-icons";
-import {PaymentMethod} from "../../../model/payment-method";
-import {OnlineOrder} from "../../../model/order/online-order";
-import {BasketService} from "../../../service/basket.service";
-import {Order} from "../../../model/order/order";
-import { OrderService } from 'src/app/service/order.service';
-import { RestaurantService } from 'src/app/service/restaurant.service';
-import { PaymentService } from 'src/app/service/payment.service';
+import { AfterViewInit, Component, inject, signal } from '@angular/core';
+import { apply, email, form, FormField, FormRoot, required } from '@angular/forms/signals';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faPaypal } from '@fortawesome/free-brands-svg-icons';
+import { faCreditCard, faMoneyBill1Wave } from '@fortawesome/free-solid-svg-icons';
+import { TranslatePipe } from '@ngx-translate/core';
+
+import { addressSchema } from '../../../forms/address-schema';
+import { requiredMatching } from '../../../forms/rules';
+import { serverErrors } from '../../../forms/server-errors';
+import { MessageTextPipe } from '../../../i18n/message-text.pipe';
+import { PaymentMethod } from '../../../model/payment-method';
+import { RegexPattern } from '../../../model/regex-pattern';
+import { FieldErrorsComponent } from '../../../shared/field-errors/field-errors.component';
+import { OrderDraft, OrderFormStore } from './order-form.store';
+
+/** A new order: nothing filled in, PayPal chosen. */
+const EMPTY_ORDER: OrderDraft = {
+	name: '',
+	surname: '',
+	email: '',
+	phoneNr: '',
+	address: { city: '', street: '', houseNr: '', flatNr: '', postcode: '' },
+	floor: null,
+	paymentMethod: PaymentMethod.PAYPAL,
+};
 
 @Component({
-  selector: 'app-order-form',
-  templateUrl: './order-form.component.html',
-  styleUrls: ['./order-form.component.scss']
+	selector: 'app-order-form',
+	templateUrl: './order-form.component.html',
+	providers: [OrderFormStore],
+	imports: [MessageTextPipe, TranslatePipe, FieldErrorsComponent, FormRoot, FormField, FaIconComponent, RouterLink],
 })
-export class OrderFormComponent implements OnInit, AfterViewInit {
-  errors: Map<string, string> = new Map<string, string>();
-  faMoneyBill1Wave = faMoneyBill1Wave;
-  payment = PaymentMethod;
-  faCreditCard = faCreditCard;
-  faPaypal = faPaypal;
-  loading = false;
-  isSuccessful: boolean = true;
-  availableCities: string[] = [];
-  orderForm = this.fb.group({
-    firstName: ['', [Validators.required, Validators.pattern(RegexPattern.NAME)]],
-    surname: ['', [Validators.required, Validators.pattern(RegexPattern.SURNAME)]],
-    email: ['', [Validators.required, Validators.email]],
-    phoneNumber: ['', [Validators.required, Validators.pattern(RegexPattern.PHONE)]],
-    city: ['', [Validators.required]],
-    street: ['', [Validators.required, Validators.pattern(RegexPattern.STREET)]],
-    houseNr: ['', [Validators.required, Validators.pattern(RegexPattern.HOUSE_NR)]],
-    flatNr: ['', [Validators.required, Validators.pattern(RegexPattern.FLAT_NR)]],
-    postcode: ['', [Validators.required, Validators.pattern(RegexPattern.POSTCODE)]],
-    floor: [''],
-    paymentMethod: [this.payment.PAYPAL, [Validators.required]],
-  });
+export class OrderFormComponent implements AfterViewInit {
+	protected readonly store = inject(OrderFormStore);
+	private route = inject(ActivatedRoute);
 
-  constructor(private fb: FormBuilder, private route: ActivatedRoute,
-              private basketService: BasketService, private orderService: OrderService, 
-              private restaurantService: RestaurantService, private paymentService: PaymentService) { }
+	protected faMoneyBill1Wave = faMoneyBill1Wave;
+	protected payment = PaymentMethod;
+	protected faCreditCard = faCreditCard;
+	protected faPaypal = faPaypal;
+	private readonly order = signal<OrderDraft>(EMPTY_ORDER);
+	protected readonly orderForm = form(
+		this.order,
+		(path) => {
+			requiredMatching(path.name, RegexPattern.NAME, {
+				required: 'order.form.name.required',
+				invalid: 'order.form.name.invalid',
+				tooLong: { max: 32, message: 'order.form.name.tooLong' },
+			});
+			requiredMatching(path.surname, RegexPattern.SURNAME, {
+				required: 'order.form.surname.required',
+				invalid: 'order.form.surname.invalid',
+				tooLong: { max: 32, message: 'order.form.surname.tooLong' },
+			});
+			required(path.email, { message: 'order.form.emailField.required' });
+			email(path.email, { message: 'order.form.emailField.invalid' });
+			requiredMatching(path.phoneNr, RegexPattern.PHONE, {
+				required: 'order.form.phoneNumber.required',
+				invalid: 'order.form.phoneNumber.invalid',
+			});
+			apply(path.address, addressSchema);
+		},
+		{
+			submission: {
+				action: async (field) => {
+					if (await this.store.place(field().value())) {
+						field().reset(EMPTY_ORDER);
 
-  ngOnInit(): void {
-    let restaurantId = sessionStorage.getItem('restaurantId');
-    this.restaurantService.getRestaurantShortInfo(restaurantId).subscribe(data => {
-      this.availableCities = [];
-      this.availableCities.push(data.city);
-    }, error => {
-      console.error(error);
-    });
-  }
+						return undefined;
+					}
 
-  ngAfterViewInit() {
-    this.route.fragment.subscribe(fragment => {
-      let orderForm = document.getElementById('orderForm');
-      setTimeout(() => {
-        if (orderForm)
-          orderForm.scrollIntoView();
-      }, 1)
-    })
-  }
+					return serverErrors(
+						this.store.errors(),
+						{
+							name: field.name,
+							surname: field.surname,
+							email: field.email,
+							phoneNr: field.phoneNr,
+							floor: field.floor,
+							'address.city': field.address.city,
+							'address.street': field.address.street,
+							'address.houseNr': field.address.houseNr,
+							'address.flatNr': field.address.flatNr,
+							'address.postcode': field.address.postcode,
+						},
+						field,
+					);
+				},
+				onInvalid: (field) => field().errorSummary()[0]?.fieldTree().focusBoundControl(),
+			},
+		},
+	);
 
-  get f() {
-    return this.orderForm.controls;
-  }
+	public ngAfterViewInit(): void {
+		this.route.fragment.subscribe(() => {
+			const orderForm = document.getElementById('orderForm');
 
-  onSubmit() {
-    this.errors.clear();
-    this.loading=true;
-    let orders:Order[] = []
-    this.basketService.basket.forEach(el => orders.push(el));
-    let onlineOrder: OnlineOrder = {
-      name: this.orderForm.get('firstName')?.value,
-      surname: this.orderForm.get('surname')?.value,
-      email: this.orderForm.get('email')?.value,
-      phoneNr: this.orderForm.get('phoneNumber')?.value,
-      floor: this.orderForm.get('floor')?.value,
-      paymentMethod: this.orderForm.get('paymentMethod')?.value,
-      restaurantId: sessionStorage.getItem('restaurantId'),
-      address: {
-        city: this.orderForm.get('city')?.value,
-        street: this.orderForm.get('street')?.value,
-        houseNr: this.orderForm.get('houseNr')?.value,
-        flatNr: this.orderForm.get('flatNr')?.value,
-        postcode: this.orderForm.get('postcode')?.value,
-      },
-      orders: orders
-    }
-    this.loading = true;
-    this.orderService.reserveOrder(onlineOrder).subscribe(data => {
-      this.loading = false;
-      this.isSuccessful = true;
-      if (onlineOrder.paymentMethod === PaymentMethod.PAYPAL) {
-        this.paymentService.payPayPal(data).subscribe(link => {
-          window.location.href = link;
-        }, error => {
-          console.error(error);
-        })
-      } else if (onlineOrder.paymentMethod === PaymentMethod.PAYU) {
-        this.paymentService.payPayU(data).subscribe(link => {
-          window.location.href = link;
-        }, error => {
-          console.error(error);
-        })
-      }
-    }, error => {
-      this.errors = new Map(Object.entries(error.error));
-        this.orderForm.markAsPristine();
-        this.loading = false;
-        this.isSuccessful = false;
-        console.error(error);
-    });
-  }
+			setTimeout(() => {
+				if (orderForm) {
+					orderForm.scrollIntoView();
+				}
+			}, 1);
+		});
+	}
 }

@@ -1,58 +1,59 @@
-import {Component, OnInit} from '@angular/core';
-import {DishOrderView} from "../../../model/dish/dish-order-view";
-import {faMagnifyingGlass, faXmark} from "@fortawesome/free-solid-svg-icons";
-import {NgbModal} from "@ng-bootstrap/ng-bootstrap";
-import {BasketService} from "../../../service/basket.service";
-import { OrderService } from 'src/app/service/order.service';
-import { MealService } from 'src/app/service/meal.service';
-import { Order } from 'src/app/model/order/order';
+import { Component, inject, signal } from '@angular/core';
+
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faMagnifyingGlass, faXmark } from '@fortawesome/free-solid-svg-icons';
+import {
+	NgbNav,
+	NgbNavItem,
+	NgbNavItemRole,
+	NgbNavLink,
+	NgbNavLinkBase,
+	NgbNavContent,
+	NgbNavOutlet,
+} from '@ng-bootstrap/ng-bootstrap';
+import { TranslatePipe } from '@ngx-translate/core';
+
+import { textOf } from '../../../forms/filters';
+import { OrderListComponent } from '../order-list/order-list.component';
+import { OrderFoodStore } from './order-food.store';
 
 @Component({
-  selector: 'app-order-food',
-  templateUrl: './order-food.component.html',
-  styleUrls: ['./order-food.component.scss']
+	selector: 'app-order-food',
+	templateUrl: './order-food.component.html',
+	styleUrls: ['./order-food.component.scss'],
+	providers: [OrderFoodStore],
+	imports: [
+		TranslatePipe,
+		NgbNav,
+		FaIconComponent,
+		NgbNavItem,
+		NgbNavItemRole,
+		NgbNavLink,
+		NgbNavLinkBase,
+		NgbNavContent,
+		OrderListComponent,
+		NgbNavOutlet,
+	],
 })
-export class OrderFoodComponent implements OnInit {
-  showSearchInput: boolean = false;
-  searchPhrase: string = '';
-  faMagnifyingGlass = faMagnifyingGlass;
-  faXmark = faXmark;
-  activeId: any = 0;
-  searchedDishes: DishOrderView[] = [];
-  dishes: DishOrderView[] = [];
+export class OrderFoodComponent {
+	protected readonly store = inject(OrderFoodStore);
 
-  constructor(private modalService: NgbModal, private basketService: BasketService) {
-    this.basketService.dishes$.subscribe(dishes => {
-      this.dishes = [...dishes];
-      this.getDishesByType('Zupy');
-    })
-  }
+	protected readonly showSearchInput = signal(false);
+	protected searchPhrase = '';
+	protected readonly textOf = textOf;
+	protected faMagnifyingGlass = faMagnifyingGlass;
+	protected faXmark = faXmark;
 
-  ngOnInit(): void {
-  }
+	protected onSearchClick(): void {
+		this.showSearchInput.set(true);
+	}
 
-  onSearchClick() {
-    this.showSearchInput = true;
-  }
+	protected onCloseClick(): void {
+		this.showSearchInput.set(false);
+		this.store.clearSearch();
+	}
 
-  onCloseClick() {
-    this.showSearchInput = false;
-    this.activeId = 0;
-    this.getDishesByType('Zupy');
-  }
-
-  getDishesByType(type: string) {
-    this.searchedDishes = this.dishes.filter(dish => dish.type === type)
-  }
-
-  search() {
-    if (this.searchPhrase.length > 2) {
-      this.searchedDishes = this.dishes
-        .filter(dish => dish.name.toLowerCase().includes(this.searchPhrase.toLowerCase()));
-    }
-  }
-
-  addOrder(dish: DishOrderView) {
-    this.basketService.addOrder(dish);
-  }
+	protected search(): void {
+		this.store.search(this.searchPhrase);
+	}
 }

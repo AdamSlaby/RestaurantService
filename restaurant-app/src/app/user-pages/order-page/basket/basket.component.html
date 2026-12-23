@@ -1,53 +1,90 @@
-<h4 class="text-grey pb-3 border-bottom text-center">Zamówienie</h4>
-<div class="py-3 border-bottom" *ngFor="let order of basket | keyvalue">
-  <div class="pb-2">
-    <span class="float-start pe-2">{{order.value.amount}}x</span>
-    <span>{{getDishById(order.value.dishId).name}}</span>
-    <span class="float-end">
-          {{order.value.price | currency:'PLN':'symbol-narrow':'1.2-2':'pl-PL'}}
-        </span>
-    <div style="clear: both"></div>
-  </div>
-  <div>
-    <div style="font-size: 13px" class="float-start fw-light ps-3">{{getDishById(order.value.dishId).ingredients}}</div>
-    <div class="float-end">
-      <fa-icon (click)="removeDish(order.value)" class="plus-minus me-1" style="font-size: 10px"
-               [icon]="faMinus"></fa-icon>
-      <fa-icon (click)="addDish(order.value)" class="plus-minus me-2" style="font-size: 10px" [icon]="faPlus"></fa-icon>
-    </div>
-    <div style="clear: both"></div>
-  </div>
-</div>
-<div *ngIf="basket.size === 0" class="py-5 my-5">
-  <div class="d-flex justify-content-center align-items-center">
-    <fa-icon class="fa-4x" [icon]="faBasketShopping"></fa-icon>
-  </div>
-  <div class="pt-3 text-center fw-bolder">Koszyk jest pusty</div>
-</div>
+@let basket = store.basket();
+@let fullPrice = store.fullPrice();
+@let belowMinimum = store.belowMinimum();
+@let dishById = store.dishById();
+
+<h4 class="text-grey pb-3 border-bottom text-center">{{ 'order.basket.title' | translate }}</h4>
+@for (order of basket | keyvalue; track order.key) {
+	<div class="py-3 border-bottom">
+		<div class="d-flex pb-2">
+			<span class="pe-2">{{ order.value.amount }}x</span>
+			<span>{{ dishById.get(order.value.dishId)?.name }}</span>
+			<span class="ms-auto">
+				{{ order.value.price | money }}
+			</span>
+		</div>
+		<div class="d-flex justify-content-between align-items-start">
+			<div class="fs-xs fw-light ps-3">
+				{{ dishById.get(order.value.dishId)?.ingredients }}
+			</div>
+			<div class="text-nowrap">
+				<button
+					type="button"
+					(click)="removeDish(order.value)"
+					class="plus-minus me-1"
+					[attr.aria-label]="
+						'order.basket.decrease' | translate: { dish: dishById.get(order.value.dishId)?.name }
+					"
+				>
+					<fa-icon [icon]="faMinus" />
+				</button>
+				<button
+					type="button"
+					(click)="addDish(order.value)"
+					class="plus-minus me-2"
+					[attr.aria-label]="
+						'order.basket.increase' | translate: { dish: dishById.get(order.value.dishId)?.name }
+					"
+				>
+					<fa-icon [icon]="faPlus" />
+				</button>
+			</div>
+		</div>
+	</div>
+}
+@if (basket.size === 0) {
+	<div class="py-5 my-5">
+		<div class="d-flex justify-content-center align-items-center">
+			<fa-icon class="fa-4x" [icon]="faBasketShopping" />
+		</div>
+		<div class="pt-3 text-center fw-bolder">{{ 'order.basket.empty' | translate }}</div>
+	</div>
+}
 <div>
-  <div class="mt-4" *ngIf="basket.size > 0">
-    <div *ngIf="fullPrice < minimalPrice" class="bg-info text-center py-2 mb-2" style="border-radius: 10px">
-      Minimalna wartość zamówienia z dostawą wynosi
-      {{minimalPrice}} zł (brakuje
-      {{minimalPrice - fullPrice | currency:'PLN':'symbol-narrow':'1.2-2':'pl-PL'}}).
-      Dodaj dania do koszyka.
-    </div>
-    <span class="float-start fw-bolder">Dostawa</span>
-    <span class="float-end fw-bolder">
-        {{deliveryFee | currency:'PLN':'symbol-narrow':'1.2-2':'pl-PL'}}
-      </span>
-    <div style="clear: both" class="mb-2"></div>
-    <span class="float-start fw-bolder">Razem</span>
-    <span class="float-end fw-bolder">
-        {{fullPrice | currency:'PLN':'symbol-narrow':'1.2-2':'pl-PL'}}
-      </span>
-    <div style="clear: both" class="mb-4"></div>
-  </div>
-  <div *ngIf="basket.size > 0 && showFormBtn" class="d-grid gap-2">
-    <button [disabled]="fullPrice < minimalPrice"
-            [routerLink]="['/order/customer']" fragment="orderForm"
-            class="btn btn-outline-grey">
-      Przejdź do kasy
-    </button>
-  </div>
+	@if (basket.size > 0) {
+		<div class="mt-4">
+			@if (belowMinimum) {
+				<div class="bg-info text-center rounded-3 py-2 mb-2">
+					{{
+						'order.basket.belowMinimum'
+							| translate
+								: {
+										minimum: store.minimumOrder,
+										missing: (store.minimumOrder - fullPrice | money),
+								  }
+					}}
+				</div>
+			}
+			<div class="d-flex justify-content-between fw-bolder mb-2">
+				<span>{{ 'order.basket.delivery' | translate }}</span>
+				<span>{{ store.deliveryFee | money }}</span>
+			</div>
+			<div class="d-flex justify-content-between fw-bolder mb-4">
+				<span>{{ 'order.basket.total' | translate }}</span>
+				<span>{{ fullPrice | money }}</span>
+			</div>
+		</div>
+	}
+	@if (basket.size > 0 && showFormBtn()) {
+		<div class="d-grid gap-2">
+			<button
+				[disabled]="belowMinimum"
+				[routerLink]="['/order/customer']"
+				fragment="orderForm"
+				class="btn btn-outline-grey"
+			>
+				{{ 'order.basket.checkout' | translate }}
+			</button>
+		</div>
+	}
 </div>

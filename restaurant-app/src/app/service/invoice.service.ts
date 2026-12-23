@@ -1,41 +1,38 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { inject, Service } from '@angular/core';
+
 import { Observable } from 'rxjs';
+
+import { loadRequest } from '../interceptor/request-kind';
 import { Invoice } from '../model/invoice/invoice';
 import { InvoiceFilters } from '../model/invoice/invoice-filters';
 import { InvoiceListView } from '../model/invoice/invoice-list-view';
 import { InvoiceView } from '../model/invoice/invoice-view';
-import { GeneralService } from './general.service';
+import { API_URL } from './api-url';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Service()
 export class InvoiceService {
-  private COMMON_URL = `${GeneralService.BASE_URL}/supply/invoice`;
-  private GET_INVOICE = `${this.COMMON_URL}/`;
-  private GET_INVOICE_LIST = `${this.COMMON_URL}/list`;
-  private ADD_INVOICE = `${this.COMMON_URL}/`;
-  private UPDATE_INVOICE = `${this.COMMON_URL}/`;
+	private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) { }
+	private COMMON_URL = `${API_URL}/supply/invoice`;
+	private GET_INVOICE = `${this.COMMON_URL}/`;
+	private GET_INVOICE_LIST = `${this.COMMON_URL}/list`;
+	private ADD_INVOICE = `${this.COMMON_URL}/`;
+	private UPDATE_INVOICE = `${this.COMMON_URL}/`;
 
-  getInvoice(invoiceNr: string): Observable<InvoiceView> {
-    const headers = new HttpHeaders({Authorization: 'Bearer ' + localStorage.getItem('accessToken')});
-    return this.http.get<InvoiceView>(this.GET_INVOICE + "?nr=" + invoiceNr, {headers});
-  }
+	public getInvoice(invoiceNr: string): Observable<InvoiceView> {
+		return this.http.get<InvoiceView>(this.GET_INVOICE + '?nr=' + invoiceNr);
+	}
 
-  getInvoiceList(filters: InvoiceFilters): Observable<InvoiceListView> {
-    const headers = new HttpHeaders({Authorization: 'Bearer ' + localStorage.getItem('accessToken')});
-    return this.http.post<InvoiceListView>(this.GET_INVOICE_LIST, filters, {headers});
-  }
+	public getInvoiceList(filters: InvoiceFilters): Observable<InvoiceListView> {
+		return this.http.post<InvoiceListView>(this.GET_INVOICE_LIST, filters, { context: loadRequest() });
+	}
 
-  addInvoice(invoice: Invoice): Observable<any> {
-    const headers = new HttpHeaders({Authorization: 'Bearer ' + localStorage.getItem('accessToken')});
-    return this.http.post<any>(this.ADD_INVOICE, invoice, {headers});
-  }
+	public addInvoice(invoice: Invoice): Observable<void> {
+		return this.http.post<void>(this.ADD_INVOICE, invoice);
+	}
 
-  updateInvoice(invoice: Invoice, invoiceNr: string): Observable<any> {
-    const headers = new HttpHeaders({Authorization: 'Bearer ' + localStorage.getItem('accessToken')});
-    return this.http.put<any>(this.UPDATE_INVOICE + "?nr=" + invoiceNr, invoice, {headers});
-  }
+	public updateInvoice(invoice: Invoice, invoiceNr: string): Observable<void> {
+		return this.http.put<void>(this.UPDATE_INVOICE + '?nr=' + invoiceNr, invoice);
+	}
 }

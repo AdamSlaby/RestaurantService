@@ -1,114 +1,106 @@
-import {Component, OnInit} from '@angular/core';
-import {faSearch, faCheck} from "@fortawesome/free-solid-svg-icons";
-import {SupplyInfo} from "../../model/supply/supply-info";
-import {Unit} from "../../model/meal/unit";
-import {NgbModal} from "@ng-bootstrap/ng-bootstrap";
-import {FormBuilder, Validators} from "@angular/forms";
-import {NewSupply} from "../../model/supply/new-supply";
-import { SupplyService } from 'src/app/service/supply.service';
-import { IngredientService } from 'src/app/service/ingredient.service';
-import { UnitService } from 'src/app/service/unit.service';
+import { Component, inject, signal, TemplateRef } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { form, FormField, FormRoot, min, required } from '@angular/forms/signals';
+
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faSearch, faCheck } from '@fortawesome/free-solid-svg-icons';
+import { NgbModal, NgbModalRef, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
+import { TranslatePipe } from '@ngx-translate/core';
+
+import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
+import { numberOf, textOf } from '../../forms/filters';
+import { serverErrors } from '../../forms/server-errors';
+import { MessageTextPipe } from '../../i18n/message-text.pipe';
+import { SupplyChange } from '../../model/supply/supply-info';
+import { FieldErrorsComponent } from '../../shared/field-errors/field-errors.component';
+import { SupplyDraft, SupplyPageStore } from './supply-page.store';
+
+const EMPTY_SUPPLY: SupplyDraft = { ingredientName: '', quantity: null, unitId: null };
+
+/** A row's quantity and unit as typed, before the row is saved. */
+type RowDraft = Pick<SupplyChange, 'quantity' | 'unitId'>;
 
 @Component({
-  selector: 'app-supply-page',
-  templateUrl: './supply-page.component.html',
-  styleUrls: ['./supply-page.component.scss']
+	selector: 'app-supply-page',
+	templateUrl: './supply-page.component.html',
+	styleUrls: ['./supply-page.component.scss'],
+	providers: [SupplyPageStore],
+	imports: [
+		MessageTextPipe,
+		TranslatePipe,
+		FieldErrorsComponent,
+		FormRoot,
+		FormField,
+		FormsModule,
+		FormFieldSelectDirective,
+		FaIconComponent,
+		NgbTooltip,
+	],
 })
-export class SupplyPageComponent implements OnInit {
-  faSearch = faSearch;
-  faCheck = faCheck;
-  chosenIngredient!: string;
-  supplies!: SupplyInfo[];
-  suppliesCopy!: SupplyInfo[];
-  loading: boolean = false;
-  correctSupply!: number;
-  ingredients!: Map<number, String>;
-  errors: Map<string, string> = new Map<string, string>();
-  units!: Unit[];
-  supplyForm = this.fb.group({
-    ingredientName: ['', [Validators.required]],
-    quantity: [null, [Validators.required, Validators.min(0)]],
-    unit: [null, [Validators.required]],
-  });
+export class SupplyPageComponent {
+	protected readonly store = inject(SupplyPageStore);
+	private modalService = inject(NgbModal);
 
-  constructor(private modalService: NgbModal, private fb: FormBuilder,
-              private supplyService: SupplyService, private ingredientService: IngredientService, 
-              private unitService: UnitService) { }
+	protected faSearch = faSearch;
+	protected faCheck = faCheck;
+	/** The rows changed and not saved yet, by ingredient id. */
+	protected readonly rowDrafts = signal(new Map<number, RowDraft>());
+	protected readonly textOf = textOf;
+	protected readonly numberOf = numberOf;
+	private dialog: NgbModalRef | null = null;
+	private readonly supply = signal<SupplyDraft>(EMPTY_SUPPLY);
+	protected readonly supplyForm = form(
+		this.supply,
+		(path) => {
+			required(path.ingredientName, { message: 'supply.page.form.ingredientName.required' });
+			required(path.quantity, { message: 'supply.page.form.quantity.required' });
+			min(path.quantity, 0, { message: 'supply.page.form.quantity.notNegative' });
+			required(path.unitId, { message: 'supply.page.form.unit.required' });
+		},
+		{
+			submission: {
+				action: async (field) => {
+					if (await this.store.add(field().value())) {
+						this.dialog?.close();
 
-  ngOnInit(): void {
-    let restaurantId = localStorage.getItem('restaurantId');
-    this.supplyService.getAllSupplies(restaurantId).subscribe(data => {
-      this.supplies = data;
-      this.ingredientService.getAllIngredientsMap().subscribe(data => {
-        let map = Object.entries(data);
-        this.ingredients = new Map<number, string>();
-        map.forEach(value => this.ingredients.set(Number.parseInt(value[0]), value[1]));
-        this.supplies.forEach(el => el.ingredientName = this.ingredients.get(el.ingredientId));
-        this.suppliesCopy = [...this.supplies];
-      }, error => {
-        console.error(error);
-      });
-    }, error => {
-      console.error(error);
-    });
-    
-    this.unitService.getAllInvoiceUnits().subscribe(data => {
-      this.units = data;
-    }, error => {
-      console.error(error);
-    })
-  }
+						return undefined;
+					}
 
-  get f() {
-    return this.supplyForm.controls;
-  }
+					return serverErrors(
+						this.store.errors(),
+						{ ingredientName: field.ingredientName, quantity: field.quantity, unitId: field.unitId },
+						field,
+					);
+				},
+				onInvalid: (field) => field().errorSummary()[0]?.fieldTree().focusBoundControl(),
+			},
+		},
+	);
 
-  open(content: any) {
-    this.modalService.open(content, {}).result.then(() => {}).catch(() => {});
-  }
+	protected open(content: TemplateRef<unknown>): void {
+		this.supplyForm().reset(EMPTY_SUPPLY);
+		this.store.startNew();
+		this.dialog = this.modalService.open(content, {});
+	}
 
-  filterIngredientList() {
-    this.suppliesCopy = [...this.supplies];
-    this.suppliesCopy = this.supplies
-          .filter(el => el.ingredientName.toLocaleLowerCase().includes(this.chosenIngredient.toLowerCase()));
-  }
+	protected changeRow(supply: SupplyChange, change: Partial<RowDraft>): void {
+		const drafts = new Map(this.rowDrafts());
 
-  saveSupplyState(index: number) {
-    this.correctSupply = -1;
-    this.errors.clear();
-    console.log(this.suppliesCopy[index]);
-    this.supplyService.updateSupply(this.suppliesCopy[index]).subscribe(data => {
-      this.correctSupply = index;
-    }, error => {
-      console.error(error);
-      this.errors = new Map(Object.entries(error.error));
-      let copy = new Map<string, string>(this.errors);
-      copy.forEach((v, k) => this.errors.set(k + index, v));
-    });
-  }
+		drafts.set(supply.ingredientId, { ...this.rowOf(supply), ...change });
+		this.rowDrafts.set(drafts);
+		this.store.clearSaveMark();
+	}
 
-  onIngredientFormSubmit(modal: any) {
-    this.errors.clear();
-    let supply: NewSupply = {
-      restaurantId: localStorage.getItem('restaurantId'),
-      ingredientName: this.supplyForm.get('ingredientName')?.value,
-      quantity: this.supplyForm.get('quantity')?.value,
-      unitId: this.supplyForm.get('unit')?.value,
-    };
-    this.loading = true;
-    this.supplyService.addSupply(supply).subscribe(data => {
-      this.loading = false;
-      modal.close();
-    }, error => {
-        this.errors = new Map(Object.entries(error.error));
-        this.supplyForm.markAsPristine();
-        this.loading = false;
-        console.error(error);
-    });
-  }
+	/** The unit chosen in a row's list. */
+	protected unitIdOf(event: Event): number {
+		return Number(textOf(event));
+	}
 
-  removeSupply(supply: SupplyInfo, index: number) {
-    this.suppliesCopy.splice(index, 1);
-    this.supplies.splice(index, 1);
-  }
+	protected saveSupplyState(supply: SupplyChange): void {
+		void this.store.save({ ...supply, ...this.rowOf(supply) });
+	}
+
+	private rowOf(supply: SupplyChange): RowDraft {
+		return this.rowDrafts().get(supply.ingredientId) ?? { quantity: supply.quantity, unitId: supply.unitId };
+	}
 }

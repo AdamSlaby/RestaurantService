@@ -1,76 +1,98 @@
-import {Component, OnInit} from '@angular/core';
-import {OpeningHour} from "../../model/opening-hour";
-import {FormBuilder, Validators} from "@angular/forms";
-import {faPhone, faEnvelope, faLocationDot, faCity} from "@fortawesome/free-solid-svg-icons";
-import {MailInfo} from "../../model/mail-info";
-import {RestaurantInfo} from "../../model/restaurant/restaurant-info";
-import {RegexPattern} from "../../model/regex-pattern";
-import {RestaurantService} from "../../service/restaurant.service";
-import { MailService } from 'src/app/service/mail.service';
+import { Component, inject, signal } from '@angular/core';
+import { email, form, FormField, FormRoot, required } from '@angular/forms/signals';
+
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faPhone, faEnvelope, faLocationDot, faCity } from '@fortawesome/free-solid-svg-icons';
+import { TranslatePipe } from '@ngx-translate/core';
+
+import { notLongerThan, requiredMatching } from '../../forms/rules';
+import { serverErrors } from '../../forms/server-errors';
+import { MessageTextPipe } from '../../i18n/message-text.pipe';
+import { MailInfo } from '../../model/mail-info';
+import { RegexPattern } from '../../model/regex-pattern';
+import { DayPipe } from '../../pipe/day.pipe';
+import { LocalDatePipe } from '../../pipe/local-date.pipe';
+import { PhonePipe } from '../../pipe/phone.pipe';
+import { FieldErrorsComponent } from '../../shared/field-errors/field-errors.component';
+import { FooterComponent } from '../common/footer/footer.component';
+import { HeaderComponent } from '../common/header/header.component';
+import { TopicImageComponent } from '../common/topic-image/topic-image.component';
+import { ContactPageStore } from './contact-page.store';
+
+const EMPTY_MAIL: MailInfo = { name: '', email: '', phoneNumber: '', subject: '', content: '' };
 
 @Component({
-  selector: 'app-contact',
-  templateUrl: './contact.component.html',
-  styleUrls: ['./contact.component.scss']
+	selector: 'app-contact',
+	templateUrl: './contact.component.html',
+	styleUrls: ['./contact.component.scss'],
+	providers: [ContactPageStore],
+	imports: [
+		LocalDatePipe,
+		MessageTextPipe,
+		TranslatePipe,
+		FieldErrorsComponent,
+		HeaderComponent,
+		TopicImageComponent,
+		FaIconComponent,
+		FormRoot,
+		FormField,
+		FooterComponent,
+		PhonePipe,
+		DayPipe,
+	],
 })
-export class ContactComponent implements OnInit {
-  contactImg: string = 'assets/contact_image.jpg';
-  faPhone = faPhone
-  faEnvelope = faEnvelope;
-  faLocationDot = faLocationDot;
-  faCity = faCity;
-  loading = false;
-  isSuccessful: boolean = false;
-  errors: Map<string, string> = new Map<string, string>();
-  restaurantInfo!: RestaurantInfo;
+export class ContactComponent {
+	protected readonly store = inject(ContactPageStore);
 
-  contactForm = this.fb.group({
-    firstName: ['', [Validators.required, Validators.pattern(RegexPattern.NAME)]],
-    email: ['', [Validators.required, Validators.email]],
-    phoneNumber: ['', [Validators.required, Validators.pattern(RegexPattern.PHONE)]],
-    subject: ['', [Validators.required, Validators.maxLength(100)]],
-    content: ['', [Validators.required, Validators.maxLength(1000)]],
-  });
-  constructor(private fb: FormBuilder, private restaurantService: RestaurantService,
-              private mailService: MailService) { }
+	protected contactImg = 'assets/contact_image.jpg';
+	protected faPhone = faPhone;
+	protected faEnvelope = faEnvelope;
+	protected faLocationDot = faLocationDot;
+	protected faCity = faCity;
 
-  ngOnInit(): void {
-    let restaurantId = sessionStorage.getItem('restaurantId');
-    this.restaurantService.getRestaurantInfo(restaurantId).subscribe(data => {
-      this.restaurantInfo = data;
-      this.restaurantInfo.openingHours.forEach(el => {
-        el.fromHour = new Date(el.fromHour);
-        el.toHour = new Date(el.toHour);
-      });
-    }, error => {
-      console.error(error);
-    })
-  }
+	private readonly mail = signal<MailInfo>({ ...EMPTY_MAIL });
+	protected readonly contactForm = form(
+		this.mail,
+		(path) => {
+			requiredMatching(path.name, RegexPattern.NAME, {
+				required: 'contact.page.name.required',
+				invalid: 'contact.page.name.invalid',
+				tooLong: { max: 32, message: 'contact.page.name.tooLong' },
+			});
+			required(path.email, { message: 'contact.page.emailField.required' });
+			email(path.email, { message: 'contact.page.emailField.invalid' });
+			requiredMatching(path.phoneNumber, RegexPattern.PHONE, {
+				required: 'contact.page.phoneNumber.required',
+				invalid: 'contact.page.phoneNumber.invalid',
+			});
+			required(path.subject, { message: 'contact.page.subject.required' });
+			notLongerThan(path.subject, 100, 'contact.page.subject.tooLong');
+			required(path.content, { message: 'contact.page.content.required' });
+			notLongerThan(path.content, 1000, 'contact.page.content.tooLong');
+		},
+		{
+			submission: {
+				action: async (field) => {
+					if (await this.store.send(field().value())) {
+						field().reset({ ...EMPTY_MAIL });
 
-  get f() {
-    return this.contactForm.controls;
-  }
+						return undefined;
+					}
 
-  onSubmit() {
-    this.errors.clear();
-    this.loading=true;
-    let mailInfo: MailInfo = {
-      name: this.contactForm.get('firstName')?.value,
-      email: this.contactForm.get('email')?.value,
-      phoneNumber: this.contactForm.get('phoneNumber')?.value,
-      subject: this.contactForm.get('subject')?.value,
-      content: this.contactForm.get('content')?.value,
-    }
-    this.loading = true;
-    this.mailService.sendMail(mailInfo).subscribe(data => {
-      this.loading = false;
-      this.isSuccessful = true;
-    }, error => {
-      this.errors = new Map(Object.entries(error.error));
-      this.contactForm.markAsPristine();
-      this.loading = false;
-      this.isSuccessful = false;
-      console.error(error);
-    });
-  }
+					return serverErrors(
+						this.store.errors(),
+						{
+							name: field.name,
+							email: field.email,
+							phoneNumber: field.phoneNumber,
+							subject: field.subject,
+							content: field.content,
+						},
+						field,
+					);
+				},
+				onInvalid: (field) => field().errorSummary()[0]?.fieldTree().focusBoundControl(),
+			},
+		},
+	);
 }

@@ -1,124 +1,114 @@
-import {AfterViewInit, ChangeDetectorRef, Component, HostListener, OnInit} from '@angular/core';
-import {Dish} from "../../../model/dish/dish";
-import {ActivatedRoute} from "@angular/router";
-import { MenuService } from 'src/app/service/menu.service';
+import { AfterViewInit, Component, inject, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+
+import { TranslatePipe } from '@ngx-translate/core';
+
+import { FooterComponent } from '../../common/footer/footer.component';
+import { HeaderComponent } from '../../common/header/header.component';
+import { TopicImageComponent } from '../../common/topic-image/topic-image.component';
+import { DishListComponent } from '../dish-list/dish-list.component';
+import { MenuPageStore } from './menu-page.store';
 
 @Component({
-  selector: 'app-menu',
-  templateUrl: './menu.component.html',
-  styleUrls: ['./menu.component.scss']
+	selector: 'app-menu',
+	templateUrl: './menu.component.html',
+	styleUrls: ['./menu.component.scss'],
+	providers: [MenuPageStore],
+	imports: [TranslatePipe, HeaderComponent, TopicImageComponent, DishListComponent, FooterComponent],
 })
-export class MenuComponent implements OnInit, AfterViewInit {
-  innerWidth!: number;
-  soupImg: string = 'assets/soup-image.jpg';
-  mainDishImg: string = 'assets/main_dish_image.jpg';
-  fishImg: string = 'assets/fish_image.jpg';
-  saladImg: string = 'assets/salad-image.jpg';
-  dessertImg: string = 'assets/dessert_image.jpg';
-  beverageImg: string = 'assets/beverage-picture.jpg'
-  menu!: Dish[];
-  activeFragment!: string;
+export class MenuComponent implements AfterViewInit {
+	protected readonly store = inject(MenuPageStore);
+	private route = inject(ActivatedRoute);
 
-  constructor(private route: ActivatedRoute, private cd: ChangeDetectorRef,
-              private menuService: MenuService) {
-  }
+	protected soupImg = 'assets/soup-image.jpg';
+	protected mainDishImg = 'assets/main_dish_image.jpg';
+	protected fishImg = 'assets/fish_image.jpg';
+	protected saladImg = 'assets/salad-image.jpg';
+	protected dessertImg = 'assets/dessert_image.jpg';
+	protected beverageImg = 'assets/beverage-picture.jpg';
+	protected readonly activeFragment = signal<string | null>(null);
 
-  ngOnInit(): void {
+	public ngAfterViewInit(): void {
+		this.route.fragment.subscribe((fragment) => {
+			const element = document.querySelector('#' + fragment);
 
-    this.menuService.getDishesFromMenu().subscribe(data => {
-      this.menu = data;
-    }, error => {
-      console.error(error);
-    });
-  }
+			setTimeout(() => {
+				if (element && fragment) {
+					element.scrollIntoView();
+					this.activeFragment.set(fragment);
+				}
+			}, 100);
+		});
+	}
 
-  ngAfterViewInit() {
-    this.route.fragment.subscribe(fragment => {
-        let element = document.querySelector("#" + fragment);
-          setTimeout(() => {
-            if (element && fragment) {
-              element.scrollIntoView();
-              this.activeFragment = fragment;
-            }
-          }, 100)
-      }
-    );
-    this.innerWidth = window.innerWidth;
-    this.cd.detectChanges();
-  }
+	protected onScroll(): void {
+		const images: HTMLElement[] = [];
+		const links: HTMLElement[] = [];
+		const imagesDivIds = ['soup', 'main-dish', 'fish', 'salad', 'dessert', 'beverage'];
+		const linkIds = ['soupLink', 'mainDishLink', 'fishLink', 'saladLink', 'dessertLink', 'beverageLink'];
 
-  @HostListener('window:resize', ['$event'])
-  onResize($event: any) {
-    this.innerWidth = window.innerWidth;
-    this.cd.detectChanges();
-  }
+		for (let i = 0; i < imagesDivIds.length; i++) {
+			this.isSectionActive(imagesDivIds[i]);
 
-  getDishes(type: string, colNr: number) {
-    if (this.menu) {
-      let dishes = this.menu.filter(el => el.type === type);
-      let amountInCol = Math.ceil(dishes.length / 2.0);
-      let firstIndex = colNr * amountInCol;
-      let secondIndex = firstIndex + amountInCol;
-      return dishes.slice(firstIndex, secondIndex);
-    }
-    return [];
-  }
+			const image = document.getElementById(imagesDivIds[i]);
+			const link = document.getElementById(linkIds[i]);
 
-  isSectionActive(fragment: string) {
-    let image = document.getElementById(fragment);
-    let content = document.getElementById(fragment + 'Content');
-    if (image && content)
-      if (window.scrollY >= window.scrollY + image.getBoundingClientRect().top &&
-        window.scrollY < window.scrollY + content.getBoundingClientRect().bottom) {
-          this.activeFragment = fragment;
-          this.cd.detectChanges();
-        }
-  }
+			if (image) {
+				images.push(image);
+			}
 
-  onScroll() {
-    let images: HTMLElement[] = [];
-    let links: HTMLElement[] = [];
-    let imagesDivIds = ['soup', 'main-dish', 'fish', 'salad', 'dessert', 'beverage'];
-    let linkIds = ['soupLink', 'mainDishLink', 'fishLink', 'saladLink', 'dessertLink', 'beverageLink'];
-    for (let i = 0; i < imagesDivIds.length; i++) {
-      this.isSectionActive(imagesDivIds[i]);
-      let image = document.getElementById(imagesDivIds[i]);
-      let link = document.getElementById(linkIds[i]);
-      if (image)
-        images.push(image);
-      if (link)
-        links.push(link);
-    }
-    for (let image of images) {
-      if (this.checkSideNavOverlapImage(image, links[0], links[links.length - 1])) {
-        for (let link of links) {
-          link.classList.remove('btn-outline-grey')
-          if (!link.classList.contains('btn-outline-light'))
-            link.classList.add('btn-outline-light');
-        }
-        break;
-      } else {
-        for (let link of links) {
-          link.classList.remove('btn-outline-light')
-          if (!link.classList.contains('btn-outline-grey'))
-            link.classList.add('btn-outline-grey');
-        }
-      }
-    }
-  }
+			if (link) {
+				links.push(link);
+			}
+		}
 
-  checkSideNavOverlapImage(imageDiv: HTMLElement, linkTop: HTMLElement, linkBottom: HTMLElement): boolean {
-    let topImageBorder = imageDiv.getBoundingClientRect().top;
-    let bottomImageBorder = imageDiv.getBoundingClientRect().bottom;
-    let topLinkBorder = linkTop.getBoundingClientRect().top;
-    let bottomLinkBorder = linkBottom.getBoundingClientRect().bottom;
+		for (const image of images) {
+			if (this.checkSideNavOverlapImage(image, links[0], links[links.length - 1])) {
+				MenuComponent.showLinksAs(links, 'btn-outline-light', 'btn-outline-grey');
 
-    return topImageBorder < topLinkBorder && bottomImageBorder > bottomLinkBorder;
-  }
+				break;
+			} else {
+				MenuComponent.showLinksAs(links, 'btn-outline-grey', 'btn-outline-light');
+			}
+		}
+	}
 
-  scrollToSection(section: string) {
-    let element = document.getElementById(section);
-    if (element)
-      element.scrollIntoView();
-  }
+	protected scrollToSection(section: string): void {
+		const element = document.getElementById(section);
+
+		if (element) {
+			element.scrollIntoView();
+		}
+	}
+
+	private isSectionActive(fragment: string): void {
+		const image = document.getElementById(fragment);
+		const content = document.getElementById(fragment + 'Content');
+
+		if (image && content) {
+			if (
+				window.scrollY >= window.scrollY + image.getBoundingClientRect().top &&
+				window.scrollY < window.scrollY + content.getBoundingClientRect().bottom
+			) {
+				this.activeFragment.set(fragment);
+			}
+		}
+	}
+
+	private checkSideNavOverlapImage(imageDiv: HTMLElement, linkTop: HTMLElement, linkBottom: HTMLElement): boolean {
+		const topImageBorder = imageDiv.getBoundingClientRect().top;
+		const bottomImageBorder = imageDiv.getBoundingClientRect().bottom;
+		const topLinkBorder = linkTop.getBoundingClientRect().top;
+		const bottomLinkBorder = linkBottom.getBoundingClientRect().bottom;
+
+		return topImageBorder < topLinkBorder && bottomImageBorder > bottomLinkBorder;
+	}
+
+	/** Gives the side menu's links one outline style instead of the other. */
+	private static showLinksAs(links: Element[], shown: string, hidden: string): void {
+		for (const link of links) {
+			link.classList.remove(hidden);
+			link.classList.add(shown);
+		}
+	}
 }

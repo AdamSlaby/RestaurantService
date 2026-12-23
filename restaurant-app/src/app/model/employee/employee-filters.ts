@@ -1,11 +1,11 @@
-import {SortEvent} from "../sort-event";
+import { SortEvent } from '../sort-event';
 
 export interface EmployeeFilters {
-  restaurantId: any;
-  employeeId: any;
-  active: any;
-  surname: any;
-  workstationId: any;
-  sortEvent: SortEvent | null;
-  pageNr: number;
+	restaurantId: string | null;
+	employeeId?: string | null;
+	active: boolean | null;
+	surname?: string | null;
+	workstationId: number | null;
+	sortEvent: SortEvent | null;
+	pageNr: number;
 }

@@ -1,16 +1,20 @@
 import { Pipe, PipeTransform } from '@angular/core';
-import {CountryCode, parsePhoneNumber} from 'libphonenumber-js';
 
-@Pipe({
-  name: 'phone'
-})
+import { getCountries, parsePhoneNumberWithError } from 'libphonenumber-js';
+
+@Pipe({ name: 'phone' })
 export class PhonePipe implements PipeTransform {
-  transform(phoneNr: string, country: string): unknown {
-    try {
-      const phoneNumber = parsePhoneNumber(phoneNr + '', country as CountryCode);
-      return phoneNumber.formatNational();
-    } catch (error) {
-      return phoneNr;
-    }
-  }
+	public transform(phoneNr: string, country: string): unknown {
+		const countryCode = getCountries().find((code) => code === country);
+
+		if (countryCode === undefined) {
+			return phoneNr;
+		}
+
+		try {
+			return parsePhoneNumberWithError(phoneNr, countryCode).formatNational();
+		} catch {
+			return phoneNr;
+		}
+	}
 }

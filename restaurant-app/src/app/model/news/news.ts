@@ -1,6 +1,6 @@
-import {NewsInfo} from "./news-info";
+import { NewsInfo } from './news-info';
 
 export interface News {
-  info: NewsInfo;
-  employeeName: string;
+	info: NewsInfo;
+	employeeName: string;
 }

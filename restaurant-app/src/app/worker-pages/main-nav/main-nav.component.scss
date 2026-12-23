@@ -1,8 +1,167 @@
-.nav-pills .nav-link.active{
-  background-color: white;
-  color: black;
+@use 'sass:math';
+@use 'breakpoints' as bp;
+
+.nav-pills .nav-link.active {
+	background-color: var(--color-white);
+	color: var(--color-black);
 }
 
-.nav-pills .nav-link{
-  color: white;
+.nav-pills .nav-link {
+	color: var(--color-white);
+}
+
+.menu-toggle,
+.user-toggle {
+	border: 0;
+	padding-top: 0;
+	padding-bottom: 0;
+	background-color: transparent;
+	color: inherit;
+	line-height: inherit;
+	cursor: pointer;
+}
+
+.menu-toggle {
+	padding-right: 0;
+	font-size: var(--fs-xl);
+}
+
+.user-toggle {
+	padding-left: 0;
+	padding-right: 0;
+	line-height: 1.1875rem;
+}
+
+.page-title {
+	display: inline;
+	margin: 0;
+	padding-left: 1rem;
+	font-size: var(--fs-xl);
+	font-weight: 700;
+	line-height: 1.5;
+	color: inherit;
+}
+
+$wide: '(width > #{bp.$wide})';
+$middle: '(#{bp.$worker-menu-narrow} < width <= #{bp.$wide})';
+$narrow: '(width <= #{bp.$worker-menu-narrow})';
+
+@mixin columns($side-columns) {
+	.side-nav {
+		width: math.percentage(math.div($side-columns, 12));
+	}
+
+	.content {
+		width: math.percentage(math.div(12 - $side-columns, 12));
+	}
+}
+
+.side-nav,
+.content {
+	flex: 0 0 auto;
+}
+
+.content {
+	background-color: var(--color-grey-100);
+}
+
+.side-nav {
+	transition: 0.5s;
+}
+
+.content-column {
+	display: flex;
+	flex-direction: column;
+	height: 100dvh;
+}
+
+.content-scroll {
+	flex: 1 1 0;
+	min-height: 0;
+	overflow: auto;
+}
+
+.menu-link {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	font-size: var(--fs-md);
+}
+
+.label,
+.logo-wide {
+	display: none;
+}
+
+@media #{$wide} {
+	@include columns(2);
+
+	.side-nav-panel {
+		padding: 1.5rem;
+	}
+
+	.content {
+		transition: 0.5s;
+	}
+
+	.nav-collapsed {
+		@include columns(1);
+	}
+
+	.shell:not(.nav-collapsed) {
+		.label,
+		.logo-wide {
+			display: revert;
+		}
+
+		.logo-narrow {
+			display: none;
+		}
+
+		.menu-list {
+			display: grid;
+			grid-template-columns: 1fr auto auto 1fr;
+		}
+
+		.nav-item,
+		.menu-link {
+			display: grid;
+			grid-column: 1 / -1;
+			grid-template-columns: subgrid;
+		}
+
+		.menu-icon {
+			grid-column: 2;
+		}
+
+		.menu-link > .label {
+			grid-column: 3;
+		}
+	}
+}
+
+@media (width < bp.$wide) {
+	.side-nav-panel {
+		padding: 0.25rem;
+	}
+}
+
+@media #{$middle} {
+	@include columns(1);
+}
+
+@media #{$narrow} {
+	@include columns(2);
+}
+
+@media #{$middle}, #{$narrow} {
+	.nav-collapsed {
+		.side-nav {
+			display: none;
+		}
+
+		.content {
+			width: 100%;
+		}
+	}
 }

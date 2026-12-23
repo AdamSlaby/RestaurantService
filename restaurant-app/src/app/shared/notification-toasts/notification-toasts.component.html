@@ -1,0 +1,21 @@
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+	@for (notice of notifications.notices(); track notice.id) {
+		<ngb-toast
+			#toast="ngbToast"
+			class="text-bg-danger border-0"
+			aria-live="assertive"
+			[delay]="hideAfter"
+			(hidden)="notifications.dismiss(notice)"
+		>
+			<div class="d-flex">
+				<div class="toast-body">{{ notice.text | translate }}</div>
+				<button
+					type="button"
+					class="btn-close btn-close-white me-2 m-auto"
+					[attr.aria-label]="'shared.notificationToasts.close' | translate"
+					(click)="toast.hide()"
+				></button>
+			</div>
+		</ngb-toast>
+	}
+</div>

@@ -1,0 +1,1243 @@
+{
+  "shared": {
+    "unknownMessage": "An unexpected error occurred.",
+    "confirmDialog": {
+      "close": "Close",
+      "yes": "Yes",
+      "cancel": "Cancel"
+    },
+    "notificationToasts": {
+      "close": "Close"
+    },
+    "address": {
+      "city": {
+        "required": "City is required",
+        "invalid": "City is invalid"
+      },
+      "street": {
+        "required": "Street name is required",
+        "invalid": "Street name is invalid"
+      },
+      "houseNr": {
+        "required": "House number is required",
+        "invalid": "House number is invalid"
+      },
+      "flatNr": {
+        "required": "Flat number is required",
+        "invalid": "Flat number is invalid"
+      },
+      "postcode": {
+        "required": "Postcode is required",
+        "invalid": "Postcode is invalid"
+      }
+    },
+    "orderType": {
+      "online": "Online",
+      "restaurant": "In the restaurant",
+      "all": "All"
+    },
+    "paymentMethod": {
+      "cash": "Cash",
+      "card": "Card",
+      "paypal": "PayPal",
+      "payu": "PayU"
+    },
+    "periodType": {
+      "day": "Day",
+      "month": "Month",
+      "year": "Year"
+    },
+    "chartType": {
+      "pie": "Pie chart",
+      "verticalBar": "Bar chart",
+      "area": "Line chart",
+      "groupedVerticalBar": "Grouped bar chart"
+    },
+    "chartName": {
+      "compareOrdersAmount": "Number of online orders compared with orders in the restaurant",
+      "compareOrdersIncome": "Income from online orders compared with orders in the restaurant",
+      "ordersByPaymentMethod": "Number of orders by payment method",
+      "ordersByHour": "Number of orders by hour",
+      "soldDishAmount": "Number of each dish sold",
+      "soldDishIncome": "Income from each dish sold",
+      "averageCompletionTime": "Average order completion time by number of dishes",
+      "ordersByDishCount": "Number of orders by number of dishes in the order"
+    },
+    "notifications": {
+      "loadFailed": "The data could not be loaded. Please try again later.",
+      "actionFailed": "The changes could not be saved. Please try again."
+    },
+    "languageSwitcher": {
+      "label": "Language"
+    }
+  },
+  "contact": {
+    "page": {
+      "title": "Contact",
+      "restaurant": "Restaurant",
+      "address": "Address:",
+      "street": "{{ street }} {{ houseNr }}",
+      "phone": "Phone:",
+      "email": "Email:",
+      "openingHours": "Opening hours:",
+      "formTitle": "Contact form",
+      "sending": "Sending...",
+      "name": {
+        "label": "First name",
+        "placeholder": "First name",
+        "required": "First name is required",
+        "invalid": "First name is invalid",
+        "tooLong": "The first name is too long. It can have at most 32 characters"
+      },
+      "emailField": {
+        "label": "Email",
+        "placeholder": "Email",
+        "required": "Email is required",
+        "invalid": "Email is invalid"
+      },
+      "phoneNumber": {
+        "label": "Phone number",
+        "placeholder": "Phone number",
+        "required": "Phone number is required",
+        "invalid": "Phone number is invalid"
+      },
+      "subject": {
+        "label": "Subject",
+        "placeholder": "Subject",
+        "required": "The email subject is required",
+        "tooLong": "The email subject is too long. It can have at most 100 characters"
+      },
+      "content": {
+        "label": "Message",
+        "placeholder": "Message",
+        "required": "The email message is required",
+        "tooLong": "The email message is too long. It can have at most 1000 characters"
+      },
+      "send": "Send",
+      "sent": "Your message has been sent",
+      "hasErrors": "The form contains errors"
+    }
+  },
+  "common": {
+    "header": {
+      "logo": "Icon",
+      "navigation": "Navigation",
+      "news": "news",
+      "menu": {
+        "toggle": "menu",
+        "soups": "soups",
+        "mainDishes": "main dishes",
+        "fish": "fish",
+        "salads": "salads",
+        "desserts": "desserts",
+        "beverages": "drinks"
+      },
+      "order": "order",
+      "reservation": "reservation",
+      "contact": "contact"
+    },
+    "footer": {
+      "about": "about the restaurant",
+      "aboutText": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam a vestibulum leo. Quisque non diam et justo consectetur luctus et ac leo. Vestibulum porta gravida erat vel vulputate. Nam a luctus ipsum. Cras pharetra mauris tortor, nec egestas massa bibendum vitae.",
+      "openingHours": "opening hours",
+      "contact": "contact",
+      "address": "address",
+      "street": "{{ street }} {{ houseNr }}",
+      "phone": "phone",
+      "email": "email",
+      "rights": "ALL RIGHTS RESERVED © 2022"
+    },
+    "pageNotFound": {
+      "message": "Page not found",
+      "toMainPage": "Go to the home page"
+    }
+  },
+  "restaurantChoice": {
+    "page": {
+      "logo": "Icon",
+      "title": "Choose a restaurant in Poland"
+    }
+  },
+  "main": {
+    "page": {
+      "welcome": "Welcome to our kitchen",
+      "restaurant": "Restaurant",
+      "about": "We are a young, talented and dynamic team of cooks who one day dreamt of having a restaurant of our own. Thanks to hard work and a little luck, we made our dreams come true. We spend every day improving our dishes so that we can keep surprising you with new and extraordinary experiences. To thank our guests for the trust they have placed in us, we put all our strength and heart into preparing the best meals they have ever eaten. In our dishes you will find plenty of love, passion and hard work. Your meal will be an unforgettable experience that will make you come back for more. Besides delicious food, you can also count on a wonderful, intimate atmosphere. A touch of jazz will enrich and complete your stay with us. Our staff are incredibly friendly and helpful. If you have any complaints or comments, our manager will be glad to hear them. Your opinions always matter to us, because they help us grow and keep getting better. Our restaurant is open most days of the week, so we look forward to seeing you at Niewiadomskiego 102 in Kielce.",
+      "seeMore": "See more",
+      "bestDishes": "Our best dishes",
+      "bestDishesTitle": "The most interesting items on our menu",
+      "seeMenu": "See the menu",
+      "orders": "Orders",
+      "visitUs": "Visit us today",
+      "openDays": "The restaurant is open 7 days a week",
+      "bookTable": "Book a table",
+      "orderOnline": "Order online"
+    }
+  },
+  "menu": {
+    "page": {
+      "title": "Menu",
+      "sectionNav": "Menu sections",
+      "sections": {
+        "soups": "Soups",
+        "mainDishes": "Main dishes",
+        "fish": "Fish",
+        "salads": "Salads",
+        "desserts": "Desserts",
+        "beverages": "Drinks"
+      }
+    },
+    "dishList": {
+      "recommended": "recommended"
+    }
+  },
+  "news": {
+    "page": {
+      "title": "News"
+    },
+    "feed": {
+      "readMore": "Read more",
+      "readMoreLabel": "Read more: {{ title }}",
+      "loadMore": "Load more"
+    },
+    "info": {
+      "back": "Back to news"
+    }
+  },
+  "order": {
+    "page": {
+      "title": "Orders",
+      "close": "Close",
+      "basket": "Basket"
+    },
+    "food": {
+      "search": "Search",
+      "closeSearch": "Close search",
+      "tabs": {
+        "soups": "Soups",
+        "mainDishes": "Main dishes",
+        "fish": "Fish",
+        "salads": "Salads",
+        "desserts": "Desserts",
+        "beverages": "Drinks"
+      }
+    },
+    "list": {
+      "dishImage": "dish",
+      "decrease": "Decrease quantity: {{ dish }}",
+      "increase": "Increase quantity: {{ dish }}",
+      "orderLabel": "Order: {{ dish }}",
+      "order": "Order"
+    },
+    "basket": {
+      "title": "Order",
+      "decrease": "Decrease quantity in the basket: {{ dish }}",
+      "increase": "Increase quantity in the basket: {{ dish }}",
+      "empty": "The basket is empty",
+      "belowMinimum": "The minimum value of an order with delivery is {{ minimum }} zł ({{ missing }} short). Add dishes to the basket.",
+      "delivery": "Delivery",
+      "total": "Total",
+      "checkout": "Go to checkout"
+    },
+    "form": {
+      "title": "Order form",
+      "customer": "Customer details",
+      "name": {
+        "label": "First name",
+        "placeholder": "Enter your first name",
+        "required": "First name is required",
+        "invalid": "First name is invalid",
+        "tooLong": "The first name is too long. It can have at most 32 characters"
+      },
+      "surname": {
+        "label": "Surname",
+        "placeholder": "Enter your surname",
+        "required": "Surname is required",
+        "invalid": "Surname is invalid",
+        "tooLong": "The surname is too long. It can have at most 32 characters"
+      },
+      "emailField": {
+        "label": "Email",
+        "placeholder": "Enter your email",
+        "required": "Email is required",
+        "invalid": "Email is invalid"
+      },
+      "phoneNumber": {
+        "label": "Phone number",
+        "placeholder": "Enter your phone number",
+        "required": "Phone number is required",
+        "invalid": "Phone number is invalid"
+      },
+      "address": "Delivery address",
+      "city": {
+        "label": "City:",
+        "choose": "Choose a city"
+      },
+      "street": {
+        "label": "Street:",
+        "placeholder": "Enter the street"
+      },
+      "houseNr": {
+        "label": "House number:",
+        "placeholder": "Enter the house number"
+      },
+      "flatNr": {
+        "label": "Flat number:",
+        "placeholder": "Enter the flat number"
+      },
+      "postcode": {
+        "label": "Postcode:",
+        "placeholder": "Enter the postcode"
+      },
+      "floor": {
+        "label": "Floor (optional):",
+        "placeholder": "Enter the floor number"
+      },
+      "payment": "Payment method",
+      "cash": "Cash",
+      "card": "Card",
+      "paypal": "Paypal",
+      "payuLogo": "payU",
+      "payu": "PayU",
+      "submit": "Order and pay",
+      "accepted": "Thank you! Order no. {{ orderId }} has been accepted.",
+      "hasErrors": "The form contains errors",
+      "back": "Back",
+      "paymentFailed": "The payment could not be started. Please try again."
+    }
+  },
+  "reservation": {
+    "page": {
+      "title": "Reservation"
+    },
+    "date": {
+      "title": "Book a table today",
+      "guests": "Number of guests",
+      "groupGuests": "Group of guests",
+      "chooseDay": "Choose a date",
+      "chooseTime": "Choose a time"
+    },
+    "customer": {
+      "title": "Enter your details",
+      "name": {
+        "label": "First name",
+        "placeholder": "First name",
+        "required": "First name is required",
+        "invalid": "First name is invalid",
+        "tooLong": "The first name is too long. It can have at most 32 characters"
+      },
+      "surname": {
+        "label": "Surname",
+        "placeholder": "Surname",
+        "required": "Surname is required",
+        "invalid": "Surname is invalid",
+        "tooLong": "The surname is too long. It can have at most 32 characters"
+      },
+      "emailField": {
+        "label": "Email",
+        "placeholder": "Email",
+        "required": "Email is required",
+        "invalid": "Email is invalid"
+      },
+      "phoneNumber": {
+        "label": "Phone number",
+        "placeholder": "Phone number",
+        "required": "Phone number is required",
+        "invalid": "Phone number is invalid"
+      },
+      "submit": "Book",
+      "sent": "Your booking is confirmed. The confirmation has been sent to the email address you gave.",
+      "hasErrors": "The form contains errors",
+      "back": "Back"
+    }
+  },
+  "login": {
+    "page": {
+      "title": "Login form",
+      "username": {
+        "placeholder": "Username",
+        "required": "Username is required",
+        "tooLong": "The username is too long. It can have at most 30 characters"
+      },
+      "password": {
+        "placeholder": "Password",
+        "required": "Password is required",
+        "tooLong": "The password is too long. It can have at most 30 characters"
+      },
+      "submit": "Log in",
+      "invalidCredentials": "The password or username is incorrect"
+    }
+  },
+  "workerNav": {
+    "page": {
+      "links": {
+        "dashboard": "Dashboard",
+        "restaurant": "Restaurant",
+        "orders": "Orders",
+        "reservations": "Reservations",
+        "employees": "Employees",
+        "invoices": "Invoices",
+        "supply": "Supplies",
+        "news": "News",
+        "menu": "Menu",
+        "statistics": "Statistics"
+      },
+      "account": "Account: {{ name }}",
+      "logout": "Log out",
+      "showMenu": "Show menu",
+      "hideMenu": "Hide menu",
+      "restaurant": "Restaurant",
+      "restaurantOption": "{{ city }}, {{ street }}",
+      "allRestaurants": "All"
+    }
+  },
+  "statistics": {
+    "page": {
+      "chooseChart": "Choose a chart"
+    },
+    "chart": {
+      "day": {
+        "placeholder": "Choose a date",
+        "label": "Day",
+        "calendar": "Choose a day"
+      },
+      "month": {
+        "label": "Month",
+        "choose": "Choose a month"
+      },
+      "year": {
+        "label": "Year",
+        "choose": "Choose a year"
+      },
+      "period": "Period:",
+      "chartType": "Chart type",
+      "orderType": "Order type",
+      "generate": "Generate chart",
+      "figure": "{{ type }}: {{ name }}",
+      "legend": "Legend"
+    }
+  },
+  "dashboard": {
+    "page": {
+      "income": {
+        "title": "Today's income",
+        "refresh": "Refresh: Today's income"
+      },
+      "servedOrders": {
+        "title": "Served orders",
+        "refresh": "Refresh: Served orders"
+      },
+      "servedDishes": {
+        "title": "Served dishes",
+        "refresh": "Refresh: Served dishes"
+      },
+      "activeOrders": {
+        "title": "Active orders",
+        "refresh": "Refresh: Active orders"
+      },
+      "table": {
+        "id": "ID",
+        "dish": "Dish",
+        "amount": "Quantity",
+        "orderType": "Order type",
+        "orderTime": "Order time",
+        "options": "Options"
+      },
+      "refresh": "Refresh",
+      "complete": "Complete",
+      "updatedAt": "As of {{ time }}",
+      "completeLabel": "Complete order {{ id }}",
+      "completeQuestion": "Complete order {{ id }}?",
+      "completionFailed": "The order could not be completed.",
+      "chartLegend": "Legend"
+    }
+  },
+  "reservations": {
+    "page": {
+      "chooseRestaurant": "Choose a restaurant from the list at the top to see its reservations.",
+      "filters": "Filters:",
+      "table": {
+        "id": "Id",
+        "tableNr": "Table number",
+        "from": "From",
+        "to": "To",
+        "options": "Options"
+      },
+      "day": {
+        "placeholder": "yyyy-mm-dd",
+        "label": "Reservation day",
+        "calendar": "Choose the reservation day"
+      },
+      "tableNr": {
+        "placeholder": "Enter the table number"
+      },
+      "reservationId": {
+        "placeholder": "Enter the reservation ID"
+      },
+      "close": "Close",
+      "showDetails": "Show details",
+      "remove": "Remove",
+      "details": {
+        "title": "Reservation details",
+        "id": "Reservation ID",
+        "from": "Reserved from:",
+        "to": "Reserved until:",
+        "customer": "Customer's full name:",
+        "phone": "Phone number:",
+        "email": "Email address:",
+        "tableNr": "Table number"
+      },
+      "title": "Reservations for {{ day }}",
+      "showDetailsLabel": "Show details of reservation {{ id }}",
+      "removeLabel": "Remove reservation {{ id }}",
+      "removeQuestion": "Do you want to remove the reservation with ID {{ id }}?",
+      "detailsFailed": "The reservation details could not be loaded.",
+      "removeFailed": "The reservation could not be removed."
+    }
+  },
+  "supply": {
+    "page": {
+      "title": "Ingredient stock",
+      "addNew": "Add a new ingredient",
+      "table": {
+        "id": "Id",
+        "name": "Name",
+        "quantity": "Quantity",
+        "unit": "Unit of measure",
+        "options": "Options"
+      },
+      "row": {
+        "quantity": {
+          "placeholder": "Ingredient quantity",
+          "label": "Quantity: {{ ingredient }}"
+        },
+        "save": "Save",
+        "unit": {
+          "label": "Unit of measure: {{ ingredient }}"
+        },
+        "saveLabel": "Save: {{ ingredient }}"
+      },
+      "chooseRestaurant": "Choose a restaurant from the list at the top to see its ingredient stock.",
+      "form": {
+        "close": "Close",
+        "ingredientName": {
+          "label": "Ingredient name",
+          "placeholder": "Enter the ingredient name",
+          "required": "Ingredient name is required"
+        },
+        "quantity": {
+          "label": "Ingredient quantity",
+          "placeholder": "Enter the ingredient quantity",
+          "required": "Ingredient quantity is required",
+          "notNegative": "Ingredient quantity cannot be negative"
+        },
+        "unit": {
+          "label": "Unit of measure",
+          "choose": "Choose a unit of measure",
+          "required": "Unit of measure is required"
+        },
+        "submit": "Save",
+        "hasErrors": "The form contains errors",
+        "saveFailed": "The ingredient could not be added."
+      },
+      "filter": {
+        "placeholder": "Enter the ingredient name"
+      },
+      "savedStatus": "Saved: {{ ingredient }}"
+    }
+  },
+  "restaurant": {
+    "page": {
+      "title": "Restaurant information",
+      "addNew": "Add a new restaurant",
+      "edit": "Edit restaurant details",
+      "chooseRestaurant": "Choose a restaurant from the list at the top to see its details, or add a new restaurant.",
+      "contact": "Contact",
+      "phoneNumber": {
+        "label": "Phone number:",
+        "placeholder": "Enter the restaurant's phone number",
+        "required": "Phone number is required",
+        "invalid": "Phone number is invalid"
+      },
+      "emailField": {
+        "label": "Email:",
+        "placeholder": "Enter the restaurant's email",
+        "required": "Email is required",
+        "invalid": "Email is invalid"
+      },
+      "onlineSales": "Online sales details",
+      "deliveryFee": {
+        "label": "Delivery fee:",
+        "placeholder": "Enter the delivery fee",
+        "required": "Delivery fee is required",
+        "notNegative": "Delivery fee cannot be negative"
+      },
+      "currency": "zł",
+      "minimalDeliveryPrice": {
+        "label": "Minimum online order value:",
+        "placeholder": "Enter the minimum online order value",
+        "required": "Minimum online order value is required",
+        "notNegative": "Minimum online order value cannot be negative"
+      },
+      "address": "Address",
+      "city": {
+        "label": "City:",
+        "placeholder": "Enter the city"
+      },
+      "street": {
+        "label": "Street:",
+        "placeholder": "Enter the street"
+      },
+      "houseNr": {
+        "label": "House number:",
+        "placeholder": "Enter the house number"
+      },
+      "flatNr": {
+        "label": "Flat number:",
+        "placeholder": "Enter the flat number"
+      },
+      "postcode": {
+        "label": "Postcode:",
+        "placeholder": "Enter the postcode"
+      },
+      "openingHours": {
+        "title": "Opening hours",
+        "from": "{{ day }}: opening",
+        "to": "{{ day }}: closing"
+      },
+      "tables": {
+        "title": "Tables in the restaurant",
+        "seats": {
+          "placeholder": "Enter the number of seats"
+        },
+        "add": "Add a table",
+        "removeLabel": "Remove table no. {{ id }}",
+        "table": "Table no. {{ id }}, seats: {{ seats }}"
+      },
+      "submit": "Save",
+      "saved": "The details have been updated",
+      "hasErrors": "The form contains errors"
+    }
+  },
+  "newsEditor": {
+    "page": {
+      "filters": {
+        "newsId": "News item ID",
+        "employeeId": "Employee ID",
+        "title": "News item title",
+        "date": "News item publication date",
+        "dateCalendar": "Choose the publication date",
+        "search": "Search",
+        "reset": "Reset"
+      },
+      "showDetails": "Show full details",
+      "edit": "Edit",
+      "remove": "Remove",
+      "filtering": "Filters",
+      "addNew": "Create a new news item",
+      "listTitle": "Published news",
+      "table": {
+        "id": "ID",
+        "employeeId": "Employee ID",
+        "title": "Title",
+        "date": "Publication date",
+        "options": "Options"
+      },
+      "options": "Options",
+      "showDetailsLabel": "Show full details: {{ title }}",
+      "editLabel": "Edit: {{ title }}",
+      "removeLabel": "Remove: {{ title }}",
+      "removeQuestion": "Remove the news item with ID {{ id }}?",
+      "removeFailed": "The news item could not be removed."
+    },
+    "form": {
+      "titleField": {
+        "placeholder": "Enter the news item title",
+        "label": "Title",
+        "required": "Title is required",
+        "tooLong": "The title is too long. It can have at most 200 characters."
+      },
+      "content": {
+        "placeholder": "Enter the news item content",
+        "label": "News item content",
+        "required": "News item content is required",
+        "tooLong": "The news item content is too long. It can have at most 2500 characters."
+      },
+      "image": {
+        "current": "Current news item image",
+        "previewAlt": "Preview of the chosen image",
+        "label": "News item image",
+        "preview": "Preview"
+      },
+      "close": "Close news item details",
+      "title": "News item details",
+      "submit": "Save",
+      "saved": "The details have been updated",
+      "hasErrors": "The form contains errors",
+      "author": "Author: {{ name }}"
+    }
+  },
+  "menuEditor": {
+    "page": {
+      "filters": {
+        "name": "Dish or drink name",
+        "type": "Type",
+        "chooseType": "Choose a type",
+        "search": "Search",
+        "reset": "Reset"
+      },
+      "filtering": "Filters",
+      "addMeal": "Add a new dish",
+      "addType": "Add a new dish type",
+      "listTitle": "Dishes served",
+      "table": {
+        "id": "ID",
+        "name": "Name",
+        "price": "Price",
+        "options": "Options",
+        "type": "Type"
+      },
+      "showDetails": "Show full details",
+      "edit": "Edit",
+      "remove": "Remove",
+      "types": {
+        "title": "Dish types",
+        "close": "Close",
+        "name": "Enter the type name",
+        "newName": "Enter the new type's name",
+        "add": "Add type",
+        "renameLabel": "Rename type: {{ name }}",
+        "saveFailed": "The type could not be saved."
+      },
+      "seasons": {
+        "winter": "Winter menu",
+        "spring": "Spring menu",
+        "summer": "Summer menu",
+        "autumn": "Autumn menu"
+      },
+      "options": "Options",
+      "showDetailsLabel": "Show full details: {{ name }}",
+      "editLabel": "Edit: {{ name }}",
+      "removeLabel": "Remove: {{ name }}",
+      "removeQuestion": "Remove the dish with ID {{ id }}?",
+      "removeFailed": "The dish could not be removed."
+    },
+    "mealForm": {
+      "name": {
+        "placeholder": "Enter the dish name",
+        "label": "Dish name",
+        "required": "Dish name is required",
+        "tooLong": "The dish name is too long. It can have at most 30 characters."
+      },
+      "price": {
+        "placeholder": "Enter the dish price",
+        "label": "Dish price",
+        "currency": "zł",
+        "required": "Dish price is required",
+        "notNegative": "Dish price must be a positive number"
+      },
+      "image": {
+        "placeholder": "Upload a dish image",
+        "current": "Current dish image",
+        "previewAlt": "Preview of the chosen image",
+        "label": "Dish image",
+        "preview": "Preview"
+      },
+      "ingredients": {
+        "name": "Enter the ingredient name",
+        "amount": "Enter the ingredient quantity",
+        "unit": "Unit",
+        "add": "Add an ingredient",
+        "title": "Ingredients:",
+        "chooseUnit": "Choose a unit",
+        "removeLabel": "Remove ingredient {{ number }}"
+      },
+      "close": "Close",
+      "title": "Add/Edit dish",
+      "type": {
+        "label": "Dish type",
+        "choose": "Choose a dish type",
+        "required": "Dish type is required"
+      },
+      "submit": "Save",
+      "hasErrors": "The form contains errors",
+      "saveFailed": "The dish could not be saved."
+    },
+    "seasonMenu": {
+      "removeLabel": "Remove from the menu: {{ name }}",
+      "addLabel": "Add to the menu: {{ type }}",
+      "dish": "Dish name or ID",
+      "addFailed": "The dish could not be added to the menu.",
+      "removeFailed": "The dish could not be removed from the menu."
+    }
+  },
+  "employees": {
+    "page": {
+      "filters": {
+        "employeeId": "Employee ID",
+        "surname": "Employee surname",
+        "status": "Status",
+        "workstation": "Position",
+        "anyStatus": "Any",
+        "active": "Active",
+        "inactive": "Inactive",
+        "chooseWorkstation": "Choose a position",
+        "search": "Search",
+        "reset": "Reset"
+      },
+      "showDetails": "Show full details",
+      "edit": "Edit",
+      "dismiss": "Dismiss",
+      "filtering": "Filters",
+      "addNew": "Add a new employee",
+      "listTitle": "Employees",
+      "table": {
+        "id": "ID",
+        "surname": "Surname",
+        "name": "First name",
+        "options": "Options",
+        "workstation": "Position"
+      },
+      "options": "Options",
+      "showDetailsLabel": "Show full details: {{ name }} {{ surname }}",
+      "editLabel": "Edit: {{ name }} {{ surname }}",
+      "dismissLabel": "Dismiss: {{ name }} {{ surname }}",
+      "dismissQuestion": "Dismiss the employee with ID {{ id }}?",
+      "dismissFailed": "The employee could not be dismissed."
+    },
+    "info": {
+      "close": "Close employee information",
+      "title": "Employee information",
+      "personalTitle": "Personal information",
+      "submit": "Save",
+      "saved": "The details have been updated",
+      "hasErrors": "The form contains errors",
+      "username": "Username: {{ username }}",
+      "password": "Password: {{ password }}"
+    },
+    "job": {
+      "active": {
+        "yes": "YES",
+        "no": "NO",
+        "label": "Active employee:"
+      },
+      "restaurant": {
+        "option": "{{ city }}, {{ street }}",
+        "label": "Workplace:",
+        "choose": "Choose a workplace",
+        "required": "Workplace is required"
+      },
+      "title": "Employment information",
+      "employmentDate": {
+        "label": "Employment date:",
+        "calendar": "Choose the employment date",
+        "required": "Employment date is required"
+      },
+      "dismissalDate": {
+        "label": "Dismissal date:",
+        "calendar": "Choose the dismissal date"
+      },
+      "datePlaceholder": "yyyy-mm-dd",
+      "workstation": {
+        "label": "Position:",
+        "choose": "Choose a position",
+        "required": "Position is required"
+      },
+      "salary": {
+        "label": "Salary:",
+        "placeholder": "Enter the employee's salary",
+        "required": "Salary is required",
+        "notPositive": "Salary must be a positive number"
+      }
+    },
+    "personal": {
+      "pesel": {
+        "label": "PESEL number",
+        "placeholder": "Enter the employee's PESEL number",
+        "required": "PESEL is required",
+        "invalid": "PESEL must consist of 11 digits",
+        "checksum": "PESEL is invalid"
+      },
+      "name": {
+        "label": "First name",
+        "placeholder": "Enter the employee's first name",
+        "required": "First name is required",
+        "invalid": "The first name entered is invalid",
+        "tooLong": "The first name is too long. It can have at most 32 characters"
+      },
+      "surname": {
+        "label": "Surname",
+        "placeholder": "Enter the employee's surname",
+        "required": "Surname is required",
+        "invalid": "Surname is invalid"
+      },
+      "phoneNumber": {
+        "label": "Phone number",
+        "placeholder": "Enter the employee's phone number",
+        "required": "Phone number is required",
+        "invalid": "Phone number is invalid"
+      },
+      "accountNr": {
+        "label": "Bank account number",
+        "placeholder": "Enter the employee's bank account number",
+        "required": "Bank account number is required",
+        "invalid": "Bank account number is invalid"
+      },
+      "address": "Home address",
+      "city": {
+        "label": "City of residence",
+        "placeholder": "Enter the employee's city of residence"
+      },
+      "street": {
+        "label": "Street:",
+        "placeholder": "Enter the street"
+      },
+      "houseNr": {
+        "label": "House number:",
+        "placeholder": "Enter the house number"
+      },
+      "flatNr": {
+        "label": "Flat number:",
+        "placeholder": "Enter the flat number"
+      },
+      "postcode": {
+        "label": "Postcode:",
+        "placeholder": "Enter the postcode"
+      }
+    },
+    "schedule": {
+      "title": "Schedule",
+      "dialog": {
+        "title": "Add/Change working hours",
+        "close": "Close",
+        "startDate": {
+          "label": "Start date",
+          "placeholder": "yyyy-mm-dd",
+          "calendar": "Choose the start date",
+          "required": "Start date is required",
+          "notPast": "The start date cannot be in the past."
+        },
+        "startTime": {
+          "label": "Start time",
+          "required": "Start time is required"
+        },
+        "endTime": {
+          "label": "End time",
+          "required": "End time is required"
+        },
+        "submit": "Add",
+        "hasErrors": "The form contains errors",
+        "saveFailed": "The working hours could not be saved."
+      },
+      "addShift": "Add working hours",
+      "editShiftLabel": "Edit working hours: {{ time }}",
+      "removeShiftLabel": "Remove working hours: {{ time }}"
+    }
+  },
+  "invoices": {
+    "party": {
+      "address": {
+        "title": "Address",
+        "city": {
+          "label": "City",
+          "placeholder": "Enter the city"
+        },
+        "street": {
+          "label": "Street:",
+          "placeholder": "Enter the street"
+        },
+        "houseNr": {
+          "label": "House number:",
+          "placeholder": "Enter the house number"
+        },
+        "flatNr": {
+          "label": "Flat number:",
+          "placeholder": "Enter the flat number"
+        },
+        "postcode": {
+          "label": "Postcode:",
+          "placeholder": "Enter the postcode"
+        }
+      },
+      "seller": {
+        "heading": "Seller",
+        "name": {
+          "label": "Seller's name",
+          "placeholder": "Enter the seller's name",
+          "required": "Seller's name is required",
+          "tooLong": "The seller's name cannot be longer than 65 characters"
+        },
+        "nip": {
+          "label": "Seller's NIP",
+          "placeholder": "Enter the seller's NIP",
+          "required": "Seller's NIP is required",
+          "invalid": "Seller's NIP is invalid"
+        }
+      },
+      "buyer": {
+        "heading": "Buyer",
+        "name": {
+          "label": "Buyer's name",
+          "placeholder": "Enter the buyer's name",
+          "required": "Buyer's name is required",
+          "tooLong": "The buyer's name cannot be longer than 65 characters"
+        },
+        "nip": {
+          "label": "Buyer's NIP",
+          "placeholder": "Enter the buyer's NIP",
+          "required": "Buyer's NIP is required",
+          "invalid": "Buyer's NIP is invalid"
+        }
+      }
+    },
+    "form": {
+      "nr": {
+        "placeholder": "Enter the invoice number",
+        "label": "Invoice number",
+        "required": "Invoice number is required",
+        "tooLong": "The invoice number cannot be longer than 20 characters"
+      },
+      "date": {
+        "placeholder": "Enter the invoice issue date",
+        "calendar": "Choose the invoice issue date",
+        "label": "Invoice issue date",
+        "required": "Invoice issue date is required"
+      },
+      "completionDate": {
+        "placeholder": "Enter the invoice completion date",
+        "calendar": "Choose the invoice completion date",
+        "label": "Invoice completion date",
+        "required": "Invoice completion date is required"
+      },
+      "price": {
+        "placeholder": "Enter the invoice gross amount",
+        "label": "Invoice gross amount",
+        "required": "Invoice gross amount is required",
+        "notNegative": "Invoice gross amount cannot be negative"
+      },
+      "close": "Close invoice details",
+      "title": "Invoice details",
+      "basics": "Basic information",
+      "restaurant": {
+        "label": "Restaurant",
+        "value": "{{ city }}, {{ street }}"
+      },
+      "submit": "Save",
+      "saved": "The details have been updated",
+      "hasErrors": "The form contains errors"
+    },
+    "goods": {
+      "required": "The list of goods on the invoice cannot be empty",
+      "removeLabel": "Remove item {{ number }}",
+      "ingredient": {
+        "name": "Item name {{ number }}",
+        "placeholder": "Ingredient name",
+        "label": "Item name",
+        "notFound": "No ingredient with this name was found."
+      },
+      "quantity": {
+        "name": "Item quantity {{ number }}",
+        "placeholder": "Enter the item quantity",
+        "label": "Item quantity"
+      },
+      "unit": {
+        "name": "Item unit of measure {{ number }}",
+        "choose": "Choose a unit"
+      },
+      "unitNetPrice": {
+        "name": "Item net unit price {{ number }}",
+        "placeholder": "Enter the item's net unit price",
+        "label": "Net unit price"
+      },
+      "discount": {
+        "name": "Item discount {{ number }}",
+        "placeholder": "Enter the discount",
+        "label": "Discount"
+      },
+      "netPrice": {
+        "name": "Item net price {{ number }}",
+        "placeholder": "Enter the item's net price",
+        "label": "Net price"
+      },
+      "taxType": {
+        "name": "Item tax type {{ number }}",
+        "label": "Tax type",
+        "choose": "Choose the item's tax type"
+      },
+      "taxPrice": {
+        "name": "Item VAT amount {{ number }}",
+        "placeholder": "Enter the VAT amount",
+        "label": "VAT amount"
+      },
+      "remove": "Remove item",
+      "title": "Goods purchased",
+      "currency": "zł",
+      "add": "Add a new item"
+    },
+    "page": {
+      "showDetailsLabel": "Show details of invoice {{ nr }}",
+      "editLabel": "Edit invoice {{ nr }}",
+      "options": "Options",
+      "filters": {
+        "nr": "Invoice number",
+        "date": "Invoice issue date",
+        "seller": "Seller's name",
+        "dateCalendar": "Choose the invoice issue date to search for",
+        "search": "Search",
+        "reset": "Reset"
+      },
+      "showDetails": "Show details",
+      "edit": "Edit",
+      "filtering": "Filters",
+      "addNew": "Add a new invoice",
+      "chooseRestaurant": "Choose a restaurant from the list at the top to add an invoice.",
+      "listTitle": "Invoices",
+      "table": {
+        "nr": "No.",
+        "date": "Issue date",
+        "seller": "Seller's name",
+        "price": "Price",
+        "options": "Options"
+      }
+    }
+  },
+  "orders": {
+    "page": {
+      "showDetailsLabel": "Show details of order {{ id }}",
+      "editLabel": "Edit order {{ id }}",
+      "options": "Options",
+      "table": {
+        "orderDate": "Order date",
+        "completed": "Completed",
+        "id": "ID",
+        "type": "Type",
+        "price": "Price",
+        "options": "Options"
+      },
+      "filters": {
+        "orderId": "Order ID",
+        "date": "Order date",
+        "type": "Order type",
+        "state": "Completion status",
+        "dateCalendar": "Choose the order date",
+        "online": "Online",
+        "restaurant": "In the restaurant",
+        "chooseState": "Choose orders by completion status",
+        "completed": "Completed",
+        "active": "Active",
+        "search": "Search",
+        "reset": "Reset"
+      },
+      "showDetails": "Show details",
+      "edit": "Edit",
+      "filtering": "Filters",
+      "addOnline": "Add a new online order",
+      "addRestaurant": "Add a new order in the restaurant",
+      "chooseRestaurant": "Choose a restaurant from the list at the top to add an order.",
+      "listTitle": "Orders placed"
+    },
+    "info": {
+      "details": "Order details",
+      "restaurant": {
+        "value": "{{ city }}, {{ street }}",
+        "label": "Restaurant:"
+      },
+      "paid": "Paid",
+      "unpaid": "Unpaid",
+      "table": {
+        "option": "Table no. {{ id }}",
+        "label": "Table number:",
+        "choose": "Choose a table number",
+        "required": "Table number is required"
+      },
+      "close": "Close order details",
+      "title": "Order details",
+      "payment": "Payment",
+      "paymentMethod": "Payment method:",
+      "paymentState": "Payment status:",
+      "orderDate": "Order date:",
+      "deliveryDate": "Order completion date:",
+      "noDeliveryDate": "None",
+      "price": "Total order cost:",
+      "submit": "Save",
+      "saved": "The order has been saved",
+      "hasErrors": "The form contains errors"
+    },
+    "dishes": {
+      "required": "The list of ordered dishes cannot be empty",
+      "removeLabel": "Remove: {{ name }}",
+      "dish": {
+        "placeholder": "Enter the dish name"
+      },
+      "amount": {
+        "placeholder": "Enter the quantity"
+      },
+      "remove": "Remove",
+      "title": "Order",
+      "table": {
+        "id": "ID",
+        "name": "Name",
+        "amount": "Quantity",
+        "price": "Price",
+        "options": "Options"
+      },
+      "add": "Add",
+      "notFound": "No dish with this name or ID was found.",
+      "addFailed": "The dish could not be added."
+    },
+    "customer": {
+      "name": {
+        "required": "First name is required",
+        "invalid": "First name is invalid",
+        "tooLong": "The first name is too long. It can have at most 32 characters",
+        "placeholder": "Enter the first name",
+        "label": "First name"
+      },
+      "surname": {
+        "required": "Surname is required",
+        "invalid": "Surname is invalid",
+        "tooLong": "The surname is too long. It can have at most 32 characters",
+        "placeholder": "Enter the surname",
+        "label": "Surname"
+      },
+      "emailField": {
+        "required": "Email is required",
+        "invalid": "Email is invalid",
+        "placeholder": "Enter the email",
+        "label": "Email"
+      },
+      "phoneNumber": {
+        "required": "Phone number is required",
+        "invalid": "Phone number is invalid",
+        "placeholder": "Enter the phone number",
+        "label": "Phone number"
+      },
+      "street": {
+        "placeholder": "Enter the street",
+        "label": "Street:"
+      },
+      "houseNr": {
+        "placeholder": "Enter the house number",
+        "label": "House number:"
+      },
+      "flatNr": {
+        "placeholder": "Enter the flat number",
+        "label": "Flat number:"
+      },
+      "postcode": {
+        "placeholder": "Enter the postcode",
+        "label": "Postcode:"
+      },
+      "floor": {
+        "placeholder": "Enter the floor number",
+        "label": "Floor (optional):"
+      },
+      "title": "Customer details",
+      "address": "Delivery address",
+      "city": {
+        "label": "City:",
+        "choose": "Choose a city"
+      }
+    }
+  }
+}

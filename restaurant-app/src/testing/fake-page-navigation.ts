@@ -1,0 +1,15 @@
+import { PageNavigation } from '../app/service/page-navigation';
+
+export interface PageLoad {
+	method: 'assign';
+	url: string;
+}
+
+/** Records full-page navigations instead of performing them, which would unload the test runner. */
+export class FakePageNavigation implements PageNavigation {
+	public readonly pageLoads: PageLoad[] = [];
+
+	public assign(url: string): void {
+		this.pageLoads.push({ method: 'assign', url });
+	}
+}

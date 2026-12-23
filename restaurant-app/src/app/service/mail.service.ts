@@ -1,19 +1,20 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
+
 import { Observable } from 'rxjs';
+
+import { publicRequest } from '../interceptor/public-request';
 import { MailInfo } from '../model/mail-info';
-import { GeneralService } from './general.service';
+import { API_URL } from './api-url';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Service()
 export class MailService {
-  private COMMON_URL = `${GeneralService.BASE_URL}/mail`;
-  private SEND_MAIL = `${this.COMMON_URL}/`;
+	private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) { }
+	private COMMON_URL = `${API_URL}/mail`;
+	private SEND_MAIL = `${this.COMMON_URL}/`;
 
-  sendMail(mailInfo: MailInfo): Observable<any> {
-    return this.http.post<any>(this.SEND_MAIL, mailInfo);
-  }
+	public sendMail(mailInfo: MailInfo): Observable<void> {
+		return this.http.post<void>(this.SEND_MAIL, mailInfo, { context: publicRequest() });
+	}
 }

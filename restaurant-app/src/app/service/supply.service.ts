@@ -1,33 +1,31 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { inject, Service } from '@angular/core';
+
 import { Observable } from 'rxjs';
+
+import { errorsShownByPage } from '../interceptor/request-kind';
 import { NewSupply } from '../model/supply/new-supply';
-import { SupplyInfo } from '../model/supply/supply-info';
-import { GeneralService } from './general.service';
+import { SupplyChange, SupplyInfo } from '../model/supply/supply-info';
+import { API_URL } from './api-url';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Service()
 export class SupplyService {
-  private COMMON_URL = `${GeneralService.BASE_URL}/supply`;
-  private GET_ALL_SUPPLIES = `${this.COMMON_URL}/list/`;
-  private ADD_SUPPLY = `${this.COMMON_URL}/`;
-  private UPDATE_SUPPLY = `${this.COMMON_URL}/`;
+	private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) { }
+	private COMMON_URL = `${API_URL}/supply`;
+	private GET_ALL_SUPPLIES = `${this.COMMON_URL}/list/`;
+	private ADD_SUPPLY = `${this.COMMON_URL}/`;
+	private UPDATE_SUPPLY = `${this.COMMON_URL}/`;
 
-  getAllSupplies(restaurantId: any): Observable<SupplyInfo[]> {
-    const headers = new HttpHeaders({Authorization: 'Bearer ' + localStorage.getItem('accessToken')});
-    return this.http.get<SupplyInfo[]>(this.GET_ALL_SUPPLIES + restaurantId, {headers});
-  }
+	public getAllSupplies(restaurantId: string | null): Observable<SupplyInfo[]> {
+		return this.http.get<SupplyInfo[]>(this.GET_ALL_SUPPLIES + restaurantId);
+	}
 
-  addSupply(supply: NewSupply): Observable<SupplyInfo> {
-    const headers = new HttpHeaders({Authorization: 'Bearer ' + localStorage.getItem('accessToken')});
-    return this.http.post<SupplyInfo>(this.ADD_SUPPLY, supply, {headers});
-  }
+	public addSupply(supply: NewSupply): Observable<SupplyInfo> {
+		return this.http.post<SupplyInfo>(this.ADD_SUPPLY, supply, { context: errorsShownByPage() });
+	}
 
-  updateSupply(supply: SupplyInfo): Observable<any> {
-    const headers = new HttpHeaders({Authorization: 'Bearer ' + localStorage.getItem('accessToken')});
-    return this.http.put<any>(this.UPDATE_SUPPLY, supply, {headers});
-  }
+	public updateSupply(supply: SupplyChange): Observable<void> {
+		return this.http.put<void>(this.UPDATE_SUPPLY, supply);
+	}
 }

@@ -1,0 +1,22 @@
+@use 'breakpoints' as bp;
+
+@media (width > bp.$login-centred-width) and (height > bp.$login-centred-height) {
+	:host {
+		display: flex;
+		flex-direction: column;
+		height: 100dvh;
+	}
+
+	section {
+		flex: 1 1 0;
+		min-height: 0;
+	}
+
+	section > .row {
+		height: 100%;
+	}
+}
+
+.login-panel {
+	box-shadow: var(--shadow-panel);
+}
