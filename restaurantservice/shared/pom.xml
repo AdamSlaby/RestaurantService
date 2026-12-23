@@ -3,14 +3,11 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.2.1</version>
-        <relativePath/>
+        <groupId>pl.restaurant</groupId>
+        <artifactId>restaurantservice</artifactId>
+        <version>0.0.1</version>
     </parent>
-    <groupId>pl.restaurant</groupId>
     <artifactId>shared</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>shared</name>
     <description>Parent of the libraries shared by the services</description>
@@ -21,7 +18,6 @@
         <module>logging</module>
     </modules>
     <properties>
-        <java.version>25</java.version>
         <spring-boot.run.skip>true</spring-boot.run.skip>
     </properties>
     <build>
@@ -30,11 +26,7 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <configuration>
-                    <compilerArgs>
-                        <arg>-Xlint:all,-serial,-processing</arg>
-                    </compilerArgs>
-                    <annotationProcessorPathsUseDepMgmt>true</annotationProcessorPathsUseDepMgmt>
-                    <annotationProcessorPaths>
+                    <annotationProcessorPaths combine.self="override">
                         <path>
                             <groupId>org.springframework.boot</groupId>
                             <artifactId>spring-boot-configuration-processor</artifactId>
