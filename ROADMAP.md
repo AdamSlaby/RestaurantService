@@ -2,7 +2,7 @@
 
 What is left to change in RestaurantService once the Angular 22 migration (`migration/angular-22`, `restaurant-app/`) and the Spring Boot 4 migration (`migration/spring-boot-4`, `restaurantservice/`) are merged. Collected from both migration plans on 2026-12-23; their plans and progress files are deleted at the end of each migration, so this file keeps what they found.
 
-Joint changes come first: each needs a backend part and a frontend part, released together. Then work for one side only, deployment, and what is recorded for later.
+Joint changes come first: each needs a backend part and a frontend part, released together. Then work for one side only, deployment, what is recorded for later, and the smoke test that closes it all.
 
 ## 1. Joint changes (backend and frontend)
 
@@ -60,3 +60,19 @@ From the backend migration's list of improvements (its plan, section 9), checked
 Recorded, not planned (owner, 2026-12-23): for when there is time.
 
 - Phone, postal code, PESEL, bank account and NIP for foreign users: a business decision first. Today both sides accept only the Polish forms: a Polish phone number (`+48`/`0048` or none and nine digits), a postal code `NN-NNN`, a PESEL for every employee (eleven digits and its checksum), a 26-digit NRB account, a ten-digit NIP without checksum, house numbers without diacritics. Changing them is a joint change: the backend's rules first, then the frontend's in the same release.
+
+## 6. Smoke test against the real backend
+
+Done by the owner once the changes above are finished (owner, 2026-12-23), on `ng serve` and on the Docker image, with the backend running. Collected from the Angular 22 migration's steps, which no automated test could replace.
+
+Click through every area: restaurant selection, menu, order with basket and order form, reservation, contact, login, dashboard, employees, employee details with the schedule calendar, news, menu management, orders, supply, invoices, statistics charts, logout. Above all:
+
+- **Forms** (all moved to signal forms): login, contact, reservation, the order form, employee details and schedule, news, menu management with an existing meal's ingredients, invoices, restaurant, supply. Each with a rule refused by the backend, to see its message placed by the right field.
+- **Session**: login, logout, an expired session (opens the login page), and the role-guarded worker pages for admin, manager and waiter.
+- **ng-bootstrap parts**: datepickers, dropdowns, tooltips, dialogs, the season menus' accordion (open, close, add and remove a dish), paging in the worker lists.
+- **Charts**: every statistics chart (ngx-charts), the dashboard chart; also whether the backend reads the statistics enums at all (its `@JsonCreator` of `PaymentMethod`, `PeriodType` and `ChartName` looks values up in `OrderType`'s table).
+- **Look changed on purpose** (phase H and later): the dashboard's stat icons and check, the worker top bar with the language switcher (also at narrow widths with the menu open), the footer's opening hours, the dish list's dot leaders, the basket's smaller text and +/− icons, the news links' size, the heroes between 800 and 1200 px, the calendar and sort-arrow icons, the dialogs' 10 px corners, the main page's background image, every icon (Font Awesome 7), the chart legend "Legenda".
+- **Languages**: switch to English and back on a public and a worker page; the requests carry `Accept-Language`; the backend's messages (still Polish sentences) show as they are; a datepicker opened after a switch; dates, times and amounts in the English format; the choice remembered after a reload.
+- **Payments**: PayPal and PayU sandbox from the order form open the provider's page (the redirect allowlist), and a cash order is accepted.
+- **Repeated public writes**: four contact messages in a row give the gateway's "Zbyt wiele prób" message.
+- **Docker image**: the Content-Security-Policy blocks nothing (browser console), images from the backend load (`IMAGE_ORIGIN`), `/licenses/fonts/…` is served, the contact form's sending text shows while a message is on its way.
