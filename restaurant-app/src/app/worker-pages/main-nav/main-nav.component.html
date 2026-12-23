@@ -184,8 +184,8 @@
 		</div>
 		<div class="content px-0">
 			<div class="content-column">
-				<div class="d-flex justify-content-between align-items-start py-3 m-0">
-					<div class="px-2">
+				<div class="d-flex flex-wrap row-gap-2 justify-content-between align-items-start py-3 m-0">
+					<div class="px-2 text-nowrap">
 						<button
 							type="button"
 							class="menu-toggle ps-3 me-2"
@@ -200,8 +200,9 @@
 						<h1 class="page-title">{{ contentHeader() | translate }}</h1>
 					</div>
 
-					@if (isAdmin) {
-						<div class="pe-4">
+					<div class="d-flex align-items-start gap-3 ps-2 pe-4">
+						<app-language-switcher />
+						@if (isAdmin) {
 							<select
 								class="form-select"
 								[attr.aria-label]="'workerNav.page.restaurant' | translate"
@@ -222,8 +223,8 @@
 									{{ 'workerNav.page.allRestaurants' | translate }}
 								</option>
 							</select>
-						</div>
-					}
+						}
+					</div>
 				</div>
 				<hr class="my-0" />
 				<div class="content-scroll">

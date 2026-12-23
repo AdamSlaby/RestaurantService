@@ -11,7 +11,9 @@ import { filter, of } from 'rxjs';
 
 import { AppComponent } from '../app/app.component';
 import { appConfig, appInterceptors } from '../app/app.config';
+import { Language } from '../app/i18n/language.service';
 import { PageNavigation } from '../app/service/page-navigation';
+import englishTexts from '../assets/i18n/en.json';
 import polishTexts from '../assets/i18n/pl.json';
 import { aRestaurantInfo } from './builders/restaurant-info';
 import { StoredSession } from './builders/session';
@@ -40,6 +42,8 @@ export interface RenderAppOptions {
 	today?: NgbDateStruct;
 	/** The instant `new Date()` and `Date.now()` give, for pages that read the clock themselves; by default the real one. */
 	now?: Date;
+	/** The language of the visitor's browser, which the app starts in; by default Polish, whatever the test browser's own. */
+	browserLanguage?: Language;
 }
 
 export interface RenderedApp {
@@ -59,6 +63,21 @@ export interface RenderedApp {
  */
 const START_PATH = '/test-start';
 
+/** Empty storage but the picked restaurant and the session, and a browser that asks for `browserLanguage`. */
+function startVisit(restaurantId: number | null, session: StoredSession | undefined, browserLanguage: Language): void {
+	localStorage.clear();
+	sessionStorage.clear();
+	vi.spyOn(navigator, 'languages', 'get').mockReturnValue([browserLanguage]);
+
+	if (restaurantId !== null) {
+		sessionStorage.setItem('restaurantId', String(restaurantId));
+	}
+
+	if (session) {
+		keysOf(session).forEach((key) => localStorage.setItem(key, session[key]));
+	}
+}
+
 /**
  * Opens `url` in the whole app, as a user typing it into the address bar would:
  * real configuration, routes, guards, interceptor and services; only the backend and
@@ -70,10 +89,9 @@ const START_PATH = '/test-start';
  */
 export async function renderApp(
 	url: string,
-	{ restaurantId = 1, session, replies, viewportWidth, today, now }: RenderAppOptions = {},
+	{ restaurantId = 1, session, replies, viewportWidth, today, now, browserLanguage = 'pl' }: RenderAppOptions = {},
 ): Promise<RenderedApp> {
-	localStorage.clear();
-	sessionStorage.clear();
+	startVisit(restaurantId, session, browserLanguage);
 
 	vi.useFakeTimers({
 		toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', ...(now ? (['Date'] as const) : [])],
@@ -81,14 +99,6 @@ export async function renderApp(
 
 	if (now) {
 		vi.setSystemTime(now);
-	}
-
-	if (restaurantId !== null) {
-		sessionStorage.setItem('restaurantId', String(restaurantId));
-	}
-
-	if (session) {
-		keysOf(session).forEach((key) => localStorage.setItem(key, session[key]));
 	}
 
 	if (viewportWidth !== undefined) {
@@ -105,7 +115,9 @@ export async function renderApp(
 	const { fixture, navigate } = await render(AppComponent, {
 		providers: [
 			...appConfig.providers,
-			provideTranslateLoader((): TranslateLoader => ({ getTranslation: () => of(polishTexts) })),
+			provideTranslateLoader((): TranslateLoader => ({
+				getTranslation: (lang) => of(lang === 'en' ? englishTexts : polishTexts),
+			})),
 			provideHttpClient(withXhr(), withInterceptors([...appInterceptors, backend.interceptor])),
 			{ provide: PageNavigation, useValue: navigation },
 			{ provide: Location, useFactory: locationAt(START_PATH) },

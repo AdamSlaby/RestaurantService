@@ -483,7 +483,7 @@ Ask at the step where each one is needed; do not guess.
 | Type scale, colour palette and radii | H5 | Proposed by the implementer from current usage |
 | Dates as `Temporal` or as plain `{year, month, day}` helpers | I3b (evaluated 2026-12-23, see the progress file) | Recommended: `Temporal`, with the polyfill loaded only where the browser lacks it; not migrated until the owner decides |
 | Phone, postal code and PESEL rules for foreign users | I5 | Unchanged |
-| Second language | I6 | English |
+| Second language | I6 | Decided at I6 (unattended, the default): English, formatted as en-GB |
 | FullCalendar 7, multi-stage Dockerfile, Node 24 | J3 | Skip |
 
 ## 12. What this plan does not cover

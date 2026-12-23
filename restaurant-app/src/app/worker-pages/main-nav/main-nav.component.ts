@@ -30,6 +30,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { map } from 'rxjs';
 
 import { textOf } from '../../forms/filters';
+import { LanguageSwitcherComponent } from '../../shared/language-switcher/language-switcher.component';
 import { SessionStore } from '../../store/session.store';
 import { MainNavStore } from './main-nav.store';
 
@@ -55,6 +56,7 @@ const HEADERS: Record<string, string> = {
 	providers: [MainNavStore],
 	host: { '(window:resize)': 'collapseMenu()' },
 	imports: [
+		LanguageSwitcherComponent,
 		TranslatePipe,
 		RouterLink,
 		RouterLinkActive,

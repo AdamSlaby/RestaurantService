@@ -1,15 +1,19 @@
+import { DOCUMENT } from '@angular/common';
 import { computed, inject, Service, signal } from '@angular/core';
 
 import { TranslateService } from '@ngx-translate/core';
 import { Observable, tap } from 'rxjs';
 
 /** The languages the app has texts for; the first is used when nothing else fits. */
-export const LANGUAGES = ['pl'] as const;
+export const LANGUAGES = ['pl', 'en'] as const;
 
 export type Language = (typeof LANGUAGES)[number];
 
 /** The locale each language formats dates, times and amounts in. */
-const LOCALES: Record<Language, string> = { pl: 'pl-PL' };
+const LOCALES: Record<Language, string> = { pl: 'pl-PL', en: 'en-GB' };
+
+/** Each language's name in that language, as a language switcher shows it whatever the current language. */
+export const LANGUAGE_NAMES: Record<Language, string> = { pl: 'Polski', en: 'English' };
 
 const STORAGE_KEY = 'language';
 
@@ -17,15 +21,18 @@ const STORAGE_KEY = 'language';
 @Service()
 export class LanguageService {
 	private readonly translate = inject(TranslateService);
+	private readonly document = inject(DOCUMENT);
 	private readonly current = signal<Language>(startLanguage());
 
 	public readonly language = this.current.asReadonly();
 	/** The locale of the current language, for `Intl` formats. */
 	public readonly locale = computed(() => LOCALES[this.current()]);
 
-	/** Loads the texts of the current language; the app waits for them before its first page. */
+	/** Loads the texts of the current language and marks the page as written in it; the app waits for them before its first page. */
 	public load(): Observable<unknown> {
-		return this.translate.use(this.current());
+		const language = this.current();
+
+		return this.translate.use(language).pipe(tap(() => this.markPage(language)));
 	}
 
 	/** Switches to `language` once its texts are loaded, and remembers it for the next visit. */
@@ -34,8 +41,14 @@ export class LanguageService {
 			tap(() => {
 				localStorage.setItem(STORAGE_KEY, language);
 				this.current.set(language);
+				this.markPage(language);
 			}),
 		);
+	}
+
+	/** The page's `lang`, so screen readers and hyphenation follow the language. */
+	private markPage(language: Language): void {
+		this.document.documentElement.lang = language;
 	}
 }
 

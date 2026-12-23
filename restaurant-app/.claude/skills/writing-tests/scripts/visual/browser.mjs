@@ -86,11 +86,16 @@ export async function openBrowser({ width = 1400, height = 900, port = 9330 } = 
 		evaluate,
 		waitFor,
 		sleep,
-		/** Opens `path` of the app with session and local storage set first. */
+		/**
+		 * Opens `path` of the app with session and local storage set first. The visitor has chosen Polish
+		 * (`language` in local storage), since headless Chrome asks for en-US and ignores `--lang`; give
+		 * `local: { language: 'en' }` for English.
+		 */
 		async open(base, path, { session = {}, local = {} } = {}) {
+			const stored = { language: 'pl', ...local };
 			await send('Page.navigate', { url: base + '/' });
 			await waitFor("document.readyState === 'complete'");
-			await evaluate(`(() => { const s = ${JSON.stringify(session)}, l = ${JSON.stringify(local)};
+			await evaluate(`(() => { const s = ${JSON.stringify(session)}, l = ${JSON.stringify(stored)};
         Object.entries(s).forEach(([k, v]) => sessionStorage.setItem(k, v));
         Object.entries(l).forEach(([k, v]) => localStorage.setItem(k, v)); })()`);
 			await send('Page.navigate', { url: base + path });

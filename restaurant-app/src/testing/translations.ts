@@ -6,8 +6,10 @@ import { firstValueFrom, of } from 'rxjs';
 import { UnknownKeyHandler } from '../app/i18n/unknown-key.handler';
 import polishTexts from '../assets/i18n/pl.json';
 
-/** Sets up translations as the app does, with `polish` as the loaded and fallback language. */
+/** Sets up translations as the app does, with `polish` as the loaded and fallback language, for a Polish browser with no stored choice. */
 export async function translationsIn(polish: TranslationObject): Promise<TranslateService> {
+	localStorage.removeItem('language');
+	vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['pl']);
 	TestBed.configureTestingModule({
 		providers: [
 			provideTranslateService({

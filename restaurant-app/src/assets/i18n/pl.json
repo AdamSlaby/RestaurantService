@@ -66,6 +66,9 @@
     "notifications": {
       "loadFailed": "Nie udało się wczytać danych. Spróbuj ponownie później.",
       "actionFailed": "Nie udało się zapisać zmian. Spróbuj ponownie."
+    },
+    "languageSwitcher": {
+      "label": "Język"
     }
   },
   "contact": {

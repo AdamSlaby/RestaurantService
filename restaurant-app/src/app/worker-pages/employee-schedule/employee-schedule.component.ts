@@ -3,6 +3,7 @@ import { form, FormField, FormRoot, required } from '@angular/forms/signals';
 
 import { FullCalendarModule } from '@fullcalendar/angular';
 import { CalendarOptions, LocaleInput } from '@fullcalendar/core';
+import enGbLocale from '@fullcalendar/core/locales/en-gb';
 import plLocale from '@fullcalendar/core/locales/pl';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import {
@@ -37,7 +38,7 @@ interface ShiftDraft {
 }
 
 /** FullCalendar's texts and formats for each language. */
-const CALENDAR_LOCALES: Record<Language, LocaleInput> = { pl: plLocale };
+const CALENDAR_LOCALES: Record<Language, LocaleInput> = { pl: plLocale, en: enGbLocale };
 
 const NO_SHIFT: ShiftDraft = { startShiftDate: null, startShiftTime: null, endShiftTime: null };
 

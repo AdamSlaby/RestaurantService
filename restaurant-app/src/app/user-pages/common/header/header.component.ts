@@ -10,11 +10,14 @@ import {
 } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { LanguageSwitcherComponent } from '../../../shared/language-switcher/language-switcher.component';
+
 @Component({
 	selector: 'app-header',
 	templateUrl: './header.component.html',
 	styleUrls: ['./header.component.scss'],
 	imports: [
+		LanguageSwitcherComponent,
 		TranslatePipe,
 		RouterLink,
 		NgbCollapse,

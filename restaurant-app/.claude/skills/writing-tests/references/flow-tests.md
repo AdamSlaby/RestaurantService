@@ -71,6 +71,7 @@ Options:
 | `today` | the real date | "Today" for ng-bootstrap's calendar (`NgbCalendar.getToday`, via `src/testing/fixed-calendar.ts`), for pages with a datepicker: `{year: 2026, month: 12, day: 10}` |
 | `replies` | none | `backend => { backend.on(...)... }` for requests the page sends **while it opens**; declared before navigation |
 | `viewportWidth` | 785 px | Resizes the test window itself (Vitest's `page.viewport`, height 600), for parts a page shows or hides with CSS media queries (the worker shell's menu labels from 1200 px, the order page's basket panel from 1200 px, the menu's section dots from 800 px); a hidden part stays in the page, so assert with role queries (they skip `display: none`) or `toBeVisible()`, not with `toBeInTheDocument()` on a text query. Waits for the window's `resize` event before the app starts, and the setup file restores the size after the test, also waiting, so a late `resize` cannot reach the next test (the worker shell collapses its menu on every resize) |
+| `browserLanguage` | `'pl'` | The language the visitor's browser asks for, which the app starts in when nothing is stored; the test browser's own (en-US) would start it in English. Tests assert the Polish texts, so leave it out unless the test is about another language |
 
 The footer of public pages loads the restaurant's details on every page; `renderApp`
 declares that reply, and `replies` can override it.

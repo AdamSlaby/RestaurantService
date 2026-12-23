@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/angular';
+import { screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
 import { aServerError } from '../../../testing/builders/server-error';
@@ -129,7 +129,9 @@ describe('Worker navigation', () => {
 	it('offers an admin each restaurant and all of them together', async () => {
 		await openDashboardAs('admin', 'null');
 
-		const options = screen.getAllByRole('option').map((option) => option.textContent?.trim());
+		const options = within(screen.getByRole('combobox', { name: 'Restauracja' }))
+			.getAllByRole('option')
+			.map((option) => option.textContent?.trim());
 
 		expect(options).toEqual(['Kraków, ul. Floriańska', 'Gdańsk, ul. Długa', 'Wszystkie']);
 	});
