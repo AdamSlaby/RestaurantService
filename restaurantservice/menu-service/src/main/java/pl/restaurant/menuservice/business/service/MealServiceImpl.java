@@ -220,7 +220,7 @@ public class MealServiceImpl implements MealService {
         supplyClient.rollbackOrderSupplies(restaurantId, orderList, authHeader);
     }
 
-    @Scheduled(cron = "${app.meal-ranking.cron}")
+    @Scheduled(cron = "${app.meal-ranking.cron}", zone = "${app.time.zone}")
     @Transactional(propagation = Propagation.REQUIRED)
     public void updateMostPopularMeals() {
         List<Integer> mostPopularMeals = orderClient.getMostPopularMeals();
