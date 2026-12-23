@@ -2,7 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { computed, inject, Service, signal } from '@angular/core';
 
 import { TranslateService } from '@ngx-translate/core';
-import { Observable, tap } from 'rxjs';
+import { firstValueFrom, Observable, tap } from 'rxjs';
 
 /** The languages the app has texts for; the first is used when nothing else fits. */
 export const LANGUAGES = ['pl', 'en'] as const;
@@ -35,15 +35,15 @@ export class LanguageService {
 		return this.translate.use(language).pipe(tap(() => this.markPage(language)));
 	}
 
-	/** Switches to `language` once its texts are loaded, and remembers it for the next visit. */
-	public use(language: Language): Observable<unknown> {
-		return this.translate.use(language).pipe(
-			tap(() => {
-				localStorage.setItem(STORAGE_KEY, language);
-				this.current.set(language);
-				this.markPage(language);
-			}),
-		);
+	/**
+	 * Switches to `language` once its texts are loaded, and remembers it for the next visit. The service carries
+	 * the switch through, so it finishes even when the control that asked for it is gone by then.
+	 */
+	public async use(language: Language): Promise<void> {
+		await firstValueFrom(this.translate.use(language));
+		localStorage.setItem(STORAGE_KEY, language);
+		this.current.set(language);
+		this.markPage(language);
 	}
 
 	/** The page's `lang`, so screen readers and hyphenation follow the language. */

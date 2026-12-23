@@ -72,7 +72,7 @@ describe('LanguageService', () => {
 	it('remembers the chosen language for the next visit', async () => {
 		const service = languageService();
 
-		await firstValueFrom(service.use('en'));
+		await service.use('en');
 
 		expect(localStorage.getItem('language')).toBe('en');
 	});
@@ -82,7 +82,7 @@ describe('LanguageService', () => {
 
 		const service = languageService();
 
-		await firstValueFrom(service.use('en'));
+		await service.use('en');
 
 		expect([service.language(), service.locale(), document.documentElement.lang]).toEqual(['en', 'en-GB', 'en']);
 	});

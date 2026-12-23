@@ -23,7 +23,7 @@ export class LanguageSwitcherComponent {
 		const language = this.languages.find((each) => each === chosen);
 
 		if (language) {
-			this.languageService.use(language).subscribe();
+			void this.languageService.use(language);
 		}
 	}
 }
