@@ -1,6 +1,6 @@
 # Backend (restaurantservice)
 
-Nine Spring Boot services behind a Spring Cloud Gateway, registered in Eureka, secured by Keycloak. `README.md` explains configuration and the local infrastructure. While the migration runs, `MIGRATION_PLAN.md` is the source of truth and `MIGRATION_PROGRESS.md` records every step and decision; read both before working and do not ask again what they already decide.
+Nine Spring Boot services behind a Spring Cloud Gateway, registered in Eureka, secured by Keycloak. `README.md` explains the modules, configuration and the local infrastructure. `../ROADMAP.md` lists the changes still needed, for the backend and together with the frontend; read it before planning work and do not ask again what it already decides.
 
 ## Build
 
@@ -22,7 +22,7 @@ Nine Spring Boot services behind a Spring Cloud Gateway, registered in Eureka, s
 - **Settings belong in configuration, behind a policy.** URLs, hosts, paths, ports, credentials and other values that differ per environment or may change are never constants in code. They live in a validated `@ConfigurationProperties` record, which implements a small policy interface; business code depends only on the interface. URLs built from parts, such as callback URLs, come from a policy method that takes the parts as parameters; the path templates sit in the properties.
 - **One level of abstraction per class.** Communication with an external service (HTTP, tokens, the provider's JSON, its status values) lives in a client behind an interface, in its own package per provider; services work with our domain and call the interface. Use the `external-service-integration` skill when adding or changing such an integration.
 - Braces on every `if`, `else`, `for` and `while`, also around a single statement.
-- Comments only where unavoidable, at most one short line. Reasons go into the progress file and the report, not the source.
+- Comments only where unavoidable, at most one short line. Reasons go into the commit message and the report, not the source.
 - Test names in plain English; Polish only inside the UI strings a test asserts on.
 - Configuration files are YAML in the module that reads them.
 
