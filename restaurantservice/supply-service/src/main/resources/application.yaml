@@ -34,5 +34,3 @@ eureka:
 app:
   keycloak:
     client-id: supply-service
-  time:
-    zone: Europe/Warsaw
