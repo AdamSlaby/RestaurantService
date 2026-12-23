@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Mutation check: prove that each test fails when the behaviour it names is broken.
 
-Usage (from anywhere, with the plan's Node version active and CHROME_BIN set to the test browser):
+Usage (from anywhere, with the Node version from .nvmrc active and CHROME_BIN set to the test browser):
 
     python3 -I .claude/skills/writing-tests/scripts/mutate.py mutations.json [--out results.json]
 
@@ -33,7 +33,7 @@ APP = Path(__file__).resolve().parents[4]          # .../restaurant-app
 DEFAULT_CMD = 'pnpm exec ng test --watch=false'
 ANSI = re.compile(r'\x1b\[[0-9;]*[A-Za-z]')
 # Vitest: " FAIL   restaurant-app (chromium)  src/app/x.spec.ts > Describe > it name"; the name is
-# reported as Karma did, every describe name and the it name joined by spaces.
+# every describe name and the it name joined by spaces.
 FAILED = re.compile(r'^ FAIL .*?\.spec\.ts > (.+?)\s*$', re.M)
 TOTAL = re.compile(r'^\s*Tests +(.+?)\s*$', re.M)
 

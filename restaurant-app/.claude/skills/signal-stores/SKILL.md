@@ -1,6 +1,6 @@
 ---
 name: signal-stores
-description: Conventions for state in the restaurant-app Angular frontend with NgRx SignalStore (@ngrx/signals). Use whenever you add or change state in a component or service, move a page's data loading, filters, sorting, paging, saving or removing into a store, write a shared store (session-like, basket-like, notifications), add an effect, or switch a component to OnPush. Covers which kind of store to write and where it lives, what belongs in the store and what stays in the component, the store's anatomy (withState, withProps, withComputed, withMethods, withHooks), loading lists and single items with rxMethod and switchMap, actions that return whether they worked, error handling, how templates read a store, OnPush, and how stores are tested.
+description: Conventions for state in the restaurant-app Angular frontend with NgRx SignalStore (@ngrx/signals). Use whenever you add or change state in a component or service, move a page's data loading, filters, sorting, paging, saving or removing into a store, write a shared store (session-like, basket-like, notifications), add an effect, or need to know what OnPush requires of a component. Covers which kind of store to write and where it lives, what belongs in the store and what stays in the component, the store's anatomy (withState, withProps, withComputed, withMethods, withHooks), loading lists and single items with rxMethod and switchMap, actions that return whether they worked, error handling, how templates read a store, OnPush, and how stores are tested.
 ---
 
 # State in signal stores
@@ -176,15 +176,14 @@ async removeItem(modal: NgbActiveModal): Promise<void> {
 
 ## OnPush
 
-OnPush is Angular's default, so a component is OnPush when it has no `changeDetection` at
-all; never write `ChangeDetectionStrategy.OnPush`. A component still marked
-`ChangeDetectionStrategy.Eager` loses that line once everything its template reads is
-a signal, an input, or changed by an event in its own view. Before switching, list every
-write that happens outside such an event (subscriptions, timers, `FileReader`, promise
-continuations) and make each one a signal or a store change. An OnPush parent stops
-checking its children's plain fields, so convert a parent and the children it contains
-together. Then do the visual check of the writing-tests skill for states no test reads
-(a preview image, a confirmation).
+OnPush is Angular's default, so every component is OnPush without a `changeDetection`
+line; the lint rules refuse both an explicit `ChangeDetectionStrategy.OnPush` and `Eager`.
+So everything a template reads is a signal, an input, or changed by an event in its own
+view. A write that happens outside such an event (a subscription, a timer, `FileReader`, a
+promise continuation) goes through a signal or a store change, or the view never shows
+it. An OnPush parent does not check its children's plain fields either. For states no
+test reads (a preview image, a confirmation), do the visual check of the writing-tests
+skill.
 
 ## Tests
 

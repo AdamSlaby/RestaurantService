@@ -4,10 +4,9 @@ Unit tests cover pure logic: validators, pipes, utilities, datepicker/timepicker
 adapters, and services with logic of their own (`BasketService`). Services that only
 forward calls to the backend get no unit tests; the flow tests cover them.
 
-The examples below are the approved shape (plan step 0.4). They are written out here
-on purpose instead of pointing at spec files, which move and change during the
-migration. When a real spec and this file disagree, this file wins; fix the spec or
-raise it with the owner.
+The examples below are the approved shape. They are written out here on purpose instead
+of pointing at spec files, which move and change. When a real spec and this file
+disagree, this file wins; fix the spec or raise it with the owner.
 
 ## File and structure
 
@@ -211,7 +210,7 @@ commit, and it rewrites that test to the corrected behaviour, here:
 Comment only what a reader cannot see from the code: why an assertion is partial, why
 emissions are copied, why a `// BUG?` test asserts wrong-looking behaviour.
 
-## Runner specifics (Vitest from plan step C1)
+## Runner specifics
 
 Use the Vitest globals (`describe`, `it`, `beforeEach`, `afterEach`, `expect`,
 `vi.spyOn`) and the standard matchers. No `fakeAsync`, no custom matchers, no

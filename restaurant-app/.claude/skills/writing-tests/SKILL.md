@@ -49,8 +49,8 @@ conventions they approved.
 
 ## Running the tests
 
-The runner is Vitest in browser mode through Angular's `unit-test` builder (plan step
-C1; before it Karma): the specs run in headless Chromium driven by Playwright, using the
+The runner is Vitest in browser mode through Angular's `unit-test` builder: the specs run
+in headless Chromium driven by Playwright, using the
 browser in `CHROME_BIN` (see `~/.bashrc`; CI sets it to the runner's Chrome), with a
 785 × 600 viewport. Use the Node version from `.nvmrc` (`nvm use`).
 
@@ -62,10 +62,10 @@ TZ=America/New_York pnpm run test:ci                               # west of UTC
 TZ=Pacific/Auckland pnpm run test:ci                               # east of UTC
 ```
 
-Chromium takes its timezone from `TZ` (checked at C1). The local machine runs
+Chromium takes its timezone from `TZ`. The local machine runs
 Europe/Warsaw; CI runs UTC.
 
-Timezone runs (owner, A1): when a change touches dates, times or the framework, run the
+Timezone runs (owner): when a change touches dates, times or the framework, run the
 suite in Europe/Warsaw (the restaurant's zone), America/New_York (west of UTC: a UTC
 midnight is the previous local day) and Pacific/Auckland (UTC+13: local midnight is
 the previous day in UTC). UTC is left to CI: there local time and UTC coincide, so the

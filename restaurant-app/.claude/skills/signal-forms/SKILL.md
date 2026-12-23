@@ -1,6 +1,6 @@
 ---
 name: signal-forms
-description: Conventions for forms in the restaurant-app Angular frontend with Angular's signal forms (@angular/forms/signals). Use whenever you write a form, move a reactive or template-driven form to signal forms, add or change a field, a validation rule or a message, show backend validation errors, bind a datepicker, a timepicker or a select, or write or review the tests of a form. Covers the model, the schema and the shared rules, the template (formRoot, formField, messages, the submit button), submission and server errors, the third-party controls, and what a form's tests and its migration report must cover.
+description: Conventions for forms in the restaurant-app Angular frontend with Angular's signal forms (@angular/forms/signals). Use whenever you write a form, add or change a field, a validation rule or a message, show backend validation errors, bind a datepicker, a timepicker or a select, or write or review the tests of a form. Covers the model, the schema and the shared rules, the template (formRoot, formField, messages, the submit button), submission and server errors, the third-party controls, and what a form's tests and its report must cover.
 ---
 
 # Forms on signal forms
@@ -264,16 +264,16 @@ the field. Hidden wins over the other two.
   new `ControlValueAccessor`, and a `focus()` method that focuses its input, so the focus
   after an invalid submit reaches it.
 
-## Tests and the migration report
+## Tests and the report
 
-Use the `writing-tests` skill. A form moved to signal forms:
+Use the `writing-tests` skill. A new or changed form:
 
 - keeps its flow tests passing unchanged where its behaviour stays;
 - gets a test for each rule's message, each server error's place, the button disabled
   while submitting (hold the answer back), the focus after an invalid submit, and what the
   submit sends;
 - has every behaviour change named in the report and pinned by a test that fails on the
-  old code: messages on leaving a field, a server error gone after an edit, the focus;
+  old code (messages on leaving a field, a server error gone after an edit, the focus);
 - if it stays open after a save: a test that it is empty again with no message shown and
   no earlier server error left;
 - gets a mutation check over the schema, the template's touched gate, the disabled button,

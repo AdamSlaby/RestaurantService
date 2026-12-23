@@ -6,13 +6,8 @@ test fails, and restore the code.
 
 ## 0. When to run it
 
-Each mutation costs a rebuild and a test run. The whole suite took about 20 seconds at
-step 0.6 and 2½–5 minutes by the end of 0.7 (some 740 tests); running only the spec
-under check (`ng test --include`, section 3) takes about 16 seconds a run at 0.7, where
-at 0.6 it was no faster than the whole suite. Karma's watch mode saved only about a
-quarter. On Vitest (C1) the whole suite takes about a minute and one spec a few seconds,
-so the sampling below is to be reviewed (plan step C1). So far the owner limits how
-often it runs:
+Each mutation costs a rebuild and a test run: the whole suite takes about a minute, one
+spec a few seconds (`ng test --include`, section 3). The owner limits how often it runs:
 
 | Commit | Check |
 |---|---|
@@ -21,8 +16,7 @@ often it runs:
 | Small fix that adds one or two tests (a11y names, a label) | One manual check: undo the fix, run once, confirm the new tests fail, restore |
 | Only names or comments of tests changed | None |
 
-How many mutations in a full check (owner's decision, until the Vitest switch in plan
-step C1; review it then, when a rebuild is much faster):
+How many mutations in a full check (owner's decision):
 
 - At most one mutation per test.
 - Table-driven validation tests (one generated `it` per rule): mutate two rows per table,
@@ -30,7 +24,7 @@ step C1; review it then, when a rebuild is much faster):
   its validator produces; the two rows prove that the table and its helper work.
 - Table-driven server-error tests (one generated `it` per backend field, the message under
   its field): mutate two rows per table, each by leaving one field out of the form's
-  server-error table (owner, G4).
+  server-error table (owner).
 - Every other test and every accessibility test keeps its mutation.
 - A `// BUG?` test whose fix the owner has already decided (to come in the next fix
   commit) gets no mutation: it lives only until that commit, and the fix commit's run
@@ -85,16 +79,16 @@ every `describe` name and the `it` name joined by spaces (the script turns Vites
 
 ## 3. Run it
 
-From `restaurant-app/`, with the plan's Node version active and `CHROME_BIN` set:
+From `restaurant-app/`, with the Node version from `.nvmrc` active and `CHROME_BIN` set:
 
 ```bash
 . ~/.nvm/nvm.sh && nvm use         # the Node version in .nvmrc
 python3 -I .claude/skills/writing-tests/scripts/mutate.py /path/to/mutations.json --out /path/to/results.json \
-  --cmd "pnpm exec ng test --watch=false --browsers=ChromeHeadless --include=src/app/<path>/<page>.component.spec.ts"
+  --cmd "pnpm exec ng test --watch=false --include=src/app/<path>/<page>.component.spec.ts"
 ```
 
-Run only the spec(s) whose tests the mutations name (owner's decision at 0.7: the whole
-suite made a check of a dozen mutations take some 40 minutes, the spec alone under 4).
+Run only the spec(s) whose tests the mutations name (owner's decision: the whole suite
+for every mutation makes a check of a dozen mutations take far longer than the spec alone).
 Several specs: one `--include` per spec, or a glob such as
 `--include='src/app/worker-pages/invoice-page/**/*.spec.ts'`. The whole suite still runs,
 green, before the commit (the timezone runs), so the check needs only the named tests.
@@ -107,8 +101,8 @@ For more than a few mutations, run it in the background. If it is stopped before
 ends (a stopped task, a killed shell), the mutation it was running stays in the file:
 check `git diff` on production code and restore that file before anything else.
 
-Set `MUTATION_TEST_CMD` or `--cmd` to change the test command (needed after the
-Vitest migration, together with the failed-test pattern in the script).
+Set `MUTATION_TEST_CMD` or `--cmd` to change the test command; the script reads Vitest's
+output (its failed-test pattern follows Vitest's `FAIL` lines).
 
 ## 4. Report
 

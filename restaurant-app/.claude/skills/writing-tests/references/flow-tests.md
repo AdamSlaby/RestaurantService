@@ -4,10 +4,9 @@ Flow tests drive a page the way a user does: open a URL, type, click, read the s
 The backend is faked at the HTTP layer, so the real services, guards and interceptors
 run, and the flow tests cover the services that only forward calls to the backend.
 
-The examples below are the approved shape (plan step 0.5, the login page). They are
-written out here on purpose instead of pointing at spec files, which move and change
-during the migration. When a real spec and this file disagree, this file wins; fix the
-spec or raise it with the owner.
+The examples below are the approved shape (the login page). They are written out here on
+purpose instead of pointing at spec files, which move and change. When a real spec and
+this file disagree, this file wins; fix the spec or raise it with the owner.
 
 ## What each flow test must be
 
@@ -52,8 +51,8 @@ services. It starts from empty local and session storage and returns:
 
 - `backend`: the fake backend (below).
 - `url()`: the address the app shows now, as the router has it (`'/login'`). Navigation
-  inside the app (guards, login, logout, the 401 path) is router navigation since E4;
-  assert where it ended with `url()`. A redirect chain ends in one navigation, so `url()`
+  inside the app (guards, login, logout, the 401 path) is router navigation; assert
+  where it ended with `url()`. A redirect chain ends in one navigation, so `url()`
   is where the user lands (a manager on an admin-only page: `/admin`, the dashboard).
 - `lazyRoutesLoaded`: paths of the lazy routes whose code the router started to load
   (`['admin']`), from the router's `RouteConfigLoadStart`; works whatever other specs
@@ -76,9 +75,9 @@ Options:
 The footer of public pages loads the restaurant's details on every page; `renderApp`
 declares that reply, and `replies` can override it.
 
-All app setup lives in `render-app.ts`, so the standalone migration (D1), Testing
-Library bumps and the session service (E2) change one file, not every spec. Do not
-put `TestBed` calls in specs.
+All app setup lives in `render-app.ts`, so a change to the app's providers, a Testing
+Library bump or a new service changes one file, not every spec. Do not put `TestBed`
+calls in specs.
 
 ## The fake backend
 
@@ -110,7 +109,7 @@ expect(bodies).toEqual([{username: 'jkowalski', password: 'tajne-haslo'}]);
   ends with `await backend.settled()`**, which waits until every reply has arrived and
   the page has processed it. After that, assertions are synchronous, and an
   "is absent" assertion cannot pass just because the reply had not arrived yet.
-- It runs on msw (from C1b): the app's requests go through its real HTTP stack and
+- It runs on msw: the app's requests go through its real HTTP stack and
   `XMLHttpRequest`, and msw answers them in the page with interceptors, not a service
   worker (the spec files run in parallel frames, which would race to register one).
   Bodies arrive as the server would read them: JSON parsed, multipart as `FormData`, other
@@ -128,7 +127,7 @@ expect(bodies).toEqual([{username: 'jkowalski', password: 'tajne-haslo'}]);
   (`ApplicationRef.isStable` was tried and never turned stable on the employee details
   page.) Never use `HttpTestingController` or `TestRequest` in a spec.
 
-## Fake timers (from C1c)
+## Fake timers
 
 Flow tests run on a fake clock: `renderApp` calls `vi.useFakeTimers()` for `setTimeout`
 and `setInterval`, and the setup file switches real timers back on after every test.
@@ -187,7 +186,7 @@ In this app:
 - Pass names and texts as exact strings, not regular expressions: the test then also
   checks the exact wording the user sees.
 - Never CSS classes, element ids or `querySelector`. Test ids only with the owner's
-  approval: the plan prefers adding the missing label or `aria-label` (a `fix(a11y):`
+  approval: add the missing label or `aria-label` instead (a `fix(a11y):`
   commit). If an element cannot be found by any query in rows 1–7, report it with the
   options (a role and accessible name, or a test id) instead of working around it.
   Likely cases: chart containers (ngx-charts) and the schedule calendar (FullCalendar).
@@ -243,8 +242,8 @@ Compare whole values, so that extra or missing fields fail the test:
 The DOM matchers (`toBeInTheDocument`, `toBeDisabled`, `toHaveValue`, `toBeVisible`, …)
 are Vitest browser mode's own, compatible with jest-dom and registered on `expect`
 without a setup import; `tsconfig.spec.json` lists `vitest/browser` for their types
-(plan step C3; the `@testing-library/jest-dom` package does not load in the browser, it
-needs Node's `process`). Prefer them to reading DOM properties (`(… as HTMLInputElement).value`),
+(the `@testing-library/jest-dom` package does not load in the browser, it needs Node's
+`process`). Prefer them to reading DOM properties (`(… as HTMLInputElement).value`),
 which also saves the type assertion. When a test has to read a value itself, the typed helpers in
 `src/testing/typed.ts` do it without a type assertion or `!`, and fail the test, naming what they found,
 when the page holds something else: `shownValue(element)` for a form field's value (an input, a text area
@@ -266,7 +265,7 @@ spells out only the values its assertion depends on.
 
 Same as in unit tests: write the test for what the app does today, put the reason
 above it, list it in the report. The fix is its own `fix:` commit, which rewrites the
-test to the corrected behaviour. Example from step 0.5, before its fix:
+test to the corrected behaviour. Example from the login page, before its fix:
 
 ```ts
 // BUG? The backend answers rejected credentials with 401, and the 401 interceptor
@@ -465,34 +464,38 @@ the test window's size (`viewportWidth` option) and `<body>`'s classes and inlin
 ng-bootstrap dialogs (`NgbModal`, for example the order page's basket) change and leave
 behind when a test ends with a dialog open. Something new of this kind belongs there too.
 
-An unhandled promise rejection is reported late, after the test that caused it has ended. Under Karma and Jasmine (until C1) it failed the
-`afterAll` of whatever spec ran next, in random order, so it showed in some runs only
-("An error was thrown in afterAll … Uncaught (in promise)"). How Vitest shows it is not
-yet observed; note it here the first time it happens. After a change that opens or
-closes dialogs or chains promises, run the suite at least three times.
+An unhandled promise rejection is reported late, after the test that caused it has ended, so it can
+show in some runs only. After a change that opens or closes dialogs or chains promises, run the suite
+at least three times.
 
 Things a flow test cannot observe in the test browser, so they stay untested (say so in the report):
 scrolling (`scrollIntoView`, scroll position) and anything the page computes from element
 positions while scrolling (`getBoundingClientRect`). Bootstrap scrolls smoothly, so the
 result depends on timing and on the runner's small window.
 
-## Runner specifics and what changes later
+## Runner specifics
 
-Vitest from C1, in browser mode: the specs run in headless Chromium (Playwright, the
-executable from `CHROME_BIN`), with the app's CSS, real layout and media queries, as under
-Karma before. jsdom was tried first and rejected (owner, C1): no layout and no global CSS,
-so FullCalendar kept its events hidden and tests that expect something to appear after a
-click passed even when nothing happened. Use the Vitest globals (`describe`, `it`,
-`afterEach`, `expect`, `vi`) and standard matchers. Planned changes that touch these tests:
+Vitest in browser mode: the specs run in headless Chromium (Playwright, the executable from
+`CHROME_BIN`), with the app's CSS, real layout and media queries. jsdom was tried and
+rejected (owner): no layout and no global CSS, so FullCalendar kept its events hidden and
+tests that expect something to appear after a click passed even when nothing happened. Use
+the Vitest globals (`describe`, `it`, `afterEach`, `expect`, `vi`) and standard matchers;
+the global `afterEach` is in `src/test-setup.ts`.
 
-| Step | Change |
-|---|---|
-| C1 | Done: Vitest in browser mode; the global `afterEach` moved to `src/test-setup.ts`. C1b done: fake backend on msw 3 (in-page interceptors), specs unchanged |
-| C3 | Done: `not.toBeNull()` / `toBeNull()` on queries became `toBeInTheDocument()` / `not.toBeInTheDocument()` (Vitest browser mode's matchers) |
-| D1 | Done: `render-app.ts` renders the standalone `AppComponent` with the app's own `appConfig` providers (`app.config.ts`) and the test fakes after them |
-| D6 | Done: guards and the 401 interceptor are functions; the app exports its interceptor list (`appInterceptors`), and `renderApp` provides the HTTP client with that list plus the fake's interceptor last. An interceptor added to the app (E3) goes into `appInterceptors`, so tests run it without changes here |
-| E1 | Done: the app calls `/api` (same origin); `API` in `fake-backend.ts` is `/api`, and the fake strips it, so paths in specs stay without it |
-| E2 | Done: the session lives in `SessionService` (signals, persisted under the same `localStorage` keys). Owner decided: the `session` option still writes `localStorage` before the app starts, like a reload with a stored session, so worker flow tests also prove the service restores it; specs keep asserting storage contents after login, logout and a 401 |
-| E3 | Done: `authTokenInterceptor` (first in `appInterceptors`) adds the bearer token to every `/api` request that is not marked public (`publicRequest()` context); a 401 ends the session for every request not marked public. Assert the token through `request.headers['Authorization']` (`undefined` for public requests) |
-| E4 | Done: in-app navigation is router navigation (`url()`); `pageLoads` only for the payment redirects; `lazyRoutesLoaded` for `canMatch` on `admin` |
-| E7b, E7c | Done: `viewportWidth` resizes the real test window for parts shown by media queries; the `windowWidth` option, which faked `window.innerWidth`, is gone with the last page that read it (E7c) |
+How the app's setup reaches the tests:
+
+- `render-app.ts` renders the standalone `AppComponent` with the app's own `appConfig`
+  providers (`app.config.ts`) and the test fakes after them. The HTTP client gets the app's
+  interceptor list (`appInterceptors`) plus the fake's interceptor last, so an interceptor
+  added to the app runs in the tests without changes here.
+- The app calls `/api` (same origin); `API` in `fake-backend.ts` is `/api`, and the fake
+  strips it, so paths in specs stay without it.
+- The `session` option writes `localStorage` before the app starts, like a reload with a
+  stored session, so worker flow tests also prove the session store restores it (owner);
+  specs assert storage contents after login, logout and a 401.
+- The bearer token goes on every `/api` request not marked public (`publicRequest()`
+  context); assert it through `request.headers['Authorization']` (`undefined` for public
+  requests). A 401 ends the session for every request not marked public.
+- In-app navigation is router navigation (`url()`); `pageLoads` is only for the payment
+  redirects; `lazyRoutesLoaded` for `canMatch` on `admin`.
+- `viewportWidth` resizes the real test window for parts shown by media queries.
