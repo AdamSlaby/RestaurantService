@@ -17,17 +17,15 @@ import pl.restaurant.security.AuthorizationRules;
 import pl.restaurant.security.ResourceServerPolicy;
 import pl.restaurant.security.RestAccessDeniedHandler;
 import pl.restaurant.security.RestAuthenticationEntryPoint;
-import pl.restaurant.time.autoconfigure.TimeAutoConfiguration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
 class ResourceServerSecurityAutoConfigurationTest {
     private final WebApplicationContextRunner runner = new WebApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(ValidationAutoConfiguration.class, WebMvcAutoConfiguration.class, TimeAutoConfiguration.class,
+            .withConfiguration(AutoConfigurations.of(ValidationAutoConfiguration.class, WebMvcAutoConfiguration.class,
                     ResourceServerSecurityAutoConfiguration.class, ServletWebSecurityAutoConfiguration.class,
-                    OAuth2ResourceServerAutoConfiguration.class, OAuth2ResourceServerWebSecurityAutoConfiguration.class))
-            .withPropertyValues("app.time.zone=Europe/Warsaw");
+                    OAuth2ResourceServerAutoConfiguration.class, OAuth2ResourceServerWebSecurityAutoConfiguration.class));
 
     @Test
     void buildsTheChainFromTheServicesRulesAndItsClientId() {

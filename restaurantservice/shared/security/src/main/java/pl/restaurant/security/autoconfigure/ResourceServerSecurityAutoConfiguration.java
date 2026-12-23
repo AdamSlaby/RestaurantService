@@ -20,7 +20,6 @@ import pl.restaurant.security.KeycloakClientRolesConverter;
 import pl.restaurant.security.ResourceServerPolicy;
 import pl.restaurant.security.RestAccessDeniedHandler;
 import pl.restaurant.security.RestAuthenticationEntryPoint;
-import pl.restaurant.time.BusinessTime;
 
 @AutoConfiguration(before = {ServletWebSecurityAutoConfiguration.class, OAuth2ResourceServerWebSecurityAutoConfiguration.class})
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
@@ -29,8 +28,8 @@ public class ResourceServerSecurityAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    public RestAuthenticationEntryPoint restAuthenticationEntryPoint(BusinessTime businessTime) {
-        return new RestAuthenticationEntryPoint(businessTime);
+    public RestAuthenticationEntryPoint restAuthenticationEntryPoint() {
+        return new RestAuthenticationEntryPoint();
     }
 
     @Bean

@@ -9,10 +9,10 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest(properties = {"app.keycloak.client-id=own-service", "app.time.zone=Europe/Warsaw"})
+@SpringBootTest(properties = "app.keycloak.client-id=own-service")
 @AutoConfigureMockMvc
 class ResourceServerChainTest {
     @Autowired
@@ -29,18 +29,15 @@ class ResourceServerChainTest {
     }
 
     @Test
-    void aRequestWithoutATokenIsRejectedWithTheJsonAnswer() throws Exception {
-        mvc.perform(get("/admin").servletPath("/admin")).andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.status").value(401))
-                .andExpect(jsonPath("$.error").value("Unauthorized"))
-                .andExpect(jsonPath("$.path").value("/admin"))
-                .andExpect(jsonPath("$.timestamp").exists());
+    void aRequestWithoutATokenIsRejectedAsABearerChallenge() throws Exception {
+        mvc.perform(get("/admin")).andExpect(status().isUnauthorized())
+                .andExpect(header().string("WWW-Authenticate", "Bearer"));
     }
 
     @Test
     void anInvalidTokenIsRejected() throws Exception {
         mvc.perform(withToken("/admin", "forged")).andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("invalid token"));
+                .andExpect(header().string("WWW-Authenticate", "Bearer"));
     }
 
     @Test

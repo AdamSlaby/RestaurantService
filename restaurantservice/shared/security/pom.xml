@@ -12,10 +12,6 @@
     <description>Keycloak resource server security shared by the services</description>
     <dependencies>
         <dependency>
-            <groupId>pl.restaurant</groupId>
-            <artifactId>time</artifactId>
-        </dependency>
-        <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
         </dependency>

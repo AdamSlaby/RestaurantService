@@ -12,17 +12,16 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.web.SecurityFilterChain;
 import pl.restaurant.security.AuthorizationRules;
 import pl.restaurant.security.autoconfigure.ResourceServerSecurityAutoConfiguration;
-import pl.restaurant.time.autoconfigure.TimeAutoConfiguration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
 class TestSecurityAutoConfigurationTest {
     private final WebApplicationContextRunner runner = new WebApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(ValidationAutoConfiguration.class, WebMvcAutoConfiguration.class, TimeAutoConfiguration.class,
+            .withConfiguration(AutoConfigurations.of(ValidationAutoConfiguration.class, WebMvcAutoConfiguration.class,
                     TestSecurityAutoConfiguration.class, ResourceServerSecurityAutoConfiguration.class,
                     ServletWebSecurityAutoConfiguration.class))
-            .withPropertyValues("app.time.zone=Europe/Warsaw", "app.keycloak.client-id=news-service")
+            .withPropertyValues("app.keycloak.client-id=news-service")
             .withUserConfiguration(ServiceRules.class);
 
     @Test
