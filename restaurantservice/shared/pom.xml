@@ -16,6 +16,8 @@
         <module>time</module>
         <module>test-database</module>
         <module>logging</module>
+        <module>security</module>
+        <module>security-test</module>
     </modules>
     <properties>
         <spring-boot.run.skip>true</spring-boot.run.skip>

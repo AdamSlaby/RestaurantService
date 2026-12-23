@@ -86,6 +86,16 @@
                 <version>${project.version}</version>
             </dependency>
             <dependency>
+                <groupId>pl.restaurant</groupId>
+                <artifactId>security</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>pl.restaurant</groupId>
+                <artifactId>security-test</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
                 <groupId>org.springdoc</groupId>
                 <artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
                 <version>${springdoc.version}</version>
