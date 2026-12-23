@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { FieldTree, FormField } from '@angular/forms/signals';
 
 import { NgbInputDatepicker } from '@ng-bootstrap/ng-bootstrap';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
 import { RestaurantShortInfo } from '../../model/restaurant/restaurant-short-info';
@@ -17,6 +18,7 @@ import { EmployeeDraft } from '../employee-info/employee-info.store';
 	templateUrl: './employee-job.component.html',
 	styleUrls: ['./employee-job.component.scss'],
 	imports: [
+		TranslatePipe,
 		FieldErrorsComponent,
 		CalendarToggleComponent,
 		FormField,

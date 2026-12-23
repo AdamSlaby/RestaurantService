@@ -13,10 +13,10 @@
 <div class="row m-0">
 	<div class="col-md-4 mb-2 mb-md-4">
 		<div class="form-group">
-			<label class="fw-bolder" for="personId">Numer pesel</label>
+			<label class="fw-bolder" for="personId">{{ 'employees.personal.pesel.label' | translate }}</label>
 			<input
 				type="text"
-				placeholder="Wpisz numer pesel pracownika"
+				[placeholder]="'employees.personal.pesel.placeholder' | translate"
 				[formField]="form.pesel"
 				class="form-control"
 				id="personId"
@@ -27,10 +27,10 @@
 	</div>
 	<div class="col-md-4 mb-2 mb-md-4">
 		<div class="form-group">
-			<label class="fw-bolder" for="firstName">Imię</label>
+			<label class="fw-bolder" for="firstName">{{ 'employees.personal.name.label' | translate }}</label>
 			<input
 				type="text"
-				placeholder="Wpisz imię pracownika"
+				[placeholder]="'employees.personal.name.placeholder' | translate"
 				[formField]="form.name"
 				class="form-control"
 				id="firstName"
@@ -41,10 +41,10 @@
 	</div>
 	<div class="col-md-4 mb-2 mb-md-4">
 		<div class="form-group">
-			<label class="fw-bolder" for="surname">Nazwisko</label>
+			<label class="fw-bolder" for="surname">{{ 'employees.personal.surname.label' | translate }}</label>
 			<input
 				type="text"
-				placeholder="Wpisz nazwisko pracownika"
+				[placeholder]="'employees.personal.surname.placeholder' | translate"
 				[formField]="form.surname"
 				class="form-control"
 				id="surname"
@@ -55,10 +55,10 @@
 	</div>
 	<div class="col-md-4 mb-2 mb-md-4">
 		<div class="form-group">
-			<label class="fw-bolder" for="phoneNr">Numer telefonu</label>
+			<label class="fw-bolder" for="phoneNr">{{ 'employees.personal.phoneNumber.label' | translate }}</label>
 			<input
 				type="text"
-				placeholder="Wpisz numer telefonu pracownika"
+				[placeholder]="'employees.personal.phoneNumber.placeholder' | translate"
 				[formField]="form.phoneNr"
 				class="form-control"
 				id="phoneNr"
@@ -69,10 +69,10 @@
 	</div>
 	<div class="col-md-4 mb-2 mb-md-4">
 		<div class="form-group">
-			<label class="fw-bolder" for="accountNr">Numer konta bankowego</label>
+			<label class="fw-bolder" for="accountNr">{{ 'employees.personal.accountNr.label' | translate }}</label>
 			<input
 				type="text"
-				placeholder="Wpisz numer konta bankowego pracownika"
+				[placeholder]="'employees.personal.accountNr.placeholder' | translate"
 				[formField]="form.accountNr"
 				class="form-control"
 				id="accountNr"
@@ -83,14 +83,14 @@
 	</div>
 </div>
 <hr />
-<h5 class="fw-light">Adres zamieszkania</h5>
+<h5 class="fw-light">{{ 'employees.personal.address' | translate }}</h5>
 <div class="row m-0">
 	<div class="col-md-4 mb-2 mb-md-4">
 		<div class="form-group">
-			<label class="fw-bolder" for="city">Miasto zamieszkania</label>
+			<label class="fw-bolder" for="city">{{ 'employees.personal.city.label' | translate }}</label>
 			<input
 				type="text"
-				placeholder="Wpisz miasto zamieszkania pracownika"
+				[placeholder]="'employees.personal.city.placeholder' | translate"
 				[formField]="form.address.city"
 				class="form-control"
 				id="city"
@@ -101,10 +101,10 @@
 	</div>
 	<div class="col-md-4 mb-2 mb-md-4">
 		<div class="form-group">
-			<label class="fw-bolder" for="street">Ulica:</label>
+			<label class="fw-bolder" for="street">{{ 'employees.personal.street.label' | translate }}</label>
 			<input
 				type="text"
-				placeholder="Podaj ulicę"
+				[placeholder]="'employees.personal.street.placeholder' | translate"
 				[formField]="form.address.street"
 				class="form-control"
 				id="street"
@@ -115,10 +115,10 @@
 	</div>
 	<div class="col-md-4 mb-2 mb-md-4">
 		<div class="form-group">
-			<label class="fw-bolder" for="houseNr">Numer domu:</label>
+			<label class="fw-bolder" for="houseNr">{{ 'employees.personal.houseNr.label' | translate }}</label>
 			<input
 				type="text"
-				placeholder="Podaj numer domu"
+				[placeholder]="'employees.personal.houseNr.placeholder' | translate"
 				[formField]="form.address.houseNr"
 				class="form-control"
 				id="houseNr"
@@ -129,10 +129,10 @@
 	</div>
 	<div class="col-md-4 mb-2 mb-md-4">
 		<div class="form-group">
-			<label class="fw-bolder" for="flatNr">Numer mieszkania:</label>
+			<label class="fw-bolder" for="flatNr">{{ 'employees.personal.flatNr.label' | translate }}</label>
 			<input
 				type="text"
-				placeholder="Podaj numer mieszkania"
+				[placeholder]="'employees.personal.flatNr.placeholder' | translate"
 				[formField]="form.address.flatNr"
 				class="form-control"
 				id="flatNr"
@@ -143,10 +143,10 @@
 	</div>
 	<div class="col-md-4 mb-2 mb-md-4">
 		<div class="form-group">
-			<label class="fw-bolder" for="postcode">Kod pocztowy:</label>
+			<label class="fw-bolder" for="postcode">{{ 'employees.personal.postcode.label' | translate }}</label>
 			<input
 				type="text"
-				placeholder="Podaj kod pocztowy"
+				[placeholder]="'employees.personal.postcode.placeholder' | translate"
 				[formField]="form.address.postcode"
 				class="form-control"
 				id="postcode"

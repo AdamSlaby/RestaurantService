@@ -4,10 +4,12 @@ import { apply, disabled, form, FormRoot, min, required } from '@angular/forms/s
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faUserCircle, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { addressSchema } from '../../forms/address-schema';
 import { personId, requiredMatching } from '../../forms/rules';
 import { serverErrors } from '../../forms/server-errors';
+import { MessageTextPipe } from '../../i18n/message-text.pipe';
 import { EmployeeInfo } from '../../model/employee/employee-info';
 import { RegexPattern } from '../../model/regex-pattern';
 import { RestaurantShortInfo } from '../../model/restaurant/restaurant-short-info';
@@ -60,7 +62,15 @@ function draftOf(employee: EmployeeInfo): EmployeeDraft {
 	selector: 'app-employee-info',
 	templateUrl: './employee-info.component.html',
 	providers: [EmployeeInfoStore],
-	imports: [FaIconComponent, FormRoot, EmployeePersonalComponent, EmployeeJobComponent, EmployeeScheduleComponent],
+	imports: [
+		MessageTextPipe,
+		TranslatePipe,
+		FaIconComponent,
+		FormRoot,
+		EmployeePersonalComponent,
+		EmployeeJobComponent,
+		EmployeeScheduleComponent,
+	],
 })
 export class EmployeeInfoComponent {
 	protected readonly store = inject(EmployeeInfoStore);
@@ -78,33 +88,33 @@ export class EmployeeInfoComponent {
 		(path) => {
 			disabled(path, { when: () => !this.store.isNew() && this.store.employee() === null });
 			requiredMatching(path.pesel, RegexPattern.PERSON_ID, {
-				required: 'Pesel jest wymagany',
-				invalid: 'Pesel musi składać się z 11 liczb',
+				required: 'employees.personal.pesel.required',
+				invalid: 'employees.personal.pesel.invalid',
 			});
-			personId(path.pesel, 'Pesel jest nieprawidłowy');
+			personId(path.pesel, 'employees.personal.pesel.checksum');
 			requiredMatching(path.name, RegexPattern.NAME, {
-				required: 'Imię jest wymagane',
-				invalid: 'Wpisane imię jest nieprawidłowe',
-				tooLong: { max: 32, message: 'Imię jest za długie. Może mieć maksymalnie 32 znaki' },
+				required: 'employees.personal.name.required',
+				invalid: 'employees.personal.name.invalid',
+				tooLong: { max: 32, message: 'employees.personal.name.tooLong' },
 			});
 			requiredMatching(path.surname, RegexPattern.SURNAME, {
-				required: 'Nazwisko jest wymagane',
-				invalid: 'Nazwisko jest nieprawidłowe',
+				required: 'employees.personal.surname.required',
+				invalid: 'employees.personal.surname.invalid',
 			});
 			requiredMatching(path.phoneNr, RegexPattern.PHONE, {
-				required: 'Numer telefonu jest wymagany',
-				invalid: 'Numer telefonu jest nieprawidłowy',
+				required: 'employees.personal.phoneNumber.required',
+				invalid: 'employees.personal.phoneNumber.invalid',
 			});
 			requiredMatching(path.accountNr, RegexPattern.ACCOUNT_NR, {
-				required: 'Numer konta bankowego jest wymagany',
-				invalid: 'Numer konta bankowego jest nieprawidłowy',
+				required: 'employees.personal.accountNr.required',
+				invalid: 'employees.personal.accountNr.invalid',
 			});
 			apply(path.address, addressSchema);
-			required(path.employmentDate, { message: 'Data zatrudnienia jest wymagana' });
-			required(path.workstationId, { message: 'Stanowisko pracy jest wymagane' });
-			required(path.salary, { message: 'Pensja jest wymagana' });
-			min(path.salary, 1, { message: 'Pensja musi być liczbą dodatnią' });
-			required(path.restaurantId, { message: 'Miejsce pracy jest wymagane' });
+			required(path.employmentDate, { message: 'employees.job.employmentDate.required' });
+			required(path.workstationId, { message: 'employees.job.workstation.required' });
+			required(path.salary, { message: 'employees.job.salary.required' });
+			min(path.salary, 1, { message: 'employees.job.salary.notPositive' });
+			required(path.restaurantId, { message: 'employees.job.restaurant.required' });
 		},
 		{
 			submission: {

@@ -8,15 +8,15 @@
 @let workstationList = workstations();
 
 <hr />
-<h5 class="fw-light">Informacje zawodowe</h5>
+<h5 class="fw-light">{{ 'employees.job.title' | translate }}</h5>
 <div class="row m-0">
 	<div class="col-md-4 mb-2 mb-md-4">
 		<div class="form-group">
-			<label class="fw-bolder" for="employmentDate">Data zatrudnienia:</label>
+			<label class="fw-bolder" for="employmentDate">{{ 'employees.job.employmentDate.label' | translate }}</label>
 			<div class="input-group">
 				<input
 					class="form-control"
-					placeholder="yyyy-mm-dd"
+					[placeholder]="'employees.job.datePlaceholder' | translate"
 					[class.is-invalid]="employmentDate.touched() && employmentDate.invalid()"
 					id="employmentDate"
 					[formField]="form.employmentDate"
@@ -27,7 +27,7 @@
 					appCalendarToggle
 					(click)="d.toggle()"
 					type="button"
-					aria-label="Wybierz datę zatrudnienia"
+					[attr.aria-label]="'employees.job.employmentDate.calendar' | translate"
 				></button>
 			</div>
 			<app-field-errors [state]="employmentDate" />
@@ -35,11 +35,11 @@
 	</div>
 	<div class="col-md-4 mb-2 mb-md-4">
 		<div class="form-group">
-			<label class="fw-bolder" for="dismissalDate">Data zwolnienia:</label>
+			<label class="fw-bolder" for="dismissalDate">{{ 'employees.job.dismissalDate.label' | translate }}</label>
 			<div class="input-group">
 				<input
 					class="form-control"
-					placeholder="yyyy-mm-dd"
+					[placeholder]="'employees.job.datePlaceholder' | translate"
 					[class.is-invalid]="dismissalDate.touched() && dismissalDate.invalid()"
 					id="dismissalDate"
 					[formField]="form.dismissalDate"
@@ -50,7 +50,7 @@
 					appCalendarToggle
 					(click)="ngd.toggle()"
 					type="button"
-					aria-label="Wybierz datę zwolnienia"
+					[attr.aria-label]="'employees.job.dismissalDate.calendar' | translate"
 				></button>
 			</div>
 			<app-field-errors [state]="dismissalDate" />
@@ -58,27 +58,31 @@
 	</div>
 	<div class="col-md-4 mb-2 mb-md-4">
 		<div class="form-group" role="radiogroup" aria-labelledby="activeLabel">
-			<span class="fw-bolder d-inline-block" id="activeLabel">Pracownik aktywny:</span>
+			<span class="fw-bolder d-inline-block" id="activeLabel">{{
+				'employees.job.active.label' | translate
+			}}</span>
 			<div class="form-check">
 				<input class="form-check-input" value="true" [formField]="form.active" type="radio" id="activeYes" />
-				<label class="form-check-label" for="activeYes"> TAK </label>
+				<label class="form-check-label" for="activeYes"> {{ 'employees.job.active.yes' | translate }} </label>
 			</div>
 			<div class="form-check">
 				<input class="form-check-input" value="false" [formField]="form.active" type="radio" id="activeNo" />
-				<label class="form-check-label" for="activeNo"> NIE </label>
+				<label class="form-check-label" for="activeNo"> {{ 'employees.job.active.no' | translate }} </label>
 			</div>
 		</div>
 	</div>
 	<div class="col-md-4 mb-2 mb-md-4">
 		<div class="form-group">
-			<label class="fw-bolder" for="employeeWorkstation">Stanowisko pracy:</label>
+			<label class="fw-bolder" for="employeeWorkstation">{{
+				'employees.job.workstation.label' | translate
+			}}</label>
 			<select
 				class="form-select"
 				id="employeeWorkstation"
 				[class.is-invalid]="workstationId.touched() && workstationId.invalid()"
 				[formField]="form.workstationId"
 			>
-				<option disabled hidden [ngValue]="null">Wybierz stanowisko pracy</option>
+				<option disabled hidden [ngValue]="null">{{ 'employees.job.workstation.choose' | translate }}</option>
 				@for (workstation of workstationList; track workstation.id) {
 					<option [ngValue]="workstation.id">
 						{{ workstation.name }}
@@ -90,10 +94,10 @@
 	</div>
 	<div class="col-md-4 mb-2 mb-md-4">
 		<div class="form-group">
-			<label class="fw-bolder" for="salary">Pensja:</label>
+			<label class="fw-bolder" for="salary">{{ 'employees.job.salary.label' | translate }}</label>
 			<input
 				type="number"
-				placeholder="Podaj pensję pracownika"
+				[placeholder]="'employees.job.salary.placeholder' | translate"
 				[formField]="form.salary"
 				class="form-control"
 				id="salary"
@@ -104,17 +108,20 @@
 	</div>
 	<div class="col-md-4 mb-2 mb-md-4">
 		<div class="form-group">
-			<label class="fw-bolder" for="restaurant">Miejsce pracy:</label>
+			<label class="fw-bolder" for="restaurant">{{ 'employees.job.restaurant.label' | translate }}</label>
 			<select
 				class="form-select"
 				id="restaurant"
 				[class.is-invalid]="restaurantId.touched() && restaurantId.invalid()"
 				[formField]="form.restaurantId"
 			>
-				<option disabled hidden [ngValue]="null">Wybierz miejsce pracy</option>
+				<option disabled hidden [ngValue]="null">{{ 'employees.job.restaurant.choose' | translate }}</option>
 				@for (restaurant of restaurantList; track restaurant.restaurantId) {
 					<option [ngValue]="restaurant.restaurantId">
-						{{ restaurant.city }}, ul {{ restaurant.street }}
+						{{
+							'employees.job.restaurant.option'
+								| translate: { city: restaurant.city, street: restaurant.street }
+						}}
 					</option>
 				}
 			</select>

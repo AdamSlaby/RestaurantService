@@ -712,5 +712,162 @@
       "addLabel": "Dodaj do menu: {{ type }}",
       "dish": "Nazwa lub id potrawy"
     }
+  },
+  "employees": {
+    "page": {
+      "filters": {
+        "employeeId": "Identyfikator pracownika",
+        "surname": "Nazwisko pracownika",
+        "status": "Status",
+        "workstation": "Stanowisko",
+        "anyStatus": "Brak",
+        "active": "Aktywny",
+        "inactive": "Nieaktywny",
+        "chooseWorkstation": "Wybierz stanowisko pracy",
+        "search": "Szukaj",
+        "reset": "Reset"
+      },
+      "showDetails": "Zobacz pełne informacje",
+      "edit": "Edytuj",
+      "dismiss": "Zwolnij",
+      "filtering": "Filtrowanie",
+      "addNew": "Dodaj nowego pracownika",
+      "listTitle": "Lista pracowników",
+      "table": {
+        "id": "ID",
+        "surname": "Nazwisko",
+        "name": "Imię",
+        "options": "Opcje",
+        "workstation": "Stanowisko"
+      },
+      "options": "Opcje",
+      "showDetailsLabel": "Zobacz pełne informacje: {{ name }} {{ surname }}",
+      "editLabel": "Edytuj: {{ name }} {{ surname }}",
+      "dismissLabel": "Zwolnij: {{ name }} {{ surname }}"
+    },
+    "info": {
+      "close": "Zamknij informacje o pracowniku",
+      "title": "Informacje na temat pracownika",
+      "personalTitle": "Informacje osobowe",
+      "submit": "Zapisz",
+      "saved": "Dane zostały zaktualizowane",
+      "hasErrors": "Formularz zawiera błędy",
+      "username": "Username: {{ username }}",
+      "password": "Password: {{ password }}"
+    },
+    "job": {
+      "active": {
+        "yes": "TAK",
+        "no": "NIE",
+        "label": "Pracownik aktywny:"
+      },
+      "restaurant": {
+        "option": "{{ city }}, ul {{ street }}",
+        "label": "Miejsce pracy:",
+        "choose": "Wybierz miejsce pracy",
+        "required": "Miejsce pracy jest wymagane"
+      },
+      "title": "Informacje zawodowe",
+      "employmentDate": {
+        "label": "Data zatrudnienia:",
+        "calendar": "Wybierz datę zatrudnienia",
+        "required": "Data zatrudnienia jest wymagana"
+      },
+      "dismissalDate": {
+        "label": "Data zwolnienia:",
+        "calendar": "Wybierz datę zwolnienia"
+      },
+      "datePlaceholder": "yyyy-mm-dd",
+      "workstation": {
+        "label": "Stanowisko pracy:",
+        "choose": "Wybierz stanowisko pracy",
+        "required": "Stanowisko pracy jest wymagane"
+      },
+      "salary": {
+        "label": "Pensja:",
+        "placeholder": "Podaj pensję pracownika",
+        "required": "Pensja jest wymagana",
+        "notPositive": "Pensja musi być liczbą dodatnią"
+      }
+    },
+    "personal": {
+      "pesel": {
+        "label": "Numer pesel",
+        "placeholder": "Wpisz numer pesel pracownika",
+        "required": "Pesel jest wymagany",
+        "invalid": "Pesel musi składać się z 11 liczb",
+        "checksum": "Pesel jest nieprawidłowy"
+      },
+      "name": {
+        "label": "Imię",
+        "placeholder": "Wpisz imię pracownika",
+        "required": "Imię jest wymagane",
+        "invalid": "Wpisane imię jest nieprawidłowe",
+        "tooLong": "Imię jest za długie. Może mieć maksymalnie 32 znaki"
+      },
+      "surname": {
+        "label": "Nazwisko",
+        "placeholder": "Wpisz nazwisko pracownika",
+        "required": "Nazwisko jest wymagane",
+        "invalid": "Nazwisko jest nieprawidłowe"
+      },
+      "phoneNumber": {
+        "label": "Numer telefonu",
+        "placeholder": "Wpisz numer telefonu pracownika",
+        "required": "Numer telefonu jest wymagany",
+        "invalid": "Numer telefonu jest nieprawidłowy"
+      },
+      "accountNr": {
+        "label": "Numer konta bankowego",
+        "placeholder": "Wpisz numer konta bankowego pracownika",
+        "required": "Numer konta bankowego jest wymagany",
+        "invalid": "Numer konta bankowego jest nieprawidłowy"
+      },
+      "address": "Adres zamieszkania",
+      "city": {
+        "label": "Miasto zamieszkania",
+        "placeholder": "Wpisz miasto zamieszkania pracownika"
+      },
+      "street": {
+        "label": "Ulica:",
+        "placeholder": "Podaj ulicę"
+      },
+      "houseNr": {
+        "label": "Numer domu:",
+        "placeholder": "Podaj numer domu"
+      },
+      "flatNr": {
+        "label": "Numer mieszkania:",
+        "placeholder": "Podaj numer mieszkania"
+      },
+      "postcode": {
+        "label": "Kod pocztowy:",
+        "placeholder": "Podaj kod pocztowy"
+      }
+    },
+    "schedule": {
+      "title": "Harmonogram",
+      "dialog": {
+        "title": "Dodaj/Zmień godziny pracy",
+        "close": "Zamknij",
+        "startDate": {
+          "label": "Data rozpoczęcia",
+          "placeholder": "yyyy-mm-dd",
+          "calendar": "Wybierz datę rozpoczęcia",
+          "required": "Data rozpoczęcia pracy jest wymagana",
+          "notPast": "Data rozpoczęcia pracy nie może być z przeszłości."
+        },
+        "startTime": {
+          "label": "Godzina rozpoczęcia pracy",
+          "required": "Godzina rozpoczęcia pracy jest wymagana"
+        },
+        "endTime": {
+          "label": "Godzina zakończenia pracy",
+          "required": "Godzina zakończenia pracy jest wymagana"
+        },
+        "submit": "Dodaj",
+        "hasErrors": "Formularz zawiera błędy"
+      }
+    }
   }
 }

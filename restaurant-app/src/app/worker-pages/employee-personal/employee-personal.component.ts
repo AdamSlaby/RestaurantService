@@ -1,6 +1,8 @@
 import { Component, input } from '@angular/core';
 import { FieldTree, FormField } from '@angular/forms/signals';
 
+import { TranslatePipe } from '@ngx-translate/core';
+
 import { FieldErrorsComponent } from '../../shared/field-errors/field-errors.component';
 import { EmployeeDraft } from '../employee-info/employee-info.store';
 
@@ -9,7 +11,7 @@ import { EmployeeDraft } from '../employee-info/employee-info.store';
 	selector: 'app-employee-personal',
 	templateUrl: './employee-personal.component.html',
 	styleUrls: ['./employee-personal.component.scss'],
-	imports: [FieldErrorsComponent, FormField],
+	imports: [TranslatePipe, FieldErrorsComponent, FormField],
 })
 export class EmployeePersonalComponent {
 	public readonly employee = input.required<FieldTree<EmployeeDraft>>();

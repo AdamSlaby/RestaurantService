@@ -1,14 +1,19 @@
 @let scheduleSaveError = store.saveError();
 <hr />
-<h5 class="fw-light">Harmonogram</h5>
+<h5 class="fw-light">{{ 'employees.schedule.title' | translate }}</h5>
 <div class="row m-0">
 	<full-calendar [options]="calendarOptions()" />
 </div>
 
 <ng-template #eventForm let-modal>
 	<div class="modal-header">
-		<h4 class="modal-title">Dodaj/Zmień godziny pracy</h4>
-		<button type="button" class="btn-close" aria-label="Zamknij" (click)="modal.dismiss()"></button>
+		<h4 class="modal-title">{{ 'employees.schedule.dialog.title' | translate }}</h4>
+		<button
+			type="button"
+			class="btn-close"
+			[attr.aria-label]="'employees.schedule.dialog.close' | translate"
+			(click)="modal.dismiss()"
+		></button>
 	</div>
 	<div class="modal-body">
 		@let startShiftDate = scheduleForm.startShiftDate();
@@ -16,11 +21,11 @@
 		@let endShiftTime = scheduleForm.endShiftTime();
 		<form [formRoot]="scheduleForm">
 			<div class="form-group mb-3">
-				<label for="startShift">Data rozpoczęcia</label>
+				<label for="startShift">{{ 'employees.schedule.dialog.startDate.label' | translate }}</label>
 				<div class="input-group">
 					<input
 						class="form-control"
-						placeholder="yyyy-mm-dd"
+						[placeholder]="'employees.schedule.dialog.startDate.placeholder' | translate"
 						[class.is-invalid]="startShiftDate.touched() && startShiftDate.invalid()"
 						id="startShift"
 						[formField]="scheduleForm.startShiftDate"
@@ -32,14 +37,16 @@
 						appCalendarToggle
 						(click)="d.toggle()"
 						type="button"
-						aria-label="Wybierz datę rozpoczęcia"
+						[attr.aria-label]="'employees.schedule.dialog.startDate.calendar' | translate"
 					></button>
 				</div>
 				<app-field-errors [state]="startShiftDate" />
 			</div>
 
 			<div class="form-group mb-3">
-				<span class="d-inline-block" id="startHourLabel">Godzina rozpoczęcia pracy</span>
+				<span class="d-inline-block" id="startHourLabel">{{
+					'employees.schedule.dialog.startTime.label' | translate
+				}}</span>
 				<div
 					id="startHour"
 					role="group"
@@ -52,7 +59,9 @@
 			</div>
 
 			<div class="form-group mb-3">
-				<span class="d-inline-block" id="endHourLabel">Godzina zakończenia pracy</span>
+				<span class="d-inline-block" id="endHourLabel">{{
+					'employees.schedule.dialog.endTime.label' | translate
+				}}</span>
 				<div
 					id="endHour"
 					role="group"
@@ -67,16 +76,18 @@
 			<div class="form-group">
 				<div class="d-grid gap-2">
 					<button type="submit" class="btn btn-outline-grey" [disabled]="scheduleForm().submitting()">
-						Dodaj
+						{{ 'employees.schedule.dialog.submit' | translate }}
 					</button>
 				</div>
 			</div>
 			@for (error of scheduleForm().errors(); track error.message) {
-				<div class="invalid-feedback d-block text-center">{{ error.message }}</div>
+				<div class="invalid-feedback d-block text-center">{{ error | messageText }}</div>
 			}
 			@if (scheduleForm().touched() && scheduleForm().invalid()) {
 				<div class="invalid-feedback d-block">
-					<div class="d-flex justify-content-center align-items-center">Formularz zawiera błędy</div>
+					<div class="d-flex justify-content-center align-items-center">
+						{{ 'employees.schedule.dialog.hasErrors' | translate }}
+					</div>
 				</div>
 			}
 			@if (scheduleSaveError) {

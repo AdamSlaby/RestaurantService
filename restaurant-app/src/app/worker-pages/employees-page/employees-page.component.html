@@ -7,13 +7,13 @@
 <div id="employeesContent" class="row m-0 py-3 px-2">
 	<div class="col-xl-6 pb-3">
 		<div class="bg-white p-2 rounded-3">
-			<h4 class="text-center mb-4">Filtrowanie</h4>
+			<h4 class="text-center mb-4">{{ 'employees.page.filtering' | translate }}</h4>
 			<div class="form-group mb-3">
 				<input
 					type="text"
 					class="form-control"
 					[formField]="filters.employeeId"
-					placeholder="Identyfikator pracownika"
+					[placeholder]="'employees.page.filters.employeeId' | translate"
 				/>
 			</div>
 			<div class="form-group mb-3">
@@ -21,14 +21,18 @@
 					type="text"
 					class="form-control"
 					[formField]="filters.surname"
-					placeholder="Nazwisko pracownika"
+					[placeholder]="'employees.page.filters.surname' | translate"
 				/>
 			</div>
 			<div class="form-group mb-3">
-				<select class="form-select" aria-label="Status" [formField]="filters.active">
-					<option [ngValue]="null">Brak</option>
-					<option [ngValue]="true">Aktywny</option>
-					<option [ngValue]="false">Nieaktywny</option>
+				<select
+					class="form-select"
+					[attr.aria-label]="'employees.page.filters.status' | translate"
+					[formField]="filters.active"
+				>
+					<option [ngValue]="null">{{ 'employees.page.filters.anyStatus' | translate }}</option>
+					<option [ngValue]="true">{{ 'employees.page.filters.active' | translate }}</option>
+					<option [ngValue]="false">{{ 'employees.page.filters.inactive' | translate }}</option>
 				</select>
 			</div>
 			<div class="mb-3">
@@ -36,9 +40,11 @@
 					class="form-select"
 					id="workstation"
 					[formField]="filters.workstationId"
-					aria-label="Stanowisko"
+					[attr.aria-label]="'employees.page.filters.workstation' | translate"
 				>
-					<option disabled hidden [ngValue]="null">Wybierz stanowisko pracy</option>
+					<option disabled hidden [ngValue]="null">
+						{{ 'employees.page.filters.chooseWorkstation' | translate }}
+					</option>
 					@for (workstation of workstations; track workstation.id) {
 						<option [ngValue]="workstation.id">
 							{{ workstation.name }}
@@ -47,17 +53,21 @@
 				</select>
 			</div>
 			<div class="d-grid">
-				<button class="btn btn-outline-grey mb-2" type="button" (click)="filterEmployees()">Szukaj</button>
-				<button (click)="resetFilters()" class="btn btn-outline-grey">Reset</button>
+				<button class="btn btn-outline-grey mb-2" type="button" (click)="filterEmployees()">
+					{{ 'employees.page.filters.search' | translate }}
+				</button>
+				<button (click)="resetFilters()" class="btn btn-outline-grey">
+					{{ 'employees.page.filters.reset' | translate }}
+				</button>
 			</div>
 		</div>
 
 		<div class="bg-white p-2 mt-3 rounded-3">
-			<h4 class="text-center mb-4">Opcje</h4>
+			<h4 class="text-center mb-4">{{ 'employees.page.options' | translate }}</h4>
 			<div class="d-grid">
 				<button class="btn btn-outline-grey" (click)="addNewEmployee()">
 					<fa-icon class="me-2" [icon]="faUserPlus" />
-					<span>Dodaj nowego pracownika</span>
+					<span>{{ 'employees.page.addNew' | translate }}</span>
 				</button>
 			</div>
 		</div>
@@ -65,16 +75,22 @@
 
 	<div class="col-xl-6 pb-3">
 		<div class="bg-white p-2 rounded-3">
-			<h4 class="text-center">Lista pracowników</h4>
+			<h4 class="text-center">{{ 'employees.page.listTitle' | translate }}</h4>
 			<div>
 				<table class="table table-striped table-hover text-center overflow-auto">
 					<thead>
 						<tr>
-							<th scope="col">ID</th>
-							<th scope="col" appSortable="surname" (sort)="onSort($event)">Nazwisko</th>
-							<th scope="col" appSortable="name" (sort)="onSort($event)">Imię</th>
-							<th scope="col" appSortable="workstation" (sort)="onSort($event)">Stanowisko</th>
-							<th scope="col">Opcje</th>
+							<th scope="col">{{ 'employees.page.table.id' | translate }}</th>
+							<th scope="col" appSortable="surname" (sort)="onSort($event)">
+								{{ 'employees.page.table.surname' | translate }}
+							</th>
+							<th scope="col" appSortable="name" (sort)="onSort($event)">
+								{{ 'employees.page.table.name' | translate }}
+							</th>
+							<th scope="col" appSortable="workstation" (sort)="onSort($event)">
+								{{ 'employees.page.table.workstation' | translate }}
+							</th>
+							<th scope="col">{{ 'employees.page.table.options' | translate }}</th>
 						</tr>
 					</thead>
 					@if (list) {
@@ -92,9 +108,10 @@
 											type="button"
 											class="icon-button icon-button-row me-2 text-info"
 											placement="top"
-											ngbTooltip="Zobacz pełne informacje"
+											[ngbTooltip]="'employees.page.showDetails' | translate"
 											[attr.aria-label]="
-												'Zobacz pełne informacje: ' + employee.name + ' ' + employee.surname
+												'employees.page.showDetailsLabel'
+													| translate: { name: employee.name, surname: employee.surname }
 											"
 											(click)="editEmployee(employee.id)"
 										>
@@ -104,8 +121,11 @@
 											type="button"
 											class="icon-button icon-button-row me-2 text-warning"
 											placement="top"
-											ngbTooltip="Edytuj"
-											[attr.aria-label]="'Edytuj: ' + employee.name + ' ' + employee.surname"
+											[ngbTooltip]="'employees.page.edit' | translate"
+											[attr.aria-label]="
+												'employees.page.editLabel'
+													| translate: { name: employee.name, surname: employee.surname }
+											"
 											(click)="editEmployee(employee.id)"
 										>
 											<fa-icon [icon]="faPenToSquare" />
@@ -114,8 +134,11 @@
 											type="button"
 											class="icon-button icon-button-row text-danger"
 											placement="top"
-											ngbTooltip="Zwolnij"
-											[attr.aria-label]="'Zwolnij: ' + employee.name + ' ' + employee.surname"
+											[ngbTooltip]="'employees.page.dismiss' | translate"
+											[attr.aria-label]="
+												'employees.page.dismissLabel'
+													| translate: { name: employee.name, surname: employee.surname }
+											"
 											(click)="openDismissModal(employee.id, dismissEmployeeForm)"
 										>
 											<fa-icon [icon]="faXmark" />

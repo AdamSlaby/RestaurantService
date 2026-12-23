@@ -8,13 +8,13 @@
 		<div class="d-flex justify-content-between align-items-center">
 			<div></div>
 			<div>
-				<h4 class="text-center pt-2">Informacje na temat pracownika</h4>
+				<h4 class="text-center pt-2">{{ 'employees.info.title' | translate }}</h4>
 			</div>
 			<div>
 				<button
 					type="button"
 					class="icon-button fs-xl"
-					aria-label="Zamknij informacje o pracowniku"
+					[attr.aria-label]="'employees.info.close' | translate"
 					(click)="closeComponent()"
 				>
 					<fa-icon [icon]="faXmark" />
@@ -28,7 +28,7 @@
 				</div>
 			</div>
 			<div class="col-xl-9 mt-4">
-				<h5 class="fw-light">Informacje osobowe</h5>
+				<h5 class="fw-light">{{ 'employees.info.personalTitle' | translate }}</h5>
 				<form [formRoot]="employeeForm">
 					<app-employee-personal [employee]="employeeForm" />
 					<app-employee-job
@@ -43,30 +43,31 @@
 									class="btn btn-outline-grey"
 									[disabled]="employeeForm().submitting()"
 								>
-									Zapisz
+									{{ 'employees.info.submit' | translate }}
 								</button>
 							</div>
 						</div>
 
 						@if (saved) {
 							<div class="d-block alert-success mt-2">
-								<div class="d-grid text-center fs-xl">Dane zostały zaktualizowane</div>
+								<div class="d-grid text-center fs-xl">{{ 'employees.info.saved' | translate }}</div>
 								@if (credentials && credentials.username) {
 									<div class="d-grid text-center fs-xl">
-										Username: {{ credentials.username }} <br />
-										Password: {{ credentials.password }}
+										{{ 'employees.info.username' | translate: { username: credentials.username } }}
+										<br />
+										{{ 'employees.info.password' | translate: { password: credentials.password } }}
 									</div>
 								}
 							</div>
 						}
 
 						@for (error of employeeForm().errors(); track error.message) {
-							<div class="invalid-feedback d-block text-center">{{ error.message }}</div>
+							<div class="invalid-feedback d-block text-center">{{ error | messageText }}</div>
 						}
 						@if (employeeForm().touched() && employeeForm().invalid()) {
 							<div class="invalid-feedback d-block">
 								<div class="d-flex justify-content-center align-items-center">
-									Formularz zawiera błędy
+									{{ 'employees.info.hasErrors' | translate }}
 								</div>
 							</div>
 						}

@@ -5,6 +5,7 @@ import { form, FormField } from '@angular/forms/signals';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faEye, faPenToSquare, faUserPlus, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { NgbActiveModal, NgbModal, NgbPagination, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
 import { withoutEmpty } from '../../forms/filters';
@@ -32,6 +33,7 @@ const NO_FILTERS: EmployeeFilterDraft = { employeeId: '', surname: '', workstati
 	templateUrl: './employees-page.component.html',
 	providers: [EmployeesPageStore],
 	imports: [
+		TranslatePipe,
 		ConfirmDialogComponent,
 		FormField,
 		FormsModule,

@@ -14,9 +14,11 @@ import {
 	NgbTimepicker,
 	NgbModalRef,
 } from '@ng-bootstrap/ng-bootstrap';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { notBeforeToday } from '../../forms/rules';
 import { serverErrors } from '../../forms/server-errors';
+import { MessageTextPipe } from '../../i18n/message-text.pipe';
 import { Schedule } from '../../model/schedule/schedule';
 import { ScheduleInfo } from '../../model/schedule/schedule-info';
 import { ScheduleUpdate } from '../../model/schedule/schedule-update';
@@ -41,6 +43,8 @@ const NO_SHIFT: ShiftDraft = { startShiftDate: null, startShiftTime: null, endSh
 	styleUrls: ['./employee-schedule.component.scss'],
 	providers: [EmployeeScheduleStore],
 	imports: [
+		MessageTextPipe,
+		TranslatePipe,
 		FieldErrorsComponent,
 		CalendarToggleComponent,
 		FormRoot,
@@ -125,10 +129,10 @@ export class EmployeeScheduleComponent {
 	protected readonly scheduleForm = form(
 		this.shift,
 		(path) => {
-			required(path.startShiftDate, { message: 'Data rozpoczęcia pracy jest wymagana' });
-			notBeforeToday(path.startShiftDate, this.calendar, 'Data rozpoczęcia pracy nie może być z przeszłości.');
-			required(path.startShiftTime, { message: 'Godzina rozpoczęcia pracy jest wymagana' });
-			required(path.endShiftTime, { message: 'Godzina zakończenia pracy jest wymagana' });
+			required(path.startShiftDate, { message: 'employees.schedule.dialog.startDate.required' });
+			notBeforeToday(path.startShiftDate, this.calendar, 'employees.schedule.dialog.startDate.notPast');
+			required(path.startShiftTime, { message: 'employees.schedule.dialog.startTime.required' });
+			required(path.endShiftTime, { message: 'employees.schedule.dialog.endTime.required' });
 		},
 		{
 			submission: {
