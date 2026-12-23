@@ -5,6 +5,7 @@ allowBuilds:
   '@parcel/watcher': false
   lefthook: false
 minimumReleaseAge: 10080
+saveExact: true
 strictPeerDependencies: true
 peerDependencyRules:
   allowedVersions:
