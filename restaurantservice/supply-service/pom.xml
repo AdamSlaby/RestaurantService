@@ -31,13 +31,8 @@
         </dependency>
 
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-security</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
+            <groupId>pl.restaurant</groupId>
+            <artifactId>security</artifactId>
         </dependency>
 
         <dependency>
@@ -91,8 +86,8 @@
         </dependency>
 
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-security-test</artifactId>
+            <groupId>pl.restaurant</groupId>
+            <artifactId>security-test</artifactId>
             <scope>test</scope>
         </dependency>
 
