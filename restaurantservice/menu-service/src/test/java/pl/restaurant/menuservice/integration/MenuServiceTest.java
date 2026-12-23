@@ -17,7 +17,6 @@ import pl.restaurant.menuservice.business.exception.meal.MealAlreadyAddedToMenuE
 import pl.restaurant.menuservice.business.exception.meal.MealNotFoundException;
 import pl.restaurant.menuservice.business.exception.menu.MenuNotFoundException;
 import pl.restaurant.menuservice.business.service.MenuService;
-import pl.restaurant.menuservice.business.service.MenuServiceImpl;
 import pl.restaurant.menuservice.data.entity.MealEntity;
 import pl.restaurant.menuservice.data.entity.MenuEntity;
 import pl.restaurant.menuservice.data.entity.TypeEntity;
@@ -27,7 +26,10 @@ import pl.restaurant.menuservice.data.repository.TypeRepo;
 import pl.restaurant.testdatabase.PostgresTest;
 
 import java.math.BigDecimal;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;

@@ -9,7 +9,6 @@ import pl.restaurant.newsservice.api.response.NewsShortInfo;
 import pl.restaurant.newsservice.data.entity.NewsEntity;
 
 import java.time.LocalDate;
-import java.util.Date;
 import java.util.Optional;
 
 public interface NewsRepo extends JpaRepository<NewsEntity, Long> {

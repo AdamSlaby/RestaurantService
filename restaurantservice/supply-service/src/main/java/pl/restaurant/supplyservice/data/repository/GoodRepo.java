@@ -5,7 +5,6 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import pl.restaurant.supplyservice.data.entity.GoodEntity;
-import pl.restaurant.supplyservice.data.entity.InvoiceEntity;
 
 public interface GoodRepo extends JpaRepository<GoodEntity, Long> {
     @Modifying

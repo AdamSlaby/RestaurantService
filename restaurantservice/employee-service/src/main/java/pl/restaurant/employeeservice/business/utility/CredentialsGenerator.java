@@ -7,8 +7,6 @@ import org.passay.EnglishCharacterData;
 import org.passay.PasswordGenerator;
 import org.passay.PolishCharacterData;
 
-import jakarta.validation.constraints.NotNull;
-
 import static org.passay.DigestDictionaryRule.ERROR_CODE;
 
 @UtilityClass

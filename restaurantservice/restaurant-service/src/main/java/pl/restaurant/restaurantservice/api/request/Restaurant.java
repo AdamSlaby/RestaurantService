@@ -1,7 +1,6 @@
 package pl.restaurant.restaurantservice.api.request;
 
 import lombok.*;
-import org.springframework.validation.annotation.Validated;
 import pl.restaurant.restaurantservice.api.response.Table;
 
 import jakarta.validation.Valid;

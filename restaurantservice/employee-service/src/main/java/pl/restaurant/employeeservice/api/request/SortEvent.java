@@ -1,7 +1,6 @@
 package pl.restaurant.employeeservice.api.request;
 
 import lombok.*;
-import pl.restaurant.employeeservice.api.request.SortDirection;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

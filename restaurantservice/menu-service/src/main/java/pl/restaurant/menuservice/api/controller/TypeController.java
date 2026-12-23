@@ -6,7 +6,6 @@ import org.springframework.web.bind.annotation.*;
 import pl.restaurant.menuservice.api.response.Type;
 import pl.restaurant.menuservice.business.service.TypeService;
 
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 

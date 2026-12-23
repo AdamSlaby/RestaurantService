@@ -8,7 +8,6 @@ import pl.restaurant.menuservice.data.entity.MenuEntity;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @UtilityClass
 public class MenuMapper {

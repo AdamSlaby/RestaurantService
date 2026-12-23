@@ -1,6 +1,5 @@
 package pl.restaurant.newsservice.api.request;
 
-import tools.jackson.databind.annotation.JsonDeserialize;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

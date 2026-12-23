@@ -1,6 +1,5 @@
 package pl.restaurant.restaurantservice.api.request;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.*;
 import pl.restaurant.logging.Sensitive;
 

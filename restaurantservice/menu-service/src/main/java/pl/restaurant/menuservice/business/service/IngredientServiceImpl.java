@@ -6,7 +6,6 @@ import org.springframework.validation.annotation.Validated;
 import pl.restaurant.menuservice.api.mapper.MealIngredientMapper;
 import pl.restaurant.menuservice.api.request.Ingredient;
 import pl.restaurant.menuservice.api.response.IngredientInfo;
-import pl.restaurant.menuservice.business.exception.ingredient.IngredientAlreadyExistsException;
 import pl.restaurant.menuservice.business.exception.ingredient.IngredientNotFoundException;
 import pl.restaurant.menuservice.data.entity.IngredientEntity;
 import pl.restaurant.menuservice.data.entity.MealEntity;

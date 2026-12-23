@@ -11,7 +11,6 @@ import pl.restaurant.orderservice.data.entity.OrderMealId;
 
 import java.time.Instant;
 import java.util.List;
-import java.util.Map;
 
 public interface OnlineOrderMealRepo extends JpaRepository<OnlineOrderMealEntity, OrderMealId> {
     @Modifying
