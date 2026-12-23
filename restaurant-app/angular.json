@@ -28,7 +28,25 @@
             "polyfills": ["@angular/localize/init"],
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
-            "assets": ["src/favicon.ico", "src/assets"],
+            "assets": [
+              "src/favicon.ico",
+              "src/assets",
+              {
+                "glob": "LICENSE",
+                "input": "node_modules/@fontsource/kaushan-script",
+                "output": "licenses/fonts/kaushan-script"
+              },
+              {
+                "glob": "LICENSE",
+                "input": "node_modules/@fontsource/lato",
+                "output": "licenses/fonts/lato"
+              },
+              {
+                "glob": "LICENSE",
+                "input": "node_modules/@fontsource/permanent-marker",
+                "output": "licenses/fonts/permanent-marker"
+              }
+            ],
             "styles": ["src/styles.scss"],
             "scripts": [],
             "browser": "src/main.ts",
