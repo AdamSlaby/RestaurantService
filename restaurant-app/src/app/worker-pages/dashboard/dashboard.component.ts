@@ -12,6 +12,7 @@ import {
 	faHourglassStart,
 } from '@fortawesome/free-solid-svg-icons';
 import { NgbModal, NgbTooltip, NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { TranslatePipe } from '@ngx-translate/core';
 import { LineChartModule } from '@swimlane/ngx-charts';
 
 import { ORDER_TYPE_LABELS } from '../../model/order-type';
@@ -25,7 +26,15 @@ import { DashboardStore } from './dashboard.store';
 	templateUrl: './dashboard.component.html',
 	styleUrls: ['./dashboard.component.scss'],
 	providers: [DashboardStore],
-	imports: [ConfirmDialogComponent, FaIconComponent, NgbTooltip, LineChartModule, CurrencyPipe, ZonedTimePipe],
+	imports: [
+		TranslatePipe,
+		ConfirmDialogComponent,
+		FaIconComponent,
+		NgbTooltip,
+		LineChartModule,
+		CurrencyPipe,
+		ZonedTimePipe,
+	],
 })
 export class DashboardComponent implements AfterViewInit, OnDestroy {
 	protected readonly store = inject(DashboardStore);

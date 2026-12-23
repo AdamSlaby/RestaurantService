@@ -11,7 +11,7 @@
 		<div class="bg-white p-2 rounded-3">
 			<div>
 				<fa-icon class="me-2" [icon]="faClock" />
-				<span>Stan na godzinę {{ lastUpdateTime | zonedTime: 'time' }}</span>
+				<span>{{ 'dashboard.page.updatedAt' | translate: { time: lastUpdateTime | zonedTime: 'time' } }}</span>
 			</div>
 			<hr class="my-2" />
 			<div class="d-flex justify-content-between align-items-start">
@@ -20,7 +20,7 @@
 				</div>
 				<div>
 					<div class="d-block">
-						<span class="d-flex fw-light">Dzisiejszy dochód</span>
+						<span class="d-flex fw-light">{{ 'dashboard.page.income.title' | translate }}</span>
 						<span class="d-flex fs-5 fw-bold justify-content-center">
 							{{ income | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}
 						</span>
@@ -32,11 +32,11 @@
 				<button
 					type="button"
 					class="icon-button"
-					aria-label="Zaktualizuj: Dzisiejszy dochód"
+					[attr.aria-label]="'dashboard.page.income.refresh' | translate"
 					(click)="store.refresh('income')"
 				>
 					<fa-icon class="me-2" [icon]="faArrowsRotate" />
-					<span>Zaktualizuj</span>
+					<span>{{ 'dashboard.page.refresh' | translate }}</span>
 				</button>
 			</div>
 		</div>
@@ -46,7 +46,7 @@
 		<div class="bg-white p-2 rounded-3">
 			<div>
 				<fa-icon class="me-2" [icon]="faClock" />
-				<span>Stan na godzinę {{ lastUpdateTime | zonedTime: 'time' }}</span>
+				<span>{{ 'dashboard.page.updatedAt' | translate: { time: lastUpdateTime | zonedTime: 'time' } }}</span>
 			</div>
 			<hr class="my-2" />
 			<div class="d-flex justify-content-between align-items-start">
@@ -55,7 +55,7 @@
 				</div>
 				<div>
 					<div class="d-block">
-						<span class="d-flex fw-light">Obsłużone zamówienia</span>
+						<span class="d-flex fw-light">{{ 'dashboard.page.servedOrders.title' | translate }}</span>
 						<span class="d-flex fs-5 fw-bold justify-content-center">
 							{{ ordersAmount }}
 						</span>
@@ -67,11 +67,11 @@
 				<button
 					type="button"
 					class="icon-button"
-					aria-label="Zaktualizuj: Obsłużone zamówienia"
+					[attr.aria-label]="'dashboard.page.servedOrders.refresh' | translate"
 					(click)="store.refresh('ordersAmount')"
 				>
 					<fa-icon class="me-2" [icon]="faArrowsRotate" />
-					<span>Zaktualizuj</span>
+					<span>{{ 'dashboard.page.refresh' | translate }}</span>
 				</button>
 			</div>
 		</div>
@@ -81,7 +81,7 @@
 		<div class="bg-white p-2 rounded-3">
 			<div>
 				<fa-icon class="me-2" [icon]="faClock" />
-				<span>Stan na godzinę {{ lastUpdateTime | zonedTime: 'time' }}</span>
+				<span>{{ 'dashboard.page.updatedAt' | translate: { time: lastUpdateTime | zonedTime: 'time' } }}</span>
 			</div>
 			<hr class="my-2" />
 			<div class="d-flex justify-content-between align-items-start">
@@ -90,7 +90,7 @@
 				</div>
 				<div>
 					<div class="d-block">
-						<span class="d-flex fw-light">Wydane potrawy</span>
+						<span class="d-flex fw-light">{{ 'dashboard.page.servedDishes.title' | translate }}</span>
 						<span class="d-flex fs-5 fw-bold justify-content-center">
 							{{ mealsAmount }}
 						</span>
@@ -102,11 +102,11 @@
 				<button
 					type="button"
 					class="icon-button"
-					aria-label="Zaktualizuj: Wydane potrawy"
+					[attr.aria-label]="'dashboard.page.servedDishes.refresh' | translate"
 					(click)="store.refresh('mealsAmount')"
 				>
 					<fa-icon class="me-2" [icon]="faArrowsRotate" />
-					<span>Zaktualizuj</span>
+					<span>{{ 'dashboard.page.refresh' | translate }}</span>
 				</button>
 			</div>
 		</div>
@@ -116,7 +116,7 @@
 		<div class="bg-white p-2 rounded-3">
 			<div>
 				<fa-icon class="me-2" [icon]="faClock" />
-				<span>Stan na godzinę {{ lastUpdateTime | zonedTime: 'time' }}</span>
+				<span>{{ 'dashboard.page.updatedAt' | translate: { time: lastUpdateTime | zonedTime: 'time' } }}</span>
 			</div>
 			<hr class="my-2" />
 			<div class="d-flex justify-content-between align-items-start">
@@ -125,7 +125,7 @@
 				</div>
 				<div>
 					<div class="d-block">
-						<span class="d-flex fw-light">Aktywne zamówienia</span>
+						<span class="d-flex fw-light">{{ 'dashboard.page.activeOrders.title' | translate }}</span>
 						<span class="d-flex fs-5 fw-bold justify-content-center">
 							{{ activeOrdersAmount }}
 						</span>
@@ -137,11 +137,11 @@
 				<button
 					type="button"
 					class="icon-button"
-					aria-label="Zaktualizuj: Aktywne zamówienia"
+					[attr.aria-label]="'dashboard.page.activeOrders.refresh' | translate"
 					(click)="store.refresh('activeOrdersAmount')"
 				>
 					<fa-icon class="me-2" [icon]="faArrowsRotate" />
-					<span>Zaktualizuj</span>
+					<span>{{ 'dashboard.page.refresh' | translate }}</span>
 				</button>
 			</div>
 		</div>
@@ -150,18 +150,18 @@
 	<div class="col-xl-6 pb-3">
 		<div class="bg-white p-2 rounded-3">
 			<div class="text-center">
-				<h5>Aktywne zamówienia</h5>
+				<h5>{{ 'dashboard.page.activeOrders.title' | translate }}</h5>
 			</div>
 			<div>
 				<table class="table table-striped table-hover text-center">
 					<thead>
 						<tr>
-							<th scope="col">ID</th>
-							<th scope="col">Danie</th>
-							<th scope="col">Ilość</th>
-							<th scope="col">Typ zamówienia</th>
-							<th scope="col">Godzina zamówienia</th>
-							<th scope="col">Opcje</th>
+							<th scope="col">{{ 'dashboard.page.table.id' | translate }}</th>
+							<th scope="col">{{ 'dashboard.page.table.dish' | translate }}</th>
+							<th scope="col">{{ 'dashboard.page.table.amount' | translate }}</th>
+							<th scope="col">{{ 'dashboard.page.table.orderType' | translate }}</th>
+							<th scope="col">{{ 'dashboard.page.table.orderTime' | translate }}</th>
+							<th scope="col">{{ 'dashboard.page.table.options' | translate }}</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -191,8 +191,10 @@
 												type="button"
 												class="icon-button icon-button-row"
 												placement="top"
-												ngbTooltip="Zrealizuj"
-												[attr.aria-label]="'Zrealizuj zamówienie ' + dish.id"
+												[ngbTooltip]="'dashboard.page.complete' | translate"
+												[attr.aria-label]="
+													'dashboard.page.completeLabel' | translate: { id: dish.id }
+												"
 												(click)="open(content, dish)"
 											>
 												<fa-icon class="text-success" [icon]="faCheck" />

@@ -350,5 +350,37 @@
       "restaurantOption": "{{ city }}, ul. {{ street }}",
       "allRestaurants": "Wszystkie"
     }
+  },
+  "dashboard": {
+    "page": {
+      "income": {
+        "title": "Dzisiejszy dochód",
+        "refresh": "Zaktualizuj: Dzisiejszy dochód"
+      },
+      "servedOrders": {
+        "title": "Obsłużone zamówienia",
+        "refresh": "Zaktualizuj: Obsłużone zamówienia"
+      },
+      "servedDishes": {
+        "title": "Wydane potrawy",
+        "refresh": "Zaktualizuj: Wydane potrawy"
+      },
+      "activeOrders": {
+        "title": "Aktywne zamówienia",
+        "refresh": "Zaktualizuj: Aktywne zamówienia"
+      },
+      "table": {
+        "id": "ID",
+        "dish": "Danie",
+        "amount": "Ilość",
+        "orderType": "Typ zamówienia",
+        "orderTime": "Godzina zamówienia",
+        "options": "Opcje"
+      },
+      "refresh": "Zaktualizuj",
+      "complete": "Zrealizuj",
+      "updatedAt": "Stan na godzinę {{ time }}",
+      "completeLabel": "Zrealizuj zamówienie {{ id }}"
+    }
   }
 }
