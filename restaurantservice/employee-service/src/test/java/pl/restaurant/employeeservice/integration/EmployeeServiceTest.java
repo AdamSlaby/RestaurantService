@@ -12,7 +12,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
-import org.springframework.web.client.RestTemplate;
 import pl.restaurant.employeeservice.api.mapper.AddressMapper;
 import pl.restaurant.employeeservice.api.mapper.EmployeeMapper;
 import pl.restaurant.employeeservice.api.request.Address;
@@ -47,7 +46,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
-@SuppressWarnings("removal")
 @SpringBootTest
 @ActiveProfiles("test")
 public class EmployeeServiceTest extends PostgresTest {
@@ -77,9 +75,6 @@ public class EmployeeServiceTest extends PostgresTest {
 
     @MockitoBean
     private RestaurantServiceClient client;
-
-    @MockitoBean
-    private RestTemplate restTemplate;
 
     @AfterEach
     public void clear() {

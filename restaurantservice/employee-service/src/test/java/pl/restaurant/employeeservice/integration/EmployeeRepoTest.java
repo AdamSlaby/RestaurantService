@@ -8,11 +8,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.web.client.RestTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import pl.restaurant.employeeservice.api.response.EmployeeShortInfo;
 import pl.restaurant.employeeservice.data.entity.EmployeeEntity;
@@ -25,7 +23,6 @@ import java.math.BigDecimal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SuppressWarnings("removal")
 @DataJpaTest
 @ActiveProfiles("test")
 public class EmployeeRepoTest extends PostgresTest {
@@ -34,9 +31,6 @@ public class EmployeeRepoTest extends PostgresTest {
 
     @Autowired
     private WorkstationRepo workstationRepo;
-
-    @MockitoBean
-    private RestTemplate restTemplate;
 
     private Long employeeId;
     private Integer workstationId;
