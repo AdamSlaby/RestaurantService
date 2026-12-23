@@ -5,10 +5,12 @@ import { form, FormField, FormRoot, min, required } from '@angular/forms/signals
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faSearch, faCheck } from '@fortawesome/free-solid-svg-icons';
 import { NgbModal, NgbModalRef, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
 import { numberOf, textOf } from '../../forms/filters';
 import { serverErrors } from '../../forms/server-errors';
+import { MessageTextPipe } from '../../i18n/message-text.pipe';
 import { SupplyChange } from '../../model/supply/supply-info';
 import { FieldErrorsComponent } from '../../shared/field-errors/field-errors.component';
 import { SupplyDraft, SupplyPageStore } from './supply-page.store';
@@ -24,6 +26,8 @@ type RowDraft = Pick<SupplyChange, 'quantity' | 'unitId'>;
 	styleUrls: ['./supply-page.component.scss'],
 	providers: [SupplyPageStore],
 	imports: [
+		MessageTextPipe,
+		TranslatePipe,
 		FieldErrorsComponent,
 		FormRoot,
 		FormField,
@@ -48,10 +52,10 @@ export class SupplyPageComponent {
 	protected readonly supplyForm = form(
 		this.supply,
 		(path) => {
-			required(path.ingredientName, { message: 'Nazwa składnika jest wymagana' });
-			required(path.quantity, { message: 'Ilość składnika jest wymagana' });
-			min(path.quantity, 0, { message: 'Ilość składnika nie może być liczbą ujemną' });
-			required(path.unitId, { message: 'Jednostka miary jest wymagana' });
+			required(path.ingredientName, { message: 'supply.page.form.ingredientName.required' });
+			required(path.quantity, { message: 'supply.page.form.quantity.required' });
+			min(path.quantity, 0, { message: 'supply.page.form.quantity.notNegative' });
+			required(path.unitId, { message: 'supply.page.form.unit.required' });
 		},
 		{
 			submission: {

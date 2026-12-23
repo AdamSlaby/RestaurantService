@@ -446,5 +446,54 @@
       "showDetailsLabel": "Zobacz detale rezerwacji {{ id }}",
       "removeLabel": "Usuń rezerwację {{ id }}"
     }
+  },
+  "supply": {
+    "page": {
+      "title": "Stan składników",
+      "addNew": "Dodaj nowy składnik",
+      "table": {
+        "id": "Id",
+        "name": "Nazwa",
+        "quantity": "Ilość",
+        "unit": "Jednostka miary",
+        "options": "Opcje"
+      },
+      "row": {
+        "quantity": {
+          "placeholder": "Ilość składnika",
+          "label": "Ilość: {{ ingredient }}"
+        },
+        "save": "Zapisz",
+        "unit": {
+          "label": "Jednostka miary: {{ ingredient }}"
+        },
+        "saveLabel": "Zapisz: {{ ingredient }}"
+      },
+      "chooseRestaurant": "Wybierz restaurację z listy u góry, aby zobaczyć stan składników.",
+      "form": {
+        "close": "Zamknij",
+        "ingredientName": {
+          "label": "Nazwa składnika",
+          "placeholder": "Wpisz nazwę składnika",
+          "required": "Nazwa składnika jest wymagana"
+        },
+        "quantity": {
+          "label": "Ilość składnika",
+          "placeholder": "Wpisz ilość składnika",
+          "required": "Ilość składnika jest wymagana",
+          "notNegative": "Ilość składnika nie może być liczbą ujemną"
+        },
+        "unit": {
+          "label": "Jednostka miary",
+          "choose": "Wybierz jednostkę miary",
+          "required": "Jednostka miary jest wymagana"
+        },
+        "submit": "Zapisz",
+        "hasErrors": "Formularz zawiera błędy"
+      },
+      "filter": {
+        "placeholder": "Wpisz nazwę składnika"
+      }
+    }
   }
 }
