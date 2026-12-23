@@ -1,12 +1,36 @@
 # Restaurant service backend
 
-Nine Spring Boot services behind a Spring Cloud Gateway, registered in Eureka, secured by Keycloak.
+Nine Spring Boot services behind a Spring Cloud Gateway, registered in Eureka, secured by Keycloak, on Java 25 with Spring Boot 4.2.1 and Spring Cloud 2026.0.1. Each service keeps its data in its own PostgreSQL schema; mails go out through RabbitMQ.
 
 ## Requirements
 
-- The Java version in `.sdkmanrc` (`sdk env` switches to it)
+- Java 25: Temurin 25.0.5.1, the version in `.sdkmanrc` (`sdk env` switches to it); the Maven wrapper brings Maven
 - Docker with Compose
 - A RabbitMQ broker (a CloudAMQP instance) for `mail`, `restaurant` and `order`
+
+## Modules
+
+| Module | Port | What it does |
+|---|---|---|
+| `eureka` | 8761 | Service registry |
+| `gateway` | 9000 | The only entry point: routes `/<service>/**` to the services, CORS for the frontend, a rate limit on the public write endpoints, Swagger UI for all services |
+| `mail-service` | 9995 | The contact form, and the confirmations of reservations and orders it receives through RabbitMQ |
+| `news-service` | 9996 | News with images |
+| `restaurant-service` | 9998 | Restaurants, opening hours, tables and reservations |
+| `employee-service` | 9997 | Employees, workstations and schedules; their Keycloak accounts; the employees' login |
+| `menu-service` | 9994 | Meals with images, ingredients, meal types, units and the season menus |
+| `supply-service` | 9993 | Invoices and the stock of each restaurant |
+| `order-service` | 9992 | Online and restaurant orders, payments by PayU and PayPal, statistics |
+
+The libraries under `shared/` are plain jars that a service adds as a dependency; each configures itself through Spring Boot's auto-configuration:
+
+- `file-storage`: images on disk, named by a UUID, their type detected from the content, written and deleted together with the database transaction.
+- `time`: the UTC clock and the business zone (`app.time.zone`) for "now" and "today".
+- `logging`: one masked log line per request, outgoing call and RabbitMQ message, structured as ECS JSON, with trace ids.
+- `security`: the Keycloak resource server setup, the realm's roles and the `401` and `403` answers; a service contributes only its own `AuthorizationRules`.
+- `security-test` and `test-database`, for tests only: security switched off in the `test` profile, the shared authorization test methods, and PostgreSQL in Testcontainers.
+
+The root `pom.xml` is the parent of every module and holds every version.
 
 ## Configuration
 
@@ -17,6 +41,19 @@ Compose reads `.env` by itself. The services only see real environment variables
 ```
 set -a; . ./.env; set +a
 ```
+
+| Group | Variables | Notes |
+|---|---|---|
+| Infrastructure | `EUREKA_URL`, `EUREKA_HOSTNAME`, `KEYCLOAK_URL`, `KEYCLOAK_ISSUER`, `DB_HOST`, `POSTGRES_PORT` | Defaults for a local setup |
+| | `RABBITMQ_ADDRESSES` | Required, the broker of `mail`, `restaurant` and `order` |
+| Addresses | `FRONTEND_ORIGIN` (the gateway's CORS), `GATEWAY_TRUSTED_PROXIES` (proxies whose `X-Forwarded-For` the gateway trusts), `PUBLIC_URL` (where the browser loads images from), `ORDER_SERVICE_PUBLIC_URL` (PayU's notification and PayPal's return addresses), `FRONTEND_URL` (where payments send the customer back), `IMAGES_PATH` (the image folder) | Defaults for a local setup |
+| Databases | `POSTGRES_PASSWORD`, `KEYCLOAK_DB_USERNAME`, `KEYCLOAK_DB_PASSWORD`, and `<SERVICE>_DB_USERNAME`, `<SERVICE>_DB_PASSWORD` for `NEWS`, `RESTAURANT`, `EMPLOYEE`, `MENU`, `SUPPLY` and `ORDER` | Secrets |
+| Keycloak clients | `EMPLOYEE_KEYCLOAK_CLIENT_SECRET`, `ORDER_KEYCLOAK_CLIENT_SECRET` | Secrets, from the one-time steps below |
+| Mail | `MAIL_HOST`, `MAIL_PORT` | Gmail's SMTP by default |
+| | `MAIL_USERNAME`, `MAIL_PASSWORD` | Secrets |
+| | `MAIL_FROM`, `MAIL_RESTAURANT_ADDRESS` (the contact form's recipient) | `MAIL_USERNAME` by default |
+| Payments | `PAYPAL_API_URL`, `PAYU_API_URL`, `PAYU_POS_ID`, `PAYU_CLIENT_ID` | The providers' sandboxes by default |
+| | `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYU_MD5_KEY` (PayU's second key), `PAYU_CLIENT_SECRET` | Secrets |
 
 ## Local infrastructure
 
@@ -30,7 +67,7 @@ dev/restore-sample-data.sh <backup folder>
 docker compose up -d
 ```
 
-Once after the first restore, in the Keycloak admin console (http://localhost:8080):
+Once after the first restore (the admin console is at http://localhost:8080):
 
 1. `employee-service` creates, renames and deletes the employees' Keycloak accounts with its own service account (client credentials). Run `dev/keycloak-employee-service-account.sh` once with `KC_ADMIN_USER` and `KC_ADMIN_PASSWORD` set to a Keycloak admin (for example the temporary admin below): it switches on the service account of the `employee-service` client, adds the client scope `kc-admin-api` to the client as Default (since Keycloak 26 the admin API accepts only tokens with this scope's audience) and gives the service account the roles `manage-users` and `view-clients` of `realm-management`. The realm user `admin` is no longer used by the services; the script leaves it alone.
 2. Copy the client secret of `employee-service` into `EMPLOYEE_KEYCLOAK_CLIENT_SECRET`.
@@ -94,13 +131,27 @@ Each from `restaurantservice/`, in a shell that has loaded `.env`:
 
 `-am` builds the shared libraries under `shared/` that a service depends on; they have no application of their own and skip `spring-boot:run`. A service starts in its module folder, which is where the default `IMAGES_PATH` (`../../images/`) points to the image folder; each service that stores images keeps them in its own subfolder (`news/`, `menu/`). `PUBLIC_URL` is the address the browser reaches the gateway at; image URLs in responses start with it.
 
-The services run in UTC and decide "today" in the business zone (`app.time.zone`, `Europe/Warsaw`). `spring-boot:run` and the tests start the JVM with `-Duser.timezone=UTC` in the services that use the shared time module; when starting a jar by hand, pass `-Duser.timezone=UTC` as well. A service that is not in UTC logs a warning at start.
+The services run in UTC and decide "today" in the business zone (`app.time.zone`, `Europe/Warsaw`). `spring-boot:run` and the tests start every service's JVM with `-Duser.timezone=UTC` (set once in the root `pom.xml`), the images set `TZ=UTC`; when starting a jar by hand, pass `-Duser.timezone=UTC` as well. The services with the shared time module log a warning at start when their JVM is not in UTC.
+
+## Profiles and logs
+
+Every service's `application.yaml` makes `dev` the active profile, and the settings of a running system (data source, ports, Keycloak, payments, the image folder) are in `application-dev.yaml`; there is no profile for a server yet. In `dev` the logs are readable lines, include the response bodies and log SQL statements; in any other profile they are ECS JSON and leave the response bodies out.
+
+Each request, outgoing call and RabbitMQ message gets one log line with its status and duration, its payload masked: wherever they appear, usernames, passwords, secrets and tokens, PESEL numbers, account numbers, salaries, an invoice buyer's NIP and address (the seller's stay visible) and the PayU buyer's IP address; by annotation, the contact data and addresses of customers, guests and employees. Names stay visible. The lines carry a `traceId` shared by the gateway, the Feign calls and the RabbitMQ messages, and the Keycloak id of the signed-in user as `userId`.
+
+## API documentation and security
+
+The gateway serves Swagger UI for all services at http://localhost:9000/swagger-ui.html.
+
+Every service except `mail`, `eureka` and the gateway is a Keycloak resource server: it accepts the realm's tokens and reads the roles of its own client (`manager`, `admin`, `waiter`, and `computer` for calls between services). Anything a service does not allow explicitly is refused. The gateway limits the public write endpoints per client: orders 10, reservations 5 and contact messages 3 per 10 minutes, then `429`.
 
 ## Build and test
 
 ```
-./mvnw -B verify
+./mvnw -B clean verify
 ```
+
+Always with `clean`: an incremental build once kept stale classes. The compiler runs with `-Xlint:all`, and the build has no warnings. The workflow `.github/workflows/backend.yml` runs the same build on every push that touches `restaurantservice/`.
 
 The tests need Docker but no other infrastructure and no `.env`: the database tests of each service run against PostgreSQL in Testcontainers with the service's migrations, one container per module, and every table except the seeded ones and Flyway's history is emptied before each test.
 
