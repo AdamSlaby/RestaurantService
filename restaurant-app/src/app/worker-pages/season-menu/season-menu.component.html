@@ -50,7 +50,7 @@
 								</div>
 								@if (errors.has(type.name)) {
 									<div class="invalid-feedback d-block">
-										{{ errors.get(type.name) }}
+										{{ errors.get(type.name) | messageText }}
 									</div>
 								}
 							</ng-template>

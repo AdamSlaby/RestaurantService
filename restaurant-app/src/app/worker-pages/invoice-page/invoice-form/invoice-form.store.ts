@@ -187,7 +187,7 @@ export const InvoiceFormStore = signalStore(
 					errors: new Map(
 						unknown.map((good) => [
 							`goods[${good.index}].ingredientId`,
-							'Nie znaleziono składnika o podanej nazwie.',
+							'invoices.goods.ingredient.notFound',
 						]),
 					),
 				});

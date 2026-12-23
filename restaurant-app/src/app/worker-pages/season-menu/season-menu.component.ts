@@ -15,6 +15,7 @@ import {
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { textOf } from '../../forms/filters';
+import { MessageTextPipe } from '../../i18n/message-text.pipe';
 import { Type } from '../../model/meal/type';
 import { MenuView } from '../../model/menu-view';
 import { SeasonMenuStore } from './season-menu.store';
@@ -26,6 +27,7 @@ import { SeasonMenuStore } from './season-menu.store';
 	styleUrls: ['./season-menu.component.scss'],
 	providers: [SeasonMenuStore],
 	imports: [
+		MessageTextPipe,
 		TranslatePipe,
 		FaIconComponent,
 		NgbAccordionDirective,

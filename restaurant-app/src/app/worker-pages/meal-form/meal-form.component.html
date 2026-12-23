@@ -190,7 +190,7 @@
 			</div>
 		}
 		@if (mealSaveError) {
-			<div class="invalid-feedback d-block text-center" role="alert">{{ mealSaveError }}</div>
+			<div class="invalid-feedback d-block text-center" role="alert">{{ mealSaveError | messageText }}</div>
 		}
 	</form>
 </div>

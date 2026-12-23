@@ -213,7 +213,7 @@
 	}
 	@if (paymentError) {
 		<div class="invalid-feedback d-block">
-			{{ paymentError }}
+			{{ paymentError | messageText }}
 		</div>
 	}
 	@if (acceptedOrderId !== null) {

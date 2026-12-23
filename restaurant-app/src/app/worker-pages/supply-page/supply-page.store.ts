@@ -182,7 +182,7 @@ export const SupplyPageStore = signalStore(
 					patchState(store, {
 						saving: false,
 						errors,
-						saveError: errors.size > 0 ? null : 'Nie udało się dodać składnika.',
+						saveError: errors.size > 0 ? null : 'supply.page.form.saveFailed',
 					});
 
 					return false;

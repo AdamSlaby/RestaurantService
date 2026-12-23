@@ -73,7 +73,7 @@
 										/>
 										@if (errors.has('quantity' + supply.ingredientId)) {
 											<div class="invalid-feedback d-block">
-												{{ errors.get('quantity' + supply.ingredientId) }}
+												{{ errors.get('quantity' + supply.ingredientId) | messageText }}
 											</div>
 										}
 									</td>
@@ -99,7 +99,7 @@
 										</select>
 										@if (errors.has('unitId' + supply.ingredientId)) {
 											<div class="invalid-feedback d-block">
-												{{ errors.get('unitId' + supply.ingredientId) }}
+												{{ errors.get('unitId' + supply.ingredientId) | messageText }}
 											</div>
 										}
 									</td>
@@ -206,7 +206,7 @@
 				</div>
 			}
 			@if (saveError) {
-				<div class="invalid-feedback d-block text-center" role="alert">{{ saveError }}</div>
+				<div class="invalid-feedback d-block text-center" role="alert">{{ saveError | messageText }}</div>
 			}
 		</form>
 	</div>

@@ -85,7 +85,7 @@ export const NewsPageStore = signalStore(
 					},
 					(error: unknown) => {
 						patchState(store, {
-							removeError: ErrorUtility.reason(error, 'Nie udało się usunąć wiadomości.'),
+							removeError: ErrorUtility.reason(error, 'newsEditor.page.removeFailed'),
 						});
 
 						return false;

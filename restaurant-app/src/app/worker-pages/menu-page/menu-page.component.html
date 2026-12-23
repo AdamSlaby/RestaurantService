@@ -234,7 +234,7 @@
 			@if (errors.has('type' + i)) {
 				<div class="invalid-feedback d-block" role="alert">
 					<div class="d-flex justify-content-center align-items-center">
-						{{ errors.get('type' + i) }}
+						{{ errors.get('type' + i) | messageText }}
 					</div>
 				</div>
 			}
@@ -259,7 +259,7 @@
 		@if (errors.has('type')) {
 			<div class="invalid-feedback d-block" role="alert">
 				<div class="d-flex justify-content-center align-items-center">
-					{{ errors.get('type') }}
+					{{ errors.get('type') | messageText }}
 				</div>
 			</div>
 		}

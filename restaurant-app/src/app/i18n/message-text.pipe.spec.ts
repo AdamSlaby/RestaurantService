@@ -27,4 +27,24 @@ describe('MessageTextPipe', () => {
 
 		expect(text).toBe('Email jest już zajęty');
 	});
+
+	it('shows the text of a key given as plain text, as a store keeps it', async () => {
+		await translationsIn({ dashboard: { completionFailed: 'Nie udało się zrealizować zamówienia.' } });
+
+		const pipe = TestBed.runInInjectionContext(() => new MessageTextPipe());
+
+		const text = pipe.transform('dashboard.completionFailed');
+
+		expect(text).toBe('Nie udało się zrealizować zamówienia.');
+	});
+
+	it('shows nothing for a missing message', async () => {
+		await translationsIn({});
+
+		const pipe = TestBed.runInInjectionContext(() => new MessageTextPipe());
+
+		const texts = [pipe.transform(undefined), pipe.transform(null)];
+
+		expect(texts).toEqual(['', '']);
+	});
 });

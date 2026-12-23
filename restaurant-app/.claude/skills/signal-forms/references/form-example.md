@@ -35,15 +35,15 @@ export class BookingFormComponent {
 		this.draft,
 		(path) => {
 			requiredPattern(path.name, NAME_PATTERN, {
-				required: 'Imię jest wymagane',
-				invalid: 'Imię jest nieprawidłowe',
-				tooLong: { max: 32, message: 'Imię jest za długie. Może mieć maksymalnie 32 znaki' },
+				required: 'booking.page.name.required',
+				invalid: 'booking.page.name.invalid',
+				tooLong: { max: 32, message: 'booking.page.name.tooLong' },
 			});
-			required(path.email, { message: 'Email jest wymagany' });
-			email(path.email, { message: 'Email jest nieprawidłowy' });
+			required(path.email, { message: 'booking.page.emailField.required' });
+			email(path.email, { message: 'booking.page.emailField.invalid' });
 			apply(path.address, postalAddressSchema);
-			required(path.day, { message: 'Dzień jest wymagany' });
-			required(path.tableId, { message: 'Stolik jest wymagany' });
+			required(path.day, { message: 'booking.page.day.required' });
+			required(path.tableId, { message: 'booking.page.table.required' });
 		},
 		{
 			submission: {
@@ -78,29 +78,32 @@ rule, address schema, server-error helper and select directive.
 @let name = bookingForm.name();
 @let tableId = bookingForm.tableId();
 <form [formRoot]="bookingForm">
-	<label for="name">Imię</label>
+	<label for="name">{{ 'booking.page.name.label' | translate }}</label>
 	<input id="name" type="text" class="form-control" [formField]="bookingForm.name"
 		[class.is-invalid]="name.touched() && name.invalid()" />
 	<!-- the shared field-messages component, given name -->
 
-	<label for="table">Stolik</label>
+	<label for="table">{{ 'booking.page.table.label' | translate }}</label>
 	<select id="table" class="form-select" [formField]="bookingForm.tableId"
 		[class.is-invalid]="tableId.touched() && tableId.invalid()">
-		<option [ngValue]="null" disabled hidden>Wybierz stolik</option>
+		<option [ngValue]="null" disabled hidden>{{ 'booking.page.table.choose' | translate }}</option>
 		@for (table of tables; track table) {
-			<option [ngValue]="table">Stolik {{ table }}</option>
+			<option [ngValue]="table">{{ 'booking.page.table.option' | translate: { table } }}</option>
 		}
 	</select>
 
-	<button type="submit" class="btn btn-outline-grey" [disabled]="bookingForm().submitting()">Zarezerwuj</button>
+	<button type="submit" class="btn btn-outline-grey" [disabled]="bookingForm().submitting()">
+		{{ 'booking.page.submit' | translate }}
+	</button>
 	@for (error of bookingForm().errors(); track error.message) {
-		<div class="invalid-feedback d-block text-center">{{ error.message }}</div>
+		<div class="invalid-feedback d-block text-center">{{ error | messageOf }}</div>
 	}
 </form>
 ```
 
 The comment stands for the shared component that lists a field's messages while it is
-touched and invalid; it takes the field's state, here `name`. The other fields repeat the
+touched and invalid; it takes the field's state, here `name`. `messageOf` stands for the shared
+message-text pipe. The other fields repeat the
 name's pattern; the day is
 `<input ngbDatepicker #d="ngbDatepicker" [formField]="bookingForm.day" />` with its calendar
 button `(click)="d.toggle()"`.

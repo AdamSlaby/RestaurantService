@@ -8,6 +8,7 @@ import { LegendPosition, BarChartModule, LineChartModule, PieChartModule } from 
 
 import { NgbDateToStringAdapter } from '../../adapter/datepicker-string-adapter';
 import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
+import { MessageTextPipe } from '../../i18n/message-text.pipe';
 import { translatedText } from '../../i18n/translated-text';
 import { ChartGenerateDataOptions } from '../../model/chart/chart-generate-data-options';
 import { ChartName } from '../../model/chart/chart-name';
@@ -24,6 +25,7 @@ import { StatisticStore } from './statistic.store';
 	templateUrl: './statistic.component.html',
 	providers: [StatisticStore, { provide: NgbDateAdapter, useClass: NgbDateToStringAdapter }],
 	imports: [
+		MessageTextPipe,
 		TranslatePipe,
 		CalendarToggleComponent,
 		FormField,

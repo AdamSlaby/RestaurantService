@@ -117,7 +117,7 @@ export const ReservationsStore = signalStore(
 				},
 				(error: unknown) => {
 					patchState(store, {
-						detailsError: ErrorUtility.reason(error, 'Nie udało się wczytać detali rezerwacji.'),
+						detailsError: ErrorUtility.reason(error, 'reservations.page.detailsFailed'),
 					});
 
 					return false;
@@ -135,7 +135,7 @@ export const ReservationsStore = signalStore(
 					return true;
 				},
 				(error: unknown) => {
-					patchState(store, { removalError: ErrorUtility.reason(error, 'Nie udało się usunąć rezerwacji.') });
+					patchState(store, { removalError: ErrorUtility.reason(error, 'reservations.page.removeFailed') });
 
 					return false;
 				},

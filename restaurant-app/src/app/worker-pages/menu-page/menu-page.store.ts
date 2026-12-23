@@ -50,7 +50,7 @@ function withMealMap(menu: MenuViewReply): MenuView {
 
 function typeErrors(error: unknown, suffix: string): Map<string, string> {
 	const errors = ErrorUtility.fieldErrors(error);
-	const messages = errors.size > 0 ? errors : new Map([['type', 'Nie udało się zapisać typu.']]);
+	const messages = errors.size > 0 ? errors : new Map([['type', 'menuEditor.page.types.saveFailed']]);
 
 	return new Map([...messages].map(([field, message]) => [field + suffix, message]));
 }
@@ -195,7 +195,7 @@ export const MenuPageStore = signalStore(
 					return true;
 				},
 				(error: unknown) => {
-					patchState(store, { removeError: ErrorUtility.reason(error, 'Nie udało się usunąć posiłku.') });
+					patchState(store, { removeError: ErrorUtility.reason(error, 'menuEditor.page.removeFailed') });
 
 					return false;
 				},

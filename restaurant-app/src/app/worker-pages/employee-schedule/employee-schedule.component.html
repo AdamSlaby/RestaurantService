@@ -91,7 +91,9 @@
 				</div>
 			}
 			@if (scheduleSaveError) {
-				<div class="invalid-feedback d-block text-center" role="alert">{{ scheduleSaveError }}</div>
+				<div class="invalid-feedback d-block text-center" role="alert">
+					{{ scheduleSaveError | messageText }}
+				</div>
 			}
 		</form>
 	</div>

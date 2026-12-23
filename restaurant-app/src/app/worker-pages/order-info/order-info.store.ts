@@ -237,7 +237,7 @@ export const OrderInfoStore = signalStore(
 	}),
 	withMethods((store, session = inject(SessionStore), mealService = inject(MealService)) => ({
 		dishNotFound(): void {
-			patchState(store, { dishError: 'Nie znaleziono dania o podanej nazwie lub identyfikatorze.' });
+			patchState(store, { dishError: 'orders.dishes.notFound' });
 		},
 		/** Checks a dish against the stock; false, with the reason under the dishes, when it cannot be added. */
 		checkDish(check: DishCheck): Promise<boolean> {
@@ -253,7 +253,7 @@ export const OrderInfoStore = signalStore(
 					patchState(
 						store,
 						ErrorUtility.isRejection(error)
-							? { checking: false, dishError: ErrorUtility.reason(error, 'Nie udało się dodać dania.') }
+							? { checking: false, dishError: ErrorUtility.reason(error, 'orders.dishes.addFailed') }
 							: { checking: false },
 					);
 

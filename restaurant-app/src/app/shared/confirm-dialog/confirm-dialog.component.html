@@ -17,6 +17,6 @@
 		</button>
 	</div>
 	@if (error()) {
-		<div class="invalid-feedback d-block text-center mt-3" role="alert">{{ error() }}</div>
+		<div class="invalid-feedback d-block text-center mt-3" role="alert">{{ error() | messageText }}</div>
 	}
 </div>

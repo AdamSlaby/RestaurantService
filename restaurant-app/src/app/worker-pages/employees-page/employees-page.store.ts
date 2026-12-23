@@ -139,7 +139,7 @@ export const EmployeesPageStore = signalStore(
 				},
 				(error: unknown) => {
 					patchState(store, {
-						dismissError: ErrorUtility.reason(error, 'Nie udało się zwolnić pracownika.'),
+						dismissError: ErrorUtility.reason(error, 'employees.page.dismissFailed'),
 					});
 
 					return false;

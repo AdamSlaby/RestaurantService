@@ -43,7 +43,7 @@ export const SeasonMenuStore = signalStore(
 
 				return firstValueFrom(menuService.addMealToMenu({ meal, menuId })).then(
 					() => true,
-					refused(type, 'Nie udało się dodać posiłku do menu.'),
+					refused(type, 'menuEditor.seasonMenu.addFailed'),
 				);
 			},
 			/** Takes the meal off the menu; false, with the reason under the type, when it fails. */
@@ -52,7 +52,7 @@ export const SeasonMenuStore = signalStore(
 
 				return firstValueFrom(menuService.removeMealFromMenu(menuId, mealId)).then(
 					() => true,
-					refused(type, 'Nie udało się usunąć posiłku z menu.'),
+					refused(type, 'menuEditor.seasonMenu.removeFailed'),
 				);
 			},
 		};

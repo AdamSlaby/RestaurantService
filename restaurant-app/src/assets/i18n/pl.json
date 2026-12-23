@@ -62,6 +62,10 @@
       "soldDishIncome": "Zarobek ze sprzedanych poszczególnych potraw",
       "averageCompletionTime": "Średni czas realizacji zamówienia w zależności od ilości dań",
       "ordersByDishCount": "Liczba zamówień pod względem liczby potraw w zamówieniu"
+    },
+    "notifications": {
+      "loadFailed": "Nie udało się wczytać danych. Spróbuj ponownie później.",
+      "actionFailed": "Nie udało się zapisać zmian. Spróbuj ponownie."
     }
   },
   "contact": {
@@ -295,7 +299,8 @@
       "submit": "Zamów i zapłać",
       "accepted": "Dziękujemy! Zamówienie nr {{ orderId }} zostało przyjęte.",
       "hasErrors": "Formularz zawiera błędy",
-      "back": "Wróć"
+      "back": "Wróć",
+      "paymentFailed": "Nie udało się przejść do płatności. Spróbuj ponownie."
     }
   },
   "reservation": {
@@ -438,7 +443,8 @@
       "complete": "Zrealizuj",
       "updatedAt": "Stan na godzinę {{ time }}",
       "completeLabel": "Zrealizuj zamówienie {{ id }}",
-      "completeQuestion": "Czy zrealizować zamówienie {{ id }}?"
+      "completeQuestion": "Czy zrealizować zamówienie {{ id }}?",
+      "completionFailed": "Nie udało się zrealizować zamówienia."
     }
   },
   "reservations": {
@@ -479,7 +485,9 @@
       "title": "Lista rezerwacji z: {{ day }}",
       "showDetailsLabel": "Zobacz detale rezerwacji {{ id }}",
       "removeLabel": "Usuń rezerwację {{ id }}",
-      "removeQuestion": "Czy chcesz usunąć rezerwację o identyfikatorze {{ id }}?"
+      "removeQuestion": "Czy chcesz usunąć rezerwację o identyfikatorze {{ id }}?",
+      "detailsFailed": "Nie udało się wczytać detali rezerwacji.",
+      "removeFailed": "Nie udało się usunąć rezerwacji."
     }
   },
   "supply": {
@@ -524,7 +532,8 @@
           "required": "Jednostka miary jest wymagana"
         },
         "submit": "Zapisz",
-        "hasErrors": "Formularz zawiera błędy"
+        "hasErrors": "Formularz zawiera błędy",
+        "saveFailed": "Nie udało się dodać składnika."
       },
       "filter": {
         "placeholder": "Wpisz nazwę składnika"
@@ -633,7 +642,8 @@
       "showDetailsLabel": "Zobacz pełne informacje: {{ title }}",
       "editLabel": "Edytuj: {{ title }}",
       "removeLabel": "Usuń: {{ title }}",
-      "removeQuestion": "Czy usunąć wiadomość o identyfikatorze {{ id }}?"
+      "removeQuestion": "Czy usunąć wiadomość o identyfikatorze {{ id }}?",
+      "removeFailed": "Nie udało się usunąć wiadomości."
     },
     "form": {
       "titleField": {
@@ -691,7 +701,8 @@
         "name": "Wpisz nazwę typu",
         "newName": "Wpisz nazwę nowego typu",
         "add": "Dodaj typ",
-        "renameLabel": "Zmień nazwę typu: {{ name }}"
+        "renameLabel": "Zmień nazwę typu: {{ name }}",
+        "saveFailed": "Nie udało się zapisać typu."
       },
       "seasons": {
         "winter": "Menu zimowe",
@@ -703,7 +714,8 @@
       "showDetailsLabel": "Zobacz pełne informacje: {{ name }}",
       "editLabel": "Edytuj: {{ name }}",
       "removeLabel": "Usuń: {{ name }}",
-      "removeQuestion": "Czy usunąć posiłek o identyfikatorze {{ id }}?"
+      "removeQuestion": "Czy usunąć posiłek o identyfikatorze {{ id }}?",
+      "removeFailed": "Nie udało się usunąć posiłku."
     },
     "mealForm": {
       "name": {
@@ -743,12 +755,15 @@
         "required": "Typ posiłku jest wymagany"
       },
       "submit": "Zapisz",
-      "hasErrors": "Formularz zawiera błędy"
+      "hasErrors": "Formularz zawiera błędy",
+      "saveFailed": "Nie udało się zapisać posiłku."
     },
     "seasonMenu": {
       "removeLabel": "Usuń z menu: {{ name }}",
       "addLabel": "Dodaj do menu: {{ type }}",
-      "dish": "Nazwa lub id potrawy"
+      "dish": "Nazwa lub id potrawy",
+      "addFailed": "Nie udało się dodać posiłku do menu.",
+      "removeFailed": "Nie udało się usunąć posiłku z menu."
     }
   },
   "employees": {
@@ -782,7 +797,8 @@
       "showDetailsLabel": "Zobacz pełne informacje: {{ name }} {{ surname }}",
       "editLabel": "Edytuj: {{ name }} {{ surname }}",
       "dismissLabel": "Zwolnij: {{ name }} {{ surname }}",
-      "dismissQuestion": "Czy zwolnić pracownika o identyfikatorze {{ id }}?"
+      "dismissQuestion": "Czy zwolnić pracownika o identyfikatorze {{ id }}?",
+      "dismissFailed": "Nie udało się zwolnić pracownika."
     },
     "info": {
       "close": "Zamknij informacje o pracowniku",
@@ -905,7 +921,8 @@
           "required": "Godzina zakończenia pracy jest wymagana"
         },
         "submit": "Dodaj",
-        "hasErrors": "Formularz zawiera błędy"
+        "hasErrors": "Formularz zawiera błędy",
+        "saveFailed": "Nie udało się zapisać godzin pracy."
       },
       "addShift": "Dodaj godziny pracy",
       "editShiftLabel": "Edytuj godziny pracy: {{ time }}",
@@ -1010,7 +1027,8 @@
       "ingredient": {
         "name": "Nazwa towaru {{ number }}",
         "placeholder": "Nazwa składnika",
-        "label": "Nazwa towaru"
+        "label": "Nazwa towaru",
+        "notFound": "Nie znaleziono składnika o podanej nazwie."
       },
       "quantity": {
         "name": "Ilość towaru {{ number }}",
@@ -1158,7 +1176,9 @@
         "price": "Cena",
         "options": "Opcje"
       },
-      "add": "Dodaj"
+      "add": "Dodaj",
+      "notFound": "Nie znaleziono dania o podanej nazwie lub identyfikatorze.",
+      "addFailed": "Nie udało się dodać dania."
     },
     "customer": {
       "name": {

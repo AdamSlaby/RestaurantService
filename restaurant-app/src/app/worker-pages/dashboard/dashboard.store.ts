@@ -123,7 +123,7 @@ export const DashboardStore = signalStore(
 					},
 					(error: unknown) => {
 						patchState(store, {
-							completionError: ErrorUtility.reason(error, 'Nie udało się zrealizować zamówienia.'),
+							completionError: ErrorUtility.reason(error, 'dashboard.page.completionFailed'),
 						});
 
 						return false;

@@ -44,8 +44,8 @@
 			</div>
 			@if (errors?.has('order') || errors?.has('message')) {
 				<div class="invalid-feedback d-block">
-					{{ errors?.get('order') }}
-					{{ errors?.get('message') }}
+					{{ errors?.get('order') | messageText }}
+					{{ errors?.get('message') | messageText }}
 				</div>
 			}
 		</div>

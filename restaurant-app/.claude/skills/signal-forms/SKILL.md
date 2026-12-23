@@ -53,9 +53,12 @@ store; see the `signal-stores` skill. The form holds what the user types.
 ## The schema
 
 - All rules in the schema function given to `form()`, none in the template or the control.
-- Every rule carries its field's message (`{ message: '…' }`). Messages are Polish and
-  written per field, since the grammatical gender differs ("… jest wymagane", "… jest
-  wymagana", "… jest wymagany"); never build them from the field's name.
+- Every rule carries its field's message (`{ message: '…' }`). The message is a translation
+  key, `feature.component.field.rule` (`booking.page.name.required`), grouped under the field
+  with its label and placeholder; the text is in the language files. Texts are written per
+  field, since the grammatical gender differs ("… jest wymagane", "… jest wymagana", "… jest
+  wymagany"); never build them from the field's name or glue pieces together, and keep a
+  length cap's number in the text.
 - Use the shared rules for what repeats: the required-and-pattern pair (one call with both
   messages, and the field's length cap with its own message where it has one, so text over
   the cap shows only the too-long message), the length cap, not-blank (text of spaces counts as empty, as the backend's `@NotBlank`; the
@@ -99,7 +102,7 @@ the field. Hidden wins over the other two.
 
   ```ts
   validate(path.until, ({ value, valueOf }) =>
-  	value() <= valueOf(path.from) ? { kind: 'order', message: 'Koniec musi być po początku' } : undefined,
+  	value() <= valueOf(path.from) ? { kind: 'order', message: 'example.page.until.order' } : undefined,
   );
   ```
 
@@ -119,8 +122,8 @@ the field. Hidden wins over the other two.
 
   ```ts
   const lineSchema = schema<ExampleLine>((line) => {
-  	required(line.name, { message: 'Nazwa jest wymagana' });
-  	min(line.amount, 1, { message: 'Ilość musi być większa od zera' });
+  	required(line.name, { message: 'example.page.line.name.required' });
+  	min(line.amount, 1, { message: 'example.page.line.amount.notPositive' });
   });
 
   applyEach(path.lines, lineSchema);
@@ -151,7 +154,13 @@ the field. Hidden wins over the other two.
   field marks it too, so a message also appears when an emptied field is left. That is the
   guides' way and the owner's choice: no "submitted" flag of our own.
 - The form's own errors (backend errors no field takes) under the submit button:
-  `@for (error of exampleForm().errors(); track error.message)`.
+  `@for (error of exampleForm().errors(); track error.message)`, each shown through the shared
+  message-text pipe, which the field-messages component uses too: a known key's text,
+  otherwise the message as it is, since the backend still sends sentences. Once it sends
+  keys, the `translate` pipe takes its place.
+- Labels, placeholders, options and the button's text go through the `translate` pipe
+  (`[placeholder]="'booking.page.name.placeholder' | translate"`), values as parameters
+  (`'booking.page.table.option' | translate: { table }`).
 - The submit button is `type="submit"` and `[disabled]="exampleForm().submitting()"`.
   Do not disable it while the form is invalid: an invalid submit is what shows the messages
   and moves the focus.

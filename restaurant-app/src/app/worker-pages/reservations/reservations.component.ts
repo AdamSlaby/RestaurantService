@@ -9,6 +9,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { NgbDateToDateAdapter } from '../../adapter/datepicker-date-adapter';
 import { numberOf } from '../../forms/filters';
+import { MessageTextPipe } from '../../i18n/message-text.pipe';
 import { translatedText } from '../../i18n/translated-text';
 import { PhonePipe } from '../../pipe/phone.pipe';
 import { CalendarToggleComponent } from '../../shared/calendar-toggle/calendar-toggle.component';
@@ -20,6 +21,7 @@ import { ReservationsStore } from './reservations.store';
 	templateUrl: './reservations.component.html',
 	providers: [ReservationsStore, { provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }],
 	imports: [
+		MessageTextPipe,
 		TranslatePipe,
 		ConfirmDialogComponent,
 		CalendarToggleComponent,

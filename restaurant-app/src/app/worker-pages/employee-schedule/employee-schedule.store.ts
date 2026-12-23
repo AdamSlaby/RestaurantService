@@ -11,7 +11,7 @@ import { ScheduleUpdate } from '../../model/schedule/schedule-update';
 import { EmployeeService } from '../../service/employee.service';
 import { ErrorUtility } from '../../utility/error-utility';
 
-const SAVE_ERROR = 'Nie udało się zapisać godzin pracy.';
+const SAVE_ERROR = 'employees.schedule.dialog.saveFailed';
 
 interface EmployeeScheduleState {
 	shifts: ScheduleInfo[];

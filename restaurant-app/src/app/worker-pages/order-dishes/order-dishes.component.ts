@@ -8,6 +8,7 @@ import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { numberOf, textOf } from '../../forms/filters';
+import { MessageTextPipe } from '../../i18n/message-text.pipe';
 import { OrderInfo } from '../../model/order/order-info';
 import { FieldErrorsComponent } from '../../shared/field-errors/field-errors.component';
 import { dishCheckOf, OrderInfoStore } from '../order-info/order-info.store';
@@ -17,7 +18,7 @@ import { dishCheckOf, OrderInfoStore } from '../order-info/order-info.store';
 	selector: 'app-order-dishes',
 	templateUrl: './order-dishes.component.html',
 	styleUrls: ['./order-dishes.component.scss'],
-	imports: [TranslatePipe, FieldErrorsComponent, FaIconComponent, NgbTooltip, CurrencyPipe],
+	imports: [MessageTextPipe, TranslatePipe, FieldErrorsComponent, FaIconComponent, NgbTooltip, CurrencyPipe],
 })
 export class OrderDishesComponent {
 	protected readonly store = inject(OrderInfoStore);

@@ -67,7 +67,9 @@
 				</div>
 
 				@if (detailsError) {
-					<div class="invalid-feedback d-block text-center mb-2" role="alert">{{ detailsError }}</div>
+					<div class="invalid-feedback d-block text-center mb-2" role="alert">
+						{{ detailsError | messageText }}
+					</div>
 				}
 
 				<div>

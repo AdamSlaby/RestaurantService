@@ -16,7 +16,7 @@ import { BasketStore } from '../../../store/basket.store';
 import { VisitorStore } from '../../../store/visitor.store';
 import { ErrorUtility } from '../../../utility/error-utility';
 
-const PAYMENT_ERROR = 'Nie udało się przejść do płatności. Spróbuj ponownie.';
+const PAYMENT_ERROR = 'order.form.paymentFailed';
 
 /** What the customer filled in on the order form, in the shape of the order the backend reserves. */
 export interface OrderDraft {

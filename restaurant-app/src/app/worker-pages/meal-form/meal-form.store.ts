@@ -70,7 +70,7 @@ export const MealFormStore = signalStore(
 					patchState(store, {
 						saving: false,
 						errors,
-						saveError: errors.size > 0 ? null : 'Nie udało się zapisać posiłku.',
+						saveError: errors.size > 0 ? null : 'menuEditor.mealForm.saveFailed',
 					});
 
 					return false;

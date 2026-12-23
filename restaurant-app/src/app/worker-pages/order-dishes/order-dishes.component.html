@@ -78,7 +78,7 @@
 				/>
 				@if (dishError !== null) {
 					<div class="invalid-feedback d-block">
-						{{ dishError }}
+						{{ dishError | messageText }}
 					</div>
 				}
 				<button (click)="addDish()" class="btn btn-outline-grey" type="button">

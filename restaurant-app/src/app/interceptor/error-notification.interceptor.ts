@@ -6,8 +6,8 @@ import { catchError, throwError } from 'rxjs';
 import { NotificationStore } from '../store/notification.store';
 import { ERRORS_SHOWN_BY_PAGE, REQUEST_KIND } from './request-kind';
 
-const LOAD_FAILED = 'Nie udało się wczytać danych. Spróbuj ponownie później.';
-const ACTION_FAILED = 'Nie udało się zapisać zmian. Spróbuj ponownie.';
+const LOAD_FAILED = 'shared.notifications.loadFailed';
+const ACTION_FAILED = 'shared.notifications.actionFailed';
 
 /**
  * Tells the user about failed requests that no page reports itself: any failed load, and a change that failed
