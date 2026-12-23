@@ -2,7 +2,7 @@ import { Component, computed, inject, input, signal, viewChild, TemplateRef } fr
 import { form, FormField, FormRoot, required } from '@angular/forms/signals';
 
 import { FullCalendarModule } from '@fullcalendar/angular';
-import { CalendarOptions } from '@fullcalendar/core';
+import { CalendarOptions, LocaleInput } from '@fullcalendar/core';
 import plLocale from '@fullcalendar/core/locales/pl';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import {
@@ -18,6 +18,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { notBeforeToday } from '../../forms/rules';
 import { serverErrors } from '../../forms/server-errors';
+import { Language, LanguageService } from '../../i18n/language.service';
 import { MessageTextPipe } from '../../i18n/message-text.pipe';
 import { translatedText } from '../../i18n/translated-text';
 import { Schedule } from '../../model/schedule/schedule';
@@ -34,6 +35,9 @@ interface ShiftDraft {
 	startShiftTime: NgbTimeStruct | null;
 	endShiftTime: NgbTimeStruct | null;
 }
+
+/** FullCalendar's texts and formats for each language. */
+const CALENDAR_LOCALES: Record<Language, LocaleInput> = { pl: plLocale };
 
 const NO_SHIFT: ShiftDraft = { startShiftDate: null, startShiftTime: null, endShiftTime: null };
 
@@ -60,6 +64,7 @@ export class EmployeeScheduleComponent {
 	private modalService = inject(NgbModal);
 	private calendar = inject(NgbCalendar);
 	private readonly translate = inject(TranslateService);
+	private readonly language = inject(LanguageService).language;
 
 	private readonly eventForm = viewChild<TemplateRef<unknown>>('eventForm');
 	public readonly employeeId = input.required<number>();
@@ -73,7 +78,6 @@ export class EmployeeScheduleComponent {
 	/** The calendar's settings and buttons; the events come from the store. */
 	private readonly calendarSettings: CalendarOptions = {
 		plugins: [timeGridPlugin],
-		locale: plLocale,
 		initialView: 'timeGridWeek',
 		slotMinTime: '07:00:00',
 		slotMaxTime: '23:00:00',
@@ -118,6 +122,7 @@ export class EmployeeScheduleComponent {
 	/** The settings with the button's text and the events; a language change draws the calendar again. */
 	protected readonly calendarOptions = computed((): CalendarOptions => ({
 		...this.calendarSettings,
+		locale: CALENDAR_LOCALES[this.language()],
 		customButtons: {
 			addEventButton: {
 				text: this.addShiftText(),

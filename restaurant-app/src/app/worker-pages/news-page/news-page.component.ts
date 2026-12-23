@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { Component, inject, signal, TemplateRef, viewChildren } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 
@@ -20,6 +19,7 @@ import { withoutEmpty } from '../../forms/filters';
 import { translatedText } from '../../i18n/translated-text';
 import { SortDirection } from '../../model/sort-direction';
 import { SortEvent } from '../../model/sort-event';
+import { LocalDatePipe } from '../../pipe/local-date.pipe';
 import { CalendarToggleComponent } from '../../shared/calendar-toggle/calendar-toggle.component';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
 import { SortableHeaderComponent } from '../../shared/sortable-header/sortable-header.component';
@@ -42,6 +42,7 @@ const NO_FILTERS: NewsFilterDraft = { newsId: '', employeeId: '', title: '', dat
 	templateUrl: './news-page.component.html',
 	providers: [{ provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }, NewsPageStore],
 	imports: [
+		LocalDatePipe,
 		TranslatePipe,
 		ConfirmDialogComponent,
 		CalendarToggleComponent,
@@ -52,7 +53,6 @@ const NO_FILTERS: NewsFilterDraft = { newsId: '', employeeId: '', title: '', dat
 		NgbTooltip,
 		NgbPagination,
 		NewsFormComponent,
-		DatePipe,
 	],
 })
 export class NewsPageComponent {

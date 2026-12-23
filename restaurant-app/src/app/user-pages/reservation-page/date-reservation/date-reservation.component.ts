@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { AfterViewInit, Component, inject, linkedSignal } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -10,13 +9,14 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { textOf } from '../../../forms/filters';
 import { AvailableHour } from '../../../model/reservation/available-hours';
+import { LocalDatePipe } from '../../../pipe/local-date.pipe';
 import { DateReservationStore } from './date-reservation.store';
 
 @Component({
 	selector: 'app-date-reservation',
 	templateUrl: './date-reservation.component.html',
 	providers: [DateReservationStore],
-	imports: [TranslatePipe, FaIconComponent, FormField, NgbDatepicker, DatePipe],
+	imports: [LocalDatePipe, TranslatePipe, FaIconComponent, FormField, NgbDatepicker],
 })
 export class DateReservationComponent implements AfterViewInit {
 	protected readonly store = inject(DateReservationStore);

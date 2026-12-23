@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { Component, effect, inject, linkedSignal, signal, TemplateRef, untracked } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 
@@ -11,6 +10,7 @@ import { NgbDateToDateAdapter } from '../../adapter/datepicker-date-adapter';
 import { numberOf } from '../../forms/filters';
 import { MessageTextPipe } from '../../i18n/message-text.pipe';
 import { translatedText } from '../../i18n/translated-text';
+import { LocalDatePipe } from '../../pipe/local-date.pipe';
 import { PhonePipe } from '../../pipe/phone.pipe';
 import { CalendarToggleComponent } from '../../shared/calendar-toggle/calendar-toggle.component';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
@@ -21,6 +21,7 @@ import { ReservationsStore } from './reservations.store';
 	templateUrl: './reservations.component.html',
 	providers: [ReservationsStore, { provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }],
 	imports: [
+		LocalDatePipe,
 		MessageTextPipe,
 		TranslatePipe,
 		ConfirmDialogComponent,
@@ -29,7 +30,6 @@ import { ReservationsStore } from './reservations.store';
 		FormField,
 		FaIconComponent,
 		NgbTooltip,
-		DatePipe,
 		PhonePipe,
 	],
 })

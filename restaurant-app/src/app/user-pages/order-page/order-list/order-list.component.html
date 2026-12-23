@@ -13,7 +13,7 @@
 		</div>
 		<div class="col-md-3">
 			<span class="d-block pb-3 text-center">
-				{{ dish.price * amount | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}
+				{{ dish.price * amount | money }}
 			</span>
 			<div class="pb-3 d-flex justify-content-center align-items-center">
 				<button

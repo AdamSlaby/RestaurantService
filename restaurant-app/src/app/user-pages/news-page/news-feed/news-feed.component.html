@@ -17,7 +17,7 @@
 							{{ news.title }}
 						</a>
 						<span class="caption d-block">
-							{{ news.date | date: 'longDate' : 'UTC' }}
+							{{ news.date | localDate: 'longDate' : 'UTC' }}
 						</span>
 					</div>
 					<div class="text-justify fw-light pt-4">

@@ -410,7 +410,8 @@
       "chartType": "Typ wykresu",
       "orderType": "Typ zamówienia",
       "generate": "Generuj wykres",
-      "figure": "{{ type }}: {{ name }}"
+      "figure": "{{ type }}: {{ name }}",
+      "legend": "Legend"
     }
   },
   "dashboard": {
@@ -444,7 +445,8 @@
       "updatedAt": "Stan na godzinę {{ time }}",
       "completeLabel": "Zrealizuj zamówienie {{ id }}",
       "completeQuestion": "Czy zrealizować zamówienie {{ id }}?",
-      "completionFailed": "Nie udało się zrealizować zamówienia."
+      "completionFailed": "Nie udało się zrealizować zamówienia.",
+      "chartLegend": "Legend"
     }
   },
   "reservations": {

@@ -4,7 +4,7 @@
 			<div class="dish-line">
 				<span class="item-title text-uppercase">{{ dish.name }}</span>
 				<span class="dish-leader"></span>
-				<span>{{ dish.price | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}</span>
+				<span>{{ dish.price | money }}</span>
 			</div>
 			<p class="fs-xs">{{ dish.ingredients }}</p>
 			@if (dish.best && showBest()) {

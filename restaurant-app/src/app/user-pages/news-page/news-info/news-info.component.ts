@@ -1,9 +1,9 @@
-import { DatePipe } from '@angular/common';
 import { AfterViewInit, Component, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { LocalDatePipe } from '../../../pipe/local-date.pipe';
 import { NewsInfoStore } from './news-info.store';
 
 @Component({
@@ -11,7 +11,7 @@ import { NewsInfoStore } from './news-info.store';
 	templateUrl: './news-info.component.html',
 	styleUrls: ['./news-info.component.scss'],
 	providers: [NewsInfoStore],
-	imports: [TranslatePipe, RouterLink, DatePipe],
+	imports: [LocalDatePipe, TranslatePipe, RouterLink],
 })
 export class NewsInfoComponent implements AfterViewInit {
 	protected readonly store = inject(NewsInfoStore);

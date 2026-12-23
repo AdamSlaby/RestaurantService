@@ -1,4 +1,4 @@
-import { inject, Service, signal } from '@angular/core';
+import { computed, inject, Service, signal } from '@angular/core';
 
 import { TranslateService } from '@ngx-translate/core';
 import { Observable, tap } from 'rxjs';
@@ -7,6 +7,9 @@ import { Observable, tap } from 'rxjs';
 export const LANGUAGES = ['pl'] as const;
 
 export type Language = (typeof LANGUAGES)[number];
+
+/** The locale each language formats dates, times and amounts in. */
+const LOCALES: Record<Language, string> = { pl: 'pl-PL' };
 
 const STORAGE_KEY = 'language';
 
@@ -17,6 +20,8 @@ export class LanguageService {
 	private readonly current = signal<Language>(startLanguage());
 
 	public readonly language = this.current.asReadonly();
+	/** The locale of the current language, for `Intl` formats. */
+	public readonly locale = computed(() => LOCALES[this.current()]);
 
 	/** Loads the texts of the current language; the app waits for them before its first page. */
 	public load(): Observable<unknown> {

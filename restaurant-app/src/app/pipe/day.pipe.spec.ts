@@ -1,7 +1,15 @@
+import { TestBed } from '@angular/core/testing';
+
+import { translationsIn } from '../../testing/translations';
 import { DayPipe } from './day.pipe';
 
 describe('DayPipe', () => {
-	const pipe = new DayPipe();
+	let pipe: DayPipe;
+
+	beforeEach(async () => {
+		await translationsIn({});
+		pipe = TestBed.runInInjectionContext(() => new DayPipe());
+	});
 
 	const days: [number, string][] = [
 		[1, 'Poniedziałek'],

@@ -1,4 +1,3 @@
-import { CurrencyPipe } from '@angular/common';
 import { Component, inject, signal, TemplateRef, viewChildren } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { form, FormField } from '@angular/forms/signals';
@@ -16,6 +15,7 @@ import { Type } from '../../model/meal/type';
 import { Season } from '../../model/season';
 import { SortDirection } from '../../model/sort-direction';
 import { SortEvent } from '../../model/sort-event';
+import { MoneyPipe } from '../../pipe/money.pipe';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
 import { SortableHeaderComponent } from '../../shared/sortable-header/sortable-header.component';
 import { MealFormComponent } from '../meal-form/meal-form.component';
@@ -35,6 +35,7 @@ const NO_FILTERS: MealFilterDraft = { mealName: '', typeId: null };
 	templateUrl: './menu-page.component.html',
 	providers: [MenuPageStore],
 	imports: [
+		MoneyPipe,
 		MessageTextPipe,
 		TranslatePipe,
 		ConfirmDialogComponent,
@@ -45,7 +46,6 @@ const NO_FILTERS: MealFilterDraft = { mealName: '', typeId: null };
 		SortableHeaderComponent,
 		NgbTooltip,
 		NgbPagination,
-		CurrencyPipe,
 		SeasonMenuComponent,
 		MealFormComponent,
 	],

@@ -13,7 +13,7 @@
 			<p class="news-content fw-light">{{ news.content }}</p>
 			<div class="border-bottom"></div>
 			<span class="d-flex fw-light py-2">
-				{{ news.date | date: 'longDate' : 'UTC' }}
+				{{ news.date | localDate: 'longDate' : 'UTC' }}
 			</span>
 			<div class="border-bottom"></div>
 			<div class="text-end mt-2">

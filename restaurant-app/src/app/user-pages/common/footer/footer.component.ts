@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -6,6 +5,7 @@ import { faCity, faEnvelope, faLocationDot, faPhone } from '@fortawesome/free-so
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { DayPipe } from '../../../pipe/day.pipe';
+import { LocalDatePipe } from '../../../pipe/local-date.pipe';
 import { PhonePipe } from '../../../pipe/phone.pipe';
 import { FooterStore } from './footer.store';
 
@@ -14,7 +14,7 @@ import { FooterStore } from './footer.store';
 	templateUrl: './footer.component.html',
 	styleUrls: ['./footer.component.scss'],
 	providers: [FooterStore],
-	imports: [TranslatePipe, FaIconComponent, DatePipe, PhonePipe, DayPipe],
+	imports: [LocalDatePipe, TranslatePipe, FaIconComponent, PhonePipe, DayPipe],
 })
 export class FooterComponent {
 	protected readonly store = inject(FooterStore);

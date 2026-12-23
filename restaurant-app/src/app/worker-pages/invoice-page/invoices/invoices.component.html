@@ -84,10 +84,10 @@
 							@for (invoice of list.invoices; track invoice) {
 								<tr>
 									<th scope="row">{{ invoice.nr }}</th>
-									<td>{{ invoice.date | date: 'longDate' : '+0000' : 'pl-PL' }}</td>
+									<td>{{ invoice.date | localDate: 'longDate' : 'UTC' }}</td>
 									<td>{{ invoice.sellerName }}</td>
 									<td>
-										{{ invoice.price | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}
+										{{ invoice.price | money }}
 									</td>
 									<td>
 										<button

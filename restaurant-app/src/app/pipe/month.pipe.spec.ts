@@ -1,7 +1,15 @@
+import { TestBed } from '@angular/core/testing';
+
+import { translationsIn } from '../../testing/translations';
 import { MonthPipe } from './month.pipe';
 
 describe('MonthPipe', () => {
-	const pipe = new MonthPipe();
+	let pipe: MonthPipe;
+
+	beforeEach(async () => {
+		await translationsIn({});
+		pipe = TestBed.runInInjectionContext(() => new MonthPipe());
+	});
 
 	const months: [number, string][] = [
 		[1, 'Styczeń'],

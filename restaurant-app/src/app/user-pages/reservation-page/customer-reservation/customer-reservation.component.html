@@ -9,11 +9,11 @@
 		<div class="text-center">
 			<span class="pe-2">
 				<fa-icon class="me-2" [icon]="faCalendar" />
-				{{ store.date | date: 'fullDate' : 'UTC' : 'pl-PL' }}
+				{{ store.date | localDate: 'fullDate' : 'UTC' }}
 			</span>
 			<span class="pe-2">
 				<fa-icon class="me-2" [icon]="faClock" />
-				{{ store.date | date: 'HH:mm' : 'UTC' : 'pl' }}
+				{{ store.date | localDate: 'time' : 'UTC' }}
 			</span>
 			<span class="pe-2">
 				<fa-icon class="me-2" [icon]="faUserGroup" />

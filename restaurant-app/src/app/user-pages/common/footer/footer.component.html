@@ -18,8 +18,8 @@
 					<div class="d-flex flex-wrap gap-2 mb-2">
 						<div class="text-black text-capitalize">{{ hour.weekDayNr | day }}</div>
 						<div class="text-white text-nowrap ms-auto">
-							{{ hour.fromHour | date: 'HH:mm' }} -
-							{{ hour.toHour | date: 'HH:mm' }}
+							{{ hour.fromHour | localDate: 'time' }} -
+							{{ hour.toHour | localDate: 'time' }}
 						</div>
 					</div>
 				}

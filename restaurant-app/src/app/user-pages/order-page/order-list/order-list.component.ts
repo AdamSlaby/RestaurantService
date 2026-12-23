@@ -1,4 +1,3 @@
-import { CurrencyPipe } from '@angular/common';
 import { Component, inject, input } from '@angular/core';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -7,6 +6,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { MessageTextPipe } from '../../../i18n/message-text.pipe';
 import { DishOrderView } from '../../../model/dish/dish-order-view';
+import { MoneyPipe } from '../../../pipe/money.pipe';
 import { OrderFoodStore } from '../order-food/order-food.store';
 import { OrderListStore } from './order-list.store';
 
@@ -15,7 +15,7 @@ import { OrderListStore } from './order-list.store';
 	templateUrl: './order-list.component.html',
 	styleUrls: ['./order-list.component.scss'],
 	providers: [OrderListStore],
-	imports: [MessageTextPipe, TranslatePipe, FaIconComponent, CurrencyPipe],
+	imports: [MoneyPipe, MessageTextPipe, TranslatePipe, FaIconComponent],
 })
 export class OrderListComponent {
 	protected readonly store = inject(OrderListStore);

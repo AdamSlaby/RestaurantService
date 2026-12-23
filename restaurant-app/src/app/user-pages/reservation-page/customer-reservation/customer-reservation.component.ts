@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { AfterViewInit, Component, inject, signal } from '@angular/core';
 import { email, form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -11,6 +10,7 @@ import { requiredMatching } from '../../../forms/rules';
 import { serverErrors } from '../../../forms/server-errors';
 import { MessageTextPipe } from '../../../i18n/message-text.pipe';
 import { RegexPattern } from '../../../model/regex-pattern';
+import { LocalDatePipe } from '../../../pipe/local-date.pipe';
 import { FieldErrorsComponent } from '../../../shared/field-errors/field-errors.component';
 import { CustomerDraft, CustomerReservationStore } from './customer-reservation.store';
 
@@ -21,6 +21,7 @@ const EMPTY_CUSTOMER: CustomerDraft = { name: '', surname: '', email: '', phoneN
 	templateUrl: './customer-reservation.component.html',
 	providers: [CustomerReservationStore],
 	imports: [
+		LocalDatePipe,
 		MessageTextPipe,
 		TranslatePipe,
 		FieldErrorsComponent,
@@ -28,7 +29,6 @@ const EMPTY_CUSTOMER: CustomerDraft = { name: '', surname: '', email: '', phoneN
 		FormRoot,
 		FormField,
 		RouterLink,
-		DatePipe,
 	],
 })
 export class CustomerReservationComponent implements AfterViewInit {

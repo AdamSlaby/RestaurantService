@@ -1,7 +1,15 @@
+import { TestBed } from '@angular/core/testing';
+
+import { translationsIn } from '../../testing/translations';
 import { ZonedTimePipe } from './zoned-time.pipe';
 
 describe('ZonedTimePipe', () => {
-	const pipe = new ZonedTimePipe();
+	let pipe: ZonedTimePipe;
+
+	beforeEach(async () => {
+		await translationsIn({});
+		pipe = TestBed.runInInjectionContext(() => new ZonedTimePipe());
+	});
 
 	const inWarsaw: [string, string][] = [
 		['2026-12-14T17:30:00', '14 gru 2026, 18:30'],

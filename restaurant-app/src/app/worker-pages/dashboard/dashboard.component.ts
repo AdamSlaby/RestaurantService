@@ -1,4 +1,3 @@
-import { CurrencyPipe } from '@angular/common';
 import { AfterViewInit, Component, inject, OnDestroy, signal, TemplateRef } from '@angular/core';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -18,6 +17,7 @@ import { LineChartModule } from '@swimlane/ngx-charts';
 import { translatedText } from '../../i18n/translated-text';
 import { ORDER_TYPE_LABELS } from '../../model/order-type';
 import { ActiveOrder } from '../../model/order/active-order';
+import { MoneyPipe } from '../../pipe/money.pipe';
 import { ZonedTimePipe } from '../../pipe/zoned-time.pipe';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
 import { DashboardStore } from './dashboard.store';
@@ -28,12 +28,12 @@ import { DashboardStore } from './dashboard.store';
 	styleUrls: ['./dashboard.component.scss'],
 	providers: [DashboardStore],
 	imports: [
+		MoneyPipe,
 		TranslatePipe,
 		ConfirmDialogComponent,
 		FaIconComponent,
 		NgbTooltip,
 		LineChartModule,
-		CurrencyPipe,
 		ZonedTimePipe,
 	],
 })

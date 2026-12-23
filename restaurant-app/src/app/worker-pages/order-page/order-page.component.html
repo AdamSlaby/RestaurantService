@@ -104,7 +104,7 @@
 								<tr>
 									<th scope="row">{{ order.id }}</th>
 									<td>{{ order.type }}</td>
-									<td>{{ order.price | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}</td>
+									<td>{{ order.price | money }}</td>
 									<td>
 										{{ order.orderDate | zonedTime }}
 									</td>

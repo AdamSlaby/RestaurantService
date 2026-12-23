@@ -4,10 +4,12 @@ import { ApplicationConfig, inject, LOCALE_ID, provideAppInitializer } from '@an
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { provideRouter, withAutoCleanupInjectors, withInMemoryScrolling } from '@angular/router';
 
+import { NgbDatepickerI18n } from '@ng-bootstrap/ng-bootstrap';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 
 import { routes } from './app.routes';
+import { LanguageDatepickerI18n } from './i18n/language-datepicker-i18n';
 import { LANGUAGES, LanguageService } from './i18n/language.service';
 import { UnknownKeyHandler } from './i18n/unknown-key.handler';
 import { acceptLanguageInterceptor } from './interceptor/accept-language.interceptor';
@@ -31,6 +33,7 @@ export const appConfig: ApplicationConfig = {
 		),
 		provideHttpClient(withXhr(), withInterceptors(appInterceptors)),
 		{ provide: LOCALE_ID, useValue: 'pl-PL' },
+		{ provide: NgbDatepickerI18n, useClass: LanguageDatepickerI18n },
 		provideAnimations(),
 		provideTranslateService({
 			fallbackLang: LANGUAGES[0],

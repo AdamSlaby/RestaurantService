@@ -7,7 +7,7 @@
 	<div class="col-12 pb-3">
 		<div class="bg-white p-2 rounded-3">
 			<h4 class="text-center">
-				{{ 'reservations.page.title' | translate: { day: shownDay | date: 'longDate' : '+0000' : 'pl-PL' } }}
+				{{ 'reservations.page.title' | translate: { day: shownDay | localDate: 'longDate' : 'UTC' } }}
 			</h4>
 
 			@if (!restaurantChosen) {
@@ -89,10 +89,10 @@
 									<th scope="row">{{ reservation.id }}</th>
 									<td>{{ reservation.tables }}</td>
 									<td>
-										{{ reservation.fromHour | date: 'HH:mm' }}
+										{{ reservation.fromHour | localDate: 'time' }}
 									</td>
 									<td>
-										{{ reservation.toHour | date: 'HH:mm' }}
+										{{ reservation.toHour | localDate: 'time' }}
 									</td>
 									<td>
 										<button
@@ -159,14 +159,14 @@
 			<div class="form-group">
 				<span class="d-inline-block">{{ 'reservations.page.details.from' | translate }}</span>
 				<span class="form-control">
-					{{ details.fromHour | date: 'HH:mm' }}
+					{{ details.fromHour | localDate: 'time' }}
 				</span>
 			</div>
 
 			<div class="form-group">
 				<span class="d-inline-block">{{ 'reservations.page.details.to' | translate }}</span>
 				<span class="form-control">
-					{{ details.toHour | date: 'HH:mm' }}
+					{{ details.toHour | localDate: 'time' }}
 				</span>
 			</div>
 

@@ -67,7 +67,7 @@
 						>
 						@for (hour of hours; track hour) {
 							<button type="button" (click)="hourClick(hour)" class="btn btn-outline-grey me-2 mb-2">
-								{{ hour.hour | date: 'HH:mm' }}
+								{{ hour.hour | localDate: 'time' }}
 							</button>
 						}
 					</div>

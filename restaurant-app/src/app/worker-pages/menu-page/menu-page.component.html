@@ -86,7 +86,7 @@
 									<td>{{ row.type.toString() }}</td>
 									<td>{{ row.name }}</td>
 									<td>
-										{{ row.price | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}
+										{{ row.price | money }}
 									</td>
 									<td>
 										<button

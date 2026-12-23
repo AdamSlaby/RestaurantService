@@ -10,7 +10,7 @@
 			<span class="pe-2">{{ order.value.amount }}x</span>
 			<span>{{ dishById.get(order.value.dishId)?.name }}</span>
 			<span class="ms-auto">
-				{{ order.value.price | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}
+				{{ order.value.price | money }}
 			</span>
 		</div>
 		<div class="d-flex justify-content-between align-items-start">
@@ -60,20 +60,18 @@
 							| translate
 								: {
 										minimum: store.minimumOrder,
-										missing:
-											(store.minimumOrder - fullPrice
-											| currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL'),
+										missing: (store.minimumOrder - fullPrice | money),
 								  }
 					}}
 				</div>
 			}
 			<div class="d-flex justify-content-between fw-bolder mb-2">
 				<span>{{ 'order.basket.delivery' | translate }}</span>
-				<span>{{ store.deliveryFee | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}</span>
+				<span>{{ store.deliveryFee | money }}</span>
 			</div>
 			<div class="d-flex justify-content-between fw-bolder mb-4">
 				<span>{{ 'order.basket.total' | translate }}</span>
-				<span>{{ fullPrice | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}</span>
+				<span>{{ fullPrice | money }}</span>
 			</div>
 		</div>
 	}

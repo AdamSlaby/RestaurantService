@@ -1,4 +1,3 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, inject, linkedSignal, signal, viewChildren } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 
@@ -12,6 +11,8 @@ import { SortDirection } from 'src/app/model/sort-direction';
 
 import { withoutEmpty } from '../../../forms/filters';
 import { SortEvent } from '../../../model/sort-event';
+import { LocalDatePipe } from '../../../pipe/local-date.pipe';
+import { MoneyPipe } from '../../../pipe/money.pipe';
 import { CalendarToggleComponent } from '../../../shared/calendar-toggle/calendar-toggle.component';
 import { SortableHeaderComponent } from '../../../shared/sortable-header/sortable-header.component';
 import { SessionStore } from '../../../store/session.store';
@@ -33,6 +34,8 @@ const NO_FILTERS: InvoiceFilterDraft = { nr: '', date: null, sellerName: '' };
 	templateUrl: './invoices.component.html',
 	providers: [InvoicesStore, { provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }],
 	imports: [
+		LocalDatePipe,
+		MoneyPipe,
 		TranslatePipe,
 		CalendarToggleComponent,
 		FormField,
@@ -42,8 +45,6 @@ const NO_FILTERS: InvoiceFilterDraft = { nr: '', date: null, sellerName: '' };
 		NgbTooltip,
 		NgbPagination,
 		InvoiceFormComponent,
-		CurrencyPipe,
-		DatePipe,
 	],
 })
 export class InvoicesComponent {

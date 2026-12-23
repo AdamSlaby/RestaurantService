@@ -1,4 +1,3 @@
-import { CurrencyPipe } from '@angular/common';
 import { Component, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { apply, disabled, email, form, FormField, FormRoot, min, required, validate } from '@angular/forms/signals';
@@ -16,6 +15,7 @@ import { OnlineOrderInfo } from '../../model/order/online-order-info';
 import { OrderInfo } from '../../model/order/order-info';
 import { PAYMENT_METHOD_LABELS, PaymentMethod } from '../../model/payment-method';
 import { RegexPattern } from '../../model/regex-pattern';
+import { MoneyPipe } from '../../pipe/money.pipe';
 import { ZonedTimePipe } from '../../pipe/zoned-time.pipe';
 import { FieldErrorsComponent } from '../../shared/field-errors/field-errors.component';
 import { OrderCustomerComponent } from '../order-customer/order-customer.component';
@@ -64,6 +64,7 @@ function notEmpty(rows: OrderInfo[]): { kind: string; message: string } | undefi
 	templateUrl: './order-info.component.html',
 	providers: [OrderInfoStore],
 	imports: [
+		MoneyPipe,
 		MessageTextPipe,
 		TranslatePipe,
 		FieldErrorsComponent,
@@ -72,7 +73,6 @@ function notEmpty(rows: OrderInfo[]): { kind: string; message: string } | undefi
 		FormField,
 		FormsModule,
 		FormFieldSelectDirective,
-		CurrencyPipe,
 		ZonedTimePipe,
 		OrderCustomerComponent,
 		OrderDishesComponent,

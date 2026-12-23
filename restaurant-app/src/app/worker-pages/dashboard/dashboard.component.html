@@ -22,7 +22,7 @@
 					<div class="d-block">
 						<span class="d-flex fw-light">{{ 'dashboard.page.income.title' | translate }}</span>
 						<span class="d-flex fs-5 fw-bold justify-content-center">
-							{{ income | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}
+							{{ income | money }}
 						</span>
 					</div>
 				</div>
@@ -217,6 +217,7 @@
 					[scheme]="'forest'"
 					[view]="view()"
 					[legend]="true"
+					[legendTitle]="'dashboard.page.chartLegend' | translate"
 					[showXAxisLabel]="true"
 					[showYAxisLabel]="true"
 					[xAxis]="true"

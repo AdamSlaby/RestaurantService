@@ -27,7 +27,7 @@
 						{{ order.amount }}
 					</td>
 					<td>
-						{{ order.price | currency: 'PLN' : 'symbol-narrow' : '1.2-2' : 'pl-PL' }}
+						{{ order.price | money }}
 					</td>
 					@if (removable()) {
 						<td>

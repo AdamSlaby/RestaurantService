@@ -1,4 +1,3 @@
-import { CurrencyPipe } from '@angular/common';
 import { Component, inject, input } from '@angular/core';
 import { FieldTree } from '@angular/forms/signals';
 
@@ -10,6 +9,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { numberOf, textOf } from '../../forms/filters';
 import { MessageTextPipe } from '../../i18n/message-text.pipe';
 import { OrderInfo } from '../../model/order/order-info';
+import { MoneyPipe } from '../../pipe/money.pipe';
 import { FieldErrorsComponent } from '../../shared/field-errors/field-errors.component';
 import { dishCheckOf, OrderInfoStore } from '../order-info/order-info.store';
 
@@ -18,7 +18,7 @@ import { dishCheckOf, OrderInfoStore } from '../order-info/order-info.store';
 	selector: 'app-order-dishes',
 	templateUrl: './order-dishes.component.html',
 	styleUrls: ['./order-dishes.component.scss'],
-	imports: [MessageTextPipe, TranslatePipe, FieldErrorsComponent, FaIconComponent, NgbTooltip, CurrencyPipe],
+	imports: [MoneyPipe, MessageTextPipe, TranslatePipe, FieldErrorsComponent, FaIconComponent, NgbTooltip],
 })
 export class OrderDishesComponent {
 	protected readonly store = inject(OrderInfoStore);

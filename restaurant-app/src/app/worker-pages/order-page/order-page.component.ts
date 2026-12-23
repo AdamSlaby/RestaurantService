@@ -1,4 +1,4 @@
-import { NgClass, CurrencyPipe } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { Component, inject, linkedSignal, signal, viewChildren } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { form, FormField } from '@angular/forms/signals';
@@ -15,6 +15,7 @@ import { FormFieldSelectDirective } from '../../directive/form-field-select.dire
 import { withoutEmpty } from '../../forms/filters';
 import { OrderShortInfo } from '../../model/order/order-short-info';
 import { SortEvent } from '../../model/sort-event';
+import { MoneyPipe } from '../../pipe/money.pipe';
 import { ZonedTimePipe } from '../../pipe/zoned-time.pipe';
 import { CalendarToggleComponent } from '../../shared/calendar-toggle/calendar-toggle.component';
 import { SortableHeaderComponent } from '../../shared/sortable-header/sortable-header.component';
@@ -38,6 +39,7 @@ const NO_FILTERS: OrderFilterDraft = { orderId: null, type: 'Online', orderDate:
 	templateUrl: './order-page.component.html',
 	providers: [OrderPageStore, { provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }],
 	imports: [
+		MoneyPipe,
 		TranslatePipe,
 		CalendarToggleComponent,
 		FormField,
@@ -50,7 +52,6 @@ const NO_FILTERS: OrderFilterDraft = { orderId: null, type: 'Online', orderDate:
 		NgbTooltip,
 		NgbPagination,
 		OrderInfoComponent,
-		CurrencyPipe,
 		ZonedTimePipe,
 	],
 })

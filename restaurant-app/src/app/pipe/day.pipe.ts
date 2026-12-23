@@ -1,25 +1,24 @@
-import { Pipe, PipeTransform } from '@angular/core';
+import { inject, Pipe, PipeTransform } from '@angular/core';
 
-@Pipe({ name: 'day' })
+import { capitalized, dateFormat } from '../i18n/formats';
+import { LanguageService } from '../i18n/language.service';
+
+/** The name of a weekday, 1 (Monday) to 7 (Sunday), in the current language, starting with a capital letter. */
+@Pipe({ name: 'day', pure: false })
 export class DayPipe implements PipeTransform {
-	public transform(dayNr: number): unknown {
-		switch (dayNr) {
-			case 1:
-				return 'Poniedziałek';
-			case 2:
-				return 'Wtorek';
-			case 3:
-				return 'Środa';
-			case 4:
-				return 'Czwartek';
-			case 5:
-				return 'Piątek';
-			case 6:
-				return 'Sobota';
-			case 7:
-				return 'Niedziela';
-			default:
-				throw new Error('Invalid day number');
+	private readonly locale = inject(LanguageService).locale;
+
+	public transform(dayNr: number): string {
+		if (!Number.isInteger(dayNr) || dayNr < 1 || dayNr > 7) {
+			throw new Error('Invalid day number');
 		}
+
+		const locale = this.locale();
+
+		// 1 May 2000 was a Monday.
+		return capitalized(
+			dateFormat(locale, { weekday: 'long', timeZone: 'UTC' }).format(Date.UTC(2000, 4, dayNr)),
+			locale,
+		);
 	}
 }

@@ -90,7 +90,7 @@
 								<td>{{ news.employeeId }}</td>
 								<td>{{ news.title }}</td>
 								<td>
-									{{ news.date | date: 'mediumDate' : 'UTC' }}
+									{{ news.date | localDate: 'mediumDate' : 'UTC' }}
 								</td>
 								<td>
 									<button

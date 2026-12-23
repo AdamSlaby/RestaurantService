@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { email, form, FormField, FormRoot, required } from '@angular/forms/signals';
 
@@ -12,6 +11,7 @@ import { MessageTextPipe } from '../../i18n/message-text.pipe';
 import { MailInfo } from '../../model/mail-info';
 import { RegexPattern } from '../../model/regex-pattern';
 import { DayPipe } from '../../pipe/day.pipe';
+import { LocalDatePipe } from '../../pipe/local-date.pipe';
 import { PhonePipe } from '../../pipe/phone.pipe';
 import { FieldErrorsComponent } from '../../shared/field-errors/field-errors.component';
 import { FooterComponent } from '../common/footer/footer.component';
@@ -27,6 +27,7 @@ const EMPTY_MAIL: MailInfo = { name: '', email: '', phoneNumber: '', subject: ''
 	styleUrls: ['./contact.component.scss'],
 	providers: [ContactPageStore],
 	imports: [
+		LocalDatePipe,
 		MessageTextPipe,
 		TranslatePipe,
 		FieldErrorsComponent,
@@ -36,7 +37,6 @@ const EMPTY_MAIL: MailInfo = { name: '', email: '', phoneNumber: '', subject: ''
 		FormRoot,
 		FormField,
 		FooterComponent,
-		DatePipe,
 		PhonePipe,
 		DayPipe,
 	],

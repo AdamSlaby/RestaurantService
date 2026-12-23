@@ -1,4 +1,4 @@
-import { CurrencyPipe, KeyValuePipe } from '@angular/common';
+import { KeyValuePipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
@@ -9,13 +9,14 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { map } from 'rxjs';
 
 import { Order } from '../../../model/order/order';
+import { MoneyPipe } from '../../../pipe/money.pipe';
 import { BasketStore } from '../../../store/basket.store';
 
 @Component({
 	selector: 'app-basket',
 	templateUrl: './basket.component.html',
 	styleUrls: ['./basket.component.scss'],
-	imports: [TranslatePipe, FaIconComponent, RouterLink, CurrencyPipe, KeyValuePipe],
+	imports: [MoneyPipe, TranslatePipe, FaIconComponent, RouterLink, KeyValuePipe],
 })
 export class BasketComponent {
 	protected readonly store = inject(BasketStore);

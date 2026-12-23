@@ -1,9 +1,9 @@
-import { DatePipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { LocalDatePipe } from '../../../pipe/local-date.pipe';
 import { NewsFeedStore } from './news-feed.store';
 
 @Component({
@@ -11,7 +11,7 @@ import { NewsFeedStore } from './news-feed.store';
 	templateUrl: './news-feed.component.html',
 	styleUrls: ['./news-feed.component.scss'],
 	providers: [NewsFeedStore],
-	imports: [TranslatePipe, RouterLink, DatePipe],
+	imports: [LocalDatePipe, TranslatePipe, RouterLink],
 })
 export class NewsFeedComponent {
 	protected readonly store = inject(NewsFeedStore);
