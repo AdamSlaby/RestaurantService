@@ -15,7 +15,7 @@
 <div id="supplyContent" class="row m-0 py-3 px-2">
 	<div class="col-12 pb-3">
 		<div class="bg-white p-2 rounded-3">
-			<h4 class="text-center pt-2">Informacje dotyczące restauracji</h4>
+			<h4 class="text-center pt-2">{{ 'restaurant.page.title' | translate }}</h4>
 			<div class="row m-0">
 				<div class="col-xl-3">
 					<div class="d-flex justify-content-center align-items-center">
@@ -24,7 +24,7 @@
 					<div class="d-flex justify-content-center align-items-center mt-5">
 						<button type="button" class="btn btn-outline-grey" (click)="addNewRestaurant()">
 							<fa-icon [icon]="faPlus" />
-							Dodaj nową restaurację
+							{{ 'restaurant.page.addNew' | translate }}
 						</button>
 					</div>
 					<div class="d-flex justify-content-center align-items-center mt-2">
@@ -35,26 +35,28 @@
 							[disabled]="!restaurantChosen"
 						>
 							<fa-icon [icon]="faPenToSquare" />
-							Edytuj dane restauracji
+							{{ 'restaurant.page.edit' | translate }}
 						</button>
 					</div>
 				</div>
 				<div class="col-xl-9 mt-4">
 					@if (!restaurantChosen && !isNew) {
 						<p class="text-center">
-							Wybierz restaurację z listy u góry, aby zobaczyć jej dane, albo dodaj nową restaurację.
+							{{ 'restaurant.page.chooseRestaurant' | translate }}
 						</p>
 					}
 					@if (restaurantChosen || isNew) {
-						<h5 class="fw-light">Kontakt</h5>
+						<h5 class="fw-light">{{ 'restaurant.page.contact' | translate }}</h5>
 						<form [formRoot]="restaurantForm">
 							<div class="row m-0">
 								<div class="col-md-6">
 									<div class="form-group">
-										<label class="fw-bolder" for="phoneNr">Numer telefonu:</label>
+										<label class="fw-bolder" for="phoneNr">{{
+											'restaurant.page.phoneNumber.label' | translate
+										}}</label>
 										<input
 											type="text"
-											placeholder="Wpisz numer telefonu restauracji"
+											[placeholder]="'restaurant.page.phoneNumber.placeholder' | translate"
 											[formField]="restaurantForm.phoneNr"
 											class="form-control"
 											id="phoneNr"
@@ -66,10 +68,12 @@
 
 								<div class="col-md-6">
 									<div class="form-group mb-4">
-										<label class="fw-bolder" for="email">E-mail:</label>
+										<label class="fw-bolder" for="email">{{
+											'restaurant.page.emailField.label' | translate
+										}}</label>
 										<input
 											type="text"
-											placeholder="Wpisz email restauracji"
+											[placeholder]="'restaurant.page.emailField.placeholder' | translate"
 											[formField]="restaurantForm.email"
 											class="form-control"
 											id="email"
@@ -81,22 +85,26 @@
 							</div>
 
 							<hr class="mt-0 mb-2 mb-md-4" />
-							<h5 class="fw-light">Detale sprzedaży online</h5>
+							<h5 class="fw-light">{{ 'restaurant.page.onlineSales' | translate }}</h5>
 
 							<div class="row m-0">
 								<div class="col-md-6">
 									<div class="form-group mb-4">
-										<label class="fw-bolder" for="deliveryFee">Opłata za dowóz:</label>
+										<label class="fw-bolder" for="deliveryFee">{{
+											'restaurant.page.deliveryFee.label' | translate
+										}}</label>
 										<div class="input-group">
 											<input
 												type="number"
-												placeholder="Wpisz wymaganą opłatę za dowóz"
+												[placeholder]="'restaurant.page.deliveryFee.placeholder' | translate"
 												[formField]="restaurantForm.deliveryFee"
 												class="form-control"
 												id="deliveryFee"
 												[class.is-invalid]="deliveryFee.touched() && deliveryFee.invalid()"
 											/>
-											<span class="input-group-text">zł</span>
+											<span class="input-group-text">{{
+												'restaurant.page.currency' | translate
+											}}</span>
 										</div>
 										<app-field-errors [state]="deliveryFee" />
 									</div>
@@ -104,13 +112,15 @@
 
 								<div class="col-md-6">
 									<div class="form-group mb-4">
-										<label class="fw-bolder" for="minimalDeliveryPrice"
-											>Minimalna kwota zakupu online:</label
-										>
+										<label class="fw-bolder" for="minimalDeliveryPrice">{{
+											'restaurant.page.minimalDeliveryPrice.label' | translate
+										}}</label>
 										<div class="input-group">
 											<input
 												type="number"
-												placeholder="Wpisz minimalną kwotę zakupu online"
+												[placeholder]="
+													'restaurant.page.minimalDeliveryPrice.placeholder' | translate
+												"
 												[formField]="restaurantForm.minimalDeliveryPrice"
 												class="form-control"
 												id="minimalDeliveryPrice"
@@ -118,7 +128,9 @@
 													minimalDeliveryPrice.touched() && minimalDeliveryPrice.invalid()
 												"
 											/>
-											<span class="input-group-text">zł</span>
+											<span class="input-group-text">{{
+												'restaurant.page.currency' | translate
+											}}</span>
 										</div>
 										<app-field-errors [state]="minimalDeliveryPrice" />
 									</div>
@@ -126,15 +138,17 @@
 							</div>
 
 							<hr class="mt-0 mb-2 mb-md-4" />
-							<h5 class="fw-light">Adres</h5>
+							<h5 class="fw-light">{{ 'restaurant.page.address' | translate }}</h5>
 
 							<div class="row m-0">
 								<div class="col-md-6 mb-2 mb-md-4">
 									<div class="form-group">
-										<label class="fw-bolder" for="city">Miasto:</label>
+										<label class="fw-bolder" for="city">{{
+											'restaurant.page.city.label' | translate
+										}}</label>
 										<input
 											type="text"
-											placeholder="Wpisz miasto"
+											[placeholder]="'restaurant.page.city.placeholder' | translate"
 											[formField]="restaurantForm.address.city"
 											class="form-control"
 											id="city"
@@ -146,10 +160,12 @@
 
 								<div class="col-md-6 mb-2 mb-md-4">
 									<div class="form-group">
-										<label class="fw-bolder" for="street">Ulica:</label>
+										<label class="fw-bolder" for="street">{{
+											'restaurant.page.street.label' | translate
+										}}</label>
 										<input
 											type="text"
-											placeholder="Podaj ulicę"
+											[placeholder]="'restaurant.page.street.placeholder' | translate"
 											[formField]="restaurantForm.address.street"
 											class="form-control"
 											id="street"
@@ -161,10 +177,12 @@
 
 								<div class="col-md-6 mb-2 mb-md-4">
 									<div class="form-group">
-										<label class="fw-bolder" for="houseNr">Numer domu:</label>
+										<label class="fw-bolder" for="houseNr">{{
+											'restaurant.page.houseNr.label' | translate
+										}}</label>
 										<input
 											type="text"
-											placeholder="Podaj numer domu"
+											[placeholder]="'restaurant.page.houseNr.placeholder' | translate"
 											[formField]="restaurantForm.address.houseNr"
 											class="form-control"
 											id="houseNr"
@@ -176,10 +194,12 @@
 
 								<div class="col-md-6 mb-2 mb-md-4">
 									<div class="form-group">
-										<label class="fw-bolder" for="flatNr">Numer mieszkania:</label>
+										<label class="fw-bolder" for="flatNr">{{
+											'restaurant.page.flatNr.label' | translate
+										}}</label>
 										<input
 											type="text"
-											placeholder="Podaj numer mieszkania"
+											[placeholder]="'restaurant.page.flatNr.placeholder' | translate"
 											[formField]="restaurantForm.address.flatNr"
 											class="form-control"
 											id="flatNr"
@@ -191,10 +211,12 @@
 
 								<div class="col-md-6 mb-2 mb-md-4">
 									<div class="form-group">
-										<label class="fw-bolder" for="postcode">Kod pocztowy:</label>
+										<label class="fw-bolder" for="postcode">{{
+											'restaurant.page.postcode.label' | translate
+										}}</label>
 										<input
 											type="text"
-											placeholder="Podaj kod pocztowy"
+											[placeholder]="'restaurant.page.postcode.placeholder' | translate"
 											[formField]="restaurantForm.address.postcode"
 											class="form-control"
 											id="postcode"
@@ -206,7 +228,7 @@
 							</div>
 
 							<hr class="mt-0 mb-2 mb-md-4" />
-							<h5 class="fw-light">Godziny otwarcia</h5>
+							<h5 class="fw-light">{{ 'restaurant.page.openingHours.title' | translate }}</h5>
 
 							<div class="row m-0">
 								@for (hour of restaurantForm.openingHours; track hour; let i = $index) {
@@ -223,7 +245,10 @@
 											<div
 												class="position-relative"
 												role="group"
-												[attr.aria-label]="(i + 1 | day) + ': otwarcie'"
+												[attr.aria-label]="
+													'restaurant.page.openingHours.from'
+														| translate: { day: i + 1 | day }
+												"
 											>
 												<ngb-timepicker [formField]="hour.fromHour" />
 											</div>
@@ -235,7 +260,9 @@
 											<div
 												class="position-relative"
 												role="group"
-												[attr.aria-label]="(i + 1 | day) + ': zamknięcie'"
+												[attr.aria-label]="
+													'restaurant.page.openingHours.to' | translate: { day: i + 1 | day }
+												"
 											>
 												<ngb-timepicker [formField]="hour.toHour" />
 											</div>
@@ -243,7 +270,7 @@
 										@if (hour().touched() && dayErrors.length > 0) {
 											<div class="invalid-feedback d-block">
 												@for (error of dayErrors; track $index) {
-													{{ error.message }}
+													{{ error | messageText }}
 												}
 											</div>
 										}
@@ -252,21 +279,27 @@
 							</div>
 
 							<hr class="mt-0 mb-2 mb-md-4" />
-							<h5 class="fw-light">Stoliki w restauracji</h5>
+							<h5 class="fw-light">{{ 'restaurant.page.tables.title' | translate }}</h5>
 
 							<div class="row m-0">
 								@for (table of tables; track table.id) {
 									<div class="col-md-6 mb-2 mb-md-4">
 										<div class="d-flex">
 											<div class="table-label border flex-fill fs-6">
-												Stolik nr {{ table.id }}, liczba miejsc: {{ table.seatsNr }}
+												{{
+													'restaurant.page.tables.table'
+														| translate: { id: table.id, seats: table.seatsNr }
+												}}
 											</div>
 											<div class="table-remove">
 												<button
 													type="button"
 													class="btn btn-outline-danger rounded-start-0"
 													(click)="removeTable(table.id)"
-													[attr.aria-label]="'Usuń stolik nr ' + table.id"
+													[attr.aria-label]="
+														'restaurant.page.tables.removeLabel'
+															| translate: { id: table.id }
+													"
 												>
 													<fa-icon [icon]="faMinus" />
 												</button>
@@ -278,7 +311,7 @@
 									<div class="input-group">
 										<input
 											type="number"
-											placeholder="Wpisz liczbę miejsc"
+											[placeholder]="'restaurant.page.tables.seats.placeholder' | translate"
 											class="form-control"
 											[value]="seatsAmount"
 											(input)="seatsAmount = numberOf($event)"
@@ -287,7 +320,7 @@
 											type="button"
 											class="btn btn-outline-success"
 											(click)="addTable()"
-											aria-label="Dodaj stolik"
+											[attr.aria-label]="'restaurant.page.tables.add' | translate"
 										>
 											<fa-icon [icon]="faPlus" />
 										</button>
@@ -297,23 +330,27 @@
 
 							<div class="form-group">
 								<div class="d-flex justify-content-center align-items-center">
-									<button type="submit" class="btn btn-outline-grey" [disabled]="busy">Zapisz</button>
+									<button type="submit" class="btn btn-outline-grey" [disabled]="busy">
+										{{ 'restaurant.page.submit' | translate }}
+									</button>
 								</div>
 							</div>
 
 							@if (saved) {
 								<div class="d-block alert-success">
-									<div class="d-grid text-center mt-2 fs-xl">Dane zostały zaktualizowane</div>
+									<div class="d-grid text-center mt-2 fs-xl">
+										{{ 'restaurant.page.saved' | translate }}
+									</div>
 								</div>
 							}
 
 							@for (error of restaurantForm().errors(); track error.message) {
-								<div class="invalid-feedback d-block text-center">{{ error.message }}</div>
+								<div class="invalid-feedback d-block text-center">{{ error | messageText }}</div>
 							}
 							@if (restaurantForm().touched() && restaurantForm().invalid()) {
 								<div class="invalid-feedback d-block">
 									<div class="d-flex justify-content-center align-items-center">
-										Formularz zawiera błędy
+										{{ 'restaurant.page.hasErrors' | translate }}
 									</div>
 								</div>
 							}

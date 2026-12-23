@@ -4,12 +4,14 @@ import { apply, disabled, email, FieldTree, form, FormField, FormRoot, min, requ
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faInfo, faMinus, faPenToSquare, faPlus } from '@fortawesome/free-solid-svg-icons';
 import { NgbTimeAdapter, NgbTimepicker } from '@ng-bootstrap/ng-bootstrap';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { NgbTimeDateAdapter } from '../../adapter/timepicker-adapter';
 import { addressSchema } from '../../forms/address-schema';
 import { numberOf } from '../../forms/filters';
 import { requiredMatching } from '../../forms/rules';
 import { serverErrors } from '../../forms/server-errors';
+import { MessageTextPipe } from '../../i18n/message-text.pipe';
 import { RegexPattern } from '../../model/regex-pattern';
 import { Restaurant, RestaurantOpeningHour } from '../../model/restaurant/restaurant';
 import { DayPipe } from '../../pipe/day.pipe';
@@ -64,7 +66,16 @@ function hourFields(field: FieldTree<RestaurantDraft>, days: number): Record<str
 	templateUrl: './restaurant.component.html',
 	styleUrls: ['./restaurant.component.scss'],
 	providers: [RestaurantStore, { provide: NgbTimeAdapter, useClass: NgbTimeDateAdapter }],
-	imports: [FieldErrorsComponent, FaIconComponent, FormRoot, FormField, NgbTimepicker, DayPipe],
+	imports: [
+		MessageTextPipe,
+		TranslatePipe,
+		FieldErrorsComponent,
+		FaIconComponent,
+		FormRoot,
+		FormField,
+		NgbTimepicker,
+		DayPipe,
+	],
 })
 export class RestaurantComponent {
 	protected readonly store = inject(RestaurantStore);
@@ -81,16 +92,16 @@ export class RestaurantComponent {
 		this.restaurant,
 		(path) => {
 			disabled(path, { when: () => this.store.loading() });
-			required(path.email, { message: 'Email jest wymagany' });
-			email(path.email, { message: 'Email jest nieprawidłowy' });
+			required(path.email, { message: 'restaurant.page.emailField.required' });
+			email(path.email, { message: 'restaurant.page.emailField.invalid' });
 			requiredMatching(path.phoneNr, RegexPattern.PHONE, {
-				required: 'Numer telefonu jest wymagany',
-				invalid: 'Numer telefonu jest nieprawidłowy',
+				required: 'restaurant.page.phoneNumber.required',
+				invalid: 'restaurant.page.phoneNumber.invalid',
 			});
-			required(path.deliveryFee, { message: 'Opłata za dowóz jest wymagana' });
-			min(path.deliveryFee, 0, { message: 'Opłata za dowóz nie może być liczbą ujemną' });
-			required(path.minimalDeliveryPrice, { message: 'Minimalna kwota zakupu online jest wymagana' });
-			min(path.minimalDeliveryPrice, 0, { message: 'Minimalna kwota zakupu online nie może być liczbą ujemną' });
+			required(path.deliveryFee, { message: 'restaurant.page.deliveryFee.required' });
+			min(path.deliveryFee, 0, { message: 'restaurant.page.deliveryFee.notNegative' });
+			required(path.minimalDeliveryPrice, { message: 'restaurant.page.minimalDeliveryPrice.required' });
+			min(path.minimalDeliveryPrice, 0, { message: 'restaurant.page.minimalDeliveryPrice.notNegative' });
 			apply(path.address, addressSchema);
 		},
 		{

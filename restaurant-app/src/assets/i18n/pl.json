@@ -495,5 +495,78 @@
         "placeholder": "Wpisz nazwę składnika"
       }
     }
+  },
+  "restaurant": {
+    "page": {
+      "title": "Informacje dotyczące restauracji",
+      "addNew": "Dodaj nową restaurację",
+      "edit": "Edytuj dane restauracji",
+      "chooseRestaurant": "Wybierz restaurację z listy u góry, aby zobaczyć jej dane, albo dodaj nową restaurację.",
+      "contact": "Kontakt",
+      "phoneNumber": {
+        "label": "Numer telefonu:",
+        "placeholder": "Wpisz numer telefonu restauracji",
+        "required": "Numer telefonu jest wymagany",
+        "invalid": "Numer telefonu jest nieprawidłowy"
+      },
+      "emailField": {
+        "label": "E-mail:",
+        "placeholder": "Wpisz email restauracji",
+        "required": "Email jest wymagany",
+        "invalid": "Email jest nieprawidłowy"
+      },
+      "onlineSales": "Detale sprzedaży online",
+      "deliveryFee": {
+        "label": "Opłata za dowóz:",
+        "placeholder": "Wpisz wymaganą opłatę za dowóz",
+        "required": "Opłata za dowóz jest wymagana",
+        "notNegative": "Opłata za dowóz nie może być liczbą ujemną"
+      },
+      "currency": "zł",
+      "minimalDeliveryPrice": {
+        "label": "Minimalna kwota zakupu online:",
+        "placeholder": "Wpisz minimalną kwotę zakupu online",
+        "required": "Minimalna kwota zakupu online jest wymagana",
+        "notNegative": "Minimalna kwota zakupu online nie może być liczbą ujemną"
+      },
+      "address": "Adres",
+      "city": {
+        "label": "Miasto:",
+        "placeholder": "Wpisz miasto"
+      },
+      "street": {
+        "label": "Ulica:",
+        "placeholder": "Podaj ulicę"
+      },
+      "houseNr": {
+        "label": "Numer domu:",
+        "placeholder": "Podaj numer domu"
+      },
+      "flatNr": {
+        "label": "Numer mieszkania:",
+        "placeholder": "Podaj numer mieszkania"
+      },
+      "postcode": {
+        "label": "Kod pocztowy:",
+        "placeholder": "Podaj kod pocztowy"
+      },
+      "openingHours": {
+        "title": "Godziny otwarcia",
+        "from": "{{ day }}: otwarcie",
+        "to": "{{ day }}: zamknięcie"
+      },
+      "tables": {
+        "title": "Stoliki w restauracji",
+        "seats": {
+          "placeholder": "Wpisz liczbę miejsc"
+        },
+        "add": "Dodaj stolik",
+        "removeLabel": "Usuń stolik nr {{ id }}",
+        "table": "Stolik nr {{ id }}, liczba miejsc: {{ seats }}"
+      },
+      "submit": "Zapisz",
+      "saved": "Dane zostały zaktualizowane",
+      "hasErrors": "Formularz zawiera błędy"
+    }
   }
 }
