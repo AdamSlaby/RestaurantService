@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, effect, inject, linkedSignal, signal, TemplateRef, untracked } from '@angular/core';
+import { Component, effect, inject, linkedSignal, signal, TemplateRef, untracked } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -9,6 +9,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { NgbDateToDateAdapter } from '../../adapter/datepicker-date-adapter';
 import { numberOf } from '../../forms/filters';
+import { translatedText } from '../../i18n/translated-text';
 import { PhonePipe } from '../../pipe/phone.pipe';
 import { CalendarToggleComponent } from '../../shared/calendar-toggle/calendar-toggle.component';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
@@ -40,9 +41,9 @@ export class ReservationsComponent {
 	protected faSearch = faSearch;
 	protected now = new Date();
 	protected readonly reservationToRemove = signal<number | null>(null);
-	protected readonly removeQuestion = computed(
-		() => `Czy chcesz usunąć rezerwację o identyfikatorze ${this.reservationToRemove() ?? ''}?`,
-	);
+	protected readonly removeQuestion = translatedText('reservations.page.removeQuestion', () => ({
+		id: this.reservationToRemove() ?? '',
+	}));
 	protected readonly numberOf = numberOf;
 	/** The chosen day as the store holds it; a day typed or picked goes to the store at once. */
 	protected readonly day = form(linkedSignal<Date | null>(() => this.store.day()));

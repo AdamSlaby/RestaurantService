@@ -1,4 +1,4 @@
-import { Component, computed, inject, linkedSignal, signal, TemplateRef, viewChildren } from '@angular/core';
+import { Component, inject, linkedSignal, signal, TemplateRef, viewChildren } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { form, FormField } from '@angular/forms/signals';
 
@@ -9,6 +9,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
 import { withoutEmpty } from '../../forms/filters';
+import { translatedText } from '../../i18n/translated-text';
 import { SortDirection } from '../../model/sort-direction';
 import { SortEvent } from '../../model/sort-event';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
@@ -55,9 +56,9 @@ export class EmployeesPageComponent {
 	protected faXmark = faXmark;
 	protected faUserPlus = faUserPlus;
 	protected readonly selectedEmployeeId = signal(-1);
-	protected readonly dismissQuestion = computed(
-		() => `Czy zwolnić pracownika o identyfikatorze ${this.selectedEmployeeId()}?`,
-	);
+	protected readonly dismissQuestion = translatedText('employees.page.dismissQuestion', () => ({
+		id: this.selectedEmployeeId(),
+	}));
 	/** Whether the details panel is open; it closes when another restaurant is chosen. */
 	protected readonly showEmployeeDetails = linkedSignal({
 		source: inject(SessionStore).chosenRestaurant,

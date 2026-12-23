@@ -33,19 +33,19 @@ import { textOf } from '../../forms/filters';
 import { SessionStore } from '../../store/session.store';
 import { MainNavStore } from './main-nav.store';
 
-/** The page title shown in the top bar, by the page's address. */
+/** The text key of the page title shown in the top bar, by the page's address. */
 const HEADERS: Record<string, string> = {
-	'/admin': 'Panel główny',
-	'/admin/dashboard': 'Panel główny',
-	'/admin/orders': 'Zamówienia',
-	'/admin/employees': 'Pracownicy',
-	'/admin/supply': 'Zaopatrzenie',
-	'/admin/news': 'Aktualności',
-	'/admin/menu': 'Menu',
-	'/admin/statistics': 'Statystyki',
-	'/admin/restaurant': 'Restauracja',
-	'/admin/invoices': 'Faktury',
-	'/admin/reservations': 'Rezerwacje',
+	'/admin': 'workerNav.page.links.dashboard',
+	'/admin/dashboard': 'workerNav.page.links.dashboard',
+	'/admin/orders': 'workerNav.page.links.orders',
+	'/admin/employees': 'workerNav.page.links.employees',
+	'/admin/supply': 'workerNav.page.links.supply',
+	'/admin/news': 'workerNav.page.links.news',
+	'/admin/menu': 'workerNav.page.links.menu',
+	'/admin/statistics': 'workerNav.page.links.statistics',
+	'/admin/restaurant': 'workerNav.page.links.restaurant',
+	'/admin/invoices': 'workerNav.page.links.invoices',
+	'/admin/reservations': 'workerNav.page.links.reservations',
 };
 
 @Component({

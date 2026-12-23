@@ -437,7 +437,8 @@
       "refresh": "Zaktualizuj",
       "complete": "Zrealizuj",
       "updatedAt": "Stan na godzinę {{ time }}",
-      "completeLabel": "Zrealizuj zamówienie {{ id }}"
+      "completeLabel": "Zrealizuj zamówienie {{ id }}",
+      "completeQuestion": "Czy zrealizować zamówienie {{ id }}?"
     }
   },
   "reservations": {
@@ -477,7 +478,8 @@
       },
       "title": "Lista rezerwacji z: {{ day }}",
       "showDetailsLabel": "Zobacz detale rezerwacji {{ id }}",
-      "removeLabel": "Usuń rezerwację {{ id }}"
+      "removeLabel": "Usuń rezerwację {{ id }}",
+      "removeQuestion": "Czy chcesz usunąć rezerwację o identyfikatorze {{ id }}?"
     }
   },
   "supply": {
@@ -526,7 +528,8 @@
       },
       "filter": {
         "placeholder": "Wpisz nazwę składnika"
-      }
+      },
+      "savedStatus": "Zapisano: {{ ingredient }}"
     }
   },
   "restaurant": {
@@ -629,7 +632,8 @@
       "options": "Opcje",
       "showDetailsLabel": "Zobacz pełne informacje: {{ title }}",
       "editLabel": "Edytuj: {{ title }}",
-      "removeLabel": "Usuń: {{ title }}"
+      "removeLabel": "Usuń: {{ title }}",
+      "removeQuestion": "Czy usunąć wiadomość o identyfikatorze {{ id }}?"
     },
     "form": {
       "titleField": {
@@ -698,7 +702,8 @@
       "options": "Opcje",
       "showDetailsLabel": "Zobacz pełne informacje: {{ name }}",
       "editLabel": "Edytuj: {{ name }}",
-      "removeLabel": "Usuń: {{ name }}"
+      "removeLabel": "Usuń: {{ name }}",
+      "removeQuestion": "Czy usunąć posiłek o identyfikatorze {{ id }}?"
     },
     "mealForm": {
       "name": {
@@ -776,7 +781,8 @@
       "options": "Opcje",
       "showDetailsLabel": "Zobacz pełne informacje: {{ name }} {{ surname }}",
       "editLabel": "Edytuj: {{ name }} {{ surname }}",
-      "dismissLabel": "Zwolnij: {{ name }} {{ surname }}"
+      "dismissLabel": "Zwolnij: {{ name }} {{ surname }}",
+      "dismissQuestion": "Czy zwolnić pracownika o identyfikatorze {{ id }}?"
     },
     "info": {
       "close": "Zamknij informacje o pracowniku",
@@ -900,7 +906,10 @@
         },
         "submit": "Dodaj",
         "hasErrors": "Formularz zawiera błędy"
-      }
+      },
+      "addShift": "Dodaj godziny pracy",
+      "editShiftLabel": "Edytuj godziny pracy: {{ time }}",
+      "removeShiftLabel": "Usuń godziny pracy: {{ time }}"
     }
   },
   "invoices": {

@@ -3,7 +3,7 @@
 @let units = store.units();
 @let nameFilter = store.nameFilter();
 @let savedSupplyId = store.savedSupplyId();
-@let saveStatus = store.saveStatus();
+@let savedName = store.savedName();
 @let errors = store.errors();
 @let saveError = store.saveError();
 @let drafts = rowDrafts();
@@ -37,7 +37,11 @@
 
 					<div class="toolbar-spacer"></div>
 				</div>
-				<div class="visually-hidden" role="status">{{ saveStatus }}</div>
+				<div class="visually-hidden" role="status">
+					@if (savedName) {
+						{{ 'supply.page.savedStatus' | translate: { ingredient: savedName } }}
+					}
+				</div>
 				<div>
 					<table class="table table-striped table-hover text-center overflow-auto">
 						<thead>

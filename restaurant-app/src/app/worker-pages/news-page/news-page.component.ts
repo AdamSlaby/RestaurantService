@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, signal, TemplateRef, viewChildren } from '@angular/core';
+import { Component, inject, signal, TemplateRef, viewChildren } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -17,6 +17,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { NgbDateToDateAdapter } from 'src/app/adapter/datepicker-date-adapter';
 
 import { withoutEmpty } from '../../forms/filters';
+import { translatedText } from '../../i18n/translated-text';
 import { SortDirection } from '../../model/sort-direction';
 import { SortEvent } from '../../model/sort-event';
 import { CalendarToggleComponent } from '../../shared/calendar-toggle/calendar-toggle.component';
@@ -67,9 +68,9 @@ export class NewsPageComponent {
 	/** The filters as typed, applied by Szukaj. */
 	protected readonly filters = form(this.filterDraft);
 	protected readonly selectedNewsId = signal(-1);
-	protected readonly removeQuestion = computed(
-		() => `Czy usunąć wiadomość o identyfikatorze ${this.selectedNewsId()}?`,
-	);
+	protected readonly removeQuestion = translatedText('newsEditor.page.removeQuestion', () => ({
+		id: this.selectedNewsId(),
+	}));
 	protected showNewsDetails = false;
 
 	protected filterNews(): void {

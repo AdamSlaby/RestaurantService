@@ -27,7 +27,8 @@ interface SupplyPageState {
 	nameFilter: string;
 	/** The ingredient whose row was saved last, until a row changes again. */
 	savedSupplyId: number | null;
-	saveStatus: string;
+	/** The name of the ingredient whose row was saved last, for the status line; empty until one is saved. */
+	savedName: string;
 	saving: boolean;
 	/** The backend's messages: by field for the dialog, by field and ingredient id for a row. */
 	errors: Map<string, string>;
@@ -60,7 +61,7 @@ export const SupplyPageStore = signalStore(
 		units: [],
 		nameFilter: '',
 		savedSupplyId: null,
-		saveStatus: '',
+		savedName: '',
 		saving: false,
 		errors: new Map(),
 		saveError: null,
@@ -104,10 +105,10 @@ export const SupplyPageStore = signalStore(
 				(units) => patchState(store, { units }),
 			),
 			filterByName(nameFilter: string): void {
-				patchState(store, { nameFilter, savedSupplyId: null, saveStatus: '' });
+				patchState(store, { nameFilter, savedSupplyId: null, savedName: '' });
 			},
 			clearSaveMark(): void {
-				patchState(store, { savedSupplyId: null, saveStatus: '' });
+				patchState(store, { savedSupplyId: null, savedName: '' });
 			},
 			/** Empties the dialog's messages and every row's before the new ingredient dialog opens. */
 			startNew(): void {
@@ -118,7 +119,7 @@ export const SupplyPageStore = signalStore(
 	withMethods((store, supplyService = inject(SupplyService)) => ({
 		/** Saves a row's quantity and unit; false, with the reasons under the row, when it fails. */
 		save(row: SupplyChange): Promise<boolean> {
-			patchState(store, { savedSupplyId: null, saveStatus: '', errors: new Map<string, string>() });
+			patchState(store, { savedSupplyId: null, savedName: '', errors: new Map<string, string>() });
 
 			return firstValueFrom(supplyService.updateSupply(row)).then(
 				() => {
@@ -131,7 +132,7 @@ export const SupplyPageStore = signalStore(
 									: supply,
 							),
 						savedSupplyId: row.ingredientId,
-						saveStatus: 'Zapisano: ' + (row.ingredientName ?? ''),
+						savedName: row.ingredientName ?? '',
 					});
 
 					return true;
@@ -170,7 +171,7 @@ export const SupplyPageStore = signalStore(
 						supplies: [...store.supplies(), supply],
 						names: new Map(store.names()).set(supply.ingredientId, draft.ingredientName),
 						savedSupplyId: null,
-						saveStatus: '',
+						savedName: '',
 					});
 
 					return true;

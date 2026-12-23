@@ -1,5 +1,5 @@
 import { CurrencyPipe } from '@angular/common';
-import { AfterViewInit, Component, computed, inject, OnDestroy, signal, TemplateRef } from '@angular/core';
+import { AfterViewInit, Component, inject, OnDestroy, signal, TemplateRef } from '@angular/core';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import {
@@ -15,6 +15,7 @@ import { NgbModal, NgbTooltip, NgbActiveModal } from '@ng-bootstrap/ng-bootstrap
 import { TranslatePipe } from '@ngx-translate/core';
 import { LineChartModule } from '@swimlane/ngx-charts';
 
+import { translatedText } from '../../i18n/translated-text';
 import { ORDER_TYPE_LABELS } from '../../model/order-type';
 import { ActiveOrder } from '../../model/order/active-order';
 import { ZonedTimePipe } from '../../pipe/zoned-time.pipe';
@@ -51,7 +52,9 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
 	/** The order picked for the completion dialog. */
 	protected readonly orderTypeLabels = ORDER_TYPE_LABELS;
 	protected readonly chosenOrder = signal<ActiveOrder | null>(null);
-	protected readonly completeQuestion = computed(() => `Czy zrealizować zamówienie ${this.chosenOrder()?.id ?? ''}?`);
+	protected readonly completeQuestion = translatedText('dashboard.page.completeQuestion', () => ({
+		id: this.chosenOrder()?.id ?? '',
+	}));
 	/** The chart's size; its width follows the chart's box. */
 	protected readonly view = signal<[number, number]>([0, 400]);
 

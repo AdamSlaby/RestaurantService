@@ -197,7 +197,7 @@
 						>
 							<fa-icon [icon]="isNavCollapsed() ? faBars : faXmark" />
 						</button>
-						<h1 class="page-title">{{ contentHeader() }}</h1>
+						<h1 class="page-title">{{ contentHeader() | translate }}</h1>
 					</div>
 
 					@if (isAdmin) {

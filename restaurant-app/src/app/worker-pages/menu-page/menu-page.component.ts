@@ -1,5 +1,5 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, computed, inject, signal, TemplateRef, viewChildren } from '@angular/core';
+import { Component, inject, signal, TemplateRef, viewChildren } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { form, FormField } from '@angular/forms/signals';
 
@@ -10,6 +10,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
 import { textOf, withoutEmpty } from '../../forms/filters';
+import { translatedText } from '../../i18n/translated-text';
 import { Type } from '../../model/meal/type';
 import { Season } from '../../model/season';
 import { SortDirection } from '../../model/sort-direction';
@@ -61,9 +62,9 @@ export class MenuPageComponent {
 	/** The filters as typed, applied by Szukaj. */
 	protected readonly filters = form(this.filterDraft);
 	protected readonly selectedMealId = signal(-1);
-	protected readonly removeQuestion = computed(
-		() => `Czy usunąć posiłek o identyfikatorze ${this.selectedMealId()}?`,
-	);
+	protected readonly removeQuestion = translatedText('menuEditor.page.removeQuestion', () => ({
+		id: this.selectedMealId(),
+	}));
 	protected typeName = '';
 	protected readonly textOf = textOf;
 	protected chosenMealId = -1;

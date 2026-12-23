@@ -14,11 +14,12 @@ import {
 	NgbTimepicker,
 	NgbModalRef,
 } from '@ng-bootstrap/ng-bootstrap';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { notBeforeToday } from '../../forms/rules';
 import { serverErrors } from '../../forms/server-errors';
 import { MessageTextPipe } from '../../i18n/message-text.pipe';
+import { translatedText } from '../../i18n/translated-text';
 import { Schedule } from '../../model/schedule/schedule';
 import { ScheduleInfo } from '../../model/schedule/schedule-info';
 import { ScheduleUpdate } from '../../model/schedule/schedule-update';
@@ -58,6 +59,7 @@ export class EmployeeScheduleComponent {
 	protected readonly store = inject(EmployeeScheduleStore);
 	private modalService = inject(NgbModal);
 	private calendar = inject(NgbCalendar);
+	private readonly translate = inject(TranslateService);
 
 	private readonly eventForm = viewChild<TemplateRef<unknown>>('eventForm');
 	public readonly employeeId = input.required<number>();
@@ -77,14 +79,6 @@ export class EmployeeScheduleComponent {
 		slotMaxTime: '23:00:00',
 		allDaySlot: false,
 		displayEventTime: true,
-		customButtons: {
-			addEventButton: {
-				text: 'Dodaj godziny pracy',
-				click: () => {
-					this.openNewShift();
-				},
-			},
-		},
 		headerToolbar: {
 			center: 'addEventButton',
 		},
@@ -98,14 +92,14 @@ export class EmployeeScheduleComponent {
 					'<button type="button" class="editBtn ms-md-4 position-relative" id="edit-' +
 					event.event.id +
 					'"' +
-					' aria-label="Edytuj godziny pracy: ' +
-					event.timeText +
+					' aria-label="' +
+					this.translate.instant('employees.schedule.editShiftLabel', { time: event.timeText }) +
 					'"></button>' +
 					'<button type="button" class="removeBtn ms-md-1 position-relative" id="remove-' +
 					event.event.id +
 					'"' +
-					' aria-label="Usuń godziny pracy: ' +
-					event.timeText +
+					' aria-label="' +
+					this.translate.instant('employees.schedule.removeShiftLabel', { time: event.timeText }) +
 					'"></button>' +
 					'</div>',
 			};
@@ -120,8 +114,18 @@ export class EmployeeScheduleComponent {
 			removeBtn.addEventListener('click', this.removeEvent.bind(this, removeBtn));
 		},
 	};
+	private readonly addShiftText = translatedText('employees.schedule.addShift');
+	/** The settings with the button's text and the events; a language change draws the calendar again. */
 	protected readonly calendarOptions = computed((): CalendarOptions => ({
 		...this.calendarSettings,
+		customButtons: {
+			addEventButton: {
+				text: this.addShiftText(),
+				click: (): void => {
+					this.openNewShift();
+				},
+			},
+		},
 		events: this.store.events(),
 	}));
 	private dialog: NgbModalRef | null = null;
