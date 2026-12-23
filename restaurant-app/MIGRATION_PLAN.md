@@ -481,6 +481,7 @@ Ask at the step where each one is needed; do not guess.
 | Plain signal services or NgRx SignalStore | before F1 | Decided after E8: NgRx SignalStore for shared stores and page state |
 | Date/time picker approach for signal forms | G1 | Whatever the spike shows works without a compatibility layer |
 | Type scale, colour palette and radii | H5 | Proposed by the implementer from current usage |
+| Dates as `Temporal` or as plain `{year, month, day}` helpers | I3b (evaluated 2026-12-23, see the progress file) | Recommended: `Temporal`, with the polyfill loaded only where the browser lacks it; not migrated until the owner decides |
 | Phone, postal code and PESEL rules for foreign users | I5 | Unchanged |
 | Second language | I6 | English |
 | FullCalendar 7, multi-stage Dockerfile, Node 24 | J3 | Skip |
