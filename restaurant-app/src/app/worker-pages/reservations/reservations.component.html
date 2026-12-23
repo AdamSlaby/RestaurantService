@@ -6,14 +6,16 @@
 <div id="reservationContent" class="row m-0 py-3 px-2">
 	<div class="col-12 pb-3">
 		<div class="bg-white p-2 rounded-3">
-			<h4 class="text-center">Lista rezerwacji z: {{ shownDay | date: 'longDate' : '+0000' : 'pl-PL' }}</h4>
+			<h4 class="text-center">
+				{{ 'reservations.page.title' | translate: { day: shownDay | date: 'longDate' : '+0000' : 'pl-PL' } }}
+			</h4>
 
 			@if (!restaurantChosen) {
-				<p class="text-center">Wybierz restaurację z listy u góry, aby zobaczyć rezerwacje.</p>
+				<p class="text-center">{{ 'reservations.page.chooseRestaurant' | translate }}</p>
 			}
 
 			@if (restaurantChosen) {
-				<h5 class="fw-light">Filtry:</h5>
+				<h5 class="fw-light">{{ 'reservations.page.filters' | translate }}</h5>
 				<div class="mb-3 d-inline-block">
 					<div class="input-group">
 						<input
@@ -22,14 +24,14 @@
 							ngbDatepicker
 							#d="ngbDatepicker"
 							[formField]="day"
-							placeholder="yyyy-mm-dd"
-							aria-label="Dzień rezerwacji"
+							[placeholder]="'reservations.page.day.placeholder' | translate"
+							[attr.aria-label]="'reservations.page.day.label' | translate"
 						/>
 						<button
 							type="button"
 							appCalendarToggle
 							(click)="d.toggle()"
-							aria-label="Wybierz dzień rezerwacji"
+							[attr.aria-label]="'reservations.page.day.calendar' | translate"
 						></button>
 					</div>
 				</div>
@@ -41,7 +43,7 @@
 							class="form-control"
 							[value]="store.tableId()"
 							(input)="store.filterByTable(numberOf($event))"
-							placeholder="Wpisz numer stolika"
+							[placeholder]="'reservations.page.tableNr.placeholder' | translate"
 						/>
 						<span class="input-group-text">
 							<fa-icon [icon]="faSearch" />
@@ -56,7 +58,7 @@
 							class="form-control"
 							[value]="store.reservationId()"
 							(input)="store.filterById(numberOf($event))"
-							placeholder="Wpisz identyfikator rezerwacji"
+							[placeholder]="'reservations.page.reservationId.placeholder' | translate"
 						/>
 						<span class="input-group-text">
 							<fa-icon [icon]="faSearch" />
@@ -72,11 +74,11 @@
 					<table class="table table-striped table-hover text-center overflow-auto">
 						<thead>
 							<tr>
-								<th scope="col">Id</th>
-								<th scope="col">Numer stolika</th>
-								<th scope="col">Od godziny</th>
-								<th scope="col">Do godziny</th>
-								<th scope="col">Opcje</th>
+								<th scope="col">{{ 'reservations.page.table.id' | translate }}</th>
+								<th scope="col">{{ 'reservations.page.table.tableNr' | translate }}</th>
+								<th scope="col">{{ 'reservations.page.table.from' | translate }}</th>
+								<th scope="col">{{ 'reservations.page.table.to' | translate }}</th>
+								<th scope="col">{{ 'reservations.page.table.options' | translate }}</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -94,8 +96,10 @@
 										<button
 											type="button"
 											class="icon-button icon-button-row text-info me-2"
-											ngbTooltip="Zobacz detale"
-											[attr.aria-label]="'Zobacz detale rezerwacji ' + reservation.id"
+											[ngbTooltip]="'reservations.page.showDetails' | translate"
+											[attr.aria-label]="
+												'reservations.page.showDetailsLabel' | translate: { id: reservation.id }
+											"
 											(click)="viewReservation(reservation.id, reservationViewModal)"
 										>
 											<fa-icon [icon]="faEye" />
@@ -104,8 +108,10 @@
 											<button
 												type="button"
 												class="icon-button icon-button-row text-danger"
-												ngbTooltip="Usuń"
-												[attr.aria-label]="'Usuń rezerwację ' + reservation.id"
+												[ngbTooltip]="'reservations.page.remove' | translate"
+												[attr.aria-label]="
+													'reservations.page.removeLabel' | translate: { id: reservation.id }
+												"
 												(click)="
 													openRemoveReservationModal(reservation.id, removeReservationModal)
 												"
@@ -126,51 +132,56 @@
 
 <ng-template #reservationViewModal let-modal>
 	<div class="modal-header">
-		<h4 class="modal-title" id="reservation-details-title">Detale rezerwacji</h4>
-		<button type="button" class="btn-close" aria-label="Zamknij" (click)="modal.dismiss('Cross click')"></button>
+		<h4 class="modal-title" id="reservation-details-title">{{ 'reservations.page.details.title' | translate }}</h4>
+		<button
+			type="button"
+			class="btn-close"
+			[attr.aria-label]="'reservations.page.close' | translate"
+			(click)="modal.dismiss('Cross click')"
+		></button>
 	</div>
 	@let details = store.details();
 	@let detailsTables = store.detailsTables();
 	@if (details) {
 		<div class="modal-body">
 			<div class="form-group">
-				<span class="d-inline-block">Identyfikator rezerwacji</span>
+				<span class="d-inline-block">{{ 'reservations.page.details.id' | translate }}</span>
 				<span class="form-control">{{ details.id }}</span>
 			</div>
 
 			<div class="form-group">
-				<span class="d-inline-block">Numer stolika</span>
+				<span class="d-inline-block">{{ 'reservations.page.details.tableNr' | translate }}</span>
 				<span class="form-control">{{ detailsTables }}</span>
 			</div>
 
 			<div class="form-group">
-				<span class="d-inline-block">Rezerwacja od godziny:</span>
+				<span class="d-inline-block">{{ 'reservations.page.details.from' | translate }}</span>
 				<span class="form-control">
 					{{ details.fromHour | date: 'HH:mm' }}
 				</span>
 			</div>
 
 			<div class="form-group">
-				<span class="d-inline-block">Rezerwacja do godziny:</span>
+				<span class="d-inline-block">{{ 'reservations.page.details.to' | translate }}</span>
 				<span class="form-control">
 					{{ details.toHour | date: 'HH:mm' }}
 				</span>
 			</div>
 
 			<div class="form-group">
-				<span class="d-inline-block">Imię i nazwisko klienta:</span>
+				<span class="d-inline-block">{{ 'reservations.page.details.customer' | translate }}</span>
 				<span class="form-control"> {{ details.name }} {{ details.surname }} </span>
 			</div>
 
 			<div class="form-group">
-				<span class="d-inline-block">Numer telefonu:</span>
+				<span class="d-inline-block">{{ 'reservations.page.details.phone' | translate }}</span>
 				<span class="form-control">
 					{{ details.phoneNr | phone: 'PL' }}
 				</span>
 			</div>
 
 			<div class="form-group">
-				<span class="d-inline-block">Adres email:</span>
+				<span class="d-inline-block">{{ 'reservations.page.details.email' | translate }}</span>
 				<span class="form-control">
 					{{ details.email }}
 				</span>

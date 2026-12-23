@@ -406,5 +406,45 @@
       "updatedAt": "Stan na godzinę {{ time }}",
       "completeLabel": "Zrealizuj zamówienie {{ id }}"
     }
+  },
+  "reservations": {
+    "page": {
+      "chooseRestaurant": "Wybierz restaurację z listy u góry, aby zobaczyć rezerwacje.",
+      "filters": "Filtry:",
+      "table": {
+        "id": "Id",
+        "tableNr": "Numer stolika",
+        "from": "Od godziny",
+        "to": "Do godziny",
+        "options": "Opcje"
+      },
+      "day": {
+        "placeholder": "yyyy-mm-dd",
+        "label": "Dzień rezerwacji",
+        "calendar": "Wybierz dzień rezerwacji"
+      },
+      "tableNr": {
+        "placeholder": "Wpisz numer stolika"
+      },
+      "reservationId": {
+        "placeholder": "Wpisz identyfikator rezerwacji"
+      },
+      "close": "Zamknij",
+      "showDetails": "Zobacz detale",
+      "remove": "Usuń",
+      "details": {
+        "title": "Detale rezerwacji",
+        "id": "Identyfikator rezerwacji",
+        "from": "Rezerwacja od godziny:",
+        "to": "Rezerwacja do godziny:",
+        "customer": "Imię i nazwisko klienta:",
+        "phone": "Numer telefonu:",
+        "email": "Adres email:",
+        "tableNr": "Numer stolika"
+      },
+      "title": "Lista rezerwacji z: {{ day }}",
+      "showDetailsLabel": "Zobacz detale rezerwacji {{ id }}",
+      "removeLabel": "Usuń rezerwację {{ id }}"
+    }
   }
 }

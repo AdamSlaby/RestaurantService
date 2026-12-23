@@ -5,6 +5,7 @@ import { form, FormField } from '@angular/forms/signals';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faXmark, faEye, faPenToSquare, faSearch } from '@fortawesome/free-solid-svg-icons';
 import { NgbDateAdapter, NgbModal, NgbInputDatepicker, NgbTooltip, NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { NgbDateToDateAdapter } from '../../adapter/datepicker-date-adapter';
 import { numberOf } from '../../forms/filters';
@@ -18,6 +19,7 @@ import { ReservationsStore } from './reservations.store';
 	templateUrl: './reservations.component.html',
 	providers: [ReservationsStore, { provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }],
 	imports: [
+		TranslatePipe,
 		ConfirmDialogComponent,
 		CalendarToggleComponent,
 		NgbInputDatepicker,
