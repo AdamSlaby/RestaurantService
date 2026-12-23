@@ -6,15 +6,14 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.test.web.servlet.client.EntityExchangeResult;
+import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
 import pl.restaurant.employeeservice.api.mapper.AddressMapper;
 import pl.restaurant.employeeservice.api.request.Employee;
@@ -38,13 +37,12 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
-@SuppressWarnings("removal")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
-@AutoConfigureTestRestTemplate
+@AutoConfigureRestTestClient
 public class EmployeeControllerTest extends PostgresTest {
     @Autowired
-    private TestRestTemplate restTemplate;
+    private RestTestClient restTestClient;
 
     @Autowired
     private EmployeeRepo employeeRepo;
@@ -81,21 +79,21 @@ public class EmployeeControllerTest extends PostgresTest {
         RestaurantShortInfo shortInfo = new EasyRandom(getParameters()).nextObject(RestaurantShortInfo.class);
         //when
         when(client.getRestaurantShortInfo(any(Long.class))).thenReturn(shortInfo);
-        ResponseEntity<EmployeeInfo> response = restTemplate
-                .getForEntity(url + "info/" + this.employeeId, EmployeeInfo.class);
+        EntityExchangeResult<EmployeeInfo> response = restTestClient
+                .get().uri(url + "info/" + this.employeeId).exchange().returnResult(EmployeeInfo.class);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody().getPesel()).isEqualTo("06222157267");
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getResponseBody().getPesel()).isEqualTo("06222157267");
     }
 
     @Test
     public void getEmployeeInfoFailure() {
         //given
         //when
-        ResponseEntity<EmployeeInfo> response = restTemplate
-                .getForEntity(url + "info/" + 0, EmployeeInfo.class);
+        EntityExchangeResult<EmployeeInfo> response = restTestClient
+                .get().uri(url + "info/" + 0).exchange().returnResult(EmployeeInfo.class);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
     }
 
     @Test
@@ -105,14 +103,14 @@ public class EmployeeControllerTest extends PostgresTest {
         String pesel = "75072666566";
         employee.setPesel(pesel);
         employee.setWorkstationId(this.workstationId);
-        HttpEntity<Employee> httpEntity = new HttpEntity<>(employee);
         //when
         when(client.isRestaurantExist(any(Long.class))).thenReturn(true);
-        ResponseEntity<String> response = restTemplate
-                .exchange(url + this.employeeId.toString(), HttpMethod.PUT, httpEntity, String.class);
+        EntityExchangeResult<String> response = restTestClient
+                .method(HttpMethod.PUT).uri(url + this.employeeId.toString()).body(employee)
+                .exchange().returnResult(String.class);
         EmployeeEntity updatedEmployee = employeeRepo.findById(this.employeeId).get();
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
         assertThat(updatedEmployee.getPesel()).isEqualTo(pesel);
     }
 
@@ -121,13 +119,13 @@ public class EmployeeControllerTest extends PostgresTest {
         //given
         Employee employee = mapDataToObject(getEmployee("Kelner"));
         employee.setWorkstationId(0);
-        HttpEntity<Employee> httpEntity = new HttpEntity<>(employee);
         //when
         when(client.isRestaurantExist(any(Long.class))).thenReturn(true);
-        ResponseEntity<String> response = restTemplate
-                .exchange(url + this.employeeId.toString(), HttpMethod.PUT, httpEntity, String.class);
+        EntityExchangeResult<String> response = restTestClient
+                .method(HttpMethod.PUT).uri(url + this.employeeId.toString()).body(employee)
+                .exchange().returnResult(String.class);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
     }
 
     private EmployeeEntity getEmployee(String role) {

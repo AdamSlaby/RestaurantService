@@ -6,15 +6,14 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.test.web.servlet.client.EntityExchangeResult;
+import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
 import pl.restaurant.supplyservice.api.mapper.AddressMapper;
 import pl.restaurant.supplyservice.api.mapper.InvoiceMapper;
@@ -45,13 +44,12 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
-@SuppressWarnings("removal")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
-@AutoConfigureTestRestTemplate
+@AutoConfigureRestTestClient
 public class InvoiceControllerTest extends PostgresTest {
     @Autowired
-    private TestRestTemplate restTemplate;
+    private RestTestClient restTestClient;
 
     @LocalServerPort
     private int port;
@@ -95,13 +93,12 @@ public class InvoiceControllerTest extends PostgresTest {
         //when
         when(restaurantClient.isRestaurantExist(any(Long.class))).thenReturn(true);
         when(menuClient.isIngredientsExists(any(), any())).thenReturn(true);
-        HttpEntity<Invoice> entity = new HttpEntity<>(invoice);
-        ResponseEntity<String> response = restTemplate
-                .postForEntity(URI.create(this.url + "invoice/"), entity, String.class);
+        EntityExchangeResult<String> response = restTestClient
+                .post().uri(URI.create(this.url + "invoice/")).body(invoice).exchange().returnResult(String.class);
         InvoiceEntity savedInvoice = invoiceRepo.findAll().get(0);
         SupplyEntity supply = supplyRepo.findById(new RestaurantIngredientId(1L, 1)).get();
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
         assertNotNull(savedInvoice);
         assertThat(savedInvoice.getInvoiceNr()).isEqualTo(invoiceNr);
         assertThat(supply.getQuantity().compareTo(BigDecimal.valueOf(1.5))).isEqualTo(0);
@@ -114,12 +111,11 @@ public class InvoiceControllerTest extends PostgresTest {
         //when
         when(restaurantClient.isRestaurantExist(any(Long.class))).thenReturn(false);
         when(menuClient.isIngredientsExists(any(), any())).thenReturn(true);
-        HttpEntity<Invoice> entity = new HttpEntity<>(invoice);
-        ResponseEntity<String> response = restTemplate
-                .postForEntity(URI.create(this.url + "invoice/"), entity, String.class);
+        EntityExchangeResult<String> response = restTestClient
+                .post().uri(URI.create(this.url + "invoice/")).body(invoice).exchange().returnResult(String.class);
         List<InvoiceEntity> all = invoiceRepo.findAll();
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
         assertThat(all.size()).isEqualTo(0);
     }
 
@@ -130,12 +126,11 @@ public class InvoiceControllerTest extends PostgresTest {
         //when
         when(restaurantClient.isRestaurantExist(any(Long.class))).thenReturn(true);
         when(menuClient.isIngredientsExists(any(), any())).thenReturn(false);
-        HttpEntity<Invoice> entity = new HttpEntity<>(invoice);
-        ResponseEntity<String> response = restTemplate
-                .postForEntity(URI.create(this.url + "invoice/"), entity, String.class);
+        EntityExchangeResult<String> response = restTestClient
+                .post().uri(URI.create(this.url + "invoice/")).body(invoice).exchange().returnResult(String.class);
         List<InvoiceEntity> all = invoiceRepo.findAll();
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
         assertThat(all.size()).isEqualTo(0);
     }
 
@@ -147,12 +142,11 @@ public class InvoiceControllerTest extends PostgresTest {
         //when
         when(restaurantClient.isRestaurantExist(any(Long.class))).thenReturn(true);
         when(menuClient.isIngredientsExists(any(), any())).thenReturn(true);
-        HttpEntity<Invoice> entity = new HttpEntity<>(invoice);
-        ResponseEntity<String> response = restTemplate
-                .postForEntity(URI.create(this.url + "invoice/"), entity, String.class);
+        EntityExchangeResult<String> response = restTestClient
+                .post().uri(URI.create(this.url + "invoice/")).body(invoice).exchange().returnResult(String.class);
         List<InvoiceEntity> all = invoiceRepo.findAll();
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
         assertThat(all.size()).isEqualTo(0);
     }
 
@@ -164,11 +158,11 @@ public class InvoiceControllerTest extends PostgresTest {
         invoiceRepo.save(InvoiceMapper.mapObjectToData(invoice, AddressMapper
                 .mapObjectToData(invoice.getBuyerAddress()), AddressMapper.mapObjectToData(invoice.getSellerAddress())));
         //when
-        ResponseEntity<InvoiceView> response = restTemplate
-                .getForEntity(this.url + "invoice/?nr=" + invoiceNr, InvoiceView.class);
+        EntityExchangeResult<InvoiceView> response = restTestClient
+                .get().uri(this.url + "invoice/?nr=" + invoiceNr).exchange().returnResult(InvoiceView.class);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody().getNr()).isEqualTo(invoiceNr);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getResponseBody().getNr()).isEqualTo(invoiceNr);
     }
 
     @Test
@@ -179,10 +173,10 @@ public class InvoiceControllerTest extends PostgresTest {
         invoiceRepo.save(InvoiceMapper.mapObjectToData(invoice, AddressMapper
                 .mapObjectToData(invoice.getBuyerAddress()), AddressMapper.mapObjectToData(invoice.getSellerAddress())));
         //when
-        ResponseEntity<InvoiceView> response = restTemplate
-                .getForEntity(this.url + "invoice/?nr=" + invoiceNr, InvoiceView.class);
+        EntityExchangeResult<InvoiceView> response = restTestClient
+                .get().uri(this.url + "invoice/?nr=" + invoiceNr).exchange().returnResult(InvoiceView.class);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
     }
 
     @Test
@@ -197,12 +191,12 @@ public class InvoiceControllerTest extends PostgresTest {
         //when
         when(restaurantClient.isRestaurantExist(any(Long.class))).thenReturn(true);
         when(menuClient.isIngredientsExists(any(), any())).thenReturn(true);
-        HttpEntity<Invoice> entity = new HttpEntity<>(invoice);
-        ResponseEntity<String> response = restTemplate
-                .exchange(this.url + "invoice/?nr=" + invoiceNr, HttpMethod.PUT, entity, String.class);
+        EntityExchangeResult<String> response = restTestClient
+                .method(HttpMethod.PUT).uri(this.url + "invoice/?nr=" + invoiceNr).body(invoice)
+                .exchange().returnResult(String.class);
         Optional<InvoiceEntity> optInvoice = invoiceRepo.getByInvoiceNr(updatedInvoiceNr);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
         assertTrue(optInvoice.isPresent());
         assertNotNull(optInvoice.get().getInvoiceId());
     }
@@ -219,12 +213,12 @@ public class InvoiceControllerTest extends PostgresTest {
         //when
         when(restaurantClient.isRestaurantExist(any(Long.class))).thenReturn(true);
         when(menuClient.isIngredientsExists(any(), any())).thenReturn(true);
-        HttpEntity<Invoice> entity = new HttpEntity<>(invoice);
-        ResponseEntity<String> response = restTemplate
-                .exchange(this.url + "invoice/?nr=" + invoiceNr, HttpMethod.PUT, entity, String.class);
+        EntityExchangeResult<String> response = restTestClient
+                .method(HttpMethod.PUT).uri(this.url + "invoice/?nr=" + invoiceNr).body(invoice)
+                .exchange().returnResult(String.class);
         Optional<InvoiceEntity> optInvoice = invoiceRepo.getByInvoiceNr(invoiceNr);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
         assertFalse(optInvoice.isPresent());
     }
 

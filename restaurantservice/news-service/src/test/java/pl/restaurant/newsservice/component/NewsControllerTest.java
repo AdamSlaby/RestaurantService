@@ -6,13 +6,13 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.test.web.servlet.client.EntityExchangeResult;
+import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
 import pl.restaurant.filestorage.FileStoragePolicy;
 import pl.restaurant.newsservice.api.response.News;
@@ -33,13 +33,12 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
-@SuppressWarnings("removal")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
-@AutoConfigureTestRestTemplate
+@AutoConfigureRestTestClient
 public class NewsControllerTest extends PostgresTest {
     @Autowired
-    private TestRestTemplate restTemplate;
+    private RestTestClient restTestClient;
 
     @Autowired
     private NewsRepo newsRepo;
@@ -76,22 +75,22 @@ public class NewsControllerTest extends PostgresTest {
         String fullname = "Maciek Kowalski";
         //when
         when(client.getEmployeeFullName(any(), any(Long.class))).thenReturn(fullname);
-        ResponseEntity<News> response = restTemplate
-                .getForEntity(this.url + "details/" + this.newsId, News.class);
+        EntityExchangeResult<News> response = restTestClient
+                .get().uri(this.url + "details/" + this.newsId).exchange().returnResult(News.class);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody().getInfo().getNewsId()).isEqualTo(this.newsId);
-        assertThat(response.getBody().getEmployeeName()).isEqualTo(fullname);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getResponseBody().getInfo().getNewsId()).isEqualTo(this.newsId);
+        assertThat(response.getResponseBody().getEmployeeName()).isEqualTo(fullname);
     }
 
     @Test
     public void getNewsDetailsFailure() {
         //given
         //when
-        ResponseEntity<News> response = restTemplate
-                .getForEntity(this.url + "details/" + 0, News.class);
+        EntityExchangeResult<News> response = restTestClient
+                .get().uri(this.url + "details/" + 0).exchange().returnResult(News.class);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
     }
 
     @Test
@@ -99,12 +98,12 @@ public class NewsControllerTest extends PostgresTest {
         //given
         int pageNr = 0;
         //when
-        ResponseEntity<NewsInfo[]> response = restTemplate
-                .getForEntity(this.url + "list/info?pageNr=" + pageNr, NewsInfo[].class);
+        EntityExchangeResult<NewsInfo[]> response = restTestClient
+                .get().uri(this.url + "list/info?pageNr=" + pageNr).exchange().returnResult(NewsInfo[].class);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).hasSize(4);
-        assertThat(response.getBody()[0].getContent().length()).isGreaterThan(0);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getResponseBody()).hasSize(4);
+        assertThat(response.getResponseBody()[0].getContent().length()).isGreaterThan(0);
     }
 
     @Test
@@ -112,11 +111,11 @@ public class NewsControllerTest extends PostgresTest {
         //given
         int pageNr = -1;
         //when
-        ResponseEntity<String> response = restTemplate
-                .getForEntity(this.url + "list/info?pageNr=" + pageNr, String.class);
+        EntityExchangeResult<String> response = restTestClient
+                .get().uri(this.url + "list/info?pageNr=" + pageNr).exchange().returnResult(String.class);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
-        assertNotNull(response.getBody());
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertNotNull(response.getResponseBody());
     }
 
     private NewsEntity getNews(Long employeeId, String title, LocalDate date) {
@@ -144,11 +143,11 @@ public class NewsControllerTest extends PostgresTest {
         Files.write(image, new byte[]{1, 2, 3});
         try {
             //when
-            ResponseEntity<byte[]> response = restTemplate
-                    .getForEntity(this.url + "image/served-by-controller-test.jpg", byte[].class);
+            EntityExchangeResult<byte[]> response = restTestClient
+                    .get().uri(this.url + "image/served-by-controller-test.jpg").exchange().returnResult(byte[].class);
             //then
-            assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-            assertThat(response.getBody()).containsExactly(1, 2, 3);
+            assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
+            assertThat(response.getResponseBody()).containsExactly(1, 2, 3);
         } finally {
             Files.delete(image);
         }

@@ -27,7 +27,6 @@ import pl.restaurant.orderservice.data.entity.OnlineOrderEntity;
 import pl.restaurant.orderservice.data.repository.OnlineOrderRepo;
 import pl.restaurant.testdatabase.PostgresTest;
 
-@SuppressWarnings("removal")
 @DataJpaTest
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)

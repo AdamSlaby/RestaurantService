@@ -3,12 +3,12 @@ package pl.restaurant.employeeservice.component;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.test.web.servlet.client.EntityExchangeResult;
+import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
 import pl.restaurant.employeeservice.api.response.WorkstationListView;
 import pl.restaurant.testdatabase.PostgresTest;
@@ -18,13 +18,12 @@ import java.net.URL;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SuppressWarnings("removal")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
-@AutoConfigureTestRestTemplate
+@AutoConfigureRestTestClient
 public class WorkstationControllerTest extends PostgresTest {
     @Autowired
-    private TestRestTemplate restTemplate;
+    private RestTestClient restTestClient;
 
     @LocalServerPort
     private int port;
@@ -40,11 +39,11 @@ public class WorkstationControllerTest extends PostgresTest {
     public void getAllWorkstationsSuccess() {
         //given
         //when
-        ResponseEntity<WorkstationListView[]> response = restTemplate
-                .getForEntity(this.url + "workstation", WorkstationListView[].class);
+        EntityExchangeResult<WorkstationListView[]> response = restTestClient
+                .get().uri(this.url + "workstation").exchange().returnResult(WorkstationListView[].class);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).extracting(WorkstationListView::getName).containsExactlyInAnyOrder(
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getResponseBody()).extracting(WorkstationListView::getName).containsExactlyInAnyOrder(
                 "Szef kuchni", "Menedżer", "Administrator", "Zastępca szefa kuchni", "Kucharz", "Asystent kucharzy",
                 "Zespół sprzątający", "Kelner", "Recepcjonista", "Kierownik kuchni");
     }

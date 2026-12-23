@@ -9,16 +9,16 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.test.web.servlet.client.EntityExchangeResult;
+import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
 import pl.restaurant.orderservice.api.response.chart.Chart;
 import pl.restaurant.orderservice.api.response.chart.ChartData;
@@ -43,11 +43,10 @@ import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SuppressWarnings("removal")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@AutoConfigureTestRestTemplate
+@AutoConfigureRestTestClient
 @Import(StatisticControllerTest.FixedClockConfiguration.class)
 public class StatisticControllerTest extends PostgresTest {
     private static final ZoneId WARSAW = ZoneId.of("Europe/Warsaw");
@@ -65,7 +64,7 @@ public class StatisticControllerTest extends PostgresTest {
     private Clock clock;
 
     @Autowired
-    private TestRestTemplate restTemplate;
+    private RestTestClient restTestClient;
 
     @Autowired
     private OnlineOrderRepo onlineOrderRepo;
@@ -120,11 +119,11 @@ public class StatisticControllerTest extends PostgresTest {
         Long restaurantId = 1L;
         BigDecimal income = BigDecimal.valueOf(40);
         //when
-        ResponseEntity<BigDecimal> response = restTemplate
-                .getForEntity(this.url + "statistic/income?rId=" + restaurantId, BigDecimal.class);
+        EntityExchangeResult<BigDecimal> response = restTestClient
+                .get().uri(this.url + "statistic/income?rId=" + restaurantId).exchange().returnResult(BigDecimal.class);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody().compareTo(income)).isEqualTo(0);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getResponseBody().compareTo(income)).isEqualTo(0);
     }
 
     @Test
@@ -132,11 +131,11 @@ public class StatisticControllerTest extends PostgresTest {
         //given
         BigDecimal income = BigDecimal.valueOf(60);
         //when
-        ResponseEntity<BigDecimal> response = restTemplate
-                .getForEntity(this.url + "statistic/income", BigDecimal.class);
+        EntityExchangeResult<BigDecimal> response = restTestClient
+                .get().uri(this.url + "statistic/income").exchange().returnResult(BigDecimal.class);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody().compareTo(income)).isEqualTo(0);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getResponseBody().compareTo(income)).isEqualTo(0);
     }
 
     @Test
@@ -144,11 +143,11 @@ public class StatisticControllerTest extends PostgresTest {
         //given
         Long restaurantId = -1L;
         //when
-        ResponseEntity<BigDecimal> response = restTemplate
-                .getForEntity(this.url + "statistic/income?rId=" + restaurantId, BigDecimal.class);
+        EntityExchangeResult<BigDecimal> response = restTestClient
+                .get().uri(this.url + "statistic/income?rId=" + restaurantId).exchange().returnResult(BigDecimal.class);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody().compareTo(BigDecimal.ZERO)).isEqualTo(0);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getResponseBody().compareTo(BigDecimal.ZERO)).isEqualTo(0);
     }
 
     @Test
@@ -157,11 +156,11 @@ public class StatisticControllerTest extends PostgresTest {
         Long restaurantId = 1L;
         int orders = 2;
         //when
-        ResponseEntity<Integer> response = restTemplate
-                .getForEntity(this.url + "statistic/orders?rId=" + restaurantId, Integer.class);
+        EntityExchangeResult<Integer> response = restTestClient
+                .get().uri(this.url + "statistic/orders?rId=" + restaurantId).exchange().returnResult(Integer.class);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).isEqualTo(orders);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getResponseBody()).isEqualTo(orders);
     }
 
     @Test
@@ -169,11 +168,11 @@ public class StatisticControllerTest extends PostgresTest {
         //given
         int orders = 3;
         //when
-        ResponseEntity<Integer> response = restTemplate
-                .getForEntity(this.url + "statistic/orders", Integer.class);
+        EntityExchangeResult<Integer> response = restTestClient
+                .get().uri(this.url + "statistic/orders").exchange().returnResult(Integer.class);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).isEqualTo(orders);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getResponseBody()).isEqualTo(orders);
     }
 
     @Test
@@ -182,11 +181,11 @@ public class StatisticControllerTest extends PostgresTest {
         Long restaurantId = -1L;
         int orders = 0;
         //when
-        ResponseEntity<Integer> response = restTemplate
-                .getForEntity(this.url + "statistic/orders?rId=" + restaurantId, Integer.class);
+        EntityExchangeResult<Integer> response = restTestClient
+                .get().uri(this.url + "statistic/orders?rId=" + restaurantId).exchange().returnResult(Integer.class);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).isEqualTo(orders);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getResponseBody()).isEqualTo(orders);
     }
 
     @Test
@@ -195,11 +194,11 @@ public class StatisticControllerTest extends PostgresTest {
         Long restaurantId = 1L;
         int meals = 2;
         //when
-        ResponseEntity<Integer> response = restTemplate
-                .getForEntity(this.url + "statistic/meals?rId=" + restaurantId, Integer.class);
+        EntityExchangeResult<Integer> response = restTestClient
+                .get().uri(this.url + "statistic/meals?rId=" + restaurantId).exchange().returnResult(Integer.class);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).isEqualTo(meals);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getResponseBody()).isEqualTo(meals);
     }
 
     @Test
@@ -207,11 +206,11 @@ public class StatisticControllerTest extends PostgresTest {
         //given
         int meals = 3;
         //when
-        ResponseEntity<Integer> response = restTemplate
-                .getForEntity(this.url + "statistic/meals", Integer.class);
+        EntityExchangeResult<Integer> response = restTestClient
+                .get().uri(this.url + "statistic/meals").exchange().returnResult(Integer.class);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).isEqualTo(meals);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getResponseBody()).isEqualTo(meals);
     }
 
     @Test
@@ -220,11 +219,11 @@ public class StatisticControllerTest extends PostgresTest {
         Long restaurantId = -1L;
         int meals = 0;
         //when
-        ResponseEntity<Integer> response = restTemplate
-                .getForEntity(this.url + "statistic/meals?rId=" + restaurantId, Integer.class);
+        EntityExchangeResult<Integer> response = restTestClient
+                .get().uri(this.url + "statistic/meals?rId=" + restaurantId).exchange().returnResult(Integer.class);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).isEqualTo(meals);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getResponseBody()).isEqualTo(meals);
     }
 
     @Test
@@ -233,11 +232,11 @@ public class StatisticControllerTest extends PostgresTest {
         Long restaurantId = 1L;
         int orders = 0;
         //when
-        ResponseEntity<Integer> response = restTemplate
-                .getForEntity(this.url + "statistic/active?rId=" + restaurantId, Integer.class);
+        EntityExchangeResult<Integer> response = restTestClient
+                .get().uri(this.url + "statistic/active?rId=" + restaurantId).exchange().returnResult(Integer.class);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).isEqualTo(orders);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getResponseBody()).isEqualTo(orders);
     }
 
     @Test
@@ -245,11 +244,11 @@ public class StatisticControllerTest extends PostgresTest {
         //given
         int orders = 1;
         //when
-        ResponseEntity<Integer> response = restTemplate
-                .getForEntity(this.url + "statistic/active", Integer.class);
+        EntityExchangeResult<Integer> response = restTestClient
+                .get().uri(this.url + "statistic/active").exchange().returnResult(Integer.class);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).isEqualTo(orders);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getResponseBody()).isEqualTo(orders);
     }
 
     @Test
@@ -258,11 +257,11 @@ public class StatisticControllerTest extends PostgresTest {
         Long restaurantId = -1L;
         int orders = 0;
         //when
-        ResponseEntity<Integer> response = restTemplate
-                .getForEntity(this.url + "statistic/active?rId=" + restaurantId, Integer.class);
+        EntityExchangeResult<Integer> response = restTestClient
+                .get().uri(this.url + "statistic/active?rId=" + restaurantId).exchange().returnResult(Integer.class);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).isEqualTo(orders);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getResponseBody()).isEqualTo(orders);
     }
 
     @Test
@@ -272,14 +271,14 @@ public class StatisticControllerTest extends PostgresTest {
         Long restaurantId = 1L;
         int orders = 2;
         //when
-        ResponseEntity<Chart> response = restTemplate
-                .getForEntity(this.url + "statistic/hours?rId=" + restaurantId, Chart.class);
-        System.out.println(response.getBody());
-        ChartData chartData = response.getBody().getSeries().stream().filter(el -> el.getName().equals(hour + ":00"))
+        EntityExchangeResult<Chart> response = restTestClient
+                .get().uri(this.url + "statistic/hours?rId=" + restaurantId).exchange().returnResult(Chart.class);
+        System.out.println(response.getResponseBody());
+        ChartData chartData = response.getResponseBody().getSeries().stream().filter(el -> el.getName().equals(hour + ":00"))
                 .collect(Collectors.toList()).get(0);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody().getSeries()).hasSize(13);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getResponseBody().getSeries()).hasSize(13);
         assertThat(chartData.getValue()).isEqualTo(orders);
     }
 
@@ -289,14 +288,14 @@ public class StatisticControllerTest extends PostgresTest {
         int hour = 12;
         int orders = 4;
         //when
-        ResponseEntity<Chart> response = restTemplate
-                .getForEntity(this.url + "statistic/hours", Chart.class);
-        System.out.println(response.getBody());
-        ChartData chartData = response.getBody().getSeries().stream().filter(el -> el.getName().equals(hour + ":00"))
+        EntityExchangeResult<Chart> response = restTestClient
+                .get().uri(this.url + "statistic/hours").exchange().returnResult(Chart.class);
+        System.out.println(response.getResponseBody());
+        ChartData chartData = response.getResponseBody().getSeries().stream().filter(el -> el.getName().equals(hour + ":00"))
                 .collect(Collectors.toList()).get(0);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody().getSeries()).hasSize(13);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getResponseBody().getSeries()).hasSize(13);
         assertThat(chartData.getValue()).isEqualTo(orders);
     }
 
@@ -305,13 +304,13 @@ public class StatisticControllerTest extends PostgresTest {
         //given
         Long restaurantId = -1L;
         //when
-        ResponseEntity<Chart> response = restTemplate
-                .getForEntity(this.url + "statistic/hours?rId=" + restaurantId, Chart.class);
-        System.out.println(response.getBody());
-        List<ChartData> list = response.getBody().getSeries().stream().filter(el -> el.getValue() > 0)
+        EntityExchangeResult<Chart> response = restTestClient
+                .get().uri(this.url + "statistic/hours?rId=" + restaurantId).exchange().returnResult(Chart.class);
+        System.out.println(response.getResponseBody());
+        List<ChartData> list = response.getResponseBody().getSeries().stream().filter(el -> el.getValue() > 0)
                 .collect(Collectors.toList());
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
         assertThat(list).hasSize(0);
     }
 

@@ -1,39 +1,6 @@
 package pl.restaurant.restaurantservice.component;
 
-import tools.jackson.databind.ObjectMapper;
-import org.aspectj.lang.annotation.Before;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.ResultActions;
-import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.web.client.RestTemplate;
-import pl.restaurant.restaurantservice.api.controller.RestaurantController;
-import pl.restaurant.restaurantservice.api.mapper.AddressMapper;
-import pl.restaurant.restaurantservice.api.mapper.RestaurantMapper;
-import pl.restaurant.restaurantservice.api.request.Address;
-import pl.restaurant.restaurantservice.api.request.OpeningHour;
-import pl.restaurant.restaurantservice.api.request.Restaurant;
-import pl.restaurant.restaurantservice.api.response.RestaurantInfo;
-import pl.restaurant.restaurantservice.business.service.RestaurantService;
-import pl.restaurant.restaurantservice.data.entity.AddressEntity;
-import pl.restaurant.restaurantservice.data.entity.RestaurantEntity;
-import pl.restaurant.restaurantservice.data.repository.AddressRepo;
-import pl.restaurant.restaurantservice.data.repository.RestaurantRepo;
-import pl.restaurant.testdatabase.PostgresTest;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
 import java.net.URI;
@@ -42,20 +9,41 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpStatus;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.client.EntityExchangeResult;
+import org.springframework.test.web.servlet.client.RestTestClient;
 
-@SuppressWarnings("removal")
+import pl.restaurant.restaurantservice.api.mapper.AddressMapper;
+import pl.restaurant.restaurantservice.api.mapper.RestaurantMapper;
+import pl.restaurant.restaurantservice.api.request.Address;
+import pl.restaurant.restaurantservice.api.request.OpeningHour;
+import pl.restaurant.restaurantservice.api.request.Restaurant;
+import pl.restaurant.restaurantservice.api.response.RestaurantInfo;
+import pl.restaurant.restaurantservice.data.entity.AddressEntity;
+import pl.restaurant.restaurantservice.data.entity.RestaurantEntity;
+import pl.restaurant.restaurantservice.data.repository.AddressRepo;
+import pl.restaurant.restaurantservice.data.repository.RestaurantRepo;
+import pl.restaurant.testdatabase.PostgresTest;
+
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
-@AutoConfigureTestRestTemplate
+@AutoConfigureRestTestClient
 public class RestaurantControllerTest extends PostgresTest {
     @LocalServerPort
     private int port;
 
     @Autowired
-    private TestRestTemplate template;
+    private RestTestClient restTestClient;
 
     @Autowired
     private RestaurantRepo repo;
@@ -80,11 +68,11 @@ public class RestaurantControllerTest extends PostgresTest {
         //given
         Restaurant restaurant = getRestaurant();
         //when
-        HttpEntity<Restaurant> request = new HttpEntity<>(restaurant);
-        ResponseEntity<Void> response = template.postForEntity(base + "new", request, Void.class);
+        EntityExchangeResult<Void> response = restTestClient.post().uri(base + "new").body(restaurant)
+                .exchange().returnResult(Void.class);
         List<RestaurantEntity> all = repo.findAll();
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
         assertThat(all).hasSize(1);
         assertThat(all.get(0).getEmail()).isEqualTo(restaurant.getEmail());
     }
@@ -95,10 +83,10 @@ public class RestaurantControllerTest extends PostgresTest {
         Restaurant restaurant = getRestaurant();
         restaurant.getAddress().setCity("");
         //when
-        HttpEntity<Restaurant> request = new HttpEntity<>(restaurant);
-        ResponseEntity<Void> response = template.postForEntity(base + "new", request, Void.class);
+        EntityExchangeResult<Void> response = restTestClient.post().uri(base + "new").body(restaurant)
+                .exchange().returnResult(Void.class);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
     @Test
@@ -108,11 +96,11 @@ public class RestaurantControllerTest extends PostgresTest {
         AddressEntity address = AddressMapper.mapObjectToData(restaurant.getAddress());
         Long restaurantId = repo.save(RestaurantMapper.mapObjectToData(restaurant, address)).getRestaurantId();
         //when
-        ResponseEntity<RestaurantInfo> response = template
-                .getForEntity(base + "info/" + restaurantId, RestaurantInfo.class);
+        EntityExchangeResult<RestaurantInfo> response = restTestClient
+                .get().uri(base + "info/" + restaurantId).exchange().returnResult(RestaurantInfo.class);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody().getEmail()).isEqualTo(restaurant.getEmail());
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getResponseBody().getEmail()).isEqualTo(restaurant.getEmail());
     }
 
     @Test
@@ -122,10 +110,10 @@ public class RestaurantControllerTest extends PostgresTest {
         AddressEntity address = AddressMapper.mapObjectToData(restaurant.getAddress());
         Long restaurantId = repo.save(RestaurantMapper.mapObjectToData(restaurant, address)).getRestaurantId();
         //when
-        ResponseEntity<RestaurantInfo> response = template
-                .getForEntity(base + "info/" + 0, RestaurantInfo.class);
+        EntityExchangeResult<RestaurantInfo> response = restTestClient
+                .get().uri(base + "info/" + 0).exchange().returnResult(RestaurantInfo.class);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
     }
 
     private Address getAddress() {

@@ -11,9 +11,10 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.test.web.servlet.client.EntityExchangeResult;
+import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.*;
@@ -50,13 +51,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@SuppressWarnings("removal")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
-@AutoConfigureTestRestTemplate
+@AutoConfigureRestTestClient
 public class MealControllerTest extends PostgresTest {
     @Autowired
-    private TestRestTemplate restTemplate;
+    private RestTestClient restTestClient;
 
     @Autowired
     private MealRepo mealRepo;
@@ -114,16 +114,14 @@ public class MealControllerTest extends PostgresTest {
         String mealName = "Omlet";
         Meal meal = getMeal(mealName, "Dania główne", "Jajka");
         //when
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
         MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
         mapObjectToMap(body, meal);
-        HttpEntity<MultiValueMap<String, Object>> entity = new HttpEntity<>(body, headers);
-        ResponseEntity<String> response = restTemplate
-                .postForEntity(URI.create(this.url + "meal/"), entity, String.class);
+        EntityExchangeResult<String> response = restTestClient
+                .post().uri(URI.create(this.url + "meal/")).contentType(MediaType.MULTIPART_FORM_DATA).body(body)
+                .exchange().returnResult(String.class);
         Optional<MealEntity> optMeal = mealRepo.findByName(mealName);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
         assertTrue(optMeal.isPresent());
     }
 
@@ -134,15 +132,13 @@ public class MealControllerTest extends PostgresTest {
         mealRepo.save(getMealEntity(mealName, "Dania główne"));
         Meal meal = getMeal(mealName, "Dania główne", "Jajka");
         //when
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
         MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
         mapObjectToMap(body, meal);
-        HttpEntity<MultiValueMap<String, Object>> entity = new HttpEntity<>(body, headers);
-        ResponseEntity<String> response = restTemplate
-                .postForEntity(URI.create(this.url + "meal/"), entity, String.class);
+        EntityExchangeResult<String> response = restTestClient
+                .post().uri(URI.create(this.url + "meal/")).contentType(MediaType.MULTIPART_FORM_DATA).body(body)
+                .exchange().returnResult(String.class);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
     @Test
@@ -151,16 +147,14 @@ public class MealControllerTest extends PostgresTest {
         String mealName = "Omlet";
         Meal meal = getMeal(mealName, "Dania główne", "Jajka");
         //when
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
         MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
         body.add("typeId", 0);
         mapObjectToMap(body, meal);
-        HttpEntity<MultiValueMap<String, Object>> entity = new HttpEntity<>(body, headers);
-        ResponseEntity<String> response = restTemplate
-                .postForEntity(URI.create(this.url + "meal/"), entity, String.class);
+        EntityExchangeResult<String> response = restTestClient
+                .post().uri(URI.create(this.url + "meal/")).contentType(MediaType.MULTIPART_FORM_DATA).body(body)
+                .exchange().returnResult(String.class);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
     }
 
     @Test
@@ -171,16 +165,14 @@ public class MealControllerTest extends PostgresTest {
         Integer mealId = mealRepo.save(getMealEntity(mealName, "Dania główne")).getMealId();
         Meal meal = getMeal(updatedName, "Dania główne", "Jajka");
         //when
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
         MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
         mapObjectToMap(body, meal);
-        HttpEntity<MultiValueMap<String, Object>> entity = new HttpEntity<>(body, headers);
-        ResponseEntity<String> response = restTemplate
-                .exchange(this.url + "meal/" + mealId, HttpMethod.PATCH, entity, String.class);
+        EntityExchangeResult<String> response = restTestClient
+                .method(HttpMethod.PATCH).uri(this.url + "meal/" + mealId).contentType(MediaType.MULTIPART_FORM_DATA).body(body)
+                .exchange().returnResult(String.class);
         Optional<MealEntity> optMeal = mealRepo.findByName(updatedName);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
         assertTrue(optMeal.isPresent());
     }
 
@@ -193,15 +185,13 @@ public class MealControllerTest extends PostgresTest {
         Integer mealId = mealRepo.save(getMealEntity(mealName, "Dania główne")).getMealId();
         Meal meal = getMeal(updatedName, "Dania główne", "Jajka");
         //when
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
         MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
         mapObjectToMap(body, meal);
-        HttpEntity<MultiValueMap<String, Object>> entity = new HttpEntity<>(body, headers);
-        ResponseEntity<String> response = restTemplate
-                .exchange(this.url + "meal/" + mealId, HttpMethod.PATCH, entity, String.class);
+        EntityExchangeResult<String> response = restTestClient
+                .method(HttpMethod.PATCH).uri(this.url + "meal/" + mealId).contentType(MediaType.MULTIPART_FORM_DATA).body(body)
+                .exchange().returnResult(String.class);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
     @Test
@@ -212,15 +202,13 @@ public class MealControllerTest extends PostgresTest {
         mealRepo.save(getMealEntity(mealName, "Dania główne")).getMealId();
         Meal meal = getMeal(updatedName, "Dania główne", "Jajka");
         //when
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
         MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
         mapObjectToMap(body, meal);
-        HttpEntity<MultiValueMap<String, Object>> entity = new HttpEntity<>(body, headers);
-        ResponseEntity<String> response = restTemplate
-                .exchange(this.url + "meal/" + -1, HttpMethod.PATCH, entity, String.class);
+        EntityExchangeResult<String> response = restTestClient
+                .method(HttpMethod.PATCH).uri(this.url + "meal/" + -1).contentType(MediaType.MULTIPART_FORM_DATA).body(body)
+                .exchange().returnResult(String.class);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
     }
 
     @Test
@@ -229,11 +217,11 @@ public class MealControllerTest extends PostgresTest {
         String mealName = "Omlet";
         Integer mealId = mealRepo.save(getMealEntity(mealName, "Dania główne")).getMealId();
         //when
-        ResponseEntity<String> response = restTemplate
-                .exchange(this.url + "meal/" + mealId, HttpMethod.DELETE, null, String.class);
+        EntityExchangeResult<String> response = restTestClient
+                .method(HttpMethod.DELETE).uri(this.url + "meal/" + mealId).exchange().returnResult(String.class);
         Optional<MealEntity> optMeal = mealRepo.findByName(mealName);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
         assertFalse(optMeal.isPresent());
     }
 
@@ -246,10 +234,10 @@ public class MealControllerTest extends PostgresTest {
         File image = storedImage(filename);
         Integer mealId = mealRepo.save(meal).getMealId();
         //when
-        ResponseEntity<String> response = restTemplate
-                .exchange(this.url + "meal/" + mealId, HttpMethod.DELETE, null, String.class);
+        EntityExchangeResult<String> response = restTestClient
+                .method(HttpMethod.DELETE).uri(this.url + "meal/" + mealId).exchange().returnResult(String.class);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
         assertFalse(mealRepo.findById(mealId).isPresent());
         assertFalse(image.exists());
     }
@@ -267,11 +255,11 @@ public class MealControllerTest extends PostgresTest {
                 .meals(new HashSet<>(Set.of(mealRepo.findById(mealId).orElseThrow()))).build()).getMenuId());
         try {
             //when
-            ResponseEntity<String> response = restTemplate
-                    .exchange(this.url + "meal/" + mealId, HttpMethod.DELETE, null, String.class);
+            EntityExchangeResult<String> response = restTestClient
+                    .method(HttpMethod.DELETE).uri(this.url + "meal/" + mealId).exchange().returnResult(String.class);
             //then
-            assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
-            assertThat(response.getBody()).contains("meal");
+            assertThat(response.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST);
+            assertThat(response.getResponseBody()).contains("meal");
             assertTrue(mealRepo.findById(mealId).isPresent());
             assertTrue(image.exists());
         } finally {
@@ -289,25 +277,25 @@ public class MealControllerTest extends PostgresTest {
         //given
         Integer mealId = 0;
         //when
-        ResponseEntity<String> response = restTemplate
-                .exchange(this.url + "meal/" + mealId, HttpMethod.DELETE, null, String.class);
+        EntityExchangeResult<String> response = restTestClient
+                .method(HttpMethod.DELETE).uri(this.url + "meal/" + mealId).exchange().returnResult(String.class);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
     }
 
     @Test
     public void validateOrdersAnswersPolishTextInUtf8() {
         //given
         List<Order> orders = List.of(new Order(0, 1, BigDecimal.TEN));
-        HttpEntity<List<Order>> request = new HttpEntity<>(orders);
         //when
-        ResponseEntity<byte[]> response = restTemplate
-                .exchange(this.url + "meal/meals/1", HttpMethod.POST, request, byte[].class);
+        EntityExchangeResult<byte[]> response = restTestClient
+                .method(HttpMethod.POST).uri(this.url + "meal/meals/1").body(orders)
+                .exchange().returnResult(byte[].class);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getHeaders().getContentType())
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getResponseHeaders().getContentType())
                 .isEqualTo(MediaType.parseMediaType("text/plain;charset=UTF-8"));
-        assertThat(response.getBody())
+        assertThat(response.getResponseBody())
                 .isEqualTo("Posiłek o podanym identyfikatorze nie istnieje".getBytes(StandardCharsets.UTF_8));
     }
 
@@ -389,11 +377,11 @@ public class MealControllerTest extends PostgresTest {
         File image = storedImage("served-by-controller-test.jpg");
         Files.write(image.toPath(), new byte[]{1, 2, 3});
         //when
-        ResponseEntity<byte[]> response = restTemplate
-                .getForEntity(this.url + "image/served-by-controller-test.jpg", byte[].class);
+        EntityExchangeResult<byte[]> response = restTestClient
+                .get().uri(this.url + "image/served-by-controller-test.jpg").exchange().returnResult(byte[].class);
         //then
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).containsExactly(1, 2, 3);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getResponseBody()).containsExactly(1, 2, 3);
     }
 
     private File storedImage(String key) throws IOException {

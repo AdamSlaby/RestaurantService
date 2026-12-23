@@ -39,7 +39,6 @@ import static pl.restaurant.security.test.AuthorizationRulesContract.secured;
 @TestPropertySource(properties = {
         "spring.rabbitmq.addresses=amqp://localhost",
         "app.keycloak.client-secret=test",
-        "app.keycloak.password=test",
         "paypal.client.app=test",
         "paypal.client.secret=test",
         "payu.second-key=test",
