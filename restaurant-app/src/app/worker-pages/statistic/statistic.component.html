@@ -8,7 +8,7 @@
 		@if (periodOption()) {
 			<div class="d-grid mb-3">
 				<div class="form-group">
-					<label for="periodSelect">Okres:</label>
+					<label for="periodSelect">{{ 'statistics.chart.period' | translate }}</label>
 					<select
 						id="periodSelect"
 						class="form-select"
@@ -33,19 +33,19 @@
 				<div class="form-group">
 					<div class="input-group">
 						<input
-							placeholder="Wybierz datę"
+							[placeholder]="'statistics.chart.day.placeholder' | translate"
 							[formField]="options.period"
 							ngbDatepicker
 							#d="ngbDatepicker"
 							type="text"
 							class="form-control"
-							aria-label="Dzień"
+							[attr.aria-label]="'statistics.chart.day.label' | translate"
 						/>
 						<button
 							appCalendarToggle
 							type="button"
 							(click)="d.toggle()"
-							aria-label="Wybierz dzień"
+							[attr.aria-label]="'statistics.chart.day.calendar' | translate"
 						></button>
 					</div>
 				</div>
@@ -60,8 +60,14 @@
 		@if (options.periodType().value() === periodType.MONTH) {
 			<div class="d-grid mb-3">
 				<div class="form-group">
-					<select class="form-select" [formField]="options.period" aria-label="Miesiąc">
-						<option hidden disabled selected [ngValue]="null">Wybierz miesiąc</option>
+					<select
+						class="form-select"
+						[formField]="options.period"
+						[attr.aria-label]="'statistics.chart.month.label' | translate"
+					>
+						<option hidden disabled selected [ngValue]="null">
+							{{ 'statistics.chart.month.choose' | translate }}
+						</option>
 						@for (monthNr of monthArr; track monthNr) {
 							<option [ngValue]="monthNr">{{ monthNr | month }}</option>
 						}
@@ -78,8 +84,14 @@
 		@if (options.periodType().value() === periodType.YEAR) {
 			<div class="d-grid mb-3">
 				<div class="form-group">
-					<select class="form-select" [formField]="options.period" aria-label="Rok">
-						<option hidden disabled [ngValue]="null">Wybierz rok</option>
+					<select
+						class="form-select"
+						[formField]="options.period"
+						[attr.aria-label]="'statistics.chart.year.label' | translate"
+					>
+						<option hidden disabled [ngValue]="null">
+							{{ 'statistics.chart.year.choose' | translate }}
+						</option>
 						@for (year of yearArr; track year) {
 							<option [ngValue]="year">{{ year }}</option>
 						}
@@ -96,7 +108,7 @@
 		@if (chartTypeOption() && options.periodType().value()) {
 			<div class="d-grid mb-3">
 				<div class="form-group">
-					<label for="chartType">Typ wykresu</label>
+					<label for="chartType">{{ 'statistics.chart.chartType' | translate }}</label>
 					<select id="chartType" class="form-select" [formField]="options.chartType">
 						@for (type of chartTypes; track type) {
 							<option [ngValue]="type">{{ chartTypeLabels[type] }}</option>
@@ -114,7 +126,7 @@
 		@if (orderTypeOption()) {
 			<div class="d-grid mb-3">
 				<div class="form-group">
-					<label for="orderType">Typ zamówienia</label>
+					<label for="orderType">{{ 'statistics.chart.orderType' | translate }}</label>
 					<select id="orderType" class="form-select" [formField]="options.orderType">
 						@for (type of orderTypes; track type) {
 							<option [ngValue]="type">{{ orderTypeLabels[type] }}</option>
@@ -130,7 +142,9 @@
 		}
 
 		<div class="d-grid mb-3">
-			<button class="btn btn-outline-grey" (click)="generateChart()" type="button">Generuj wykres</button>
+			<button class="btn btn-outline-grey" (click)="generateChart()" type="button">
+				{{ 'statistics.chart.generate' | translate }}
+			</button>
 		</div>
 	</div>
 

@@ -351,6 +351,30 @@
       "allRestaurants": "Wszystkie"
     }
   },
+  "statistics": {
+    "page": {
+      "chooseChart": "Wybierz wykres"
+    },
+    "chart": {
+      "day": {
+        "placeholder": "Wybierz datę",
+        "label": "Dzień",
+        "calendar": "Wybierz dzień"
+      },
+      "month": {
+        "label": "Miesiąc",
+        "choose": "Wybierz miesiąc"
+      },
+      "year": {
+        "label": "Rok",
+        "choose": "Wybierz rok"
+      },
+      "period": "Okres:",
+      "chartType": "Typ wykresu",
+      "orderType": "Typ zamówienia",
+      "generate": "Generuj wykres"
+    }
+  },
   "dashboard": {
     "page": {
       "income": {

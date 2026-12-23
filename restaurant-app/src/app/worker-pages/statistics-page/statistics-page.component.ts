@@ -1,5 +1,7 @@
 import { Component } from '@angular/core';
 
+import { TranslatePipe } from '@ngx-translate/core';
+
 import { textOf } from '../../forms/filters';
 import { CHART_LABELS, ChartName } from '../../model/chart/chart-name';
 import { ChartOptions } from '../../model/chart/chart-options';
@@ -10,7 +12,7 @@ import { StatisticComponent } from '../statistic/statistic.component';
 	selector: 'app-statistics-page',
 	templateUrl: './statistics-page.component.html',
 	styleUrls: ['./statistics-page.component.scss'],
-	imports: [StatisticComponent],
+	imports: [TranslatePipe, StatisticComponent],
 })
 export class StatisticsPageComponent {
 	protected chartId = 0;

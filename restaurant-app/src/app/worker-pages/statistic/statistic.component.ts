@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { form, FormField } from '@angular/forms/signals';
 
 import { NgbCalendar, NgbDateAdapter, NgbInputDatepicker } from '@ng-bootstrap/ng-bootstrap';
+import { TranslatePipe } from '@ngx-translate/core';
 import { LegendPosition, BarChartModule, LineChartModule, PieChartModule } from '@swimlane/ngx-charts';
 
 import { NgbDateToStringAdapter } from '../../adapter/datepicker-string-adapter';
@@ -22,6 +23,7 @@ import { StatisticStore } from './statistic.store';
 	templateUrl: './statistic.component.html',
 	providers: [StatisticStore, { provide: NgbDateAdapter, useClass: NgbDateToStringAdapter }],
 	imports: [
+		TranslatePipe,
 		CalendarToggleComponent,
 		FormField,
 		FormsModule,
