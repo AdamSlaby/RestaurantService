@@ -624,5 +624,93 @@
       "hasErrors": "Formularz zawiera błędy",
       "author": "Twórca: {{ name }}"
     }
+  },
+  "menuEditor": {
+    "page": {
+      "filters": {
+        "name": "Nazwa dania bądź napoju",
+        "type": "Typ",
+        "chooseType": "Wybierz typ",
+        "search": "Szukaj",
+        "reset": "Reset"
+      },
+      "filtering": "Filtrowanie",
+      "addMeal": "Dodaj nowy posiłek",
+      "addType": "Dodaj nowy typ dań",
+      "listTitle": "Lista serwowanych posiłków",
+      "table": {
+        "id": "ID",
+        "name": "Nazwa",
+        "price": "Cena",
+        "options": "Opcje",
+        "type": "Typ"
+      },
+      "showDetails": "Zobacz pełne informacje",
+      "edit": "Edytuj",
+      "remove": "Usuń",
+      "types": {
+        "title": "Typy posiłków",
+        "close": "Zamknij",
+        "name": "Wpisz nazwę typu",
+        "newName": "Wpisz nazwę nowego typu",
+        "add": "Dodaj typ",
+        "renameLabel": "Zmień nazwę typu: {{ name }}"
+      },
+      "seasons": {
+        "winter": "Menu zimowe",
+        "spring": "Menu wiosenne",
+        "summer": "Menu letnie",
+        "autumn": "Menu jesienne"
+      },
+      "options": "Opcje",
+      "showDetailsLabel": "Zobacz pełne informacje: {{ name }}",
+      "editLabel": "Edytuj: {{ name }}",
+      "removeLabel": "Usuń: {{ name }}"
+    },
+    "mealForm": {
+      "name": {
+        "placeholder": "Wpisz nazwę posiłku",
+        "label": "Nazwa posiłku",
+        "required": "Nazwa posiłku jest wymagana",
+        "tooLong": "Nazwa posiłku jest za długa. Może mieć maksymalnie 30 znaków."
+      },
+      "price": {
+        "placeholder": "Wpisz cenę posiłku",
+        "label": "Cena posiłku",
+        "currency": "zł",
+        "required": "Cena posiłku jest wymagana",
+        "notNegative": "Cena posiłku musi być liczbą dodatnią"
+      },
+      "image": {
+        "placeholder": "Wgraj zdjęcię posiłku",
+        "current": "Aktualne zdjęcie posiłku",
+        "previewAlt": "Podgląd wybranego zdjęcia",
+        "label": "Zdjęcie posiłku",
+        "preview": "Podgląd"
+      },
+      "ingredients": {
+        "name": "Wpisz nazwę składnika",
+        "amount": "Wpisz ilość składnika",
+        "unit": "Jednostka",
+        "add": "Dodaj składnik",
+        "title": "Składniki:",
+        "chooseUnit": "Wybierz miarę",
+        "removeLabel": "Usuń składnik {{ number }}"
+      },
+      "close": "Zamknij",
+      "title": "Dodaj/Edytuj posiłek",
+      "type": {
+        "label": "Typ posiłku",
+        "choose": "Wybierz typ posiłku",
+        "required": "Typ posiłku jest wymagany"
+      },
+      "submit": "Zapisz",
+      "hasErrors": "Formularz zawiera błędy"
+    },
+    "seasonMenu": {
+      "removeLabel": "Usuń z menu: {{ name }}",
+      "addLabel": "Dodaj do menu: {{ type }}",
+      "dish": "Nazwa lub id potrawy"
+    }
   }
 }

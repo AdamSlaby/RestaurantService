@@ -19,7 +19,9 @@
 										<button
 											type="button"
 											class="icon-button d-inline-block me-2"
-											[attr.aria-label]="'Usuń z menu: ' + dish.name"
+											[attr.aria-label]="
+												'menuEditor.seasonMenu.removeLabel' | translate: { name: dish.name }
+											"
 											(click)="removeMealFromMenu(type.name, dish.id)"
 										>
 											<fa-icon [icon]="faMinus" />
@@ -33,13 +35,15 @@
 										(input)="dishes[type.name] = textOf($event)"
 										type="text"
 										class="form-control"
-										placeholder="Nazwa lub id potrawy"
+										[placeholder]="'menuEditor.seasonMenu.dish' | translate"
 									/>
 									<button
 										(click)="addMealToMenu(type.name)"
 										class="btn btn-outline-grey"
 										type="button"
-										[attr.aria-label]="'Dodaj do menu: ' + type.name"
+										[attr.aria-label]="
+											'menuEditor.seasonMenu.addLabel' | translate: { type: type.name }
+										"
 									>
 										<fa-icon [icon]="faPlus" />
 									</button>

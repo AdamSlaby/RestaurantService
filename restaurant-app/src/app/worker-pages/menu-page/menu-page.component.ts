@@ -6,6 +6,7 @@ import { form, FormField } from '@angular/forms/signals';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faEye, faPenToSquare, faPlus, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { NgbModal, NgbPagination, NgbTooltip, NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
 import { textOf, withoutEmpty } from '../../forms/filters';
@@ -32,6 +33,7 @@ const NO_FILTERS: MealFilterDraft = { mealName: '', typeId: null };
 	templateUrl: './menu-page.component.html',
 	providers: [MenuPageStore],
 	imports: [
+		TranslatePipe,
 		ConfirmDialogComponent,
 		FormField,
 		FormsModule,

@@ -5,10 +5,12 @@ import { FieldTree, form, FormField, FormRoot, min, required } from '@angular/fo
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faMinus, faPlus } from '@fortawesome/free-solid-svg-icons';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
 import { notLongerThan } from '../../forms/rules';
 import { serverErrors } from '../../forms/server-errors';
+import { MessageTextPipe } from '../../i18n/message-text.pipe';
 import { IngredientInfo } from '../../model/meal/ingredient-info';
 import { MealInfo } from '../../model/meal/meal-info';
 import { Type } from '../../model/meal/type';
@@ -60,7 +62,16 @@ function ingredientFields(field: FieldTree<MealDraftForm>, count: number): Recor
 	templateUrl: './meal-form.component.html',
 	styleUrls: ['./meal-form.component.scss'],
 	providers: [MealFormStore],
-	imports: [FieldErrorsComponent, FormRoot, FormField, FormsModule, FormFieldSelectDirective, FaIconComponent],
+	imports: [
+		MessageTextPipe,
+		TranslatePipe,
+		FieldErrorsComponent,
+		FormRoot,
+		FormField,
+		FormsModule,
+		FormFieldSelectDirective,
+		FaIconComponent,
+	],
 })
 export class MealFormComponent implements OnInit {
 	protected readonly store = inject(MealFormStore);
@@ -82,11 +93,11 @@ export class MealFormComponent implements OnInit {
 	protected readonly mealForm = form(
 		this.draft,
 		(path) => {
-			required(path.typeId, { message: 'Typ posiłku jest wymagany' });
-			required(path.name, { message: 'Nazwa posiłku jest wymagana' });
-			notLongerThan(path.name, 30, 'Nazwa posiłku jest za długa. Może mieć maksymalnie 30 znaków.');
-			required(path.price, { message: 'Cena posiłku jest wymagana' });
-			min(path.price, 0, { message: 'Cena posiłku musi być liczbą dodatnią' });
+			required(path.typeId, { message: 'menuEditor.mealForm.type.required' });
+			required(path.name, { message: 'menuEditor.mealForm.name.required' });
+			notLongerThan(path.name, 30, 'menuEditor.mealForm.name.tooLong');
+			required(path.price, { message: 'menuEditor.mealForm.price.required' });
+			min(path.price, 0, { message: 'menuEditor.mealForm.price.notNegative' });
 		},
 		{
 			submission: {

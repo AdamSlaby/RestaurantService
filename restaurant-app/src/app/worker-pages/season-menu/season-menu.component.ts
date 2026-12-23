@@ -12,6 +12,7 @@ import {
 	NgbAccordionToggle,
 	NgbCollapse,
 } from '@ng-bootstrap/ng-bootstrap';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { textOf } from '../../forms/filters';
 import { Type } from '../../model/meal/type';
@@ -25,6 +26,7 @@ import { SeasonMenuStore } from './season-menu.store';
 	styleUrls: ['./season-menu.component.scss'],
 	providers: [SeasonMenuStore],
 	imports: [
+		TranslatePipe,
 		FaIconComponent,
 		NgbAccordionDirective,
 		NgbAccordionItem,
