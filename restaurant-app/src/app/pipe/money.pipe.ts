@@ -20,7 +20,7 @@ export class MoneyPipe implements PipeTransform {
 
 		if (last === null || last.value !== value || last.locale !== locale) {
 			const text =
-				value === null || value === undefined
+				value == null
 					? ''
 					: numberFormat(locale, {
 							style: 'currency',

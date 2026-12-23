@@ -10,16 +10,33 @@ const OPTIONS: Record<ZonedTimeFormat, Intl.DateTimeFormatOptions> = {
 	time: { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' },
 };
 
+/**
+ * A server-stamped moment (a string without a zone is UTC) as the restaurant's wall-clock time, in the current
+ * language. Impure, so a language change shows; the last text is kept while value, format, zone and language stay.
+ */
 @Pipe({ name: 'zonedTime', pure: false })
 export class ZonedTimePipe implements PipeTransform {
 	private readonly locale = inject(LanguageService).locale;
+	private last: { key: string; value: unknown; text: string } | null = null;
 
 	public transform(
 		value: Date | string | null | undefined,
 		format: ZonedTimeFormat = 'dateTime',
 		timeZone = 'Europe/Warsaw',
 	): string {
-		if (value === null || value === undefined || value === '') {
+		const key = `${this.locale()}|${format}|${timeZone}`;
+		let last = this.last;
+
+		if (last === null || last.key !== key || last.value !== value) {
+			last = { key, value, text: this.text(value, format, timeZone) };
+			this.last = last;
+		}
+
+		return last.text;
+	}
+
+	private text(value: Date | string | null | undefined, format: ZonedTimeFormat, timeZone: string): string {
+		if (value == null || value === '') {
 			return '';
 		}
 

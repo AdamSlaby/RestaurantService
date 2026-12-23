@@ -51,7 +51,7 @@ export class LocalDatePipe implements PipeTransform {
 	}
 
 	private static toDate(value: Date | string | number | null | undefined): Date | null {
-		if (value === null || value === undefined || value === '') {
+		if (value == null || value === '') {
 			return null;
 		}
 
