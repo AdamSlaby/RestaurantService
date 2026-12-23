@@ -11,7 +11,6 @@ import java.util.List;
 @Validated
 @ConfigurationProperties(prefix = "app.keycloak")
 public record KeycloakAdminProperties(@NotBlank String serverUrl, @NotBlank String realm, @NotBlank String clientId,
-                                      @NotBlank String clientSecret, @NotBlank String username, @NotBlank String password,
-                                      @NotEmpty List<@NotBlank String> clients)
+                                      @NotBlank String clientSecret, @NotEmpty List<@NotBlank String> clients)
         implements KeycloakAdminPolicy {
 }

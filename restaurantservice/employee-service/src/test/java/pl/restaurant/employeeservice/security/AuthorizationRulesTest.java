@@ -25,7 +25,6 @@ import static pl.restaurant.security.test.AuthorizationRulesContract.secured;
 @ActiveProfiles("dev")
 @TestPropertySource(properties = {
         "app.keycloak.client-secret=test",
-        "app.keycloak.password=test",
         "eureka.client.enabled=false",
         "spring.cloud.service-registry.auto-registration.enabled=false"
 })

@@ -31,6 +31,4 @@ app:
     grant-type: password
     client-id: employee-service
     client-secret: test
-    username: admin
-    password: test
     clients: employee-service,restaurant-service,news-service,menu-service,supply-service,order-service

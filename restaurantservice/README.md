@@ -32,12 +32,11 @@ docker compose up -d
 
 Once after the first restore, in the Keycloak admin console (http://localhost:8080):
 
-1. Clients → `employee-service` → Client scopes → Add client scope → `kc-admin-api`, as Default. Since Keycloak 26 the admin API accepts only tokens with this scope's audience, and `employee-service` reads users and roles through it.
+1. `employee-service` creates, renames and deletes the employees' Keycloak accounts with its own service account (client credentials). Run `dev/keycloak-employee-service-account.sh` once with `KC_ADMIN_USER` and `KC_ADMIN_PASSWORD` set to a Keycloak admin (for example the temporary admin below): it switches on the service account of the `employee-service` client, adds the client scope `kc-admin-api` to the client as Default (since Keycloak 26 the admin API accepts only tokens with this scope's audience) and gives the service account the roles `manage-users` and `view-clients` of `realm-management`. The realm user `admin` is no longer used by the services; the script leaves it alone.
 2. Copy the client secret of `employee-service` into `EMPLOYEE_KEYCLOAK_CLIENT_SECRET`.
 3. `order-service` signs in to `menu-service` and `supply-service` with its own service account (client credentials). Run `dev/keycloak-order-service-account.sh` once with `KC_ADMIN_USER` and `KC_ADMIN_PASSWORD` set to a Keycloak admin (for example the temporary admin below): it makes the `order-service` client confidential with a service account, gives that account the `computer` role of `menu-service` and `supply-service`, switches off the client's password and browser logins and deletes the user `computer`, which nothing uses any more. Then copy the secret from Clients → `order-service` → Credentials into `ORDER_KEYCLOAK_CLIENT_SECRET`.
-4. If the password of the realm user `admin` (the one in `EMPLOYEE_KEYCLOAK_USERNAME`) is unknown, set a new one and put it into `.env`.
 
-A backup taken afterwards keeps the client scope, the service account and the new password, so a later restore from it needs only the two secrets of steps 2 and 3.
+A backup taken afterwards keeps the client scope and both service accounts, so a later restore from it needs only the two secrets of steps 2 and 3.
 
 If the admin console password is lost, create a temporary admin with a password from an environment variable:
 

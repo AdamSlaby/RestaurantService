@@ -11,9 +11,5 @@ public interface KeycloakAdminPolicy {
 
     String clientSecret();
 
-    String username();
-
-    String password();
-
     List<String> clients();
 }

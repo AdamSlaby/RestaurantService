@@ -149,8 +149,6 @@ class KeycloakSdkAccountClientTest {
         public String realm() { return "restaurant"; }
         public String clientId() { return "employee-service"; }
         public String clientSecret() { return "secret"; }
-        public String username() { return "admin"; }
-        public String password() { return "password"; }
         public List<String> clients() { return List.of("news-service", "menu-service"); }
     }
 }

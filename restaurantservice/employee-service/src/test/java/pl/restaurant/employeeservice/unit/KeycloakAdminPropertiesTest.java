@@ -16,8 +16,6 @@ class KeycloakAdminPropertiesTest {
             "app.keycloak.realm=restaurant",
             "app.keycloak.client-id=employee-service",
             "app.keycloak.client-secret=secret",
-            "app.keycloak.username=admin",
-            "app.keycloak.password=password",
             "app.keycloak.clients=employee-service,news-service"
     };
 
@@ -32,7 +30,6 @@ class KeycloakAdminPropertiesTest {
             assertThat(policy.serverUrl()).isEqualTo("http://localhost:8080/");
             assertThat(policy.realm()).isEqualTo("restaurant");
             assertThat(policy.clientId()).isEqualTo("employee-service");
-            assertThat(policy.username()).isEqualTo("admin");
             assertThat(policy.clients()).containsExactly("employee-service", "news-service");
         });
     }

@@ -28,6 +28,4 @@ app:
       url: ${KEYCLOAK_URL:http://localhost:8080/}realms/restaurant/protocol/openid-connect/logout
     grant-type: password
     client-secret: ${EMPLOYEE_KEYCLOAK_CLIENT_SECRET}
-    username: ${EMPLOYEE_KEYCLOAK_USERNAME:admin}
-    password: ${EMPLOYEE_KEYCLOAK_PASSWORD}
     clients: employee-service,restaurant-service,news-service,menu-service,supply-service,order-service
