@@ -1,87 +1,59 @@
-import {AfterViewInit, ChangeDetectorRef, Component, HostListener, OnInit} from '@angular/core';
-import {FormBuilder, Validators} from "@angular/forms";
-import {Credentials} from "../../model/credentials";
-import {EmployeeService} from "../../service/employee.service";
-import {LoginResponse} from "../../model/login-response";
+import { Component, inject, signal } from '@angular/core';
+import { form, FormField, FormRoot, required } from '@angular/forms/signals';
+import { Router } from '@angular/router';
+
+import { TranslatePipe } from '@ngx-translate/core';
+
+import { notBlank, notLongerThan } from '../../forms/rules';
+import { serverErrors } from '../../forms/server-errors';
+import { MessageTextPipe } from '../../i18n/message-text.pipe';
+import { Credentials } from '../../model/credentials';
+import { FieldErrorsComponent } from '../../shared/field-errors/field-errors.component';
+import { FooterComponent } from '../../user-pages/common/footer/footer.component';
+import { HeaderComponent } from '../../user-pages/common/header/header.component';
+import { LoginPageStore } from './login-page.store';
 
 @Component({
-  selector: 'app-login-page',
-  templateUrl: './login-page.component.html',
-  styleUrls: ['./login-page.component.scss']
+	selector: 'app-login-page',
+	templateUrl: './login-page.component.html',
+	styleUrls: ['./login-page.component.scss'],
+	providers: [LoginPageStore],
+	imports: [
+		MessageTextPipe,
+		TranslatePipe,
+		FieldErrorsComponent,
+		HeaderComponent,
+		FormRoot,
+		FormField,
+		FooterComponent,
+	],
 })
-export class LoginPageComponent implements OnInit, AfterViewInit {
-  innerWidth!: number;
-  innerHeight!: number;
-  sectionHeight!: string;
-  loginResponse!: LoginResponse;
-  loginForm = this.fb.group({
-    username: ['', [Validators.required]],
-    password: ['', [Validators.required]],
-  });
-  loading = false;
-  errors: Map<string, string> = new Map<string, string>();
+export class LoginPageComponent {
+	protected readonly store = inject(LoginPageStore);
+	private router = inject(Router);
 
-  constructor(private fb: FormBuilder, private cd: ChangeDetectorRef,
-              private employeeService: EmployeeService) { }
+	private readonly credentials = signal<Credentials>({ username: '', password: '' });
+	protected readonly loginForm = form(
+		this.credentials,
+		(path) => {
+			notBlank(path.username, 'login.page.username.required');
+			notLongerThan(path.username, 30, 'login.page.username.tooLong');
+			required(path.password, { message: 'login.page.password.required' });
+			notLongerThan(path.password, 30, 'login.page.password.tooLong');
+		},
+		{
+			submission: {
+				action: async (field) => {
+					if (await this.store.logIn(field().value())) {
+						await this.router.navigateByUrl('/admin');
 
-  ngOnInit(): void {
-  }
+						return undefined;
+					}
 
-  ngAfterViewInit() {
-    this.innerHeight = window.innerHeight;
-    this.innerWidth = window.innerWidth
-    this.setSectionHeight();
-  }
-
-  @HostListener('window:resize', ['$event'])
-  onResize($event: any) {
-    this.innerHeight = window.innerHeight;
-    this.innerWidth = window.innerWidth
-    this.setSectionHeight();
-  }
-
-  get f() {
-    return this.loginForm.controls;
-  }
-
-  onSubmit() {
-    this.errors.clear();
-    let credentials: Credentials = {
-      username: this.loginForm.get('username')?.value,
-      password: this.loginForm.get('password')?.value
-    }
-    this.loading = true;
-    this.employeeService.login(credentials).subscribe(data => {
-      this.loading = false;
-      this.loginResponse = data;
-      localStorage.setItem("accessToken", this.loginResponse.accessToken);
-      localStorage.setItem("refreshToken", this.loginResponse.refreshToken);
-      localStorage.setItem("role", this.loginResponse.role);
-      localStorage.setItem("fullName", this.loginResponse.fullName);
-      localStorage.setItem("restaurantId", this.loginResponse.restaurantId.toString());
-      localStorage.setItem("employeeId", this.loginResponse.employeeId.toString());
-      location.assign("/admin");
-    }, error => {
-      this.errors = new Map(Object.entries(error.error));
-      this.loginForm.markAsPristine();
-      this.loading = false;
-      console.error(error);
-    })
-  }
-
-  setSectionHeight() {
-    if (this.innerHeight > 841 && this.innerWidth > 1500) {
-      let header = document.getElementById('header');
-      let footer = document.getElementById('footer');
-      if (header && footer) {
-        this.sectionHeight =  Math.ceil(this.innerHeight -
-          (header.getBoundingClientRect().height + footer.getBoundingClientRect().height)) + 'px';
-      } else {
-        this.sectionHeight = 'auto';
-      }
-    } else {
-      this.sectionHeight = 'auto';
-    }
-    this.cd.detectChanges();
-  }
+					return serverErrors(this.store.errors(), {}, field);
+				},
+				onInvalid: (field) => field().errorSummary()[0]?.fieldTree().focusBoundControl(),
+			},
+		},
+	);
 }

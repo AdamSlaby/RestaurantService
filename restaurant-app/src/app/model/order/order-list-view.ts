@@ -1,6 +1,6 @@
-import {OrderShortInfo} from "./order-short-info";
+import { OrderShortInfo } from './order-short-info';
 
 export interface OrderListView {
-  totalElements: number;
-  orders: OrderShortInfo[];
+	totalElements: number;
+	orders: OrderShortInfo[];
 }

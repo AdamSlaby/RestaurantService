@@ -1,173 +1,122 @@
-import {AfterViewInit, ChangeDetectorRef, Component, HostListener, OnInit} from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import {
-  faArrowRightFromBracket,
-  faBars,
-  faBoxesStacked,
-  faCartShopping,
-  faChartLine,
-  faHouseChimney,
-  faInfo,
-  faNewspaper,
-  faPeopleGroup,
-  faUser,
-  faUtensils,
-  faXmark,
-  faFileInvoice,
-  faCalendarDays
-} from "@fortawesome/free-solid-svg-icons";
-import {Router} from "@angular/router";
-import {RestaurantShortInfo} from "../../model/restaurant/restaurant-short-info";
-import {RestaurantService} from "../../service/restaurant.service";
-import {EmployeeService} from "../../service/employee.service";
+	faArrowRightFromBracket,
+	faBars,
+	faBoxesStacked,
+	faCartShopping,
+	faChartLine,
+	faHouseChimney,
+	faInfo,
+	faNewspaper,
+	faPeopleGroup,
+	faUser,
+	faUtensils,
+	faXmark,
+	faFileInvoice,
+	faCalendarDays,
+} from '@fortawesome/free-solid-svg-icons';
+import {
+	NgbDropdown,
+	NgbDropdownToggle,
+	NgbDropdownMenu,
+	NgbDropdownButtonItem,
+	NgbDropdownItem,
+} from '@ng-bootstrap/ng-bootstrap';
+import { TranslatePipe } from '@ngx-translate/core';
+import { map } from 'rxjs';
+
+import { textOf } from '../../forms/filters';
+import { LanguageSwitcherComponent } from '../../shared/language-switcher/language-switcher.component';
+import { SessionStore } from '../../store/session.store';
+import { MainNavStore } from './main-nav.store';
+
+/** The text key of the page title shown in the top bar, by the page's address. */
+const HEADERS: Record<string, string> = {
+	'/admin': 'workerNav.page.links.dashboard',
+	'/admin/dashboard': 'workerNav.page.links.dashboard',
+	'/admin/orders': 'workerNav.page.links.orders',
+	'/admin/employees': 'workerNav.page.links.employees',
+	'/admin/supply': 'workerNav.page.links.supply',
+	'/admin/news': 'workerNav.page.links.news',
+	'/admin/menu': 'workerNav.page.links.menu',
+	'/admin/statistics': 'workerNav.page.links.statistics',
+	'/admin/restaurant': 'workerNav.page.links.restaurant',
+	'/admin/invoices': 'workerNav.page.links.invoices',
+	'/admin/reservations': 'workerNav.page.links.reservations',
+};
 
 @Component({
-  selector: 'app-main-nav',
-  templateUrl: './main-nav.component.html',
-  styleUrls: ['./main-nav.component.scss']
+	selector: 'app-main-nav',
+	templateUrl: './main-nav.component.html',
+	styleUrls: ['./main-nav.component.scss'],
+	providers: [MainNavStore],
+	host: { '(window:resize)': 'collapseMenu()' },
+	imports: [
+		LanguageSwitcherComponent,
+		TranslatePipe,
+		RouterLink,
+		RouterLinkActive,
+		FaIconComponent,
+		NgbDropdown,
+		NgbDropdownToggle,
+		NgbDropdownMenu,
+		NgbDropdownButtonItem,
+		NgbDropdownItem,
+		RouterOutlet,
+	],
 })
-export class MainNavComponent implements OnInit, AfterViewInit {
-  faBars = faBars;
-  faXmark = faXmark;
-  faArrowRightFromBracket = faArrowRightFromBracket;
-  faPeopleGroup = faPeopleGroup;
-  faUser = faUser;
-  faHouseChimney = faHouseChimney;
-  faBoxesStacked = faBoxesStacked;
-  faNewspaper = faNewspaper;
-  faCartShopping = faCartShopping;
-  faUtensils = faUtensils;
-  faChartLine = faChartLine;
-  faInfo = faInfo;
-  faFileInvoice = faFileInvoice;
-  faCalendarDays = faCalendarDays;
-  contentHeader!: string;
-  isCollapsed!: boolean;
-  isNavCollapsed!: boolean;
-  innerWidth!: number;
-  innerHeight!: number;
-  contentHeight!: number;
-  navItemWidth!: number;
-  restaurantId!: any;
-  restaurants!: RestaurantShortInfo[]
+export class MainNavComponent {
+	protected readonly store = inject(MainNavStore);
+	protected readonly session = inject(SessionStore);
+	private router = inject(Router);
 
-  constructor(private cd: ChangeDetectorRef, private router: Router,
-              private restaurantService: RestaurantService,
-              private employeeService: EmployeeService) {
-    this.router.events.subscribe(val => {
-      let url = this.router.url;
-      this.contentHeader = MainNavComponent.getHeader(url);
-    });
-  }
+	protected faBars = faBars;
+	protected faXmark = faXmark;
+	protected faArrowRightFromBracket = faArrowRightFromBracket;
+	protected faPeopleGroup = faPeopleGroup;
+	protected faUser = faUser;
+	protected faHouseChimney = faHouseChimney;
+	protected faBoxesStacked = faBoxesStacked;
+	protected faNewspaper = faNewspaper;
+	protected faCartShopping = faCartShopping;
+	protected faUtensils = faUtensils;
+	protected faChartLine = faChartLine;
+	protected faInfo = faInfo;
+	protected faFileInvoice = faFileInvoice;
+	protected faCalendarDays = faCalendarDays;
+	/** The page title, from the address. */
+	protected readonly contentHeader = toSignal(
+		this.router.events.pipe(map(() => MainNavComponent.getHeader(this.router.url))),
+		{
+			initialValue: MainNavComponent.getHeader(this.router.url),
+		},
+	);
+	protected readonly isNavCollapsed = signal(false);
+	protected readonly textOf = textOf;
 
-  ngOnInit(): void {
-    this.isNavCollapsed = true;
-    this.innerWidth = window.innerWidth;
-    this.innerHeight = window.innerHeight;
-    this.restaurantId = localStorage.getItem('restaurantId') === 'null' ? null : localStorage.getItem('restaurantId');
-    this.restaurantService.getAllRestaurants().subscribe(data => {
-      this.restaurants = data;
-    }, error => {
-      console.error(error);
-    });
-  }
+	protected collapseMenu(): void {
+		this.isNavCollapsed.set(true);
+	}
 
-  ngAfterViewInit() {
-    this.showMenu();
-    this.setContentHeight();
-    this.setMaxNavWidth();
-  }
+	protected showMenu(): void {
+		this.isNavCollapsed.update((collapsed) => !collapsed);
+	}
 
-  @HostListener('window:resize', ['$event'])
-  onResize($event: any) {
-    this.innerWidth = window.innerWidth;
-    this.innerHeight = window.innerHeight;
-    this.resizeMenu();
-    this.setContentHeight();
-  }
+	protected changeRestaurant(restaurantId: string | null): void {
+		this.session.chooseRestaurant(restaurantId);
+	}
 
-  private setContentHeight() {
-    let header = document.getElementById('header');
-    if (header) {
-      this.contentHeight = Math.floor(this.innerHeight - header.getBoundingClientRect().height - 1);
-      this.cd.detectChanges();
-    }
-  }
+	protected async logout(): Promise<void> {
+		if (await this.store.logOut()) {
+			void this.router.navigateByUrl('/login', { replaceUrl: true });
+		}
+	}
 
-  showMenu() {
-    this.isNavCollapsed = !this.isNavCollapsed;
-    if (this.innerWidth > 1200) {
-      this.isCollapsed = this.isNavCollapsed;
-    } else {
-      if (this.isNavCollapsed)
-        this.isCollapsed = true;
-      else
-        this.isCollapsed = true;
-    }
-    this.cd.detectChanges();
-  }
-
-  private resizeMenu() {
-    this.isNavCollapsed = true;
-    this.isCollapsed = this.isNavCollapsed;
-  }
-
-  private setMaxNavWidth() {
-    setTimeout(() => {
-      let ul = document.querySelector('ul');
-      let maxWidth = 0;
-      if (ul) {
-        let children = ul.children;
-        for (let i = 0; i < children.length; i++) {
-          let span = children[i].children[0].children[1];
-          if (span) {
-            if (maxWidth < span.getBoundingClientRect().width)
-              maxWidth = span.getBoundingClientRect().width;
-          }
-        }
-      }
-      this.navItemWidth = Math.ceil(maxWidth);
-      this.cd.detectChanges();
-    }, 500);
-  }
-
-  private static getHeader(url: string): string {
-    switch (url) {
-      case '/admin/dashboard': return 'Panel główny';
-      case '/admin/orders': return 'Zamówienia';
-      case '/admin/employees': return 'Pracownicy';
-      case '/admin/supply': return 'Zaopatrzenie';
-      case '/admin/news': return 'Aktualności';
-      case '/admin/menu': return 'Menu';
-      case '/admin/statistics': return 'Statystyki';
-      case '/admin/restaurant': return 'Restauracja';
-      case '/admin/invoices': return 'Faktury';
-      case '/admin/reservations': return 'Rezerwacje';
-      default: return '';
-    }
-  }
-
-  changeRestaurantId() {
-    localStorage.setItem('restaurantId', this.restaurantId + '');
-  }
-
-  isAdmin() {
-    return localStorage.getItem('role') === 'admin';
-  }
-
-  isNotWaiter() {
-    return localStorage.getItem('role') !== 'waiter';
-  }
-
-  getFullName() {
-    return localStorage.getItem('fullName');
-  }
-
-  logout() {
-    this.employeeService.logout().subscribe(data => {
-      localStorage.clear();
-      location.replace('/login');
-    }, error => {
-      console.error(error);
-    })
-  }
+	private static getHeader(url: string): string {
+		return HEADERS[url] ?? '';
+	}
 }

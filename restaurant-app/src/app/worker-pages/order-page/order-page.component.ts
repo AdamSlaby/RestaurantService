@@ -1,126 +1,119 @@
-import {Component, OnInit} from '@angular/core';
-import {faPlus, faEye, faPenToSquare} from "@fortawesome/free-solid-svg-icons";
-import {NgbCalendar, NgbDateAdapter, NgbDateStruct} from "@ng-bootstrap/ng-bootstrap";
-import {SortEvent} from "../../model/sort-event";
-import {OrderListView} from "../../model/order/order-list-view";
-import {OrderShortInfo} from "../../model/order/order-short-info";
-import {HtmlUtility} from "../../utility/html-utility";
+import { NgClass } from '@angular/common';
+import { Component, inject, linkedSignal, signal, viewChildren } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { form, FormField } from '@angular/forms/signals';
+
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faPlus, faEye, faPenToSquare } from '@fortawesome/free-solid-svg-icons';
+import { NgbDateAdapter, NgbInputDatepicker, NgbPagination, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
+import { TranslatePipe } from '@ngx-translate/core';
+
 import { NgbDateToDateAdapter } from 'src/app/adapter/datepicker-date-adapter';
-import { OrderFilters } from 'src/app/model/order/order-filters';
-import { OrderService } from 'src/app/service/order.service';
+import { SortDirection } from 'src/app/model/sort-direction';
+
+import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
+import { withoutEmpty } from '../../forms/filters';
+import { OrderShortInfo } from '../../model/order/order-short-info';
+import { SortEvent } from '../../model/sort-event';
+import { MoneyPipe } from '../../pipe/money.pipe';
+import { ZonedTimePipe } from '../../pipe/zoned-time.pipe';
+import { CalendarToggleComponent } from '../../shared/calendar-toggle/calendar-toggle.component';
+import { SortableHeaderComponent } from '../../shared/sortable-header/sortable-header.component';
+import { SessionStore } from '../../store/session.store';
+import { HtmlUtility } from '../../utility/html-utility';
+import { OrderInfoComponent } from '../order-info/order-info.component';
+import { OrderPageStore } from './order-page.store';
+
+/** The orders list's filters as typed; the id and the day are sent only once given. */
+interface OrderFilterDraft {
+	orderId: number | null;
+	type: string;
+	orderDate: Date | null;
+	isCompleted: boolean | null;
+}
+
+const NO_FILTERS: OrderFilterDraft = { orderId: null, type: 'Online', orderDate: null, isCompleted: null };
 
 @Component({
-  selector: 'app-order-page',
-  templateUrl: './order-page.component.html',
-  styleUrls: ['./order-page.component.scss'],
-  providers: [{provide: NgbDateAdapter, useClass: NgbDateToDateAdapter}]
+	selector: 'app-order-page',
+	templateUrl: './order-page.component.html',
+	providers: [OrderPageStore, { provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }],
+	imports: [
+		MoneyPipe,
+		TranslatePipe,
+		CalendarToggleComponent,
+		FormField,
+		FormsModule,
+		FormFieldSelectDirective,
+		NgbInputDatepicker,
+		FaIconComponent,
+		SortableHeaderComponent,
+		NgClass,
+		NgbTooltip,
+		NgbPagination,
+		OrderInfoComponent,
+		ZonedTimePipe,
+	],
 })
-export class OrderPageComponent implements OnInit {
-  faPlus = faPlus;
-  faEye = faEye;
-  faPenToSquare = faPenToSquare;
-  pageNr!: number;
-  previousPage!: number;
-  now!: Date;
-  chosenType: string = 'Online';
-  chosenOrder!: any;
-  chosenDate!: any;
-  isCompleted: any = null;
-  selectedOrder!: OrderShortInfo | any;
-  showOrderDetails: boolean = false;
-  orderList!: OrderListView;
+export class OrderPageComponent {
+	protected readonly store = inject(OrderPageStore);
 
-  constructor(private orderService: OrderService) {
-  }
+	private readonly headers = viewChildren(SortableHeaderComponent);
+	protected faPlus = faPlus;
+	protected faEye = faEye;
+	protected faPenToSquare = faPenToSquare;
+	private readonly filterDraft = signal<OrderFilterDraft>(NO_FILTERS);
+	/** The filters as typed, applied by Szukaj. */
+	protected readonly filters = form(this.filterDraft);
+	protected selectedOrder: OrderShortInfo | 'Online' | 'Restaurant' = 'Online';
+	/** Whether the details panel is open; it closes when another restaurant is chosen. */
+	protected readonly showOrderDetails = linkedSignal({
+		source: inject(SessionStore).chosenRestaurant,
+		computation: () => false,
+	});
 
-  ngOnInit(): void {
-    this.now = new Date();
-    this.getOrderList(this.filters);
-    this.pageNr = 1;
-    this.previousPage = 1;
-  }
+	protected filterOrders(): void {
+		const { orderId, type, orderDate, isCompleted } = this.filters().value();
 
-  getOrderList(filters: OrderFilters) {
-    this.orderService.getOrderList(filters).subscribe(data => {
-      this.orderList = data;
-      this.orderList.orders.forEach(el => el.orderDate = new Date(el.orderDate));
-    }, error => {
-      console.error(error);
-    })
-  }
+		this.store.search({ ...withoutEmpty({ orderId, orderDate }), type, isCompleted });
+	}
 
-  filterOrders() {
-    let filters = this.filters;
-    filters.pageNr = 0;
-    this.getOrderList(filters);
-  }
+	protected addOnlineOrder(): void {
+		this.showDetails('Online');
+	}
 
-  addOnlineOrder() {
-    this.showOrderDetails = true;
-    this.selectedOrder = 'Online';
-    setTimeout(() => {
-      HtmlUtility.scrollIntoView('orderForm')
-    }, 1);
-  }
+	protected addRestaurantOrder(): void {
+		this.showDetails('Restaurant');
+	}
 
-  addRestaurantOrder() {
-    this.showOrderDetails = true;
-    this.selectedOrder = 'Restaurant';
-    setTimeout(() => {
-      HtmlUtility.scrollIntoView('orderForm')
-    }, 1);
-  }
+	protected resetFilters(): void {
+		const { type } = this.filters().value();
 
-  resetFilters() {
-    this.chosenOrder = null;
-    this.isCompleted = null;
-    this.chosenDate = null;
-    this.chosenDate = null;
-    this.getOrderList(this.filters);
-  }
+		this.filters().reset({ ...NO_FILTERS, type });
+		this.headers().forEach((header) => header.direction.set(SortDirection.EMPTY));
+		this.store.reset(type);
+	}
 
-  onSort($event: SortEvent) {
-    let filters = this.filters
-    filters.sortEvent = $event;
-    this.getOrderList(filters);
-  }
+	protected onSort($event: SortEvent): void {
+		this.headers()
+			.filter((header) => header.appSortable() !== $event.column)
+			.forEach((header) => header.direction.set(SortDirection.EMPTY));
+		this.store.sortBy($event);
+	}
 
-  editOrder(order: OrderShortInfo) {
-    this.showOrderDetails = true;
-    this.selectedOrder = order;
-    setTimeout(() => {
-      HtmlUtility.scrollIntoView('orderForm')
-    }, 1);
-  }
+	protected editOrder(order: OrderShortInfo): void {
+		this.showDetails(order);
+	}
 
-  loadPage(page: number) {
-    let filters = this.filters;
-    filters.pageNr = page - 1;
-    if (this.previousPage !== this.pageNr) {
-      this.orderService.getOrderList(filters).subscribe(data => {
-        this.previousPage = this.pageNr;
-        this.pageNr = page;
-        this.orderList = data;
-        this.orderList.orders.forEach(el => el.orderDate = new Date(el.orderDate));
-      }, error => {
-        console.error(error);
-      })
-    }
-  }
+	protected closeOrderDetails(): void {
+		this.showOrderDetails.set(false);
+	}
 
-  closeOrderDetails() {
-    this.showOrderDetails = false;
-  }
-
-  get filters() {
-    return {
-      restaurantId: localStorage.getItem('restaurantId'),
-      orderId: this.chosenOrder,
-      isCompleted: this.isCompleted,
-      orderDate: this.chosenDate,
-      type: this.chosenType,
-      sortEvent: null,
-      pageNr: this.pageNr - 1
-    } as OrderFilters;
-  }
+	private showDetails(order: OrderShortInfo | 'Online' | 'Restaurant'): void {
+		this.showOrderDetails.set(true);
+		this.selectedOrder = order;
+		setTimeout(() => {
+			HtmlUtility.scrollIntoView('orderForm');
+		}, 1);
+	}
 }

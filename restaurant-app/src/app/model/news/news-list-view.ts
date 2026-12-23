@@ -1,6 +1,6 @@
-import {NewsShortInfo} from "./news-short-info";
+import { NewsShortInfo } from './news-short-info';
 
 export interface NewsListView {
-  totalElements: number;
-  news: NewsShortInfo[];
+	totalElements: number;
+	news: NewsShortInfo[];
 }

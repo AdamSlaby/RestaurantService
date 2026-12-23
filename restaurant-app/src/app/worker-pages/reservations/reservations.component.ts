@@ -1,99 +1,93 @@
-import { Component, OnInit } from '@angular/core';
-import {NgbDateAdapter, NgbModal} from "@ng-bootstrap/ng-bootstrap";
-import {NgbDateToDateAdapter} from "../../adapter/datepicker-date-adapter";
-import {ReservationShortInfo} from "../../model/reservation/reservation-short-info";
-import {faXmark, faEye, faPenToSquare, faSearch} from "@fortawesome/free-solid-svg-icons";
-import {FormBuilder} from "@angular/forms";
-import {ReservationInfo} from "../../model/reservation/reservation-info";
-import { ReservationService } from 'src/app/service/reservation.service';
+import { Component, effect, inject, linkedSignal, signal, TemplateRef, untracked } from '@angular/core';
+import { form, FormField } from '@angular/forms/signals';
+
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faXmark, faEye, faPenToSquare, faSearch } from '@fortawesome/free-solid-svg-icons';
+import { NgbDateAdapter, NgbModal, NgbInputDatepicker, NgbTooltip, NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { TranslatePipe } from '@ngx-translate/core';
+
+import { NgbDateToDateAdapter } from '../../adapter/datepicker-date-adapter';
+import { numberOf } from '../../forms/filters';
+import { MessageTextPipe } from '../../i18n/message-text.pipe';
+import { translatedText } from '../../i18n/translated-text';
+import { LocalDatePipe } from '../../pipe/local-date.pipe';
+import { PhonePipe } from '../../pipe/phone.pipe';
+import { CalendarToggleComponent } from '../../shared/calendar-toggle/calendar-toggle.component';
+import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
+import { ReservationsStore } from './reservations.store';
 
 @Component({
-  selector: 'app-reservations',
-  templateUrl: './reservations.component.html',
-  styleUrls: ['./reservations.component.scss'],
-  providers: [{provide: NgbDateAdapter, useClass: NgbDateToDateAdapter}]
+	selector: 'app-reservations',
+	templateUrl: './reservations.component.html',
+	providers: [ReservationsStore, { provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }],
+	imports: [
+		LocalDatePipe,
+		MessageTextPipe,
+		TranslatePipe,
+		ConfirmDialogComponent,
+		CalendarToggleComponent,
+		NgbInputDatepicker,
+		FormField,
+		FaIconComponent,
+		NgbTooltip,
+		PhonePipe,
+	],
 })
-export class ReservationsComponent implements OnInit {
-  selectedDate!: Date;
-  faXmark = faXmark;
-  faEye = faEye;
-  faPenToSquare = faPenToSquare;
-  faSearch = faSearch;
-  now = new Date();
-  reservationIndex!: number;
-  selectedTableId!: any;
-  selectedReservationId!: any;
-  reservation!: ReservationInfo;
-  reservationsCopy!: ReservationShortInfo[];
-  reservations!: ReservationShortInfo[];
+export class ReservationsComponent {
+	protected readonly store = inject(ReservationsStore);
+	private modalService = inject(NgbModal);
 
-  constructor(private modalService: NgbModal, private fb: FormBuilder,
-              private reservationService: ReservationService) { }
+	protected faXmark = faXmark;
+	protected faEye = faEye;
+	private faPenToSquare = faPenToSquare;
+	protected faSearch = faSearch;
+	protected now = new Date();
+	protected readonly reservationToRemove = signal<number | null>(null);
+	protected readonly removeQuestion = translatedText('reservations.page.removeQuestion', () => ({
+		id: this.reservationToRemove() ?? '',
+	}));
+	protected readonly numberOf = numberOf;
+	/** The chosen day as the store holds it; a day typed or picked goes to the store at once. */
+	protected readonly day = form(linkedSignal<Date | null>(() => this.store.day()));
 
-  ngOnInit(): void {
-    this.selectedDate = new Date();
-    this.getReservationsFromDate();
-  }
+	constructor() {
+		this.applyTheChosenDay();
+	}
 
-  open(content: any) {
-    this.modalService.open(content, {}).result.then(() => {}).catch(() => {});
-  }
+	protected async viewReservation(id: number, reservationView: TemplateRef<unknown>): Promise<void> {
+		if (await this.store.openDetails(id)) {
+			this.open(reservationView, 'reservation-details-title');
+		}
+	}
 
-  getReservationsFromDate() {
-    let restaurantId = localStorage.getItem('restaurantId');
-    this.reservationService.getReservations(this.selectedDate, restaurantId).subscribe(data => {
-      this.reservations = data;
-      this.reservations.forEach(el => {
-        el.fromHour = new Date(el.fromHour);
-        el.toHour = new Date(el.toHour);
-      });
-      this.reservationsCopy = [...this.reservations];
-    }, error => {
-      console.error(error);
-    });
-  }
+	protected openRemoveReservationModal(id: number, modal: TemplateRef<unknown>): void {
+		this.reservationToRemove.set(id);
+		this.store.clearRemovalError();
+		this.open(modal, 'modal-basic-title');
+	}
 
-  viewReservation(id: number, reservationView: any) {
-    this.reservationService.getReservationInfo(id).subscribe(data => {
-      this.reservation = data;
-      this.reservation.fromHour = new Date(this.reservation.fromHour);
-      this.reservation.toHour = new Date(this.reservation.toHour);
-      this.open(reservationView);
-    }, error => {
-      console.error(error);
-    });
-  }
+	protected async removeReservation(modal: NgbActiveModal): Promise<void> {
+		const id = this.reservationToRemove();
 
-  openRemoveReservationModal(id: number, i: number, modal: any) {
-    this.reservationIndex = i;
-    this.selectedReservationId = id;
-    this.open(modal);
-  }
+		if (id !== null && (await this.store.remove(id))) {
+			this.reservationToRemove.set(null);
+			modal.close();
+		}
+	}
 
-  removeReservation(modal: any) {
-    this.reservationService.deleteReservation(this.selectedReservationId).subscribe(data => {
-      this.reservations.splice(this.reservationIndex, 1);
-      this.reservationsCopy.splice(this.reservationIndex, 1);
-      this.selectedReservationId = null;
-      modal.close();
-    }, error => {
-      console.error(error);
-    });
-  }
+	private open(content: TemplateRef<unknown>, titleId: string): void {
+		this.modalService.open(content, { ariaLabelledBy: titleId });
+	}
 
-  filterByTableId() {
-    this.selectedReservationId = null;
-    this.reservationsCopy = [...this.reservations];
-    if (this.selectedTableId) {
-      this.reservationsCopy = this.reservationsCopy.filter(el => el.tableIds.includes(this.selectedTableId));
-    }
-  }
+	private applyTheChosenDay(): void {
+		effect(() => {
+			const day = this.day().value();
 
-  filterByReservationId() {
-    this.selectedTableId = null;
-    this.reservationsCopy = [...this.reservations];
-    if (this.selectedReservationId) {
-      this.reservationsCopy = this.reservationsCopy.filter(el => el.id === this.selectedReservationId);
-    }
-  }
+			untracked(() => {
+				if (day instanceof Date && day.getTime() !== this.store.day().getTime()) {
+					this.store.chooseDay(day);
+				}
+			});
+		});
+	}
 }

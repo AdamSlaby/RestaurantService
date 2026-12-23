@@ -1,8 +1,12 @@
-#read-more {
-  font-weight: 300;
-  color: black;
+.read-more {
+	font-weight: 300;
+	color: var(--color-black);
 }
 
-#read-more:hover {
-  color: grey;
+.read-more:hover {
+	color: var(--color-grey-500);
+}
+
+.news-content {
+	white-space: pre-line;
 }

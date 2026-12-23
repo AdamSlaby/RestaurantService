@@ -1,89 +1,92 @@
-import {AfterViewInit, Component, OnInit} from '@angular/core';
-import {ActivatedRoute} from "@angular/router";
-import {FormBuilder, Validators} from "@angular/forms";
-import {faUserGroup, faCalendar, faClock} from "@fortawesome/free-solid-svg-icons";
-import {RegexPattern} from "../../../model/regex-pattern";
-import {Reservation} from "../../../model/reservation/reservation";
-import {DateUtility} from "../../../utility/date-utility";
-import { ReservationService } from 'src/app/service/reservation.service';
+import { AfterViewInit, Component, inject, signal } from '@angular/core';
+import { email, form, FormField, FormRoot, required } from '@angular/forms/signals';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faUserGroup, faCalendar, faClock } from '@fortawesome/free-solid-svg-icons';
+import { TranslatePipe } from '@ngx-translate/core';
+
+import { requiredMatching } from '../../../forms/rules';
+import { serverErrors } from '../../../forms/server-errors';
+import { MessageTextPipe } from '../../../i18n/message-text.pipe';
+import { RegexPattern } from '../../../model/regex-pattern';
+import { LocalDatePipe } from '../../../pipe/local-date.pipe';
+import { FieldErrorsComponent } from '../../../shared/field-errors/field-errors.component';
+import { CustomerDraft, CustomerReservationStore } from './customer-reservation.store';
+
+const EMPTY_CUSTOMER: CustomerDraft = { name: '', surname: '', email: '', phoneNr: '' };
 
 @Component({
-  selector: 'app-customer-reservation',
-  templateUrl: './customer-reservation.component.html',
-  styleUrls: ['./customer-reservation.component.scss']
+	selector: 'app-customer-reservation',
+	templateUrl: './customer-reservation.component.html',
+	providers: [CustomerReservationStore],
+	imports: [
+		LocalDatePipe,
+		MessageTextPipe,
+		TranslatePipe,
+		FieldErrorsComponent,
+		FaIconComponent,
+		FormRoot,
+		FormField,
+		RouterLink,
+	],
 })
-export class CustomerReservationComponent implements OnInit, AfterViewInit {
-  loading = false;
-  faUserGroup = faUserGroup;
-  faCalendar = faCalendar;
-  faClock = faClock;
-  isSuccessful: boolean = false;
-  errors: Map<string, string> = new Map<string, string>();
-  customerForm = this.fb.group({
-    firstName: ['', [Validators.required, Validators.pattern(RegexPattern.NAME)]],
-    surname: ['', [Validators.required, Validators.pattern(RegexPattern.SURNAME)]],
-    email: ['', [Validators.required, Validators.email]],
-    phoneNumber: ['', [Validators.required, Validators.pattern(RegexPattern.PHONE)]],
-  });
+export class CustomerReservationComponent implements AfterViewInit {
+	protected readonly store = inject(CustomerReservationStore);
+	private route = inject(ActivatedRoute);
 
-  constructor(private route: ActivatedRoute, private fb: FormBuilder,
-              private reservationService: ReservationService) { }
+	protected faUserGroup = faUserGroup;
+	protected faCalendar = faCalendar;
+	protected faClock = faClock;
 
-  ngOnInit(): void {
-    console.log(this.getTables());
-  }
+	private readonly customer = signal<CustomerDraft>({ ...EMPTY_CUSTOMER });
+	protected readonly customerForm = form(
+		this.customer,
+		(path) => {
+			requiredMatching(path.name, RegexPattern.NAME, {
+				required: 'reservation.customer.name.required',
+				invalid: 'reservation.customer.name.invalid',
+				tooLong: { max: 32, message: 'reservation.customer.name.tooLong' },
+			});
+			requiredMatching(path.surname, RegexPattern.SURNAME, {
+				required: 'reservation.customer.surname.required',
+				invalid: 'reservation.customer.surname.invalid',
+				tooLong: { max: 32, message: 'reservation.customer.surname.tooLong' },
+			});
+			required(path.email, { message: 'reservation.customer.emailField.required' });
+			email(path.email, { message: 'reservation.customer.emailField.invalid' });
+			requiredMatching(path.phoneNr, RegexPattern.PHONE, {
+				required: 'reservation.customer.phoneNumber.required',
+				invalid: 'reservation.customer.phoneNumber.invalid',
+			});
+		},
+		{
+			submission: {
+				action: async (field) => {
+					if (await this.store.send(field().value())) {
+						field().reset({ ...EMPTY_CUSTOMER });
 
-  ngAfterViewInit() {
-    this.route.fragment.subscribe((fragment) => {
-      let element = document.querySelector('#' + fragment);
-      if (element)
-        element.scrollIntoView();
-    })
-  }
+						return undefined;
+					}
 
-  get f() {
-    return this.customerForm.controls;
-  }
+					return serverErrors(
+						this.store.errors(),
+						{ name: field.name, surname: field.surname, email: field.email, phoneNr: field.phoneNr },
+						field,
+					);
+				},
+				onInvalid: (field) => field().errorSummary()[0]?.fieldTree().focusBoundControl(),
+			},
+		},
+	);
 
-  getPeopleNr() {
-    let peopleNr = sessionStorage.getItem('peopleNr');
-    return peopleNr ? peopleNr : '0';
-  }
+	public ngAfterViewInit(): void {
+		this.route.fragment.subscribe((fragment) => {
+			const element = document.querySelector('#' + fragment);
 
-  getDate(): string {
-    let date = sessionStorage.getItem('date');
-    return date ? date : new Date().toUTCString();
-  }
-
-  getTables(): number[] {
-    let tables = sessionStorage.getItem('tables');
-    if (tables)
-      return JSON.parse(tables);
-    return [];
-  }
-
-  onSubmit() {
-    this.errors.clear();
-    let reservation: Reservation = {
-      restaurantId: sessionStorage.getItem('restaurantId'),
-      name: this.customerForm.get('firstName')?.value,
-      surname: this.customerForm.get('surname')?.value,
-      email: this.customerForm.get('email')?.value,
-      phoneNr: this.customerForm.get('phoneNumber')?.value.replaceAll(' ', ''),
-      fromHour: new Date(this.getDate()),
-      peopleNr: Number.parseInt(this.getPeopleNr()),
-      tableIds: this.getTables()
-    }
-    this.loading = true;
-    this.reservationService.addReservation(reservation).subscribe(data => {
-      this.loading = false;
-      this.isSuccessful = true;
-    }, error => {
-      this.errors = new Map(Object.entries(error.error));
-      this.customerForm.markAsPristine();
-      this.loading = false;
-      this.isSuccessful = false;
-      console.error(error);
-    });
-  }
+			if (element) {
+				element.scrollIntoView();
+			}
+		});
+	}
 }

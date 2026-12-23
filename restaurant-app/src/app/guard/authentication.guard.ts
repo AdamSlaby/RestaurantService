@@ -1,28 +1,21 @@
-import {Injectable} from '@angular/core';
-import {ActivatedRouteSnapshot, CanActivate, RouterStateSnapshot, UrlTree} from '@angular/router';
-import {Observable} from 'rxjs';
-import {EmployeeService} from "../service/employee.service";
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
 
-@Injectable({
-  providedIn: 'root'
-})
-export class AuthenticationGuard implements CanActivate {
-  constructor(private employeeService: EmployeeService) {
-  }
+import { SessionStore } from '../store/session.store';
 
-  canActivate(
-    route: ActivatedRouteSnapshot,
-    state: RouterStateSnapshot): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
-    if (this.employeeService.isLoggedIn()) {
-      const role = localStorage.getItem('role');
-      if (route.data && !route.data['role'].includes(role)) {
-        location.replace('/login');
-        return false;
-      } else
-        return true;
-    } else {
-      location.replace('/login');
-      return false;
-    }
-  }
-}
+export const authenticationGuard: CanActivateFn = (route) => {
+	const session = inject(SessionStore);
+	const toLogin = inject(Router).createUrlTree(['/login']);
+
+	if (session.isLoggedIn()) {
+		const roles: unknown = route.data?.['role'];
+
+		if (!Array.isArray(roles) || !roles.includes(session.role())) {
+			return toLogin;
+		} else {
+			return true;
+		}
+	} else {
+		return toLogin;
+	}
+};

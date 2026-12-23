@@ -1,0 +1,46 @@
+import { inject } from '@angular/core';
+
+import { patchState, signalStore, withHooks, withMethods, withState } from '@ngrx/signals';
+import { rxMethod } from '@ngrx/signals/rxjs-interop';
+import { catchError, EMPTY, pipe, switchMap, tap } from 'rxjs';
+
+import { RestaurantInfo } from '../../../model/restaurant/restaurant-info';
+import { RestaurantService } from '../../../service/restaurant.service';
+import { VisitorStore } from '../../../store/visitor.store';
+
+interface FooterState {
+	info: RestaurantInfo | null;
+}
+
+function withDates(info: RestaurantInfo): RestaurantInfo {
+	return {
+		...info,
+		openingHours: info.openingHours.map((hour) => ({
+			...hour,
+			fromHour: new Date(hour.fromHour),
+			toHour: new Date(hour.toHour),
+		})),
+	};
+}
+
+/** The public pages' footer: the chosen restaurant's address, contact and opening hours. */
+export const FooterStore = signalStore(
+	withState<FooterState>({ info: null }),
+	withMethods((store, restaurantService = inject(RestaurantService), visitor = inject(VisitorStore)) => ({
+		load: rxMethod<void>(
+			pipe(
+				switchMap(() =>
+					restaurantService.getRestaurantInfo(visitor.restaurantId()).pipe(
+						tap((info) => patchState(store, { info: withDates(info) })),
+						catchError(() => EMPTY),
+					),
+				),
+			),
+		),
+	})),
+	withHooks({
+		onInit(store): void {
+			store.load();
+		},
+	}),
+);

@@ -1,29 +1,25 @@
-import { Injectable } from '@angular/core';
-import {
-  HttpRequest,
-  HttpHandler,
-  HttpEvent,
-  HttpInterceptor, HttpErrorResponse
-} from '@angular/common/http';
-import {catchError, Observable, throwError} from 'rxjs';
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { Router } from '@angular/router';
 
-@Injectable()
-export class TokenExpirationInterceptor implements HttpInterceptor {
+import { catchError, throwError } from 'rxjs';
 
-  constructor() {}
+import { SessionStore } from '../store/session.store';
+import { PUBLIC_REQUEST } from './public-request';
 
-  intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
-    return next.handle(request).pipe(
-      catchError(
-        (err: HttpErrorResponse) => {
-          if (err.status === 401) {
-            localStorage.clear();
-            location.replace('/login');
-            return throwError(err);
-          } else
-            return throwError(err);
-        }
-      )
-    );
-  }
-}
+export const tokenExpirationInterceptor: HttpInterceptorFn = (request, next) => {
+	const router = inject(Router);
+	const session = inject(SessionStore);
+
+	return next(request).pipe(
+		catchError((err: HttpErrorResponse) => {
+			// A 401 on a public request (a failed login) is left to the caller.
+			if (err.status === 401 && !request.context.get(PUBLIC_REQUEST)) {
+				session.end();
+				void router.navigateByUrl('/login', { replaceUrl: true });
+			}
+
+			return throwError(() => err);
+		}),
+	);
+};

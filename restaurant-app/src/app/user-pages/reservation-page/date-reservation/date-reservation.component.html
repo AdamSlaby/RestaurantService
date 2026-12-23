@@ -1,49 +1,78 @@
+@let guests = store.guests();
+@let groupGuests = store.groupGuests();
+@let day = store.day();
+@let moment = store.moment();
+@let hours = store.hours();
 <div class="row my-5">
-  <div class="col-xl-6 offset-xl-3" id="form">
-    <h2 class="text-center mb-4">Zarezerwuj stolik już dzisiaj</h2>
-    <div>
-      <div>
-        <div style="font-size: 20px" class="pb-2">
-          <fa-icon class="me-2" [icon]="faUserGroup"></fa-icon>
-          Liczba osób
-        </div>
-        <div class="">
-          <button [class.active]="selectedGuestsNumber === number" (click)="selectButton(number)"
-                  class="d-inline-block btn btn-outline-grey px-4 me-2 mb-2"
-                  *ngFor="let number of guestsNumberArray">
-            {{number}}
-          </button>
-        </div>
-        <div class="pt-2">
-          <span class="me-2 d-inline-block">Grupa osób</span>
-          <select class="p-1 bg-white" style="border-radius: 5px" (change)="onGroupChange()"
-                  aria-label="Select number of guests in group"
-                  [(ngModel)]="selectedGroupGuests">
-            <option [selected]="!selectedGroupGuests" [ngValue]="undefined"></option>
-            <option *ngFor="let number of guestsGroupNumberArray"
-                    [selected]="selectedGroupGuests === number" [ngValue]="number">
-              {{number}}
-            </option>
-          </select>
-        </div>
-      </div>
-      <div class="pt-2 row m-0 mt-5">
-        <div *ngIf="selectedGuestsNumber || selectedGroupGuests" style="font-size: 20px"
-             class="pb-2 col-xl-6 d-inline-block">
-          <span class="mb-2 d-block"><fa-icon class="me-2" [icon]="faCalendar"></fa-icon> Wybierz datę</span>
-          <ngb-datepicker [minDate]="today" [(ngModel)]="selectedDay" [startDate]="selectedDay"
-                          (dateSelect)="onDateSelect($event)"
-                          class="d-inline-block w-auto" #d></ngb-datepicker>
-        </div>
-        <div *ngIf="(selectedGuestsNumber || selectedGroupGuests) && selectedDate && availableHours"
-             style="font-size: 20px" class="pb-2 col-xl-6 d-inline-block">
-          <span class="mb-2 d-flex"><fa-icon class="me-2" [icon]="faClock"></fa-icon> Wybierz czas</span>
-          <a *ngFor="let hour of availableHours" (click)="hourClick(hour)"
-             class="btn btn-outline-grey me-2 mb-2">
-            {{hour.hour | date: 'HH:mm':'+0200':'pl-PL'}}
-          </a>
-        </div>
-      </div>
-    </div>
-  </div>
+	<div class="col-xl-6 offset-xl-3" id="form">
+		<h2 class="text-center mb-4">{{ 'reservation.date.title' | translate }}</h2>
+		<div>
+			<div>
+				<div class="fs-5 pb-2">
+					<fa-icon class="me-2" [icon]="faUserGroup" />
+					{{ 'reservation.date.guests' | translate }}
+				</div>
+				<div class="">
+					@for (number of guestsNumberArray; track number) {
+						<button
+							[class.active]="guests === number"
+							[attr.aria-pressed]="guests === number"
+							(click)="store.chooseGuests(number)"
+							class="d-inline-block btn btn-outline-grey px-4 me-2 mb-2"
+						>
+							{{ number }}
+						</button>
+					}
+				</div>
+				<div class="pt-2">
+					<label for="groupGuests" class="me-2 d-inline-block">{{
+						'reservation.date.groupGuests' | translate
+					}}</label>
+					<select
+						id="groupGuests"
+						class="p-1 bg-white rounded-1"
+						(change)="store.chooseGroup(groupOf($event))"
+					>
+						<option [selected]="!groupGuests" value=""></option>
+						@for (number of guestsGroupNumberArray; track number) {
+							<option [selected]="groupGuests === number" [value]="number">
+								{{ number }}
+							</option>
+						}
+					</select>
+				</div>
+			</div>
+			<div class="pt-2 row m-0 mt-5">
+				@if (guests || groupGuests) {
+					<div class="fs-5 pb-2 col-xl-6 d-inline-block">
+						<span class="mb-2 d-block"
+							><fa-icon class="me-2" [icon]="faCalendar" />
+							{{ 'reservation.date.chooseDay' | translate }}</span
+						>
+						<ngb-datepicker
+							[minDate]="today"
+							[formField]="chosenDay"
+							[startDate]="day ?? calendarToday"
+							(dateSelect)="store.pickDay($event)"
+							class="d-inline-block w-auto"
+							#d
+						/>
+					</div>
+				}
+				@if ((guests || groupGuests) && moment && hours) {
+					<div class="fs-5 pb-2 col-xl-6 d-inline-block">
+						<span class="mb-2 d-flex"
+							><fa-icon class="me-2" [icon]="faClock" />
+							{{ 'reservation.date.chooseTime' | translate }}</span
+						>
+						@for (hour of hours; track hour) {
+							<button type="button" (click)="hourClick(hour)" class="btn btn-outline-grey me-2 mb-2">
+								{{ hour.hour | localDate: 'time' }}
+							</button>
+						}
+					</div>
+				}
+			</div>
+		</div>
+	</div>
 </div>

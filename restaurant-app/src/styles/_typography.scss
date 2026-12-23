@@ -1,0 +1,47 @@
+.display-title {
+	font-family: var(--font-display);
+	font-size: clamp(2.5rem, 5vw, var(--fs-display));
+}
+
+.back-anchor {
+	font-weight: 300;
+	font-size: 0.8125rem;
+	color: var(--color-black);
+}
+
+.back-anchor:hover {
+	color: var(--color-grey-500);
+}
+
+.fs-xs {
+	font-size: var(--fs-xs);
+}
+
+.fs-sm {
+	font-size: var(--fs-sm);
+}
+
+.fs-md {
+	font-size: var(--fs-md);
+}
+
+.fs-xl {
+	font-size: var(--fs-xl);
+}
+
+.text-justify {
+	text-align: justify;
+}
+
+.caption {
+	font-size: var(--fs-xs);
+	color: var(--color-grey-500);
+}
+
+.item-title {
+	font-family: var(--font-item-title);
+}
+
+.script-title {
+	font-family: var(--font-accent);
+}

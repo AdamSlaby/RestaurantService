@@ -1,10 +1,10 @@
-import { SortEvent } from "../sort-event";
+import { SortEvent } from '../sort-event';
 
 export interface InvoiceFilters {
-    restaurantId: any;
-    nr: any;
-    date: any;
-    sellerName: any;
-    sortEvent: SortEvent | null;
-    pageNr: number;
+	restaurantId: string | null;
+	nr: string;
+	date?: Date | null;
+	sellerName: string;
+	sortEvent: SortEvent | null;
+	pageNr: number;
 }

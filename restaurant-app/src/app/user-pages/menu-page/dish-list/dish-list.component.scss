@@ -1,56 +1,53 @@
 ul.dots {
-  max-width: 40em;
-  padding: 0;
-  overflow-x: hidden;
-  list-style: none
+	max-width: 40em;
+	padding: 0;
+	overflow-x: hidden;
+	list-style: none;
 }
 
-ul.dots li:before {
-  float: left;
-  width: 0;
-  white-space: nowrap;
-  content:
-    ". . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . "
-    ". . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . "
+.dish-line {
+	display: flex;
+	gap: 0.24em;
+	align-items: baseline;
 }
 
-ul.dots span:first-child {
-  padding-right: 0.24em;
-  background-image: url('../../../../assets/background.jpg');
+.dish-leader {
+	flex: 1;
+	overflow: hidden;
+	white-space: nowrap;
 }
 
-ul.dots span + span {
-  float: right;
-  padding-left: 0.24em;
-  background-image: url('../../../../assets/background.jpg');
+.dish-leader::before {
+	content: '. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . '
+		'. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . ';
 }
 
 .best-dish {
-  border: 2px solid var(--grey);
-  margin-top: 40px;
-  padding-top: 5px;
-  padding-right: 5px;
-  padding-left: 5px;
-  margin-bottom: 5px;
+	border: 2px solid var(--color-grey-800);
+	margin-top: 2.5rem;
+	padding-top: 0.3125rem;
+	padding-right: 0.3125rem;
+	padding-left: 0.3125rem;
+	margin-bottom: 0.3125rem;
 }
 
 .recommend-text {
-  position: absolute;
-  left: -2px;
-  top: -29px;
-  background-color: var(--grey);
-  z-index: 100;
-  font-size: 13px;
+	position: absolute;
+	left: -0.125rem;
+	top: -1.8125rem;
+	background-color: var(--color-grey-800);
+	z-index: 100;
+	font-size: 0.8125rem;
 }
 
-.padding {
-  padding-top: 48px !important;
-  padding-bottom: 48px !important;
+.dots.padding {
+	padding-top: 3rem;
+	padding-bottom: 3rem;
 }
 
-@media only screen and (max-width: 1200px) {
-  .padding {
-    padding-top: 24px !important;
-    padding-bottom: 24px !important;
-  }
+@media only screen and (width <= 1200px) {
+	.dots.padding {
+		padding-top: 1.5rem;
+		padding-bottom: 1.5rem;
+	}
 }

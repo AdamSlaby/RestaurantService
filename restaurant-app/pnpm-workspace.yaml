@@ -1,0 +1,13 @@
+allowBuilds:
+  esbuild: true
+  lmdb: false
+  msgpackr-extract: false
+  '@parcel/watcher': false
+  lefthook: false
+minimumReleaseAge: 10080
+saveExact: true
+strictPeerDependencies: true
+peerDependencyRules:
+  allowedVersions:
+    '@napi-rs/wasm-runtime>@emnapi/core': 2.0.0-alpha.6
+    '@napi-rs/wasm-runtime>@emnapi/runtime': 2.0.0-alpha.6

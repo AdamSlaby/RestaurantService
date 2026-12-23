@@ -1,134 +1,128 @@
-import {ChangeDetectorRef, Component, OnInit} from '@angular/core';
-import {NgbCalendar, NgbDateAdapter, NgbDateStruct, NgbModal} from "@ng-bootstrap/ng-bootstrap";
-import {faEye, faPenToSquare, faPlus, faXmark} from "@fortawesome/free-solid-svg-icons";
-import {NewsListView} from "../../model/news/news-list-view";
-import {SortEvent} from "../../model/sort-event";
-import {HtmlUtility} from "../../utility/html-utility";
-import { NewsFilters } from 'src/app/model/news/news-filters';
-import { NewsService } from 'src/app/service/news.service';
+import { Component, inject, signal, TemplateRef, viewChildren } from '@angular/core';
+import { form, FormField } from '@angular/forms/signals';
+
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faEye, faPenToSquare, faPlus, faXmark } from '@fortawesome/free-solid-svg-icons';
+import {
+	NgbDateAdapter,
+	NgbActiveModal,
+	NgbModal,
+	NgbInputDatepicker,
+	NgbPagination,
+	NgbTooltip,
+} from '@ng-bootstrap/ng-bootstrap';
+import { TranslatePipe } from '@ngx-translate/core';
+
 import { NgbDateToDateAdapter } from 'src/app/adapter/datepicker-date-adapter';
 
+import { withoutEmpty } from '../../forms/filters';
+import { translatedText } from '../../i18n/translated-text';
+import { SortDirection } from '../../model/sort-direction';
+import { SortEvent } from '../../model/sort-event';
+import { LocalDatePipe } from '../../pipe/local-date.pipe';
+import { CalendarToggleComponent } from '../../shared/calendar-toggle/calendar-toggle.component';
+import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
+import { SortableHeaderComponent } from '../../shared/sortable-header/sortable-header.component';
+import { HtmlUtility } from '../../utility/html-utility';
+import { NewsFormComponent } from '../news-form/news-form.component';
+import { NewsPageStore } from './news-page.store';
+
+/** The news list's filters as typed. */
+interface NewsFilterDraft {
+	newsId: string;
+	employeeId: string;
+	title: string;
+	date: Date | null;
+}
+
+const NO_FILTERS: NewsFilterDraft = { newsId: '', employeeId: '', title: '', date: null };
+
 @Component({
-  selector: 'app-news-page',
-  templateUrl: './news-page.component.html',
-  styleUrls: ['./news-page.component.scss'],
-  providers: [{provide: NgbDateAdapter, useClass: NgbDateToDateAdapter}]
+	selector: 'app-news-page',
+	templateUrl: './news-page.component.html',
+	providers: [{ provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }, NewsPageStore],
+	imports: [
+		LocalDatePipe,
+		TranslatePipe,
+		ConfirmDialogComponent,
+		CalendarToggleComponent,
+		FormField,
+		NgbInputDatepicker,
+		FaIconComponent,
+		SortableHeaderComponent,
+		NgbTooltip,
+		NgbPagination,
+		NewsFormComponent,
+	],
 })
-export class NewsPageComponent implements OnInit {
-  faPlus = faPlus;
-  faEye = faEye;
-  faPenToSquare = faPenToSquare;
-  faXmark = faXmark;
-  chosenNewsId!: any;
-  chosenTitle!: any;
-  chosenEmployeeId: any;
-  chosenDate!: NgbDateStruct | any;
-  selectedNewsId!: number;
-  previousPage!: number;
-  pageNr!: number;
-  showNewsDetails: boolean = false;
-  newsList!: NewsListView;
+export class NewsPageComponent {
+	protected readonly store = inject(NewsPageStore);
+	private modalService = inject(NgbModal);
 
-  constructor(private cd: ChangeDetectorRef, private newsService: NewsService,
-              private modalService: NgbModal) {}
+	private readonly headers = viewChildren(SortableHeaderComponent);
+	protected faPlus = faPlus;
+	protected faEye = faEye;
+	protected faPenToSquare = faPenToSquare;
+	protected faXmark = faXmark;
+	private readonly filterDraft = signal<NewsFilterDraft>(NO_FILTERS);
+	/** The filters as typed, applied by Szukaj. */
+	protected readonly filters = form(this.filterDraft);
+	protected readonly selectedNewsId = signal(-1);
+	protected readonly removeQuestion = translatedText('newsEditor.page.removeQuestion', () => ({
+		id: this.selectedNewsId(),
+	}));
+	protected showNewsDetails = false;
 
-  ngOnInit(): void {
-    this.pageNr = 1;
-    this.previousPage = 1;
-    this.getNewsList(this.filters);
-  }
+	protected filterNews(): void {
+		this.store.search(withoutEmpty(this.filters().value()));
+	}
 
-  open(content: any) {
-    this.modalService.open(content, {}).result.then(() => {}).catch(() => {});
-  }
+	protected resetFilters(): void {
+		this.filters().reset(NO_FILTERS);
+		this.headers().forEach((header) => header.direction.set(SortDirection.EMPTY));
+		this.store.reset();
+	}
 
-  filterNews() {
-    let filters = this.filters;
-    filters.pageNr = 0;
-    this.getNewsList(filters);
-  }
+	protected onSort($event: SortEvent): void {
+		this.headers()
+			.filter((header) => header.appSortable() !== $event.column)
+			.forEach((header) => header.direction.set(SortDirection.EMPTY));
+		this.store.sortBy($event);
+	}
 
-  resetFilters() {
-    this.chosenNewsId = null;
-    this.chosenEmployeeId = null;
-    this.chosenTitle = null;
-    this.chosenDate = null;
-    this.getNewsList(this.filters);
-  }
+	protected editNews(id: number): void {
+		this.selectedNewsId.set(id);
+		this.showNewsDetails = true;
+		setTimeout(() => {
+			HtmlUtility.scrollIntoView('newsForm');
+		}, 1);
+	}
 
-  onSort($event: SortEvent) {
-    let filters = this.filters
-    filters.sortEvent = $event;
-    this.getNewsList(filters);
-  }
+	protected async removeNews(modal: NgbActiveModal): Promise<void> {
+		if (await this.store.remove(this.selectedNewsId())) {
+			modal.close();
+		}
+	}
 
-  loadPage(page: number) {
-    let filters = this.filters;
-    filters.pageNr = page - 1;
-    if (this.previousPage !== this.pageNr) {
-      this.newsService.getNewsList(filters).subscribe(data => {
-        this.previousPage = this.pageNr;
-        this.pageNr = page;
-        this.newsList = data;
-        this.newsList.news.forEach(el => el.date = new Date(el.date));
-      }, error => {
-        console.error(error);
-      })
-    }
-  }
+	protected openRemoveModal(id: number, removeNewsForm: TemplateRef<unknown>): void {
+		this.selectedNewsId.set(id);
+		this.store.clearRemoveError();
+		this.open(removeNewsForm);
+	}
 
-  editNews(id: number) {
-    this.selectedNewsId = id;
-    this.showNewsDetails = true;
-    setTimeout(() => {
-      HtmlUtility.scrollIntoView('newsForm');
-    }, 1);
-  }
+	protected createNews(): void {
+		this.selectedNewsId.set(-1);
+		this.showNewsDetails = true;
+		setTimeout(() => {
+			HtmlUtility.scrollIntoView('newsForm');
+		}, 1);
+	}
 
-  removeNews(modal: any) {
-    this.newsService.deleteNews(this.selectedNewsId).subscribe(data => {
-      modal.close();
-      this.getNewsList(this.filters);
-    }, error => {
-      console.error(error);
-    });
-  }
+	protected closeNewsDetails(): void {
+		this.showNewsDetails = false;
+	}
 
-  openRemoveModal(id: number, removeNewsForm: any) {
-    this.selectedNewsId = id;
-    this.open(removeNewsForm);
-  }
-
-  createNews() {
-    this.selectedNewsId = -1;
-    this.showNewsDetails = true;
-    setTimeout(() => {
-      HtmlUtility.scrollIntoView('newsForm');
-    }, 1);
-  }
-
-  closeNewsDetails() {
-    this.showNewsDetails = false;
-  }
-
-  getNewsList(filters: NewsFilters) {
-    this.newsService.getNewsList(filters).subscribe(data => {
-      this.newsList = data;
-      this.newsList.news.forEach(el => el.date = new Date(el.date));
-      console.log(data);
-    }, error => {
-      console.error(error);
-    });
-  }
-
-  get filters() {
-    return {
-      newsId: this.chosenNewsId,
-      employeeId: this.chosenEmployeeId,
-      title: this.chosenTitle,
-      date: this.chosenDate,
-      sortEvent: null,
-      pageNr: this.pageNr - 1
-    } as NewsFilters;
-  }
+	private open(content: TemplateRef<unknown>): void {
+		this.modalService.open(content, {});
+	}
 }

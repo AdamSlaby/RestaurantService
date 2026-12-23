@@ -1,32 +1,26 @@
-import {Component, OnInit} from '@angular/core';
-import {faCity, faEnvelope, faLocationDot, faPhone} from "@fortawesome/free-solid-svg-icons";
-import {RestaurantInfo} from "../../../model/restaurant/restaurant-info";
-import {RestaurantService} from "../../../service/restaurant.service";
+import { Component, inject } from '@angular/core';
+
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faCity, faEnvelope, faLocationDot, faPhone } from '@fortawesome/free-solid-svg-icons';
+import { TranslatePipe } from '@ngx-translate/core';
+
+import { DayPipe } from '../../../pipe/day.pipe';
+import { LocalDatePipe } from '../../../pipe/local-date.pipe';
+import { PhonePipe } from '../../../pipe/phone.pipe';
+import { FooterStore } from './footer.store';
 
 @Component({
-  selector: 'app-footer',
-  templateUrl: './footer.component.html',
-  styleUrls: ['./footer.component.scss']
+	selector: 'app-footer',
+	templateUrl: './footer.component.html',
+	styleUrls: ['./footer.component.scss'],
+	providers: [FooterStore],
+	imports: [LocalDatePipe, TranslatePipe, FaIconComponent, PhonePipe, DayPipe],
 })
-export class FooterComponent implements OnInit {
-  faPhone = faPhone;
-  faEnvelope = faEnvelope;
-  faLocationDot = faLocationDot;
-  faCity = faCity;
-  restaurantInfo!: RestaurantInfo;
-  constructor(private restaurantService: RestaurantService) { }
+export class FooterComponent {
+	protected readonly store = inject(FooterStore);
 
-  ngOnInit(): void {
-    let restaurantId = sessionStorage.getItem('restaurantId');
-    this.restaurantService.getRestaurantInfo(restaurantId).subscribe(data => {
-      this.restaurantInfo = data;
-      this.restaurantInfo.openingHours.forEach(el => {
-        el.fromHour = new Date(el.fromHour);
-        el.toHour = new Date(el.toHour);
-      });
-    }, error => {
-      console.error(error);
-    })
-  }
-
+	protected faPhone = faPhone;
+	protected faEnvelope = faEnvelope;
+	protected faLocationDot = faLocationDot;
+	protected faCity = faCity;
 }

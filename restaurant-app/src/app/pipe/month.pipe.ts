@@ -1,26 +1,37 @@
-import { Pipe, PipeTransform } from '@angular/core';
+import { inject, Pipe, PipeTransform } from '@angular/core';
 
-@Pipe({
-  name: 'month'
-})
+import { capitalized, dateFormat } from '../i18n/formats';
+import { LanguageService } from '../i18n/language.service';
+
+/**
+ * The name of a month, 1 (January) to 12, in the current language, starting with a capital letter; empty otherwise.
+ * Impure, so a language change shows; the last text is kept while number and language stay the same.
+ */
+@Pipe({ name: 'month', pure: false })
 export class MonthPipe implements PipeTransform {
+	private readonly locale = inject(LanguageService).locale;
+	private last: { number: number; locale: string; text: string } | null = null;
 
-  transform(value: number, ...args: unknown[]): unknown {
-    switch (value) {
-      case 1: return 'Styczeń';
-      case 2: return 'Luty';
-      case 3: return 'Marzec';
-      case 4: return 'Kwiecień';
-      case 5: return 'Maj';
-      case 6: return 'Czerwiec';
-      case 7: return 'Lipiec';
-      case 8: return 'Sierpień';
-      case 9: return 'Wrzesień';
-      case 10: return 'Październik';
-      case 11: return 'Listopad';
-      case 12: return 'Grudzień';
-      default: return '';
-    }
-  }
+	public transform(value: number): string {
+		const locale = this.locale();
+		let last = this.last;
 
+		if (last === null || last.number !== value || last.locale !== locale) {
+			last = { number: value, locale, text: this.text(value, locale) };
+			this.last = last;
+		}
+
+		return last.text;
+	}
+
+	private text(value: number, locale: string): string {
+		if (!Number.isInteger(value) || value < 1 || value > 12) {
+			return '';
+		}
+
+		return capitalized(
+			dateFormat(locale, { month: 'long', timeZone: 'UTC' }).format(Date.UTC(2000, value - 1)),
+			locale,
+		);
+	}
 }

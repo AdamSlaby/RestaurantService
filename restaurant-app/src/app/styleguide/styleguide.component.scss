@@ -1,0 +1,15 @@
+.swatches {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+	gap: 1rem;
+}
+
+.swatch {
+	display: block;
+	height: 3rem;
+	margin-bottom: 0.25rem;
+}
+
+.sample {
+	width: 10rem;
+}

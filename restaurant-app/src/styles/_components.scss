@@ -1,0 +1,49 @@
+.bg-grey {
+	background-color: var(--bs-grey);
+}
+
+html,
+body {
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	background-image: url('../assets/background.jpg');
+	background-repeat: repeat;
+}
+
+.bg-texture {
+	background-image: url('../assets/background.jpg');
+}
+
+.bg-image {
+	background-attachment: fixed;
+	background-repeat: no-repeat;
+	background-position: center;
+	background-size: cover;
+	min-height: var(--hero-min-height);
+}
+
+@media only screen and (width <= 1200px) {
+	.bg-image {
+		background-attachment: scroll;
+		min-height: 18.75rem;
+	}
+}
+
+.icon-button {
+	border: 0;
+	padding: 0;
+	background-color: transparent;
+	color: inherit;
+	cursor: pointer;
+}
+
+.icon-button-row {
+	line-height: 1.1875rem;
+}
+
+.calendar {
+	width: 2.75rem;
+	line-height: 1;
+}

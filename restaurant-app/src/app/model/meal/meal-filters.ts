@@ -1,8 +1,9 @@
-import { SortEvent } from "../sort-event";
+import { SortEvent } from '../sort-event';
 
 export interface MealFilters {
-    typeId: any;
-    mealName: any;
-    sortEvent: SortEvent | null;
-    pageNr: number;
+	typeId: number | null;
+	/** Left out until a name is searched for. */
+	mealName?: string | null;
+	sortEvent: SortEvent | null;
+	pageNr: number;
 }

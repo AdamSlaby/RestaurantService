@@ -1,24 +1,24 @@
-import {Component, OnInit} from '@angular/core';
-import { MealService } from 'src/app/service/meal.service';
-import {Dish} from "../../model/dish/dish";
+import { Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+
+import { TranslatePipe } from '@ngx-translate/core';
+
+import { FooterComponent } from '../common/footer/footer.component';
+import { HeaderComponent } from '../common/header/header.component';
+import { TopicImageComponent } from '../common/topic-image/topic-image.component';
+import { DishListComponent } from '../menu-page/dish-list/dish-list.component';
+import { MainPageStore } from './main-page.store';
 
 @Component({
-  selector: 'app-dashboard',
-  templateUrl: './main-page.component.html',
-  styleUrls: ['./main-page.component.scss']
+	selector: 'app-dashboard',
+	templateUrl: './main-page.component.html',
+	providers: [MainPageStore],
+	imports: [TranslatePipe, HeaderComponent, TopicImageComponent, RouterLink, DishListComponent, FooterComponent],
 })
-export class MainPageComponent implements OnInit {
-  welcomeImg: string = 'assets/restaurant.jpg';
-  menuImg: string = 'assets/menu.jpg';
-  tableImg: string = 'assets/table.jpg';
-  bestDishes!: Dish[];
-  constructor(private mealService: MealService) { }
+export class MainPageComponent {
+	protected readonly store = inject(MainPageStore);
 
-  ngOnInit(): void {
-    this.mealService.getBestMeals().subscribe(data => {
-      this.bestDishes = data;
-    }, error => {
-      console.error(error);
-    })
-  }
+	protected welcomeImg = 'assets/restaurant.jpg';
+	protected menuImg = 'assets/menu.jpg';
+	protected tableImg = 'assets/table.jpg';
 }

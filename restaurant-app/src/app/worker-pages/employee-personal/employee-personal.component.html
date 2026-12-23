@@ -1,0 +1,158 @@
+@let form = employee();
+@let pesel = form.pesel();
+@let name = form.name();
+@let surname = form.surname();
+@let phoneNr = form.phoneNr();
+@let accountNr = form.accountNr();
+@let city = form.address.city();
+@let street = form.address.street();
+@let houseNr = form.address.houseNr();
+@let flatNr = form.address.flatNr();
+@let postcode = form.address.postcode();
+
+<div class="row m-0">
+	<div class="col-md-4 mb-2 mb-md-4">
+		<div class="form-group">
+			<label class="fw-bolder" for="personId">{{ 'employees.personal.pesel.label' | translate }}</label>
+			<input
+				type="text"
+				[placeholder]="'employees.personal.pesel.placeholder' | translate"
+				[formField]="form.pesel"
+				class="form-control"
+				id="personId"
+				[class.is-invalid]="pesel.touched() && pesel.invalid()"
+			/>
+			<app-field-errors [state]="pesel" />
+		</div>
+	</div>
+	<div class="col-md-4 mb-2 mb-md-4">
+		<div class="form-group">
+			<label class="fw-bolder" for="firstName">{{ 'employees.personal.name.label' | translate }}</label>
+			<input
+				type="text"
+				[placeholder]="'employees.personal.name.placeholder' | translate"
+				[formField]="form.name"
+				class="form-control"
+				id="firstName"
+				[class.is-invalid]="name.touched() && name.invalid()"
+			/>
+			<app-field-errors [state]="name" />
+		</div>
+	</div>
+	<div class="col-md-4 mb-2 mb-md-4">
+		<div class="form-group">
+			<label class="fw-bolder" for="surname">{{ 'employees.personal.surname.label' | translate }}</label>
+			<input
+				type="text"
+				[placeholder]="'employees.personal.surname.placeholder' | translate"
+				[formField]="form.surname"
+				class="form-control"
+				id="surname"
+				[class.is-invalid]="surname.touched() && surname.invalid()"
+			/>
+			<app-field-errors [state]="surname" />
+		</div>
+	</div>
+	<div class="col-md-4 mb-2 mb-md-4">
+		<div class="form-group">
+			<label class="fw-bolder" for="phoneNr">{{ 'employees.personal.phoneNumber.label' | translate }}</label>
+			<input
+				type="text"
+				[placeholder]="'employees.personal.phoneNumber.placeholder' | translate"
+				[formField]="form.phoneNr"
+				class="form-control"
+				id="phoneNr"
+				[class.is-invalid]="phoneNr.touched() && phoneNr.invalid()"
+			/>
+			<app-field-errors [state]="phoneNr" />
+		</div>
+	</div>
+	<div class="col-md-4 mb-2 mb-md-4">
+		<div class="form-group">
+			<label class="fw-bolder" for="accountNr">{{ 'employees.personal.accountNr.label' | translate }}</label>
+			<input
+				type="text"
+				[placeholder]="'employees.personal.accountNr.placeholder' | translate"
+				[formField]="form.accountNr"
+				class="form-control"
+				id="accountNr"
+				[class.is-invalid]="accountNr.touched() && accountNr.invalid()"
+			/>
+			<app-field-errors [state]="accountNr" />
+		</div>
+	</div>
+</div>
+<hr />
+<h5 class="fw-light">{{ 'employees.personal.address' | translate }}</h5>
+<div class="row m-0">
+	<div class="col-md-4 mb-2 mb-md-4">
+		<div class="form-group">
+			<label class="fw-bolder" for="city">{{ 'employees.personal.city.label' | translate }}</label>
+			<input
+				type="text"
+				[placeholder]="'employees.personal.city.placeholder' | translate"
+				[formField]="form.address.city"
+				class="form-control"
+				id="city"
+				[class.is-invalid]="city.touched() && city.invalid()"
+			/>
+			<app-field-errors [state]="city" />
+		</div>
+	</div>
+	<div class="col-md-4 mb-2 mb-md-4">
+		<div class="form-group">
+			<label class="fw-bolder" for="street">{{ 'employees.personal.street.label' | translate }}</label>
+			<input
+				type="text"
+				[placeholder]="'employees.personal.street.placeholder' | translate"
+				[formField]="form.address.street"
+				class="form-control"
+				id="street"
+				[class.is-invalid]="street.touched() && street.invalid()"
+			/>
+			<app-field-errors [state]="street" />
+		</div>
+	</div>
+	<div class="col-md-4 mb-2 mb-md-4">
+		<div class="form-group">
+			<label class="fw-bolder" for="houseNr">{{ 'employees.personal.houseNr.label' | translate }}</label>
+			<input
+				type="text"
+				[placeholder]="'employees.personal.houseNr.placeholder' | translate"
+				[formField]="form.address.houseNr"
+				class="form-control"
+				id="houseNr"
+				[class.is-invalid]="houseNr.touched() && houseNr.invalid()"
+			/>
+			<app-field-errors [state]="houseNr" />
+		</div>
+	</div>
+	<div class="col-md-4 mb-2 mb-md-4">
+		<div class="form-group">
+			<label class="fw-bolder" for="flatNr">{{ 'employees.personal.flatNr.label' | translate }}</label>
+			<input
+				type="text"
+				[placeholder]="'employees.personal.flatNr.placeholder' | translate"
+				[formField]="form.address.flatNr"
+				class="form-control"
+				id="flatNr"
+				[class.is-invalid]="flatNr.touched() && flatNr.invalid()"
+			/>
+			<app-field-errors [state]="flatNr" />
+		</div>
+	</div>
+	<div class="col-md-4 mb-2 mb-md-4">
+		<div class="form-group">
+			<label class="fw-bolder" for="postcode">{{ 'employees.personal.postcode.label' | translate }}</label>
+			<input
+				type="text"
+				[placeholder]="'employees.personal.postcode.placeholder' | translate"
+				[formField]="form.address.postcode"
+				class="form-control"
+				id="postcode"
+				[class.is-invalid]="postcode.touched() && postcode.invalid()"
+			/>
+			<app-field-errors [state]="postcode" />
+		</div>
+	</div>
+</div>

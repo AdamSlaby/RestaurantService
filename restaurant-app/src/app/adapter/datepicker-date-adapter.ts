@@ -1,24 +1,24 @@
-import {Injectable} from '@angular/core';
-import {NgbDateAdapter, NgbDateStruct} from '@ng-bootstrap/ng-bootstrap';
-import {DateUtility} from "../utility/date-utility";
+import { Service } from '@angular/core';
 
-@Injectable()
+import { NgbDateAdapter, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
+
+import { DateUtility } from '../utility/date-utility';
+
+@Service({ autoProvided: false })
 export class NgbDateToDateAdapter extends NgbDateAdapter<Date> {
+	public fromModel(value: Date | NgbDateStruct | null): NgbDateStruct | null {
+		if (!value) {
+			return null;
+		}
 
-  fromModel(value: Date | null): NgbDateStruct | null {
-    if (!value) {
-      return null;
-    }
-    if (!(value instanceof Date)) 
-      return value;
-    return {
-      year: value.getFullYear(),
-      month: value.getMonth() + 1,
-      day: value.getDate(),
-    } as NgbDateStruct;
-  }
+		if (!(value instanceof Date)) {
+			return value;
+		}
 
-  toModel(date: NgbDateStruct | null): Date | null {
-    return date != null ? new Date(DateUtility.mapNgbDateStructToDateString(date)) : null;
-  }
+		return DateUtility.calendarDayOf(value);
+	}
+
+	public toModel(date: NgbDateStruct | null): Date | null {
+		return date ? DateUtility.utcMidnightOf(date) : null;
+	}
 }

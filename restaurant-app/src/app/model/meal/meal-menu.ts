@@ -1,4 +1,4 @@
 export interface MealMenu {
-    meal: string;
-    menuId: number;
+	meal: string;
+	menuId: number;
 }

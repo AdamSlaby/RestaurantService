@@ -1,0 +1,102 @@
+import { computed, inject } from '@angular/core';
+
+import { patchState, signalStore, withComputed, withHooks, withMethods, withState } from '@ngrx/signals';
+import { rxMethod } from '@ngrx/signals/rxjs-interop';
+import { catchError, EMPTY, firstValueFrom, pipe, switchMap, tap } from 'rxjs';
+
+import { NewsFilters } from '../../model/news/news-filters';
+import { NewsListView } from '../../model/news/news-list-view';
+import { SortEvent } from '../../model/sort-event';
+import { NewsService } from '../../service/news.service';
+import { ErrorUtility } from '../../utility/error-utility';
+
+/** The search the worker applied with "Szukaj"; a field never filled in is left out of the request. */
+export interface NewsSearch {
+	newsId?: string | null;
+	employeeId?: string | null;
+	title?: string | null;
+	date?: Date | null;
+}
+
+interface NewsPageState {
+	filters: NewsSearch;
+	sort: SortEvent | null;
+	/** The page shown, counted from 1 as the pagination shows it. */
+	page: number;
+	list: NewsListView | null;
+	removeError: string | null;
+}
+
+/** What Reset applies: every filter sent as empty. */
+const CLEARED_FILTERS: NewsSearch = { newsId: null, employeeId: null, title: null, date: null };
+
+function withDates(list: NewsListView): NewsListView {
+	return { ...list, news: list.news.map((news) => ({ ...news, date: new Date(news.date) })) };
+}
+
+/** The worker news page: the applied search, sort and page, the news list they load, and removing a news item. */
+export const NewsPageStore = signalStore(
+	withState<NewsPageState>({ filters: {}, sort: null, page: 1, list: null, removeError: null }),
+	withComputed(({ filters, sort, page }) => ({
+		/** What the list request sends; any change loads the list again. */
+		request: computed<NewsFilters>(() => ({ ...filters(), sortEvent: sort(), pageNr: page() - 1 })),
+	})),
+	withMethods((store, newsService = inject(NewsService)) => {
+		const load = rxMethod<NewsFilters>(
+			pipe(
+				switchMap((request) =>
+					newsService.getNewsList(request).pipe(
+						tap((list) => patchState(store, { list: withDates(list) })),
+						catchError(() => EMPTY),
+					),
+				),
+			),
+		);
+
+		return {
+			load,
+			/** Applies a search; the list starts again at the first page, in the same sort. */
+			search(filters: NewsSearch): void {
+				patchState(store, { filters, page: 1 });
+			},
+			reset(): void {
+				patchState(store, { filters: CLEARED_FILTERS, sort: null, page: 1 });
+			},
+			sortBy(sort: SortEvent): void {
+				patchState(store, { sort });
+			},
+			goToPage(page: number): void {
+				patchState(store, { page });
+			},
+			/** Loads the same page again, after a change made elsewhere (a saved news item). */
+			reload(): void {
+				load(store.request());
+			},
+			clearRemoveError(): void {
+				patchState(store, { removeError: null });
+			},
+			/** Removes the news item and loads the list again; false, with the reason in `removeError`, when it fails. */
+			remove(newsId: number): Promise<boolean> {
+				return firstValueFrom(newsService.deleteNews(newsId)).then(
+					() => {
+						load(store.request());
+
+						return true;
+					},
+					(error: unknown) => {
+						patchState(store, {
+							removeError: ErrorUtility.reason(error, 'newsEditor.page.removeFailed'),
+						});
+
+						return false;
+					},
+				);
+			},
+		};
+	}),
+	withHooks({
+		onInit(store): void {
+			store.load(store.request);
+		},
+	}),
+);

@@ -1,69 +1,44 @@
-import {Component, Input, OnInit} from '@angular/core';
-import {Order} from "../../../model/order/order";
-import {DishOrderView} from "../../../model/dish/dish-order-view";
-import {faMinus, faPlus, faBasketShopping} from "@fortawesome/free-solid-svg-icons";
-import {BasketService} from "../../../service/basket.service";
-import {Router} from "@angular/router";
+import { KeyValuePipe } from '@angular/common';
+import { Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { Router, RouterLink } from '@angular/router';
+
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faMinus, faPlus, faBasketShopping } from '@fortawesome/free-solid-svg-icons';
+import { TranslatePipe } from '@ngx-translate/core';
+import { map } from 'rxjs';
+
+import { Order } from '../../../model/order/order';
+import { MoneyPipe } from '../../../pipe/money.pipe';
+import { BasketStore } from '../../../store/basket.store';
 
 @Component({
-  selector: 'app-basket',
-  templateUrl: './basket.component.html',
-  styleUrls: ['./basket.component.scss']
+	selector: 'app-basket',
+	templateUrl: './basket.component.html',
+	styleUrls: ['./basket.component.scss'],
+	imports: [MoneyPipe, TranslatePipe, FaIconComponent, RouterLink, KeyValuePipe],
 })
-export class BasketComponent implements OnInit {
-  @Input() dishes!: DishOrderView[];
-  showFormBtn!: boolean;
-  basket: Map<number, Order> = new Map<number, Order>();
-  fullPrice!: number;
-  minimalPrice!: number;
-  deliveryFee: number = 5;
-  faMinus = faMinus;
-  faPlus = faPlus;
-  faBasketShopping = faBasketShopping;
+export class BasketComponent {
+	protected readonly store = inject(BasketStore);
+	private router = inject(Router);
 
-  constructor(private basketService: BasketService, private router: Router) {
-    this.basketService.basket$.subscribe(map => {
-      this.basket = new Map<number, Order>(map);
-      this.setFullPrice();
-    })
-    router.events.subscribe(val => {
-      this.showFormBtn = !this.router.url.includes('order/customer');
-    })
-  }
+	/** "Przejdź do kasy" is offered everywhere but on the order form itself. */
+	protected readonly showFormBtn = toSignal(this.router.events.pipe(map(() => this.notOnOrderForm())), {
+		initialValue: this.notOnOrderForm(),
+	});
+	protected faMinus = faMinus;
+	protected faPlus = faPlus;
+	protected faBasketShopping = faBasketShopping;
 
-  ngOnInit(): void {
-    this.minimalPrice = 30.00;
-    this.showFormBtn = !this.router.url.includes('order/customer');
-  }
+	protected addDish(order: Order): void {
+		this.store.addPortion(order.dishId);
+	}
 
-  addDish(order: Order) {
-    let price = order.price / order.amount;
-    order.amount++;
-    order.price += price;
-    this.setFullPrice();
-    this.basketService.addOrders(this.basket);
-  }
+	protected removeDish(order: Order): void {
+		this.store.removePortion(order.dishId);
+	}
 
-  removeDish(order: Order) {
-    if (order.amount == 1) {
-      this.basket.delete(order.dishId);
-    } else {
-      let price = order.price / order.amount;
-      order.amount--;
-      order.price -= price;
-    }
-    this.setFullPrice();
-    this.basketService.addOrders(this.basket);
-  }
-
-  getDishById(id: number): DishOrderView {
-    return this.dishes.filter(dish => dish.id === id)[0];
-  }
-
-  setFullPrice() {
-    let sum = 0;
-    for (let order of this.basket.values())
-      sum += order.price;
-    this.fullPrice = sum + this.deliveryFee;
-  }
+	private notOnOrderForm(): boolean {
+		return !this.router.url.includes('order/customer');
+	}
 }
