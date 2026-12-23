@@ -15,6 +15,7 @@ import { RestaurantService } from '../../../service/restaurant.service';
 import { BasketStore } from '../../../store/basket.store';
 import { VisitorStore } from '../../../store/visitor.store';
 import { ErrorUtility } from '../../../utility/error-utility';
+import { isPaymentProviderPage } from './payment-page';
 
 const PAYMENT_ERROR = 'order.form.paymentFailed';
 
@@ -56,6 +57,17 @@ function paymentErrorMessage(error: unknown): string | null {
 	}
 }
 
+/** Opens the provider's payment page; the message to show instead when the link is not PayPal's or PayU's. */
+function openPaymentPage(link: string, navigation: PageNavigation): string | null {
+	if (!isPaymentProviderPage(link)) {
+		return PAYMENT_ERROR;
+	}
+
+	navigation.assign(link);
+
+	return null;
+}
+
 /** The provider's payment page for the reserved order. */
 function paymentPage(service: PaymentService, orderId: number, method: PaymentMethod): Observable<string> {
 	return method === PaymentMethod.PAYPAL ? service.payPayPal(orderId) : service.payPayU(orderId);
@@ -79,7 +91,7 @@ export const OrderFormStore = signalStore(
 		const pay = (orderId: number, method: PaymentMethod): Promise<boolean> =>
 			firstValueFrom(paymentPage(paymentService, orderId, method)).then(
 				(link) => {
-					pageNavigation.assign(link);
+					patchState(store, { paymentError: openPaymentPage(link, pageNavigation) });
 
 					return false;
 				},

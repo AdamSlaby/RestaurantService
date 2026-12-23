@@ -277,6 +277,20 @@ describe('Order form', () => {
 		]);
 	});
 
+	it('opens no page and says why when the backend links to a page of another site', async () => {
+		const user = userEvent.setup();
+		const { backend, navigation } = await openOrderFormWithABasket(user);
+
+		backend.on('POST', RESERVE).reply(200, 42);
+		backend.on('GET', '/order/pay/paypal/42').reply(200, 'https://paypal.com.evil.example/checkoutnow?token=EC-42');
+
+		await fillOrderForm(user, VALID);
+		await submitOrder(user, backend);
+
+		expect(navigation.pageLoads).toEqual([]);
+		expect(screen.queryByText('Nie udało się przejść do płatności. Spróbuj ponownie.')).toBeInTheDocument();
+	});
+
 	it('thanks the customer with the order number after an order paid in cash is accepted', async () => {
 		const user = userEvent.setup();
 		const { backend, navigation } = await openOrderFormWithABasket(user);
