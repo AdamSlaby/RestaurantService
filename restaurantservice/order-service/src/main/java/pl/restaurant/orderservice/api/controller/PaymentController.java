@@ -1,10 +1,12 @@
 package pl.restaurant.orderservice.api.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import pl.restaurant.orderservice.api.request.PaymentStart;
 import pl.restaurant.orderservice.business.exception.PaypalErrorException;
 import pl.restaurant.orderservice.business.service.SitePolicy;
 import pl.restaurant.orderservice.business.service.payment.PaypalService;
@@ -19,9 +21,9 @@ public class PaymentController {
     private PayuService payUService;
     private SitePolicy sitePolicy;
 
-    @GetMapping("/pay/paypal/{id}")
-    public String payByPayPal(@PathVariable("id") Long orderId) {
-        return paypalService.createPayment(orderId);
+    @PostMapping("/pay/paypal/{id}")
+    public String payByPayPal(@PathVariable("id") Long orderId, @RequestBody @Valid PaymentStart start) {
+        return paypalService.createPayment(orderId, start.secret());
     }
 
     @GetMapping("/pay/cancel")
@@ -41,9 +43,10 @@ public class PaymentController {
         return redirectToFrontend();
     }
 
-    @GetMapping("/pay/payu/{id}")
-    public String payByPayU(@PathVariable("id") Long orderId, HttpServletRequest request) {
-        return payUService.createPayment(orderId, request.getRemoteAddr());
+    @PostMapping("/pay/payu/{id}")
+    public String payByPayU(@PathVariable("id") Long orderId, @RequestBody @Valid PaymentStart start,
+                            HttpServletRequest request) {
+        return payUService.createPayment(orderId, start.secret(), request.getRemoteAddr());
     }
 
     @PostMapping(value = "/pay/payu/notify")

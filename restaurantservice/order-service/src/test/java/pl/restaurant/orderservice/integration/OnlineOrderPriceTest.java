@@ -65,7 +65,7 @@ class OnlineOrderPriceTest extends PostgresTest {
 
     @Test
     void anOrderReachingTheMinimumWithTheFeeIsSavedAtThatPrice() {
-        Long orderId = onlineOrderService.reserveOrder(order("12.00", "13.00"));
+        Long orderId = onlineOrderService.reserveOrder(order("12.00", "13.00")).orderId();
 
         assertThat(orderRepo.findById(orderId).orElseThrow().getPrice()).isEqualByComparingTo("30.00");
     }

@@ -74,6 +74,13 @@ public class IncorrectDataAdvice {
     }
 
     @ResponseBody
+    @ExceptionHandler(OrderNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public Map<String, String> orderNotFoundHandler(OrderNotFoundException ex) {
+        return Map.of("orderId", ex.getMessage());
+    }
+
+    @ResponseBody
     @ExceptionHandler(CannotUpdateOrderException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> cannotUpdateOrderHandler(CannotUpdateOrderException ex) {

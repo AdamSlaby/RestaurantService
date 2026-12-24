@@ -68,6 +68,9 @@ public class OnlineOrderEntity implements Serializable {
     @Column(length = 36)
     private String paymentKey;
 
+    @Column(length = 36)
+    private String paymentSecret;
+
     private Instant deliveryDate;
 
     @Enumerated(EnumType.STRING)

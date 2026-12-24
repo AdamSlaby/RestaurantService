@@ -33,6 +33,7 @@ import java.util.stream.Stream;
 import static org.mockito.Mockito.doThrow;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
@@ -85,7 +86,7 @@ class AuthorizationRulesTest extends PostgresTest implements AuthorizationRulesC
 
     @BeforeEach
     void setUp() throws Exception {
-        when(paypalService.createPayment(anyLong())).thenReturn("");
+        when(paypalService.createPayment(anyLong(), any())).thenReturn("");
     }
 
     @Override
@@ -121,12 +122,12 @@ class AuthorizationRulesTest extends PostgresTest implements AuthorizationRulesC
     public Stream<Arguments> publicEndpoints() {
         return Stream.of(
                 Arguments.of(HttpMethod.POST, "/reserve"),
-                Arguments.of(HttpMethod.GET, "/pay/paypal/1"),
+                Arguments.of(HttpMethod.POST, "/pay/paypal/1"),
                 Arguments.of(HttpMethod.GET, "/pay/cancel"),
                 Arguments.of(HttpMethod.GET, "/pay/success"),
                 Arguments.of(HttpMethod.GET, "/best"),
+                Arguments.of(HttpMethod.POST, "/pay/payu/1"),
                 // excluded from security by the WebSecurityCustomizer
-                Arguments.of(HttpMethod.GET, "/pay/payu/1"),
                 Arguments.of(HttpMethod.POST, "/pay/payu/notify?id=1"),
                 Arguments.of(HttpMethod.GET, "/v3/api-docs")
         );
@@ -136,7 +137,8 @@ class AuthorizationRulesTest extends PostgresTest implements AuthorizationRulesC
     public Stream<Arguments> deniedEndpoints() {
         return Stream.of(
                 Arguments.of(HttpMethod.GET, "/favicon.ico"),
-                Arguments.of(HttpMethod.POST, "/pay/payu/1"),
+                Arguments.of(HttpMethod.GET, "/pay/payu/1"),
+                Arguments.of(HttpMethod.GET, "/pay/paypal/1"),
                 Arguments.of(HttpMethod.GET, "/not/mapped")
         );
     }

@@ -59,7 +59,7 @@ class OrderMessageTest extends PostgresTest {
         when(keycloakClient.accessToken()).thenReturn("access");
         when(menuClient.validateOrders(eq(1L), anyList(), anyString())).thenReturn(null);
 
-        Long orderId = onlineOrderService.reserveOrder(order());
+        Long orderId = onlineOrderService.reserveOrder(order()).orderId();
         onlineOrderService.changePaymentStatus(orderId);
 
         verify(rabbitTemplate, times(2)).convertAndSend(eq("orders-test"), any(OrderEmailInfo.class));

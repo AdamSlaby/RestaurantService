@@ -36,7 +36,7 @@ class OrderSchemaTest extends PostgresTest {
                 "online_order_meal", "restaurant_order", "restaurant_order_meal");
         assertThat(jdbcTemplate.queryForList(
                 "select version from orders.flyway_schema_history where success and version is not null order by installed_rank",
-                String.class)).containsExactly("1");
+                String.class)).containsExactly("1", "2");
     }
 
     @Test
