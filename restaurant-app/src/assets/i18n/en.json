@@ -1420,12 +1420,6 @@
       "typeNotSupported": "This type of picture is not supported. Use jpg, jpeg, png or webp",
       "notSaved": "Something went wrong. The file could not be saved on the server"
     },
-    "login": {
-      "usernameRequired": "The username is required",
-      "passwordRequired": "The password is required",
-      "invalidCredentials": "The username or password is incorrect",
-      "refreshTokenRequired": "The session has expired"
-    },
     "employee": {
       "required": "The employee is required",
       "invalid": "The employee is invalid",

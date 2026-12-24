@@ -1420,12 +1420,6 @@
       "typeNotSupported": "Obrazek o podanym rozszerzeniu jest nieobsługiwany. Dostępne rozszerzenia to jpg, jpeg, png lub webp",
       "notSaved": "Wystąpił błąd. Nie można zapisać pliku na serwerze"
     },
-    "login": {
-      "usernameRequired": "Nazwa użytkownika nie może być pusta",
-      "passwordRequired": "Hasło użytkownika nie może być puste",
-      "invalidCredentials": "Hasło lub nazwa użytkownika są nieprawidłowe",
-      "refreshTokenRequired": "Sesja wygasła"
-    },
     "employee": {
       "required": "Pracownik jest wymagany",
       "invalid": "Pracownik jest nieprawidłowy",
