@@ -24,6 +24,7 @@ Nine Spring Boot services behind a Spring Cloud Gateway, registered in Eureka, s
 
 The libraries under `shared/` are plain jars that a service adds as a dependency; each configures itself through Spring Boot's auto-configuration:
 
+- `dictionary`: reference data (workstations, units) with its Polish and English texts from the service's `dictionary` table, in the language of `Accept-Language`, Polish when it names neither.
 - `file-storage`: images on disk, named by a UUID, their type detected from the content, written and deleted together with the database transaction.
 - `time`: the UTC clock and the business zone (`app.time.zone`) for "now" and "today".
 - `logging`: one masked log line per request, outgoing call and RabbitMQ message, structured as ECS JSON, with trace ids.
@@ -109,7 +110,7 @@ dev/backup-sample-data.sh <backup folder>
 ## Database migrations
 
 - Each service owns one schema in `restaurant` and connects with its own role; it never reads another service's schema.
-- Flyway runs at start and keeps its history in the service's schema. Scripts live in the service's `src/main/resources/db/migration`, named `V<n>__<what>.sql`, plain PostgreSQL SQL without schema prefixes. Reference rows the application cannot work without (workstations, units, meal types) are seed migrations; sample data is not.
+- Flyway runs at start and keeps its history in the service's schema. Scripts live in the service's `src/main/resources/db/migration`, named `V<n>__<what>.sql`, plain PostgreSQL SQL without schema prefixes. Reference rows the application cannot work without (workstations, units, meal types) are seed migrations; sample data is not. Workstations and units are lists of codes; their texts are rows of the schema's `dictionary` table, one per language, and a new entry needs a text in every language.
 - Hibernate only validates the schema (`ddl-auto: validate`); it never creates or alters anything.
 - Names are lower-case `snake_case` and never quoted. Constraints are named `<table>_pk`, `<table>_<column>_fk`, `_uq`, `_ck`, and every foreign key has an index unless another index already starts with its column.
 - Moments (`Instant`) are `timestamptz`, wall-clock times `timestamp` or `time`, dates `date`.

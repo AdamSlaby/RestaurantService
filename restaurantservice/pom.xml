@@ -67,6 +67,11 @@
             </dependency>
             <dependency>
                 <groupId>pl.restaurant</groupId>
+                <artifactId>dictionary</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>pl.restaurant</groupId>
                 <artifactId>file-storage</artifactId>
                 <version>${project.version}</version>
             </dependency>
