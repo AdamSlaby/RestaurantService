@@ -13,6 +13,7 @@ import pl.restaurant.menuservice.business.exception.meal.MealNotFoundException;
 import pl.restaurant.menuservice.business.exception.menu.MenuNotFoundException;
 import pl.restaurant.menuservice.data.entity.MealEntity;
 import pl.restaurant.menuservice.data.entity.MenuEntity;
+import pl.restaurant.menuservice.data.entity.Season;
 import pl.restaurant.menuservice.data.repository.MealRepo;
 import pl.restaurant.menuservice.data.repository.MenuRepo;
 import pl.restaurant.time.BusinessTime;
@@ -23,9 +24,9 @@ import java.util.stream.Collectors;
 @Service
 @AllArgsConstructor
 public class MenuServiceImpl implements MenuService {
-    private static final String SEASONS[] = {
-            "Zima", "Zima", "Wiosna", "Wiosna", "Wiosna", "Lato",
-            "Lato", "Lato", "Jesień", "Jesień", "Jesień", "Zima"
+    private static final Season[] SEASONS = {
+            Season.WINTER, Season.WINTER, Season.SPRING, Season.SPRING, Season.SPRING, Season.SUMMER,
+            Season.SUMMER, Season.SUMMER, Season.AUTUMN, Season.AUTUMN, Season.AUTUMN, Season.WINTER
     };
     private MenuRepo menuRepo;
     private MealRepo mealRepo;
@@ -34,7 +35,7 @@ public class MenuServiceImpl implements MenuService {
 
     @Override
     public List<Dish> getDishesFromMenu() {
-        String season = getCurrentSeason();
+        Season season = getCurrentSeason();
         MenuEntity menu = menuRepo.getBySeason(season)
                 .orElseThrow(MenuNotFoundException::new);
         return menu.getMeals().stream()
@@ -44,7 +45,7 @@ public class MenuServiceImpl implements MenuService {
 
     @Override
     public List<DishListView> getAllDishesFromMenu() {
-        String season = getCurrentSeason();
+        Season season = getCurrentSeason();
         MenuEntity menu = menuRepo.getBySeason(season)
                 .orElseThrow(MenuNotFoundException::new);
         return menu.getMeals().stream()
@@ -54,7 +55,7 @@ public class MenuServiceImpl implements MenuService {
 
     @Override
     public List<DishOrderView> getDishOrderViewsFromMenu() {
-        String season = getCurrentSeason();
+        Season season = getCurrentSeason();
         MenuEntity menu = menuRepo.getBySeason(season)
                 .orElseThrow(MenuNotFoundException::new);
         return menu.getMeals().stream()
@@ -98,7 +99,7 @@ public class MenuServiceImpl implements MenuService {
         menuRepo.save(menu);
     }
 
-    public String getCurrentSeason() {
+    public Season getCurrentSeason() {
         return SEASONS[businessTime.today().getMonthValue() - 1];
     }
 }

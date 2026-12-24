@@ -1,6 +1,7 @@
 package pl.restaurant.menuservice.api.response;
 
 import lombok.*;
+import pl.restaurant.menuservice.data.entity.Season;
 
 import java.util.List;
 import java.util.Map;
@@ -12,6 +13,6 @@ import java.util.Map;
 @NoArgsConstructor
 public class MenuView {
     private Integer id;
-    private String season;
+    private Season season;
     private Map<String, List<MealShortView>> mealMap;
 }

@@ -1,5 +1,7 @@
 package pl.restaurant.menuservice.integration;
 
+import org.flywaydb.core.Flyway;
+import org.flywaydb.core.api.configuration.FluentConfiguration;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -7,6 +9,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import pl.restaurant.menuservice.data.entity.MealEntity;
 import pl.restaurant.menuservice.data.entity.MenuEntity;
+import pl.restaurant.menuservice.data.entity.Season;
 import pl.restaurant.menuservice.data.entity.TypeEntity;
 import pl.restaurant.menuservice.data.entity.UnitEntity;
 import pl.restaurant.menuservice.data.repository.MealRepo;
@@ -15,6 +18,7 @@ import pl.restaurant.menuservice.data.repository.TypeRepo;
 import pl.restaurant.menuservice.data.repository.UnitRepo;
 import pl.restaurant.testdatabase.PostgresTest;
 
+import javax.sql.DataSource;
 import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.Set;
@@ -24,6 +28,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest
 @ActiveProfiles("test")
 class MenuSchemaTest extends PostgresTest {
+    @Autowired
+    private DataSource dataSource;
+
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
@@ -47,7 +54,24 @@ class MenuSchemaTest extends PostgresTest {
                 "menu_meal", "type", "unit");
         assertThat(jdbcTemplate.queryForList(
                 "select version from menu.flyway_schema_history where success and version is not null order by installed_rank",
-                String.class)).containsExactly("1", "2");
+                String.class)).containsExactly("1", "2", "3");
+    }
+
+    @Test
+    void menusStoredByPolishSeasonNamesGetTheConstantNames() {
+        FluentConfiguration upgrade = Flyway.configure().dataSource(dataSource).schemas("menu_upgrade")
+                .locations("classpath:db/migration").cleanDisabled(false);
+        try {
+            upgrade.target("2").load().migrate();
+            jdbcTemplate.update("insert into menu_upgrade.menu (season) values ('Zima'), ('Wiosna'), ('Lato'), ('Jesień')");
+
+            upgrade.target("3").load().migrate();
+
+            assertThat(jdbcTemplate.queryForList("select season from menu_upgrade.menu order by menu_id", String.class))
+                    .containsExactly("WINTER", "SPRING", "SUMMER", "AUTUMN");
+        } finally {
+            upgrade.load().clean();
+        }
     }
 
     @Test
@@ -71,10 +95,10 @@ class MenuSchemaTest extends PostgresTest {
         TypeEntity type = typeRepo.findById(1).orElseThrow();
         MealEntity meal = MealEntity.builder().name("Pomidorowa").price(new BigDecimal("12.50"))
                 .imageKey("pomidorowa.jpg").isBest(false).type(type).build();
-        MenuEntity menu = menuRepo.save(MenuEntity.builder().season("Zima").meals(new HashSet<>(Set.of(meal))).build());
+        MenuEntity menu = menuRepo.save(MenuEntity.builder().season(Season.WINTER).meals(new HashSet<>(Set.of(meal))).build());
         Integer mealId = mealRepo.findByName("Pomidorowa").orElseThrow().getMealId();
 
-        assertThat(menuRepo.getBySeason("Zima").orElseThrow().getMeals()).extracting(MealEntity::getName)
+        assertThat(menuRepo.getBySeason(Season.WINTER).orElseThrow().getMeals()).extracting(MealEntity::getName)
                 .containsExactly("Pomidorowa");
         assertThat(jdbcTemplate.queryForObject("select price::text from menu.meal where meal_id = ?", String.class,
                 mealId)).isEqualTo("12.50");

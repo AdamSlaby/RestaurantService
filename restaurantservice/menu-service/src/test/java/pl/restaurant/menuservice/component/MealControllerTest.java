@@ -30,6 +30,7 @@ import pl.restaurant.menuservice.api.request.Order;
 import pl.restaurant.menuservice.data.entity.IngredientEntity;
 import pl.restaurant.menuservice.data.entity.MealEntity;
 import pl.restaurant.menuservice.data.entity.MenuEntity;
+import pl.restaurant.menuservice.data.entity.Season;
 import pl.restaurant.menuservice.data.entity.TypeEntity;
 import pl.restaurant.menuservice.data.entity.UnitEntity;
 import pl.restaurant.menuservice.data.repository.*;
@@ -250,7 +251,7 @@ public class MealControllerTest extends PostgresTest {
         File image = storedImage(filename);
         Integer mealId = mealRepo.save(meal).getMealId();
         TransactionTemplate transaction = new TransactionTemplate(transactionManager);
-        Integer menuId = transaction.execute(status -> menuRepo.save(MenuEntity.builder().season("Zima")
+        Integer menuId = transaction.execute(status -> menuRepo.save(MenuEntity.builder().season(Season.WINTER)
                 .meals(new HashSet<>(Set.of(mealRepo.findById(mealId).orElseThrow()))).build()).getMenuId());
         try {
             //when

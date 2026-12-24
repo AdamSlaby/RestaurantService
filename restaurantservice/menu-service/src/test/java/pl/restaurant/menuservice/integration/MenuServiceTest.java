@@ -19,6 +19,7 @@ import pl.restaurant.menuservice.business.exception.menu.MenuNotFoundException;
 import pl.restaurant.menuservice.business.service.MenuService;
 import pl.restaurant.menuservice.data.entity.MealEntity;
 import pl.restaurant.menuservice.data.entity.MenuEntity;
+import pl.restaurant.menuservice.data.entity.Season;
 import pl.restaurant.menuservice.data.entity.TypeEntity;
 import pl.restaurant.menuservice.data.repository.MealRepo;
 import pl.restaurant.menuservice.data.repository.MenuRepo;
@@ -59,10 +60,10 @@ public class MenuServiceTest extends PostgresTest {
         MealEntity meal3 = getMeal("Barszcz biały", "Zupy");
         MealEntity meal4 = getMeal("Rosół", "Zupy");
         this.mealId = mealRepo.save(getMeal("Filet z kurczaka", "Dania główne")).getMealId();
-        menuRepo.save(getMenu("Zima", List.of(meal)));
-        menuRepo.save(getMenu("Wiosna", List.of(meal2)));
-        menuRepo.save(getMenu("Lato", List.of(meal3)));
-        menuRepo.save(getMenu("Jesień", List.of(meal4)));
+        menuRepo.save(getMenu(Season.WINTER, List.of(meal)));
+        menuRepo.save(getMenu(Season.SPRING, List.of(meal2)));
+        menuRepo.save(getMenu(Season.SUMMER, List.of(meal3)));
+        menuRepo.save(getMenu(Season.AUTUMN, List.of(meal4)));
     }
 
     @AfterEach
@@ -109,7 +110,7 @@ public class MenuServiceTest extends PostgresTest {
     @Test
     public void addMealToMenuByMealNameSuccess() {
         //given
-        String season = "Lato";
+        Season season = Season.SUMMER;
         String mealName = "Filet z kurczaka";
         Integer menuId = menuRepo.getBySeason(season).get().getMenuId();
         MealMenu mealMenu = new MealMenu(mealName, menuId);
@@ -127,7 +128,7 @@ public class MenuServiceTest extends PostgresTest {
     @Test
     public void addMealToMenuByMealIdSuccess() {
         //given
-        String season = "Lato";
+        Season season = Season.SUMMER;
         String mealName = "Filet z kurczaka";
         Integer mealId = mealRepo.findByName(mealName).get().getMealId();
         Integer menuId = menuRepo.getBySeason(season).get().getMenuId();
@@ -157,7 +158,7 @@ public class MenuServiceTest extends PostgresTest {
     @Test
     public void addMealToMenuFailureInvalidMealNameOrId() {
         //given
-        String season = "Lato";
+        Season season = Season.SUMMER;
         String mealName = String.valueOf(0);
         Integer menuId = menuRepo.getBySeason(season).get().getMenuId();
         MealMenu mealMenu = new MealMenu(mealName, menuId);
@@ -169,7 +170,7 @@ public class MenuServiceTest extends PostgresTest {
     @Test
     public void addMealToMenuFailureMealAlreadyAdded() {
         //given
-        String season = "Lato";
+        Season season = Season.SUMMER;
         String mealName = "Barszcz biały";
         Integer menuId = menuRepo.getBySeason(season).get().getMenuId();
         MealMenu mealMenu = new MealMenu(mealName, menuId);
@@ -181,7 +182,7 @@ public class MenuServiceTest extends PostgresTest {
     @Test
     public void removeMealFromMenuSuccess() {
         //given
-        String season = "Lato";
+        Season season = Season.SUMMER;
         String mealName = "Barszcz biały";
         Integer mealId = mealRepo.findByName(mealName).get().getMealId();
         Integer menuId = menuRepo.getBySeason(season).get().getMenuId();
@@ -197,7 +198,7 @@ public class MenuServiceTest extends PostgresTest {
     @Test
     public void removeMealFromMenuFailureMealNotFound() {
         //given
-        String season = "Lato";
+        Season season = Season.SUMMER;
         Integer mealId = 0;
         Integer menuId = menuRepo.getBySeason(season).get().getMenuId();
         //when
@@ -216,7 +217,7 @@ public class MenuServiceTest extends PostgresTest {
         assertThrows(MenuNotFoundException.class, () -> menuService.removeMealFromMenu(menuId, mealId));
     }
 
-    private MenuEntity getMenu(String season, List<MealEntity> meals) {
+    private MenuEntity getMenu(Season season, List<MealEntity> meals) {
         return MenuEntity.builder()
                 .season(season)
                 .meals(new HashSet<>(meals))

@@ -26,6 +26,7 @@ Before every commit: `./mvnw -B clean verify` (run with `-T 4`, modules in paral
 |---|---|---|
 | 2026-12-24 | docs: start the progress file of the joint changes | Baseline green on `master` (`c44e785`): backend 847 tests, no warnings; frontend 68 spec files |
 | 2026-12-24 | feat(mail): name the payment method in the order mail | Mail text stays Polish: the customer mail has no language. Unknown values pass through, so messages queued before the deployment still read well |
+| 2026-12-24 | feat(menu)!: name seasons by constant instead of polish text | Not listed by name in the roadmap row, but needed so `wire-names.ts` can go. The migration was tested on a V2 schema holding all four Polish names |
 
 ## Needs the owner
 
