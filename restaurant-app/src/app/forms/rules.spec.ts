@@ -50,12 +50,13 @@ describe('requiredMatching with letters of any language', () => {
 	const accepted: [string, string, string[]][] = [
 		['a name', RegexPattern.NAME, ['Łucja', 'Zoë', 'Анна', 'Νίκος', 'Zoe\u0308']],
 		['a surname', RegexPattern.SURNAME, ['Müller', 'Nowak-Müller', 'Іваненко']],
-		['a city', RegexPattern.CITY, ['Łódź', 'Köln', 'Київ']],
+		['a city', RegexPattern.CITY, ['Łódź', 'Київ', 'Nowy Sącz', 'Bielsko-Biała', 'St. Gallen']],
 		['a street', RegexPattern.STREET, ['10 Lutego', 'Św. Jana', 'Al. 3-go Maja', 'Hauptstraße', "Rue de l'Église"]],
 	];
 	const refused: [string, string, string[]][] = [
 		['a name', RegexPattern.NAME, ['J4n', 'Jan!', 'Jan Paweł']],
 		['a surname', RegexPattern.SURNAME, ['Nowak-', 'Now4k']],
+		['a city', RegexPattern.CITY, ['Ay', 'Kr4ków', 'Kraków ', 'Bielsko--Biała']],
 		['a street', RegexPattern.STREET, ['Długa!', 'Długa & Krótka', 'Długa, 5', 'Długa/5']],
 	];
 	const messagesOf = (regex: string, values: string[]): (string | undefined)[] =>

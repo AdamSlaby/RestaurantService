@@ -8,6 +8,6 @@ export class RegexPattern {
 	public static POSTCODE = '^\\d{2}-\\d{3}$';
 	public static PERSON_ID = '^[0-9]{11}$';
 	public static ACCOUNT_NR = '^\\d{2}[ ]\\d{4}[ ]\\d{4}[ ]\\d{4}[ ]\\d{4}[ ]\\d{4}[ ]\\d{4}|\\d{26}$';
-	public static CITY = '^[\\p{L}\\p{M}]{3,57}$';
+	public static CITY = "^(?=.{3,57}$)[\\p{L}\\p{M}]+((\\. |[ '\\-])[\\p{L}\\p{M}]+)*$";
 	public static NIP = '^[0-9]{10}$';
 }

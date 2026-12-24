@@ -51,6 +51,7 @@ Before every commit: `./mvnw -B clean verify` (run with `-T 4`, modules in paral
 | 2026-12-24 | fix: accept letters of any language in names and addresses | Decided: the apostrophe stays allowed in streets ("Rue de l'Église"). Checked live on a throwaway Keycloak 26.8.2: usernames in Cyrillic, Greek or Chinese are refused, `żaneta-2` and `zoë-3` accepted, hence the login `employee-<id>` for such names. Left: a city of two words or with a hyphen (Nowy Sącz, Bielsko-Biała) and names under three letters are still refused. Backend 1027 tests |
 | 2026-12-24 | fix: accept letters of any language in the forms' names and addresses | Letters row done. Frontend green (67 spec files) |
 | 2026-12-24 | fix: accept cities of several words in addresses | Found while changing the letters. A restaurant in such a city could not even be saved. Backend 1067 tests |
+| 2026-12-24 | fix: accept cities of several words in the address forms | Frontend green (67 spec files) |
 
 ## Needs the owner
 
