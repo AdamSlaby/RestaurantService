@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 import pl.restaurant.supplyservice.api.mapper.SupplyMapper;
 import pl.restaurant.supplyservice.api.mapper.UnitMapper;
 import pl.restaurant.supplyservice.api.request.*;
+import pl.restaurant.supplyservice.business.model.Delivery;
 import pl.restaurant.supplyservice.business.calculator.CalculateUnitCreator;
 import pl.restaurant.supplyservice.business.calculator.Creator;
 import pl.restaurant.supplyservice.business.calculator.Result;
@@ -48,6 +49,36 @@ public class SupplyServiceImpl implements SupplyService {
             supplyRepo.save(supply);
         } catch (RuntimeException ex) {
             throw new UnitMismatchException(fieldName);
+        }
+    }
+
+    @Override
+    @Transactional
+    public void takeBack(Long restaurantId, Delivery delivery) {
+        UnitEntity unit = unitService.getUnit(delivery.unitId(), "unitId");
+        supplyRepo.getByRestaurantIngredientId(new RestaurantIngredientId(restaurantId, delivery.ingredientId()))
+                .filter(supply -> isConvertible(supply.getUnit(), unit))
+                .ifPresent(supply -> takeBack(supply, delivery.quantity(), unit));
+    }
+
+    private void takeBack(SupplyEntity supply, BigDecimal quantity, UnitEntity unit) {
+        UnitCalculator calculator = new CalculateUnitCreator().create(supply.getUnit(), unit);
+        if (calculator.covers(supply, quantity, unit)) {
+            Result left = calculator.calculateUnits(supply, quantity, unit, Operation.SUBTRACT);
+            supply.setQuantity(left.getResult());
+            supply.setUnit(unitService.getUnit(left.getUnit()));
+        } else {
+            supply.setQuantity(BigDecimal.ZERO);
+        }
+        supplyRepo.save(supply);
+    }
+
+    private static boolean isConvertible(UnitEntity stored, UnitEntity delivered) {
+        try {
+            new CalculateUnitCreator().create(stored, delivered);
+            return true;
+        } catch (IllegalArgumentException ex) {
+            return false;
         }
     }
 

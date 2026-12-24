@@ -70,29 +70,25 @@ public class InvoiceServiceImpl implements InvoiceService {
                 .save(AddressMapper.mapObjectToData(invoice.getSellerAddress()));
         InvoiceEntity invoiceEntity = invoiceRepo
                 .save(InvoiceMapper.mapObjectToData(invoice, buyerAddress, sellerAddress));
-       addGoodsForInvoice(invoiceEntity, invoice, true);
+        addGoodsForInvoice(invoiceEntity, invoice);
     }
 
     @Override
+    @Transactional
     public void updateInvoice(String invoiceNr, Invoice invoice, String authorizationHeader) {
         validateInvoice(invoice, authorizationHeader);
         InvoiceEntity invoiceEntity = invoiceRepo.getByInvoiceNr(invoiceNr)
                 .orElseThrow(InvoiceNotFoundException::new);
         if (invoiceRepo.existsByInvoiceNr(invoice.getNr()) && !invoiceEntity.getInvoiceNr().equals(invoice.getNr()))
             throw new InvoiceAlreadyExistsException();
-        goodService.deleteAllByInvoice(invoiceEntity);
-        updateInvoice(invoiceEntity, invoice);
-    }
-
-    @Transactional
-    public void updateInvoice(InvoiceEntity invoiceEntity, Invoice invoice) {
+        Long previousRestaurantId = invoiceEntity.getRestaurantId();
         InvoiceMapper.updateInvoice(invoiceEntity, invoice);
         AddressMapper.updateAddress(invoiceEntity.getBuyerAddress(), invoice.getBuyerAddress());
         AddressMapper.updateAddress(invoiceEntity.getSellerAddress(), invoice.getSellerAddress());
         invoiceRepo.save(invoiceEntity);
         addressRepo.save(invoiceEntity.getBuyerAddress());
         addressRepo.save(invoiceEntity.getSellerAddress());
-        addGoodsForInvoice(invoiceEntity, invoice, false);
+        goodService.replaceGoods(invoiceEntity, previousRestaurantId, invoice.getGoods());
     }
 
     private Pageable mapSortEventToPageable(InvoiceFilters filters) {
@@ -124,12 +120,12 @@ public class InvoiceServiceImpl implements InvoiceService {
             throw new IngredientNotFoundException();
     }
 
-    private void addGoodsForInvoice(InvoiceEntity invoiceEntity, Invoice invoice, boolean updateSupply) {
+    private void addGoodsForInvoice(InvoiceEntity invoiceEntity, Invoice invoice) {
         StringBuilder builder = new StringBuilder();
         for (int i = 0; i < invoice.getGoods().size(); i++) {
             builder.setLength(0);
             goodService.addGood(invoice.getGoods().get(i), invoiceEntity, builder
-                    .append("goods[").append(i).append("].").toString(), updateSupply);
+                    .append("goods[").append(i).append("].").toString(), true);
         }
     }
 }

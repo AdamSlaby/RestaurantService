@@ -23,6 +23,10 @@ public abstract class UnitCalculator {
         return new Result(result, null);
     }
 
+    public boolean covers(SupplyEntity supply, BigDecimal quantity, UnitEntity unit) {
+        return subtractUnits(supply, quantity, unit).signum() >= 0;
+    }
+
     BigDecimal getResult(SupplyEntity supply, BigDecimal quantity, UnitEntity unit, Operation operation) {
         if (operation == Operation.ADD)
             return addUnits(supply, quantity, unit);
