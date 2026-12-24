@@ -30,6 +30,7 @@ Before every commit: `./mvnw -B clean verify` (run with `-T 4`, modules in paral
 | 2026-12-24 | feat(order)!: send and read enums by their constant names | Order lists, active orders and `?type=` use `OrderType` too. Checked on the old code: Jackson ignored the wrongly typed `@JsonCreator`s and read the labels through `@JsonValue`, so statistics did work. The payment method line in the text sent to PayU and PayPal now says PAYU or PAYPAL |
 | 2026-12-24 | feat!: read and send the backend's enums by their constant names | Found and fixed: the backend sent active restaurant orders as `Restaurant`, the app knew only `W restauracji` and threw, so the dashboard list failed on them. The orders list showed the raw `Restaurant`, now `W restauracji`; the payment method chart showed raw `CASH` |
 | 2026-12-24 | fix(menu)!: name ingredient errors by their path in the request | Rule for every service: the key is the path of the field in the request body. The messages no longer start with the row's number. Removed an exception that nothing threw |
+| 2026-12-24 | fix(order)!: name refused dishes by the orders field | Sold-out and invalid dishes come under `orders` |
 
 ## Needs the owner
 

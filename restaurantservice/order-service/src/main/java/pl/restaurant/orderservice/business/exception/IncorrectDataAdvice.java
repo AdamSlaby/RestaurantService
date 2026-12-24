@@ -40,7 +40,7 @@ public class IncorrectDataAdvice {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> invalidOrderHandler(InvalidOrderException ex) {
         Map<String, String> errors = new HashMap<>();
-        errors.put("order", ex.getMessage());
+        errors.put("orders", ex.getMessage());
         return errors;
     }
 
@@ -94,7 +94,7 @@ public class IncorrectDataAdvice {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> mealAlreadyAddedToMenuHandler(SupplyErrorException ex) {
         Map<String, String> errors = new HashMap<>();
-        errors.put("order", ex.getMessage());
+        errors.put("orders", ex.getMessage());
         return errors;
     }
 
