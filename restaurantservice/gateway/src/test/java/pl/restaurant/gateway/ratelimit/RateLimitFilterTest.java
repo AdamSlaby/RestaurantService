@@ -49,7 +49,7 @@ class RateLimitFilterTest {
 				.expectStatus().isEqualTo(429)
 				.expectHeader().valueMatches("Retry-After", "[1-9][0-9]*")
 				.expectHeader().contentType(MediaType.APPLICATION_JSON)
-				.expectBody().jsonPath("$.error").isEqualTo("Zbyt wiele prób. Spróbuj ponownie za kilka minut.");
+				.expectBody().jsonPath("$.error").isEqualTo("errors.tooManyAttempts");
 	}
 
 	@Test
