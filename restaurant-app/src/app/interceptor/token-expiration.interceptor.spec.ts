@@ -7,8 +7,8 @@ import { FakeBackend } from '../../testing/fake-backend';
 import { expectNoUnansweredRequests, renderApp } from '../../testing/render-app';
 import { contentsOf } from '../../testing/storage';
 
-// Any worker page will do. An admin's restaurant page loads the restaurant list
-// without a token (navigation) and the restaurant's details with one.
+// Any worker page will do. An admin's restaurant page loads the public restaurant list
+// (navigation) and the restaurant's details, which need a logged-in employee.
 const PAGE = '/admin/restaurant';
 const ADMIN = aSession({ role: 'admin', restaurantId: '1' });
 
@@ -17,7 +17,7 @@ function logOutInAnotherTab(): void {
 	window.dispatchEvent(new StorageEvent('storage', { key: null, storageArea: localStorage }));
 }
 
-function rejectingTheToken(backend: FakeBackend): void {
+function rejectingTheSession(backend: FakeBackend): void {
 	backend.on('GET', '/restaurant/').reply(200, []);
 	backend.on('GET', '/restaurant/details/1').reply(401, null);
 }
@@ -25,14 +25,14 @@ function rejectingTheToken(backend: FakeBackend): void {
 describe('Expired session', () => {
 	afterEach(() => expectNoUnansweredRequests());
 
-	it('clears the stored session when a request sent with a token is rejected with 401', async () => {
-		await renderApp(PAGE, { session: ADMIN, replies: rejectingTheToken });
+	it('clears the stored session when a request that needs a login is rejected with 401', async () => {
+		await renderApp(PAGE, { session: ADMIN, replies: rejectingTheSession });
 
 		expect(contentsOf(localStorage)).toEqual({});
 	});
 
-	it('opens the login page when a request sent with a token is rejected with 401', async () => {
-		const { url } = await renderApp(PAGE, { session: ADMIN, replies: rejectingTheToken });
+	it('opens the login page when a request that needs a login is rejected with 401', async () => {
+		const { url } = await renderApp(PAGE, { session: ADMIN, replies: rejectingTheSession });
 
 		expect(url()).toBe('/login');
 	});

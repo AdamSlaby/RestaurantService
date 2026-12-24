@@ -1,17 +1,22 @@
-import { computed } from '@angular/core';
+import { computed, inject } from '@angular/core';
 
 import { patchState, signalStore, withComputed, withHooks, withMethods, withState } from '@ngrx/signals';
+import { firstValueFrom } from 'rxjs';
 
-import { LoginResponse } from '../model/login-response';
+import { OwnProfile } from '../model/own-profile';
+import { EmployeeService } from '../service/employee.service';
 
-interface SessionState {
-	accessToken: string | null;
-	refreshToken: string | null;
+interface StoredSession {
 	role: string | null;
 	fullName: string | null;
 	employeeId: string | null;
 	/** Read through `chosenRestaurant`, which turns the stored "all restaurants" forms into null. */
 	_restaurantId: string | null;
+}
+
+interface SessionState extends StoredSession {
+	/** Whether the backend has said since this page was loaded who is signed in; what is stored may be out of date. */
+	_confirmed: boolean;
 }
 
 /** What a worker page loads its data for: one restaurant, or all of them with `id` null. */
@@ -20,44 +25,38 @@ export interface WorkerRestaurant {
 }
 
 /** The localStorage key of each part of the state. */
-const STORAGE_KEYS: Record<keyof SessionState, string> = {
-	accessToken: 'accessToken',
-	refreshToken: 'refreshToken',
+const STORAGE_KEYS: Record<keyof StoredSession, string> = {
 	role: 'role',
 	fullName: 'fullName',
 	employeeId: 'employeeId',
 	_restaurantId: 'restaurantId',
 };
 
-const STATE_KEYS: (keyof SessionState)[] = [
-	'accessToken',
-	'refreshToken',
-	'role',
-	'fullName',
-	'employeeId',
-	'_restaurantId',
-];
+const STATE_KEYS: (keyof StoredSession)[] = ['role', 'fullName', 'employeeId', '_restaurantId'];
+
+/** Tokens that versions before the login through the gateway stored. */
+const FORMER_KEYS = ['accessToken', 'refreshToken'];
 
 function readStorage(): SessionState {
 	return {
-		accessToken: localStorage.getItem(STORAGE_KEYS.accessToken),
-		refreshToken: localStorage.getItem(STORAGE_KEYS.refreshToken),
 		role: localStorage.getItem(STORAGE_KEYS.role),
 		fullName: localStorage.getItem(STORAGE_KEYS.fullName),
 		employeeId: localStorage.getItem(STORAGE_KEYS.employeeId),
 		_restaurantId: localStorage.getItem(STORAGE_KEYS._restaurantId),
+		_confirmed: false,
 	};
 }
 
 /**
- * The logged-in employee's session, kept in localStorage so it survives a reload and is
- * shared by every tab. The only code that reads or writes those keys.
+ * Who is signed in and which restaurant they look at, kept in localStorage so it survives a reload and is
+ * shared by every tab. The only code that reads or writes those keys. The session itself is a cookie that
+ * scripts cannot read, so `confirm()` asks the backend.
  */
 export const SessionStore = signalStore(
 	{ providedIn: 'root' },
 	withState(readStorage),
-	withComputed(({ accessToken, _restaurantId }) => {
-		const isLoggedIn = computed(() => accessToken() !== null);
+	withComputed(({ employeeId, _restaurantId }) => {
+		const isLoggedIn = computed(() => employeeId() !== null);
 		/** The restaurant the worker pages show, or null when an admin sees all restaurants ("Wszystkie"). */
 		const chosenRestaurant = computed(() => {
 			const stored = _restaurantId();
@@ -77,8 +76,8 @@ export const SessionStore = signalStore(
 			),
 		};
 	}),
-	withMethods((store) => {
-		const write = (changes: Partial<SessionState>): void => {
+	withMethods((store, employeeService = inject(EmployeeService)) => {
+		const write = (changes: Partial<StoredSession>): void => {
 			for (const key of STATE_KEYS.filter((stateKey) => stateKey in changes)) {
 				const value = changes[key] ?? null;
 
@@ -92,24 +91,47 @@ export const SessionStore = signalStore(
 			patchState(store, changes);
 		};
 
+		const start = (profile: OwnProfile): boolean => {
+			const employeeId = profile.employeeId.toString();
+			const sameEmployee = store.employeeId() === employeeId;
+
+			write({
+				role: profile.role,
+				fullName: profile.fullName,
+				_restaurantId: sameEmployee ? store._restaurantId() : profile.restaurantId.toString(),
+				employeeId,
+			});
+			patchState(store, { _confirmed: true });
+
+			return true;
+		};
+
+		const end = (): void => {
+			write(Object.fromEntries(STATE_KEYS.map((key) => [key, null])));
+			patchState(store, { _confirmed: false });
+		};
+
 		return {
-			start(login: LoginResponse): void {
-				write({
-					accessToken: login.accessToken,
-					refreshToken: login.refreshToken,
-					role: login.role,
-					fullName: login.fullName,
-					_restaurantId: login.restaurantId.toString(),
-					employeeId: login.employeeId.toString(),
+			/**
+			 * Whether an employee is signed in, as the backend says; asked once for each page load. The restaurant
+			 * they chose stays; another employee starts with their own.
+			 */
+			confirm(): Promise<boolean> {
+				if (store._confirmed() && store.isLoggedIn()) {
+					return Promise.resolve(true);
+				}
+
+				return firstValueFrom(employeeService.getOwnProfile()).then(start, () => {
+					end();
+
+					return false;
 				});
 			},
 			/** Shows the worker pages for one restaurant, or for all of them with null. */
 			chooseRestaurant(restaurantId: string | null): void {
 				write({ _restaurantId: String(restaurantId) });
 			},
-			end(): void {
-				write(Object.fromEntries(STATE_KEYS.map((key) => [key, null])));
-			},
+			end,
 		};
 	}),
 	withHooks((store) => {
@@ -133,6 +155,7 @@ export const SessionStore = signalStore(
 
 		return {
 			onInit(): void {
+				FORMER_KEYS.forEach((key) => localStorage.removeItem(key));
 				window.addEventListener('storage', followOtherTab);
 			},
 			onDestroy(): void {

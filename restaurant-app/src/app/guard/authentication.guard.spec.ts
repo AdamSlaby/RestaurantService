@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/angular';
+import userEvent from '@testing-library/user-event';
 
 import { aRestaurantDetails } from '../../testing/builders/restaurant-details';
 import { aRestaurantShortInfo } from '../../testing/builders/restaurant-short-info';
@@ -6,6 +7,7 @@ import { aSession } from '../../testing/builders/session';
 import { answerDashboard } from '../../testing/dashboard';
 import { FakeBackend } from '../../testing/fake-backend';
 import { expectNoUnansweredRequests, renderApp } from '../../testing/render-app';
+import { contentsOf } from '../../testing/storage';
 
 const STATISTICS = '/order/statistic/';
 const CHART = {
@@ -94,15 +96,47 @@ describe('Worker page access', () => {
 		expect(url()).toBe('/admin');
 	});
 
-	it("sends the session's access token as a bearer token with a worker page's requests", async () => {
+	it('asks the backend once who is logged in, not on every page', async () => {
+		const user = userEvent.setup();
+		const { backend } = await renderApp('/admin/statistics', {
+			session: aSession({ role: 'manager' }),
+			replies: (replies) => {
+				statisticsPage(replies);
+				answerDashboard(replies, '1');
+			},
+		});
+
+		await user.click(screen.getAllByRole('link', { name: 'Panel główny' })[0]);
+		await backend.settled();
+
+		expect(backend.requests('GET', '/employee/own/profile').length).toBe(1);
+	});
+
+	it('opens the login page when the stored session is no longer known to the backend', async () => {
+		const { url } = await renderApp('/admin/orders', {
+			session: aSession({ role: 'waiter' }),
+			replies: (replies) => replies.on('GET', '/employee/own/profile').reply(401, null),
+		});
+
+		expect(url()).toBe('/login');
+		expect(contentsOf(localStorage)).toEqual({});
+	});
+
+	it("sends the CSRF cookie's value with a write, and no token of its own", async () => {
+		document.cookie = 'XSRF-TOKEN=csrf-1; path=/';
+
 		const { backend } = await renderApp('/admin/statistics', {
 			session: aSession({ role: 'manager' }),
 			replies: statisticsPage,
 		});
 
-		expect(backend.requests('POST', STATISTICS).map((request) => request.headers['Authorization'])).toEqual([
-			'Bearer access-token',
-		]);
+		document.cookie = 'XSRF-TOKEN=; path=/; max-age=0';
+
+		expect(
+			backend
+				.requests('POST', STATISTICS)
+				.map(({ headers }) => [headers['X-Xsrf-Token'] ?? headers['X-XSRF-TOKEN'], headers['Authorization']]),
+		).toEqual([['csrf-1', undefined]]);
 	});
 });
 
@@ -118,7 +152,7 @@ describe('Login page access', () => {
 		expect(url()).toBe('/admin');
 	});
 
-	it('shows the login form even when no restaurant was chosen on the public site', async () => {
+	it('shows the login page even when no restaurant was chosen on the public site', async () => {
 		await renderApp('/login', { restaurantId: null });
 
 		expect(screen.queryByRole('button', { name: 'Zaloguj się' })).toBeInTheDocument();

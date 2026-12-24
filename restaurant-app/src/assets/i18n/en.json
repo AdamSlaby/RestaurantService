@@ -354,19 +354,9 @@
   },
   "login": {
     "page": {
-      "title": "Login form",
-      "username": {
-        "placeholder": "Username",
-        "required": "Username is required",
-        "tooLong": "The username is too long. It can have at most 30 characters"
-      },
-      "password": {
-        "placeholder": "Password",
-        "required": "Password is required",
-        "tooLong": "The password is too long. It can have at most 30 characters"
-      },
+      "title": "Employee login",
       "submit": "Log in",
-      "invalidCredentials": "The password or username is incorrect"
+      "failed": "Logging in failed. Please try again."
     }
   },
   "workerNav": {
@@ -389,7 +379,8 @@
       "hideMenu": "Hide menu",
       "restaurant": "Restaurant",
       "restaurantOption": "{{ city }}, {{ street }}",
-      "allRestaurants": "All"
+      "allRestaurants": "All",
+      "logoutFailed": "Logging out failed. Please try again."
     }
   },
   "statistics": {

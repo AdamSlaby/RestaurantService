@@ -1,50 +1,27 @@
-import { Component, inject, signal } from '@angular/core';
-import { form, FormField, FormRoot, required } from '@angular/forms/signals';
-import { Router } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { notBlank, notLongerThan } from '../../forms/rules';
-import { serverErrors } from '../../forms/server-errors';
-import { Credentials } from '../../model/credentials';
-import { FieldErrorsComponent } from '../../shared/field-errors/field-errors.component';
+import { LoginService } from '../../service/login.service';
+import { PageNavigation } from '../../service/page-navigation';
 import { FooterComponent } from '../../user-pages/common/footer/footer.component';
 import { HeaderComponent } from '../../user-pages/common/header/header.component';
-import { LoginPageStore } from './login-page.store';
 
+/** Where the employees' login starts, and where a logout and a failed login come back to. */
 @Component({
 	selector: 'app-login-page',
 	templateUrl: './login-page.component.html',
 	styleUrls: ['./login-page.component.scss'],
-	providers: [LoginPageStore],
-	imports: [TranslatePipe, FieldErrorsComponent, HeaderComponent, FormRoot, FormField, FooterComponent],
+	imports: [TranslatePipe, HeaderComponent, FooterComponent],
 })
 export class LoginPageComponent {
-	protected readonly store = inject(LoginPageStore);
-	private router = inject(Router);
+	private readonly login = inject(LoginService);
+	private readonly navigation = inject(PageNavigation);
 
-	private readonly credentials = signal<Credentials>({ username: '', password: '' });
-	protected readonly loginForm = form(
-		this.credentials,
-		(path) => {
-			notBlank(path.username, 'login.page.username.required');
-			notLongerThan(path.username, 30, 'login.page.username.tooLong');
-			required(path.password, { message: 'login.page.password.required' });
-			notLongerThan(path.password, 30, 'login.page.password.tooLong');
-		},
-		{
-			submission: {
-				action: async (field) => {
-					if (await this.store.logIn(field().value())) {
-						await this.router.navigateByUrl('/admin');
+	protected readonly failed = inject(ActivatedRoute).snapshot.queryParamMap.has('failed');
 
-						return undefined;
-					}
-
-					return serverErrors(this.store.errors(), {}, field);
-				},
-				onInvalid: (field) => field().errorSummary()[0]?.fieldTree().focusBoundControl(),
-			},
-		},
-	);
+	protected openKeycloak(): void {
+		this.navigation.assign(this.login.loginAddress);
+	}
 }

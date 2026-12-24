@@ -10,26 +10,22 @@ import { Employee } from '../model/employee/employee';
 import { EmployeeFilters } from '../model/employee/employee-filters';
 import { EmployeeInfo } from '../model/employee/employee-info';
 import { EmployeeListView } from '../model/employee/employee-list-view';
-import { LoginResponse } from '../model/login-response';
-import { LogoutRequest } from '../model/logout-request';
+import { OwnProfile } from '../model/own-profile';
 import { Schedule } from '../model/schedule/schedule';
 import { ScheduleInfo } from '../model/schedule/schedule-info';
 import { ScheduleUpdate } from '../model/schedule/schedule-update';
 import { WorkstationListView } from '../model/workstation/workstation-list-view';
-import { SessionStore } from '../store/session.store';
 import { API_URL } from './api-url';
 
 @Service()
 export class EmployeeService {
-	private session = inject(SessionStore);
 	private http = inject(HttpClient);
 
 	private COMMON_URL = `${API_URL}/employee`;
 	private GET_EMPLOYEES = `${this.COMMON_URL}/list`;
 	private GET_EMPLOYEE_INFO = `${this.COMMON_URL}/info/`;
 	private ADD_SCHEDULE_FOR_EMPLOYEE = `${this.COMMON_URL}/schedule/new`;
-	private LOGIN = `${this.COMMON_URL}/login`;
-	private LOGOUT = `${this.COMMON_URL}/logout`;
+	private GET_OWN_PROFILE = `${this.COMMON_URL}/own/profile`;
 	private ADD_EMPLOYEE = `${this.COMMON_URL}/`;
 	private UPDATE_EMPLOYEE_SCHEDULE = `${this.COMMON_URL}/schedule`;
 	private UPDATE_EMPLOYEE = `${this.COMMON_URL}/`;
@@ -49,16 +45,9 @@ export class EmployeeService {
 		return this.http.post<ScheduleInfo>(this.ADD_SCHEDULE_FOR_EMPLOYEE, schedule, { context: errorsShownByPage() });
 	}
 
-	public login(credentials: Credentials): Observable<LoginResponse> {
-		return this.http.post<LoginResponse>(this.LOGIN, credentials, { context: publicRequest() });
-	}
-
-	public logout(): Observable<void> {
-		const logoutRequest: LogoutRequest = {
-			refreshToken: this.session.refreshToken(),
-		};
-
-		return this.http.post<void>(this.LOGOUT, logoutRequest, { context: errorsShownByPage() });
+	/** Who is signed in; a 401 (nobody is) is left to the caller. */
+	public getOwnProfile(): Observable<OwnProfile> {
+		return this.http.get<OwnProfile>(this.GET_OWN_PROFILE, { context: publicRequest() });
 	}
 
 	public addEmployee(employee: Employee): Observable<Credentials> {

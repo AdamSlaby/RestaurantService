@@ -1,7 +1,5 @@
 /** A logged-in employee's session, as `SessionStore` stores it in localStorage. */
 export interface StoredSession {
-	accessToken: string;
-	refreshToken: string;
 	fullName: string;
 	role: string;
 	restaurantId: string;
@@ -10,8 +8,6 @@ export interface StoredSession {
 
 export function aSession(overrides: Partial<StoredSession> = {}): StoredSession {
 	return {
-		accessToken: 'access-token',
-		refreshToken: 'refresh-token',
 		fullName: 'Jan Kowalski',
 		role: 'manager',
 		restaurantId: '1',

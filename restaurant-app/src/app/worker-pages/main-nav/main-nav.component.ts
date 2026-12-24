@@ -110,12 +110,6 @@ export class MainNavComponent {
 		this.session.chooseRestaurant(restaurantId);
 	}
 
-	protected async logout(): Promise<void> {
-		if (await this.store.logOut()) {
-			void this.router.navigateByUrl('/login', { replaceUrl: true });
-		}
-	}
-
 	private static getHeader(url: string): string {
 		return HEADERS[url] ?? '';
 	}

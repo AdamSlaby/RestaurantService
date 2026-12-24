@@ -13,13 +13,11 @@ import { LanguageDatepickerI18n } from './i18n/language-datepicker-i18n';
 import { LANGUAGES, LanguageService } from './i18n/language.service';
 import { UnknownKeyHandler } from './i18n/unknown-key.handler';
 import { acceptLanguageInterceptor } from './interceptor/accept-language.interceptor';
-import { authTokenInterceptor } from './interceptor/auth-token.interceptor';
 import { errorNotificationInterceptor } from './interceptor/error-notification.interceptor';
 import { tokenExpirationInterceptor } from './interceptor/token-expiration.interceptor';
 
 export const appInterceptors: HttpInterceptorFn[] = [
 	acceptLanguageInterceptor,
-	authTokenInterceptor,
 	tokenExpirationInterceptor,
 	errorNotificationInterceptor,
 ];

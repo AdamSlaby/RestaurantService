@@ -354,19 +354,9 @@
   },
   "login": {
     "page": {
-      "title": "Formularz logowania",
-      "username": {
-        "placeholder": "Nazwa użytkownika",
-        "required": "Nazwa użytkownika jest wymagana",
-        "tooLong": "Nazwa użytkownika jest za długa. Może mieć maksymalnie 30 znaków"
-      },
-      "password": {
-        "placeholder": "Hasło",
-        "required": "Hasło jest wymagane",
-        "tooLong": "Hasło jest za długie. Może mieć maksymalnie 30 znaków"
-      },
+      "title": "Logowanie pracowników",
       "submit": "Zaloguj się",
-      "invalidCredentials": "Hasło lub nazwa użytkownika są nieprawidłowe"
+      "failed": "Logowanie nie powiodło się. Spróbuj ponownie."
     }
   },
   "workerNav": {
@@ -389,7 +379,8 @@
       "hideMenu": "Ukryj menu",
       "restaurant": "Restauracja",
       "restaurantOption": "{{ city }}, ul. {{ street }}",
-      "allRestaurants": "Wszystkie"
+      "allRestaurants": "Wszystkie",
+      "logoutFailed": "Nie udało się wylogować. Spróbuj ponownie."
     }
   },
   "statistics": {

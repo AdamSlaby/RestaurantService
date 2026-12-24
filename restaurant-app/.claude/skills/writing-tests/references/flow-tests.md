@@ -4,7 +4,8 @@ Flow tests drive a page the way a user does: open a URL, type, click, read the s
 The backend is faked at the HTTP layer, so the real services, guards and interceptors
 run, and the flow tests cover the services that only forward calls to the backend.
 
-The examples below are the approved shape (the login page). They are written out here on
+The examples below are the approved shape (a login form, which the app had until the login
+moved to Keycloak's page, with its reply builder `aLoginResponse`). They are written out here on
 purpose instead of pointing at spec files, which move and change. When a real spec and
 this file disagree, this file wins; fix the spec or raise it with the owner.
 
@@ -66,7 +67,7 @@ Options:
 | Option | Default | Use |
 |---|---|---|
 | `restaurantId` | `1` | The restaurant picked on the start page (session storage, needed by `RestaurantGuard`). `null` for none |
-| `session` | nobody logged in | A logged-in employee, as the login page stores it: `aSession({role: 'admin'})` |
+| `session` | nobody logged in | A logged-in employee, stored by an earlier page and named by the backend when the worker area opens: `aSession({role: 'admin'})` |
 | `today` | the real date | "Today" for ng-bootstrap's calendar (`NgbCalendar.getToday`, via `src/testing/fixed-calendar.ts`), for pages with a datepicker: `{year: 2026, month: 12, day: 10}` |
 | `replies` | none | `backend => { backend.on(...)... }` for requests the page sends **while it opens**; declared before navigation |
 | `viewportWidth` | 785 px | Resizes the test window itself (Vitest's `page.viewport`, height 600), for parts a page shows or hides with CSS media queries (the worker shell's menu labels from 1200 px, the order page's basket panel from 1200 px, the menu's section dots from 800 px); a hidden part stays in the page, so assert with role queries (they skip `display: none`) or `toBeVisible()`, not with `toBeInTheDocument()` on a text query. Waits for the window's `resize` event before the app starts, and the setup file restores the size after the test, also waiting, so a late `resize` cannot reach the next test (the worker shell collapses its menu on every resize) |
@@ -260,7 +261,7 @@ different text, as in the invalid-credentials test below.
 
 ## Test data
 
-Builders in `src/testing/builders`, as in unit tests: `aLoginResponse`, `aSession`,
+Builders in `src/testing/builders`, as in unit tests: `anOwnProfile`, `aSession`,
 `aRestaurantInfo`, each with realistic Polish defaults and `Partial` overrides. A test
 spells out only the values its assertion depends on.
 

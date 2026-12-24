@@ -16,6 +16,7 @@ import { PageNavigation } from '../app/service/page-navigation';
 import englishTexts from '../assets/i18n/en.json';
 import polishTexts from '../assets/i18n/pl.json';
 import { BACKEND_TEST_MESSAGES } from './backend-messages';
+import { anOwnProfile } from './builders/own-profile';
 import { aRestaurantInfo } from './builders/restaurant-info';
 import { StoredSession } from './builders/session';
 import { FakeBackend } from './fake-backend';
@@ -27,7 +28,7 @@ import { setViewportWidth } from './viewport';
 export interface RenderAppOptions {
 	/** The restaurant the visitor picked on the start page; `null` when none was picked. */
 	restaurantId?: number | null;
-	/** A logged-in employee; by default nobody is logged in. */
+	/** A logged-in employee, stored by an earlier page and known to the backend; by default nobody is logged in. */
 	session?: StoredSession;
 	/**
 	 * Declares the backend's replies for requests the page sends while it opens. Called
@@ -109,6 +110,7 @@ export async function renderApp(
 	const backend = await FakeBackend.start();
 
 	backend.on('GET', `/restaurant/info/${restaurantId}`).reply(200, aRestaurantInfo());
+	answerWhoIsLoggedIn(backend, session);
 	replies?.(backend);
 
 	const navigation = new FakePageNavigation();
@@ -145,6 +147,18 @@ export async function renderApp(
 	await backend.settled();
 
 	return { backend, navigation, url: () => router.url, lazyRoutesLoaded };
+}
+
+function answerWhoIsLoggedIn(backend: FakeBackend, session: StoredSession | undefined): void {
+	if (session) {
+		const { fullName, role, employeeId } = session;
+
+		backend
+			.on('GET', '/employee/own/profile')
+			.reply(200, anOwnProfile({ fullName, role, employeeId: Number(employeeId) }));
+	} else {
+		backend.on('GET', '/employee/own/profile').reply(401, null);
+	}
 }
 
 /** Fails the test if the app sent a request for which the test declared no reply. Call it in `afterEach` of every flow spec. */

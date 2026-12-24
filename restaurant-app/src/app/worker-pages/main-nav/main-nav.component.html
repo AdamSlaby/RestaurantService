@@ -173,7 +173,7 @@
 							<span class="label">{{ fullName }}</span>
 						</button>
 						<div class="text-start w-auto" ngbDropdownMenu aria-labelledby="userDropdown">
-							<button (click)="logout()" ngbDropdownItem>
+							<button (click)="store.logOut()" ngbDropdownItem>
 								<fa-icon class="me-1" [icon]="faArrowRightFromBracket" />
 								<span>{{ 'workerNav.page.logout' | translate }}</span>
 							</button>

@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/angular';
-import userEvent from '@testing-library/user-event';
+import userEvent, { UserEvent } from '@testing-library/user-event';
 
 import { aServerError } from '../../../testing/builders/server-error';
 import { aSession } from '../../../testing/builders/session';
@@ -48,11 +48,14 @@ async function openDashboardAs(
 			role,
 			restaurantId,
 			fullName: 'Jan Kowalski',
-			refreshToken: 'refresh-1',
-			accessToken: 'access-1',
 		}),
 		replies: (replies) => answerDashboard(replies, restaurantId),
 	});
+}
+
+async function logOut(user: UserEvent): Promise<void> {
+	await user.click(screen.getByRole('button', { name: 'Konto: Jan Kowalski' }));
+	await user.click(screen.getByRole('button', { name: 'Wyloguj się' }));
 }
 
 async function openDashboardAsAdmin(): Promise<void> {
@@ -194,61 +197,49 @@ describe('Worker navigation', () => {
 		expect(screen.getByText('Jan Kowalski')).not.toBeVisible();
 	});
 
-	it('logs out with the refresh token and opens the login page', async () => {
+	it("ends the session and leaves through Keycloak's logout page", async () => {
 		const user = userEvent.setup();
-		const { backend, url } = await openDashboardAs('manager');
+		const { backend, navigation } = await openDashboardAs('manager');
 
-		backend.on('POST', '/employee/logout').reply(200, null);
+		backend.on('POST', '/logout').reply(200, null, { Location: 'https://keycloak.test/logout?id_token_hint=1' });
 
-		await user.click(screen.getByRole('button', { name: 'Konto: Jan Kowalski' }));
-		await user.click(screen.getByRole('button', { name: 'Wyloguj się' }));
+		await logOut(user);
 		await backend.settled();
 
-		expect(backend.requests('POST', '/employee/logout').map((request) => request.body)).toEqual([
-			{ refreshToken: 'refresh-1' },
+		expect(backend.requests('POST', '/logout').length).toBe(1);
+		expect(contentsOf(localStorage)).toEqual({});
+		expect(navigation.pageLoads).toEqual([
+			{ method: 'assign', url: 'https://keycloak.test/logout?id_token_hint=1' },
 		]);
-		expect(contentsOf(localStorage)).toEqual({});
-		expect(url()).toBe('/login');
 	});
 
-	it('ends the session and opens the login page even when the backend cannot log out', async () => {
+	it('says so and stays logged in when the backend cannot log out, as the session goes on', async () => {
 		const user = userEvent.setup();
-		const { backend, url } = await openDashboardAs('manager');
+		const { backend, navigation, url } = await openDashboardAs('manager');
 
-		backend.on('POST', '/employee/logout').reply(500, null);
+		backend.on('POST', '/logout').reply(500, aServerError());
 
-		await user.click(screen.getByRole('button', { name: 'Konto: Jan Kowalski' }));
-		await user.click(screen.getByRole('button', { name: 'Wyloguj się' }));
+		await logOut(user);
 		await backend.settled();
 
-		expect(contentsOf(localStorage)).toEqual({});
-		expect(url()).toBe('/login');
-	});
-
-	it('shows no message when the backend cannot log out, as the session ends anyway', async () => {
-		const user = userEvent.setup();
-		const { backend, url } = await openDashboardAs('manager');
-
-		backend.on('POST', '/employee/logout').reply(500, aServerError());
-
-		await user.click(screen.getByRole('button', { name: 'Konto: Jan Kowalski' }));
-		await user.click(screen.getByRole('button', { name: 'Wyloguj się' }));
-		await backend.settled();
-
-		expect(url()).toBe('/login');
-		expect(screen.queryByText('Nie udało się zapisać zmian. Spróbuj ponownie.')).not.toBeInTheDocument();
+		expect(screen.getByRole('alert')).toHaveTextContent('Nie udało się wylogować. Spróbuj ponownie.');
+		expect([url(), localStorage.getItem('employeeId'), navigation.pageLoads]).toEqual([
+			'/admin/dashboard',
+			'1',
+			[],
+		]);
 	});
 
 	it('opens the login page when the logout is rejected as an expired session', async () => {
 		const user = userEvent.setup();
 		const { backend, url } = await openDashboardAs('manager');
 
-		backend.on('POST', '/employee/logout').reply(401, null);
+		backend.on('POST', '/logout').reply(401, null);
 
-		await user.click(screen.getByRole('button', { name: 'Konto: Jan Kowalski' }));
-		await user.click(screen.getByRole('button', { name: 'Wyloguj się' }));
+		await logOut(user);
 		await backend.settled();
 
 		expect(url()).toBe('/login');
+		expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 	});
 });

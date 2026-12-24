@@ -13,7 +13,7 @@ export const tokenExpirationInterceptor: HttpInterceptorFn = (request, next) => 
 
 	return next(request).pipe(
 		catchError((err: HttpErrorResponse) => {
-			// A 401 on a public request (a failed login) is left to the caller.
+			// A 401 on a public request is left to the caller.
 			if (err.status === 401 && !request.context.get(PUBLIC_REQUEST)) {
 				session.end();
 				void router.navigateByUrl('/login', { replaceUrl: true });

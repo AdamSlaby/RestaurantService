@@ -1,9 +1,19 @@
 import { TestBed } from '@angular/core/testing';
 
-import { aLoginResponse } from '../../testing/builders/login-response';
+import { of, throwError } from 'rxjs';
+
+import { anOwnProfile } from '../../testing/builders/own-profile';
 import { aSession, StoredSession } from '../../testing/builders/session';
 import { contentsOf } from '../../testing/storage';
+import { OwnProfile } from '../model/own-profile';
+import { EmployeeService } from '../service/employee.service';
 import { SessionStore } from './session.store';
+
+const getOwnProfile = vi.fn<EmployeeService['getOwnProfile']>();
+
+function backendSays(profile: OwnProfile): void {
+	getOwnProfile.mockReturnValue(of(profile));
+}
 
 function store(values: Partial<StoredSession>): void {
 	Object.entries(values).forEach(([key, value]) => localStorage.setItem(key, value ?? ''));
@@ -17,22 +27,28 @@ describe('SessionStore', () => {
 	beforeEach(() => {
 		localStorage.clear();
 		sessionStorage.clear();
+		getOwnProfile.mockReset();
+		TestBed.configureTestingModule({ providers: [{ provide: EmployeeService, useValue: { getOwnProfile } }] });
 	});
 
 	afterEach(() => localStorage.clear());
 
 	describe('when created', () => {
 		it('restores the session stored by an earlier page', () => {
-			store(aSession({ accessToken: 'token-7', role: 'admin', fullName: 'Anna Nowak', employeeId: '7' }));
+			store(aSession({ role: 'admin', fullName: 'Anna Nowak', employeeId: '7' }));
 
 			const session = TestBed.inject(SessionStore);
 
-			expect([session.accessToken(), session.role(), session.fullName(), session.employeeId()]).toEqual([
-				'token-7',
-				'admin',
-				'Anna Nowak',
-				'7',
-			]);
+			expect([session.role(), session.fullName(), session.employeeId()]).toEqual(['admin', 'Anna Nowak', '7']);
+		});
+
+		it('removes the tokens an earlier version of the app stored', () => {
+			localStorage.setItem('accessToken', 'token-1');
+			localStorage.setItem('refreshToken', 'token-2');
+
+			TestBed.inject(SessionStore);
+
+			expect(contentsOf(localStorage)).toEqual({});
 		});
 
 		it('has nobody logged in when nothing is stored', () => {
@@ -96,28 +112,72 @@ describe('SessionStore', () => {
 		});
 	});
 
-	describe('start', () => {
-		it('stores the session the backend returned after login, ids as text', () => {
+	describe('confirm', () => {
+		it('stores the employee the backend names, ids as text, and shows them their own restaurant', async () => {
 			const session = TestBed.inject(SessionStore);
 
-			session.start(aLoginResponse({ accessToken: 'token-1', role: 'waiter', restaurantId: 2, employeeId: 5 }));
+			backendSays(anOwnProfile({ role: 'waiter', restaurantId: 2, employeeId: 5 }));
 
+			expect(await session.confirm()).toBe(true);
 			expect(contentsOf(localStorage)).toEqual({
-				accessToken: 'token-1',
-				refreshToken: 'refresh-token',
 				role: 'waiter',
 				fullName: 'Jan Kowalski',
 				restaurantId: '2',
 				employeeId: '5',
 			});
+			expect([session.isLoggedIn(), session.role(), session.chosenRestaurant()]).toEqual([true, 'waiter', '2']);
 		});
 
-		it('logs the employee in at once', () => {
+		it('keeps the restaurant the same employee chose before a reload', async () => {
+			store(aSession({ role: 'admin', employeeId: '5', restaurantId: 'null' }));
+
 			const session = TestBed.inject(SessionStore);
 
-			session.start(aLoginResponse({ role: 'waiter', restaurantId: 2 }));
+			backendSays(anOwnProfile({ role: 'admin', restaurantId: 2, employeeId: 5 }));
+			await session.confirm();
 
-			expect([session.isLoggedIn(), session.role(), session.chosenRestaurant()]).toEqual([true, 'waiter', '2']);
+			expect(session.chosenRestaurant()).toBeNull();
+		});
+
+		it("replaces another employee's stored name, role and restaurant", async () => {
+			store(aSession({ role: 'admin', fullName: 'Anna Nowak', employeeId: '7', restaurantId: '4' }));
+
+			const session = TestBed.inject(SessionStore);
+
+			backendSays(anOwnProfile({ role: 'waiter', restaurantId: 2, employeeId: 5 }));
+			await session.confirm();
+
+			expect([session.role(), session.fullName(), session.chosenRestaurant()]).toEqual([
+				'waiter',
+				'Jan Kowalski',
+				'2',
+			]);
+		});
+
+		it('ends a stored session the backend does not know any more', async () => {
+			store(aSession());
+
+			const session = TestBed.inject(SessionStore);
+
+			getOwnProfile.mockReturnValue(throwError(() => new Error('401')));
+
+			expect(await session.confirm()).toBe(false);
+			expect(contentsOf(localStorage)).toEqual({});
+		});
+
+		it('asks the backend once, and again after the session ended', async () => {
+			const session = TestBed.inject(SessionStore);
+
+			backendSays(anOwnProfile());
+			await session.confirm();
+			await session.confirm();
+
+			expect(getOwnProfile).toHaveBeenCalledTimes(1);
+
+			session.end();
+			await session.confirm();
+
+			expect(getOwnProfile).toHaveBeenCalledTimes(2);
 		});
 	});
 
@@ -161,7 +221,7 @@ describe('SessionStore', () => {
 
 			session.end();
 
-			expect([session.isLoggedIn(), session.role(), session.refreshToken()]).toEqual([false, null, null]);
+			expect([session.isLoggedIn(), session.role()]).toEqual([false, null]);
 		});
 
 		it('leaves what other code stored', () => {
@@ -190,7 +250,7 @@ describe('SessionStore', () => {
 		it('follows a login in another tab', () => {
 			const session = TestBed.inject(SessionStore);
 
-			changedInOtherTab('accessToken', 'token-2');
+			changedInOtherTab('employeeId', '2');
 
 			expect(session.isLoggedIn()).toBe(true);
 		});
@@ -211,7 +271,7 @@ describe('SessionStore', () => {
 			const session = TestBed.inject(SessionStore);
 
 			window.dispatchEvent(
-				new StorageEvent('storage', { key: 'accessToken', newValue: null, storageArea: sessionStorage }),
+				new StorageEvent('storage', { key: 'employeeId', newValue: null, storageArea: sessionStorage }),
 			);
 
 			expect(session.isLoggedIn()).toBe(true);
