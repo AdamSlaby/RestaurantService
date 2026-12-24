@@ -74,6 +74,15 @@
 							<option [ngValue]="monthNr">{{ monthNr | month }}</option>
 						}
 					</select>
+					<select
+						class="form-select mt-2"
+						[formField]="options.monthYear"
+						[attr.aria-label]="'statistics.chart.year.label' | translate"
+					>
+						@for (year of yearArr; track year) {
+							<option [ngValue]="year">{{ year }}</option>
+						}
+					</select>
 				</div>
 				@if (errors.has('period')) {
 					<div class="invalid-feedback d-block">

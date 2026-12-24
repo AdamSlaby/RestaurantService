@@ -294,7 +294,7 @@ describe('Statistics page', () => {
 		expect(screen.getByRole('textbox', { name: 'Dzień' })).toHaveValue('2026-12-14');
 	});
 
-	it('asks for the chosen month', async () => {
+	it('asks for the chosen month of the current year', async () => {
 		const user = userEvent.setup();
 		const backend = await openStatisticsPage();
 
@@ -302,7 +302,19 @@ describe('Statistics page', () => {
 		await choose(user, 'Miesiąc', 'Marzec');
 		await generate(user, backend);
 
-		expect([lastRequest(backend).periodType, lastRequest(backend).period]).toEqual(['MONTH', 3]);
+		expect([lastRequest(backend).periodType, lastRequest(backend).period]).toEqual(['MONTH', '2026-03']);
+	});
+
+	it('asks for the chosen month of an earlier year', async () => {
+		const user = userEvent.setup();
+		const backend = await openStatisticsPage();
+
+		await choosePeriod(user, 'Miesiąc');
+		await choose(user, 'Miesiąc', 'Grudzień');
+		await choose(user, 'Rok', '2025');
+		await generate(user, backend);
+
+		expect([lastRequest(backend).periodType, lastRequest(backend).period]).toEqual(['MONTH', '2025-12']);
 	});
 
 	it('asks for the chosen year', async () => {

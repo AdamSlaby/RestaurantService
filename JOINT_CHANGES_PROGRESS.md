@@ -40,6 +40,7 @@ Before every commit: `./mvnw -B clean verify` (run with `-T 4`, modules in paral
 | 2026-12-24 | feat(order)!: take a statistics month with its year | Period of a month: `yyyy-MM`; day and year unchanged |
 | 2026-12-24 | feat(employee): tell a signed-in employee their own restaurant | The username comes from the token's `preferred_username`; the principal stays the Keycloak id, because the logs write it |
 | 2026-12-24 | feat(order): keep statistics to the employee's own restaurant | Decided: all six statistics endpoints, not only the chart, and waiters too (they see today's figures on the dashboard). One more call to the employee service per request; without that service the statistics fail closed |
+| 2026-12-24 | feat(statistics)!: choose a month together with its year | Checked in New York and Auckland too. Look: one more list when a month is chosen |
 
 ## Needs the owner
 

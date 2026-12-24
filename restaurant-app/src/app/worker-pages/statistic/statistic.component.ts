@@ -20,6 +20,11 @@ import { CalendarToggleComponent } from '../../shared/calendar-toggle/calendar-t
 import { DateUtility } from '../../utility/date-utility';
 import { StatisticStore } from './statistic.store';
 
+/** A month with its year as the backend reads it: `2026-03`. */
+function yearMonth(year: number, month: string): string {
+	return `${year}-${String(month).padStart(2, '0')}`;
+}
+
 @Component({
 	selector: 'app-statistic',
 	templateUrl: './statistic.component.html',
@@ -46,11 +51,13 @@ export class StatisticComponent implements AfterViewInit, OnDestroy {
 	public readonly orderTypeOption = input.required<boolean>();
 	public readonly defaultChartType = input.required<ChartType>();
 
+	private readonly today = inject(NgbCalendar).getToday();
 	/** The options as chosen in the fields, applied by "Generuj" or by choosing another chart. */
 	protected readonly options = form(
 		signal<ChartGenerateDataOptions>({
 			periodType: PeriodType.DAY,
-			period: DateUtility.mapNgbDateStructToDateString(inject(NgbCalendar).getToday()),
+			period: DateUtility.mapNgbDateStructToDateString(this.today),
+			monthYear: this.today.year,
 			chartType: ChartType.VERTICAL_BAR_CHART,
 			orderType: OrderType.ALL,
 		}),
@@ -58,7 +65,7 @@ export class StatisticComponent implements AfterViewInit, OnDestroy {
 	/** The chart's size; its width follows the chart's box. */
 	protected readonly view = signal<[number, number]>([0, 400]);
 	protected monthArr = Array.from({ length: 12 }, (_, i) => i + 1);
-	protected yearArr = Array.from({ length: 10 }, (_, i) => new Date().getFullYear() - i);
+	protected yearArr = Array.from({ length: 10 }, (_, i) => this.today.year - i);
 	protected periodType = PeriodType;
 	protected readonly periodTypeLabels = PERIOD_TYPE_LABELS;
 	protected readonly chartTypeLabels = CHART_TYPE_LABELS;
@@ -130,12 +137,12 @@ export class StatisticComponent implements AfterViewInit, OnDestroy {
 	}
 
 	protected generateChart(): void {
-		const { periodType, period, orderType, chartType } = this.options().value();
+		const { periodType, period, monthYear, orderType, chartType } = this.options().value();
 
 		this.store.generate({
 			chartName: this.chartName(),
 			periodType,
-			period,
+			period: periodType === PeriodType.MONTH && period ? yearMonth(monthYear, period) : period,
 			orderType: this.orderTypeOption() ? orderType : OrderType.ALL,
 			chartType,
 		});
