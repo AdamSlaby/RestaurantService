@@ -103,6 +103,37 @@ public class UnitCalculatorTest {
         assertThrows(RuntimeException.class, () -> calculator.calculateUnits(supply, quantity, unit, operation));
     }
 
+    @Test
+    void anEmptiedStockKeepsAUnitOfItsKind() {
+        Result liquid = new VolumeUnitCalculator()
+                .calculateUnits(getSupply(BigDecimal.valueOf(1), "l"), BigDecimal.valueOf(1000), getUnit("ml"), Operation.SUBTRACT);
+        Result loose = new MassUnitCalculator()
+                .calculateUnits(getSupply(BigDecimal.valueOf(1), "kg"), BigDecimal.valueOf(100), getUnit("dag"), Operation.SUBTRACT);
+
+        assertThat(liquid.getResult()).isZero();
+        assertThat(liquid.getUnit()).isEqualTo("ml");
+        assertThat(loose.getResult()).isZero();
+        assertThat(loose.getUnit()).isEqualTo("g");
+    }
+
+    @Test
+    void anAmountTooFineForTheLargestUnitIsKeptInASmallerOne() {
+        Result result = new MassUnitCalculator()
+                .calculateUnits(getSupply(BigDecimal.valueOf(2), "kg"), new BigDecimal("0.5"), getUnit("g"), Operation.SUBTRACT);
+
+        assertThat(result.getResult()).isEqualByComparingTo("199.95");
+        assertThat(result.getUnit()).isEqualTo("dag");
+    }
+
+    @Test
+    void anAmountBelowOneOfTheSmallestUnitStaysInIt() {
+        Result result = new MassUnitCalculator()
+                .calculateUnits(getSupply(BigDecimal.valueOf(1), "g"), new BigDecimal("0.5"), getUnit("g"), Operation.SUBTRACT);
+
+        assertThat(result.getResult()).isEqualByComparingTo("0.5");
+        assertThat(result.getUnit()).isEqualTo("g");
+    }
+
     private SupplyEntity getSupply(BigDecimal quantity, String unit) {
         return SupplyEntity.builder()
                 .quantity(quantity)
