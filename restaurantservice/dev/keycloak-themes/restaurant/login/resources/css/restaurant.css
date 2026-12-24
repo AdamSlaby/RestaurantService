@@ -1,0 +1,33 @@
+:root {
+  --keycloak-logo-url: url("../img/restaurant.jpg");
+  --keycloak-card-top-color: #333;
+}
+
+.login-pf body {
+  background: #f1f1f1;
+}
+
+#kc-header-wrapper {
+  height: var(--keycloak-logo-height);
+  background: #333 var(--keycloak-logo-url) no-repeat center / contain;
+  padding: 0;
+  overflow: hidden;
+  text-indent: 100%;
+  white-space: nowrap;
+}
+
+.pf-v5-c-login__header {
+  background: #333;
+  padding: 1rem;
+}
+
+.pf-v5-c-login__main {
+  box-shadow: 0 30px 60px 0 rgb(0 0 0 / 30%);
+}
+
+.pf-v5-c-button.pf-m-primary {
+  --pf-v5-c-button--m-primary--BackgroundColor: #333;
+  --pf-v5-c-button--m-primary--hover--BackgroundColor: #1a1a1a;
+  --pf-v5-c-button--m-primary--focus--BackgroundColor: #1a1a1a;
+  --pf-v5-c-button--m-primary--active--BackgroundColor: #1a1a1a;
+}

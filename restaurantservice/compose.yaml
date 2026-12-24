@@ -39,6 +39,8 @@ services:
       KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?}
     ports:
       - "127.0.0.1:8080:8080"
+    volumes:
+      - ./dev/keycloak-themes:/opt/keycloak/themes:ro
     depends_on:
       postgres:
         condition: service_healthy

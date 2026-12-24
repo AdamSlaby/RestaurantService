@@ -6,9 +6,7 @@ Joint changes come first: each needs a backend part and a frontend part, release
 
 ## 1. Joint changes (backend and frontend)
 
-| Change | Backend part | Frontend part | Order |
-|---|---|---|---|
-| Login and session through the gateway (cookie login) | Decided (owner, 2026-12-14 and 2026-12-23): its own piece of work after both migrations, before production. The gateway becomes a backend for frontend: it signs employees in with the authorization code flow against Keycloak (employees sign in on Keycloak's login page, themed like the app), keeps the tokens on the server and refreshes them there, gives the browser an `HttpOnly`, `Secure`, `SameSite` session cookie, switches CSRF protection on in the same change, and relays the token to the services as today's `Authorization: Bearer`, so the services stay resource servers. Employee's `/login` and `/logout` and `LoginServiceImpl` (the password grant, removed in OAuth 2.1) go; afterwards switch off the `employee-service` client's direct access grants | The login form goes: redirect to Keycloak and back. No token in `localStorage` or in memory any more (any injected script can read them today); requests carry the session cookie and Angular's CSRF header (`HttpClient` supports the `XSRF-TOKEN` cookie out of the box); an expired session opens the login page | Together, larger work |
+Done on the branch `roadmap/joint-changes`; what each change needs in a smoke test is in section 6.
 
 ## 2. Frontend only
 
@@ -57,6 +55,7 @@ From the backend migration's plan (section 9) and progress file, checked against
 - Behind a reverse proxy: put its address into `GATEWAY_TRUSTED_PROXIES`, then check again that PayU receives the buyer's address (`customerIp`) and that the rate limit counts clients, not the proxy.
 - Eureka stays without authentication; it must not be reachable from outside (decided, G3).
 - Mail: messages that keep failing land in the queues `failed.reservation` and `failed.order`; someone has to look at them.
+- Keycloak's login page: the theme folder `dev/keycloak-themes` must reach the server's Keycloak (mounted at `/opt/keycloak/themes`), and Keycloak must run with `start` and its public address, not `start-dev`.
 - Backups: `dev/backup-sample-data.sh` writes the six schemas, Keycloak's database and the image folders; the server needs the same regularly, kept away from the server.
 
 ## 5. Later
