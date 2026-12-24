@@ -17,7 +17,7 @@ import jakarta.validation.constraints.Size;
 @NoArgsConstructor
 public class MailInfo {
     @NotBlank(message = "errors.name.required")
-    @Pattern(regexp = "^[a-zA-ZĄąĆćĘęŁłŃńÓóŚśŹźŻż]{3,32}$", message = "errors.name.invalid")
+    @Pattern(regexp = "^[\\p{L}\\p{M}]{3,32}$", message = "errors.name.invalid")
     private String name;
 
     @Sensitive

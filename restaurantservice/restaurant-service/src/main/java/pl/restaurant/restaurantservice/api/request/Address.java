@@ -14,11 +14,11 @@ import jakarta.validation.constraints.Size;
 @NoArgsConstructor
 public class Address {
     @NotBlank(message = "errors.address.cityRequired")
-    @Pattern(regexp = "^[a-zA-ZĄąĆćĘęŁłŃńÓóŚśŹźŻż]{3,57}$", message = "errors.address.cityInvalid")
+    @Pattern(regexp = "^[\\p{L}\\p{M}]{3,57}$", message = "errors.address.cityInvalid")
     private String city;
 
     @NotBlank(message = "errors.address.streetRequired")
-    @Pattern(regexp = "^[1-9a-zA-ZĄąĆćĘęŁłŃńÓóŚśŹźŻż -.]{3,57}$", message = "errors.address.streetInvalid")
+    @Pattern(regexp = "^[0-9\\p{L}\\p{M}'. -]{3,57}$", message = "errors.address.streetInvalid")
     private String street;
 
     @NotBlank(message = "errors.address.houseNrRequired")

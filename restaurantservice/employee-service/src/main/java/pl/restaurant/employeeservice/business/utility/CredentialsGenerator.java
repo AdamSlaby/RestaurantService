@@ -7,12 +7,19 @@ import org.passay.EnglishCharacterData;
 import org.passay.PasswordGenerator;
 import org.passay.PolishCharacterData;
 
+import java.text.Normalizer;
 import java.util.List;
+import java.util.Locale;
+import java.util.regex.Pattern;
 
 import static org.passay.DigestDictionaryRule.ERROR_CODE;
 
 @UtilityClass
 public class CredentialsGenerator {
+    // Keycloak refuses usernames with letters of other scripts
+    private final Pattern LATIN = Pattern.compile("[\\p{IsLatin}\\p{IsCommon}]+");
+    private final String NON_LATIN_LOGIN = "employee";
+
     public String generatePassword() {
         PasswordGenerator generator = new PasswordGenerator();
         CharacterData lowerCaseChars = PolishCharacterData.LowerCase;
@@ -43,7 +50,9 @@ public class CredentialsGenerator {
     }
 
     public String generateUsername(String name, Long id) {
-        return name.toLowerCase() + "-" + id;
+        String composedName = Normalizer.normalize(name, Normalizer.Form.NFC);
+        String loginName = LATIN.matcher(composedName).matches() ? composedName.toLowerCase(Locale.ROOT) : NON_LATIN_LOGIN;
+        return loginName + "-" + id;
     }
 
     public Long employeeId(String username) {

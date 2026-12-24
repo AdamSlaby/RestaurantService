@@ -25,11 +25,11 @@ public class Reservation {
     private Long restaurantId;
 
     @NotEmpty(message = "errors.name.required")
-    @Pattern(regexp = "^[a-zA-ZĄąĆćĘęŁłŃńÓóŚśŹźŻż]{3,32}$", message = "errors.name.invalid")
+    @Pattern(regexp = "^[\\p{L}\\p{M}]{3,32}$", message = "errors.name.invalid")
     private String name;
 
     @NotBlank(message = "errors.surname.required")
-    @Pattern(regexp = "^[a-zA-ZĄąĆćĘęŁłŃńÓóŚśŹźŻż]{3,32}(-[a-zA-ZĄąĆćĘęŁłŃńÓóŚśŹźŻż]{3,32})?$",
+    @Pattern(regexp = "^[\\p{L}\\p{M}]{3,32}(-[\\p{L}\\p{M}]{3,32})?$",
             message = "errors.surname.invalid")
     private String surname;
 

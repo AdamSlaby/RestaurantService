@@ -1,6 +1,8 @@
 package pl.restaurant.employeeservice.unit;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import pl.restaurant.employeeservice.business.utility.CredentialsGenerator;
 
 import java.util.regex.Pattern;
@@ -45,5 +47,16 @@ public class CredentialsGeneratorTest {
         String username = CredentialsGenerator.generateUsername("Anna-Maria", 27L);
 
         assertThat(CredentialsGenerator.employeeId(username)).isEqualTo(27L);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"Żaneta, żaneta-5", "Zoë, zoë-5", "Анна, employee-5", "Νίκος, employee-5", "Annaа, employee-5"})
+    public void aNameOutsideTheLatinScriptGivesALoginKeycloakAccepts(String name, String username) {
+        assertThat(CredentialsGenerator.generateUsername(name, 5L)).isEqualTo(username);
+    }
+
+    @Test
+    public void aNameTypedWithSeparateAccentsGivesTheSameLoginAsTheComposedOne() {
+        assertThat(CredentialsGenerator.generateUsername("Zoe\u0308", 5L)).isEqualTo("zoë-5");
     }
 }
