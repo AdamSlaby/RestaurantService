@@ -60,7 +60,7 @@ public class NewsServiceImpl implements NewsService {
     @Override
     public NewsPage getNews(Integer pageNr) {
         Pageable pageable = PageRequest.of(pageNr, pagingPolicy.customerPageSize(),
-                Sort.by(Sort.Direction.DESC, "publishedDate"));
+                Sort.by(Sort.Direction.DESC, "publishedDate", "newsId"));
         Page<NewsInfo> page = newsRepo.findAll(pageable).map(this::toNewsInfo);
         page.forEach(el -> {
                     int index = el.getContent().indexOf(".", 200);

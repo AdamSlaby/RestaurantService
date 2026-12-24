@@ -6,12 +6,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import pl.restaurant.newsservice.api.request.NewsFilters;
+import pl.restaurant.newsservice.api.response.NewsInfo;
 import pl.restaurant.newsservice.business.service.NewsService;
 import pl.restaurant.newsservice.data.entity.NewsEntity;
 import pl.restaurant.newsservice.data.repository.NewsRepo;
 import pl.restaurant.testdatabase.PostgresTest;
 
 import java.time.LocalDate;
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -43,6 +47,19 @@ class NewsPagingTest extends PostgresTest {
         assertThat(newsService.getNews(0).last()).isFalse();
         assertThat(newsService.getNews(1).last()).isTrue();
         assertThat(newsService.getNews(2).last()).isTrue();
+    }
+
+    @Test
+    void newsOfTheSameDayComeOnceNewestFirst() {
+        newsRepo.findAll().forEach(news -> {
+            news.setPublishedDate(LocalDate.of(2026, 12, 24));
+            newsRepo.save(news);
+        });
+
+        List<Long> ids = Stream.of(0, 1).flatMap(page -> newsService.getNews(page).news().stream())
+                .map(NewsInfo::getNewsId).toList();
+
+        assertThat(ids).hasSize(4).isSortedAccordingTo(Comparator.reverseOrder()).doesNotHaveDuplicates();
     }
 
     @Test

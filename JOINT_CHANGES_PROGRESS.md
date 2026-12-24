@@ -42,6 +42,7 @@ Before every commit: `./mvnw -B clean verify` (run with `-T 4`, modules in paral
 | 2026-12-24 | feat(order): keep statistics to the employee's own restaurant | Decided: all six statistics endpoints, not only the chart, and waiters too (they see today's figures on the dashboard). One more call to the employee service per request; without that service the statistics fail closed |
 | 2026-12-24 | feat(statistics)!: choose a month together with its year | Checked in New York and Auckland too. Look: one more list when a month is chosen |
 | 2026-12-24 | feat(news)!: tell when a page of the public news is the last | Decided: a `last` flag, not a total, because the list only needs to know whether to offer more |
+| 2026-12-24 | fix(news): keep the order of news of the same day | Found while testing the last page |
 
 ## Needs the owner
 
