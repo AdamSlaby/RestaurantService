@@ -1,6 +1,5 @@
 package pl.restaurant.menuservice.business.exception;
 
-import org.apache.commons.lang3.math.NumberUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
@@ -13,7 +12,6 @@ import pl.restaurant.menuservice.business.exception.image.CannotSaveImageExcepti
 import pl.restaurant.menuservice.business.exception.image.IncorrectImageException;
 import pl.restaurant.menuservice.business.exception.image.IncorrectImageExtensionException;
 import pl.restaurant.menuservice.business.exception.image.InvalidImageSizeException;
-import pl.restaurant.menuservice.business.exception.ingredient.IngredientAlreadyExistsException;
 import pl.restaurant.menuservice.business.exception.ingredient.IngredientNotFoundException;
 import pl.restaurant.menuservice.business.exception.meal.CannotDeserializeIngredientsException;
 import pl.restaurant.menuservice.business.exception.meal.MealAlreadyAddedToMenuException;
@@ -52,7 +50,7 @@ public class IncorrectDataAdvice {
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public Map<String, String> cannotDeserializeIngredientsHandler(CannotDeserializeIngredientsException ex) {
         Map<String, String> errors = new HashMap<>();
-        errors.put("ingredients[0].name", ex.getMessage());
+        errors.put("ingredients", ex.getMessage());
         return errors;
     }
 
@@ -70,8 +68,7 @@ public class IncorrectDataAdvice {
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public Map<String, String> ingredientNotFoundHandler(IngredientNotFoundException ex) {
         Map<String, String> errors = new HashMap<>();
-        int i = Integer.parseInt(ex.getMessage().split(" ")[0]);
-        errors.put("ingredient[" + i + "].name", ex.getMessage());
+        errors.put("ingredients[" + ex.getIndex() + "].name", ex.getMessage());
         return errors;
     }
 
@@ -80,22 +77,7 @@ public class IncorrectDataAdvice {
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public Map<String, String> unitNotFoundHandler(UnitNotFoundException ex) {
         Map<String, String> errors = new HashMap<>();
-        int i = Integer.parseInt(ex.getMessage().split(" ")[0]);
-        errors.put("ingredient[" + i + "].unit", ex.getMessage());
-        return errors;
-    }
-
-    @ResponseBody
-    @ExceptionHandler(IngredientAlreadyExistsException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public Map<String, String> ingredientAlreadyExistsHandler(IngredientAlreadyExistsException ex) {
-        Map<String, String> errors = new HashMap<>();
-        String[] errorParts = ex.getMessage().split("_");
-        if (NumberUtils.isParsable(errorParts[0])) {
-            int i = Integer.parseInt(errorParts[0]);
-            errors.put("ingredient[" + i + "].name", errorParts[1]);
-        } else
-            errors.put("ingredientName", ex.getMessage());
+        errors.put("ingredients[" + ex.getIndex() + "].unitId", ex.getMessage());
         return errors;
     }
 
