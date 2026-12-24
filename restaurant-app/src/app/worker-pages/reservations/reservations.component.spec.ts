@@ -357,19 +357,34 @@ describe('Worker reservations page', () => {
 		expect(detail('Identyfikator rezerwacji')).toBe('8');
 	});
 
-	it('asks for nothing and asks to choose a restaurant when an admin sees all restaurants', async () => {
-		const { backend } = await renderApp('/admin/reservations', {
+	it('lists the reservations of all restaurants with the restaurant of each when an admin sees all of them', async () => {
+		const inKrakow = aReservationShortInfo({ id: 8, tableIds: [3], restaurant: TWO_RESTAURANTS[0] });
+		const inGdansk = aReservationShortInfo({ id: 9, tableIds: [3], restaurant: TWO_RESTAURANTS[1] });
+
+		await renderApp('/admin/reservations', {
 			session: aSession({ role: 'admin', restaurantId: 'null' }),
 			now: NOW,
 			replies: (replies) => {
-				replies.on('GET', '/restaurant/').reply(200, [aRestaurantShortInfo()]);
-				replies.on('GET', ALL_RESTAURANTS_RESERVATIONS).reply(200, [EVENING]);
+				replies.on('GET', '/restaurant/').reply(200, TWO_RESTAURANTS);
+				replies.on('GET', ALL_RESTAURANTS_RESERVATIONS).reply(200, [inKrakow, inGdansk]);
 			},
 		});
 
-		expect(backend.requests('GET', ALL_RESTAURANTS_RESERVATIONS)).toEqual([]);
-		expect(screen.queryByText('Wybierz restaurację z listy u góry, aby zobaczyć rezerwacje.')).toBeInTheDocument();
-		expect(shownIds()).toEqual([]);
+		expect(screen.queryByRole('columnheader', { name: 'Restauracja' })).toBeInTheDocument();
+		expect(
+			screen
+				.getAllByRole('rowheader')
+				.map((id) => [id.textContent?.trim(), id.nextElementSibling?.textContent?.trim()]),
+		).toEqual([
+			['8', 'Kraków, ul. Floriańska'],
+			['9', 'Gdańsk, ul. Długa'],
+		]);
+	});
+
+	it('leaves the restaurant column out for a single restaurant', async () => {
+		await openReservationsPage();
+
+		expect(screen.queryByRole('columnheader', { name: 'Restauracja' })).not.toBeInTheDocument();
 	});
 
 	it("shows the backend's message above the list when a reservation's details cannot be loaded", async () => {

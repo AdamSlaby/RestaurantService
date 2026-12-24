@@ -11,10 +11,10 @@ import { SessionStore } from '../../store/session.store';
 import { DateUtility } from '../../utility/date-utility';
 import { ErrorUtility } from '../../utility/error-utility';
 
-/** What the list request asks for: one restaurant's reservations of one calendar day. */
+/** What the list request asks for: the reservations of one calendar day, of one restaurant or of all with null. */
 interface ReservationsRequest {
 	day: Date;
-	restaurantId: string;
+	restaurantId: string | null;
 }
 
 /** A row of the list: a reservation with its tables written out. */
@@ -34,7 +34,7 @@ interface ReservationsState {
 	removalError: string | null;
 }
 
-/** The worker reservations page: one day's reservations of the chosen restaurant, their filters, details and removal. */
+/** The worker reservations page: one day's reservations of the chosen restaurant or of all, their filters, details and removal. */
 export const ReservationsStore = signalStore(
 	withState<ReservationsState>(() => ({
 		day: DateUtility.utcMidnightOf(DateUtility.localDayOf(new Date())),
@@ -46,13 +46,14 @@ export const ReservationsStore = signalStore(
 		removalError: null,
 	})),
 	withComputed(({ day, reservations, tableId, reservationId, details }, session = inject(SessionStore)) => ({
-		/** What the list request sends; null while no single restaurant is chosen. */
+		/** What the list request sends; null once the session ends. */
 		request: computed((): ReservationsRequest | null => {
 			const restaurant = session.workerRestaurant();
 
-			return restaurant?.id ? { day: day(), restaurantId: restaurant.id } : null;
+			return restaurant ? { day: day(), restaurantId: restaurant.id } : null;
 		}),
-		restaurantChosen: computed(() => session.chosenRestaurant() !== null),
+		/** The rows are of several restaurants, so each says which. */
+		allRestaurants: computed(() => session.chosenRestaurant() === null),
 		/** The reservations of the typed table, or the one with the typed id; all of them when neither is typed. */
 		shown: computed((): ReservationRow[] => {
 			const table = tableId();

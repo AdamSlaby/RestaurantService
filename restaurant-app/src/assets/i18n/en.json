@@ -477,10 +477,10 @@
   },
   "reservations": {
     "page": {
-      "chooseRestaurant": "Choose a restaurant from the list at the top to see its reservations.",
       "filters": "Filters:",
       "table": {
         "id": "Id",
+        "restaurant": "Restaurant",
         "tableNr": "Table number",
         "from": "From",
         "to": "To",
@@ -1383,6 +1383,7 @@
       "guestsRequired": "The number of guests is required",
       "dateRequired": "The date and time of the reservation are required",
       "dateNotFuture": "The date and time of the reservation must be in the future",
+      "notOffered": "A table cannot be booked for this time. Choose one of the available hours",
       "taken": "There is already a reservation at this time",
       "notFound": "This reservation does not exist",
       "notDeletable": "The reservation cannot be deleted."

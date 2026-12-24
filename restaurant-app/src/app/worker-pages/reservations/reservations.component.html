@@ -1,5 +1,5 @@
 @let shownDay = store.day();
-@let restaurantChosen = store.restaurantChosen();
+@let allRestaurants = store.allRestaurants();
 @let shown = store.shown();
 @let detailsError = store.detailsError();
 @let removalError = store.removalError();
@@ -10,124 +10,131 @@
 				{{ 'reservations.page.title' | translate: { day: shownDay | localDate: 'longDate' : 'UTC' } }}
 			</h4>
 
-			@if (!restaurantChosen) {
-				<p class="text-center">{{ 'reservations.page.chooseRestaurant' | translate }}</p>
+			<h5 class="fw-light">{{ 'reservations.page.filters' | translate }}</h5>
+			<div class="mb-3 d-inline-block">
+				<div class="input-group">
+					<input
+						type="text"
+						class="form-control"
+						ngbDatepicker
+						#d="ngbDatepicker"
+						[formField]="day"
+						[placeholder]="'reservations.page.day.placeholder' | translate"
+						[attr.aria-label]="'reservations.page.day.label' | translate"
+					/>
+					<button
+						type="button"
+						appCalendarToggle
+						(click)="d.toggle()"
+						[attr.aria-label]="'reservations.page.day.calendar' | translate"
+					></button>
+				</div>
+			</div>
+			<br />
+			<div class="mb-3 d-inline-block">
+				<div class="input-group">
+					<input
+						type="number"
+						class="form-control"
+						[value]="store.tableId()"
+						(input)="store.filterByTable(numberOf($event))"
+						[placeholder]="'reservations.page.tableNr.placeholder' | translate"
+					/>
+					<span class="input-group-text">
+						<fa-icon [icon]="faSearch" />
+					</span>
+				</div>
+			</div>
+			<br />
+			<div class="mb-3 d-inline-block">
+				<div class="input-group">
+					<input
+						type="number"
+						class="form-control"
+						[value]="store.reservationId()"
+						(input)="store.filterById(numberOf($event))"
+						[placeholder]="'reservations.page.reservationId.placeholder' | translate"
+					/>
+					<span class="input-group-text">
+						<fa-icon [icon]="faSearch" />
+					</span>
+				</div>
+			</div>
+
+			@if (detailsError) {
+				<div class="invalid-feedback d-block text-center mb-2" role="alert">
+					{{ detailsError | translate }}
+				</div>
 			}
 
-			@if (restaurantChosen) {
-				<h5 class="fw-light">{{ 'reservations.page.filters' | translate }}</h5>
-				<div class="mb-3 d-inline-block">
-					<div class="input-group">
-						<input
-							type="text"
-							class="form-control"
-							ngbDatepicker
-							#d="ngbDatepicker"
-							[formField]="day"
-							[placeholder]="'reservations.page.day.placeholder' | translate"
-							[attr.aria-label]="'reservations.page.day.label' | translate"
-						/>
-						<button
-							type="button"
-							appCalendarToggle
-							(click)="d.toggle()"
-							[attr.aria-label]="'reservations.page.day.calendar' | translate"
-						></button>
-					</div>
-				</div>
-				<br />
-				<div class="mb-3 d-inline-block">
-					<div class="input-group">
-						<input
-							type="number"
-							class="form-control"
-							[value]="store.tableId()"
-							(input)="store.filterByTable(numberOf($event))"
-							[placeholder]="'reservations.page.tableNr.placeholder' | translate"
-						/>
-						<span class="input-group-text">
-							<fa-icon [icon]="faSearch" />
-						</span>
-					</div>
-				</div>
-				<br />
-				<div class="mb-3 d-inline-block">
-					<div class="input-group">
-						<input
-							type="number"
-							class="form-control"
-							[value]="store.reservationId()"
-							(input)="store.filterById(numberOf($event))"
-							[placeholder]="'reservations.page.reservationId.placeholder' | translate"
-						/>
-						<span class="input-group-text">
-							<fa-icon [icon]="faSearch" />
-						</span>
-					</div>
-				</div>
-
-				@if (detailsError) {
-					<div class="invalid-feedback d-block text-center mb-2" role="alert">
-						{{ detailsError | translate }}
-					</div>
-				}
-
-				<div>
-					<table class="table table-striped table-hover text-center overflow-auto">
-						<thead>
+			<div>
+				<table class="table table-striped table-hover text-center overflow-auto">
+					<thead>
+						<tr>
+							<th scope="col">{{ 'reservations.page.table.id' | translate }}</th>
+							@if (allRestaurants) {
+								<th scope="col">{{ 'reservations.page.table.restaurant' | translate }}</th>
+							}
+							<th scope="col">{{ 'reservations.page.table.tableNr' | translate }}</th>
+							<th scope="col">{{ 'reservations.page.table.from' | translate }}</th>
+							<th scope="col">{{ 'reservations.page.table.to' | translate }}</th>
+							<th scope="col">{{ 'reservations.page.table.options' | translate }}</th>
+						</tr>
+					</thead>
+					<tbody>
+						@for (reservation of shown; track reservation.id) {
 							<tr>
-								<th scope="col">{{ 'reservations.page.table.id' | translate }}</th>
-								<th scope="col">{{ 'reservations.page.table.tableNr' | translate }}</th>
-								<th scope="col">{{ 'reservations.page.table.from' | translate }}</th>
-								<th scope="col">{{ 'reservations.page.table.to' | translate }}</th>
-								<th scope="col">{{ 'reservations.page.table.options' | translate }}</th>
-							</tr>
-						</thead>
-						<tbody>
-							@for (reservation of shown; track reservation.id) {
-								<tr>
-									<th scope="row">{{ reservation.id }}</th>
-									<td>{{ reservation.tables }}</td>
+								<th scope="row">{{ reservation.id }}</th>
+								@if (allRestaurants) {
 									<td>
-										{{ reservation.fromHour | localDate: 'time' }}
+										{{
+											'workerNav.page.restaurantOption'
+												| translate
+													: {
+															city: reservation.restaurant.city,
+															street: reservation.restaurant.street,
+													  }
+										}}
 									</td>
-									<td>
-										{{ reservation.toHour | localDate: 'time' }}
-									</td>
-									<td>
+								}
+								<td>{{ reservation.tables }}</td>
+								<td>
+									{{ reservation.fromHour | localDate: 'time' }}
+								</td>
+								<td>
+									{{ reservation.toHour | localDate: 'time' }}
+								</td>
+								<td>
+									<button
+										type="button"
+										class="icon-button icon-button-row text-info me-2"
+										[ngbTooltip]="'reservations.page.showDetails' | translate"
+										[attr.aria-label]="
+											'reservations.page.showDetailsLabel' | translate: { id: reservation.id }
+										"
+										(click)="viewReservation(reservation.id, reservationViewModal)"
+									>
+										<fa-icon [icon]="faEye" />
+									</button>
+									@if (reservation.fromHour > now) {
 										<button
 											type="button"
-											class="icon-button icon-button-row text-info me-2"
-											[ngbTooltip]="'reservations.page.showDetails' | translate"
+											class="icon-button icon-button-row text-danger"
+											[ngbTooltip]="'reservations.page.remove' | translate"
 											[attr.aria-label]="
-												'reservations.page.showDetailsLabel' | translate: { id: reservation.id }
+												'reservations.page.removeLabel' | translate: { id: reservation.id }
 											"
-											(click)="viewReservation(reservation.id, reservationViewModal)"
+											(click)="openRemoveReservationModal(reservation.id, removeReservationModal)"
 										>
-											<fa-icon [icon]="faEye" />
+											<fa-icon [icon]="faXmark" />
 										</button>
-										@if (reservation.fromHour > now) {
-											<button
-												type="button"
-												class="icon-button icon-button-row text-danger"
-												[ngbTooltip]="'reservations.page.remove' | translate"
-												[attr.aria-label]="
-													'reservations.page.removeLabel' | translate: { id: reservation.id }
-												"
-												(click)="
-													openRemoveReservationModal(reservation.id, removeReservationModal)
-												"
-											>
-												<fa-icon [icon]="faXmark" />
-											</button>
-										}
-									</td>
-								</tr>
-							}
-						</tbody>
-					</table>
-				</div>
-			}
+									}
+								</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
 		</div>
 	</div>
 </div>

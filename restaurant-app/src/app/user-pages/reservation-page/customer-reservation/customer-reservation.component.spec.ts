@@ -216,7 +216,7 @@ describe('Reservation customer step', () => {
 		const user = userEvent.setup();
 		const backend = await openCustomerStep(user);
 
-		backend.on('POST', RESERVE).reply(400, { email: 'errors.reservation.taken' });
+		backend.on('POST', RESERVE).reply(400, { fromHour: 'errors.reservation.taken' });
 
 		await reserve(user, backend, VALID);
 

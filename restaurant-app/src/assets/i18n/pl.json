@@ -477,10 +477,10 @@
   },
   "reservations": {
     "page": {
-      "chooseRestaurant": "Wybierz restaurację z listy u góry, aby zobaczyć rezerwacje.",
       "filters": "Filtry:",
       "table": {
         "id": "Id",
+        "restaurant": "Restauracja",
         "tableNr": "Numer stolika",
         "from": "Od godziny",
         "to": "Do godziny",
@@ -1383,6 +1383,7 @@
       "guestsRequired": "Liczba osób w rezerwacji nie może być pusta",
       "dateRequired": "Data i godzina rezerwacji nie może być pusta",
       "dateNotFuture": "Data i godzina rezerwacji muszą być z przyszłości",
+      "notOffered": "W podanym terminie nie można zarezerwować stolika. Wybierz jedną z dostępnych godzin",
       "taken": "W podanym terminie rezerwacja już istnieje",
       "notFound": "Rezerwacja o podanym identyfikatorze nie istnieje",
       "notDeletable": "Rezerwacja nie może zostać usunięta."

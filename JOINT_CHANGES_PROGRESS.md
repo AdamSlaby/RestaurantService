@@ -54,6 +54,7 @@ Before every commit: `./mvnw -B clean verify` (run with `-T 4`, modules in paral
 | 2026-12-24 | fix: accept cities of several words in the address forms | Frontend green (67 spec files) |
 | 2026-12-24 | feat(restaurant)!: offer reservation slots within the opening hours | Decided: opening hours up to midnight or past it count, but only slots starting on the chosen day are offered; the same opening and closing hour means closed. Found and fixed: a reservation blocked the same table in other restaurants; a taken slot was reported under `email`; a booking without tables was accepted. Left: two bookings sent at the same moment can still both get the slot |
 | 2026-12-24 | feat(restaurant): tell the restaurant of each listed reservation | The day's bounds are half-open, so a reservation at midnight is listed. Backend 1087 tests. Left: managers and waiters can read orders, reservations and invoices of any restaurant, only statistics are limited to their own |
+| 2026-12-24 | feat(reservations): list the reservations of all restaurants | Reservation rows done (all restaurants, slots). Decided: the view is wanted, because the other worker lists already offer all restaurants. The spec that expected the request to choose a restaurant now expects the list. Checked in New York and Auckland too. Look: one more column, only for all restaurants |
 
 ## Needs the owner
 
