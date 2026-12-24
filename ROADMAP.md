@@ -6,7 +6,11 @@ Joint changes come first: each needs a backend part and a frontend part, release
 
 ## 1. Joint changes (backend and frontend)
 
-Done on the branch `roadmap/joint-changes`; what each change needs in a smoke test is in section 6.
+The first set is done on the branch `roadmap/joint-changes`; what each change needs in a smoke test is in section 6. Still to do:
+
+| Change | Why and how |
+|---|---|
+| Chart titles and axis labels in the frontend | The backend sends each chart's `name`, `Xlabel` and `Ylabel` as translation keys, but they are fixed per chart and the frontend already knows the chart: it sends `chartName`, and the dashboard always shows orders per hour. Titles are also defined twice (`shared.chartName` and `statistics.chart.title`). Backend: both chart endpoints answer only the data points (`series`). Frontend: one typed record from `ChartName` to the title and axis keys, used by the statistics page and the dashboard; one set of title keys stays. The labels must follow the loaded chart, not the chosen one, because the old chart stays on screen until the new answer arrives. Update the frontend README's language section, which describes the backend's chart keys |
 
 ## 2. Frontend only
 
