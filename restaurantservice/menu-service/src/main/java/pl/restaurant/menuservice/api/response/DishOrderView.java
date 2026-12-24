@@ -13,7 +13,7 @@ public class DishOrderView {
     private Integer id;
     private String imageUrl;
     private String name;
-    private String type;
+    private Integer typeId;
     private String ingredients;
     private Integer amount;
     private BigDecimal price;

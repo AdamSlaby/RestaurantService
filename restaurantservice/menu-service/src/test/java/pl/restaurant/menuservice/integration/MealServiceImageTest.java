@@ -183,7 +183,7 @@ public class MealServiceImageTest extends PostgresTest {
     }
 
     private TypeEntity type() {
-        return typeRepo.findByName("Dania główne").orElseThrow();
+        return typeRepo.findByNamePl("Dania główne").orElseThrow();
     }
 
     private Path stored(String key) {

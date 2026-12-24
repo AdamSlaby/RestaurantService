@@ -129,7 +129,7 @@ public class IncorrectDataAdvice {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> typeAlreadyExistsHandler(TypeAlreadyExistsException ex) {
         Map<String, String> errors = new HashMap<>();
-        errors.put("type", ex.getMessage());
+        errors.put(ex.getFieldName(), ex.getMessage());
         return errors;
     }
 

@@ -12,6 +12,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
+import pl.restaurant.dictionary.Language;
+
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Set;
@@ -23,7 +25,7 @@ import java.util.Set;
 @AllArgsConstructor
 @NoArgsConstructor
 @Table(name = "Type")
-public class TypeEntity implements Serializable, Comparable<TypeEntity> {
+public class TypeEntity implements Serializable {
     @Serial
     private static final long serialVersionUID = 2105178182015726031L;
 
@@ -32,17 +34,20 @@ public class TypeEntity implements Serializable, Comparable<TypeEntity> {
     private Integer typeId;
 
     @Column(length = 16, nullable = false)
-    private String name;
+    private String namePl;
+
+    @Column(length = 16, nullable = false)
+    private String nameEn;
 
     @OneToMany(mappedBy = "type", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private Set<MealEntity> meals;
 
-    public TypeEntity(String name) {
-        this.name = name;
+    public TypeEntity(String namePl, String nameEn) {
+        this.namePl = namePl;
+        this.nameEn = nameEn;
     }
 
-    @Override
-    public int compareTo(TypeEntity type) {
-        return String.CASE_INSENSITIVE_ORDER.compare(type.getName(), this.getName());
+    public String getName(Language language) {
+        return language == Language.EN ? nameEn : namePl;
     }
 }

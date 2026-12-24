@@ -359,7 +359,7 @@ public class MealControllerTest extends PostgresTest {
     }
 
     private TypeEntity getTypeEntity(String typeName) {
-        return typeRepo.findByName(typeName).orElseThrow();
+        return typeRepo.findByNamePl(typeName).orElseThrow();
     }
 
     @SuppressWarnings("unchecked")

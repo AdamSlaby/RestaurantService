@@ -238,7 +238,7 @@ public class MenuServiceTest extends PostgresTest {
     }
 
     private TypeEntity getTypeEntity(String typeName) {
-        return typeRepo.findByName(typeName).orElseThrow();
+        return typeRepo.findByNamePl(typeName).orElseThrow();
     }
 
     private EasyRandomParameters getParameters() {

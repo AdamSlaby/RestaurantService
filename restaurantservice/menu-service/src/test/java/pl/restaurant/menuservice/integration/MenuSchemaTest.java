@@ -54,7 +54,7 @@ class MenuSchemaTest extends PostgresTest {
                 "menu_meal", "type", "unit");
         assertThat(jdbcTemplate.queryForList(
                 "select version from menu.flyway_schema_history where success and version is not null order by installed_rank",
-                String.class)).containsExactly("1", "2", "3", "4");
+                String.class)).containsExactly("1", "2", "3", "4", "5");
     }
 
     @Test
@@ -78,11 +78,11 @@ class MenuSchemaTest extends PostgresTest {
     void theSeedHoldsTheUnitsAndMealTypesAndNewOnesGetTheNextId() {
         assertThat(jdbcTemplate.queryForList("select unit_id || ' ' || code from menu.unit order by unit_id",
                 String.class)).containsExactly("1 KG", "2 DAG", "3 G", "4 L", "5 ML");
-        assertThat(jdbcTemplate.queryForList("select type_id || ' ' || name from menu.type order by type_id",
-                String.class)).containsExactly("1 Zupy", "2 Dania główne", "3 Ryby", "4 Sałatki", "5 Desery",
-                "6 Napoje");
+        assertThat(jdbcTemplate.queryForList("select type_id || ' ' || name_pl || ' / ' || name_en from menu.type order by type_id",
+                String.class)).containsExactly("1 Zupy / Soups", "2 Dania główne / Main courses", "3 Ryby / Fish",
+                "4 Sałatki / Salads", "5 Desery / Desserts", "6 Napoje / Beverages");
         UnitEntity unit = unitRepo.save(UnitEntity.builder().code("PIECE").build());
-        TypeEntity type = typeRepo.save(TypeEntity.builder().name("Przystawki").build());
+        TypeEntity type = typeRepo.save(new TypeEntity("Przystawki", "Starters"));
 
         assertThat(unit.getUnitId()).isEqualTo(6);
         assertThat(type.getTypeId()).isEqualTo(7);

@@ -12,11 +12,11 @@ import java.util.List;
 @UtilityClass
 public class MenuMapper {
     public MenuView mapDataToView(MenuEntity menu) {
-        HashMap<String, List<MealShortView>> mealMap = new HashMap<>();
+        HashMap<Integer, List<MealShortView>> mealMap = new HashMap<>();
         menu.getMeals()
                 .forEach(el -> {
-                    mealMap.computeIfAbsent(el.getType().getName(), k -> new ArrayList<>());
-                    mealMap.get(el.getType().getName()).add(new MealShortView(el.getMealId(), el.getName()));
+                    mealMap.computeIfAbsent(el.getType().getTypeId(), k -> new ArrayList<>());
+                    mealMap.get(el.getType().getTypeId()).add(new MealShortView(el.getMealId(), el.getName()));
                 });
         return MenuView.builder()
                 .id(menu.getMenuId())

@@ -1,17 +1,16 @@
 package pl.restaurant.menuservice.api.controller;
 
 import lombok.AllArgsConstructor;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import pl.restaurant.menuservice.api.request.TypeNames;
 import pl.restaurant.menuservice.api.response.Type;
 import pl.restaurant.menuservice.business.service.TypeService;
 
-import jakarta.validation.constraints.Size;
+import jakarta.validation.Valid;
 import java.util.List;
 
 @RestController
 @RequestMapping("/type")
-@Validated
 @AllArgsConstructor
 public class TypeController {
     private TypeService typeService;
@@ -22,14 +21,12 @@ public class TypeController {
     }
 
     @PostMapping("/")
-    public Type addType(@RequestBody @Size(max = 15, message = "errors.dishType.nameTooLong")
-                            String type) {
-        return typeService.addType(type);
+    public Type addType(@RequestBody @Valid TypeNames names) {
+        return typeService.addType(names);
     }
 
     @PutMapping("/{id}")
-    public void updateType(@RequestBody @Size(max = 15, message = "errors.dishType.nameTooLong")
-                           String type, @PathVariable("id") Integer typeId) {
-        typeService.updateType(typeId, type);
+    public Type updateType(@RequestBody @Valid TypeNames names, @PathVariable("id") Integer typeId) {
+        return typeService.updateType(typeId, names);
     }
 }

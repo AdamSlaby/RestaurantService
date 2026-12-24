@@ -10,6 +10,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.multipart.MultipartFile;
+import pl.restaurant.dictionary.Language;
+import pl.restaurant.dictionary.RequestLanguage;
 import pl.restaurant.menuservice.api.mapper.MealIngredientMapper;
 import pl.restaurant.menuservice.api.mapper.MealMapper;
 import pl.restaurant.menuservice.api.request.*;
@@ -60,6 +62,7 @@ public class MealServiceImpl implements MealService {
     private UnitService unitService;
     private SupplyServiceClient supplyClient;
     private TypeRepo typeRepo;
+    private RequestLanguage requestLanguage;
     private MenuService menuService;
     private OrderServiceClient orderClient;
     private ImageStore imageStore;
@@ -68,7 +71,7 @@ public class MealServiceImpl implements MealService {
     public MealServiceImpl(MealRepo mealRepo, MealIngredientRepo mealIngredientRepo,
                            IngredientService ingredientService, UnitService unitService,
                            SupplyServiceClient supplyClient,
-                           TypeRepo typeRepo,
+                           TypeRepo typeRepo, RequestLanguage requestLanguage,
                            MenuService menuService, OrderServiceClient orderClient,
                            ImageStore imageStore, FileStoragePolicy fileStoragePolicy) {
         this.mealRepo = mealRepo;
@@ -77,6 +80,7 @@ public class MealServiceImpl implements MealService {
         this.unitService = unitService;
         this.supplyClient = supplyClient;
         this.typeRepo = typeRepo;
+        this.requestLanguage = requestLanguage;
         this.menuService = menuService;
         this.orderClient = orderClient;
         this.imageStore = imageStore;
@@ -100,7 +104,8 @@ public class MealServiceImpl implements MealService {
     @Override
     public MealListView getMeals(MealFilters filters) {
         Pageable pageable = mapSortEventToPageable(filters);
-        Page<MealShortInfo> page = mealRepo.getMeals(filters.getMealName(), filters.getTypeId(), pageable);
+        Page<MealShortInfo> page = mealRepo.getMeals(filters.getMealName(), filters.getTypeId(),
+                requestLanguage.current().name(), pageable);
         return new MealListView(page.getTotalElements(), page.getContent());
     }
 
@@ -242,7 +247,7 @@ public class MealServiceImpl implements MealService {
                 String column = filters.getSortEvent().getColumn();
                 MealEntity.class.getDeclaredField(column);
                 if (column.equals("type"))
-                    column = column + ".name";
+                    column = requestLanguage.current() == Language.EN ? "type.nameEn" : "type.namePl";
                 if (filters.getSortEvent().getDirection().equals(SortDirection.ASC))
                     return PageRequest.of(filters.getPageNr(), AMOUNT, Sort.by(Sort.Direction.ASC, column));
                 else if (filters.getSortEvent().getDirection().equals(SortDirection.DESC)) {

@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 public class Dish {
     private Integer id;
     private String name;
-    private String type;
+    private Integer typeId;
     private String ingredients;
     private BigDecimal price;
     private boolean isBest;

@@ -14,5 +14,5 @@ import java.util.Map;
 public class MenuView {
     private Integer id;
     private Season season;
-    private Map<String, List<MealShortView>> mealMap;
+    private Map<Integer, List<MealShortView>> mealMap;
 }

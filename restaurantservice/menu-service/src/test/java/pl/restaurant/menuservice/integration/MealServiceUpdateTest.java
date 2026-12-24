@@ -75,7 +75,7 @@ public class MealServiceUpdateTest extends PostgresTest {
     @Test
     public void updateMealThatFailsKeepsTheMealsIngredients() {
         //given
-        TypeEntity type = typeRepo.findByName("Dania główne").orElseThrow();
+        TypeEntity type = typeRepo.findByNamePl("Dania główne").orElseThrow();
         UnitEntity unit = unitRepo.findByCode("G").orElseThrow();
         IngredientEntity eggs = ingredientRepo.save(new IngredientEntity("Jajka"));
         MealEntity meal = savedMealWithIngredient(type, eggs, unit, BigDecimal.valueOf(40));
@@ -93,7 +93,7 @@ public class MealServiceUpdateTest extends PostgresTest {
     @Test
     public void updateMealCanKeepAnIngredientWithANewQuantity() {
         //given
-        TypeEntity type = typeRepo.findByName("Dania główne").orElseThrow();
+        TypeEntity type = typeRepo.findByNamePl("Dania główne").orElseThrow();
         UnitEntity unit = unitRepo.findByCode("G").orElseThrow();
         IngredientEntity eggs = ingredientRepo.save(new IngredientEntity("Jajka"));
         MealEntity meal = savedMealWithIngredient(type, eggs, unit, BigDecimal.valueOf(40));
@@ -107,7 +107,7 @@ public class MealServiceUpdateTest extends PostgresTest {
     @Test
     public void updateMealReplacesTheIngredients() {
         //given
-        TypeEntity type = typeRepo.findByName("Dania główne").orElseThrow();
+        TypeEntity type = typeRepo.findByNamePl("Dania główne").orElseThrow();
         UnitEntity unit = unitRepo.findByCode("G").orElseThrow();
         IngredientEntity eggs = ingredientRepo.save(new IngredientEntity("Jajka"));
         IngredientEntity milk = ingredientRepo.save(new IngredientEntity("Mleko"));
