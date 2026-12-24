@@ -11,6 +11,7 @@ import pl.restaurant.supplyservice.api.request.Address;
 import pl.restaurant.supplyservice.api.request.Good;
 import pl.restaurant.supplyservice.api.request.Invoice;
 import pl.restaurant.supplyservice.api.request.TaxType;
+import pl.restaurant.supplyservice.api.response.GoodView;
 import pl.restaurant.supplyservice.business.exception.UnitNotFoundException;
 import pl.restaurant.supplyservice.business.service.InvoiceService;
 import pl.restaurant.supplyservice.business.service.MenuServiceClient;
@@ -30,6 +31,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
@@ -132,6 +134,18 @@ class InvoiceStockTest extends PostgresTest {
         assertThat(kilograms(1L, FLOUR)).isEqualByComparingTo("12");
         assertThat(goodRepo.findAll()).singleElement()
                 .satisfies(good -> assertThat(good.getQuantity()).isEqualByComparingTo("2"));
+    }
+
+    @Test
+    void goodsWithAnotherVatThanTheirRateGivesAreKeptAndReported() {
+        Good otherTax = good(SUGAR, "3", "kg");
+        otherTax.setTaxPrice(new BigDecimal("0.80"));
+        Invoice edited = invoice(1L, good(FLOUR, "2", "kg"), otherTax);
+
+        assertThat(invoiceService.updateInvoice("FV/1", edited, "").goodsWithDifferentTax()).containsExactly(1);
+        assertThat(invoiceService.getInvoice("FV/1").getGoods())
+                .extracting(GoodView::getTaxPrice, GoodView::isTaxDifferent)
+                .containsExactly(tuple(new BigDecimal("0.50"), false), tuple(new BigDecimal("0.80"), true));
     }
 
     private void edit(Invoice invoice) {

@@ -32,5 +32,7 @@ eureka:
       defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
 
 app:
+  invoice:
+    tax-tolerance: 0.02
   keycloak:
     client-id: supply-service

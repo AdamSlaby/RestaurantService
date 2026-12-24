@@ -9,7 +9,7 @@ import pl.restaurant.supplyservice.data.entity.UnitEntity;
 
 @UtilityClass
 public class GoodMapper {
-    public static GoodView mapDataToView(GoodEntity good) {
+    public static GoodView mapDataToView(GoodEntity good, boolean taxDifferent) {
         return GoodView.builder()
                 .id(good.getGoodId())
                 .ingredientId(good.getIngredientId())
@@ -20,6 +20,7 @@ public class GoodMapper {
                 .netPrice(good.getNetPrice())
                 .taxType(good.getTaxType())
                 .taxPrice(good.getTaxPrice())
+                .taxDifferent(taxDifferent)
                 .build();
     }
 

@@ -20,4 +20,5 @@ public class GoodView {
     private BigDecimal netPrice;
     private TaxType taxType;
     private BigDecimal taxPrice;
+    private boolean taxDifferent;
 }

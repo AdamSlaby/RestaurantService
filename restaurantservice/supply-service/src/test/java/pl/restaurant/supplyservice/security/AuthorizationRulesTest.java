@@ -59,6 +59,7 @@ class AuthorizationRulesTest extends PostgresTest implements AuthorizationRulesC
     public Stream<Arguments> securedEndpoints() {
         return Stream.of(
                 secured(HttpMethod.GET, "/invoice/?nr=1", "admin", "manager"),
+                secured(HttpMethod.GET, "/invoice/tax-types", "admin", "manager"),
                 secured(HttpMethod.POST, "/invoice/list", "admin", "manager"),
                 secured(HttpMethod.POST, "/invoice/", "admin", "manager"),
                 secured(HttpMethod.PUT, "/invoice/?nr=1", "admin", "manager"),
