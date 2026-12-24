@@ -252,7 +252,7 @@ public class InvoiceControllerTest extends PostgresTest {
         Good good = generator.nextObject(Good.class);
         good.setIngredientId(1);
         good.setQuantity(BigDecimal.valueOf(50));
-        good.setUnitId(getUnit("dag").getUnitId());
+        good.setUnitId(getUnit("DAG").getUnitId());
         good.setUnitNetPrice(BigDecimal.valueOf(2));
         good.setDiscount(BigDecimal.valueOf(0));
         good.setNetPrice(BigDecimal.valueOf(1));
@@ -265,12 +265,12 @@ public class InvoiceControllerTest extends PostgresTest {
         return SupplyEntity.builder()
                 .restaurantIngredientId(new RestaurantIngredientId(restaurantId, ingredientId))
                 .quantity(BigDecimal.valueOf(1))
-                .unit(getUnit("kg"))
+                .unit(getUnit("KG"))
                 .build();
     }
 
     private UnitEntity getUnit(String name) {
-        return unitRepo.findByName(name).orElseThrow();
+        return unitRepo.findByCode(name).orElseThrow();
     }
 
     private EasyRandomParameters getParameters() {

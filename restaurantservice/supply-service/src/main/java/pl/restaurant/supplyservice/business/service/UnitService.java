@@ -10,7 +10,7 @@ public interface UnitService {
 
     UnitEntity getUnit(Integer unitId, String fieldName);
 
-    UnitEntity getUnit(String unit);
+    UnitEntity getUnit(String code);
 
     List<Unit> getAllUnits();
 }

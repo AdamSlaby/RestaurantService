@@ -69,7 +69,7 @@ class InvoiceStockTest extends PostgresTest {
         stock(1L, FLOUR, "10");
         stock(1L, SUGAR, "10");
         stock(2L, FLOUR, "10");
-        invoiceService.addInvoice(invoice(1L, good(FLOUR, "2", "kg")), "");
+        invoiceService.addInvoice(invoice(1L, good(FLOUR, "2", "KG")), "");
     }
 
     @AfterEach
@@ -81,16 +81,16 @@ class InvoiceStockTest extends PostgresTest {
 
     @Test
     void aCorrectedQuantityMovesTheStockByTheDifference() {
-        edit(invoice(1L, good(FLOUR, "5", "kg")));
+        edit(invoice(1L, good(FLOUR, "5", "KG")));
         assertThat(kilograms(1L, FLOUR)).isEqualByComparingTo("15");
 
-        edit(invoice(1L, good(FLOUR, "50", "dag")));
+        edit(invoice(1L, good(FLOUR, "50", "DAG")));
         assertThat(kilograms(1L, FLOUR)).isEqualByComparingTo("10.5");
     }
 
     @Test
     void anEditThatLeavesTheGoodsLeavesTheStock() {
-        Invoice edited = invoice(1L, good(FLOUR, "2.00", "kg"));
+        Invoice edited = invoice(1L, good(FLOUR, "2.00", "KG"));
         edited.setSellerName("Nowy sprzedawca");
 
         edit(edited);
@@ -100,7 +100,7 @@ class InvoiceStockTest extends PostgresTest {
 
     @Test
     void addedAndRemovedGoodsAreAddedToAndTakenFromTheStock() {
-        edit(invoice(1L, good(SUGAR, "3", "kg")));
+        edit(invoice(1L, good(SUGAR, "3", "KG")));
 
         assertThat(kilograms(1L, FLOUR)).isEqualByComparingTo("10");
         assertThat(kilograms(1L, SUGAR)).isEqualByComparingTo("13");
@@ -108,7 +108,7 @@ class InvoiceStockTest extends PostgresTest {
 
     @Test
     void anInvoiceMovedToAnotherRestaurantMovesItsGoods() {
-        edit(invoice(2L, good(FLOUR, "2", "kg")));
+        edit(invoice(2L, good(FLOUR, "2", "KG")));
 
         assertThat(kilograms(1L, FLOUR)).isEqualByComparingTo("10");
         assertThat(kilograms(2L, FLOUR)).isEqualByComparingTo("12");
@@ -118,17 +118,17 @@ class InvoiceStockTest extends PostgresTest {
     void goodsAlreadyUsedUpLeaveAnEmptyStockNotANegativeOne() {
         stock(1L, FLOUR, "1");
 
-        edit(invoice(1L, good(SUGAR, "3", "kg")));
+        edit(invoice(1L, good(SUGAR, "3", "KG")));
 
         assertThat(kilograms(1L, FLOUR)).isZero();
     }
 
     @Test
     void aRefusedEditChangesNeitherTheInvoiceNorTheStock() {
-        Good unknownUnit = good(SUGAR, "3", "kg");
+        Good unknownUnit = good(SUGAR, "3", "KG");
         unknownUnit.setUnitId(999);
 
-        assertThatThrownBy(() -> edit(invoice(1L, good(FLOUR, "5", "kg"), unknownUnit)))
+        assertThatThrownBy(() -> edit(invoice(1L, good(FLOUR, "5", "KG"), unknownUnit)))
                 .isInstanceOf(UnitNotFoundException.class);
 
         assertThat(kilograms(1L, FLOUR)).isEqualByComparingTo("12");
@@ -138,9 +138,9 @@ class InvoiceStockTest extends PostgresTest {
 
     @Test
     void goodsWithAnotherVatThanTheirRateGivesAreKeptAndReported() {
-        Good otherTax = good(SUGAR, "3", "kg");
+        Good otherTax = good(SUGAR, "3", "KG");
         otherTax.setTaxPrice(new BigDecimal("0.80"));
-        Invoice edited = invoice(1L, good(FLOUR, "2", "kg"), otherTax);
+        Invoice edited = invoice(1L, good(FLOUR, "2", "KG"), otherTax);
 
         assertThat(invoiceService.updateInvoice("FV/1", edited, "").goodsWithDifferentTax()).containsExactly(1);
         assertThat(invoiceService.getInvoice("FV/1").getGoods())
@@ -155,17 +155,17 @@ class InvoiceStockTest extends PostgresTest {
     private void stock(Long restaurantId, int ingredientId, String kilograms) {
         supplyRepo.save(SupplyEntity.builder()
                 .restaurantIngredientId(new RestaurantIngredientId(restaurantId, ingredientId))
-                .quantity(new BigDecimal(kilograms)).unit(unit("kg")).build());
+                .quantity(new BigDecimal(kilograms)).unit(unit("KG")).build());
     }
 
     private BigDecimal kilograms(Long restaurantId, int ingredientId) {
         SupplyEntity supply = supplyRepo.findById(new RestaurantIngredientId(restaurantId, ingredientId)).orElseThrow();
-        assertThat(supply.getUnit().getUnitId()).isEqualTo(unit("kg").getUnitId());
+        assertThat(supply.getUnit().getUnitId()).isEqualTo(unit("KG").getUnitId());
         return supply.getQuantity();
     }
 
     private UnitEntity unit(String name) {
-        return unitRepo.findByName(name).orElseThrow();
+        return unitRepo.findByCode(name).orElseThrow();
     }
 
     private Good good(int ingredientId, String quantity, String unit) {

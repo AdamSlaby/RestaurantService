@@ -44,20 +44,20 @@ class SupplySchemaTest extends PostgresTest {
     void theMigrationsCreateTheSupplySchemaThatTheEntitiesExpect() {
         assertThat(jdbcTemplate.queryForList(
                 "select table_name from information_schema.tables where table_schema = 'supply' order by table_name",
-                String.class)).containsExactly("address", "flyway_schema_history", "good", "invoice", "supply", "unit");
+                String.class)).containsExactly("address", "dictionary", "flyway_schema_history", "good", "invoice", "supply", "unit");
         assertThat(jdbcTemplate.queryForList(
                 "select version from supply.flyway_schema_history where success and version is not null order by installed_rank",
-                String.class)).containsExactly("1", "2");
+                String.class)).containsExactly("1", "2", "3");
     }
 
     @Test
     void theSeedHoldsTheUnitsTheConvertersKnowAndNewOnesGetTheNextId() {
-        assertThat(jdbcTemplate.queryForList("select unit_id || ' ' || name from supply.unit order by unit_id",
-                String.class)).containsExactly("1 kg", "2 dag", "3 g", "4 l", "5 ml");
+        assertThat(jdbcTemplate.queryForList("select unit_id || ' ' || code from supply.unit order by unit_id",
+                String.class)).containsExactly("1 KG", "2 DAG", "3 G", "4 L", "5 ML");
         for (UnitEntity seeded : unitRepo.findAll()) {
             assertThat(new CalculateUnitCreator().create(seeded, seeded)).isNotNull();
         }
-        UnitEntity unit = unitRepo.save(UnitEntity.builder().name("szt").build());
+        UnitEntity unit = unitRepo.save(UnitEntity.builder().code("PIECE").build());
 
         assertThat(unit.getUnitId()).isEqualTo(6);
         unitRepo.delete(unit);

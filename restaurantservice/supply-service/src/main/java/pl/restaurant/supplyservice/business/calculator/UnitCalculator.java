@@ -42,16 +42,16 @@ public abstract class UnitCalculator {
     }
 
     BigDecimal addUnits(SupplyEntity supply, BigDecimal quantity, UnitEntity unit) {
-        return supply.getQuantity().multiply(converter.get(supply.getUnit().getName()))
-                .add(quantity.multiply(converter.get(unit.getName())));
+        return supply.getQuantity().multiply(converter.get(supply.getUnit().getCode()))
+                .add(quantity.multiply(converter.get(unit.getCode())));
     }
 
     BigDecimal subtractUnits(SupplyEntity supply, BigDecimal quantity, UnitEntity unit) {
-        return supply.getQuantity().multiply(converter.get(supply.getUnit().getName()))
-                .subtract(quantity.multiply(converter.get(unit.getName())));
+        return supply.getQuantity().multiply(converter.get(supply.getUnit().getCode()))
+                .subtract(quantity.multiply(converter.get(unit.getCode())));
     }
 
     public boolean isUnit(UnitEntity unit) {
-        return converter.containsKey(unit.getName());
+        return converter.containsKey(unit.getCode());
     }
 }
