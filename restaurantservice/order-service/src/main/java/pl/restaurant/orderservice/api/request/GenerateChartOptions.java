@@ -17,7 +17,7 @@ import jakarta.validation.constraints.NotEmpty;
 public class GenerateChartOptions {
     private PeriodType periodType;
 
-    @NotEmpty(message = "Okres nie może być pusty")
+    @NotEmpty(message = "errors.statistics.periodRequired")
     private String period;
     private Long placeId;
     private ChartName chartName;

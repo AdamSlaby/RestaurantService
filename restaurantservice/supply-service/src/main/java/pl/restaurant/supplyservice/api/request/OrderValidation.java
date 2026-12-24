@@ -13,14 +13,14 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class OrderValidation {
-    @NotNull(message = "Identyfikator posiłku nie może być pusty")
-    @Min(value = 0, message = "Identyfikator posiłku nie może być liczbą ujemną")
+    @NotNull(message = "errors.dish.required")
+    @Min(value = 0, message = "errors.dish.invalid")
     private Integer dishId;
 
     private String name;
 
-    @NotNull(message = "Ilość posiłków nie może być pusta")
-    @Min(value = 1, message = "Ilość posiłków musi być liczbą dodatnią")
+    @NotNull(message = "errors.dish.amountRequired")
+    @Min(value = 1, message = "errors.dish.amountNotPositive")
     private Integer amount;
 
     private List<@Valid IngredientView> ingredients;

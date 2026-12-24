@@ -13,20 +13,20 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 @NoArgsConstructor
 public class NewSupply {
-    @NotNull(message = "Identyfikator restauracji nie może być pusty")
-    @Min(value = 0, message = "Identyfikator restauracji nie może być liczbą ujemną")
+    @NotNull(message = "errors.restaurant.required")
+    @Min(value = 0, message = "errors.restaurant.invalid")
     private Long restaurantId;
 
-    @NotBlank(message = "Nazwa składnika nie może być pusta")
-    @Size(max = 30, message = "Nazwa składnika jest za długa")
+    @NotBlank(message = "errors.ingredient.nameRequired")
+    @Size(max = 30, message = "errors.ingredient.nameTooLong")
     private String ingredientName;
 
-    @NotNull(message = "Ilość składnika nie może być pusta")
-    @Min(value = 0, message = "Ilość składnika  nie może być liczbą ujemną")
-    @Digits(integer = 6, fraction = 2, message = "Ilość składnika jest nieprawidłowa")
+    @NotNull(message = "errors.ingredient.amountRequired")
+    @Min(value = 0, message = "errors.ingredient.amountNegative")
+    @Digits(integer = 6, fraction = 2, message = "errors.ingredient.amountInvalid")
     private BigDecimal quantity;
 
-    @NotNull(message = "Identyfikator jednostki miary jest nieprawidłowy")
-    @Min(value = 0, message = "Identyfikator jednostki miary nie może być liczbą ujemną")
+    @NotNull(message = "errors.unit.invalid")
+    @Min(value = 0, message = "errors.unit.invalid")
     private Integer unitId;
 }

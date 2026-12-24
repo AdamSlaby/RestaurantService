@@ -22,13 +22,13 @@ public class TypeController {
     }
 
     @PostMapping("/")
-    public Type addType(@RequestBody @Size(max = 15, message = "Nazwa typu posiłku jest za długa")
+    public Type addType(@RequestBody @Size(max = 15, message = "errors.dishType.nameTooLong")
                             String type) {
         return typeService.addType(type);
     }
 
     @PutMapping("/{id}")
-    public void updateType(@RequestBody @Size(max = 15, message = "Nazwa typu posiłku jest za długa")
+    public void updateType(@RequestBody @Size(max = 15, message = "errors.dishType.nameTooLong")
                            String type, @PathVariable("id") Integer typeId) {
         typeService.updateType(typeId, type);
     }

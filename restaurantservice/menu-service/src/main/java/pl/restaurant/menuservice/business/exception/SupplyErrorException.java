@@ -1,7 +1,15 @@
 package pl.restaurant.menuservice.business.exception;
 
+import lombok.Getter;
+
+import java.util.Map;
+
+@Getter
 public class SupplyErrorException extends RuntimeException {
-    public SupplyErrorException(String message) {
-        super(message);
+    private final Map<String, String> errors;
+
+    public SupplyErrorException(Map<String, String> errors) {
+        super(String.join(", ", errors.values()));
+        this.errors = Map.copyOf(errors);
     }
 }

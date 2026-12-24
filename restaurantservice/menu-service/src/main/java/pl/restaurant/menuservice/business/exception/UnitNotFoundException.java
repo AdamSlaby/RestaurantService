@@ -4,7 +4,7 @@ public class UnitNotFoundException extends RuntimeException {
     private final int index;
 
     public UnitNotFoundException(int index) {
-        super("Jednostka o podanym identyfikatorze nie istnieje");
+        super("errors.unit.notFound");
         this.index = index;
     }
 

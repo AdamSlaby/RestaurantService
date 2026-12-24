@@ -15,38 +15,38 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 @NoArgsConstructor
 public class Good {
-    @NotNull(message = "Identyfikator składnika nie może być pusty")
-    @Min(value = 0, message = "Identyfikator składnika nie może być liczbą ujemną")
+    @NotNull(message = "errors.ingredient.required")
+    @Min(value = 0, message = "errors.ingredient.invalid")
     private Integer ingredientId;
 
-    @NotNull(message = "Ilość składnika nie może być pusta")
-    @Min(value = 0, message = "Ilość składnika nie może być liczbą ujemną")
-    @Digits(integer = 5, fraction = 2, message = "Ilość składnika jest nieprawidłowa")
+    @NotNull(message = "errors.ingredient.amountRequired")
+    @Min(value = 0, message = "errors.ingredient.amountNegative")
+    @Digits(integer = 5, fraction = 2, message = "errors.ingredient.amountInvalid")
     private BigDecimal quantity;
 
-    @NotNull(message = "Identyfikator jednostki miary jest nieprawidłowy")
-    @Min(value = 0, message = "Identyfikator jednostki miary nie może być liczbą ujemną")
+    @NotNull(message = "errors.unit.invalid")
+    @Min(value = 0, message = "errors.unit.invalid")
     private Integer unitId;
 
-    @NotNull(message = "Cena jednostkowa towaru netto nie może być pusta")
-    @Min(value = 0, message = "Cena jednostkowa towaru netto nie może być liczbą ujemną")
-    @Digits(integer = 3, fraction = 2, message = "Cena jednostkowa towaru netto jest nieprawidłowa")
+    @NotNull(message = "errors.goods.unitNetPriceRequired")
+    @Min(value = 0, message = "errors.goods.unitNetPriceNegative")
+    @Digits(integer = 3, fraction = 2, message = "errors.goods.unitNetPriceInvalid")
     private BigDecimal unitNetPrice;
 
-    @NotNull(message = "Wartość zniżki nie może być pusta")
-    @Min(value = 0, message = "Wartość zniżki nie może być liczbą ujemną")
-    @Digits(integer = 4, fraction = 2, message = "Wartość zniżki jest nieprawidłowa")
+    @NotNull(message = "errors.order.discountRequired")
+    @Min(value = 0, message = "errors.order.discountNegative")
+    @Digits(integer = 4, fraction = 2, message = "errors.order.discountInvalid")
     private BigDecimal discount;
 
-    @NotNull(message = "Cena netto towaru nie może być pusta")
-    @Min(value = 0, message = "Cena netto towaru nie może być liczbą ujemną")
-    @Digits(integer = 5, fraction = 2, message = "Cena netto towaru jest nieprawidłowa")
+    @NotNull(message = "errors.goods.netPriceRequired")
+    @Min(value = 0, message = "errors.goods.netPriceNegative")
+    @Digits(integer = 5, fraction = 2, message = "errors.goods.netPriceInvalid")
     private BigDecimal netPrice;
 
-    @NotNull(message = "Typ opodatkowania towaru nie może być pusty")
+    @NotNull(message = "errors.goods.taxTypeRequired")
     private TaxType taxType;
 
-    @NotNull(message = "Wartość podatku nie może być pusta")
-    @Digits(integer = 4, fraction = 2, message = "Wartość podatku jest nieprawidłowa")
+    @NotNull(message = "errors.goods.taxRequired")
+    @Digits(integer = 4, fraction = 2, message = "errors.goods.taxInvalid")
     private BigDecimal taxPrice;
 }

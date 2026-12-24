@@ -1,5 +1,6 @@
 package pl.restaurant.orderservice.business.exception;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
@@ -14,6 +15,7 @@ import java.time.format.DateTimeParseException;
 import java.util.HashMap;
 import java.util.Map;
 
+@Slf4j
 @ControllerAdvice
 public class IncorrectDataAdvice {
 
@@ -49,7 +51,7 @@ public class IncorrectDataAdvice {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> numberFormatHandler(NumberFormatException ex) {
         Map<String, String> errors = new HashMap<>();
-        errors.put("period", ex.getMessage());
+        errors.put("period", "errors.statistics.periodInvalid");
         return errors;
     }
 
@@ -58,7 +60,7 @@ public class IncorrectDataAdvice {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> dateTimeParserHandler(DateTimeParseException ex) {
         Map<String, String> errors = new HashMap<>();
-        errors.put("period", ex.getMessage());
+        errors.put("period", "errors.statistics.periodInvalid");
         return errors;
     }
 
@@ -93,9 +95,7 @@ public class IncorrectDataAdvice {
     @ExceptionHandler(SupplyErrorException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> mealAlreadyAddedToMenuHandler(SupplyErrorException ex) {
-        Map<String, String> errors = new HashMap<>();
-        errors.put("orders", ex.getMessage());
-        return errors;
+        return ex.getErrors();
     }
 
     @ResponseBody
@@ -120,8 +120,9 @@ public class IncorrectDataAdvice {
     @ExceptionHandler(PayuErrorException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> payuErrorHandler(PayuErrorException ex) {
+        log.warn("PayU payment failed: {}", ex.getMessage());
         Map<String, String> errors = new HashMap<>();
-        errors.put("payu", ex.getMessage());
+        errors.put("payu", "errors.payment.payuFailed");
         return errors;
     }
 
@@ -129,8 +130,9 @@ public class IncorrectDataAdvice {
     @ExceptionHandler(PaypalErrorException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> paypalErrorHandler(PaypalErrorException ex) {
+        log.warn("PayPal payment failed: {}", ex.getMessage());
         Map<String, String> errors = new HashMap<>();
-        errors.put("paypal", ex.getMessage());
+        errors.put("paypal", "errors.payment.paypalFailed");
         return errors;
     }
 

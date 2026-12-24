@@ -15,16 +15,16 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 @NoArgsConstructor
 public class Order {
-    @NotNull(message = "Identyfikator posiłku nie może być pusty")
-    @Min(value = 0, message = "Identyfikator posiłku nie może być liczbą ujemną")
+    @NotNull(message = "errors.dish.required")
+    @Min(value = 0, message = "errors.dish.invalid")
     private Integer dishId;
 
-    @NotNull(message = "Ilość posiłków nie może być pusta")
-    @Min(value = 1, message = "Ilość posiłków musi być liczbą dodatnią")
+    @NotNull(message = "errors.dish.amountRequired")
+    @Min(value = 1, message = "errors.dish.amountNotPositive")
     private Integer amount;
 
-    @NotNull(message = "Cena za posiłki nie może być pusta")
-    @Digits(integer = 3, fraction = 2, message = "Cena za posiłki jest nieprawidłowa")
-    @Min(value = 0, message = "Cena za posiłki nie może być liczbą ujemną")
+    @NotNull(message = "errors.dish.priceRequired")
+    @Digits(integer = 3, fraction = 2, message = "errors.dish.priceInvalid")
+    @Min(value = 0, message = "errors.dish.priceNegative")
     private BigDecimal price;
 }

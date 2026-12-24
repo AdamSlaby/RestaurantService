@@ -1,11 +1,17 @@
 package pl.restaurant.supplyservice.business.exception;
 
+import lombok.Getter;
+
+@Getter
 public class UnitNotFoundException extends RuntimeException {
+    private final String fieldName;
+
     public UnitNotFoundException(String fieldName) {
-        super(fieldName + "_Jednostka o podanym identyfikatorze nie istnieje");
+        super("errors.unit.notFound");
+        this.fieldName = fieldName;
     }
 
     public UnitNotFoundException() {
-        super("Jednostka o podanej nazwie nie istnieje");
+        this("unitId");
     }
 }

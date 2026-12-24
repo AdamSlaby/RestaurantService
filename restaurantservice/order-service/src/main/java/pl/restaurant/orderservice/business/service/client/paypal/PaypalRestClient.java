@@ -54,7 +54,7 @@ public class PaypalRestClient implements PaypalClient {
             approvalLink = link(response, "approve");
         }
         if (id == null || approvalLink == null) {
-            throw new PaypalErrorException("PayPal nie zwrócił odnośnika do płatności");
+            throw new PaypalErrorException("PayPal returned no payment link");
         }
         return new PaypalOrder(id, approvalLink);
     }
@@ -100,7 +100,7 @@ public class PaypalRestClient implements PaypalClient {
         try {
             JsonNode response = request.get();
             if (response == null) {
-                throw new PaypalErrorException("PayPal nie zwrócił odpowiedzi");
+                throw new PaypalErrorException("PayPal returned no answer");
             }
             return response;
         } catch (RestClientException ex) {

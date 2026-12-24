@@ -36,7 +36,7 @@ public class PayuRestClient implements PayuClient {
                 .retrieve()
                 .body(PayuResponse.class));
         if (response.getRedirectUri() == null) {
-            throw new PayuErrorException("PayU nie zwrócił odnośnika do płatności");
+            throw new PayuErrorException("PayU returned no payment link");
         }
         return response.getRedirectUri();
     }
@@ -59,7 +59,7 @@ public class PayuRestClient implements PayuClient {
         try {
             T response = request.get();
             if (response == null) {
-                throw new PayuErrorException("PayU nie zwrócił odpowiedzi");
+                throw new PayuErrorException("PayU returned no answer");
             }
             return response;
         } catch (RestClientException ex) {

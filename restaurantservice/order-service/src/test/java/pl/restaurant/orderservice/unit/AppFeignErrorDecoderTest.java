@@ -24,6 +24,14 @@ class AppFeignErrorDecoderTest {
     }
 
     @Test
+    void aRefusedDishKeepsItsPlaceInTheOrder() {
+        assertThatThrownBy(() -> decoder.decode("MenuServiceClient#validateOrders", response(400,
+                "{\"orders[1].dishId\":\"errors.dish.soldOut\"}")))
+                .isInstanceOfSatisfying(SupplyErrorException.class, ex ->
+                        assertThat(ex.getErrors()).isEqualTo(Map.of("orders[1].dishId", "errors.dish.soldOut")));
+    }
+
+    @Test
     void bodyWithAnUnknownPropertyIsNotReadAsSupplyError() {
         Exception result = decoder.decode("MenuServiceClient#validateOrders", response(400, "{\"ingredientName\":\"x\"}"));
 

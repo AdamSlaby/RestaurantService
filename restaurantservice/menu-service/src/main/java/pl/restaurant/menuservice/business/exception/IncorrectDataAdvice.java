@@ -32,9 +32,7 @@ public class IncorrectDataAdvice {
     @ExceptionHandler(SupplyErrorException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> supplyErrorHandler(SupplyErrorException ex) {
-        Map<String, String> errors = new HashMap<>();
-        errors.put("message", ex.getMessage());
-        return errors;
+        return ex.getErrors();
     }
     @ResponseBody
     @ExceptionHandler(MealAlreadyAddedToMenuException.class)

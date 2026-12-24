@@ -15,27 +15,27 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class OnlineOrder {
-    @NotNull(message = "Identyfikator restauracji nie może być pusty")
-    @Min(value = 0, message = "Identyfikator restaracji nie może być liczbą ujemną")
+    @NotNull(message = "errors.restaurant.required")
+    @Min(value = 0, message = "errors.restaurant.invalid")
     private Long restaurantId;
 
-    @NotEmpty(message = "Imię osoby rezerwującej nie może być puste")
-    @Pattern(regexp = "^[a-zA-ZĄąĆćĘęŁłŃńÓóŚśŹźŻż]{3,32}$", message = "Podane imię jest nieprawidłowe")
+    @NotEmpty(message = "errors.name.required")
+    @Pattern(regexp = "^[a-zA-ZĄąĆćĘęŁłŃńÓóŚśŹźŻż]{3,32}$", message = "errors.name.invalid")
     private String name;
 
-    @NotBlank(message = "Nazwisko pracownika jest wymagane")
+    @NotBlank(message = "errors.surname.required")
     @Pattern(regexp = "^[a-zA-ZĄąĆćĘęŁłŃńÓóŚśŹźŻż]{3,32}(-[a-zA-ZĄąĆćĘęŁłŃńÓóŚśŹźŻż]{3,32})?$",
-            message = "Podane nazwisko jest nieprawidłowe")
+            message = "errors.surname.invalid")
     private String surname;
 
-    @NotBlank(message = "Email osoby rezerwującej jest wymagany")
-    @Email(message = "Podany email jest nieprawidłowy")
-    @Size(max = 30, message = "Podany email jest za długi")
+    @NotBlank(message = "errors.email.required")
+    @Email(message = "errors.email.invalid")
+    @Size(max = 30, message = "errors.email.tooLong")
     private String email;
 
-    @NotBlank(message = "Numer telefonu pracownika jest wymagany")
+    @NotBlank(message = "errors.phone.required")
     @Pattern(regexp = "^(?<!\\w)(\\(?(\\+|00)?48\\)?)?[ -]?\\d{3}[ -]?\\d{3}[ -]?\\d{3}(?!\\w)$",
-            message = "Podany numer telefonu jest nieprawidłowy")
+            message = "errors.phone.invalid")
     private String phoneNr;
 
     @Valid
@@ -43,7 +43,7 @@ public class OnlineOrder {
 
     private Integer floor;
 
-    @NotNull(message = "Metoda płatności nie może być pusta")
+    @NotNull(message = "errors.order.paymentMethodRequired")
     private PaymentMethod paymentMethod;
 
     private List<@Valid Order> orders;

@@ -18,7 +18,7 @@ public class OrderFilters {
     private Long restaurantId;
     private Long orderId;
 
-    @NotNull(message = "Typ zamównienia nie może być pusty")
+    @NotNull(message = "errors.order.typeRequired")
     private OrderType type;
     private LocalDateTime orderDate;
     private Boolean isCompleted;

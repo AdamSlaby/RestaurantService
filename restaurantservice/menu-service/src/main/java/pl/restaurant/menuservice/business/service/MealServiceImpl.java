@@ -166,12 +166,12 @@ public class MealServiceImpl implements MealService {
                 .collect(Collectors.toMap(MealEntity::getMealId, v -> v));
         List<OrderValidation> orderList = new ArrayList<>();
         if (meals.size() != orders.size())
-            return "Posiłek o podanym identyfikatorze nie istnieje";
+            return "errors.dish.notFound";
         for (int i = 0; i < orders.size(); i++) {
             Order order = orders.get(i);
             MealEntity mealEntity = meals.get(order.getDishId());
             if (mealEntity.getPrice().multiply(BigDecimal.valueOf(order.getAmount())).compareTo(order.getPrice()) != 0)
-                return "Nieprawidłowa cena posiłku";
+                return "errors.dish.priceInvalid";
             orderList.add(OrderValidation.builder()
                     .dishId(order.getDishId())
                     .name(mealEntity.getName())

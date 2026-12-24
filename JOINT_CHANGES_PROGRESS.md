@@ -34,6 +34,7 @@ Before every commit: `./mvnw -B clean verify` (run with `-T 4`, modules in paral
 | 2026-12-24 | fix: read the backend's error keys without renaming them | Found and fixed by the new key: a refusal of the dishes showed under the submit button of the order details. `ErrorUtility.fieldErrors` keeps its rename parameter, now without callers (its test would have to go with it) |
 | 2026-12-24 | feat(gateway)!: refuse too many attempts with a message key | `{"error": "errors.tooManyAttempts"}` |
 | 2026-12-24 | feat!: answer refusals with message keys in four services | Rule: `errors.<subject>.<rule>`, one key per meaning across the services; field paths unchanged |
+| 2026-12-24 | feat!: answer refusals with message keys in menu, order and supply | Sold-out dishes come as `orders[i].dishId`: the frontend names the dish. Found and fixed: the text of a PayU or PayPal failure (with the provider's address and answer) was shown to the customer; it is only logged now. Chart titles and axis texts are keys too, because they were the last Polish texts on the wire apart from reference data and mails |
 
 ## Needs the owner
 

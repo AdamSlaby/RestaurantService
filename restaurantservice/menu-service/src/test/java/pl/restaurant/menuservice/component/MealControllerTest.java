@@ -284,7 +284,7 @@ public class MealControllerTest extends PostgresTest {
     }
 
     @Test
-    public void validateOrdersAnswersPolishTextInUtf8() {
+    public void validateOrdersAnswersTheMessageKeyInUtf8() {
         //given
         List<Order> orders = List.of(new Order(0, 1, BigDecimal.TEN));
         //when
@@ -296,7 +296,7 @@ public class MealControllerTest extends PostgresTest {
         assertThat(response.getResponseHeaders().getContentType())
                 .isEqualTo(MediaType.parseMediaType("text/plain;charset=UTF-8"));
         assertThat(response.getResponseBody())
-                .isEqualTo("Posiłek o podanym identyfikatorze nie istnieje".getBytes(StandardCharsets.UTF_8));
+                .isEqualTo("errors.dish.notFound".getBytes(StandardCharsets.UTF_8));
     }
 
     private void mapObjectToMap(MultiValueMap<String, Object> body, Meal meal) {

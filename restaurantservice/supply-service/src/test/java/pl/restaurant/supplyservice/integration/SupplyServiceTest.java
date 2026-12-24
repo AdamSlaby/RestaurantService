@@ -30,6 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -152,6 +153,26 @@ public class SupplyServiceTest extends PostgresTest {
         //when
         //then
         assertThrows(SupplyErrorException.class, () -> supplyService.updateSupplies(restaurantId, orders));
+    }
+
+    @Test
+    public void updateSuppliesNamesTheSoldOutDishByItsPlaceInTheOrder() {
+        List<OrderValidation> orders = List.of(getOrderValidation(BigDecimal.valueOf(1)),
+                getOrderValidation(BigDecimal.valueOf(49.1)));
+
+        assertThatThrownBy(() -> supplyService.updateSupplies(1L, orders))
+                .isInstanceOfSatisfying(SupplyErrorException.class,
+                        ex -> assertThat(ex.getFieldName()).isEqualTo("orders[1].dishId"))
+                .hasMessage("errors.dish.soldOut");
+    }
+
+    @Test
+    public void aDishWithAnIngredientTheRestaurantDoesNotStockIsSoldOut() {
+        OrderValidation order = getOrderValidation(BigDecimal.valueOf(1));
+
+        assertThatThrownBy(() -> supplyService.checkSupplies(999L, order))
+                .isInstanceOf(SupplyErrorException.class)
+                .hasMessage("errors.dish.soldOut");
     }
 
     private SupplyEntity getSupply(long restaurantId, int ingredientId) {

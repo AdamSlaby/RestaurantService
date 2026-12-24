@@ -13,8 +13,8 @@ import jakarta.validation.constraints.NotNull;
 @AllArgsConstructor
 @NoArgsConstructor
 public class Unit {
-    @NotNull(message = "Identyfikator jednostki miary jest nieprawidłowy")
-    @Min(value = 0, message = "Identyfikator jednostki miary nie może być liczbą ujemną")
+    @NotNull(message = "errors.unit.invalid")
+    @Min(value = 0, message = "errors.unit.invalid")
     private Integer id;
     private String name;
 }

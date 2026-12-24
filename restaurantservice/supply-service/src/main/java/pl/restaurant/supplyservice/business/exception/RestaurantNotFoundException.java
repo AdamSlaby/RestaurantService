@@ -2,6 +2,6 @@ package pl.restaurant.supplyservice.business.exception;
 
 public class RestaurantNotFoundException extends RuntimeException {
     public RestaurantNotFoundException() {
-        super("Restauracja o podanym identyfikatorze nie istnieje");
+        super("errors.restaurant.notFound");
     }
 }

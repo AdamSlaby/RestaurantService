@@ -4,7 +4,7 @@ public class IngredientNotFoundException extends RuntimeException {
     private final int index;
 
     public IngredientNotFoundException(int index) {
-        super("Składnik o podanym identyfikatorze nie istnieje");
+        super("errors.ingredient.notFound");
         this.index = index;
     }
 

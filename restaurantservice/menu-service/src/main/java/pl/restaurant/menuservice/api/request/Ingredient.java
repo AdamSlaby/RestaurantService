@@ -15,19 +15,19 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 @NoArgsConstructor
 public class Ingredient {
-    @NotNull(message = "Identyfikator składnika nie może być pusty")
+    @NotNull(message = "errors.ingredient.required")
     private Integer id;
 
-    @NotBlank(message = "Nazwa składnika nie może być pusta")
-    @Size(max = 30, message = "Nazwa składnika jest za długa")
+    @NotBlank(message = "errors.ingredient.nameRequired")
+    @Size(max = 30, message = "errors.ingredient.nameTooLong")
     private String name;
 
-    @NotNull(message = "Ilość składnika nie może być pusta")
-    @Digits(integer = 3, fraction = 2, message = "Ilość składnika jest nieprawidłowa")
-    @Min(value = 0, message = "Ilość składnika nie może być liczbą ujemną")
+    @NotNull(message = "errors.ingredient.amountRequired")
+    @Digits(integer = 3, fraction = 2, message = "errors.ingredient.amountInvalid")
+    @Min(value = 0, message = "errors.ingredient.amountNegative")
     private BigDecimal amount;
 
-    @NotNull(message = "Identyfikator jednostki miary nie może być pusty")
-    @Min(value = 0, message = "Indetyfikator jednostki miary nie może być liczbą ujemną")
+    @NotNull(message = "errors.unit.required")
+    @Min(value = 0, message = "errors.unit.invalid")
     private Integer unitId;
 }

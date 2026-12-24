@@ -15,13 +15,13 @@ class IngredientErrorKeysTest {
     @Test
     void anUnknownIngredientIsNamedByItsPathInTheRequest() {
         assertThat(advice.ingredientNotFoundHandler(new IngredientNotFoundException(2)))
-                .containsOnly(entry("ingredients[2].name", "Składnik o podanym identyfikatorze nie istnieje"));
+                .containsOnly(entry("ingredients[2].name", "errors.ingredient.notFound"));
     }
 
     @Test
     void anUnknownUnitIsNamedByItsPathInTheRequest() {
         assertThat(advice.unitNotFoundHandler(new UnitNotFoundException(1)))
-                .containsOnly(entry("ingredients[1].unitId", "Jednostka o podanym identyfikatorze nie istnieje"));
+                .containsOnly(entry("ingredients[1].unitId", "errors.unit.notFound"));
     }
 
     @Test

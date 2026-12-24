@@ -20,7 +20,7 @@ public class IncorrectDataAdvice {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> supplyAlreadyExistsHandler(SupplyErrorException ex) {
         Map<String, String> errors = new HashMap<>();
-        errors.put("message", ex.getMessage());
+        errors.put(ex.getFieldName(), ex.getMessage());
         return errors;
     }
 
@@ -46,7 +46,9 @@ public class IncorrectDataAdvice {
     @ExceptionHandler(UnitMismatchException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> unitMismatchHandler(UnitMismatchException ex) {
-        return constructMapForPartError(ex);
+        Map<String, String> errors = new HashMap<>();
+        errors.put(ex.getFieldName(), ex.getMessage());
+        return errors;
     }
     @ResponseBody
     @ExceptionHandler(SupplyNotFoundException.class)
@@ -61,7 +63,9 @@ public class IncorrectDataAdvice {
     @ExceptionHandler(UnitNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public Map<String, String> unitNotFoundHandler(UnitNotFoundException ex) {
-        return constructMapForPartError(ex);
+        Map<String, String> errors = new HashMap<>();
+        errors.put(ex.getFieldName(), ex.getMessage());
+        return errors;
     }
 
     @ResponseBody
@@ -87,11 +91,7 @@ public class IncorrectDataAdvice {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> invalidNipHandler(InvalidNipException ex) {
         Map<String, String> errors = new HashMap<>();
-        String[] errorParts = ex.getMessage().split("\\.");
-        if (errorParts.length > 1)
-            errors.put(errorParts[0], errorParts[1]);
-        else
-            errors.put("nip", ex.getMessage());
+        errors.put(ex.getFieldName(), ex.getMessage());
         return errors;
     }
 
@@ -158,16 +158,6 @@ public class IncorrectDataAdvice {
             String errorMessage = error.getMessage();
             errors.put(fieldName, errorMessage);
         });
-        return errors;
-    }
-
-    private Map<String, String> constructMapForPartError(RuntimeException ex) {
-        Map<String, String> errors = new HashMap<>();
-        String[] errorParts = ex.getMessage().split("_");
-        if (errorParts.length > 1)
-            errors.put(errorParts[0], errorParts[1]);
-        else
-            errors.put("unitId", ex.getMessage());
         return errors;
     }
 }

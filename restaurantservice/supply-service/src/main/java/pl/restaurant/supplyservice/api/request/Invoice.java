@@ -16,23 +16,23 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class Invoice {
-    @NotEmpty(message = "Numer faktury nie może być pusty")
-    @Size(max = 20, message = "Numer faktury jest za długi")
+    @NotEmpty(message = "errors.invoice.nrRequired")
+    @Size(max = 20, message = "errors.invoice.nrTooLong")
     private String nr;
 
-    @NotNull(message = "Identyfikator restauracji nie może być pusty")
-    @Min(value = 0, message = "Identyfikator restauracji nie może być liczbą ujemną")
+    @NotNull(message = "errors.restaurant.required")
+    @Min(value = 0, message = "errors.restaurant.invalid")
     private Long restaurantId;
 
-    @NotNull(message = "Data wystawienia faktury nie może być pusta")
+    @NotNull(message = "errors.invoice.dateRequired")
     private LocalDate date;
 
-    @NotEmpty(message = "Nazwa sprzedawcy nie może być pusta")
-    @Size(max = 66, message = "Nazwa sprzedawcy jest za długa")
+    @NotEmpty(message = "errors.invoice.sellerNameRequired")
+    @Size(max = 66, message = "errors.invoice.sellerNameTooLong")
     private String sellerName;
 
-    @NotEmpty(message = "Nazwa kupca nie może być pusta")
-    @Size(max = 66, message = "Nazwa kupca jest za długa")
+    @NotEmpty(message = "errors.invoice.buyerNameRequired")
+    @Size(max = 66, message = "errors.invoice.buyerNameTooLong")
     private String buyerName;
 
     @Valid
@@ -41,20 +41,20 @@ public class Invoice {
     @Valid
     private Address buyerAddress;
 
-    @NotEmpty(message = "Numer NIP sprzedawcy nie może być pusty")
-    @Pattern(regexp = "^\\d{10}$", message = "Numer NIP sprzedawcy jest nieprawidłowy")
+    @NotEmpty(message = "errors.invoice.sellerNipRequired")
+    @Pattern(regexp = "^\\d{10}$", message = "errors.invoice.nipInvalid")
     private String sellerNip;
 
-    @NotEmpty(message = "Numer NIP kupca nie może być pusty")
-    @Pattern(regexp = "^\\d{10}$", message = "Numer NIP kupca jest nieprawidłowy")
+    @NotEmpty(message = "errors.invoice.buyerNipRequired")
+    @Pattern(regexp = "^\\d{10}$", message = "errors.invoice.nipInvalid")
     private String buyerNip;
 
-    @NotNull(message = "Data realizacji faktury nie może być pusta")
+    @NotNull(message = "errors.invoice.completionDateRequired")
     private LocalDate completionDate;
 
-    @NotNull(message = "Cena na fakturze nie może być pusta")
-    @Min(value = 0, message = "Cena na fakturze nie może być liczbą ujemną")
-    @Digits(integer = 5, fraction = 2, message = "Cena na fakturze nie nieprawidłowa")
+    @NotNull(message = "errors.invoice.priceRequired")
+    @Min(value = 0, message = "errors.invoice.priceNegative")
+    @Digits(integer = 5, fraction = 2, message = "errors.invoice.priceInvalid")
     private BigDecimal price;
 
     private List<@Valid Good> goods;

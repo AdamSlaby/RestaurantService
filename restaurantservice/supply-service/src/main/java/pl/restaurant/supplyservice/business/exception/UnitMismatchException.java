@@ -1,7 +1,13 @@
 package pl.restaurant.supplyservice.business.exception;
 
+import lombok.Getter;
+
+@Getter
 public class UnitMismatchException extends RuntimeException {
-    public UnitMismatchException(String fieldName, String message) {
-        super(fieldName + "_" + message);
+    private final String fieldName;
+
+    public UnitMismatchException(String fieldName) {
+        super("errors.unit.mismatch");
+        this.fieldName = fieldName;
     }
 }
