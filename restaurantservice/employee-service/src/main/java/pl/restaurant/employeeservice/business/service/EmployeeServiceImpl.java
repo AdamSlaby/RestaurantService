@@ -78,7 +78,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     public LoginResponse logIn(Credentials credentials) {
         KeycloakResponse response = loginService.login(credentials);
         AccountSummary account = keycloakAccountClient.account(credentials.getUsername());
-        Long employeeId = Long.parseLong(credentials.getUsername().split("-")[1]);
+        Long employeeId = CredentialsGenerator.employeeId(credentials.getUsername());
         Long restaurantId = null;
         Optional<Long> restaurantIdOpt = employeeRepo.getEmployeeRestaurantId(employeeId);
         if (restaurantIdOpt.isPresent())

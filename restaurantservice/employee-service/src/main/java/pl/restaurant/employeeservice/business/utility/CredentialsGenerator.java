@@ -45,4 +45,8 @@ public class CredentialsGenerator {
     public String generateUsername(String name, Long id) {
         return name.toLowerCase() + "-" + id;
     }
+
+    public Long employeeId(String username) {
+        return Long.valueOf(username.substring(username.lastIndexOf('-') + 1));
+    }
 }

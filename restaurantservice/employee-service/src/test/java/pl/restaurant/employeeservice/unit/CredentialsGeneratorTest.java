@@ -39,4 +39,11 @@ public class CredentialsGeneratorTest {
         assertNotNull(username);
         assertThat(username).isEqualTo("adam-1");
     }
+
+    @Test
+    public void theEmployeeIdIsReadFromTheUsernameOfADoubleFirstName() {
+        String username = CredentialsGenerator.generateUsername("Anna-Maria", 27L);
+
+        assertThat(CredentialsGenerator.employeeId(username)).isEqualTo(27L);
+    }
 }
