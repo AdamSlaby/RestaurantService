@@ -27,6 +27,8 @@ import pl.restaurant.orderservice.data.repository.OnlineOrderMealRepo;
 import pl.restaurant.orderservice.data.repository.OnlineOrderRepo;
 import pl.restaurant.orderservice.data.repository.RestaurantOrderMealRepo;
 import pl.restaurant.orderservice.data.repository.RestaurantOrderRepo;
+import pl.restaurant.orderservice.business.service.statistic.RestaurantAccess;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import pl.restaurant.testdatabase.PostgresTest;
 
 import java.math.BigDecimal;
@@ -59,6 +61,9 @@ public class StatisticControllerTest extends PostgresTest {
             return Clock.fixed(LocalDateTime.of(2026, 6, 15, 12, 30).atZone(WARSAW).toInstant(), ZoneOffset.UTC);
         }
     }
+
+    @MockitoBean
+    private RestaurantAccess restaurantAccess;
 
     @Autowired
     private Clock clock;

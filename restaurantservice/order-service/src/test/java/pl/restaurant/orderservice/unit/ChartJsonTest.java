@@ -28,7 +28,7 @@ class ChartJsonTest {
                 .Xlabel("Godzina").Ylabel("Liczba zamówień").name("Liczba zamówień w zależności od godziny")
                 .series(List.of()).build());
         MockMvc mvc = MockMvcBuilders.standaloneSetup(new StatisticController(service,
-                new ClockBusinessTime(Clock.systemUTC(), () -> ZoneId.of("Europe/Warsaw")))).build();
+                new ClockBusinessTime(Clock.systemUTC(), () -> ZoneId.of("Europe/Warsaw")), restaurantId -> { })).build();
 
         String json = new String(mvc.perform(get("/statistic/hours")).andReturn().getResponse().getContentAsByteArray(),
                 StandardCharsets.UTF_8);

@@ -1,5 +1,8 @@
 package pl.restaurant.orderservice.security;
 
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.security.access.AccessDeniedException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.provider.Arguments;
@@ -22,10 +25,13 @@ import pl.restaurant.orderservice.business.service.payment.PaypalService;
 import pl.restaurant.orderservice.business.service.payment.PayuService;
 import pl.restaurant.orderservice.business.service.statistic.StatisticService;
 import pl.restaurant.security.test.AuthorizationRulesContract;
+import pl.restaurant.orderservice.business.service.statistic.RestaurantAccess;
 import pl.restaurant.testdatabase.PostgresTest;
 
 import java.util.stream.Stream;
 
+import static org.mockito.Mockito.doThrow;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
@@ -48,6 +54,9 @@ import static pl.restaurant.security.test.AuthorizationRulesContract.secured;
 })
 class AuthorizationRulesTest extends PostgresTest implements AuthorizationRulesContract {
     private static final String PAYU_BASIC_AUTHORIZATION = "Basic MTIzOnNlY3JldA==";
+
+    @MockitoBean
+    private RestaurantAccess restaurantAccess;
 
     @Autowired
     private MockMvc mvc;
@@ -130,6 +139,24 @@ class AuthorizationRulesTest extends PostgresTest implements AuthorizationRulesC
                 Arguments.of(HttpMethod.POST, "/pay/payu/1"),
                 Arguments.of(HttpMethod.GET, "/not/mapped")
         );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"income", "orders", "meals", "active", "hours"})
+    void todaysStatisticsOfAnotherRestaurantAreForbidden(String statistic) throws Exception {
+        doThrow(new AccessDeniedException("")).when(restaurantAccess).check(4L);
+
+        assertThat(statusOf(request(HttpMethod.GET, "/statistic/" + statistic + "?rId=4")
+                .with(user("user").roles("manager")))).isEqualTo(403);
+    }
+
+    @Test
+    void aChartOfAnotherRestaurantIsForbidden() throws Exception {
+        doThrow(new AccessDeniedException("")).when(restaurantAccess).check(4L);
+
+        assertThat(statusOf(request(HttpMethod.POST, "/statistic/").with(user("user").roles("manager"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"periodType\": \"YEAR\", \"period\": \"2026\", \"placeId\": 4}"))).isEqualTo(403);
     }
 
     @Test
