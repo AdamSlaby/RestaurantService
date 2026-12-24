@@ -42,6 +42,7 @@ export class OrderComponent implements OnInit, OnDestroy {
 			.pipe(filter((event) => event instanceof NavigationStart))
 			.subscribe(() => this.modalService.dismissAll());
 		this.basketStore.loadDishes();
+		this.basketStore.loadDeliveryTerms();
 	}
 
 	public ngOnDestroy(): void {

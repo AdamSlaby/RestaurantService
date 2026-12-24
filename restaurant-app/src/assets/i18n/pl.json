@@ -235,7 +235,7 @@
       "decrease": "Zmniejsz ilość w koszyku: {{ dish }}",
       "increase": "Zwiększ ilość w koszyku: {{ dish }}",
       "empty": "Koszyk jest pusty",
-      "belowMinimum": "Minimalna wartość zamówienia z dostawą wynosi {{ minimum }} zł (brakuje {{ missing }}). Dodaj dania do koszyka.",
+      "belowMinimum": "Minimalna wartość zamówienia z dostawą wynosi {{ minimum }} (brakuje {{ missing }}). Dodaj dania do koszyka.",
       "delivery": "Dostawa",
       "total": "Razem",
       "checkout": "Przejdź do kasy"
@@ -1361,6 +1361,7 @@
       "paymentMethodRequired": "Metoda płatności nie może być pusta",
       "notFound": "Zamówienie o podanym identyfikatorze nie istnieje",
       "notPaid": "Zamówienie nie może zostać zrealizowane, ponieważ nie została uiszczona opłata za nie",
+      "belowMinimum": "Wartość zamówienia jest niższa niż minimalna kwota dostawy tej restauracji",
       "alreadyDelivered": "Nie można zaktualizować zamówienia, ponieważ zostało już ono dostarczone"
     },
     "payment": {

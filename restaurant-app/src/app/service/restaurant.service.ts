@@ -5,6 +5,7 @@ import { Observable, Subject } from 'rxjs';
 
 import { publicRequest } from '../interceptor/public-request';
 import { actionRequest } from '../interceptor/request-kind';
+import { DeliveryTerms } from '../model/restaurant/delivery-terms';
 import { Restaurant } from '../model/restaurant/restaurant';
 import { RestaurantInfo } from '../model/restaurant/restaurant-info';
 import { RestaurantShortInfo } from '../model/restaurant/restaurant-short-info';
@@ -18,6 +19,7 @@ export class RestaurantService {
 	private COMMON_URL = `${API_URL}/restaurant`;
 	private GET_RESTAURANT_INFO = `${this.COMMON_URL}/info/`;
 	private GET_RESTAURANT_SHORT_INFO = `${this.COMMON_URL}/short/`;
+	private GET_DELIVERY_TERMS = `${this.COMMON_URL}/delivery-terms/`;
 	private GET_TABLE = `${this.COMMON_URL}/table`;
 	private GET_ALL_TABLES = `${this.COMMON_URL}/tables/`;
 	private GET_RESTAURANT = `${this.COMMON_URL}/details/`;
@@ -36,6 +38,10 @@ export class RestaurantService {
 		return this.http.get<RestaurantShortInfo>(this.GET_RESTAURANT_SHORT_INFO + restaurantId, {
 			context: publicRequest(),
 		});
+	}
+
+	public getDeliveryTerms(restaurantId: string | null): Observable<DeliveryTerms> {
+		return this.http.get<DeliveryTerms>(this.GET_DELIVERY_TERMS + restaurantId, { context: publicRequest() });
 	}
 
 	public getTable(seatsNr: number | null, restaurantId: string | null): Observable<Table> {

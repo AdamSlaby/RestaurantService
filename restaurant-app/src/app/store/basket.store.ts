@@ -1,18 +1,23 @@
 import { computed, inject } from '@angular/core';
 
-import { patchState, signalStore, withComputed, withMethods, withProps, withState } from '@ngrx/signals';
+import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { catchError, EMPTY, pipe, switchMap, tap } from 'rxjs';
 
 import { DishOrderView } from '../model/dish/dish-order-view';
 import { Order } from '../model/order/order';
+import { DeliveryTerms } from '../model/restaurant/delivery-terms';
 import { MenuService } from '../service/menu.service';
+import { RestaurantService } from '../service/restaurant.service';
+import { VisitorStore } from './visitor.store';
 
 interface BasketState {
 	/** The ordered dishes by dish id, each at its amount and the price of that amount. */
 	basket: ReadonlyMap<number, Order>;
 	/** The dishes the customer can order from the current menu. */
 	dishes: readonly DishOrderView[];
+	/** What the visitor's restaurant delivers for; null until loaded. */
+	deliveryTerms: DeliveryTerms | null;
 }
 
 /** The unit price an order was added at, kept when its amount changes. */
@@ -23,16 +28,10 @@ function unitPrice(order: Order): number {
 /** The customer's basket on the order page; every change gives a new basket, so readers of the signal see it. */
 export const BasketStore = signalStore(
 	{ providedIn: 'root' },
-	withState<BasketState>({ basket: new Map(), dishes: [] }),
-	withProps(() => ({
-		/** The delivery fee added to every order, in zł. */
-		deliveryFee: 5,
-		/** The lowest price, delivery fee included, an order can be placed at, in zł. */
-		minimumOrder: 30,
-	})),
-	withComputed(({ basket, dishes, deliveryFee, minimumOrder }) => {
-		const fullPrice = computed(
-			() => [...basket().values()].reduce((sum, order) => sum + order.price, 0) + deliveryFee,
+	withState<BasketState>({ basket: new Map(), dishes: [], deliveryTerms: null }),
+	withComputed(({ basket, dishes, deliveryTerms }) => {
+		const fullPrice = computed(() =>
+			[...basket().values()].reduce((sum, order) => sum + order.price, deliveryTerms()?.deliveryFee ?? 0),
 		);
 
 		return {
@@ -40,7 +39,7 @@ export const BasketStore = signalStore(
 			dishById: computed(() => new Map(dishes().map((dish) => [dish.id, dish]))),
 			/** The ordered dishes' price with the delivery fee. */
 			fullPrice,
-			belowMinimum: computed(() => fullPrice() < minimumOrder),
+			belowMinimum: computed(() => fullPrice() < (deliveryTerms()?.minimalDeliveryPrice ?? 0)),
 		};
 	}),
 	withMethods((store, menuService = inject(MenuService)) => ({
@@ -50,6 +49,20 @@ export const BasketStore = signalStore(
 				switchMap(() =>
 					menuService.getDisheOrderViewsFromMenu().pipe(
 						tap((dishes) => patchState(store, { dishes })),
+						catchError(() => EMPTY),
+					),
+				),
+			),
+		),
+	})),
+	withMethods((store, restaurantService = inject(RestaurantService), visitor = inject(VisitorStore)) => ({
+		/** Loads the delivery fee and the minimum of the visitor's restaurant. */
+		loadDeliveryTerms: rxMethod<void>(
+			pipe(
+				tap(() => patchState(store, { deliveryTerms: null })),
+				switchMap(() =>
+					restaurantService.getDeliveryTerms(visitor.restaurantId()).pipe(
+						tap((deliveryTerms) => patchState(store, { deliveryTerms })),
 						catchError(() => EMPTY),
 					),
 				),

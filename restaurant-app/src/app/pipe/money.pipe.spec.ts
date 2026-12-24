@@ -39,6 +39,12 @@ describe('MoneyPipe', () => {
 		});
 	});
 
+	it('leaves the decimals off a whole amount in the short format', () => {
+		const texts = [pipe.transform(30, 'short'), pipe.transform(30.5, 'short'), pipe.transform(30)];
+
+		expect(texts).toEqual(['30\u00a0zł', '30,50\u00a0zł', '30,00\u00a0zł']);
+	});
+
 	it('shows nothing for a missing amount', () => {
 		const texts = [pipe.transform(null), pipe.transform(undefined)];
 

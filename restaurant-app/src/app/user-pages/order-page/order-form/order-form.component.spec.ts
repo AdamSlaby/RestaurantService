@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
+import { aDeliveryTerms } from '../../../../testing/builders/delivery-terms';
 import { aDishOrderView } from '../../../../testing/builders/dish-order-view';
 import { aRestaurantShortInfo } from '../../../../testing/builders/restaurant-short-info';
 import { aServerError } from '../../../../testing/builders/server-error';
@@ -55,7 +56,10 @@ const LABELS: Record<keyof FormValues, string> = {
 async function openOrderFormWithABasket(user: User): Promise<{ backend: FakeBackend; navigation: FakePageNavigation }> {
 	const { backend, navigation } = await renderApp('/order', {
 		viewportWidth: 1200,
-		replies: (replies) => replies.on('GET', '/menu/dishes/list').reply(200, [ZUREK]),
+		replies: (replies) => {
+			replies.on('GET', '/menu/dishes/list').reply(200, [ZUREK]);
+			replies.on('GET', '/restaurant/delivery-terms/1').reply(200, aDeliveryTerms());
+		},
 	});
 
 	backend.on('POST', '/menu/meal/valid/1').reply(200, null);

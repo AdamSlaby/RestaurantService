@@ -235,7 +235,7 @@
       "decrease": "Decrease quantity in the basket: {{ dish }}",
       "increase": "Increase quantity in the basket: {{ dish }}",
       "empty": "The basket is empty",
-      "belowMinimum": "The minimum value of an order with delivery is {{ minimum }} zł ({{ missing }} short). Add dishes to the basket.",
+      "belowMinimum": "The minimum value of an order with delivery is {{ minimum }} ({{ missing }} short). Add dishes to the basket.",
       "delivery": "Delivery",
       "total": "Total",
       "checkout": "Go to checkout"
@@ -1361,6 +1361,7 @@
       "paymentMethodRequired": "The payment method is required",
       "notFound": "This order does not exist",
       "notPaid": "The order cannot be completed because it has not been paid",
+      "belowMinimum": "The order is below this restaurant's minimum for delivery",
       "alreadyDelivered": "The order cannot be changed because it has already been delivered"
     },
     "payment": {

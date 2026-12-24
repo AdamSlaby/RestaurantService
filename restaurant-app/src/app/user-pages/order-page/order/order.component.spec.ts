@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
+import { aDeliveryTerms } from '../../../../testing/builders/delivery-terms';
 import { aDishOrderView } from '../../../../testing/builders/dish-order-view';
 import { aRestaurantShortInfo } from '../../../../testing/builders/restaurant-short-info';
 import { aServerError } from '../../../../testing/builders/server-error';
@@ -10,6 +11,7 @@ import { expectNoUnansweredRequests, renderApp } from '../../../../testing/rende
 import { DishOrderView } from '../../../model/dish/dish-order-view';
 
 const DISHES = '/menu/dishes/list';
+const DELIVERY_TERMS = '/restaurant/delivery-terms/1';
 const VALIDATE_ORDER = '/menu/meal/valid/1';
 
 type User = ReturnType<typeof userEvent.setup>;
@@ -20,7 +22,10 @@ const DORSZ = aDishOrderView({ id: 3, name: 'Dorsz', type: 'Ryby', price: 32 });
 const ALL_DISHES = [ZUREK.name, ROSOL.name, DORSZ.name];
 
 function dishesToOrder(...dishes: DishOrderView[]): (backend: FakeBackend) => void {
-	return (backend) => backend.on('GET', DISHES).reply(200, dishes);
+	return (backend) => {
+		backend.on('GET', DISHES).reply(200, dishes);
+		backend.on('GET', DELIVERY_TERMS).reply(200, aDeliveryTerms());
+	};
 }
 
 async function openOrderPage(viewportWidth?: number): Promise<FakeBackend> {
@@ -318,6 +323,48 @@ describe('Order page', () => {
 				'Minimalna wartość zamówienia z dostawą wynosi 30 zł (brakuje 10,00 zł). Dodaj dania do koszyka.',
 			),
 		).toBeInTheDocument();
+		expect(basket.getByRole('button', { name: 'Przejdź do kasy' }).hasAttribute('disabled')).toBe(true);
+	});
+
+	it("asks for the restaurant's own fee and minimum", async () => {
+		const user = userEvent.setup();
+		const { backend } = await renderApp('/order', {
+			replies: (replies) => {
+				dishesToOrder(ZUREK)(replies);
+				replies
+					.on('GET', DELIVERY_TERMS)
+					.reply(200, aDeliveryTerms({ deliveryFee: 7.5, minimalDeliveryPrice: 40.5 }));
+			},
+		});
+
+		backend.on('POST', VALIDATE_ORDER).reply(200, null);
+		await orderDish(user, backend, 'Żurek');
+
+		const basket = await openBasket(user);
+
+		expect(basket.queryByText('7,50 zł')).toBeInTheDocument();
+		expect(
+			basket.queryByText(
+				'Minimalna wartość zamówienia z dostawą wynosi 40,50 zł (brakuje 14,50 zł). Dodaj dania do koszyka.',
+			),
+		).toBeInTheDocument();
+	});
+
+	it('keeps checkout disabled when the delivery terms cannot be loaded', async () => {
+		const user = userEvent.setup();
+		const { backend } = await renderApp('/order', {
+			replies: (replies) => {
+				dishesToOrder(DORSZ)(replies);
+				replies.on('GET', DELIVERY_TERMS).reply(500, null);
+			},
+		});
+
+		backend.on('POST', VALIDATE_ORDER).reply(200, null);
+		await user.click(screen.getByRole('tab', { name: 'Ryby' }));
+		await orderDish(user, backend, 'Dorsz');
+
+		const basket = await openBasket(user);
+
 		expect(basket.getByRole('button', { name: 'Przejdź do kasy' }).hasAttribute('disabled')).toBe(true);
 	});
 

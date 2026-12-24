@@ -2,9 +2,12 @@ import { TestBed } from '@angular/core/testing';
 
 import { Observable, of, throwError } from 'rxjs';
 
+import { aDeliveryTerms } from '../../testing/builders/delivery-terms';
 import { aDishOrderView } from '../../testing/builders/dish-order-view';
 import { DishOrderView } from '../model/dish/dish-order-view';
+import { DeliveryTerms } from '../model/restaurant/delivery-terms';
 import { MenuService } from '../service/menu.service';
+import { RestaurantService } from '../service/restaurant.service';
 import { BasketStore } from './basket.store';
 
 /** A basket whose menu answers each load with what `menu` gives. */
@@ -21,7 +24,16 @@ describe('BasketStore', () => {
 	let basket: InstanceType<typeof BasketStore>;
 
 	beforeEach(() => {
+		TestBed.configureTestingModule({
+			providers: [
+				{
+					provide: RestaurantService,
+					useValue: { getDeliveryTerms: (): Observable<DeliveryTerms> => of(aDeliveryTerms()) },
+				},
+			],
+		});
 		basket = TestBed.inject(BasketStore);
+		basket.loadDeliveryTerms();
 	});
 
 	describe('basket', () => {
