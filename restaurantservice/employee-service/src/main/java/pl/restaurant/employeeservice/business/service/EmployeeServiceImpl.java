@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import pl.restaurant.dictionary.RequestLanguage;
 import pl.restaurant.employeeservice.api.mapper.AddressMapper;
 import pl.restaurant.employeeservice.api.mapper.EmployeeMapper;
 import pl.restaurant.employeeservice.api.mapper.ScheduleMapper;
@@ -36,9 +37,10 @@ import java.util.Optional;
 @Service
 @AllArgsConstructor
 public class EmployeeServiceImpl implements EmployeeService {
-    private static final String ADMIN = "Administrator";
-    private static final String MANAGER = "Menedżer";
-    private static final String WAITER = "Kelner";
+    private static final String ADMIN = "ADMINISTRATOR";
+    private static final String MANAGER = "MANAGER";
+    private static final String WORKSTATION_TEXT = "w.text";
+    private static final String WAITER = "WAITER";
     private EmployeeRepo employeeRepo;
     private ScheduleRepo scheduleRepo;
     private RestaurantServiceClient restaurantServiceClient;
@@ -48,13 +50,14 @@ public class EmployeeServiceImpl implements EmployeeService {
     private KeycloakAccountClient keycloakAccountClient;
     private BusinessTime businessTime;
     private PagingPolicy pagingPolicy;
+    private RequestLanguage requestLanguage;
 
     @Override
     public EmployeeListView getEmployees(EmployeeFilters filter) {
         Pageable pageable = mapSortEventToPageable(filter);
         Page<EmployeeShortInfo> page = employeeRepo.getEmployees(filter.getRestaurantId(), filter.getEmployeeId(),
                 filter.getActive(), filter.getSurname(), filter.getWorkstationId(),
-                pageable);
+                requestLanguage.current(), pageable);
         return EmployeeListView.builder()
                 .totalElements(page.getTotalElements())
                 .employees(page.getContent())
@@ -202,7 +205,7 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     @Override
     public boolean isAdminEmployeeExist(Long employeeId) {
-        return employeeRepo.existsByEmployeeIdAndWorkstationNameAndActive(employeeId, ADMIN, true);
+        return employeeRepo.existsByEmployeeIdAndWorkstationCodeAndActive(employeeId, ADMIN, true);
     }
 
     @Override
@@ -223,7 +226,7 @@ public class EmployeeServiceImpl implements EmployeeService {
                 String column = filter.getSortEvent().getColumn();
                 EmployeeEntity.class.getDeclaredField(column);
                 if (column.equals("workstation"))
-                    column = "workstation.name";
+                    column = WORKSTATION_TEXT;
                 if (filter.getSortEvent().getDirection().equals(SortDirection.ASC))
                     return PageRequest.of(filter.getPageNr(), pagingPolicy.pageSize(), Sort.by(Sort.Direction.ASC, column));
                 else if (filter.getSortEvent().getDirection().equals(SortDirection.DESC)) {
@@ -242,8 +245,8 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     private boolean isKeycloakUser(WorkstationEntity workstation) {
-        return Objects.equals(workstation.getName(), ADMIN) || Objects.equals(workstation.getName(), MANAGER) ||
-                Objects.equals(workstation.getName(), WAITER);
+        return Objects.equals(workstation.getCode(), ADMIN) || Objects.equals(workstation.getCode(), MANAGER) ||
+                Objects.equals(workstation.getCode(), WAITER);
     }
 
     private Credentials createKeycloakUser(EmployeeEntity employee, WorkstationEntity workstation) {
@@ -258,9 +261,9 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     private void addRoles(String username, WorkstationEntity workstation) {
         String role;
-        if (Objects.equals(workstation.getName(), ADMIN)) {
+        if (Objects.equals(workstation.getCode(), ADMIN)) {
             role = "admin";
-        } else if (Objects.equals(workstation.getName(), MANAGER)) {
+        } else if (Objects.equals(workstation.getCode(), MANAGER)) {
             role = "manager";
         } else {
             role = "waiter";

@@ -76,6 +76,7 @@ Written before the code, from the owner's decisions of 2026-12-20 (a table per s
 | 2026-12-24 | feat(invoices): show the backend's VAT flag and use its rates | The two invoice rows leave the roadmap. Verified: full frontend, 1234 tests. Found: the frontend's TaxType was a numeric enum while the wire has letters; now a union of the letters. |
 | 2026-12-24 | docs: propose the shape of the dictionary module | Decided: workstations and units keep their tables as lists of codes, for the foreign keys; the reasons are in the section above |
 | 2026-12-24 | feat(dictionary): add the shared module of texts by language | Backend 1123 tests with the next commit. The language is resolved once per request by the module's locale resolver |
+| 2026-12-24 | feat(employee): name workstations in the user's language | Migration tested on a V2 schema with two workstations added by hand: they keep their name in both languages |
 
 ## Needs the owner
 

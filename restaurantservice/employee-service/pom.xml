@@ -13,6 +13,10 @@
     <dependencies>
         <dependency>
             <groupId>pl.restaurant</groupId>
+            <artifactId>dictionary</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>pl.restaurant</groupId>
             <artifactId>logging</artifactId>
         </dependency>
         <dependency>

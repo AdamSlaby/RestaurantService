@@ -61,7 +61,7 @@ public class EmployeeControllerTest extends PostgresTest {
 
     @BeforeEach
     public void fillDatabase() throws Exception {
-        EmployeeEntity employee = employeeRepo.save(getEmployee("Kucharz"));
+        EmployeeEntity employee = employeeRepo.save(getEmployee("COOK"));
         this.employeeId = employee.getEmployeeId();
         this.workstationId = employee.getWorkstation().getWorkstationId();
         this.url = URI.create("http://localhost:" + port + "/").toURL();
@@ -98,7 +98,7 @@ public class EmployeeControllerTest extends PostgresTest {
     @Test
     public void updateEmployeeSuccess() {
         //given
-        Employee employee = mapDataToObject(getEmployee("Kelner"));
+        Employee employee = mapDataToObject(getEmployee("WAITER"));
         String pesel = "75072666566";
         employee.setPesel(pesel);
         employee.setWorkstationId(this.workstationId);
@@ -116,7 +116,7 @@ public class EmployeeControllerTest extends PostgresTest {
     @Test
     public void updateEmployeeFailureWorkstationNotFound() {
         //given
-        Employee employee = mapDataToObject(getEmployee("Kelner"));
+        Employee employee = mapDataToObject(getEmployee("WAITER"));
         employee.setWorkstationId(0);
         //when
         when(client.isRestaurantExist(any(Long.class))).thenReturn(true);
@@ -185,9 +185,9 @@ public class EmployeeControllerTest extends PostgresTest {
         return parameters;
     }
 
-    private WorkstationEntity seededWorkstation(String name) {
+    private WorkstationEntity seededWorkstation(String code) {
         return workstationRepo.findAll().stream()
-                .filter(workstation -> workstation.getName().equals(name))
+                .filter(workstation -> workstation.getCode().equals(code))
                 .findFirst().orElseThrow();
     }
 }

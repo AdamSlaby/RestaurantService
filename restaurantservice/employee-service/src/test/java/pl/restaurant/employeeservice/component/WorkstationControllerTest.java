@@ -17,6 +17,7 @@ import java.net.URI;
 import java.net.URL;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
@@ -46,5 +47,15 @@ public class WorkstationControllerTest extends PostgresTest {
         assertThat(response.getResponseBody()).extracting(WorkstationListView::getName).containsExactlyInAnyOrder(
                 "Szef kuchni", "Menedżer", "Administrator", "Zastępca szefa kuchni", "Kucharz", "Asystent kucharzy",
                 "Zespół sprzątający", "Kelner", "Recepcjonista", "Kierownik kuchni");
+    }
+
+    @Test
+    void theWorkstationsAreNamedInTheLanguageOfTheRequest() {
+        WorkstationListView[] workstations = restTestClient.get().uri(this.url + "workstation")
+                .header("Accept-Language", "en").exchange()
+                .returnResult(WorkstationListView[].class).getResponseBody();
+
+        assertThat(workstations).extracting(WorkstationListView::getId, WorkstationListView::getName)
+                .startsWith(tuple(1, "Head chef"), tuple(2, "Manager"), tuple(3, "Administrator"));
     }
 }

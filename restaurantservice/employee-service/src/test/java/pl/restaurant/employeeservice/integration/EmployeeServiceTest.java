@@ -82,7 +82,7 @@ public class EmployeeServiceTest extends PostgresTest {
     @Test
     public void addOrdinaryEmployeeSuccess() {
         //given
-        Employee employee = getEmployee("Kucharz");
+        Employee employee = getEmployee("COOK");
         //when
         when(client.isRestaurantExist(any(Long.class))).thenReturn(true);
         Credentials credentials = employeeService.addEmployee(employee);
@@ -96,7 +96,7 @@ public class EmployeeServiceTest extends PostgresTest {
     @Test
     public void addOrdinaryEmployeeFailure() {
         //given
-        Employee employee = getEmployee("Administrator");
+        Employee employee = getEmployee("ADMINISTRATOR");
         employee.setPesel("06222157266");
         //when
         when(client.isRestaurantExist(any(Long.class))).thenReturn(true);
@@ -107,7 +107,7 @@ public class EmployeeServiceTest extends PostgresTest {
     @Test
     public void dismissEmployeeSuccess() {
         //given
-        Employee employee = getEmployee("Kucharz");
+        Employee employee = getEmployee("COOK");
         AddressEntity address = AddressMapper.mapObjectToData(employee.getAddress());
         WorkstationEntity workstation = workstationRepo.findById(employee.getWorkstationId()).get();
         Long employeeId = employeeRepo.save(EmployeeMapper.mapObjectToData(employee, address, workstation)).getEmployeeId();
@@ -122,7 +122,7 @@ public class EmployeeServiceTest extends PostgresTest {
 
     @Test
     public void theOwnRestaurantIsFoundByTheUsername() {
-        Employee employee = getEmployee("Kucharz");
+        Employee employee = getEmployee("COOK");
         AddressEntity address = AddressMapper.mapObjectToData(employee.getAddress());
         WorkstationEntity workstation = workstationRepo.findById(employee.getWorkstationId()).get();
         EmployeeEntity saved = employeeRepo.save(EmployeeMapper.mapObjectToData(employee, address, workstation));
@@ -143,7 +143,7 @@ public class EmployeeServiceTest extends PostgresTest {
     @Test
     public void addScheduleForEmployeeSuccess() {
         //given
-        Employee employee = getEmployee("Kucharz");
+        Employee employee = getEmployee("COOK");
         AddressEntity address = AddressMapper.mapObjectToData(employee.getAddress());
         WorkstationEntity workstation = workstationRepo.findById(employee.getWorkstationId()).get();
         Long employeeId = employeeRepo.save(EmployeeMapper.mapObjectToData(employee, address, workstation)).getEmployeeId();
@@ -210,9 +210,9 @@ public class EmployeeServiceTest extends PostgresTest {
         return parameters;
     }
 
-    private WorkstationEntity seededWorkstation(String name) {
+    private WorkstationEntity seededWorkstation(String code) {
         return workstationRepo.findAll().stream()
-                .filter(workstation -> workstation.getName().equals(name))
+                .filter(workstation -> workstation.getCode().equals(code))
                 .findFirst().orElseThrow();
     }
 }

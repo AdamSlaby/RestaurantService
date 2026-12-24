@@ -119,7 +119,7 @@ public class EmployeeTimesTest extends PostgresTest {
     }
 
     private EmployeeEntity cook() {
-        WorkstationEntity workstation = seededWorkstation("Kucharz");
+        WorkstationEntity workstation = seededWorkstation("COOK");
         Employee employee = Employee.builder()
                 .restaurantId(1L).name("Marek").surname("Kowalski").phoneNr("300 300 300")
                 .pesel("06222157267").accountNr("72109024025463152737292491").salary(BigDecimal.valueOf(3000))
@@ -136,9 +136,9 @@ public class EmployeeTimesTest extends PostgresTest {
                 .build());
     }
 
-    private WorkstationEntity seededWorkstation(String name) {
+    private WorkstationEntity seededWorkstation(String code) {
         return workstationRepo.findAll().stream()
-                .filter(workstation -> workstation.getName().equals(name))
+                .filter(workstation -> workstation.getCode().equals(code))
                 .findFirst().orElseThrow();
     }
 }

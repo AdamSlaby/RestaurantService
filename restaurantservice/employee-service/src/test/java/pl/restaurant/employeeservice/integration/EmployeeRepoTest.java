@@ -7,11 +7,15 @@ import jakarta.persistence.GeneratedValue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.test.context.ActiveProfiles;
+import pl.restaurant.dictionary.Language;
+import pl.restaurant.dictionary.autoconfigure.DictionaryAutoConfiguration;
 import pl.restaurant.employeeservice.api.response.EmployeeShortInfo;
 import pl.restaurant.employeeservice.data.entity.EmployeeEntity;
 import pl.restaurant.employeeservice.data.entity.WorkstationEntity;
@@ -20,10 +24,12 @@ import pl.restaurant.employeeservice.data.repository.WorkstationRepo;
 import pl.restaurant.testdatabase.PostgresTest;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 @DataJpaTest
+@ImportAutoConfiguration(DictionaryAutoConfiguration.class)
 @ActiveProfiles("test")
 public class EmployeeRepoTest extends PostgresTest {
     @Autowired
@@ -51,7 +57,7 @@ public class EmployeeRepoTest extends PostgresTest {
         Pageable pageable = PageRequest.of(0, 10);
         //when
         Page<EmployeeShortInfo> page = repo
-                .getEmployees(1L, employeeId, true, null, null, pageable);
+                .getEmployees(1L, employeeId, true, null, null, Language.PL, pageable);
         //then
         assertThat(page.getTotalElements()).isEqualTo(1);
         assertThat(page.getContent().get(0).getSurname()).isEqualTo("Kowalski");
@@ -63,7 +69,7 @@ public class EmployeeRepoTest extends PostgresTest {
         Pageable pageable = PageRequest.of(0, 10);
         //when
         Page<EmployeeShortInfo> page = repo
-                .getEmployees(1L, null, null, null, null, pageable);
+                .getEmployees(1L, null, null, null, null, Language.PL, pageable);
         //then
         assertThat(page.getTotalElements()).isEqualTo(2);
     }
@@ -74,7 +80,7 @@ public class EmployeeRepoTest extends PostgresTest {
         Pageable pageable = PageRequest.of(0, 10);
         //when
         Page<EmployeeShortInfo> page = repo
-                .getEmployees(null, null, false, null, null, pageable);
+                .getEmployees(null, null, false, null, null, Language.PL, pageable);
         //then
         assertThat(page.getTotalElements()).isEqualTo(1);
         assertThat(page.getContent().get(0).getSurname()).isEqualTo("Marciniak");
@@ -86,7 +92,7 @@ public class EmployeeRepoTest extends PostgresTest {
         Pageable pageable = PageRequest.of(0, 10);
         //when
         Page<EmployeeShortInfo> page = repo
-                .getEmployees(null, null, null, null, this.workstationId, pageable);
+                .getEmployees(null, null, null, null, this.workstationId, Language.PL, pageable);
         //then
         assertThat(page.getTotalElements()).isEqualTo(1);
         assertThat(page.getContent().get(0).getSurname()).isEqualTo("Kowalski");
@@ -98,7 +104,7 @@ public class EmployeeRepoTest extends PostgresTest {
         Pageable pageable = PageRequest.of(0, 10);
         //when
         Page<EmployeeShortInfo> page = repo
-                .getEmployees(1L, employeeId, true, "Kowalski", this.workstationId, pageable);
+                .getEmployees(1L, employeeId, true, "Kowalski", this.workstationId, Language.PL, pageable);
         //then
         assertThat(page.getTotalElements()).isEqualTo(1);
         assertThat(page.getContent().get(0).getSurname()).isEqualTo("Kowalski");
@@ -110,9 +116,26 @@ public class EmployeeRepoTest extends PostgresTest {
         Pageable pageable = PageRequest.of(0, 10);
         //when
         Page<EmployeeShortInfo> page = repo
-                .getEmployees(1L, employeeId, true, "Mirkowiak", this.workstationId, pageable);
+                .getEmployees(1L, employeeId, true, "Mirkowiak", this.workstationId, Language.PL, pageable);
         //then
         assertThat(page.getTotalElements()).isEqualTo(0);
+    }
+
+    @Test
+    void employeesAreSortedByTheirWorkstationsTextInTheGivenLanguage() {
+        repo.deleteAll();
+        for (String code : List.of("COOK", "HEAD_CHEF", "RECEPTIONIST")) {
+            EmployeeEntity employee = getEmployee(1, true, code);
+            employee.setWorkstation(workstationRepo.findAll().stream()
+                    .filter(workstation -> workstation.getCode().equals(code)).findFirst().orElseThrow());
+            repo.save(employee);
+        }
+        Pageable byWorkstation = PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "w.text"));
+
+        assertThat(repo.getEmployees(null, null, null, null, null, Language.PL, byWorkstation))
+                .extracting(EmployeeShortInfo::getSurname).containsExactly("HEAD_CHEF", "RECEPTIONIST", "COOK");
+        assertThat(repo.getEmployees(null, null, null, null, null, Language.EN, byWorkstation))
+                .extracting(EmployeeShortInfo::getSurname).containsExactly("RECEPTIONIST", "HEAD_CHEF", "COOK");
     }
 
     private EmployeeEntity getEmployee(long restaurantId, boolean active, String surname) {
@@ -123,6 +146,7 @@ public class EmployeeRepoTest extends PostgresTest {
         employee.setSurname(surname);
         employee.setSalary(BigDecimal.valueOf(100.00));
         employee.getWorkstation().setEmployees(null);
+        employee.getWorkstation().setCode(surname + restaurantId);
         WorkstationEntity workstation = workstationRepo.save(employee.getWorkstation());
         employee.setWorkstation(workstation);
         employee.getAddress().setEmployee(null);

@@ -3,6 +3,7 @@ package pl.restaurant.employeeservice.unit;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import pl.restaurant.dictionary.Language;
 import pl.restaurant.employeeservice.api.request.Address;
 import pl.restaurant.employeeservice.api.request.Credentials;
 import pl.restaurant.employeeservice.api.request.Employee;
@@ -42,10 +43,11 @@ class EmployeeKeycloakAccountsTest {
     private final LoginService loginService = mock(LoginService.class);
     private final KeycloakAccountClient accounts = mock(KeycloakAccountClient.class);
     private final EmployeeServiceImpl service = new EmployeeServiceImpl(employeeRepo, mock(ScheduleRepo.class),
-            restaurantServiceClient, addressRepo, workstationRepo, loginService, accounts, mock(BusinessTime.class), () -> 10);
+            restaurantServiceClient, addressRepo, workstationRepo, loginService, accounts, mock(BusinessTime.class), () -> 10,
+            () -> Language.PL);
 
     @ParameterizedTest
-    @CsvSource({"Administrator, admin", "Menedżer, manager", "Kelner, waiter"})
+    @CsvSource({"ADMINISTRATOR, admin", "MANAGER, manager", "WAITER, waiter"})
     void aNewEmployeeOnAWorkstationThatSignsInGetsAnAccountWithItsRoleInEveryService(String workstation, String role) {
         givenWorkstation(5, workstation);
         when(restaurantServiceClient.isRestaurantExist(1L)).thenReturn(true);
@@ -66,7 +68,7 @@ class EmployeeKeycloakAccountsTest {
 
     @Test
     void aCookGetsNoAccount() {
-        givenWorkstation(6, "Kucharz");
+        givenWorkstation(6, "COOK");
         when(restaurantServiceClient.isRestaurantExist(1L)).thenReturn(true);
         when(employeeRepo.save(any(EmployeeEntity.class))).thenAnswer(call -> call.getArgument(0));
 
@@ -78,7 +80,7 @@ class EmployeeKeycloakAccountsTest {
 
     @Test
     void renamingAnEmployeeRenamesTheAccountFoundByTheOldName() {
-        WorkstationEntity waiter = givenWorkstation(5, "Kelner");
+        WorkstationEntity waiter = givenWorkstation(5, "WAITER");
         when(restaurantServiceClient.isRestaurantExist(1L)).thenReturn(true);
         when(employeeRepo.findById(7L)).thenReturn(Optional.of(stored(waiter)));
 
@@ -89,7 +91,7 @@ class EmployeeKeycloakAccountsTest {
 
     @Test
     void dismissingAnEmployeeDeletesTheAccount() {
-        WorkstationEntity waiter = givenWorkstation(5, "Kelner");
+        WorkstationEntity waiter = givenWorkstation(5, "WAITER");
         when(employeeRepo.findById(7L)).thenReturn(Optional.of(stored(waiter)));
 
         service.dismissEmployee(7L);
@@ -112,10 +114,10 @@ class EmployeeKeycloakAccountsTest {
         assertThat(response.getRefreshToken()).isEqualTo("refresh");
     }
 
-    private WorkstationEntity givenWorkstation(int id, String name) {
+    private WorkstationEntity givenWorkstation(int id, String code) {
         WorkstationEntity workstation = new WorkstationEntity();
         workstation.setWorkstationId(id);
-        workstation.setName(name);
+        workstation.setCode(code);
         when(workstationRepo.findById(id)).thenReturn(Optional.of(workstation));
         return workstation;
     }
