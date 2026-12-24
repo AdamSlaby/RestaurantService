@@ -10,14 +10,13 @@ import java.util.Set;
 
 public class AvailableHoursForSmallGroupTemplate extends AvailableHoursTemplate {
     @Override
-    void addAvailableHours(Set<FoodTableEntity> availableTables, List<AvailableHour> hours, int hour,
-                           LocalDateTime dateTime, int peopleNr) {
+    void addAvailableHours(Set<FoodTableEntity> availableTables, List<AvailableHour> hours, LocalDateTime start,
+                           int peopleNr) {
         ArrayList<FoodTableEntity> tables = new ArrayList<>(availableTables);
         if (tables.get(tables.size() - 1).getSeatsNr() >= peopleNr) {
             for (FoodTableEntity table : availableTables) {
                 if (table.getSeatsNr() - peopleNr >= 0) {
-                    hours.add(new AvailableHour(dateTime.withHour(hour).withMinute(0).withSecond(0).withNano(0)
-                            , List.of(table.getTableId())));
+                    hours.add(new AvailableHour(start, List.of(table.getTableId())));
                     break;
                 }
             }
@@ -30,8 +29,7 @@ public class AvailableHoursForSmallGroupTemplate extends AvailableHoursTemplate 
                 tableIds.add(table.getTableId());
                 seatsSum += table.getSeatsNr();
             }
-            hours.add(new AvailableHour(dateTime.withHour(hour).withMinute(0).withSecond(0).withNano(0)
-                    , tableIds));
+            hours.add(new AvailableHour(start, tableIds));
         }
     }
 }

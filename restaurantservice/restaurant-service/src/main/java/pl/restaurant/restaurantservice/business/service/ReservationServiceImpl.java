@@ -12,6 +12,7 @@ import pl.restaurant.restaurantservice.api.response.RestaurantShortInfo;
 import pl.restaurant.restaurantservice.business.exception.CannotDeleteReservationException;
 import pl.restaurant.restaurantservice.business.exception.ReservationAlreadyExistsException;
 import pl.restaurant.restaurantservice.business.exception.ReservationNotFoundException;
+import pl.restaurant.restaurantservice.business.exception.ReservationSlotNotOfferedException;
 import pl.restaurant.restaurantservice.business.templetemethod.AvailableHoursForLargeGroupTemplate;
 import pl.restaurant.restaurantservice.business.templetemethod.AvailableHoursForSmallGroupTemplate;
 import pl.restaurant.restaurantservice.business.templetemethod.AvailableHoursTemplate;
@@ -41,6 +42,7 @@ public class ReservationServiceImpl implements ReservationService {
     private BusinessTime businessTime;
     private MessagingPolicy messagingPolicy;
     private ReservationPolicy reservationPolicy;
+    private ReservationSlots reservationSlots;
 
     @Override
     public ReservationInfo getReservationInfo(Long reservationId) {
@@ -63,22 +65,22 @@ public class ReservationServiceImpl implements ReservationService {
     @Override
     public List<AvailableHour> getAvailableHours(Long restaurantId, LocalDateTime dateTime, int peopleNr) {
         Set<FoodTableEntity> tables = new LinkedHashSet<>(restaurantTableRepo.getAllByRestaurantId(restaurantId));
-        LocalDateTime from = dateTime.withHour(0).withMinute(0).withSecond(0);
-        LocalDateTime to = dateTime.withHour(23).withMinute(59).withSecond(59);
-        List<ReservationEntity> reservations = reservationRepo.getReservationsFromDate(from, to);
+        List<LocalDateTime> starts = reservationSlots.startsOn(dateTime.toLocalDate(), restaurantId);
+        LocalDateTime startOfDay = dateTime.toLocalDate().atStartOfDay();
+        List<ReservationEntity> reservations = reservationTableRepo.getOverlapping(restaurantId, startOfDay,
+                startOfDay.plusDays(1).plus(reservationPolicy.length()));
         AvailableHoursTemplate template;
         if (peopleNr <= 5)
             template = new AvailableHoursForSmallGroupTemplate();
         else
             template = new AvailableHoursForLargeGroupTemplate();
-        return template.getAvailableHours(tables, dateTime, reservations, peopleNr, reservationPolicy.length());
+        return template.getAvailableHours(tables, starts, reservations, peopleNr, reservationPolicy.length());
     }
 
     @Override
     @Transactional
     public void addReservation(Reservation reservation) {
-        if (reservationTableRepo.isReservationExists(reservation.getTableIds(), reservation.getFromHour()) != 0)
-            throw new ReservationAlreadyExistsException();
+        checkSlotIsFree(reservation);
         ReservationEntity save = reservationRepo.save(ReservationMapper.mapObjectToData(reservation, reservationPolicy.length()));
         for (Long id : reservation.getTableIds()) {
             reservationTableRepo.save(ReservationTableEntity.builder()
@@ -91,6 +93,18 @@ public class ReservationServiceImpl implements ReservationService {
         Optional<RestaurantShortInfo> restaurant = restaurantRepo.getRestaurant(reservation.getRestaurantId());
         restaurant.ifPresent(restaurantShortInfo -> rabbitTemplate.convertAndSend(messagingPolicy.reservationQueue(),
                 ReservationMapper.mapDataToEmailInfo(save, reservation, restaurantShortInfo)));
+    }
+
+    private void checkSlotIsFree(Reservation reservation) {
+        Long restaurantId = reservation.getRestaurantId();
+        LocalDateTime from = reservation.getFromHour();
+        if (!reservationSlots.startsOn(from.toLocalDate(), restaurantId).contains(from)) {
+            throw new ReservationSlotNotOfferedException();
+        }
+        if (reservationTableRepo.countOverlapping(restaurantId, reservation.getTableIds(), from,
+                from.plus(reservationPolicy.length())) != 0) {
+            throw new ReservationAlreadyExistsException();
+        }
     }
 
     @Override

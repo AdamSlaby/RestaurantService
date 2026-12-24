@@ -94,7 +94,7 @@ public class ReservationTableRepoTest extends PostgresTest {
         tableIds.add(this.tableId);
         LocalDateTime fromHour = LocalDateTime.now().withHour(16).withMinute(0).withSecond(0).withNano(0);
         //when
-        Long reservations = repo.isReservationExists(tableIds, fromHour);
+        Long reservations = repo.countOverlapping(restaurantId, tableIds, fromHour, fromHour.plusHours(2));
         //then
         assertThat(reservations).isEqualTo(1);
     }
@@ -106,7 +106,7 @@ public class ReservationTableRepoTest extends PostgresTest {
         tableIds.add(this.tableId);
         LocalDateTime fromHour = LocalDateTime.now().withHour(14).withMinute(0).withSecond(0).withNano(0);
         //when
-        Long reservations = repo.isReservationExists(tableIds, fromHour);
+        Long reservations = repo.countOverlapping(restaurantId, tableIds, fromHour, fromHour.plusHours(2));
         //then
         assertThat(reservations).isEqualTo(0);
     }
@@ -118,7 +118,7 @@ public class ReservationTableRepoTest extends PostgresTest {
         tableIds.add(-1L);
         LocalDateTime fromHour = LocalDateTime.now().withHour(16).withMinute(0).withSecond(0).withNano(0);
         //when
-        Long reservations = repo.isReservationExists(tableIds, fromHour);
+        Long reservations = repo.countOverlapping(restaurantId, tableIds, fromHour, fromHour.plusHours(2));
         //then
         assertThat(reservations).isEqualTo(0);
     }
@@ -130,9 +130,28 @@ public class ReservationTableRepoTest extends PostgresTest {
         tableIds.add(-1L);
         LocalDateTime fromHour = LocalDateTime.now().withHour(14).withMinute(0).withSecond(0).withNano(0);
         //when
-        Long reservations = repo.isReservationExists(tableIds, fromHour);
+        Long reservations = repo.countOverlapping(restaurantId, tableIds, fromHour, fromHour.plusHours(2));
         //then
         assertThat(reservations).isEqualTo(0);
+    }
+
+    @Test
+    public void aReservationIsFoundByAnyTimeThatOverlapsIt() {
+        LocalDateTime sixteen = LocalDateTime.now().withHour(16).withMinute(0).withSecond(0).withNano(0);
+
+        assertThat(repo.countOverlapping(restaurantId, List.of(tableId), sixteen.minusHours(1), sixteen.plusHours(1))).isEqualTo(1);
+        assertThat(repo.countOverlapping(restaurantId, List.of(tableId), sixteen.plusHours(1), sixteen.plusHours(3))).isEqualTo(2);
+        assertThat(repo.countOverlapping(restaurantId, List.of(tableId), sixteen.plusHours(4), sixteen.plusHours(6))).isZero();
+        assertThat(repo.getOverlapping(restaurantId, sixteen.plusHours(1), sixteen.plusHours(2)))
+                .extracting(ReservationEntity::getReservationId).containsExactly(reservationId);
+    }
+
+    @Test
+    public void aReservationOfTheSameTableInAnotherRestaurantDoesNotCount() {
+        LocalDateTime sixteen = LocalDateTime.now().withHour(16).withMinute(0).withSecond(0).withNano(0);
+
+        assertThat(repo.countOverlapping(restaurantId + 1, List.of(tableId), sixteen, sixteen.plusHours(2))).isZero();
+        assertThat(repo.getOverlapping(restaurantId + 1, sixteen, sixteen.plusHours(2))).isEmpty();
     }
 
     @Test

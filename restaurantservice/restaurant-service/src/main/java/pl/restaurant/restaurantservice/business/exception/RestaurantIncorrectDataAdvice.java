@@ -28,9 +28,14 @@ public class RestaurantIncorrectDataAdvice {
     @ExceptionHandler(ReservationAlreadyExistsException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> reservationAlreadyExistsHandler(ReservationAlreadyExistsException ex) {
-        Map<String, String> errors = new HashMap<>();
-        errors.put("email", ex.getMessage());
-        return errors;
+        return Map.of("fromHour", ex.getMessage());
+    }
+
+    @ResponseBody
+    @ExceptionHandler(ReservationSlotNotOfferedException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, String> reservationSlotNotOfferedHandler(ReservationSlotNotOfferedException ex) {
+        return Map.of("fromHour", ex.getMessage());
     }
 
     @ResponseBody

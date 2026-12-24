@@ -7,6 +7,7 @@ import pl.restaurant.restaurantservice.api.response.ReservationEmailInfo;
 import pl.restaurant.restaurantservice.api.response.RestaurantShortInfo;
 import pl.restaurant.restaurantservice.business.service.MessagingPolicy;
 import pl.restaurant.restaurantservice.business.service.ReservationServiceImpl;
+import pl.restaurant.restaurantservice.business.service.ReservationSlots;
 import pl.restaurant.restaurantservice.data.entity.ReservationEntity;
 import pl.restaurant.restaurantservice.data.repository.ReservationRepo;
 import pl.restaurant.restaurantservice.data.repository.ReservationTableRepo;
@@ -15,6 +16,7 @@ import pl.restaurant.restaurantservice.data.repository.RestaurantTableEntityRepo
 import pl.restaurant.time.BusinessTime;
 
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -32,15 +34,18 @@ class ReservationMessageTest {
     private final RestaurantRepo restaurantRepo = mock(RestaurantRepo.class);
     private final RabbitTemplate rabbitTemplate = mock(RabbitTemplate.class);
     private final MessagingPolicy messaging = () -> "bookings-test";
+    private final ReservationSlots slots = mock(ReservationSlots.class);
     private final ReservationServiceImpl service = new ReservationServiceImpl(reservationRepo, reservationTableRepo,
             mock(RestaurantTableEntityRepo.class), rabbitTemplate, restaurantRepo, mock(BusinessTime.class), messaging,
-            () -> Duration.ofHours(2));
+            () -> Duration.ofHours(2), slots);
 
     @Test
     void aSavedReservationIsPublishedToTheConfiguredQueue() {
         Reservation reservation = Reservation.builder().restaurantId(1L).name("Jan").surname("Kowalski").phoneNr("600700800")
                 .email("jan@example.com").fromHour(LocalDateTime.of(2026, 12, 28, 12, 0)).peopleNr(2).tableIds(List.of(5L)).build();
-        when(reservationTableRepo.isReservationExists(anyList(), any(LocalDateTime.class))).thenReturn(0L);
+        when(slots.startsOn(LocalDate.of(2026, 12, 28), 1L)).thenReturn(List.of(reservation.getFromHour()));
+        when(reservationTableRepo.countOverlapping(any(), anyList(), any(LocalDateTime.class), any(LocalDateTime.class)))
+                .thenReturn(0L);
         when(reservationRepo.save(any(ReservationEntity.class))).thenAnswer(invocation -> {
             ReservationEntity saved = invocation.getArgument(0);
             saved.setReservationId(18L);

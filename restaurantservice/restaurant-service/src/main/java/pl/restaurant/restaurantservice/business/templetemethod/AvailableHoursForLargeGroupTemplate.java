@@ -16,13 +16,13 @@ public class AvailableHoursForLargeGroupTemplate extends AvailableHoursTemplate 
     private int tablesSize;
 
     @Override
-    void addAvailableHours(Set<FoodTableEntity> availableTables, List<AvailableHour> hours, int hour,
-                           LocalDateTime dateTime, int peopleNr) {
+    void addAvailableHours(Set<FoodTableEntity> availableTables, List<AvailableHour> hours, LocalDateTime start,
+                           int peopleNr) {
         result = Integer.MIN_VALUE;
         tablesSize = Integer.MAX_VALUE;
         calculateBestTables(peopleNr, new ArrayList<>(), availableTables, peopleNr);
         List<Long> tableIds = tables.stream().map(FoodTableEntity::getTableId).collect(Collectors.toList());
-        hours.add(new AvailableHour(dateTime.withHour(hour).withMinute(0).withSecond(0).withNano(0), tableIds));
+        hours.add(new AvailableHour(start, tableIds));
     }
 
     private void setTables(List<FoodTableEntity> tables, int peopleNr) {

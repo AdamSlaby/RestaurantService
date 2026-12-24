@@ -52,5 +52,6 @@ public class Reservation {
     @NotNull(message = "errors.reservation.guestsRequired")
     private Integer peopleNr;
 
+    @NotEmpty(message = "errors.table.required")
     private List<@NotNull(message = "errors.table.required") Long> tableIds;
 }

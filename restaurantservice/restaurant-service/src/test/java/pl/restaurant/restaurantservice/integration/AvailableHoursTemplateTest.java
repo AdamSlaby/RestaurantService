@@ -10,11 +10,13 @@ import pl.restaurant.restaurantservice.data.entity.FoodTableEntity;
 import pl.restaurant.restaurantservice.data.entity.ReservationEntity;
 
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -26,10 +28,10 @@ public class AvailableHoursTemplateTest {
         //given
         AvailableHoursTemplate template = new AvailableHoursForSmallGroupTemplate();
         Set<FoodTableEntity> tables = new LinkedHashSet<>(getTables());
-        LocalDateTime date = LocalDateTime.now();
+        List<LocalDateTime> starts = startsEvery(2);
         List<ReservationEntity> reservations = getReservations();
         //when
-        List<AvailableHour> availableHours = template.getAvailableHours(tables, date, reservations, 4, Duration.ofHours(2));
+        List<AvailableHour> availableHours = template.getAvailableHours(tables, starts, reservations, 4, Duration.ofHours(2));
         //then
         assertThat(availableHours).hasSize(5);
         assertThat(availableHours.get(0).getHour().getHour()).isEqualTo(10);
@@ -41,13 +43,14 @@ public class AvailableHoursTemplateTest {
     }
 
     @Test
-    public void theSlotsFollowTheConfiguredReservationLength() {
+    public void aReservationTakesItsTablesFromEverySlotItOverlaps() {
         AvailableHoursTemplate template = new AvailableHoursForSmallGroupTemplate();
+        Set<FoodTableEntity> tables = Set.of(FoodTableEntity.builder().tableId(3L).seatsNr(4).build());
 
-        List<AvailableHour> availableHours = template.getAvailableHours(new LinkedHashSet<>(getTables()), LocalDateTime.now(),
-                List.of(), 4, Duration.ofHours(3));
+        List<AvailableHour> availableHours = template.getAvailableHours(tables, startsEvery(3), getReservations(), 4,
+                Duration.ofHours(3));
 
-        assertThat(availableHours).extracting(hour -> hour.getHour().getHour()).containsExactly(10, 13, 16, 19);
+        assertThat(availableHours).extracting(hour -> hour.getHour().getHour()).containsExactly(10, 13);
     }
 
     @Test
@@ -55,12 +58,12 @@ public class AvailableHoursTemplateTest {
         //given
         AvailableHoursTemplate template = new AvailableHoursForSmallGroupTemplate();
         Set<FoodTableEntity> tables = new LinkedHashSet<>(getTables());
-        LocalDateTime date = LocalDateTime.now();
+        List<LocalDateTime> starts = startsEvery(2);
         List<ReservationEntity> reservations = getReservations();
         //when
         //then
         assertThrows(IllegalArgumentException.class,
-                () -> template.getAvailableHours(tables, date, reservations, 0, Duration.ofHours(2)));
+                () -> template.getAvailableHours(tables, starts, reservations, 0, Duration.ofHours(2)));
     }
 
     @Test
@@ -68,10 +71,10 @@ public class AvailableHoursTemplateTest {
         //given
         AvailableHoursTemplate template = new AvailableHoursForSmallGroupTemplate();
         Set<FoodTableEntity> tables = new LinkedHashSet<>(getTables());
-        LocalDateTime date = LocalDateTime.now();
+        List<LocalDateTime> starts = startsEvery(2);
         List<ReservationEntity> reservations = getReservations();
         //when
-        List<AvailableHour> availableHours = template.getAvailableHours(tables, date, reservations, 14, Duration.ofHours(2));
+        List<AvailableHour> availableHours = template.getAvailableHours(tables, starts, reservations, 14, Duration.ofHours(2));
         //then
         assertThat(availableHours).hasSize(5);
         assertThat(availableHours.get(0).getHour().getHour()).isEqualTo(10);
@@ -87,12 +90,18 @@ public class AvailableHoursTemplateTest {
         //given
         AvailableHoursTemplate template = new AvailableHoursForSmallGroupTemplate();
         Set<FoodTableEntity> tables = new LinkedHashSet<>(getTables());
-        LocalDateTime date = LocalDateTime.now();
+        List<LocalDateTime> starts = startsEvery(2);
         List<ReservationEntity> reservations = getReservations();
         //when
-        List<AvailableHour> availableHours = template.getAvailableHours(tables, date, reservations, 15, Duration.ofHours(2));
+        List<AvailableHour> availableHours = template.getAvailableHours(tables, starts, reservations, 15, Duration.ofHours(2));
         //then
         assertThat(availableHours).hasSize(0);
+    }
+
+    private List<LocalDateTime> startsEvery(int hours) {
+        return IntStream.iterate(10, hour -> hour <= 20, hour -> hour + hours)
+                .mapToObj(hour -> LocalDate.now().atTime(hour, 0))
+                .toList();
     }
 
     private List<FoodTableEntity> getTables() {

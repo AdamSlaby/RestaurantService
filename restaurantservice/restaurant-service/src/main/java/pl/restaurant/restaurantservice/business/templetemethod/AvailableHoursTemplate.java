@@ -13,18 +13,18 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 public abstract class AvailableHoursTemplate {
-    public List<AvailableHour> getAvailableHours(Set<FoodTableEntity> tables, LocalDateTime dateTime,
+    public List<AvailableHour> getAvailableHours(Set<FoodTableEntity> tables, List<LocalDateTime> starts,
                                                  List<ReservationEntity> reservations, int peopleNr, Duration slotLength) {
         if (peopleNr <= 0)
             throw new IllegalArgumentException("People number cannot be 0 or negative number");
         List<AvailableHour> hours = new ArrayList<>();
-        for (int i = 10; i <= 20; i += (int) slotLength.toHours()) {
+        for (LocalDateTime start : starts) {
             Set<FoodTableEntity> availableTables = new LinkedHashSet<>(tables);
-            removeUnavailableTables(reservations, availableTables, i);
+            removeUnavailableTables(reservations, availableTables, start, start.plus(slotLength));
             int availableSeats = getAvailableSeatsAmount(availableTables);
             if (availableSeats < peopleNr)
                 continue;
-            addAvailableHours(availableTables, hours, i, dateTime, peopleNr);
+            addAvailableHours(availableTables, hours, start, peopleNr);
         }
         return hours;
     }
@@ -38,9 +38,9 @@ public abstract class AvailableHoursTemplate {
 
     protected void removeUnavailableTables(List<ReservationEntity> reservations,
                                          Set<FoodTableEntity> availableTables,
-                                         int hour) {
+                                         LocalDateTime from, LocalDateTime to) {
         reservations.stream()
-                .filter(el -> el.getFromHour().getHour() == hour)
+                .filter(el -> el.getFromHour().isBefore(to) && el.getToHour().isAfter(from))
                 .collect(Collectors.toList())
                 .forEach(reservation -> {
                     reservation.getTables().forEach(reservationTable -> {
@@ -50,6 +50,6 @@ public abstract class AvailableHoursTemplate {
                 });
     }
 
-    abstract void addAvailableHours(Set<FoodTableEntity> availableTables, List<AvailableHour> hours, int hour,
-                                    LocalDateTime dateTime, int peopleNr);
+    abstract void addAvailableHours(Set<FoodTableEntity> availableTables, List<AvailableHour> hours, LocalDateTime start,
+                                    int peopleNr);
 }

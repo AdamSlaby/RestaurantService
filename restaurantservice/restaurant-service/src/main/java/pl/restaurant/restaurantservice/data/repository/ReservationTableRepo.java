@@ -16,11 +16,20 @@ public interface ReservationTableRepo extends JpaRepository<ReservationTableEnti
     @Query("delete from ReservationTableEntity r where r.reservation.reservationId = :id")
     void deleteAllByReservationId(@Param("id") Long reservationId);
 
-    @Query("select count(r) " +
-            "from ReservationTableEntity r " +
-            "where r.restaurantTable.table.tableId in :list and r.reservation.fromHour = :date")
-    Long isReservationExists(@Param("list") List<Long> tableIds,
-                             @Param("date") LocalDateTime fromHour);
+    @Query("""
+            select count(r) from ReservationTableEntity r
+            where r.restaurantTable.restaurant.restaurantId = :restaurantId
+            and r.restaurantTable.table.tableId in :tableIds
+            and r.reservation.fromHour < :to and r.reservation.toHour > :from""")
+    Long countOverlapping(@Param("restaurantId") Long restaurantId, @Param("tableIds") List<Long> tableIds,
+                          @Param("from") LocalDateTime from, @Param("to") LocalDateTime to);
+
+    @Query("""
+            select distinct r.reservation from ReservationTableEntity r
+            where r.restaurantTable.restaurant.restaurantId = :restaurantId
+            and r.reservation.fromHour < :to and r.reservation.toHour > :from""")
+    List<ReservationEntity> getOverlapping(@Param("restaurantId") Long restaurantId,
+                                           @Param("from") LocalDateTime from, @Param("to") LocalDateTime to);
 
     @Query("select distinct r.reservation from ReservationTableEntity r where r.reservation.fromHour > :from " +
             "and r.reservation.fromHour < :to " +
