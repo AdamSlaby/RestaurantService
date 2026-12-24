@@ -90,6 +90,7 @@ Written before the code, from the owner's decisions of 2026-12-20 (a table per s
 | 2026-12-24 | fix(footer): load no details while no restaurant is chosen | Found in the live run. The new test fails without the fix. Frontend green, 66 spec files |
 | 2026-12-24 | feat(employee)!: drop the password login | The specs of the removed login went with it; both addresses are now in the test of refused endpoints. Checked live: after the script the password grant is refused and the service account still gets its token. Backend 1153 tests green |
 | 2026-12-24 | feat(login): give Keycloak's login page the app's look and languages | Change 11 done, section 1 empty. Checked live with a browser (login, wrong password, logout) on Keycloak 26.8.2. The page's language is the browser's, not the one chosen in the app |
+| 2026-12-24 | fix(menu): widen the meal types dialog for its two languages | Found in the before/after screenshots at 1400 px of 20 page states against a master build. Identical: menu, contact, main page, news (1/255 noise), employees, worker news, menu editor, orders and an order's details, invoices, restaurant, supply, reservations of one restaurant. Different on purpose: login page, types dialog, reservations of all restaurants, the month's year list, the VAT warning; the dashboard only in its clock. Frontend green, 66 spec files |
 
 ## Needs the owner
 

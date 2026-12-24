@@ -4,7 +4,7 @@ import { form, FormField } from '@angular/forms/signals';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faEye, faPenToSquare, faPlus, faXmark } from '@fortawesome/free-solid-svg-icons';
-import { NgbModal, NgbPagination, NgbTooltip, NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal, NgbModalOptions, NgbPagination, NgbTooltip, NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
@@ -98,7 +98,7 @@ export class MenuPageComponent {
 
 	protected addMealType(modal: TemplateRef<unknown>): void {
 		this.typeDrafts.set(new Map());
-		this.open(modal);
+		this.open(modal, { size: 'lg' });
 	}
 
 	protected onSort($event: SortEvent): void {
@@ -142,7 +142,7 @@ export class MenuPageComponent {
 		void this.store.renameType(type.id, { namePl, nameEn }, row);
 	}
 
-	private open(content: TemplateRef<unknown>): void {
-		this.modalService.open(content, {});
+	private open(content: TemplateRef<unknown>, options: NgbModalOptions = {}): void {
+		this.modalService.open(content, options);
 	}
 }
