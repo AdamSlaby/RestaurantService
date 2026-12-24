@@ -9,11 +9,16 @@ import pl.restaurant.employeeservice.api.request.*;
 import pl.restaurant.employeeservice.api.response.EmployeeInfo;
 import pl.restaurant.employeeservice.api.response.EmployeeListView;
 import pl.restaurant.employeeservice.api.response.LoginResponse;
+import pl.restaurant.employeeservice.api.response.OwnProfile;
 import pl.restaurant.employeeservice.api.response.ScheduleInfo;
 import pl.restaurant.employeeservice.business.service.EmployeeService;
+import pl.restaurant.security.Role;
 
 import jakarta.servlet.ServletException;
 import jakarta.validation.Valid;
+
+import java.util.stream.Stream;
+
 @RestController
 @AllArgsConstructor
 public class EmployeeController {
@@ -42,6 +47,11 @@ public class EmployeeController {
     @GetMapping("/own/restaurant")
     public Long getOwnRestaurantId(Authentication caller) {
         return employeeService.getOwnRestaurantId(username(caller));
+    }
+
+    @GetMapping("/own/profile")
+    public OwnProfile getOwnProfile(Authentication caller) {
+        return employeeService.getOwnProfile(username(caller), role(caller));
     }
 
     @PostMapping("/schedule/new")
@@ -89,5 +99,12 @@ public class EmployeeController {
         return caller instanceof JwtAuthenticationToken token
                 ? token.getToken().getClaimAsString(StandardClaimNames.PREFERRED_USERNAME)
                 : caller.getName();
+    }
+
+    private static Role role(Authentication caller) {
+        return Stream.of(Role.ADMIN, Role.MANAGER, Role.WAITER)
+                .filter(role -> caller.getAuthorities().stream()
+                        .anyMatch(authority -> ("ROLE_" + role).equals(authority.getAuthority())))
+                .findFirst().orElseThrow();
     }
 }

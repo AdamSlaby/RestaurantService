@@ -13,8 +13,10 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
+import pl.restaurant.employeeservice.api.response.OwnProfile;
 import pl.restaurant.employeeservice.business.service.EmployeeService;
 import pl.restaurant.employeeservice.business.service.WorkstationService;
+import pl.restaurant.security.Role;
 import pl.restaurant.security.test.AuthorizationRulesContract;
 import pl.restaurant.testdatabase.PostgresTest;
 
@@ -58,6 +60,16 @@ class AuthorizationRulesTest extends PostgresTest implements AuthorizationRulesC
                 .andExpect(status().isOk()).andExpect(content().string("3"));
     }
 
+    @Test
+    void theOwnProfileIsAskedForByTheUsernameAndTheHighestRoleInTheToken() throws Exception {
+        when(employeeService.getOwnProfile("anna-7", Role.MANAGER)).thenReturn(new OwnProfile(7L, "Anna Nowak", "manager", 3L));
+
+        mvc.perform(get("/own/profile").with(jwt().jwt(token -> token.claim("preferred_username", "anna-7"))
+                        .authorities(new SimpleGrantedAuthority("ROLE_waiter"), new SimpleGrantedAuthority("ROLE_manager"))))
+                .andExpect(status().isOk()).andExpect(content().json("""
+                        {"employeeId": 7, "fullName": "Anna Nowak", "role": "manager", "restaurantId": 3}"""));
+    }
+
     @Override
     public MockMvc mvc() {
         return mvc;
@@ -82,6 +94,7 @@ class AuthorizationRulesTest extends PostgresTest implements AuthorizationRulesC
                 secured(HttpMethod.DELETE, "/schedule/1", "manager", "admin"),
                 secured(HttpMethod.GET, "/name/1", "admin"),
                 secured(HttpMethod.GET, "/own/restaurant", "manager", "admin", "waiter"),
+                secured(HttpMethod.GET, "/own/profile", "manager", "admin", "waiter"),
                 secured(HttpMethod.GET, "/workstation", "manager", "admin")
         );
     }

@@ -1,5 +1,7 @@
 package pl.restaurant.employeeservice.integration;
 
+import pl.restaurant.employeeservice.api.response.OwnProfile;
+import pl.restaurant.security.Role;
 import org.jeasy.random.EasyRandom;
 import org.jeasy.random.EasyRandomParameters;
 import org.jeasy.random.FieldPredicates;
@@ -130,6 +132,23 @@ public class EmployeeServiceTest extends PostgresTest {
         assertThat(employeeService.getOwnRestaurantId("anna-maria-" + saved.getEmployeeId()))
                 .isEqualTo(saved.getRestaurantId()).isNotNull();
         assertThat(employeeService.getOwnRestaurantId("anna-" + (saved.getEmployeeId() + 1))).isNull();
+    }
+
+    @Test
+    public void theOwnProfileIsFoundByTheUsername() {
+        Employee employee = getEmployee("COOK");
+        AddressEntity address = AddressMapper.mapObjectToData(employee.getAddress());
+        WorkstationEntity workstation = workstationRepo.findById(employee.getWorkstationId()).get();
+        EmployeeEntity saved = employeeRepo.save(EmployeeMapper.mapObjectToData(employee, address, workstation));
+
+        assertThat(employeeService.getOwnProfile("anna-maria-" + saved.getEmployeeId(), Role.WAITER))
+                .isEqualTo(new OwnProfile(saved.getEmployeeId(), saved.getName() + " " + saved.getSurname(), "waiter",
+                        saved.getRestaurantId()));
+    }
+
+    @Test
+    public void anAccountWithoutAnEmployeeHasNoOwnProfile() {
+        assertThrows(EmployeeNotFoundException.class, () -> employeeService.getOwnProfile("anna-0", Role.WAITER));
     }
 
     @Test

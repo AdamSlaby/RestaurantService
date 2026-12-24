@@ -83,6 +83,7 @@ Written before the code, from the owner's decisions of 2026-12-20 (a table per s
 | 2026-12-24 | feat(menu)!: name meal types per language and dishes' types by id | Decided: both names required, no fallback, so no group of dishes has a borrowed name. Types added by hand keep their Polish name in English until someone edits them. Backend 1143 tests |
 | 2026-12-24 | feat(menu)!: edit meal types in both languages and find dishes by type id | Found: a type added by hand has no section on the public menu and no tab on the order page (as before). Frontend green, 67 spec files |
 | 2026-12-24 | feat: load reference data again when the language changes | Change 10 done: dictionary row removed from ROADMAP. Each of the four pages has a test; three of them were seen failing with the reload removed, the supply page's was written after that run. New finding (section 2): hand-added meal types have no public section |
+| 2026-12-24 | feat(employee): tell the signed-in employee who they are | Change 11 started. The name now comes from the employee's row, not from the Keycloak account; an account without an employee gets 404. Backend 1149 tests green |
 
 ## Needs the owner
 

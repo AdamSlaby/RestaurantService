@@ -1,5 +1,7 @@
 package pl.restaurant.employeeservice.business.service;
 
+import pl.restaurant.employeeservice.api.response.OwnProfile;
+import pl.restaurant.security.Role;
 import pl.restaurant.employeeservice.api.request.*;
 import pl.restaurant.employeeservice.api.response.EmployeeInfo;
 import pl.restaurant.employeeservice.api.response.EmployeeListView;
@@ -34,4 +36,6 @@ public interface EmployeeService {
     String getEmployeeFullName(Long employeeId);
 
     Long getOwnRestaurantId(String username);
+
+    OwnProfile getOwnProfile(String username, Role role);
 }

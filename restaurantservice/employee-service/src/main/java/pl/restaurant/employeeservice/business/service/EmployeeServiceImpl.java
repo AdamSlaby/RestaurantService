@@ -1,5 +1,7 @@
 package pl.restaurant.employeeservice.business.service;
 
+import pl.restaurant.employeeservice.api.response.OwnProfile;
+import pl.restaurant.security.Role;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -216,6 +218,12 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override
     public Long getOwnRestaurantId(String username) {
         return employeeRepo.getEmployeeRestaurantId(CredentialsGenerator.employeeId(username)).orElse(null);
+    }
+
+    @Override
+    public OwnProfile getOwnProfile(String username, Role role) {
+        Long employeeId = CredentialsGenerator.employeeId(username);
+        return new OwnProfile(employeeId, getEmployeeFullName(employeeId), role.toString(), getOwnRestaurantId(username));
     }
 
     private Pageable mapSortEventToPageable(EmployeeFilters filter) {
