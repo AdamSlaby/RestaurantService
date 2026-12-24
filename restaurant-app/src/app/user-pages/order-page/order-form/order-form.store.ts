@@ -7,6 +7,7 @@ import { catchError, EMPTY, firstValueFrom, Observable, pipe, switchMap, tap } f
 import { Address } from '../../../model/address';
 import { OnlineOrder } from '../../../model/order/online-order';
 import { Order } from '../../../model/order/order';
+import { ReservedOrder } from '../../../model/order/reserved-order';
 import { PaymentMethod } from '../../../model/payment-method';
 import { OrderService } from '../../../service/order.service';
 import { PageNavigation } from '../../../service/page-navigation';
@@ -80,8 +81,8 @@ function openPaymentPage(link: string, navigation: PageNavigation): string | nul
 }
 
 /** The provider's payment page for the reserved order. */
-function paymentPage(service: PaymentService, orderId: number, method: PaymentMethod): Observable<string> {
-	return method === PaymentMethod.PAYPAL ? service.payPayPal(orderId) : service.payPayU(orderId);
+function paymentPage(service: PaymentService, order: ReservedOrder, method: PaymentMethod): Observable<string> {
+	return method === PaymentMethod.PAYPAL ? service.payPayPal(order) : service.payPayU(order);
 }
 
 /** The order the backend reserves: the customer, the delivery address and the basket's dishes. */
@@ -102,8 +103,8 @@ export const OrderFormStore = signalStore(
 		const pageNavigation = inject(PageNavigation);
 		const basket = inject(BasketStore);
 		const visitor = inject(VisitorStore);
-		const pay = (orderId: number, method: PaymentMethod): Promise<boolean> =>
-			firstValueFrom(paymentPage(paymentService, orderId, method)).then(
+		const pay = (reserved: ReservedOrder, method: PaymentMethod): Promise<boolean> =>
+			firstValueFrom(paymentPage(paymentService, reserved, method)).then(
 				(link) => {
 					patchState(store, { paymentError: openPaymentPage(link, pageNavigation) });
 
@@ -144,10 +145,10 @@ export const OrderFormStore = signalStore(
 				patchState(store, NOTHING_PLACED);
 
 				return firstValueFrom(orderService.reserveOrder(order)).then(
-					(orderId) =>
+					(reserved) =>
 						order.paymentMethod === PaymentMethod.PAYPAL || order.paymentMethod === PaymentMethod.PAYU
-							? pay(orderId, order.paymentMethod)
-							: accept(orderId),
+							? pay(reserved, order.paymentMethod)
+							: accept(reserved.orderId),
 					(error: unknown) => {
 						patchState(store, dishRefusals(ErrorUtility.fieldErrors(error), order.orders));
 

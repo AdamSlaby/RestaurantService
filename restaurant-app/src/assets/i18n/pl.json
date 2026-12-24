@@ -1365,6 +1365,7 @@
       "alreadyDelivered": "Nie można zaktualizować zamówienia, ponieważ zostało już ono dostarczone"
     },
     "payment": {
+      "secretRequired": "Płatność można rozpocząć tylko dla własnego zamówienia",
       "payuFailed": "Nie udało się połączyć z PayU",
       "paypalFailed": "Nie udało się połączyć z PayPal"
     },

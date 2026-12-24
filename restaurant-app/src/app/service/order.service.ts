@@ -11,6 +11,7 @@ import { OnlineOrder } from '../model/order/online-order';
 import { OrderFilters } from '../model/order/order-filters';
 import { OrderListView } from '../model/order/order-list-view';
 import { OrdersInfo } from '../model/order/orders-info';
+import { ReservedOrder } from '../model/order/reserved-order';
 import { RestaurantOrder } from '../model/order/restaurant-order';
 import { API_URL } from './api-url';
 
@@ -46,8 +47,8 @@ export class OrderService {
 		return this.http.post<void>(this.ADD_RESTAURANT_ORDER, order);
 	}
 
-	public reserveOrder(order: OnlineOrder): Observable<number> {
-		return this.http.post<number>(this.RESERVE_ORDER, order, { context: publicRequest() });
+	public reserveOrder(order: OnlineOrder): Observable<ReservedOrder> {
+		return this.http.post<ReservedOrder>(this.RESERVE_ORDER, order, { context: publicRequest() });
 	}
 
 	public updateRestaurantOrder(orderId: number, order: RestaurantOrder): Observable<void> {

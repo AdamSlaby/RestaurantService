@@ -47,6 +47,7 @@ Before every commit: `./mvnw -B clean verify` (run with `-T 4`, modules in paral
 | 2026-12-24 | feat(order)!: hold online orders to the restaurant's minimum | Decided: the minimum stays, per restaurant. The roadmap says the backend has none, but the restaurant's `minimalDeliveryPrice` was there, only unused. The fee counts towards it, as in the basket today. Found and fixed: an order without dishes was accepted. Backend 898 tests |
 | 2026-12-24 | feat(basket)!: take the delivery fee and the minimum from the restaurant | Basket row done. No look change for a restaurant with 5 zł and 30 zł. Frontend green (67 spec files) |
 | 2026-12-24 | feat(order)!: start a payment only with the reserved order's secret | Decided: POST with `{secret}` instead of a GET with a header or a query parameter (masked in logs, no gateway CORS change). PayU's payment start is no longer outside the security filters, only its notification is. Orders reserved before the deployment have no secret: their payment cannot be started again, they expire within the payment deadline. Found and fixed: unknown orders were a 500. Backend 904 tests |
+| 2026-12-24 | feat(order)!: send the reserved order's secret with the payment start | Payment row done. The secret lives only in memory for the one request. Frontend green (67 spec files) |
 
 ## Needs the owner
 

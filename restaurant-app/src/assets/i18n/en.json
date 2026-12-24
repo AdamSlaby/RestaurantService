@@ -1365,6 +1365,7 @@
       "alreadyDelivered": "The order cannot be changed because it has already been delivered"
     },
     "payment": {
+      "secretRequired": "A payment can only be started for your own order",
       "payuFailed": "The payment with PayU could not be started",
       "paypalFailed": "The payment with PayPal could not be started"
     },

@@ -10,10 +10,12 @@ import { FakePageNavigation } from '../../../../testing/fake-page-navigation';
 import { Queries } from '../../../../testing/queries';
 import { expectNoUnansweredRequests, renderApp } from '../../../../testing/render-app';
 import { asInstance, fieldOf, keysOf } from '../../../../testing/typed';
+import { ReservedOrder } from '../../../model/order/reserved-order';
 
 type User = ReturnType<typeof userEvent.setup>;
 
 const RESERVE = '/order/reserve';
+const RESERVED: ReservedOrder = { orderId: 42, secret: '6a0d9c1e-2f47-4b8a-8d15-3e7b9c0a4f62' };
 const ZUREK = aDishOrderView({ id: 1, name: 'Żurek', type: 'Zupy', price: 18.5 });
 
 interface FormValues {
@@ -213,7 +215,7 @@ describe('Order form', () => {
 		const user = userEvent.setup();
 		const { backend } = await openOrderFormWithABasket(user);
 
-		backend.on('POST', RESERVE).reply(200, 42);
+		backend.on('POST', RESERVE).reply(200, RESERVED);
 
 		await fillOrderForm(user, VALID);
 		await user.click(screen.getByRole('radio', { name: 'Gotówka' }));
@@ -238,7 +240,7 @@ describe('Order form', () => {
 		const user = userEvent.setup();
 		const { backend } = await openOrderFormWithABasket(user);
 
-		backend.on('POST', RESERVE).reply(200, 42);
+		backend.on('POST', RESERVE).reply(200, RESERVED);
 
 		await fillOrderForm(user, VALID);
 		await user.type(screen.getByLabelText('Piętro (opcjonalne):'), '2');
@@ -254,8 +256,8 @@ describe('Order form', () => {
 		const user = userEvent.setup();
 		const { backend, navigation } = await openOrderFormWithABasket(user);
 
-		backend.on('POST', RESERVE).reply(200, 42);
-		backend.on('GET', '/order/pay/paypal/42').reply(200, 'https://www.sandbox.paypal.com/checkoutnow?token=EC-42');
+		backend.on('POST', RESERVE).reply(200, RESERVED);
+		backend.on('POST', '/order/pay/paypal/42').reply(200, 'https://www.sandbox.paypal.com/checkoutnow?token=EC-42');
 
 		await fillOrderForm(user, VALID);
 		await submitOrder(user, backend);
@@ -263,14 +265,17 @@ describe('Order form', () => {
 		expect(navigation.pageLoads).toEqual([
 			{ method: 'assign', url: 'https://www.sandbox.paypal.com/checkoutnow?token=EC-42' },
 		]);
+		expect(backend.requests('POST', '/order/pay/paypal/42').map((request) => request.body)).toEqual([
+			{ secret: RESERVED.secret },
+		]);
 	});
 
 	it('opens the PayU page the backend links to for the reserved order', async () => {
 		const user = userEvent.setup();
 		const { backend, navigation } = await openOrderFormWithABasket(user);
 
-		backend.on('POST', RESERVE).reply(200, 42);
-		backend.on('GET', '/order/pay/payu/42').reply(200, 'https://secure.snd.payu.com/pay/?orderId=42');
+		backend.on('POST', RESERVE).reply(200, RESERVED);
+		backend.on('POST', '/order/pay/payu/42').reply(200, 'https://secure.snd.payu.com/pay/?orderId=42');
 
 		await fillOrderForm(user, VALID);
 		await user.click(screen.getByRole('radio', { name: 'PayU' }));
@@ -279,14 +284,19 @@ describe('Order form', () => {
 		expect(navigation.pageLoads).toEqual([
 			{ method: 'assign', url: 'https://secure.snd.payu.com/pay/?orderId=42' },
 		]);
+		expect(backend.requests('POST', '/order/pay/payu/42').map((request) => request.body)).toEqual([
+			{ secret: RESERVED.secret },
+		]);
 	});
 
 	it('opens no page and says why when the backend links to a page of another site', async () => {
 		const user = userEvent.setup();
 		const { backend, navigation } = await openOrderFormWithABasket(user);
 
-		backend.on('POST', RESERVE).reply(200, 42);
-		backend.on('GET', '/order/pay/paypal/42').reply(200, 'https://paypal.com.evil.example/checkoutnow?token=EC-42');
+		backend.on('POST', RESERVE).reply(200, RESERVED);
+		backend
+			.on('POST', '/order/pay/paypal/42')
+			.reply(200, 'https://paypal.com.evil.example/checkoutnow?token=EC-42');
 
 		await fillOrderForm(user, VALID);
 		await submitOrder(user, backend);
@@ -299,7 +309,7 @@ describe('Order form', () => {
 		const user = userEvent.setup();
 		const { backend, navigation } = await openOrderFormWithABasket(user);
 
-		backend.on('POST', RESERVE).reply(200, 42);
+		backend.on('POST', RESERVE).reply(200, RESERVED);
 
 		await fillOrderForm(user, VALID);
 		await user.click(screen.getByRole('radio', { name: 'Gotówka' }));
@@ -313,7 +323,7 @@ describe('Order form', () => {
 		const user = userEvent.setup();
 		const { backend } = await openOrderFormWithABasket(user);
 
-		backend.on('POST', RESERVE).reply(200, 42);
+		backend.on('POST', RESERVE).reply(200, RESERVED);
 
 		await fillOrderForm(user, VALID);
 		await user.click(screen.getByRole('radio', { name: 'Karta' }));
@@ -383,8 +393,8 @@ describe('Order form', () => {
 		const user = userEvent.setup();
 		const { backend, navigation } = await openOrderFormWithABasket(user);
 
-		backend.on('POST', RESERVE).reply(200, 42);
-		backend.on('GET', '/order/pay/paypal/42').reply(400, { paypal: 'errors.payment.paypalFailed' });
+		backend.on('POST', RESERVE).reply(200, RESERVED);
+		backend.on('POST', '/order/pay/paypal/42').reply(400, { paypal: 'errors.payment.paypalFailed' });
 
 		await fillOrderForm(user, VALID);
 		await submitOrder(user, backend);
@@ -397,8 +407,8 @@ describe('Order form', () => {
 		const user = userEvent.setup();
 		const { backend } = await openOrderFormWithABasket(user);
 
-		backend.on('POST', RESERVE).reply(200, 42);
-		backend.on('GET', '/order/pay/payu/42').reply(400, null);
+		backend.on('POST', RESERVE).reply(200, RESERVED);
+		backend.on('POST', '/order/pay/payu/42').reply(400, null);
 
 		await fillOrderForm(user, VALID);
 		await user.click(screen.getByRole('radio', { name: 'PayU' }));
@@ -411,8 +421,8 @@ describe('Order form', () => {
 		const user = userEvent.setup();
 		const { backend } = await openOrderFormWithABasket(user);
 
-		backend.on('POST', RESERVE).reply(200, 42);
-		backend.on('GET', '/order/pay/payu/42').reply(500, null);
+		backend.on('POST', RESERVE).reply(200, RESERVED);
+		backend.on('POST', '/order/pay/payu/42').reply(500, null);
 
 		await fillOrderForm(user, VALID);
 		await user.click(screen.getByRole('radio', { name: 'PayU' }));
@@ -527,7 +537,7 @@ describe('Order form', () => {
 	it('disables the order button while the order is being sent', async () => {
 		const user = userEvent.setup();
 		const { backend } = await openOrderFormWithABasket(user);
-		const answer = backend.on('POST', RESERVE).replyLater(200, 42);
+		const answer = backend.on('POST', RESERVE).replyLater(200, RESERVED);
 
 		await fillOrderForm(user, VALID);
 		await user.click(screen.getByRole('radio', { name: 'Karta' }));
@@ -600,7 +610,7 @@ describe('Order form', () => {
 		await fillOrderForm(user, VALID);
 		await user.click(screen.getByRole('radio', { name: 'Karta' }));
 		await submitOrder(user, backend);
-		backend.on('POST', RESERVE).reply(200, 42);
+		backend.on('POST', RESERVE).reply(200, RESERVED);
 
 		await user.clear(screen.getByLabelText(LABELS.email));
 		await user.type(screen.getByLabelText(LABELS.email), 'jan@example.pl');
