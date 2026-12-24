@@ -20,6 +20,22 @@ Work on `ROADMAP.md` section 1 on the branch `roadmap/joint-changes`, started 20
 
 Before every commit: `./mvnw -B clean verify` (run with `-T 4`, modules in parallel, every test) for a backend change, all parts of `pnpm run check` for a frontend change. A commit is only listed here after both it touches were green.
 
+## The dictionary (change 10): proposed shape
+
+Written before the code, from the owner's decisions of 2026-12-20 (a table per service schema through a shared module, PL and EN from the start, `Accept-Language` with Polish as fallback, meal types stay a table).
+
+- **Table**, created by each service's own migration: `dictionary (dictionary_id, dictionary, code, language, text)`, unique on (dictionary, code, language), `language` checked to be `PL` or `EN`. Entries are listed in the order they were inserted (`dictionary_id`), so units keep kg, dag, g, l, ml.
+- **Module** `shared/dictionary`, set up by auto-configuration in every service that depends on it:
+  - `Language` (`PL`, `EN`) and `RequestLanguage`, the language of the current request;
+  - `Dictionaries.texts(dictionary)`: the texts by code in the request's language, Polish where a code has no text in it;
+  - a read-only entity, so a query can join a text (sorting employees by workstation);
+  - a locale resolver that knows the two languages and takes Polish when the header is missing or names neither.
+- **Business rows keep their id and foreign key.** `workstation` and `unit` stay as lists of codes (`workstation_id, code`); only their texts move to `dictionary`. The alternative, dropping both tables and storing the code in `employee`, `supply`, `good` and `meal_ingredient`, loses the foreign keys (a key on `dictionary` would need the language) and changes every id in the API. It can still follow later without touching the dictionary.
+- **Code instead of text in the logic**: account roles hang on the workstation's code, unit conversion on the unit's code, which `menu` sends to `supply`. Today both compare Polish names or abbreviations.
+- **API**: `{id, name}` as today, `name` in the request's language; units also carry `code`.
+- **Rows someone added by hand** get the code `<TABLE>_<id>` in the migration and keep their text in both languages.
+- **Meal types**: `name_pl` and `name_en` on `type`, both required and unique; dishes and season menus name their type by id, because the public pages pick dishes by the type's Polish name today, which a translated name would break.
+
 ## Commits
 
 | Date | Commit | Decided, verified, found |
@@ -58,6 +74,7 @@ Before every commit: `./mvnw -B clean verify` (run with `-T 4`, modules in paral
 | 2026-12-24 | fix(supply): move the stock with the edits of an invoice | Decided: the stock follows edits by the difference; the API does not change. A taken-back good whose stock was switched to an inconvertible unit is left as is. Found and fixed: a refused edit lost the invoice's goods. Backend 1093 tests |
 | 2026-12-24 | feat(supply): tell which goods of an invoice have a different VAT | Decided: a VAT that differs is flagged, never refused or overwritten (an invoice is the seller's document); tolerance 0.02 is a setting. Verified: full backend, 1111 tests. |
 | 2026-12-24 | feat(invoices): show the backend's VAT flag and use its rates | The two invoice rows leave the roadmap. Verified: full frontend, 1234 tests. Found: the frontend's TaxType was a numeric enum while the wire has letters; now a union of the letters. |
+| 2026-12-24 | docs: propose the shape of the dictionary module | Decided: workstations and units keep their tables as lists of codes, for the foreign keys; the reasons are in the section above |
 
 ## Needs the owner
 
