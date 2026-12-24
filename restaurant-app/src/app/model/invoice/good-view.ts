@@ -11,4 +11,6 @@ export interface GoodView {
 	netPrice: number;
 	taxType: TaxType | null;
 	taxPrice: number;
+	/** Whether the VAT is not the one its rate gives. */
+	taxDifferent: boolean;
 }

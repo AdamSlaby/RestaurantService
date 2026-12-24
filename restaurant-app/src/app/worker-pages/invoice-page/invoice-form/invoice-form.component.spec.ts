@@ -1,7 +1,13 @@
 import { screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
-import { aGood, anInvoice, anInvoiceShortInfo, InvoiceViewReply } from '../../../../testing/builders/invoice';
+import {
+	aGood,
+	anInvoice,
+	anInvoiceShortInfo,
+	InvoiceViewReply,
+	theTaxRates,
+} from '../../../../testing/builders/invoice';
 import { aRestaurantShortInfo } from '../../../../testing/builders/restaurant-short-info';
 import { aServerError } from '../../../../testing/builders/server-error';
 import { aSession, StoredSession } from '../../../../testing/builders/session';
@@ -9,6 +15,7 @@ import { FakeBackend } from '../../../../testing/fake-backend';
 import { Queries } from '../../../../testing/queries';
 import { expectNoUnansweredRequests, renderApp } from '../../../../testing/render-app';
 import { asInstance, keysOf } from '../../../../testing/typed';
+import { SavedInvoice } from '../../../model/invoice/saved-invoice';
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -39,6 +46,7 @@ const POTATOES = {
 	taxType: 'B',
 	taxPrice: 2.24,
 };
+const ACCEPTED: SavedInvoice = { goodsWithDifferentTax: [] };
 const SELLER_ADDRESS = { city: 'Wieliczka', street: 'Długa', houseNr: '5', flatNr: '2', postcode: '32-020' };
 const BUYER_ADDRESS = { city: 'Kraków', street: 'Floriańska', houseNr: '10', flatNr: '1', postcode: '31-019' };
 
@@ -88,6 +96,7 @@ async function openInvoicesPage(
 		},
 	});
 
+	backend.on('GET', '/supply/invoice/tax-types').reply(200, theTaxRates());
 	backend.on('GET', '/supply/unit/').reply(200, [
 		{ id: 1, name: 'kg' },
 		{ id: 2, name: 'szt' },
@@ -106,6 +115,10 @@ async function openInvoicesPage(
 	);
 
 	return backend;
+}
+
+function differentTax(goods: string): string {
+	return `Kwota VAT inna niż wynika ze stawki: ${goods}. Sprawdź ją z fakturą sprzedawcy.`;
 }
 
 async function openInvoice(user: User, backend: FakeBackend, invoiceNr = INVOICE_NR): Promise<void> {
@@ -459,7 +472,7 @@ describe('Invoice form', () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
 
-		backend.on('PUT', INVOICE).reply(200, null);
+		backend.on('PUT', INVOICE).reply(200, ACCEPTED);
 		await openInvoice(user, backend);
 
 		await save(user, backend);
@@ -471,7 +484,7 @@ describe('Invoice form', () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
 
-		backend.on('PUT', INVOICE).reply(200, null);
+		backend.on('PUT', INVOICE).reply(200, ACCEPTED);
 		await openInvoice(user, backend);
 
 		await save(user, backend);
@@ -483,7 +496,7 @@ describe('Invoice form', () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
 
-		backend.on('PUT', INVOICE).reply(200, null);
+		backend.on('PUT', INVOICE).reply(200, ACCEPTED);
 		await openInvoice(user, backend);
 
 		await user.click(screen.getByRole('button', { name: 'Usuń towar 1' }));
@@ -496,7 +509,7 @@ describe('Invoice form', () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
 
-		backend.on('PUT', INVOICE).reply(200, null);
+		backend.on('PUT', INVOICE).reply(200, ACCEPTED);
 		await openInvoice(user, backend);
 
 		await replace(user, screen.getByRole('combobox', { name: 'Nazwa towaru 1' }), 'Ziemniaki');
@@ -509,7 +522,7 @@ describe('Invoice form', () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
 
-		backend.on('PUT', INVOICE).reply(200, null);
+		backend.on('PUT', INVOICE).reply(200, ACCEPTED);
 		await openInvoice(user, backend);
 
 		await addGood(user, 3, NEW_FLOUR);
@@ -602,7 +615,7 @@ describe('Invoice form', () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
 
-		backend.on('POST', ADD_INVOICE).reply(200, null);
+		backend.on('POST', ADD_INVOICE).reply(200, ACCEPTED);
 
 		await fillNewInvoice(user, backend);
 		await save(user, backend);
@@ -616,7 +629,7 @@ describe('Invoice form', () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
 
-		backend.on('POST', ADD_INVOICE).reply(200, null);
+		backend.on('POST', ADD_INVOICE).reply(200, ACCEPTED);
 
 		await fillNewInvoice(user, backend);
 		await save(user, backend);
@@ -640,7 +653,7 @@ describe('Invoice form', () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
 
-		backend.on('PUT', INVOICE).reply(200, null);
+		backend.on('PUT', INVOICE).reply(200, ACCEPTED);
 		await openInvoice(user, backend);
 
 		await save(user, backend);
@@ -652,7 +665,7 @@ describe('Invoice form', () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
 
-		backend.on('POST', ADD_INVOICE).reply(200, null);
+		backend.on('POST', ADD_INVOICE).reply(200, ACCEPTED);
 		await fillNewInvoice(user, backend);
 
 		await save(user, backend);
@@ -664,7 +677,7 @@ describe('Invoice form', () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
 
-		backend.on('POST', ADD_INVOICE).reply(200, null);
+		backend.on('POST', ADD_INVOICE).reply(200, ACCEPTED);
 		await fillNewInvoice(user, backend);
 
 		await save(user, backend);
@@ -679,7 +692,7 @@ describe('Invoice form', () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
 
-		backend.on('POST', ADD_INVOICE).reply(200, null);
+		backend.on('POST', ADD_INVOICE).reply(200, ACCEPTED);
 		await fillNewInvoice(user, backend);
 		await save(user, backend);
 
@@ -692,7 +705,7 @@ describe('Invoice form', () => {
 		const user = userEvent.setup({ delay: null });
 		const backend = await openInvoicesPage();
 
-		backend.on('POST', ADD_INVOICE).reply(200, null);
+		backend.on('POST', ADD_INVOICE).reply(200, ACCEPTED);
 		await fillNewInvoice(user, backend);
 
 		await user.dblClick(screen.getByRole('button', { name: 'Zapisz' }));
@@ -730,7 +743,7 @@ describe('Invoice form', () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
 
-		backend.on('PUT', INVOICE).reply(200, null);
+		backend.on('PUT', INVOICE).reply(200, ACCEPTED);
 		await openInvoice(user, backend);
 		await save(user, backend);
 
@@ -826,7 +839,7 @@ describe('Invoice form', () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage(aSession({ role: 'admin', restaurantId: 'null' }));
 
-		backend.on('PUT', INVOICE).reply(200, null);
+		backend.on('PUT', INVOICE).reply(200, ACCEPTED);
 		await openInvoice(user, backend);
 
 		await save(user, backend);
@@ -838,7 +851,7 @@ describe('Invoice form', () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage(MANAGER, anInvoiceWithTwoGoods({ restaurantId: 2 }));
 
-		backend.on('PUT', INVOICE).reply(200, null);
+		backend.on('PUT', INVOICE).reply(200, ACCEPTED);
 		await openInvoice(user, backend);
 
 		await save(user, backend);
@@ -873,7 +886,7 @@ describe('Invoice form', () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
 
-		backend.on('PUT', INVOICE).reply(200, null);
+		backend.on('PUT', INVOICE).reply(200, ACCEPTED);
 		await openInvoice(user, backend);
 		await addGood(user, 3, { ...NEW_FLOUR, netPrice: '100', taxType: 'A' });
 
@@ -883,6 +896,66 @@ describe('Invoice form', () => {
 		expect(savedBodies(backend)).toEqual([
 			{ ...SAVED_INVOICE, goods: [FLOUR, POTATOES, { ...FLOUR, netPrice: 100, taxType: 'A', taxPrice: 22.99 }] },
 		]);
+	});
+
+	it('names the goods of an opened invoice whose VAT differs from their rate', async () => {
+		const user = userEvent.setup();
+		const backend = await openInvoicesPage(
+			MANAGER,
+			anInvoice({ goods: [aGood(), aGood({ id: 2, ingredientId: 2, taxPrice: 9, taxDifferent: true })] }),
+		);
+
+		await openInvoice(user, backend);
+
+		expect(screen.queryByText(differentTax('2. Ziemniaki'))).toBeInTheDocument();
+	});
+
+	it('says nothing about the VAT of an opened invoice when none differs', async () => {
+		const user = userEvent.setup();
+		const backend = await openInvoicesPage();
+
+		await openInvoice(user, backend);
+
+		expect(screen.queryByText(/Kwota VAT inna/)).not.toBeInTheDocument();
+	});
+
+	it('names the goods the backend reports after a save, and no more once a later save reports none', async () => {
+		const user = userEvent.setup();
+		const backend = await openInvoicesPage();
+
+		backend.on('PUT', INVOICE).reply(200, { goodsWithDifferentTax: [0, 1] });
+		await openInvoice(user, backend);
+		await save(user, backend);
+
+		expect(screen.queryByText(differentTax('1. Mąka, 2. Ziemniaki'))).toBeInTheDocument();
+
+		backend.on('PUT', INVOICE).reply(200, ACCEPTED);
+		await save(user, backend);
+
+		expect(screen.queryByText(/Kwota VAT inna/)).not.toBeInTheDocument();
+	});
+
+	it('names the goods of a new invoice whose VAT differs after its form is emptied', async () => {
+		const user = userEvent.setup();
+		const backend = await openInvoicesPage();
+
+		backend.on('POST', ADD_INVOICE).reply(200, { goodsWithDifferentTax: [0] });
+		await fillNewInvoice(user, backend);
+		await save(user, backend);
+
+		expect(field('nr')).toHaveValue('');
+		expect(screen.queryByText(differentTax('1. Mąka'))).toBeInTheDocument();
+	});
+
+	it('drops the note about the VAT when another invoice is opened', async () => {
+		const user = userEvent.setup();
+		const backend = await openInvoicesPage(MANAGER, anInvoice({ goods: [aGood({ taxDifferent: true })] }));
+
+		await openInvoice(user, backend);
+		await openInvoice(user, backend, OTHER_NR);
+
+		expect(field('nr')).toHaveValue(OTHER_NR);
+		expect(screen.queryByText(/Kwota VAT inna/)).not.toBeInTheDocument();
 	});
 
 	it('shows a message and sends nothing when a good is renamed to an ingredient not in the list', async () => {
@@ -915,8 +988,8 @@ describe('Invoice form', () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
 
-		backend.on('PUT', INVOICE).reply(200, null);
-		backend.on('PUT', '/supply/invoice/?nr=FV/12/2026/K').reply(200, null);
+		backend.on('PUT', INVOICE).reply(200, ACCEPTED);
+		backend.on('PUT', '/supply/invoice/?nr=FV/12/2026/K').reply(200, ACCEPTED);
 		await openInvoice(user, backend);
 		await replace(user, field('nr'), 'FV/12/2026/K');
 		await save(user, backend);
@@ -1019,7 +1092,7 @@ describe('Invoice form fields', () => {
 	it('disables Zapisz while the invoice is being saved', async () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
-		const answer = backend.on('PUT', INVOICE).replyLater(200, null);
+		const answer = backend.on('PUT', INVOICE).replyLater(200, ACCEPTED);
 
 		await openInvoice(user, backend);
 		await save(user, backend);
@@ -1109,7 +1182,7 @@ describe('Invoice form fields', () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
 
-		backend.on('PUT', INVOICE).reply(200, null);
+		backend.on('PUT', INVOICE).reply(200, ACCEPTED);
 		await openInvoice(user, backend);
 		await replace(user, screen.getByRole('spinbutton', { name: 'Kwota podatku Vat towaru 2' }), '2.5');
 		await user.click(screen.getByRole('button', { name: 'Usuń towar 1' }));

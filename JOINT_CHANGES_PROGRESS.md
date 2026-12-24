@@ -57,6 +57,7 @@ Before every commit: `./mvnw -B clean verify` (run with `-T 4`, modules in paral
 | 2026-12-24 | feat(reservations): list the reservations of all restaurants | Reservation rows done (all restaurants, slots). Decided: the view is wanted, because the other worker lists already offer all restaurants. The spec that expected the request to choose a restaurant now expects the list. Checked in New York and Auckland too. Look: one more column, only for all restaurants |
 | 2026-12-24 | fix(supply): move the stock with the edits of an invoice | Decided: the stock follows edits by the difference; the API does not change. A taken-back good whose stock was switched to an inconvertible unit is left as is. Found and fixed: a refused edit lost the invoice's goods. Backend 1093 tests |
 | 2026-12-24 | feat(supply): tell which goods of an invoice have a different VAT | Decided: a VAT that differs is flagged, never refused or overwritten (an invoice is the seller's document); tolerance 0.02 is a setting. Verified: full backend, 1111 tests. |
+| 2026-12-24 | feat(invoices): show the backend's VAT flag and use its rates | The two invoice rows leave the roadmap. Verified: full frontend, 1234 tests. Found: the frontend's TaxType was a numeric enum while the wire has letters; now a union of the letters. |
 
 ## Needs the owner
 

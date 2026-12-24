@@ -1047,6 +1047,7 @@
       },
       "submit": "Save",
       "saved": "The details have been updated",
+      "differentTax": "VAT amount other than its rate gives: {{ goods }}. Check it against the seller's invoice.",
       "hasErrors": "The form contains errors"
     },
     "goods": {

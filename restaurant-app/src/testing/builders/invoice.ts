@@ -1,5 +1,6 @@
 import { InvoiceShortInfo } from '../../app/model/invoice/invoice-short-info';
 import { InvoiceView } from '../../app/model/invoice/invoice-view';
+import { TaxRate } from '../../app/model/invoice/tax-rate';
 
 /** A row of the invoice list as `POST /supply/invoice/list` sends it: the date as the backend's `LocalDate` string. */
 export type InvoiceShortInfoReply = Omit<InvoiceShortInfo, 'date'> & { date: string };
@@ -15,6 +16,7 @@ export interface GoodViewReply {
 	netPrice: number;
 	taxType: 'A' | 'B' | 'C' | 'D' | 'E' | null;
 	taxPrice: number;
+	taxDifferent: boolean;
 }
 
 /** An invoice as `GET /supply/invoice/?nr=` returns it, with dates as the backend's `LocalDate` strings. */
@@ -23,6 +25,17 @@ export type InvoiceViewReply = Omit<InvoiceView, 'date' | 'completionDate' | 'go
 	completionDate: string;
 	goods: GoodViewReply[];
 };
+
+/** The rates as `GET /supply/invoice/tax-types` sends them. */
+export function theTaxRates(): TaxRate[] {
+	return [
+		{ type: 'A', rate: 0.23 },
+		{ type: 'B', rate: 0.08 },
+		{ type: 'C', rate: 0.05 },
+		{ type: 'D', rate: 0 },
+		{ type: 'E', rate: 0 },
+	];
+}
 
 export function anInvoiceShortInfo(overrides: Partial<InvoiceShortInfoReply> = {}): InvoiceShortInfoReply {
 	return {
@@ -45,6 +58,7 @@ export function aGood(overrides: Partial<GoodViewReply> = {}): GoodViewReply {
 		netPrice: 30,
 		taxType: 'C',
 		taxPrice: 1.5,
+		taxDifferent: false,
 		...overrides,
 	};
 }

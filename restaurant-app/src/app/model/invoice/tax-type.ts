@@ -1,7 +1,1 @@
-export enum TaxType {
-	A = 0,
-	B = 1,
-	C = 2,
-	D = 3,
-	E = 4,
-}
+export type TaxType = 'A' | 'B' | 'C' | 'D' | 'E';

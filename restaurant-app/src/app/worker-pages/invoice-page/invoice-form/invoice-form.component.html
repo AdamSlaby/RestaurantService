@@ -2,6 +2,8 @@
 @let isNew = store.isNew();
 @let names = store.names();
 @let units = store.units();
+@let taxRates = store.taxRates();
+@let differentTax = store.differentTax();
 @let invoiceSaved = store.saved();
 @let nr = invoiceForm.nr();
 @let date = invoiceForm.date();
@@ -147,7 +149,12 @@
 					<app-invoice-party prefix="buyer" [fields]="invoiceForm.buyer" />
 
 					<hr />
-					<app-invoice-goods [goods]="invoiceForm.goods" [ingredients]="names" [units]="units" />
+					<app-invoice-goods
+						[goods]="invoiceForm.goods"
+						[ingredients]="names"
+						[units]="units"
+						[taxRates]="taxRates"
+					/>
 
 					<div class="form-group">
 						<div class="d-flex justify-content-center align-items-center">
@@ -160,6 +167,12 @@
 					@if (invoiceSaved) {
 						<div class="d-block alert-success mt-2">
 							<div class="d-grid text-center fs-xl">{{ 'invoices.form.saved' | translate }}</div>
+						</div>
+					}
+
+					@if (differentTax) {
+						<div class="alert alert-warning text-center mt-2 mb-0" role="status">
+							{{ 'invoices.form.differentTax' | translate: { goods: differentTax } }}
 						</div>
 					}
 

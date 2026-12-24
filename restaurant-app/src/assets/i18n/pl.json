@@ -1047,6 +1047,7 @@
       },
       "submit": "Zapisz",
       "saved": "Dane zostały zaktualizowane",
+      "differentTax": "Kwota VAT inna niż wynika ze stawki: {{ goods }}. Sprawdź ją z fakturą sprzedawcy.",
       "hasErrors": "Formularz zawiera błędy"
     },
     "goods": {

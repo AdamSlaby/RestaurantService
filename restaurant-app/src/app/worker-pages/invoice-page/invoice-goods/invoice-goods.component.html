@@ -149,8 +149,8 @@
 					[class.is-invalid]="good.taxType().touched() && good.taxType().invalid()"
 				>
 					<option disabled hidden [ngValue]="null">{{ 'invoices.goods.taxType.choose' | translate }}</option>
-					@for (type of taxTypes; track type) {
-						<option [ngValue]="type">{{ type }}</option>
+					@for (tax of taxRates(); track tax.type) {
+						<option [ngValue]="tax.type">{{ tax.type }}</option>
 					}
 				</select>
 				<app-field-errors [state]="good.taxType()" />
