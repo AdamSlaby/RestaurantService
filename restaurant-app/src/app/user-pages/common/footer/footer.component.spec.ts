@@ -19,4 +19,10 @@ describe('Public page footer', () => {
 
 		expect(screen.queryByText('10:00 - 22:00')).toBeInTheDocument();
 	});
+
+	it('asks for no details and shows no failure while no restaurant is chosen, as on the login page', async () => {
+		const { backend } = await renderApp('/login', { restaurantId: null });
+
+		expect(backend.requests('GET', '/restaurant/info/null')).toEqual([]);
+	});
 });
