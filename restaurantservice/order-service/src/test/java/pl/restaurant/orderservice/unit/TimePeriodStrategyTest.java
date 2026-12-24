@@ -2,6 +2,7 @@ package pl.restaurant.orderservice.unit;
 
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import pl.restaurant.orderservice.api.request.GenerateChartOptions;
 import pl.restaurant.orderservice.business.service.statistic.Time;
 import pl.restaurant.orderservice.business.service.strategy.DayTimePeriodStrategy;
@@ -15,8 +16,10 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.time.format.DateTimeParseException;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class TimePeriodStrategyTest {
     private static final BusinessTime TIME = new ClockBusinessTime(
@@ -35,11 +38,12 @@ class TimePeriodStrategyTest {
 
     @ParameterizedTest(name = "month {0} runs from {1} to {2}")
     @CsvSource({
-            "3, 2026-02-28T23:00:00Z, 2026-03-31T21:59:59Z",
-            "10, 2026-09-30T22:00:00Z, 2026-10-31T22:59:59Z",
-            "12, 2026-11-30T23:00:00Z, 2026-12-31T22:59:59Z"
+            "2026-03, 2026-02-28T23:00:00Z, 2026-03-31T21:59:59Z",
+            "2026-10, 2026-09-30T22:00:00Z, 2026-10-31T22:59:59Z",
+            "2026-12, 2026-11-30T23:00:00Z, 2026-12-31T22:59:59Z",
+            "2025-12, 2025-11-30T23:00:00Z, 2025-12-31T22:59:59Z"
     })
-    void aMonthOfTheCurrentYearRunsFromMidnightToTheLastSecondInWarsaw(String period, String from, String to) {
+    void aMonthRunsFromMidnightToTheLastSecondInWarsaw(String period, String from, String to) {
         assertPeriod(new MonthTimePeriodStrategy(TIME), period, from, to);
     }
 
@@ -60,5 +64,15 @@ class TimePeriodStrategyTest {
 
         assertThat(time.getFrom()).isEqualTo(Instant.parse(from));
         assertThat(time.getTo()).isEqualTo(Instant.parse(to));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"12", "2026-13", "grudzień"})
+    void aMonthWithoutAReadableYearAndNumberIsRefused(String period) {
+        GenerateChartOptions options = new GenerateChartOptions();
+        options.setPeriod(period);
+
+        assertThatThrownBy(() -> new MonthTimePeriodStrategy(TIME).calculateTimePeriod(options))
+                .isInstanceOf(DateTimeParseException.class);
     }
 }

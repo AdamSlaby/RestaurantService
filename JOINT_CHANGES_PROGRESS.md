@@ -37,6 +37,7 @@ Before every commit: `./mvnw -B clean verify` (run with `-T 4`, modules in paral
 | 2026-12-24 | feat!: answer refusals with message keys in menu, order and supply | Sold-out dishes come as `orders[i].dishId`: the frontend names the dish. Found and fixed: the text of a PayU or PayPal failure (with the provider's address and answer) was shown to the customer; it is only logged now. Chart titles and axis texts are keys too, because they were the last Polish texts on the wire apart from reference data and mails |
 | 2026-12-24 | feat!: show the backend's message keys in the user's language | `messageText` and its spec are gone (the roadmap's end of this change). Specs answer with keys and assert on the same Polish texts; messages no real rule gives have test keys in `src/testing/backend-messages.ts`. A one-off check found every key of the backend in both files. Texts with typos that specs assert on are kept as they were |
 | 2026-12-24 | fix(employee): read the employee's id after the last hyphen of the username | Found while looking for a manager's restaurant: employees with a double first name could not log in at all |
+| 2026-12-24 | feat(order)!: take a statistics month with its year | Period of a month: `yyyy-MM`; day and year unchanged |
 
 ## Needs the owner
 
