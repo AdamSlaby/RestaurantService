@@ -23,15 +23,15 @@ const PRICE_SORT = { column: 'price', direction: 0 };
 
 const WINTER_WITH_PIEROGI = aMenuView({
 	id: 1,
-	season: 'Zima',
+	season: 'WINTER',
 	mealMap: { Zupy: [{ id: 1, name: 'Żurek' }], 'Dania główne': [{ id: 2, name: 'Pierogi ruskie' }] },
 });
 
 const MENUS = [
-	aMenuView({ id: 1, season: 'Zima', mealMap: { Zupy: [{ id: 1, name: 'Żurek' }] } }),
-	aMenuView({ id: 2, season: 'Wiosna' }),
-	aMenuView({ id: 3, season: 'Lato' }),
-	aMenuView({ id: 4, season: 'Jesień' }),
+	aMenuView({ id: 1, season: 'WINTER', mealMap: { Zupy: [{ id: 1, name: 'Żurek' }] } }),
+	aMenuView({ id: 2, season: 'SPRING' }),
+	aMenuView({ id: 3, season: 'SUMMER' }),
+	aMenuView({ id: 4, season: 'AUTUMN' }),
 ];
 
 async function openMenuPage(totalElements = 2): Promise<FakeBackend> {

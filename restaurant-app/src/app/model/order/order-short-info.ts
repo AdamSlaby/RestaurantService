@@ -1,6 +1,8 @@
+import { OrderType } from '../order-type';
+
 export interface OrderShortInfo {
 	id: number;
-	type: string;
+	type: OrderType;
 	price: number;
 	orderDate: Date;
 	completed: boolean;

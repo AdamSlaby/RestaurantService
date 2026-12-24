@@ -13,6 +13,7 @@ import { SortDirection } from 'src/app/model/sort-direction';
 
 import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
 import { withoutEmpty } from '../../forms/filters';
+import { ORDER_TYPE_LABELS, OrderType } from '../../model/order-type';
 import { OrderShortInfo } from '../../model/order/order-short-info';
 import { SortEvent } from '../../model/sort-event';
 import { MoneyPipe } from '../../pipe/money.pipe';
@@ -22,17 +23,18 @@ import { SortableHeaderComponent } from '../../shared/sortable-header/sortable-h
 import { SessionStore } from '../../store/session.store';
 import { HtmlUtility } from '../../utility/html-utility';
 import { OrderInfoComponent } from '../order-info/order-info.component';
+import { ShownOrder } from '../order-info/order-info.store';
 import { OrderPageStore } from './order-page.store';
 
 /** The orders list's filters as typed; the id and the day are sent only once given. */
 interface OrderFilterDraft {
 	orderId: number | null;
-	type: string;
+	type: OrderType;
 	orderDate: Date | null;
 	isCompleted: boolean | null;
 }
 
-const NO_FILTERS: OrderFilterDraft = { orderId: null, type: 'Online', orderDate: null, isCompleted: null };
+const NO_FILTERS: OrderFilterDraft = { orderId: null, type: OrderType.ONLINE, orderDate: null, isCompleted: null };
 
 @Component({
 	selector: 'app-order-page',
@@ -59,13 +61,15 @@ export class OrderPageComponent {
 	protected readonly store = inject(OrderPageStore);
 
 	private readonly headers = viewChildren(SortableHeaderComponent);
+	protected readonly orderType = OrderType;
+	protected readonly orderTypeLabels = ORDER_TYPE_LABELS;
 	protected faPlus = faPlus;
 	protected faEye = faEye;
 	protected faPenToSquare = faPenToSquare;
 	private readonly filterDraft = signal<OrderFilterDraft>(NO_FILTERS);
 	/** The filters as typed, applied by Szukaj. */
 	protected readonly filters = form(this.filterDraft);
-	protected selectedOrder: OrderShortInfo | 'Online' | 'Restaurant' = 'Online';
+	protected selectedOrder: ShownOrder = OrderType.ONLINE;
 	/** Whether the details panel is open; it closes when another restaurant is chosen. */
 	protected readonly showOrderDetails = linkedSignal({
 		source: inject(SessionStore).chosenRestaurant,
@@ -79,11 +83,11 @@ export class OrderPageComponent {
 	}
 
 	protected addOnlineOrder(): void {
-		this.showDetails('Online');
+		this.showDetails(OrderType.ONLINE);
 	}
 
 	protected addRestaurantOrder(): void {
-		this.showDetails('Restaurant');
+		this.showDetails(OrderType.RESTAURANT);
 	}
 
 	protected resetFilters(): void {
@@ -109,7 +113,7 @@ export class OrderPageComponent {
 		this.showOrderDetails.set(false);
 	}
 
-	private showDetails(order: OrderShortInfo | 'Online' | 'Restaurant'): void {
+	private showDetails(order: ShownOrder): void {
 		this.showOrderDetails.set(true);
 		this.selectedOrder = order;
 		setTimeout(() => {

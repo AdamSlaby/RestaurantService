@@ -9,7 +9,7 @@ export enum ChartName {
 	ORDERS_AMOUNT_CONSIDERING_DISHES_AMOUNT_IN_EACH = 'ORDERS_AMOUNT_CONSIDERING_DISHES_AMOUNT_IN_EACH',
 }
 
-/** The text key of each chart; two of the texts read better than the names the backend still uses for them. */
+/** The text key of each chart. */
 export const CHART_LABELS: Record<ChartName, string> = {
 	[ChartName.COMPARE_ORDERS_AMOUNT]: 'shared.chartName.compareOrdersAmount',
 	[ChartName.COMPARE_ORDERS_INCOME]: 'shared.chartName.compareOrdersIncome',

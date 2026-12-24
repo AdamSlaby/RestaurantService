@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnDestroy, effect, inject, input, signal, untracked } from '@angular/core';
+import { AfterViewInit, Component, computed, OnDestroy, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { form, FormField } from '@angular/forms/signals';
 
@@ -14,6 +14,7 @@ import { ChartGenerateDataOptions } from '../../model/chart/chart-generate-data-
 import { ChartName } from '../../model/chart/chart-name';
 import { CHART_TYPE_LABELS, ChartType } from '../../model/chart/chart-type';
 import { ORDER_TYPE_LABELS, OrderType } from '../../model/order-type';
+import { PAYMENT_METHOD_LABELS } from '../../model/payment-method';
 import { PERIOD_TYPE_LABELS, PeriodType } from '../../model/period-type';
 import { MonthPipe } from '../../pipe/month.pipe';
 import { CalendarToggleComponent } from '../../shared/calendar-toggle/calendar-toggle.component';
@@ -74,6 +75,27 @@ export class StatisticComponent implements AfterViewInit, OnDestroy {
 		type: this.shownTypeText(),
 		name: this.store.chart()?.name ?? '',
 	}));
+	/** The texts of the order types and payment methods, which the backend sends by their constant names. */
+	private readonly seriesTexts = new Map(
+		Object.entries({ ...ORDER_TYPE_LABELS, ...PAYMENT_METHOD_LABELS }).map(([name, key]) => [
+			name,
+			translatedText(key),
+		]),
+	);
+	/** The loaded chart with its values named in the current language. */
+	protected readonly shownChart = computed(() => {
+		const chart = this.store.chart();
+
+		return (
+			chart && {
+				...chart,
+				series: chart.series.map(({ name, value }) => ({
+					name: this.seriesTexts.get(name)?.() ?? name,
+					value,
+				})),
+			}
+		);
+	});
 	protected chartType = ChartType;
 	protected position = LegendPosition;
 	private observer?: ResizeObserver;

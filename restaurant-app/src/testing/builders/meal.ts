@@ -44,7 +44,7 @@ export function aMenuView(
 ): unknown {
 	return {
 		id: 1,
-		season: 'Zima',
+		season: 'WINTER',
 		mealMap: {},
 		...overrides,
 	};

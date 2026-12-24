@@ -222,7 +222,7 @@ describe('Order form', () => {
 				email: 'jan.kowalski@example.pl',
 				phoneNr: '123456789',
 				floor: null,
-				paymentMethod: 'Gotówka',
+				paymentMethod: 'CASH',
 				restaurantId: '1',
 				address: { city: 'Kraków', street: 'Floriańska', houseNr: '12', flatNr: '3', postcode: '31-019' },
 				orders: [{ dishId: 1, name: 'Żurek', amount: 2, price: 37 }],

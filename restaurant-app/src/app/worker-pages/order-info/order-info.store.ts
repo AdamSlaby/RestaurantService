@@ -6,6 +6,7 @@ import { catchError, EMPTY, filter, firstValueFrom, pipe, switchMap, tap } from 
 
 import { Address } from '../../model/address';
 import { DishListView } from '../../model/dish/dish-list-view';
+import { OrderType } from '../../model/order-type';
 import { DishCheck } from '../../model/order/dish-check';
 import { OnlineOrder } from '../../model/order/online-order';
 import { OnlineOrderInfo } from '../../model/order/online-order-info';
@@ -22,7 +23,7 @@ import { ErrorUtility } from '../../utility/error-utility';
 import { MapperUtility } from '../../utility/mapper-utility';
 
 /** The order the details show: one from the list, or a new order of that type. */
-export type ShownOrder = OrderShortInfo | 'Online' | 'Restaurant';
+export type ShownOrder = OrderShortInfo | OrderType.ONLINE | OrderType.RESTAURANT;
 
 /** What the worker filled in on a new online order, in the shape of the order the backend reserves. */
 export interface OnlineOrderDraft {
@@ -85,7 +86,7 @@ function restaurantOrderOf(draft: RestaurantOrderDraft, restaurantId: string | n
 /** The order details beside the orders list: the order shown, what its form offers, saving it. */
 export const OrderInfoStore = signalStore(
 	withState<OrderInfoState>(() => ({
-		shown: 'Online',
+		shown: OrderType.ONLINE,
 		onlineOrder: null,
 		restaurantOrder: null,
 		dishes: [],
@@ -102,7 +103,7 @@ export const OrderInfoStore = signalStore(
 		isOnline: computed(() => {
 			const order = shown();
 
-			return typeof order === 'string' ? order === 'Online' : order.type === 'Online';
+			return typeof order === 'string' ? order === OrderType.ONLINE : order.type === OrderType.ONLINE;
 		}),
 		completed: computed(() => {
 			const order = shown();
@@ -113,7 +114,7 @@ export const OrderInfoStore = signalStore(
 		readOnly: computed(() => {
 			const order = shown();
 
-			return typeof order !== 'string' && (order.type === 'Online' || order.completed);
+			return typeof order !== 'string' && (order.type === OrderType.ONLINE || order.completed);
 		}),
 		order: computed(() => onlineOrder() ?? restaurantOrder()),
 		/** Whether the order shown has been paid; only online orders record it. */
@@ -133,7 +134,7 @@ export const OrderInfoStore = signalStore(
 								tap((info) =>
 									patchState(
 										store,
-										shown.type === 'Online'
+										shown.type === OrderType.ONLINE
 											? { onlineOrder: info.onlineOrder }
 											: { restaurantOrder: info.restaurantOrder },
 									),

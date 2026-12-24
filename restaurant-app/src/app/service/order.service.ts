@@ -1,10 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 
-import { map, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 
 import { publicRequest } from '../interceptor/public-request';
 import { errorsShownByPage, loadRequest } from '../interceptor/request-kind';
+import { OrderType } from '../model/order-type';
 import { ActiveOrder } from '../model/order/active-order';
 import { OnlineOrder } from '../model/order/online-order';
 import { OrderFilters } from '../model/order/order-filters';
@@ -12,15 +13,6 @@ import { OrderListView } from '../model/order/order-list-view';
 import { OrdersInfo } from '../model/order/orders-info';
 import { RestaurantOrder } from '../model/order/restaurant-order';
 import { API_URL } from './api-url';
-import { ORDER_TYPE_WIRE, PAYMENT_METHOD_WIRE } from './wire-names';
-
-/** An order's details as the backend sends them: the payment method by its Polish name. */
-type OrdersInfoReply = Omit<OrdersInfo, 'onlineOrder'> & {
-	onlineOrder: Omit<OrdersInfo['onlineOrder'], 'paymentMethod'> & { paymentMethod: string };
-};
-
-/** An active order as the backend sends it: the order type by its Polish name. */
-type ActiveOrderReply = Omit<ActiveOrder, 'orderType'> & { orderType: string };
 
 @Service()
 export class OrderService {
@@ -40,30 +32,14 @@ export class OrderService {
 		return this.http.post<OrderListView>(this.GET_ORDER_LIST, filters, { context: loadRequest() });
 	}
 
-	public getOrderInfo(orderId: number, type: string): Observable<OrdersInfo> {
-		return this.http.get<OrdersInfoReply>(this.GET_ORDER_INFO + orderId + '?type=' + type).pipe(
-			map((info) => ({
-				...info,
-				onlineOrder: info.onlineOrder
-					? {
-							...info.onlineOrder,
-							paymentMethod: PAYMENT_METHOD_WIRE.fromWire(info.onlineOrder.paymentMethod),
-						}
-					: info.onlineOrder,
-			})),
-		);
+	public getOrderInfo(orderId: number, type: OrderType): Observable<OrdersInfo> {
+		return this.http.get<OrdersInfo>(this.GET_ORDER_INFO + orderId + '?type=' + type);
 	}
 
 	public getActiveOrders(restaurantId: string | null): Observable<ActiveOrder[]> {
 		const path = restaurantId ? this.GET_ACTIVE_ORDERS + '?rId=' + restaurantId : this.GET_ACTIVE_ORDERS;
 
-		return this.http
-			.get<ActiveOrderReply[]>(path)
-			.pipe(
-				map((orders) =>
-					orders.map((order) => ({ ...order, orderType: ORDER_TYPE_WIRE.fromWire(order.orderType) })),
-				),
-			);
+		return this.http.get<ActiveOrder[]>(path);
 	}
 
 	public addRestaurantOrder(order: RestaurantOrder): Observable<void> {
@@ -71,9 +47,7 @@ export class OrderService {
 	}
 
 	public reserveOrder(order: OnlineOrder): Observable<number> {
-		const body = { ...order, paymentMethod: PAYMENT_METHOD_WIRE.toWire(order.paymentMethod) };
-
-		return this.http.post<number>(this.RESERVE_ORDER, body, { context: publicRequest() });
+		return this.http.post<number>(this.RESERVE_ORDER, order, { context: publicRequest() });
 	}
 
 	public updateRestaurantOrder(orderId: number, order: RestaurantOrder): Observable<void> {

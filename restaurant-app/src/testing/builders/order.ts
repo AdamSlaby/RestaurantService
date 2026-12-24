@@ -2,7 +2,7 @@
 export function anOrderShortInfo(overrides: Record<string, unknown> = {}): Record<string, unknown> {
 	return {
 		id: 1,
-		type: 'Online',
+		type: 'ONLINE',
 		price: 37,
 		orderDate: '2026-12-14T17:30:00',
 		completed: false,
@@ -10,7 +10,7 @@ export function anOrderShortInfo(overrides: Record<string, unknown> = {}): Recor
 	};
 }
 
-/** An online order's details as `GET /order/info/{id}?type=Online` returns them. */
+/** An online order's details as `GET /order/info/{id}?type=ONLINE` returns them. */
 export function anOnlineOrderInfo(overrides: Record<string, unknown> = {}): { onlineOrder: Record<string, unknown> } {
 	return {
 		onlineOrder: {
@@ -25,7 +25,7 @@ export function anOnlineOrderInfo(overrides: Record<string, unknown> = {}): { on
 			orderDate: '2026-12-14T17:30:00',
 			paid: false,
 			deliveryDate: null,
-			paymentMethod: 'Gotówka',
+			paymentMethod: 'CASH',
 			orders: [{ dishId: 1, name: 'Żurek', amount: 2, price: 37 }],
 			price: 37,
 			...overrides,
@@ -33,7 +33,7 @@ export function anOnlineOrderInfo(overrides: Record<string, unknown> = {}): { on
 	};
 }
 
-/** A restaurant order's details as `GET /order/info/{id}?type=Restaurant` returns them. */
+/** A restaurant order's details as `GET /order/info/{id}?type=RESTAURANT` returns them. */
 export function aRestaurantOrderInfo(overrides: Record<string, unknown> = {}): {
 	restaurantOrder: Record<string, unknown>;
 } {

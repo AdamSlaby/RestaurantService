@@ -28,9 +28,9 @@ async function openOrdersPage(): Promise<FakeBackend> {
 			replies.on('POST', ORDER_LIST).reply(200, {
 				totalElements: 3,
 				orders: [
-					anOrderShortInfo({ id: 1, type: 'Online' }),
-					anOrderShortInfo({ id: 2, type: 'Restaurant' }),
-					anOrderShortInfo({ id: 3, type: 'Restaurant', completed: true }),
+					anOrderShortInfo({ id: 1, type: 'ONLINE' }),
+					anOrderShortInfo({ id: 2, type: 'RESTAURANT' }),
+					anOrderShortInfo({ id: 3, type: 'RESTAURANT', completed: true }),
 				],
 			});
 		},
@@ -49,7 +49,7 @@ async function openOrdersPage(): Promise<FakeBackend> {
 async function openOnlineOrder(user: User, info = anOnlineOrderInfo()): Promise<FakeBackend> {
 	const backend = await openOrdersPage();
 
-	backend.on('GET', '/order/info/1?type=Online').reply(200, info);
+	backend.on('GET', '/order/info/1?type=ONLINE').reply(200, info);
 	await user.click(screen.getByRole('button', { name: 'Zobacz detale zamówienia 1' }));
 	await backend.settled();
 
@@ -59,7 +59,7 @@ async function openOnlineOrder(user: User, info = anOnlineOrderInfo()): Promise<
 async function openRestaurantOrder(user: User, info = aRestaurantOrderInfo()): Promise<FakeBackend> {
 	const backend = await openOrdersPage();
 
-	backend.on('GET', '/order/info/2?type=Restaurant').reply(200, info);
+	backend.on('GET', '/order/info/2?type=RESTAURANT').reply(200, info);
 	await user.click(screen.getByRole('button', { name: 'Zobacz detale zamówienia 2' }));
 	await backend.settled();
 
@@ -312,7 +312,7 @@ describe('Order details', () => {
 	it("shows an online order's payment method and whether it is paid", async () => {
 		const user = userEvent.setup();
 
-		await openOnlineOrder(user, anOnlineOrderInfo({ paymentMethod: 'Karta', paid: true }));
+		await openOnlineOrder(user, anOnlineOrderInfo({ paymentMethod: 'CARD', paid: true }));
 
 		expect([shownUnder('Metoda płatności:'), shownUnder('Stan realizacji płatności:')]).toEqual([
 			'Karta',
@@ -404,7 +404,7 @@ describe('Order details', () => {
 	it('keeps a new restaurant order empty when the order opened before it arrives after it', async () => {
 		const user = userEvent.setup();
 		const backend = await openOrdersPage();
-		const earlier = backend.on('GET', '/order/info/2?type=Restaurant').replyLater(200, aRestaurantOrderInfo());
+		const earlier = backend.on('GET', '/order/info/2?type=RESTAURANT').replyLater(200, aRestaurantOrderInfo());
 
 		await user.click(screen.getByRole('button', { name: 'Zobacz detale zamówienia 2' }));
 		await user.click(screen.getByRole('button', { name: 'Dodaj nowe zamówienie na miejscu' }));
@@ -461,7 +461,7 @@ describe('Order details', () => {
 		const backend = await openOrdersPage();
 
 		backend
-			.on('GET', '/order/info/3?type=Restaurant')
+			.on('GET', '/order/info/3?type=RESTAURANT')
 			.reply(200, aRestaurantOrderInfo({ id: 3, deliveryDate: '2026-12-14T19:00:00' }));
 
 		await user.click(screen.getByRole('button', { name: 'Zobacz detale zamówienia 3' }));
@@ -477,7 +477,7 @@ describe('Order details', () => {
 		const backend = await openOrdersPage();
 
 		backend
-			.on('GET', '/order/info/3?type=Restaurant')
+			.on('GET', '/order/info/3?type=RESTAURANT')
 			.reply(200, aRestaurantOrderInfo({ id: 3, deliveryDate: '2026-12-14T19:00:00' }));
 
 		await user.click(screen.getByRole('button', { name: 'Zobacz detale zamówienia 3' }));
@@ -784,7 +784,7 @@ describe('Order details', () => {
 				restaurantId: '1',
 				orders: [ZUREK_TWICE],
 				address: { city: 'Kraków', street: 'Długa', houseNr: '5', flatNr: '2', postcode: '31-147' },
-				paymentMethod: 'Gotówka',
+				paymentMethod: 'CASH',
 			},
 		]);
 	});

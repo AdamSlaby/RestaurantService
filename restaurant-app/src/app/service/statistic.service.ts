@@ -7,7 +7,6 @@ import { loadRequest } from '../interceptor/request-kind';
 import { Chart } from '../model/chart/chart';
 import { GenerateChartOptions } from '../model/chart/generate-chart-options';
 import { API_URL } from './api-url';
-import { CHART_NAME_WIRE, ORDER_TYPE_WIRE, PERIOD_TYPE_WIRE } from './wire-names';
 
 @Service()
 export class StatisticService {
@@ -60,13 +59,6 @@ export class StatisticService {
 	}
 
 	public getStatistics(options: GenerateChartOptions): Observable<Chart> {
-		const body = {
-			...options,
-			periodType: PERIOD_TYPE_WIRE.toWire(options.periodType),
-			chartName: CHART_NAME_WIRE.toWire(options.chartName),
-			orderType: ORDER_TYPE_WIRE.toWire(options.orderType),
-		};
-
-		return this.http.post<Chart>(this.GET_STATISTICS, body, { context: loadRequest() });
+		return this.http.post<Chart>(this.GET_STATISTICS, options, { context: loadRequest() });
 	}
 }

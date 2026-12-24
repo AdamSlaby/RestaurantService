@@ -1,5 +1,5 @@
-@let chartData = store.chart();
-@let series = store.series();
+@let chartData = shownChart();
+@let series = chartData?.series ?? [];
 @let selectedChartType = store.shownType();
 @let errors = store.errors();
 @let chartView = view();

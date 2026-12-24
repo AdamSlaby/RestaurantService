@@ -13,17 +13,17 @@ import { ADMIN_IN_KRAKOW, chooseGdansk, TWO_RESTAURANTS } from '../../../testing
 type User = ReturnType<typeof userEvent.setup>;
 
 const ORDER_LIST = '/order/list';
-const ONLINE_ORDER = anOrderShortInfo({ id: 1, type: 'Online' });
-const RESTAURANT_ORDER = anOrderShortInfo({ id: 2, type: 'Restaurant', price: 24, orderDate: '2026-12-14T18:00:00' });
+const ONLINE_ORDER = anOrderShortInfo({ id: 1, type: 'ONLINE' });
+const RESTAURANT_ORDER = anOrderShortInfo({ id: 2, type: 'RESTAURANT', price: 24, orderDate: '2026-12-14T18:00:00' });
 const COMPLETED_ORDER = anOrderShortInfo({
 	id: 3,
-	type: 'Restaurant',
+	type: 'RESTAURANT',
 	price: 50,
 	orderDate: '2026-07-13T10:00:00',
 	completed: true,
 });
 
-const OPEN_REQUEST = { restaurantId: '1', isCompleted: null, type: 'Online', sortEvent: null };
+const OPEN_REQUEST = { restaurantId: '1', isCompleted: null, type: 'ONLINE', sortEvent: null };
 const DATE_SORT = { column: 'orderDate', direction: 0 };
 
 async function openOrdersPage(totalElements = 3): Promise<FakeBackend> {
@@ -43,8 +43,8 @@ async function openOrdersPage(totalElements = 3): Promise<FakeBackend> {
 	]);
 	backend.on('GET', '/restaurant/short/1').reply(200, aRestaurantShortInfo());
 	backend.on('GET', '/restaurant/tables/1').reply(200, [1, 2, 3, 4]);
-	backend.on('GET', '/order/info/1?type=Online').reply(200, anOnlineOrderInfo());
-	backend.on('GET', '/order/info/2?type=Restaurant').reply(200, aRestaurantOrderInfo());
+	backend.on('GET', '/order/info/1?type=ONLINE').reply(200, anOnlineOrderInfo());
+	backend.on('GET', '/order/info/2?type=RESTAURANT').reply(200, aRestaurantOrderInfo());
 
 	return backend;
 }
@@ -229,7 +229,7 @@ describe('Worker orders page', () => {
 
 		expect(rows).toEqual([
 			['Online', '37,00 zł', '14 gru 2026, 18:30', 'NIE'],
-			['Restaurant', '50,00 zł', '13 lip 2026, 12:00', 'TAK'],
+			['W restauracji', '50,00 zł', '13 lip 2026, 12:00', 'TAK'],
 		]);
 	});
 
@@ -261,7 +261,7 @@ describe('Worker orders page', () => {
 			orderId: 12,
 			isCompleted: true,
 			orderDate: '2026-12-14T00:00:00.000Z',
-			type: 'Restaurant',
+			type: 'RESTAURANT',
 			sortEvent: null,
 			pageNr: 0,
 		});
@@ -381,7 +381,7 @@ describe('Worker orders page', () => {
 
 		expect(lastBody(backend)).toEqual({
 			...OPEN_REQUEST,
-			type: 'Restaurant',
+			type: 'RESTAURANT',
 			orderId: null,
 			orderDate: null,
 			pageNr: 0,

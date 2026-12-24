@@ -33,7 +33,7 @@ interface StatisticState {
 /** One statistics chart: the options applied, the chart they load for the chosen restaurant, the backend's messages. */
 export const StatisticStore = signalStore(
 	withState<StatisticState>(() => ({ choice: null, chart: null, errors: new Map() })),
-	withComputed(({ choice, chart }, session = inject(SessionStore)) => ({
+	withComputed(({ choice }, session = inject(SessionStore)) => ({
 		/** What the statistics request sends; any change asks again. Null before a chart is chosen and once the session ends. */
 		request: computed((): GenerateChartOptions | null => {
 			const chosen = choice();
@@ -51,8 +51,6 @@ export const StatisticStore = signalStore(
 		}),
 		/** The chart type drawn: the one applied with the options. */
 		shownType: computed(() => choice()?.chartType ?? null),
-		/** The values a bar or pie chart draws. */
-		series: computed(() => chart()?.series ?? []),
 	})),
 	withMethods((store, statisticService = inject(StatisticService)) => ({
 		_load: rxMethod<GenerateChartOptions | null>(
