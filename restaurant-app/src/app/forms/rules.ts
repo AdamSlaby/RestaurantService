@@ -30,14 +30,14 @@ function isPersonId(value: string): boolean {
 }
 
 /**
- * The field must be filled in and match `regex`, each with its own message; with `tooLong`, text over the cap
+ * The field must be filled in and match `regex` (read with the `u` flag), each with its own message; with `tooLong`, text over the cap
  * gets only the too-long message, not the invalid one too.
  */
 export function requiredMatching(path: SchemaPath<string>, regex: string, messages: RequiredMatchingMessages): void {
 	const cap = messages.tooLong;
 
 	required(path, { message: messages.required });
-	pattern(path, new RegExp(regex), {
+	pattern(path, new RegExp(regex, 'u'), {
 		message: messages.invalid,
 		when: ({ value }) => cap === undefined || value().length <= cap.max,
 	});

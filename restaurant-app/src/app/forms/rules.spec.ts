@@ -45,6 +45,39 @@ describe('requiredMatching', () => {
 	});
 });
 
+describe('requiredMatching with letters of any language', () => {
+	const MESSAGES = { required: 'Pole jest wymagane', invalid: 'Pole jest nieprawidłowe' };
+	const accepted: [string, string, string[]][] = [
+		['a name', RegexPattern.NAME, ['Łucja', 'Zoë', 'Анна', 'Νίκος', 'Zoe\u0308']],
+		['a surname', RegexPattern.SURNAME, ['Müller', 'Nowak-Müller', 'Іваненко']],
+		['a city', RegexPattern.CITY, ['Łódź', 'Köln', 'Київ']],
+		['a street', RegexPattern.STREET, ['10 Lutego', 'Św. Jana', 'Al. 3-go Maja', 'Hauptstraße', "Rue de l'Église"]],
+	];
+	const refused: [string, string, string[]][] = [
+		['a name', RegexPattern.NAME, ['J4n', 'Jan!', 'Jan Paweł']],
+		['a surname', RegexPattern.SURNAME, ['Nowak-', 'Now4k']],
+		['a street', RegexPattern.STREET, ['Długa!', 'Długa & Krótka', 'Długa, 5', 'Długa/5']],
+	];
+	const messagesOf = (regex: string, values: string[]): (string | undefined)[] =>
+		values.map((value) => errorsOf(value, (path) => requiredMatching(path, regex, MESSAGES))[0]?.message);
+
+	accepted.forEach(([field, regex, values]) => {
+		it(`accepts ${values.join(', ')} as ${field}`, () => {
+			const messages = messagesOf(regex, values);
+
+			expect(messages).toEqual(values.map(() => undefined));
+		});
+	});
+
+	refused.forEach(([field, regex, values]) => {
+		it(`refuses ${values.join('; ')} as ${field}`, () => {
+			const messages = messagesOf(regex, values);
+
+			expect(messages).toEqual(values.map(() => 'Pole jest nieprawidłowe'));
+		});
+	});
+});
+
 describe('requiredMatching with a length cap', () => {
 	const MESSAGES = {
 		required: 'Imię jest wymagane',
