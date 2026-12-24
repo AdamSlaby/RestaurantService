@@ -92,7 +92,19 @@ Written before the code, from the owner's decisions of 2026-12-20 (a table per s
 | 2026-12-24 | feat(login): give Keycloak's login page the app's look and languages | Change 11 done, section 1 empty. Checked live with a browser (login, wrong password, logout) on Keycloak 26.8.2. The page's language is the browser's, not the one chosen in the app |
 | 2026-12-24 | fix(menu): widen the meal types dialog for its two languages | Found in the before/after screenshots at 1400 px of 20 page states against a master build. Identical: menu, contact, main page, news (1/255 noise), employees, worker news, menu editor, orders and an order's details, invoices, restaurant, supply, reservations of one restaurant. Different on purpose: login page, types dialog, reservations of all restaurants, the month's year list, the VAT warning; the dashboard only in its clock. Frontend green, 66 spec files |
 | 2026-12-24 | refactor(login): remove the texts of the old login's refusals | Checked first that neither side names the keys. Frontend green, 66 spec files |
+| 2026-12-24 | docs: close the progress file of the joint changes | Section 1 of the roadmap is done |
 
 ## Needs the owner
 
+1. **Keycloak, once per realm** (README, one-time steps; needs a Keycloak admin): `docker compose up -d` recreates Keycloak's container with the login theme; run `dev/keycloak-employee-service-account.sh` again (switches off the old password login) and `dev/keycloak-gateway-client.sh`; put the `gateway` client's secret into `GATEWAY_KEYCLOAK_CLIENT_SECRET`. Without these nobody can log in.
+2. **Data**: check each restaurant's minimum order (the backend enforces it now) and the English names of meal types added by hand (they start with the Polish name).
+3. **Payments**: PayU and PayPal sandbox credentials and a public `ORDER_SERVICE_PUBLIC_URL`; a payment was never started against a real provider here.
+4. **Decision to confirm**: workstations and units keep their tables as code lists beside the `dictionary` table (reasons in the section above).
+5. **Release**: backend and frontend together, since the wire format changed on both sides.
+6. The smoke test, ROADMAP.md section 6.
+
 ## Left for later
+
+Nothing of section 1 is left. New findings are in ROADMAP.md, sections 2 to 4.
+
+Not checked live, only by tests: payments, the token refresh after a token's real expiry, the frontend's Docker image, the owner's own realm and sample data (the live checks ran on a private stack with a fresh realm and empty databases).

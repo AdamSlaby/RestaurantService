@@ -16,6 +16,7 @@ Done on the branch `roadmap/joint-changes`; what each change needs in a smoke te
 | `@angular/animations` | Deprecated since Angular 20.2; only ngx-charts still needs it (with `@angular/platform-browser-dynamic`), hence one lint exception for `provideAnimations()`. Drop all three when ngx-charts moves off them |
 | Chart axis numbers | ngx-charts formats axis ticks in the browser's locale, not the app's language (the same below 1000) |
 | Visual snapshots | A few Playwright snapshots of the style guide page, optional |
+| Typos in Polish texts | Three messages in `pl.json` (`errors.dish.notFound`, `errors.openingHours.fromRequired`, `errors.news.notFound`), kept because specs assert them; correct both together |
 | Hand-added meal types | The public menu and the order page show the six meal types the database starts with (by id); a type added in the menu editor is shown on neither. Decide whether every type gets a section, then read the sections from `/menu/types` |
 
 ## 3. Backend only
@@ -35,10 +36,12 @@ From the backend migration's plan (section 9) and progress file, checked against
 - Access: only the statistics are limited to a manager's or waiter's own restaurant; orders, reservations, invoices and employees of every restaurant can be read with any of these roles.
 - Menu: a meal's ingredients are joined into one string from a `Set`, so their order in `/dishes` and the meal views can change after a restart.
 - Employees and Keycloak: the answer of the admin SDK's `users().create(...)` is neither checked nor closed, so a refused account is only noticed by the search that follows. The realm user `admin` (it holds `realm-admin`) is no longer used by any service; delete it or keep it as a person's admin login (owner).
+- Menu: undoing a refused order's stock pairs meals and amounts by their position in an unordered query, so the wrong amounts could be given back; pair them by id.
+- Supply: the check of several unit ids at once has no caller left and can go.
 - Tokens are checked for their issuer, not their audience; the roles per client limit what a token from another client can do.
 - File storage: a failed delete after the commit leaves the file behind (logged, not retried); a table for file metadata waits for the first files that need ownership or several references (invoice files, employee documents); object storage would be a second implementation of `FileStorage`.
 - Rate limit and login sessions: kept in memory per gateway; a restart ends the sessions, and with more than one gateway each has its own (Spring Session with Redis then). The session refresh expects Keycloak's default of reusable refresh tokens ("Revoke Refresh Token" off): parallel requests may renew with the same one.
-- Logging: the contact form's free text is logged as written (owner to decide whether to mask it); with response payloads on (dev only) the login response shows Keycloak's `session_state`.
+- Logging: the contact form's free text is logged as written (owner to decide whether to mask it).
 - Dependencies: passay 2.0.0 (a new major, the code uses 1.6.6); `easy-random` is unmaintained (17 test files; Instancio is the usual replacement); two third-party warnings to watch on upgrades: Hibernate Validator's `HV000271` for Spring Cloud Gateway's own `GatewayProperties.routes`, and the JDK's `sun.misc.Unsafe` warning caused by Lombok during compilation.
 - Build: the compiler does not report unused imports (removed once with OpenRewrite); whether the build should enforce them and a formatter (for example Spotless) is open.
 
