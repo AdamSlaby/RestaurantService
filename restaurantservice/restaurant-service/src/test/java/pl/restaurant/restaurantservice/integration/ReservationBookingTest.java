@@ -34,6 +34,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -98,6 +99,20 @@ class ReservationBookingTest extends PostgresTest {
                     .isInstanceOf(ReservationSlotNotOfferedException.class)
                     .hasMessage("errors.reservation.notOffered");
         }
+    }
+
+    @Test
+    void theDaysReservationsOfAllRestaurantsSayWhereEachIsInTheOrderTheyStart() {
+        Long otherRestaurantId = restaurantWithTheTable();
+        reservationService.addReservation(reservation(restaurantId, DAY.atTime(16, 0)));
+        reservationService.addReservation(reservation(otherRestaurantId, DAY.atTime(12, 0)));
+        startAnotherRequest();
+
+        assertThat(reservationService.getReservations(DAY.atTime(14, 0), null))
+                .extracting(info -> info.getRestaurant().getRestaurantId(), info -> info.getFromHour().getHour())
+                .containsExactly(tuple(otherRestaurantId, 12), tuple(restaurantId, 16));
+        assertThat(reservationService.getReservations(DAY.atTime(14, 0), restaurantId))
+                .extracting(info -> info.getRestaurant().getStreet()).containsExactly("Długa");
     }
 
     private void startAnotherRequest() {

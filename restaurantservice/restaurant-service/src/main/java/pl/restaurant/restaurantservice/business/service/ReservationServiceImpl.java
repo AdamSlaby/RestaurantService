@@ -54,11 +54,10 @@ public class ReservationServiceImpl implements ReservationService {
 
     @Override
     public List<ReservationShortInfo> getReservations(LocalDateTime dateTime, Long restaurantId) {
-        LocalDateTime from = dateTime.withHour(0).withMinute(0).withSecond(0);
-        LocalDateTime to = dateTime.withHour(23).withMinute(59).withSecond(59);
-        List<ReservationEntity> reservations = reservationTableRepo.getReservationsFromDate(from, to, restaurantId);
+        LocalDateTime from = dateTime.toLocalDate().atStartOfDay();
+        List<ReservationEntity> reservations = reservationTableRepo.getReservationsFromDate(from, from.plusDays(1), restaurantId);
         return reservations.stream()
-                .map(ReservationMapper::mapDataToShosrtInfo)
+                .map(ReservationMapper::mapDataToShortInfo)
                 .collect(Collectors.toList());
     }
 

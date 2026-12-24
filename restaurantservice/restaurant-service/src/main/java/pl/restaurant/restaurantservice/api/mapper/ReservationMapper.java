@@ -30,15 +30,25 @@ public class ReservationMapper {
                 .build();
     }
 
-    public static ReservationShortInfo mapDataToShosrtInfo(ReservationEntity reservation) {
+    public static ReservationShortInfo mapDataToShortInfo(ReservationEntity reservation) {
         return ReservationShortInfo.builder()
                 .id(reservation.getReservationId())
+                .restaurant(restaurantOf(reservation))
                 .tableIds(reservation.getTables().stream()
                         .map(el -> el.getRestaurantTable().getTable().getTableId())
                         .collect(Collectors.toList()))
                 .fromHour(reservation.getFromHour())
                 .toHour(reservation.getToHour())
                 .build();
+    }
+
+    private static RestaurantShortInfo restaurantOf(ReservationEntity reservation) {
+        return reservation.getTables().stream()
+                .map(table -> table.getRestaurantTable().getRestaurant())
+                .map(restaurant -> new RestaurantShortInfo(restaurant.getRestaurantId(),
+                        restaurant.getAddress().getCity(), restaurant.getAddress().getStreet()))
+                .findFirst()
+                .orElse(null);
     }
 
     public static ReservationEntity mapObjectToData(Reservation reservation, Duration length) {

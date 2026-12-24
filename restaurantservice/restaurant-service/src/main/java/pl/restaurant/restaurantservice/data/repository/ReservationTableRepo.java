@@ -31,9 +31,11 @@ public interface ReservationTableRepo extends JpaRepository<ReservationTableEnti
     List<ReservationEntity> getOverlapping(@Param("restaurantId") Long restaurantId,
                                            @Param("from") LocalDateTime from, @Param("to") LocalDateTime to);
 
-    @Query("select distinct r.reservation from ReservationTableEntity r where r.reservation.fromHour > :from " +
-            "and r.reservation.fromHour < :to " +
-            "and (:id is null or r.restaurantTable.restaurant.restaurantId = :id )")
+    @Query("""
+            select distinct reservation from ReservationTableEntity r join r.reservation reservation
+            where reservation.fromHour >= :from and reservation.fromHour < :to
+            and (:id is null or r.restaurantTable.restaurant.restaurantId = :id)
+            order by reservation.fromHour, reservation.reservationId""")
     List<ReservationEntity> getReservationsFromDate(@Param("from")LocalDateTime from,
                                                     @Param("to") LocalDateTime to,
                                                     @Param("id") Long restaurantId);
