@@ -69,7 +69,8 @@
     },
     "languageSwitcher": {
       "label": "Language"
-    }
+    },
+    "refusedDish": "{{ dish }}: {{ reason }}"
   },
   "contact": {
     "page": {
@@ -414,7 +415,29 @@
       "orderType": "Order type",
       "generate": "Generate chart",
       "figure": "{{ type }}: {{ name }}",
-      "legend": "Legend"
+      "legend": "Legend",
+      "axis": {
+        "hour": "Hour",
+        "orders": "Number of orders",
+        "dishesInOrder": "Dishes in an order",
+        "averageMinutes": "Average delivery time in minutes",
+        "dish": "Dish",
+        "dishIncome": "Income from dishes sold",
+        "soldDishes": "Dishes sold",
+        "paymentMethod": "Payment method",
+        "orderType": "Type of order",
+        "orderIncome": "Income from orders"
+      },
+      "title": {
+        "ordersByHour": "Orders by hour",
+        "averageCompletionTime": "Average delivery time by number of dishes",
+        "ordersByDishCount": "Orders by number of dishes",
+        "soldDishIncome": "Income from each dish sold",
+        "soldDishAmount": "Number of each dish sold",
+        "ordersByPaymentMethod": "Orders by payment method",
+        "compareOrdersIncome": "Income from online and restaurant orders",
+        "compareOrdersAmount": "Online and restaurant orders"
+      }
     }
   },
   "dashboard": {
@@ -1239,5 +1262,227 @@
         "choose": "Choose a city"
       }
     }
+  },
+  "errors": {
+    "restaurant": {
+      "required": "The restaurant is required",
+      "invalid": "The restaurant is invalid",
+      "notFound": "This restaurant does not exist"
+    },
+    "sort": {
+      "columnRequired": "The column to sort by is required",
+      "columnInvalid": "The column to sort by is invalid",
+      "columnNotFound": "The column to sort by does not exist",
+      "directionRequired": "The sort direction is required",
+      "pageNegative": "The page number cannot be negative"
+    },
+    "ingredient": {
+      "required": "The ingredient is required",
+      "invalid": "The ingredient is invalid",
+      "notFound": "This ingredient does not exist",
+      "nameRequired": "The ingredient's name is required",
+      "nameTooLong": "The ingredient's name is too long",
+      "amountRequired": "The amount of the ingredient is required",
+      "amountInvalid": "The amount of the ingredient is invalid",
+      "amountNegative": "The amount of the ingredient cannot be negative",
+      "listUnreadable": "The list of ingredients cannot be read"
+    },
+    "unit": {
+      "required": "The unit is required",
+      "invalid": "The unit is invalid",
+      "notFound": "This unit does not exist",
+      "mismatch": "This unit does not fit the unit in stock"
+    },
+    "email": {
+      "required": "The email is required",
+      "invalid": "The email is invalid",
+      "tooLong": "The email is too long"
+    },
+    "name": {
+      "required": "The first name is required",
+      "invalid": "The first name is invalid"
+    },
+    "surname": {
+      "required": "The surname is required",
+      "invalid": "The surname is invalid"
+    },
+    "phone": {
+      "required": "The phone number is required",
+      "invalid": "The phone number is invalid"
+    },
+    "address": {
+      "cityRequired": "The city is required",
+      "cityInvalid": "The city is invalid",
+      "streetRequired": "The street is required",
+      "streetInvalid": "The street is invalid",
+      "houseNrRequired": "The house number is required",
+      "houseNrInvalid": "The house number is invalid",
+      "houseNrTooLong": "The house number is too long",
+      "flatNrRequired": "The flat number is required",
+      "flatNrInvalid": "The flat number is invalid",
+      "postcodeRequired": "The postcode is required",
+      "postcodeInvalid": "The postcode is invalid"
+    },
+    "dish": {
+      "required": "The dish is required",
+      "invalid": "The dish is invalid",
+      "notFound": "This dish does not exist",
+      "nameRequired": "The dish's name is required",
+      "nameTooLong": "The dish's name is too long",
+      "nameTaken": "A dish with this name already exists",
+      "amountRequired": "The number of dishes is required",
+      "amountNotPositive": "The number of dishes must be positive",
+      "priceRequired": "The dish's price is required",
+      "priceInvalid": "The dish's price is invalid",
+      "priceNegative": "The dish's price cannot be negative",
+      "soldOut": "This dish is sold out. Please choose another one",
+      "onMenu": "The dish is on a menu; take it off the menu first",
+      "alreadyOnMenu": "The dish is already on this menu."
+    },
+    "dishType": {
+      "required": "The type of dish is required",
+      "invalid": "The type of dish is invalid",
+      "notFound": "This type does not exist",
+      "nameTooLong": "The type's name is too long",
+      "nameTaken": "A type with this name already exists"
+    },
+    "menu": {
+      "required": "The menu is required",
+      "notFound": "This menu does not exist"
+    },
+    "order": {
+      "priceRequired": "The order's price is required",
+      "priceInvalid": "The order's price is invalid",
+      "priceNegative": "The order's price cannot be negative",
+      "discountRequired": "The discount is required",
+      "discountInvalid": "The discount is invalid",
+      "discountNegative": "The discount cannot be negative",
+      "typeRequired": "The type of order is required",
+      "paymentMethodRequired": "The payment method is required",
+      "notFound": "This order does not exist",
+      "notPaid": "The order cannot be completed because it has not been paid",
+      "alreadyDelivered": "The order cannot be changed because it has already been delivered"
+    },
+    "payment": {
+      "payuFailed": "The payment with PayU could not be started",
+      "paypalFailed": "The payment with PayPal could not be started"
+    },
+    "statistics": {
+      "periodRequired": "The period is required",
+      "periodInvalid": "The period is invalid"
+    },
+    "table": {
+      "required": "The table number is required",
+      "notPositive": "The table number must be positive",
+      "notFound": "This table does not exist",
+      "seatsRequired": "The number of seats is required"
+    },
+    "reservation": {
+      "guestsRequired": "The number of guests is required",
+      "dateRequired": "The date and time of the reservation are required",
+      "dateNotFuture": "The date and time of the reservation must be in the future",
+      "taken": "There is already a reservation at this time",
+      "notFound": "This reservation does not exist",
+      "notDeletable": "The reservation cannot be deleted."
+    },
+    "openingHours": {
+      "required": "The opening hours are required",
+      "notSevenDays": "The opening hours must cover all 7 days",
+      "dayRequired": "The day of the week is required",
+      "fromRequired": "The opening time is required",
+      "toRequired": "The closing time is required"
+    },
+    "delivery": {
+      "feeRequired": "The delivery fee is required",
+      "feeInvalid": "The delivery fee is invalid",
+      "feeNegative": "The delivery fee cannot be negative",
+      "minimumRequired": "The minimum price for delivery is required",
+      "minimumInvalid": "The minimum price for delivery is invalid",
+      "minimumNegative": "The minimum price for delivery cannot be negative"
+    },
+    "mail": {
+      "subjectRequired": "The subject is required",
+      "contentRequired": "The message is required",
+      "notSent": "Something went wrong and the message could not be sent"
+    },
+    "news": {
+      "titleRequired": "The title is required",
+      "titleTooLong": "The title is too long",
+      "contentRequired": "The content is required",
+      "contentTooLong": "The content is too long",
+      "notFound": "This news item does not exist"
+    },
+    "image": {
+      "required": "The picture is required",
+      "tooLarge": "The picture is too large",
+      "typeNotSupported": "This type of picture is not supported. Use jpg, jpeg, png or webp",
+      "notSaved": "Something went wrong. The file could not be saved on the server"
+    },
+    "login": {
+      "usernameRequired": "The username is required",
+      "passwordRequired": "The password is required",
+      "invalidCredentials": "The username or password is incorrect",
+      "refreshTokenRequired": "The session has expired"
+    },
+    "employee": {
+      "required": "The employee is required",
+      "invalid": "The employee is invalid",
+      "notFound": "This employee does not exist",
+      "statusRequired": "The employee's status is required",
+      "hiredRequired": "The employment date is required",
+      "peselRequired": "The PESEL number is required",
+      "peselInvalid": "The PESEL number is invalid",
+      "accountNrRequired": "The bank account number is required",
+      "accountNrInvalid": "The bank account number is invalid",
+      "salaryRequired": "The salary is required",
+      "salaryInvalid": "The salary is invalid"
+    },
+    "workstation": {
+      "required": "The position is required",
+      "invalid": "The position is invalid",
+      "notFound": "This position does not exist"
+    },
+    "schedule": {
+      "required": "The shift is required",
+      "invalid": "The shift is invalid",
+      "startRequired": "The start of the shift is required",
+      "endRequired": "The end of the shift is required",
+      "taken": "The employee already has a shift at this time",
+      "notFound": "This shift does not exist"
+    },
+    "invoice": {
+      "nrRequired": "The invoice number is required",
+      "nrTooLong": "The invoice number is too long",
+      "nrTaken": "An invoice with this number already exists",
+      "notFound": "This invoice does not exist",
+      "dateRequired": "The date of issue is required",
+      "completionDateRequired": "The date of completion is required",
+      "priceRequired": "The invoice's price is required",
+      "priceInvalid": "The invoice's price is invalid",
+      "priceNegative": "The invoice's price cannot be negative",
+      "sellerNameRequired": "The seller's name is required",
+      "sellerNameTooLong": "The seller's name is too long",
+      "sellerNipRequired": "The seller's tax number (NIP) is required",
+      "buyerNameRequired": "The buyer's name is required",
+      "buyerNameTooLong": "The buyer's name is too long",
+      "buyerNipRequired": "The buyer's tax number (NIP) is required",
+      "nipInvalid": "The tax number (NIP) is invalid"
+    },
+    "goods": {
+      "taxTypeRequired": "The tax type is required",
+      "taxRequired": "The amount of tax is required",
+      "taxInvalid": "The amount of tax is invalid",
+      "netPriceRequired": "The net price is required",
+      "netPriceInvalid": "The net price is invalid",
+      "netPriceNegative": "The net price cannot be negative",
+      "unitNetPriceRequired": "The unit net price is required",
+      "unitNetPriceInvalid": "The unit net price is invalid",
+      "unitNetPriceNegative": "The unit net price cannot be negative"
+    },
+    "supply": {
+      "notFound": "This supply does not exist",
+      "alreadyExists": "There is already a supply of this ingredient"
+    },
+    "tooManyAttempts": "Too many attempts. Try again in a few minutes."
   }
 }

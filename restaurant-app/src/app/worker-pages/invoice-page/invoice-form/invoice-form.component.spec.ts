@@ -537,7 +537,7 @@ describe('Invoice form', () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
 
-		backend.on('PUT', INVOICE).reply(400, { sellerNip: 'Podany nip jest nieprawidłowy' });
+		backend.on('PUT', INVOICE).reply(400, { sellerNip: 'errors.invoice.nipInvalid' });
 		await openInvoice(user, backend);
 
 		await save(user, backend);
@@ -549,9 +549,7 @@ describe('Invoice form', () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
 
-		backend
-			.on('PUT', INVOICE)
-			.reply(400, { 'goods[1].unitId': 'Jednostka o podanym identyfikatorze nie istnieje' });
+		backend.on('PUT', INVOICE).reply(400, { 'goods[1].unitId': 'errors.unit.notFound' });
 		await openInvoice(user, backend);
 
 		await save(user, backend);
@@ -563,7 +561,7 @@ describe('Invoice form', () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
 
-		backend.on('PUT', INVOICE).reply(400, { sellerNip: 'Podany nip jest nieprawidłowy' });
+		backend.on('PUT', INVOICE).reply(400, { sellerNip: 'errors.invoice.nipInvalid' });
 		await openInvoice(user, backend);
 
 		await save(user, backend);
@@ -630,7 +628,7 @@ describe('Invoice form', () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
 
-		backend.on('POST', ADD_INVOICE).reply(400, { nr: 'Faktura o podanym numerze już istnieje' });
+		backend.on('POST', ADD_INVOICE).reply(400, { nr: 'errors.invoice.nrTaken' });
 
 		await fillNewInvoice(user, backend);
 		await save(user, backend);
@@ -759,7 +757,7 @@ describe('Invoice form', () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
 
-		backend.on('PUT', INVOICE).reply(400, { sellerNip: 'Podany nip jest nieprawidłowy' });
+		backend.on('PUT', INVOICE).reply(400, { sellerNip: 'errors.invoice.nipInvalid' });
 		await openInvoice(user, backend);
 		await save(user, backend);
 
@@ -770,15 +768,40 @@ describe('Invoice form', () => {
 		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeInTheDocument();
 	});
 
-	const BACKEND_MESSAGES: [string, number, Record<string, string>][] = [
-		["the seller's postcode", 400, { 'sellerAddress.postcode': 'Kod pocztowy jest nieprawidłowy' }],
-		["a good's ingredient", 400, { 'goods[0].ingredientId': 'Identyfikator składnika nie może być liczbą ujemną' }],
-		['an unknown ingredient', 404, { ingredientId: 'Składnik o podanym identyfikatorze nie istnieje' }],
-		['the restaurant', 400, { restaurantId: 'Identyfikator restauracji nie może być pusty' }],
-		['an invoice that no longer exists', 404, { invoiceNr: 'Faktura o podanym numerze nie istnieje' }],
+	const BACKEND_MESSAGES: [string, number, Record<string, string>, string][] = [
+		[
+			"the seller's postcode",
+			400,
+			{ 'sellerAddress.postcode': 'errors.address.postcodeInvalid' },
+			'Kod pocztowy jest nieprawidłowy',
+		],
+		[
+			"a good's ingredient",
+			400,
+			{ 'goods[0].ingredientId': 'errors.ingredient.invalid' },
+			'Identyfikator składnika nie może być liczbą ujemną',
+		],
+		[
+			'an unknown ingredient',
+			404,
+			{ ingredientId: 'errors.ingredient.notFound' },
+			'Składnik o podanym identyfikatorze nie istnieje',
+		],
+		[
+			'the restaurant',
+			400,
+			{ restaurantId: 'errors.restaurant.required' },
+			'Identyfikator restauracji nie może być pusty',
+		],
+		[
+			'an invoice that no longer exists',
+			404,
+			{ invoiceNr: 'errors.invoice.notFound' },
+			'Faktura o podanym numerze nie istnieje',
+		],
 	];
 
-	BACKEND_MESSAGES.forEach(([what, status, reply]) => {
+	BACKEND_MESSAGES.forEach(([what, status, reply, text]) => {
 		it(`shows the backend's message for ${what}`, async () => {
 			const user = userEvent.setup();
 			const backend = await openInvoicesPage();
@@ -788,7 +811,7 @@ describe('Invoice form', () => {
 
 			await save(user, backend);
 
-			expect(screen.queryByText(Object.values(reply)[0])).toBeInTheDocument();
+			expect(screen.queryByText(text)).toBeInTheDocument();
 		});
 	});
 
@@ -1010,7 +1033,7 @@ describe('Invoice form fields', () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
 
-		backend.on('PUT', INVOICE).reply(400, { sellerNip: 'Podany nip jest nieprawidłowy' });
+		backend.on('PUT', INVOICE).reply(400, { sellerNip: 'errors.invoice.nipInvalid' });
 		await openInvoice(user, backend);
 		await save(user, backend);
 
@@ -1021,7 +1044,7 @@ describe('Invoice form fields', () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
 
-		backend.on('PUT', INVOICE).reply(400, { 'buyerAddress.postcode': 'Kod pocztowy kupca jest nieprawidłowy' });
+		backend.on('PUT', INVOICE).reply(400, { 'buyerAddress.postcode': 'test.buyerPostcodeInvalid' });
 		await openInvoice(user, backend);
 		await save(user, backend);
 
@@ -1034,7 +1057,7 @@ describe('Invoice form fields', () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
 
-		backend.on('PUT', INVOICE).reply(400, { 'goods[1].netPrice': 'Cena netto jest za wysoka' });
+		backend.on('PUT', INVOICE).reply(400, { 'goods[1].netPrice': 'test.netPriceTooHigh' });
 		await openInvoice(user, backend);
 		await save(user, backend);
 
@@ -1047,7 +1070,7 @@ describe('Invoice form fields', () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
 
-		backend.on('PUT', INVOICE).reply(400, { supplierId: 'Dostawca nie istnieje' });
+		backend.on('PUT', INVOICE).reply(400, { supplierId: 'test.noSupplier' });
 		await openInvoice(user, backend);
 		await save(user, backend);
 
@@ -1058,7 +1081,7 @@ describe('Invoice form fields', () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
 
-		backend.on('PUT', INVOICE).reply(400, { sellerNip: 'Podany nip jest nieprawidłowy' });
+		backend.on('PUT', INVOICE).reply(400, { sellerNip: 'errors.invoice.nipInvalid' });
 		await openInvoice(user, backend);
 		await save(user, backend);
 
@@ -1072,7 +1095,7 @@ describe('Invoice form fields', () => {
 		const user = userEvent.setup();
 		const backend = await openInvoicesPage();
 
-		backend.on('PUT', INVOICE).reply(400, { sellerNip: 'Podany nip jest nieprawidłowy' });
+		backend.on('PUT', INVOICE).reply(400, { sellerNip: 'errors.invoice.nipInvalid' });
 		await openInvoice(user, backend);
 		await save(user, backend);
 

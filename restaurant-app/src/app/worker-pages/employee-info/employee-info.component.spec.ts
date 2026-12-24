@@ -594,7 +594,7 @@ describe('Employee details', () => {
 		const user = userEvent.setup();
 		const backend = await openEmployeeDetails(user);
 
-		backend.on('PUT', UPDATE_EMPLOYEE).reply(400, { accountNr: 'Podany numer konta bankowego jest nieprawidłowy' });
+		backend.on('PUT', UPDATE_EMPLOYEE).reply(400, { accountNr: 'errors.employee.accountNrInvalid' });
 
 		await save(user, backend);
 
@@ -605,9 +605,7 @@ describe('Employee details', () => {
 		const user = userEvent.setup();
 		const backend = await openEmployeeDetails(user);
 
-		backend
-			.on('PUT', UPDATE_EMPLOYEE)
-			.reply(404, { restaurantId: 'Restauracja o podanym identyfikatorze nie istnieje' });
+		backend.on('PUT', UPDATE_EMPLOYEE).reply(404, { restaurantId: 'errors.restaurant.notFound' });
 
 		await save(user, backend);
 
@@ -619,7 +617,7 @@ describe('Employee details', () => {
 		const user = userEvent.setup();
 		const backend = await openEmployeeDetails(user);
 
-		backend.on('PUT', UPDATE_EMPLOYEE).reply(400, { pesel: 'Podany pesel jest nieprawidłowy' });
+		backend.on('PUT', UPDATE_EMPLOYEE).reply(400, { pesel: 'errors.employee.peselInvalid' });
 
 		await save(user, backend);
 
@@ -630,7 +628,7 @@ describe('Employee details', () => {
 		const user = userEvent.setup();
 		const backend = await openEmployeeDetails(user);
 
-		backend.on('PUT', UPDATE_EMPLOYEE).reply(400, { name: 'Podane imię jest nieprawidłowe' });
+		backend.on('PUT', UPDATE_EMPLOYEE).reply(400, { name: 'errors.name.invalid' });
 
 		await save(user, backend);
 
@@ -730,7 +728,7 @@ describe('Employee schedule', () => {
 		const user = userEvent.setup();
 		const backend = await openEmployeeDetails(user);
 
-		backend.on('POST', ADD_SHIFT).reply(400, { startShift: SHIFT_TAKEN });
+		backend.on('POST', ADD_SHIFT).reply(400, { startShift: 'errors.schedule.taken' });
 
 		await user.click(screen.getByRole('button', { name: 'Dodaj godziny pracy' }));
 		await submitShift(user, backend, { date: TODAY, start: '08:00', end: '12:30' });
@@ -742,7 +740,7 @@ describe('Employee schedule', () => {
 		const user = userEvent.setup();
 		const backend = await openEmployeeDetails(user);
 
-		backend.on('POST', ADD_SHIFT).reply(400, { startShift: SHIFT_TAKEN });
+		backend.on('POST', ADD_SHIFT).reply(400, { startShift: 'errors.schedule.taken' });
 
 		await user.click(screen.getByRole('button', { name: 'Dodaj godziny pracy' }));
 		await submitShift(user, backend, { date: TODAY, start: '08:00', end: '12:30' });
@@ -769,7 +767,7 @@ describe('Employee schedule', () => {
 		const user = userEvent.setup();
 		const backend = await openEmployeeDetails(user);
 
-		backend.on('PUT', UPDATE_EMPLOYEE).reply(400, { accountNr: 'Podany numer konta bankowego jest nieprawidłowy' });
+		backend.on('PUT', UPDATE_EMPLOYEE).reply(400, { accountNr: 'errors.employee.accountNrInvalid' });
 
 		await save(user, backend);
 		await user.click(screen.getByRole('button', { name: 'Dodaj godziny pracy' }));
@@ -906,7 +904,7 @@ describe('Employee schedule', () => {
 		const user = userEvent.setup();
 		const backend = await openDetailsWithShiftToday(user);
 
-		backend.on('PUT', UPDATE_SHIFT).reply(400, { startShift: SHIFT_TAKEN });
+		backend.on('PUT', UPDATE_SHIFT).reply(400, { startShift: 'errors.schedule.taken' });
 
 		await user.click(screen.getByRole('button', { name: 'Edytuj godziny pracy: 10:00 - 18:00' }));
 		await submitShift(user, backend, { date: '', start: '', end: '20:00' });
@@ -1046,7 +1044,7 @@ describe('Employee form', () => {
 			const user = userEvent.setup();
 			const backend = await openEmployeeDetails(user);
 
-			backend.on('PUT', UPDATE_EMPLOYEE).reply(400, { [backendField]: 'Pole odrzucone przez serwer' });
+			backend.on('PUT', UPDATE_EMPLOYEE).reply(400, { [backendField]: 'test.fieldRejected' });
 
 			await save(user, backend);
 
@@ -1058,7 +1056,7 @@ describe('Employee form', () => {
 		const user = userEvent.setup();
 		const backend = await openEmployeeDetails(user);
 
-		backend.on('PUT', UPDATE_EMPLOYEE).reply(400, { employeeId: 'Pracownik nie istnieje' });
+		backend.on('PUT', UPDATE_EMPLOYEE).reply(400, { employeeId: 'test.noEmployee' });
 
 		await save(user, backend);
 
@@ -1069,7 +1067,7 @@ describe('Employee form', () => {
 		const user = userEvent.setup();
 		const backend = await openEmployeeDetails(user);
 
-		backend.on('PUT', UPDATE_EMPLOYEE).reply(400, { surname: 'Nazwisko jest za długie' });
+		backend.on('PUT', UPDATE_EMPLOYEE).reply(400, { surname: 'test.surnameTooLong' });
 		await save(user, backend);
 
 		await user.type(screen.getByLabelText(LABELS.surname), 'x');
@@ -1082,7 +1080,7 @@ describe('Employee form', () => {
 		const user = userEvent.setup();
 		const backend = await openEmployeeDetails(user);
 
-		backend.on('PUT', UPDATE_EMPLOYEE).reply(400, { surname: 'Nazwisko jest za długie' });
+		backend.on('PUT', UPDATE_EMPLOYEE).reply(400, { surname: 'test.surnameTooLong' });
 		await save(user, backend);
 
 		await save(user, backend);
@@ -1173,7 +1171,7 @@ describe('Shift dialog', () => {
 		const user = userEvent.setup();
 		const backend = await openNewShiftDialog(user);
 
-		backend.on('POST', ADD_SHIFT).reply(400, { endShift: 'Koniec pracy musi być po jej początku' });
+		backend.on('POST', ADD_SHIFT).reply(400, { endShift: 'test.endBeforeStart' });
 
 		await submitShift(user, backend, { date: TODAY, start: '08:00', end: '12:00' });
 
@@ -1188,7 +1186,7 @@ describe('Shift dialog', () => {
 		const user = userEvent.setup();
 		const backend = await openNewShiftDialog(user);
 
-		backend.on('POST', ADD_SHIFT).reply(400, { employeeId: 'Pracownik nie istnieje' });
+		backend.on('POST', ADD_SHIFT).reply(400, { employeeId: 'test.noEmployee' });
 
 		await submitShift(user, backend, { date: TODAY, start: '08:00', end: '12:00' });
 
@@ -1199,7 +1197,7 @@ describe('Shift dialog', () => {
 		const user = userEvent.setup();
 		const backend = await openNewShiftDialog(user);
 
-		backend.on('POST', ADD_SHIFT).reply(400, { startShift: SHIFT_TAKEN });
+		backend.on('POST', ADD_SHIFT).reply(400, { startShift: 'errors.schedule.taken' });
 		await submitShift(user, backend, { date: TODAY, start: '08:00', end: '12:00' });
 
 		await setTime(user, 'Godzina rozpoczęcia pracy', '09:00');
@@ -1212,7 +1210,7 @@ describe('Shift dialog', () => {
 		const user = userEvent.setup();
 		const backend = await openNewShiftDialog(user);
 
-		backend.on('POST', ADD_SHIFT).reply(400, { startShift: SHIFT_TAKEN });
+		backend.on('POST', ADD_SHIFT).reply(400, { startShift: 'errors.schedule.taken' });
 		await submitShift(user, backend, { date: TODAY, start: '08:00', end: '12:00' });
 
 		await submitShift(user, backend, { date: '', start: '', end: '' });

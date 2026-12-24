@@ -264,7 +264,7 @@ describe('Worker reservations page', () => {
 
 		backend
 			.on('DELETE', '/restaurant/reservation/8')
-			.reply(400, { reservationId: 'Rezerwacja nie może zostać usunięta.' });
+			.reply(400, { reservationId: 'errors.reservation.notDeletable' });
 
 		await user.click(screen.getByRole('button', { name: 'Usuń rezerwację 8' }));
 		await user.click(screen.getByRole('button', { name: 'Tak' }));
@@ -378,7 +378,7 @@ describe('Worker reservations page', () => {
 
 		backend
 			.on('GET', '/restaurant/reservation/info/8')
-			.reply(404, { reservationId: 'Rezerwacja o podanym identyfikatorze nie istnieje' });
+			.reply(404, { reservationId: 'errors.reservation.notFound' });
 
 		await viewDetails(user, backend, 8);
 

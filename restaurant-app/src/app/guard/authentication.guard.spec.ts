@@ -8,7 +8,12 @@ import { FakeBackend } from '../../testing/fake-backend';
 import { expectNoUnansweredRequests, renderApp } from '../../testing/render-app';
 
 const STATISTICS = '/order/statistic/';
-const CHART = { Xlabel: 'Typ zamówienia', Ylabel: 'Liczba zamówień', name: 'Liczba zamówień', series: [] };
+const CHART = {
+	Xlabel: 'statistics.chart.axis.orderType',
+	Ylabel: 'statistics.chart.axis.orders',
+	name: 'statistics.chart.title.compareOrdersAmount',
+	series: [],
+};
 
 function restaurantList(backend: FakeBackend): void {
 	backend.on('GET', '/restaurant/').reply(200, [aRestaurantShortInfo()]);

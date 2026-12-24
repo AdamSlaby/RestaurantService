@@ -237,7 +237,7 @@ describe('Contact page', () => {
 		const user = userEvent.setup();
 		const backend = await openContactPage();
 
-		backend.on('POST', SEND_MAIL).reply(400, { email: 'Podany email jest za długi' });
+		backend.on('POST', SEND_MAIL).reply(400, { email: 'errors.email.tooLong' });
 
 		await sendMessage(user, backend, VALID);
 
@@ -284,7 +284,7 @@ describe('Contact page', () => {
 		const user = userEvent.setup();
 		const backend = await openContactPage();
 
-		backend.on('POST', SEND_MAIL).reply(400, { email: 'Podany email jest za długi' });
+		backend.on('POST', SEND_MAIL).reply(400, { email: 'errors.email.tooLong' });
 
 		await sendMessage(user, backend, VALID);
 
@@ -380,7 +380,7 @@ describe('Contact page', () => {
 			const user = userEvent.setup();
 			const backend = await openContactPage();
 
-			backend.on('POST', SEND_MAIL).reply(400, { [backendField]: 'Pole odrzucone przez serwer' });
+			backend.on('POST', SEND_MAIL).reply(400, { [backendField]: 'test.fieldRejected' });
 
 			await sendMessage(user, backend, VALID);
 
@@ -392,7 +392,7 @@ describe('Contact page', () => {
 		const user = userEvent.setup();
 		const backend = await openContactPage();
 
-		backend.on('POST', SEND_MAIL).reply(400, { restaurantId: 'Restauracja nie istnieje' });
+		backend.on('POST', SEND_MAIL).reply(400, { restaurantId: 'test.noRestaurant' });
 
 		await sendMessage(user, backend, VALID);
 
@@ -403,7 +403,7 @@ describe('Contact page', () => {
 		const user = userEvent.setup();
 		const backend = await openContactPage();
 
-		backend.on('POST', SEND_MAIL).reply(400, { email: 'Podany email jest za długi' });
+		backend.on('POST', SEND_MAIL).reply(400, { email: 'errors.email.tooLong' });
 		await sendMessage(user, backend, VALID);
 
 		await user.type(screen.getByLabelText('E-mail'), 'x');
@@ -416,7 +416,7 @@ describe('Contact page', () => {
 		const user = userEvent.setup();
 		const backend = await openContactPage();
 
-		backend.on('POST', SEND_MAIL).reply(400, { email: 'Podany email jest za długi' });
+		backend.on('POST', SEND_MAIL).reply(400, { email: 'errors.email.tooLong' });
 		await sendMessage(user, backend, VALID);
 
 		await user.click(screen.getByRole('button', { name: 'Wyślij' }));
@@ -430,7 +430,7 @@ describe('Contact page', () => {
 		const user = userEvent.setup();
 		const backend = await openContactPage();
 
-		backend.on('POST', SEND_MAIL).reply(400, { email: 'Podany email jest za długi' });
+		backend.on('POST', SEND_MAIL).reply(400, { email: 'errors.email.tooLong' });
 		await sendMessage(user, backend, VALID);
 		backend.on('POST', SEND_MAIL).reply(200, null);
 

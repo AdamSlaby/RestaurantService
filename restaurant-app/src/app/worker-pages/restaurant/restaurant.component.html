@@ -270,7 +270,7 @@
 										@if (hour().touched() && dayErrors.length > 0) {
 											<div class="invalid-feedback d-block">
 												@for (error of dayErrors; track $index) {
-													{{ error | messageText }}
+													{{ error.message | translate }}
 												}
 											</div>
 										}
@@ -345,7 +345,7 @@
 							}
 
 							@for (error of restaurantForm().errors(); track error.message) {
-								<div class="invalid-feedback d-block text-center">{{ error | messageText }}</div>
+								<div class="invalid-feedback d-block text-center">{{ error.message | translate }}</div>
 							}
 							@if (restaurantForm().touched() && restaurantForm().invalid()) {
 								<div class="invalid-feedback d-block">

@@ -20,7 +20,6 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { notBeforeToday } from '../../forms/rules';
 import { serverErrors } from '../../forms/server-errors';
 import { Language, LanguageService } from '../../i18n/language.service';
-import { MessageTextPipe } from '../../i18n/message-text.pipe';
 import { translatedText } from '../../i18n/translated-text';
 import { Schedule } from '../../model/schedule/schedule';
 import { ScheduleInfo } from '../../model/schedule/schedule-info';
@@ -49,7 +48,6 @@ const NO_SHIFT: ShiftDraft = { startShiftDate: null, startShiftTime: null, endSh
 	styleUrls: ['./employee-schedule.component.scss'],
 	providers: [EmployeeScheduleStore],
 	imports: [
-		MessageTextPipe,
 		TranslatePipe,
 		FieldErrorsComponent,
 		CalendarToggleComponent,

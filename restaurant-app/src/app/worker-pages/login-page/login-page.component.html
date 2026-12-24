@@ -45,7 +45,7 @@
 						</div>
 						@for (error of loginForm().errors(); track error.message) {
 							<div class="invalid-feedback d-block text-center pt-2">
-								{{ error | messageText }}
+								{{ error.message | translate }}
 							</div>
 						}
 					</form>

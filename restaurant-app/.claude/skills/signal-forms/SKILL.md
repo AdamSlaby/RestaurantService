@@ -154,10 +154,10 @@ the field. Hidden wins over the other two.
   field marks it too, so a message also appears when an emptied field is left. That is the
   guides' way and the owner's choice: no "submitted" flag of our own.
 - The form's own errors (backend errors no field takes) under the submit button:
-  `@for (error of exampleForm().errors(); track error.message)`, each shown through the shared
-  message-text pipe, which the field-messages component uses too: a known key's text,
-  otherwise the message as it is, since the backend still sends sentences. Once it sends
-  keys, the `translate` pipe takes its place.
+  `@for (error of exampleForm().errors(); track error.message)`, each shown as
+  `{{ error.message | translate }}`, as the field-messages component does: our messages and
+  the backend's are all keys. A backend message shown outside the form (a picture's, a
+  dialog's) needs the pipe as well, or the user sees the raw key.
 - Labels, placeholders, options and the button's text go through the `translate` pipe
   (`[placeholder]="'booking.page.name.placeholder' | translate"`), values as parameters
   (`'booking.page.table.option' | translate: { table }`).

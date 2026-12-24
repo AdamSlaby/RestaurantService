@@ -219,7 +219,7 @@ describe('Order page', () => {
 		const user = userEvent.setup();
 		const backend = await openOrderPage();
 
-		backend.on('POST', VALIDATE_ORDER).reply(400, { message: 'Brak składników do przygotowania dania' });
+		backend.on('POST', VALIDATE_ORDER).reply(400, { message: 'test.noStock' });
 
 		await orderDish(user, backend, 'Żurek');
 
@@ -268,7 +268,7 @@ describe('Order page', () => {
 		const user = userEvent.setup();
 		const backend = await openOrderPage();
 
-		backend.on('POST', VALIDATE_ORDER).reply(400, { message: 'Brak składników do przygotowania dania' });
+		backend.on('POST', VALIDATE_ORDER).reply(400, { message: 'test.noStock' });
 		await user.click(screen.getByRole('button', { name: 'Szukaj' }));
 		await user.type(screen.getByRole('textbox', { name: 'Szukaj' }), 'żur');
 		await orderDish(user, backend, 'Żurek');

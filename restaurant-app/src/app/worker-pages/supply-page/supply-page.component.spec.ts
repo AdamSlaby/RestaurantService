@@ -16,7 +16,6 @@ type User = ReturnType<typeof userEvent.setup>;
 const SUPPLIES = '/supply/list/1';
 const SUPPLY = '/supply/';
 const ADD_SUPPLY = '/supply/';
-const NEGATIVE = 'Ilość składnika  nie może być liczbą ujemną';
 const NEGATIVE_SHOWN = 'Ilość składnika nie może być liczbą ujemną';
 
 async function openSupplyPage(): Promise<FakeBackend> {
@@ -214,7 +213,7 @@ describe('Supply page', () => {
 		const user = userEvent.setup();
 		const backend = await openSupplyPage();
 
-		backend.on('PUT', SUPPLY).reply(400, { quantity: NEGATIVE });
+		backend.on('PUT', SUPPLY).reply(400, { quantity: 'errors.ingredient.amountNegative' });
 
 		await saveRow(user, backend, 'Ziemniaki');
 
@@ -227,24 +226,26 @@ describe('Supply page', () => {
 	const ROW_FIELDS = [
 		{
 			field: 'quantity',
+			key: 'errors.ingredient.amountRequired',
 			message: 'Ilość składnika jest wymagana',
 			cell: 'Ilość: Mąka',
 			other: 'Jednostka miary: Mąka',
 		},
 		{
 			field: 'unitId',
+			key: 'errors.unit.required',
 			message: 'Jednostka miary jest wymagana',
 			cell: 'Jednostka miary: Mąka',
 			other: 'Ilość: Mąka',
 		},
 	];
 
-	ROW_FIELDS.forEach(({ field, message, cell, other }) => {
+	ROW_FIELDS.forEach(({ field, key, message, cell, other }) => {
 		it(`shows the backend's message about ${field} in the row's cell of that field`, async () => {
 			const user = userEvent.setup();
 			const backend = await openSupplyPage();
 
-			backend.on('PUT', SUPPLY).reply(400, { [field]: message });
+			backend.on('PUT', SUPPLY).reply(400, { [field]: key });
 
 			await saveRow(user, backend, 'Mąka');
 
@@ -262,7 +263,7 @@ describe('Supply page', () => {
 		const user = userEvent.setup();
 		const backend = await openSupplyPage();
 
-		backend.on('PUT', SUPPLY).reply(400, { quantity: NEGATIVE });
+		backend.on('PUT', SUPPLY).reply(400, { quantity: 'errors.ingredient.amountNegative' });
 		await saveRow(user, backend, 'Mąka');
 
 		const filter = screen.getByPlaceholderText('Wpisz nazwę składnika');
@@ -335,7 +336,7 @@ describe('Supply page', () => {
 		const user = userEvent.setup();
 		const backend = await openSupplyPage();
 
-		backend.on('POST', ADD_SUPPLY).reply(400, { ingredientName: 'Zaopatrzenie dla tego składnika już istnieje' });
+		backend.on('POST', ADD_SUPPLY).reply(400, { ingredientName: 'errors.supply.alreadyExists' });
 		await openAddDialog(user);
 
 		await fillNewIngredient(user, { ...BURAKI, name: 'Mąka' });
@@ -380,7 +381,7 @@ describe('Supply page', () => {
 		const user = userEvent.setup();
 		const backend = await openSupplyPage();
 
-		backend.on('PUT', SUPPLY).reply(400, { quantity: NEGATIVE });
+		backend.on('PUT', SUPPLY).reply(400, { quantity: 'errors.ingredient.amountNegative' });
 		await saveRow(user, backend, 'Mąka');
 
 		const dialog = await openAddDialog(user);
@@ -393,7 +394,7 @@ describe('Supply page', () => {
 		const user = userEvent.setup();
 		const backend = await openSupplyPage();
 
-		backend.on('POST', ADD_SUPPLY).reply(404, { unitId: 'Jednostka o podanej nazwie nie istnieje' });
+		backend.on('POST', ADD_SUPPLY).reply(404, { unitId: 'test.noUnit' });
 		await openAddDialog(user);
 
 		await fillNewIngredient(user, BURAKI);
@@ -427,7 +428,7 @@ describe('Supply page', () => {
 		const user = userEvent.setup({ delay: null });
 		const backend = await openSupplyPage();
 
-		backend.on('POST', ADD_SUPPLY).reply(400, { ingredientName: 'Zaopatrzenie dla tego składnika już istnieje' });
+		backend.on('POST', ADD_SUPPLY).reply(400, { ingredientName: 'errors.supply.alreadyExists' });
 		await openAddDialog(user);
 		await fillNewIngredient(user, BURAKI);
 
@@ -552,7 +553,7 @@ describe('Supply page', () => {
 		const user = userEvent.setup();
 		const backend = await openSupplyPage();
 
-		backend.on('POST', ADD_SUPPLY).reply(400, { quantity: 'Ilość jest za duża' });
+		backend.on('POST', ADD_SUPPLY).reply(400, { quantity: 'test.amountTooLarge' });
 
 		const dialog = await openAddDialog(user);
 
@@ -568,7 +569,7 @@ describe('Supply page', () => {
 		const user = userEvent.setup();
 		const backend = await openSupplyPage();
 
-		backend.on('POST', ADD_SUPPLY).reply(400, { restaurantId: 'Restauracja nie istnieje' });
+		backend.on('POST', ADD_SUPPLY).reply(400, { restaurantId: 'test.noRestaurant' });
 
 		const dialog = await openAddDialog(user);
 
@@ -582,7 +583,7 @@ describe('Supply page', () => {
 		const user = userEvent.setup();
 		const backend = await openSupplyPage();
 
-		backend.on('POST', ADD_SUPPLY).reply(400, { ingredientName: 'Zaopatrzenie dla tego składnika już istnieje' });
+		backend.on('POST', ADD_SUPPLY).reply(400, { ingredientName: 'errors.supply.alreadyExists' });
 
 		const dialog = await openAddDialog(user);
 
@@ -599,7 +600,7 @@ describe('Supply page', () => {
 		const user = userEvent.setup();
 		const backend = await openSupplyPage();
 
-		backend.on('POST', ADD_SUPPLY).reply(400, { ingredientName: 'Zaopatrzenie dla tego składnika już istnieje' });
+		backend.on('POST', ADD_SUPPLY).reply(400, { ingredientName: 'errors.supply.alreadyExists' });
 
 		const dialog = await openAddDialog(user);
 

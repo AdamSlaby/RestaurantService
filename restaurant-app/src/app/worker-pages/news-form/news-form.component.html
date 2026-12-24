@@ -69,7 +69,7 @@
 						}
 						@if (imageError !== undefined) {
 							<div class="invalid-feedback d-block">
-								{{ imageError }}
+								{{ imageError | translate }}
 							</div>
 						}
 					</div>
@@ -118,7 +118,7 @@
 					}
 
 					@for (error of newsForm().errors(); track error.message) {
-						<div class="invalid-feedback d-block text-center">{{ error | messageText }}</div>
+						<div class="invalid-feedback d-block text-center">{{ error.message | translate }}</div>
 					}
 					@if ((newsForm().touched() && newsForm().invalid()) || imageError !== undefined) {
 						<div class="invalid-feedback d-block">

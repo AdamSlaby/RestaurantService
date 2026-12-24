@@ -74,7 +74,7 @@
 										/>
 										@if (refusal?.quantity) {
 											<div class="invalid-feedback d-block">
-												{{ refusal?.quantity | messageText }}
+												{{ refusal?.quantity | translate }}
 											</div>
 										}
 									</td>
@@ -100,7 +100,7 @@
 										</select>
 										@if (refusal?.unitId) {
 											<div class="invalid-feedback d-block">
-												{{ refusal?.unitId | messageText }}
+												{{ refusal?.unitId | translate }}
 											</div>
 										}
 									</td>
@@ -197,7 +197,7 @@
 			</div>
 
 			@for (error of supplyForm().errors(); track error.message) {
-				<div class="invalid-feedback d-block text-center">{{ error | messageText }}</div>
+				<div class="invalid-feedback d-block text-center">{{ error.message | translate }}</div>
 			}
 			@if (supplyForm().touched() && supplyForm().invalid()) {
 				<div class="invalid-feedback d-block">
@@ -207,7 +207,7 @@
 				</div>
 			}
 			@if (saveError) {
-				<div class="invalid-feedback d-block text-center" role="alert">{{ saveError | messageText }}</div>
+				<div class="invalid-feedback d-block text-center" role="alert">{{ saveError | translate }}</div>
 			}
 		</form>
 	</div>

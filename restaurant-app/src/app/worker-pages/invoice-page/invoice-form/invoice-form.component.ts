@@ -20,7 +20,6 @@ import { NgbDateToDateAdapter } from '../../../adapter/datepicker-date-adapter';
 import { addressSchema } from '../../../forms/address-schema';
 import { notLongerThan, requiredMatching } from '../../../forms/rules';
 import { serverErrors } from '../../../forms/server-errors';
-import { MessageTextPipe } from '../../../i18n/message-text.pipe';
 import { GoodView } from '../../../model/invoice/good-view';
 import { InvoiceView } from '../../../model/invoice/invoice-view';
 import { RegexPattern } from '../../../model/regex-pattern';
@@ -123,7 +122,6 @@ function goodFields(field: FieldTree<InvoiceDraft>, count: number): Record<strin
 	templateUrl: './invoice-form.component.html',
 	providers: [InvoiceFormStore, { provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }],
 	imports: [
-		MessageTextPipe,
 		TranslatePipe,
 		FieldErrorsComponent,
 		CalendarToggleComponent,

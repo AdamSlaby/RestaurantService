@@ -371,7 +371,7 @@ describe('Worker news page', () => {
 		const user = userEvent.setup();
 		const backend = await openNewsPage();
 
-		backend.on('DELETE', '/news/1').reply(404, { newsId: 'Wiadomość o podanym iddentyfikatorze nie istnieje' });
+		backend.on('DELETE', '/news/1').reply(404, { newsId: 'errors.news.notFound' });
 
 		await confirmRemoval(user, backend);
 

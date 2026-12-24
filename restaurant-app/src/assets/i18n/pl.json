@@ -69,7 +69,8 @@
     },
     "languageSwitcher": {
       "label": "Język"
-    }
+    },
+    "refusedDish": "{{ dish }}: {{ reason }}"
   },
   "contact": {
     "page": {
@@ -414,7 +415,29 @@
       "orderType": "Typ zamówienia",
       "generate": "Generuj wykres",
       "figure": "{{ type }}: {{ name }}",
-      "legend": "Legenda"
+      "legend": "Legenda",
+      "axis": {
+        "hour": "Godzina",
+        "orders": "Liczba zamówień",
+        "dishesInOrder": "Liczba potraw w zamówieniu",
+        "averageMinutes": "Średni czas dostawy w minutach",
+        "dish": "Potrawa",
+        "dishIncome": "Dochód ze sprzedanych potraw",
+        "soldDishes": "Liczba sprzedanych potraw",
+        "paymentMethod": "Typ płatności",
+        "orderType": "Typ zamówienia",
+        "orderIncome": "Dochód z zamówień"
+      },
+      "title": {
+        "ordersByHour": "Liczba zamówień w zależności od godziny",
+        "averageCompletionTime": "Średni czas dostaw zamówień w zależności od liczby posiłków",
+        "ordersByDishCount": "Liczba zamówień pod względem ilości potraw w nich",
+        "soldDishIncome": "Dochód ze sprzedanych poszczególnych potraw",
+        "soldDishAmount": "Liczba sprzedanych poszczególnych potraw",
+        "ordersByPaymentMethod": "Liczba zamówień z użyciem różnych metod płatności",
+        "compareOrdersIncome": "Przychód z zamówień online w stosunku do liczby zamówień na miejscu",
+        "compareOrdersAmount": "Liczba zamówień online w stosunku do liczby zamówień na miejscu"
+      }
     }
   },
   "dashboard": {
@@ -1239,5 +1262,227 @@
         "choose": "Wybierz miasto"
       }
     }
+  },
+  "errors": {
+    "restaurant": {
+      "required": "Identyfikator restauracji nie może być pusty",
+      "invalid": "Restauracja jest nieprawidłowa",
+      "notFound": "Restauracja o podanym identyfikatorze nie istnieje"
+    },
+    "sort": {
+      "columnRequired": "Nazwa sortowanej kolumny nie może być pusta",
+      "columnInvalid": "Nazwa sortowanej kolumny jest nieprawidłowa",
+      "columnNotFound": "Podana kolumna do sortowania nie istnieje",
+      "directionRequired": "Kierunek sortowania nie może być pusty",
+      "pageNegative": "Numer strony nie może być liczbą ujemną"
+    },
+    "ingredient": {
+      "required": "Składnik jest wymagany",
+      "invalid": "Identyfikator składnika nie może być liczbą ujemną",
+      "notFound": "Składnik o podanym identyfikatorze nie istnieje",
+      "nameRequired": "Nazwa składnika nie może być pusta",
+      "nameTooLong": "Nazwa składnika jest za długa",
+      "amountRequired": "Ilość składnika jest wymagana",
+      "amountInvalid": "Ilość składnika jest nieprawidłowa",
+      "amountNegative": "Ilość składnika nie może być liczbą ujemną",
+      "listUnreadable": "Nie można odczytać listy składników"
+    },
+    "unit": {
+      "required": "Jednostka miary jest wymagana",
+      "invalid": "Jednostka miary jest nieprawidłowa",
+      "notFound": "Jednostka o podanym identyfikatorze nie istnieje",
+      "mismatch": "Podana jednostka jest nieprawidłowa"
+    },
+    "email": {
+      "required": "Email jest wymagany",
+      "invalid": "Podany email jest nieprawidłowy",
+      "tooLong": "Podany email jest za długi"
+    },
+    "name": {
+      "required": "Imię jest wymagane",
+      "invalid": "Podane imię jest nieprawidłowe"
+    },
+    "surname": {
+      "required": "Nazwisko jest wymagane",
+      "invalid": "Podane nazwisko jest nieprawidłowe"
+    },
+    "phone": {
+      "required": "Numer telefonu jest wymagany",
+      "invalid": "Podany numer telefonu jest nieprawidłowy"
+    },
+    "address": {
+      "cityRequired": "Nazwa miasta jest wymagana",
+      "cityInvalid": "Nazwa miasta jest nieprawidłowa",
+      "streetRequired": "Nazwa ulicy jest wymagana",
+      "streetInvalid": "Nazwa ulicy jest nieprawidłowa",
+      "houseNrRequired": "Numer domu jest wymagany",
+      "houseNrInvalid": "Numer domu jest nieprawidłowy",
+      "houseNrTooLong": "Numer domu jest zbyt długi",
+      "flatNrRequired": "Numer mieszkania jest wymagany",
+      "flatNrInvalid": "Numer mieszkania jest nieprawidłowy",
+      "postcodeRequired": "Kod pocztowy jest wymagany",
+      "postcodeInvalid": "Kod pocztowy jest nieprawidłowy"
+    },
+    "dish": {
+      "required": "Posiłek jest wymagany",
+      "invalid": "Posiłek jest nieprawidłowy",
+      "notFound": "POsiłek o podanym identyfikatorze nie istnieje",
+      "nameRequired": "Nazwa posiłku nie może być pusta",
+      "nameTooLong": "Nazwa posiłku jest za długa",
+      "nameTaken": "Posiłek o podanej nazwie już istnieje",
+      "amountRequired": "Ilość posiłków nie może być pusta",
+      "amountNotPositive": "Ilość posiłków musi być liczbą dodatnią",
+      "priceRequired": "Cena posiłku nie może być pusta",
+      "priceInvalid": "Cena posiłku jest nieprawidłowa",
+      "priceNegative": "Cena posiłku nie może być liczbą ujemną",
+      "soldOut": "Danie skończyło się. Proszę wybrać inny posiłek",
+      "onMenu": "Posiłek znajduje się w menu, najpierw usuń go z menu",
+      "alreadyOnMenu": "Posiłek już został dodany do danego menu."
+    },
+    "dishType": {
+      "required": "Typ posiłku jest wymagany",
+      "invalid": "Typ posiłku jest nieprawidłowy",
+      "notFound": "Typ o podanym identyfikatorze nie istnieje",
+      "nameTooLong": "Nazwa typu posiłku jest za długa",
+      "nameTaken": "Typ posiłku o podanej nazwie już istnieje"
+    },
+    "menu": {
+      "required": "Menu jest wymagane",
+      "notFound": "Menu o podanym identyfikatorze nie istnieje"
+    },
+    "order": {
+      "priceRequired": "Cena zamówienia nie może być pusta",
+      "priceInvalid": "Cena zamówienia jest nieprawidłowa",
+      "priceNegative": "Cena zamówienia nie może być liczbą ujemną",
+      "discountRequired": "Wartość zniżki nie może być pusta",
+      "discountInvalid": "Wartość zniżki jest nieprawidłowa",
+      "discountNegative": "Wartość zniżki nie może być liczbą ujemną",
+      "typeRequired": "Typ zamówienia nie może być pusty",
+      "paymentMethodRequired": "Metoda płatności nie może być pusta",
+      "notFound": "Zamówienie o podanym identyfikatorze nie istnieje",
+      "notPaid": "Zamówienie nie może zostać zrealizowane, ponieważ nie została uiszczona opłata za nie",
+      "alreadyDelivered": "Nie można zaktualizować zamówienia, ponieważ zostało już ono dostarczone"
+    },
+    "payment": {
+      "payuFailed": "Nie udało się połączyć z PayU",
+      "paypalFailed": "Nie udało się połączyć z PayPal"
+    },
+    "statistics": {
+      "periodRequired": "Okres nie może być pusty",
+      "periodInvalid": "Okres jest nieprawidłowy"
+    },
+    "table": {
+      "required": "Numer stolika nie może być pusty",
+      "notPositive": "Numer stolika musi być liczbą dodatnią",
+      "notFound": "Stół o podanym numerze nie istnieje",
+      "seatsRequired": "Liczba miejsc przy stole jest wymagana"
+    },
+    "reservation": {
+      "guestsRequired": "Liczba osób w rezerwacji nie może być pusta",
+      "dateRequired": "Data i godzina rezerwacji nie może być pusta",
+      "dateNotFuture": "Data i godzina rezerwacji muszą być z przyszłości",
+      "taken": "W podanym terminie rezerwacja już istnieje",
+      "notFound": "Rezerwacja o podanym identyfikatorze nie istnieje",
+      "notDeletable": "Rezerwacja nie może zostać usunięta."
+    },
+    "openingHours": {
+      "required": "Lista godzin otwarcia nie może być pusta",
+      "notSevenDays": "Lista godzin otwarcia musi zawierać wszystkie 7 dni",
+      "dayRequired": "Numer dnia tygodnia jest wymagany",
+      "fromRequired": "Godzina otwrcia jest wymagana",
+      "toRequired": "Godzina zamknięcia jest wymagana"
+    },
+    "delivery": {
+      "feeRequired": "Opłata za dowóz jest wymagana",
+      "feeInvalid": "Podana opłata za dowóz jest nieprawidłowa",
+      "feeNegative": "Opłata za dowóz nie może być liczbą ujemną",
+      "minimumRequired": "Minimalna cena dostawy jest wymagana",
+      "minimumInvalid": "Podana minimalna cena dostawy jest nieprawidłowa",
+      "minimumNegative": "Minimalna cena dostawy nie może być liczbą ujemną"
+    },
+    "mail": {
+      "subjectRequired": "Temat maila nie może być pusty",
+      "contentRequired": "Treść maila nie może być pusta",
+      "notSent": "Wystąpił błąd, wiadomość nie może zostać wysłana"
+    },
+    "news": {
+      "titleRequired": "Tytuł wiadomości nie może być pusty",
+      "titleTooLong": "Tytuł jest zbyt długi",
+      "contentRequired": "Zawartość wiadomości nie może być pusta",
+      "contentTooLong": "Zawartość wiadomości jest zbyt długa",
+      "notFound": "Wiadomość o podanym iddentyfikatorze nie istnieje"
+    },
+    "image": {
+      "required": "Obraz dla wiadomości jest wymagany",
+      "tooLarge": "Rozmiar obrazka jest zbyt duży",
+      "typeNotSupported": "Obrazek o podanym rozszerzeniu jest nieobsługiwany. Dostępne rozszerzenia to jpg, jpeg, png lub webp",
+      "notSaved": "Wystąpił błąd. Nie można zapisać pliku na serwerze"
+    },
+    "login": {
+      "usernameRequired": "Nazwa użytkownika nie może być pusta",
+      "passwordRequired": "Hasło użytkownika nie może być puste",
+      "invalidCredentials": "Hasło lub nazwa użytkownika są nieprawidłowe",
+      "refreshTokenRequired": "Sesja wygasła"
+    },
+    "employee": {
+      "required": "Pracownik jest wymagany",
+      "invalid": "Pracownik jest nieprawidłowy",
+      "notFound": "Pracownik o podanym identyfikatorze nie istnieje",
+      "statusRequired": "Status pracownika jest wymagany",
+      "hiredRequired": "Data zatrudnienia pracownika jest wymagana",
+      "peselRequired": "Pesel pracownika jest wymagany",
+      "peselInvalid": "Podany pesel jest nieprawidłowy",
+      "accountNrRequired": "Numer konta bankowego pracownika jest wymagany",
+      "accountNrInvalid": "Podany numer konta bankowego jest nieprawidłowy",
+      "salaryRequired": "Pensja pracownika jest wymagana",
+      "salaryInvalid": "Podana pensja jest nieprawidłowa"
+    },
+    "workstation": {
+      "required": "Stanowisko pracy jest wymagane",
+      "invalid": "Stanowisko pracy jest nieprawidłowe",
+      "notFound": "Stanowisko pracy o podanym identyfikatorze nie istnieje"
+    },
+    "schedule": {
+      "required": "Zmiana jest wymagana",
+      "invalid": "Zmiana jest nieprawidłowa",
+      "startRequired": "Data i godzina rozpoczęcia pracy nie może być pusta",
+      "endRequired": "Data i godzina zakończenia pracy nie może być pusta",
+      "taken": "W wybranej dacie i godzinie już istnieje grafik dla danego pracownika",
+      "notFound": "Harmonogram o podanym identyfikatorze nie istnieje"
+    },
+    "invoice": {
+      "nrRequired": "Numer faktury nie może być pusty",
+      "nrTooLong": "Numer faktury jest za długi",
+      "nrTaken": "Faktura o podanym numerze już istnieje",
+      "notFound": "Faktura o podanym numerze nie istnieje",
+      "dateRequired": "Data wystawienia faktury nie może być pusta",
+      "completionDateRequired": "Data realizacji faktury nie może być pusta",
+      "priceRequired": "Cena na fakturze nie może być pusta",
+      "priceInvalid": "Cena na fakturze jest nieprawidłowa",
+      "priceNegative": "Cena na fakturze nie może być liczbą ujemną",
+      "sellerNameRequired": "Nazwa sprzedawcy nie może być pusta",
+      "sellerNameTooLong": "Nazwa sprzedawcy jest za długa",
+      "sellerNipRequired": "Numer NIP sprzedawcy nie może być pusty",
+      "buyerNameRequired": "Nazwa kupca nie może być pusta",
+      "buyerNameTooLong": "Nazwa kupca jest za długa",
+      "buyerNipRequired": "Numer NIP kupca nie może być pusty",
+      "nipInvalid": "Podany nip jest nieprawidłowy"
+    },
+    "goods": {
+      "taxTypeRequired": "Typ opodatkowania towaru nie może być pusty",
+      "taxRequired": "Wartość podatku nie może być pusta",
+      "taxInvalid": "Wartość podatku jest nieprawidłowa",
+      "netPriceRequired": "Cena netto towaru nie może być pusta",
+      "netPriceInvalid": "Cena netto towaru jest nieprawidłowa",
+      "netPriceNegative": "Cena netto towaru nie może być liczbą ujemną",
+      "unitNetPriceRequired": "Cena jednostkowa towaru netto nie może być pusta",
+      "unitNetPriceInvalid": "Cena jednostkowa towaru netto jest nieprawidłowa",
+      "unitNetPriceNegative": "Cena jednostkowa towaru netto nie może być liczbą ujemną"
+    },
+    "supply": {
+      "notFound": "Zaopatrzenie o podanym kluczu nie istnieje",
+      "alreadyExists": "Zaopatrzenie dla tego składnika już istnieje"
+    },
+    "tooManyAttempts": "Zbyt wiele prób. Spróbuj ponownie za kilka minut."
   }
 }

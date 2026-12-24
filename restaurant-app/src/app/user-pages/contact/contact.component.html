@@ -131,7 +131,7 @@
 					}
 
 					@for (error of contactForm().errors(); track error.message) {
-						<div class="invalid-feedback d-block">{{ error | messageText }}</div>
+						<div class="invalid-feedback d-block">{{ error.message | translate }}</div>
 					}
 					@if (contactForm().touched() && contactForm().invalid()) {
 						<div class="invalid-feedback d-block">{{ 'contact.page.hasErrors' | translate }}</div>

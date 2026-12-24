@@ -10,7 +10,6 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
 import { numberOf, textOf } from '../../forms/filters';
 import { serverErrors } from '../../forms/server-errors';
-import { MessageTextPipe } from '../../i18n/message-text.pipe';
 import { SupplyChange } from '../../model/supply/supply-info';
 import { FieldErrorsComponent } from '../../shared/field-errors/field-errors.component';
 import { SupplyDraft, SupplyPageStore } from './supply-page.store';
@@ -26,7 +25,6 @@ type RowDraft = Pick<SupplyChange, 'quantity' | 'unitId'>;
 	styleUrls: ['./supply-page.component.scss'],
 	providers: [SupplyPageStore],
 	imports: [
-		MessageTextPipe,
 		TranslatePipe,
 		FieldErrorsComponent,
 		FormRoot,

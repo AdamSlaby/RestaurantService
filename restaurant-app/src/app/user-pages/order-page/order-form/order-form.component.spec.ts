@@ -324,7 +324,7 @@ describe('Order form', () => {
 		const user = userEvent.setup();
 		const { backend } = await openOrderFormWithABasket(user);
 
-		backend.on('POST', RESERVE).reply(400, { email: 'Podany email jest za długi' });
+		backend.on('POST', RESERVE).reply(400, { email: 'errors.email.tooLong' });
 
 		await fillOrderForm(user, VALID);
 		await submitOrder(user, backend);
@@ -338,9 +338,9 @@ describe('Order form', () => {
 		const { backend } = await openOrderFormWithABasket(user);
 
 		backend.on('POST', RESERVE).reply(400, {
-			phoneNr: 'Podany numer telefonu jest nieprawidłowy',
-			'address.city': 'Nazwa miasta jest nieprawidłowa',
-			'address.street': 'Nazwa ulicy jest nieprawidłowa',
+			phoneNr: 'errors.phone.invalid',
+			'address.city': 'errors.address.cityInvalid',
+			'address.street': 'errors.address.streetInvalid',
 		});
 
 		await fillOrderForm(user, VALID);
@@ -355,7 +355,7 @@ describe('Order form', () => {
 		const user = userEvent.setup();
 		const { backend } = await openOrderFormWithABasket(user);
 
-		backend.on('POST', RESERVE).reply(400, { orders: 'Restauracja nie przyjmuje teraz zamówień' });
+		backend.on('POST', RESERVE).reply(400, { orders: 'test.restaurantClosed' });
 
 		await fillOrderForm(user, VALID);
 		await submitOrder(user, backend);
@@ -363,12 +363,24 @@ describe('Order form', () => {
 		expect(screen.queryByText('Restauracja nie przyjmuje teraz zamówień')).toBeInTheDocument();
 	});
 
+	it('names the sold-out dish of a refused order', async () => {
+		const user = userEvent.setup();
+		const { backend } = await openOrderFormWithABasket(user);
+
+		backend.on('POST', RESERVE).reply(400, { 'orders[0].dishId': 'errors.dish.soldOut' });
+
+		await fillOrderForm(user, VALID);
+		await submitOrder(user, backend);
+
+		expect(screen.queryByText('Żurek: Danie skończyło się. Proszę wybrać inny posiłek')).toBeInTheDocument();
+	});
+
 	it("shows the payment provider's message when the payment page cannot be obtained", async () => {
 		const user = userEvent.setup();
 		const { backend, navigation } = await openOrderFormWithABasket(user);
 
 		backend.on('POST', RESERVE).reply(200, 42);
-		backend.on('GET', '/order/pay/paypal/42').reply(400, { paypal: 'Nie udało się połączyć z PayPal' });
+		backend.on('GET', '/order/pay/paypal/42').reply(400, { paypal: 'errors.payment.paypalFailed' });
 
 		await fillOrderForm(user, VALID);
 		await submitOrder(user, backend);
@@ -527,7 +539,7 @@ describe('Order form', () => {
 			const user = userEvent.setup();
 			const { backend } = await openOrderFormWithABasket(user);
 
-			backend.on('POST', RESERVE).reply(400, { [backendField]: 'Pole odrzucone przez serwer' });
+			backend.on('POST', RESERVE).reply(400, { [backendField]: 'test.fieldRejected' });
 
 			await fillOrderForm(user, VALID);
 			await submitOrder(user, backend);
@@ -540,7 +552,7 @@ describe('Order form', () => {
 		const user = userEvent.setup();
 		const { backend } = await openOrderFormWithABasket(user);
 
-		backend.on('POST', RESERVE).reply(400, { restaurantId: 'Restauracja nie istnieje' });
+		backend.on('POST', RESERVE).reply(400, { restaurantId: 'test.noRestaurant' });
 
 		await fillOrderForm(user, VALID);
 		await submitOrder(user, backend);
@@ -552,7 +564,7 @@ describe('Order form', () => {
 		const user = userEvent.setup();
 		const { backend } = await openOrderFormWithABasket(user);
 
-		backend.on('POST', RESERVE).reply(400, { email: 'Podany email jest za długi' });
+		backend.on('POST', RESERVE).reply(400, { email: 'errors.email.tooLong' });
 		await fillOrderForm(user, VALID);
 		await submitOrder(user, backend);
 
@@ -566,7 +578,7 @@ describe('Order form', () => {
 		const user = userEvent.setup();
 		const { backend } = await openOrderFormWithABasket(user);
 
-		backend.on('POST', RESERVE).reply(400, { email: 'Podany email jest za długi' });
+		backend.on('POST', RESERVE).reply(400, { email: 'errors.email.tooLong' });
 		await fillOrderForm(user, VALID);
 		await submitOrder(user, backend);
 
@@ -580,7 +592,7 @@ describe('Order form', () => {
 		const user = userEvent.setup();
 		const { backend } = await openOrderFormWithABasket(user);
 
-		backend.on('POST', RESERVE).reply(400, { email: 'Podany email jest za długi' });
+		backend.on('POST', RESERVE).reply(400, { email: 'errors.email.tooLong' });
 		await fillOrderForm(user, VALID);
 		await user.click(screen.getByRole('radio', { name: 'Karta' }));
 		await submitOrder(user, backend);

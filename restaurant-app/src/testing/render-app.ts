@@ -15,6 +15,7 @@ import { Language } from '../app/i18n/language.service';
 import { PageNavigation } from '../app/service/page-navigation';
 import englishTexts from '../assets/i18n/en.json';
 import polishTexts from '../assets/i18n/pl.json';
+import { BACKEND_TEST_MESSAGES } from './backend-messages';
 import { aRestaurantInfo } from './builders/restaurant-info';
 import { StoredSession } from './builders/session';
 import { FakeBackend } from './fake-backend';
@@ -116,7 +117,8 @@ export async function renderApp(
 		providers: [
 			...appConfig.providers,
 			provideTranslateLoader((): TranslateLoader => ({
-				getTranslation: (lang) => of(lang === 'en' ? englishTexts : polishTexts),
+				getTranslation: (lang) =>
+					of(lang === 'en' ? englishTexts : { ...polishTexts, test: BACKEND_TEST_MESSAGES }),
 			})),
 			provideHttpClient(withXhr(), withInterceptors([...appInterceptors, backend.interceptor])),
 			{ provide: PageNavigation, useValue: navigation },

@@ -7,7 +7,6 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { notLongerThan, requiredMatching } from '../../forms/rules';
 import { serverErrors } from '../../forms/server-errors';
-import { MessageTextPipe } from '../../i18n/message-text.pipe';
 import { MailInfo } from '../../model/mail-info';
 import { RegexPattern } from '../../model/regex-pattern';
 import { DayPipe } from '../../pipe/day.pipe';
@@ -28,7 +27,6 @@ const EMPTY_MAIL: MailInfo = { name: '', email: '', phoneNumber: '', subject: ''
 	providers: [ContactPageStore],
 	imports: [
 		LocalDatePipe,
-		MessageTextPipe,
 		TranslatePipe,
 		FieldErrorsComponent,
 		HeaderComponent,

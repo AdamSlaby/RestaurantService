@@ -32,9 +32,9 @@ const ORDER_SIZES = 'Liczba zamówień pod względem liczby potraw w zamówieniu
 const TODAY = { year: 2026, month: 12, day: 10 };
 
 const CHART = {
-	Xlabel: 'Typ zamówienia',
-	Ylabel: 'Liczba zamówień',
-	name: 'Liczba zamówień online w stosunku do liczby zamówień na miejscu',
+	Xlabel: 'statistics.chart.axis.orderType',
+	Ylabel: 'statistics.chart.axis.orders',
+	name: 'statistics.chart.title.compareOrdersAmount',
 	series: [
 		{ name: 'ONLINE', value: 12 },
 		{ name: 'RESTAURANT', value: 30 },
@@ -161,7 +161,7 @@ describe('Statistics page', () => {
 	it('draws the first chart as a pie chart when it opens', async () => {
 		await openStatisticsPage();
 
-		expect(screen.queryByRole('figure', { name: `Wykres kołowy: ${CHART.name}` })).toBeInTheDocument();
+		expect(screen.queryByRole('figure', { name: `Wykres kołowy: ${ORDERS_COMPARED}` })).toBeInTheDocument();
 	});
 
 	it('names the compared order types in Polish', async () => {
@@ -202,7 +202,7 @@ describe('Statistics page', () => {
 		await choose(user, 'Typ wykresu', 'Wykres kolumnowy');
 		await generate(user, backend);
 
-		expect(screen.queryByRole('figure', { name: `Wykres kolumnowy: ${CHART.name}` })).toBeInTheDocument();
+		expect(screen.queryByRole('figure', { name: `Wykres kolumnowy: ${ORDERS_COMPARED}` })).toBeInTheDocument();
 	});
 
 	it('asks for the statistics of all restaurants when an admin sees all restaurants', async () => {
@@ -215,9 +215,7 @@ describe('Statistics page', () => {
 		const user = userEvent.setup();
 		const backend = await openStatisticsPage();
 
-		backend
-			.on('POST', STATISTICS)
-			.reply(200, { ...CHART, name: 'Średni czas dostaw zamówień w zależności od liczby posiłków' });
+		backend.on('POST', STATISTICS).reply(200, { ...CHART, name: 'statistics.chart.title.averageCompletionTime' });
 
 		await chooseChart(user, backend, COMPLETION_TIME);
 
@@ -229,10 +227,10 @@ describe('Statistics page', () => {
 	it("shows the chart chosen last, not an earlier chart's answer that arrives after it", async () => {
 		const user = userEvent.setup();
 		const backend = await openStatisticsPage();
-		const earlier = backend.on('POST', STATISTICS).replyLater(200, { ...CHART, name: 'Wcześniejszy wykres' });
+		const earlier = backend.on('POST', STATISTICS).replyLater(200, { ...CHART, name: 'test.earlierChart' });
 
 		await chooseChart(user, backend, ORDERS_BY_HOUR);
-		backend.on('POST', STATISTICS).reply(200, { ...CHART, name: 'Późniejszy wykres' });
+		backend.on('POST', STATISTICS).reply(200, { ...CHART, name: 'test.laterChart' });
 		await chooseChart(user, backend, DISHES_SOLD);
 		earlier.release();
 		await backend.settled();
@@ -337,7 +335,7 @@ describe('Statistics page', () => {
 		const user = userEvent.setup();
 		const backend = await openStatisticsPage();
 
-		backend.on('POST', STATISTICS).reply(400, { period: 'Okres nie może być pusty' });
+		backend.on('POST', STATISTICS).reply(400, { period: 'errors.statistics.periodRequired' });
 
 		await choosePeriod(user, 'Miesiąc');
 		await generate(user, backend);
@@ -389,7 +387,7 @@ describe('Statistics page', () => {
 		const user = userEvent.setup();
 		const backend = await openStatisticsPage();
 
-		backend.on('POST', STATISTICS).reply(400, { period: 'Okres nie może być pusty' });
+		backend.on('POST', STATISTICS).reply(400, { period: 'errors.statistics.periodRequired' });
 
 		await choosePeriod(user, 'Miesiąc');
 		await generate(user, backend);

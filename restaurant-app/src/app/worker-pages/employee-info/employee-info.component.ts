@@ -9,7 +9,6 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { addressSchema } from '../../forms/address-schema';
 import { personId, requiredMatching } from '../../forms/rules';
 import { serverErrors } from '../../forms/server-errors';
-import { MessageTextPipe } from '../../i18n/message-text.pipe';
 import { EmployeeInfo } from '../../model/employee/employee-info';
 import { RegexPattern } from '../../model/regex-pattern';
 import { RestaurantShortInfo } from '../../model/restaurant/restaurant-short-info';
@@ -63,7 +62,6 @@ function draftOf(employee: EmployeeInfo): EmployeeDraft {
 	templateUrl: './employee-info.component.html',
 	providers: [EmployeeInfoStore],
 	imports: [
-		MessageTextPipe,
 		TranslatePipe,
 		FaIconComponent,
 		FormRoot,

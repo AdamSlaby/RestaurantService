@@ -490,7 +490,7 @@ describe('Order details', () => {
 		const user = userEvent.setup();
 		const backend = await openRestaurantOrder(user);
 
-		backend.on('POST', VALIDATE).reply(400, { message: NO_STOCK });
+		backend.on('POST', VALIDATE).reply(400, { message: 'test.noStock' });
 
 		await addDish(user, backend, '1', '2');
 
@@ -598,9 +598,7 @@ describe('Order details', () => {
 		const backend = await openNewOrder(user, 'na miejscu');
 
 		backend.on('POST', VALIDATE).reply(200, null);
-		backend
-			.on('POST', ADD_RESTAURANT_ORDER)
-			.reply(404, { restaurantId: 'Restauracja o podanym identyfikatorze nie istnieje' });
+		backend.on('POST', ADD_RESTAURANT_ORDER).reply(404, { restaurantId: 'errors.restaurant.notFound' });
 
 		await chooseTable(user, 'Stolik nr 2');
 		await addDish(user, backend, '1', '2');
@@ -794,7 +792,7 @@ describe('Order details', () => {
 		const backend = await openNewOrder(user, 'online');
 
 		backend.on('POST', VALIDATE).reply(200, null);
-		backend.on('POST', RESERVE).reply(400, { email: 'Podany email jest za długi' });
+		backend.on('POST', RESERVE).reply(400, { email: 'errors.email.tooLong' });
 
 		await fillCustomer(user, CUSTOMER);
 		await addDish(user, backend, '1', '2');
@@ -894,7 +892,7 @@ describe('Order details', () => {
 		const user = userEvent.setup();
 		const backend = await fillNewOnlineOrder(user);
 
-		backend.on('POST', RESERVE).reply(400, { orders: 'Zamówienie jest niepoprawne' });
+		backend.on('POST', RESERVE).reply(400, { orders: 'test.orderInvalid' });
 
 		await save(user, backend);
 
@@ -904,12 +902,27 @@ describe('Order details', () => {
 		expect(positionOfSubmit).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
 	});
 
+	it('names the sold-out dish of a refused order until that dish is removed', async () => {
+		const user = userEvent.setup();
+		const backend = await fillNewOnlineOrder(user);
+
+		backend.on('POST', RESERVE).reply(400, { 'orders[0].dishId': 'errors.dish.soldOut' });
+		await save(user, backend);
+
+		const refusal = 'Żurek: Danie skończyło się. Proszę wybrać inny posiłek';
+		const shownAfterSaving = screen.queryByText(refusal) !== null;
+
+		await user.click(screen.getByRole('button', { name: 'Usuń: Żurek' }));
+
+		expect([shownAfterSaving, screen.queryByText(refusal) !== null]).toEqual([true, false]);
+	});
+
 	ONLINE_BACKEND_FIELDS.forEach(([backendField, label]) => {
 		it(`shows the backend's message about ${backendField} under its field in a new online order`, async () => {
 			const user = userEvent.setup();
 			const backend = await fillNewOnlineOrder(user);
 
-			backend.on('POST', RESERVE).reply(400, { [backendField]: 'Pole odrzucone przez serwer' });
+			backend.on('POST', RESERVE).reply(400, { [backendField]: 'test.fieldRejected' });
 
 			await save(user, backend);
 
@@ -921,7 +934,7 @@ describe('Order details', () => {
 		const user = userEvent.setup();
 		const backend = await fillNewOnlineOrder(user);
 
-		backend.on('POST', RESERVE).reply(400, { restaurantId: 'Restauracja nie istnieje' });
+		backend.on('POST', RESERVE).reply(400, { restaurantId: 'test.noRestaurant' });
 
 		await save(user, backend);
 
@@ -932,7 +945,7 @@ describe('Order details', () => {
 		const user = userEvent.setup();
 		const backend = await fillNewOnlineOrder(user);
 
-		backend.on('POST', RESERVE).reply(400, { email: 'Podany email jest za długi' });
+		backend.on('POST', RESERVE).reply(400, { email: 'errors.email.tooLong' });
 		await save(user, backend);
 
 		await user.type(screen.getByLabelText(LABELS.email), 'x');
@@ -945,7 +958,7 @@ describe('Order details', () => {
 		const user = userEvent.setup();
 		const backend = await fillNewOnlineOrder(user);
 
-		backend.on('POST', RESERVE).reply(400, { email: 'Podany email jest za długi' });
+		backend.on('POST', RESERVE).reply(400, { email: 'errors.email.tooLong' });
 		await save(user, backend);
 
 		await save(user, backend);
@@ -968,7 +981,7 @@ describe('Order details', () => {
 		const backend = await openNewOrder(user, 'na miejscu');
 
 		backend.on('POST', VALIDATE).reply(200, null);
-		backend.on('POST', ADD_RESTAURANT_ORDER).reply(400, { tableId: 'Stolik jest zajęty' });
+		backend.on('POST', ADD_RESTAURANT_ORDER).reply(400, { tableId: 'test.tableTaken' });
 
 		await chooseTable(user, 'Stolik nr 2');
 		await addDish(user, backend, '1', '2');
@@ -982,9 +995,7 @@ describe('Order details', () => {
 		const backend = await openNewOrder(user, 'na miejscu');
 
 		backend.on('POST', VALIDATE).reply(200, null);
-		backend
-			.on('POST', ADD_RESTAURANT_ORDER)
-			.reply(404, { restaurantId: 'Restauracja o podanym identyfikatorze nie istnieje' });
+		backend.on('POST', ADD_RESTAURANT_ORDER).reply(404, { restaurantId: 'errors.restaurant.notFound' });
 
 		await chooseTable(user, 'Stolik nr 2');
 		await addDish(user, backend, '1', '2');
@@ -998,7 +1009,7 @@ describe('Order details', () => {
 		const backend = await openNewOrder(user, 'na miejscu');
 
 		backend.on('POST', VALIDATE).reply(200, null);
-		backend.on('POST', ADD_RESTAURANT_ORDER).reply(400, { tableId: 'Stolik jest zajęty' });
+		backend.on('POST', ADD_RESTAURANT_ORDER).reply(400, { tableId: 'test.tableTaken' });
 		await chooseTable(user, 'Stolik nr 2');
 		await addDish(user, backend, '1', '2');
 		await save(user, backend);

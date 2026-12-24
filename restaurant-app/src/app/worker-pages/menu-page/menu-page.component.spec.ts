@@ -564,7 +564,7 @@ describe('Menu management page', () => {
 		const user = userEvent.setup();
 		const backend = await openMenuPage();
 
-		backend.on('DELETE', '/menu/meal/1').reply(404, { meal: 'POsiłek o podanym identyfikatorze nie istnieje' });
+		backend.on('DELETE', '/menu/meal/1').reply(404, { meal: 'errors.dish.notFound' });
 
 		await confirmRemoval(user, backend);
 
@@ -724,7 +724,7 @@ describe('Menu management page', () => {
 		const user = userEvent.setup();
 		const backend = await openMealDialog(user);
 
-		backend.on('PATCH', UPDATE_MEAL).reply(400, { name: 'Posiłek o podanej nazwie już istnieje' });
+		backend.on('PATCH', UPDATE_MEAL).reply(400, { name: 'errors.dish.nameTaken' });
 
 		await saveMeal(user, backend);
 
@@ -735,7 +735,7 @@ describe('Menu management page', () => {
 		const user = userEvent.setup();
 		const backend = await openMealDialog(user);
 
-		backend.on('PATCH', UPDATE_MEAL).reply(404, { typeId: 'Typ o podanym identyfikatorze nie istnieje' });
+		backend.on('PATCH', UPDATE_MEAL).reply(404, { typeId: 'errors.dishType.notFound' });
 
 		await saveMeal(user, backend);
 
@@ -780,9 +780,7 @@ describe('Menu management page', () => {
 		const user = userEvent.setup();
 		const backend = await openMealDialog(user);
 
-		backend
-			.on('PATCH', UPDATE_MEAL)
-			.reply(400, { 'ingredients[0].name': 'Składnik o podanej nazwie już istnieje' });
+		backend.on('PATCH', UPDATE_MEAL).reply(400, { 'ingredients[0].name': 'test.ingredientTaken' });
 
 		await saveMeal(user, backend);
 
@@ -793,9 +791,7 @@ describe('Menu management page', () => {
 		const user = userEvent.setup();
 		const backend = await openMealDialog(user);
 
-		backend
-			.on('PATCH', UPDATE_MEAL)
-			.reply(404, { 'ingredients[1].unitId': 'Jednostka o podanym identyfikatorze nie istnieje' });
+		backend.on('PATCH', UPDATE_MEAL).reply(404, { 'ingredients[1].unitId': 'errors.unit.notFound' });
 
 		await saveMeal(user, backend);
 
@@ -915,7 +911,7 @@ describe('Menu management page', () => {
 		const user = userEvent.setup();
 		const backend = await openTypesDialog(user);
 
-		backend.on('PUT', '/menu/type/1').reply(400, { type: 'Typ posiłku o podanej nazwie już istnieje' });
+		backend.on('PUT', '/menu/type/1').reply(400, { type: 'errors.dishType.nameTaken' });
 
 		await user.click(dialog().getByRole('button', { name: 'Zmień nazwę typu: Zupy' }));
 		await backend.settled();
@@ -966,7 +962,7 @@ describe('Menu management page', () => {
 		const user = userEvent.setup();
 		const backend = await openTypesDialog(user);
 
-		backend.on('POST', TYPES).reply(400, { type: 'Typ posiłku o podanej nazwie już istnieje' });
+		backend.on('POST', TYPES).reply(400, { type: 'errors.dishType.nameTaken' });
 
 		await user.type(dialog().getByPlaceholderText('Wpisz nazwę nowego typu'), 'Zupy');
 		await user.click(dialog().getByRole('button', { name: 'Dodaj typ' }));
@@ -1057,7 +1053,7 @@ describe('Menu management page', () => {
 		const user = userEvent.setup();
 		const backend = await openMenuPage();
 
-		backend.on('POST', MENU).reply(400, { meal: TAKEN });
+		backend.on('POST', MENU).reply(400, { meal: 'errors.dish.alreadyOnMenu' });
 		await openPanel(user, 'Menu wiosenne', 'Zupy');
 
 		await addToMenu(user, backend, 'Menu zimowe', 'Zupy', 'Żurek');
@@ -1113,7 +1109,7 @@ describe('Menu management page', () => {
 		const user = userEvent.setup();
 		const backend = await openMenuPage();
 
-		backend.on('DELETE', '/menu/1?meal=1').reply(404, { meal: 'POsiłek o podanym identyfikatorze nie istnieje' });
+		backend.on('DELETE', '/menu/1?meal=1').reply(404, { meal: 'errors.dish.notFound' });
 		await openPanel(user, 'Menu zimowe', 'Zupy');
 
 		await user.click(panel('Menu zimowe', 'Zupy').getByRole('button', { name: 'Usuń z menu: Żurek' }));
@@ -1254,7 +1250,7 @@ describe('Menu management page', () => {
 		const user = userEvent.setup();
 		const backend = await openMealDialog(user);
 
-		backend.on('PATCH', UPDATE_MEAL).reply(400, { price: 'Cena jest za wysoka' });
+		backend.on('PATCH', UPDATE_MEAL).reply(400, { price: 'test.priceTooHigh' });
 
 		await saveMeal(user, backend);
 
@@ -1267,7 +1263,7 @@ describe('Menu management page', () => {
 		const user = userEvent.setup();
 		const backend = await openMealDialog(user);
 
-		backend.on('PATCH', UPDATE_MEAL).reply(400, { 'ingredients[1].amount': 'Ilość jest za duża' });
+		backend.on('PATCH', UPDATE_MEAL).reply(400, { 'ingredients[1].amount': 'test.amountTooLarge' });
 
 		await saveMeal(user, backend);
 
@@ -1280,7 +1276,7 @@ describe('Menu management page', () => {
 		const user = userEvent.setup();
 		const backend = await openMealDialog(user);
 
-		backend.on('PATCH', UPDATE_MEAL).reply(400, { mealId: 'Posiłek nie istnieje' });
+		backend.on('PATCH', UPDATE_MEAL).reply(400, { mealId: 'test.noDish' });
 
 		await saveMeal(user, backend);
 
@@ -1291,7 +1287,7 @@ describe('Menu management page', () => {
 		const user = userEvent.setup();
 		const backend = await openMealDialog(user);
 
-		backend.on('PATCH', UPDATE_MEAL).reply(400, { name: 'Posiłek o tej nazwie już istnieje' });
+		backend.on('PATCH', UPDATE_MEAL).reply(400, { name: 'test.dishNameTaken' });
 		await saveMeal(user, backend);
 
 		await user.type(dialog().getByLabelText('Nazwa posiłku'), 'x');
@@ -1304,7 +1300,7 @@ describe('Menu management page', () => {
 		const user = userEvent.setup();
 		const backend = await openMealDialog(user);
 
-		backend.on('PATCH', UPDATE_MEAL).reply(400, { name: 'Posiłek o tej nazwie już istnieje' });
+		backend.on('PATCH', UPDATE_MEAL).reply(400, { name: 'test.dishNameTaken' });
 		await saveMeal(user, backend);
 
 		await saveMeal(user, backend);

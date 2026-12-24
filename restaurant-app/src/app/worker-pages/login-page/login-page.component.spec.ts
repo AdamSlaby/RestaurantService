@@ -139,7 +139,7 @@ describe('Login page', () => {
 		const user = userEvent.setup();
 		const { backend, url } = await renderApp('/login');
 
-		backend.on('POST', LOGIN).reply(401, { password: 'Hasło lub nazwa użytkownika są nieprawidłowe' });
+		backend.on('POST', LOGIN).reply(401, { password: 'errors.login.invalidCredentials' });
 
 		await submitLoginForm(user, 'jkowalski', 'zle-haslo');
 		await backend.settled();

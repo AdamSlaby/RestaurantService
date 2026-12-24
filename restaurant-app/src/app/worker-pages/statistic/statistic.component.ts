@@ -8,7 +8,6 @@ import { LegendPosition, BarChartModule, LineChartModule, PieChartModule } from 
 
 import { NgbDateToStringAdapter } from '../../adapter/datepicker-string-adapter';
 import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
-import { MessageTextPipe } from '../../i18n/message-text.pipe';
 import { translatedText } from '../../i18n/translated-text';
 import { ChartGenerateDataOptions } from '../../model/chart/chart-generate-data-options';
 import { ChartName } from '../../model/chart/chart-name';
@@ -26,7 +25,6 @@ import { StatisticStore } from './statistic.store';
 	templateUrl: './statistic.component.html',
 	providers: [StatisticStore, { provide: NgbDateAdapter, useClass: NgbDateToStringAdapter }],
 	imports: [
-		MessageTextPipe,
 		TranslatePipe,
 		CalendarToggleComponent,
 		FormField,
@@ -70,10 +68,11 @@ export class StatisticComponent implements AfterViewInit, OnDestroy {
 
 		return type ? CHART_TYPE_LABELS[type] : '';
 	});
+	private readonly chartTitle = translatedText(() => this.store.chart()?.name ?? '');
 	/** The chart's accessible name: its type and its title. */
 	protected readonly figureLabel = translatedText('statistics.chart.figure', () => ({
 		type: this.shownTypeText(),
-		name: this.store.chart()?.name ?? '',
+		name: this.chartTitle(),
 	}));
 	/** The texts of the order types and payment methods, which the backend sends by their constant names. */
 	private readonly seriesTexts = new Map(
@@ -82,13 +81,14 @@ export class StatisticComponent implements AfterViewInit, OnDestroy {
 			translatedText(key),
 		]),
 	);
-	/** The loaded chart with its values named in the current language. */
+	/** The loaded chart with its title and its values named in the current language. */
 	protected readonly shownChart = computed(() => {
 		const chart = this.store.chart();
 
 		return (
 			chart && {
 				...chart,
+				name: this.chartTitle(),
 				series: chart.series.map(({ name, value }) => ({
 					name: this.seriesTexts.get(name)?.() ?? name,
 					value,

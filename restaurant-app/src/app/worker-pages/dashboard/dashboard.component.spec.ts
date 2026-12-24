@@ -140,7 +140,7 @@ describe('Dashboard', () => {
 		const user = userEvent.setup();
 		const backend = await openManagerDashboard();
 
-		backend.on('PATCH', '/order/restaurant/13').reply(400, { orderId: 'Zamówienie zostało już zrealizowane' });
+		backend.on('PATCH', '/order/restaurant/13').reply(400, { orderId: 'test.orderCompleted' });
 
 		await user.click(screen.getByRole('button', { name: 'Zrealizuj zamówienie 13' }));
 		await user.click(screen.getByRole('button', { name: 'Tak' }));

@@ -6,7 +6,6 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { notBlank, notLongerThan } from '../../forms/rules';
 import { serverErrors } from '../../forms/server-errors';
-import { MessageTextPipe } from '../../i18n/message-text.pipe';
 import { Credentials } from '../../model/credentials';
 import { FieldErrorsComponent } from '../../shared/field-errors/field-errors.component';
 import { FooterComponent } from '../../user-pages/common/footer/footer.component';
@@ -18,15 +17,7 @@ import { LoginPageStore } from './login-page.store';
 	templateUrl: './login-page.component.html',
 	styleUrls: ['./login-page.component.scss'],
 	providers: [LoginPageStore],
-	imports: [
-		MessageTextPipe,
-		TranslatePipe,
-		FieldErrorsComponent,
-		HeaderComponent,
-		FormRoot,
-		FormField,
-		FooterComponent,
-	],
+	imports: [TranslatePipe, FieldErrorsComponent, HeaderComponent, FormRoot, FormField, FooterComponent],
 })
 export class LoginPageComponent {
 	protected readonly store = inject(LoginPageStore);

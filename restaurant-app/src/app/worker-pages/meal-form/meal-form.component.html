@@ -95,7 +95,7 @@
 			}
 			@if (imageError !== undefined) {
 				<div class="invalid-feedback d-block">
-					{{ imageError }}
+					{{ imageError | translate }}
 				</div>
 			}
 		</div>
@@ -152,7 +152,7 @@
 				@if (ingredient().touched() && rowErrors.length > 0) {
 					<div class="invalid-feedback d-block">
 						@for (error of rowErrors; track $index) {
-							<div>{{ error | messageText }}</div>
+							<div>{{ error.message | translate }}</div>
 						}
 					</div>
 				}
@@ -180,7 +180,7 @@
 		</div>
 
 		@for (error of mealForm().errors(); track error.message) {
-			<div class="invalid-feedback d-block text-center">{{ error | messageText }}</div>
+			<div class="invalid-feedback d-block text-center">{{ error.message | translate }}</div>
 		}
 		@if ((mealForm().touched() && mealForm().invalid()) || imageError !== undefined) {
 			<div class="invalid-feedback d-block">
@@ -190,7 +190,7 @@
 			</div>
 		}
 		@if (mealSaveError) {
-			<div class="invalid-feedback d-block text-center" role="alert">{{ mealSaveError | messageText }}</div>
+			<div class="invalid-feedback d-block text-center" role="alert">{{ mealSaveError | translate }}</div>
 		}
 	</form>
 </div>

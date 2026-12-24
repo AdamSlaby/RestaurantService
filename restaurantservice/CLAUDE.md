@@ -23,6 +23,7 @@ Nine Spring Boot services behind a Spring Cloud Gateway, registered in Eureka, s
 - **One level of abstraction per class.** Communication with an external service (HTTP, tokens, the provider's JSON, its status values) lives in a client behind an interface, in its own package per provider; services work with our domain and call the interface. Use the `external-service-integration` skill when adding or changing such an integration.
 - Braces on every `if`, `else`, `for` and `while`, also around a single statement.
 - Comments only where unavoidable, at most one short line. Reasons go into the commit message and the report, not the source.
+- Validation and refusal messages are translation keys `errors.<subject>.<rule>`, one key per meaning across the services, sent as a map of field path to key; the texts live in the frontend's language files, so a new key needs its Polish and English text there in the same release.
 - Test names in plain English; Polish only inside the UI strings a test asserts on.
 - Configuration files are YAML in the module that reads them.
 

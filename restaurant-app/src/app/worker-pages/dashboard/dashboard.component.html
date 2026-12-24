@@ -3,7 +3,7 @@
 @let mealsAmount = store.mealsAmount();
 @let activeOrdersAmount = store.activeOrdersAmount();
 @let lastUpdateTime = store.lastUpdateTime();
-@let chartData = store.chart();
+@let chartData = shownChart();
 @let dishes = store.activeOrders();
 @let completionError = store.completionError();
 <div class="row m-0 px-2 py-3">
@@ -222,8 +222,8 @@
 					[showYAxisLabel]="true"
 					[xAxis]="true"
 					[yAxis]="true"
-					[xAxisLabel]="chartData[0].Xlabel"
-					[yAxisLabel]="chartData[0].Ylabel"
+					[xAxisLabel]="chartData[0].Xlabel | translate"
+					[yAxisLabel]="chartData[0].Ylabel | translate"
 					[timeline]="true"
 					[results]="chartData"
 				/>

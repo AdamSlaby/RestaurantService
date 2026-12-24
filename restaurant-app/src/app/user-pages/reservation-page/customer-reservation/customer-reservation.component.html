@@ -86,7 +86,7 @@
 			}
 
 			@for (error of customerForm().errors(); track error.message) {
-				<div class="invalid-feedback d-block">{{ error | messageText }}</div>
+				<div class="invalid-feedback d-block">{{ error.message | translate }}</div>
 			}
 			@if (customerForm().touched() && customerForm().invalid()) {
 				<div class="invalid-feedback d-block">{{ 'reservation.customer.hasErrors' | translate }}</div>

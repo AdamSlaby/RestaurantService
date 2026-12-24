@@ -10,7 +10,6 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
 import { notLongerThan } from '../../forms/rules';
 import { serverErrors } from '../../forms/server-errors';
-import { MessageTextPipe } from '../../i18n/message-text.pipe';
 import { IngredientInfo } from '../../model/meal/ingredient-info';
 import { MealInfo } from '../../model/meal/meal-info';
 import { Type } from '../../model/meal/type';
@@ -63,7 +62,6 @@ function ingredientFields(field: FieldTree<MealDraftForm>, count: number): Recor
 	styleUrls: ['./meal-form.component.scss'],
 	providers: [MealFormStore],
 	imports: [
-		MessageTextPipe,
 		TranslatePipe,
 		FieldErrorsComponent,
 		FormRoot,

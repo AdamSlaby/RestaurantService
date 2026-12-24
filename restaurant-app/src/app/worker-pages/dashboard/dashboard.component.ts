@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, inject, OnDestroy, signal, TemplateRef } from '@angular/core';
+import { AfterViewInit, Component, computed, inject, OnDestroy, signal, TemplateRef } from '@angular/core';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import {
@@ -55,6 +55,11 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
 	protected readonly completeQuestion = translatedText('dashboard.page.completeQuestion', () => ({
 		id: this.chosenOrder()?.id ?? '',
 	}));
+	private readonly chartTitle = translatedText(() => this.store.chart()[0]?.name ?? '');
+	/** The loaded chart, in ngx-charts' list of series, with its title in the current language. */
+	protected readonly shownChart = computed(() =>
+		this.store.chart().map((chart) => ({ ...chart, name: this.chartTitle() })),
+	);
 	/** The chart's size; its width follows the chart's box. */
 	protected readonly view = signal<[number, number]>([0, 400]);
 

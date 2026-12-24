@@ -81,7 +81,7 @@
 				</div>
 			</div>
 			@for (error of scheduleForm().errors(); track error.message) {
-				<div class="invalid-feedback d-block text-center">{{ error | messageText }}</div>
+				<div class="invalid-feedback d-block text-center">{{ error.message | translate }}</div>
 			}
 			@if (scheduleForm().touched() && scheduleForm().invalid()) {
 				<div class="invalid-feedback d-block">
@@ -92,7 +92,7 @@
 			}
 			@if (scheduleSaveError) {
 				<div class="invalid-feedback d-block text-center" role="alert">
-					{{ scheduleSaveError | messageText }}
+					{{ scheduleSaveError | translate }}
 				</div>
 			}
 		</form>

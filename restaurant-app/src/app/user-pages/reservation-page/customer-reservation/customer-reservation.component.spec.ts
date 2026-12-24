@@ -216,7 +216,7 @@ describe('Reservation customer step', () => {
 		const user = userEvent.setup();
 		const backend = await openCustomerStep(user);
 
-		backend.on('POST', RESERVE).reply(400, { email: 'W podanym terminie rezerwacja już istnieje' });
+		backend.on('POST', RESERVE).reply(400, { email: 'errors.reservation.taken' });
 
 		await reserve(user, backend, VALID);
 
@@ -228,7 +228,7 @@ describe('Reservation customer step', () => {
 		const user = userEvent.setup();
 		const backend = await openCustomerStep(user);
 
-		backend.on('POST', RESERVE).reply(400, { phoneNr: 'Podany numer telefonu jest nieprawidłowy' });
+		backend.on('POST', RESERVE).reply(400, { phoneNr: 'errors.phone.invalid' });
 
 		await reserve(user, backend, VALID);
 
@@ -240,8 +240,8 @@ describe('Reservation customer step', () => {
 		const backend = await openCustomerStep(user);
 
 		backend.on('POST', RESERVE).reply(400, {
-			fromHour: 'Data i godzina rezerwacji muszą być z przyszłości',
-			tableId: 'Stolik o podanym identyfikatorze nie istnieje',
+			fromHour: 'errors.reservation.dateNotFuture',
+			tableId: 'test.noTable',
 		});
 
 		await reserve(user, backend, VALID);
@@ -371,7 +371,7 @@ describe('Reservation customer step', () => {
 			const user = userEvent.setup();
 			const backend = await openCustomerStep(user);
 
-			backend.on('POST', RESERVE).reply(400, { [backendField]: 'Pole odrzucone przez serwer' });
+			backend.on('POST', RESERVE).reply(400, { [backendField]: 'test.fieldRejected' });
 
 			await reserve(user, backend, VALID);
 
@@ -383,7 +383,7 @@ describe('Reservation customer step', () => {
 		const user = userEvent.setup();
 		const backend = await openCustomerStep(user);
 
-		backend.on('POST', RESERVE).reply(400, { restaurantId: 'Restauracja nie istnieje' });
+		backend.on('POST', RESERVE).reply(400, { restaurantId: 'test.noRestaurant' });
 
 		await reserve(user, backend, VALID);
 
@@ -394,7 +394,7 @@ describe('Reservation customer step', () => {
 		const user = userEvent.setup();
 		const backend = await openCustomerStep(user);
 
-		backend.on('POST', RESERVE).reply(400, { phoneNr: 'Podany numer telefonu jest nieprawidłowy' });
+		backend.on('POST', RESERVE).reply(400, { phoneNr: 'errors.phone.invalid' });
 		await reserve(user, backend, VALID);
 
 		await user.clear(screen.getByLabelText('Numer telefonu'));
@@ -408,7 +408,7 @@ describe('Reservation customer step', () => {
 		const user = userEvent.setup();
 		const backend = await openCustomerStep(user);
 
-		backend.on('POST', RESERVE).reply(400, { phoneNr: 'Podany numer telefonu jest nieprawidłowy' });
+		backend.on('POST', RESERVE).reply(400, { phoneNr: 'errors.phone.invalid' });
 		await reserve(user, backend, VALID);
 
 		await user.click(screen.getByRole('button', { name: 'Zarezerwuj' }));
@@ -422,7 +422,7 @@ describe('Reservation customer step', () => {
 		const user = userEvent.setup();
 		const backend = await openCustomerStep(user);
 
-		backend.on('POST', RESERVE).reply(400, { phoneNr: 'Podany numer telefonu jest nieprawidłowy' });
+		backend.on('POST', RESERVE).reply(400, { phoneNr: 'errors.phone.invalid' });
 		await reserve(user, backend, VALID);
 		backend.on('POST', RESERVE).reply(200, null);
 

@@ -9,7 +9,6 @@ import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { FormFieldSelectDirective } from '../../../directive/form-field-select.directive';
-import { MessageTextPipe } from '../../../i18n/message-text.pipe';
 import { TaxType } from '../../../model/invoice/tax-type';
 import { Unit } from '../../../model/meal/unit';
 import { FieldErrorsComponent } from '../../../shared/field-errors/field-errors.component';
@@ -44,7 +43,6 @@ interface TaxBasis {
 	templateUrl: './invoice-goods.component.html',
 	styleUrls: ['./invoice-goods.component.scss'],
 	imports: [
-		MessageTextPipe,
 		TranslatePipe,
 		FieldErrorsComponent,
 		FaIconComponent,

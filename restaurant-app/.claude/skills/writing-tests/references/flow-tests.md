@@ -97,6 +97,9 @@ expect(bodies).toEqual([{username: 'jkowalski', password: 'tajne-haslo'}]);
 - `on(method, path).reply(status, body)`: every matching request gets this reply,
   until another `on` for the same method and path replaces it. Use real status codes
   and the body shape the backend really returns (check `../restaurantservice`).
+- The backend's messages are keys, so a refusal replies with the key and the test asserts on
+  the Polish text. A message no real rule gives has its key and text in the test messages
+  under `src/testing/`.
 - `on(method, path).replyLater(status, body)`: only the next matching request gets this
   reply, and only after the test calls `release()` on the handle it returns; later requests
   get the `reply` again. Requests are matched in the order the app sent them. `settled()` does

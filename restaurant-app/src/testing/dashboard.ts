@@ -15,9 +15,12 @@ export function answerDashboard(backend: FakeBackend, restaurantId: string): voi
 			aRestaurantShortInfo({ restaurantId: 1, city: 'Kraków', street: 'Floriańska' }),
 			aRestaurantShortInfo({ restaurantId: 2, city: 'Gdańsk', street: 'Długa' }),
 		]);
-	backend
-		.on('GET', `/order/statistic/hours${query}`)
-		.reply(200, { Xlabel: 'Godzina', Ylabel: 'Zamówienia', name: 'Zamówienia', series: [] });
+	backend.on('GET', `/order/statistic/hours${query}`).reply(200, {
+		Xlabel: 'statistics.chart.axis.hour',
+		Ylabel: 'statistics.chart.axis.orders',
+		name: 'statistics.chart.title.ordersByHour',
+		series: [],
+	});
 	backend.on('GET', `/order/active${query}`).reply(200, []);
 	backend.on('GET', `/order/statistic/income${query}`).reply(200, 0);
 	backend.on('GET', `/order/statistic/orders${query}`).reply(200, 0);

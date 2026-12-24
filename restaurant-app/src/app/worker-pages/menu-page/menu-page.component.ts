@@ -9,7 +9,6 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
 import { textOf, withoutEmpty } from '../../forms/filters';
-import { MessageTextPipe } from '../../i18n/message-text.pipe';
 import { translatedText } from '../../i18n/translated-text';
 import { Type } from '../../model/meal/type';
 import { Season } from '../../model/season';
@@ -36,7 +35,6 @@ const NO_FILTERS: MealFilterDraft = { mealName: '', typeId: null };
 	providers: [MenuPageStore],
 	imports: [
 		MoneyPipe,
-		MessageTextPipe,
 		TranslatePipe,
 		ConfirmDialogComponent,
 		FormField,

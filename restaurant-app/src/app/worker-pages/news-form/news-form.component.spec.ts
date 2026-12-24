@@ -246,7 +246,7 @@ describe('News form', () => {
 		const user = userEvent.setup();
 		const backend = await openNewNewsForm(user);
 
-		backend.on('POST', ADD_NEWS).reply(400, { image: 'Obraz dla wiadomości jest wymagany' });
+		backend.on('POST', ADD_NEWS).reply(400, { image: 'errors.image.required' });
 
 		await fillNewNews(user, { title: 'Koncert w sobotę', content: 'Zapraszamy o 20:00.' });
 		await save(user, backend);
@@ -258,7 +258,7 @@ describe('News form', () => {
 		const user = userEvent.setup();
 		const backend = await openNewsDetails(user);
 
-		backend.on('PATCH', UPDATE_NEWS).reply(404, { newsId: 'Wiadomość o podanym iddentyfikatorze nie istnieje' });
+		backend.on('PATCH', UPDATE_NEWS).reply(404, { newsId: 'errors.news.notFound' });
 
 		await save(user, backend);
 
@@ -501,7 +501,7 @@ describe('News form', () => {
 			const user = userEvent.setup();
 			const backend = await openNewsDetails(user);
 
-			backend.on('PATCH', UPDATE_NEWS).reply(400, { [backendField]: 'Pole odrzucone przez serwer' });
+			backend.on('PATCH', UPDATE_NEWS).reply(400, { [backendField]: 'test.fieldRejected' });
 
 			await save(user, backend);
 
@@ -513,7 +513,7 @@ describe('News form', () => {
 		const user = userEvent.setup();
 		const backend = await openNewsDetails(user);
 
-		backend.on('PATCH', UPDATE_NEWS).reply(404, { newsId: 'Wiadomość o podanym iddentyfikatorze nie istnieje' });
+		backend.on('PATCH', UPDATE_NEWS).reply(404, { newsId: 'errors.news.notFound' });
 
 		await save(user, backend);
 
@@ -524,7 +524,7 @@ describe('News form', () => {
 		const user = userEvent.setup();
 		const backend = await openNewsDetails(user);
 
-		backend.on('PATCH', UPDATE_NEWS).reply(400, { title: 'Tytuł jest już zajęty' });
+		backend.on('PATCH', UPDATE_NEWS).reply(400, { title: 'test.titleTaken' });
 		await save(user, backend);
 
 		await user.type(screen.getByLabelText('Tytuł'), '!');
@@ -537,7 +537,7 @@ describe('News form', () => {
 		const user = userEvent.setup();
 		const backend = await openNewsDetails(user);
 
-		backend.on('PATCH', UPDATE_NEWS).reply(400, { title: 'Tytuł jest już zajęty' });
+		backend.on('PATCH', UPDATE_NEWS).reply(400, { title: 'test.titleTaken' });
 		await save(user, backend);
 
 		await save(user, backend);

@@ -354,7 +354,7 @@ describe('Employees page', () => {
 		const user = userEvent.setup();
 		const backend = await openEmployeesPage();
 
-		backend.on('DELETE', '/employee/dismiss/1').reply(400, { employeeId: 'Pracownik nie może zostać zwolniony' });
+		backend.on('DELETE', '/employee/dismiss/1').reply(400, { employeeId: 'test.employeeNotDismissible' });
 
 		await user.click(screen.getByRole('button', { name: 'Zwolnij: Jan Kowalski' }));
 		await user.click(screen.getByRole('button', { name: 'Tak' }));

@@ -10,7 +10,6 @@ import { FormFieldSelectDirective } from '../../directive/form-field-select.dire
 import { addressSchema } from '../../forms/address-schema';
 import { requiredMatching } from '../../forms/rules';
 import { serverErrors } from '../../forms/server-errors';
-import { MessageTextPipe } from '../../i18n/message-text.pipe';
 import { OrderType } from '../../model/order-type';
 import { OnlineOrderInfo } from '../../model/order/online-order-info';
 import { OrderInfo } from '../../model/order/order-info';
@@ -66,7 +65,6 @@ function notEmpty(rows: OrderInfo[]): { kind: string; message: string } | undefi
 	providers: [OrderInfoStore],
 	imports: [
 		MoneyPipe,
-		MessageTextPipe,
 		TranslatePipe,
 		FieldErrorsComponent,
 		FaIconComponent,
