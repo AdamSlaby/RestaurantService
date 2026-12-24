@@ -1,5 +1,7 @@
 package pl.restaurant.employeeservice.security;
 
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.provider.Arguments;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -18,6 +20,11 @@ import pl.restaurant.testdatabase.PostgresTest;
 
 import java.util.stream.Stream;
 
+import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static pl.restaurant.security.test.AuthorizationRulesContract.secured;
 
 @SpringBootTest
@@ -42,6 +49,15 @@ class AuthorizationRulesTest extends PostgresTest implements AuthorizationRulesC
     @MockitoBean
     private WorkstationService workstationService;
 
+    @Test
+    void theOwnRestaurantIsAskedForByTheUsernameInTheToken() throws Exception {
+        when(employeeService.getOwnRestaurantId("anna-7")).thenReturn(3L);
+
+        mvc.perform(get("/own/restaurant").with(jwt().jwt(token -> token.claim("preferred_username", "anna-7"))
+                        .authorities(new SimpleGrantedAuthority("ROLE_manager"))))
+                .andExpect(status().isOk()).andExpect(content().string("3"));
+    }
+
     @Override
     public MockMvc mvc() {
         return mvc;
@@ -65,6 +81,7 @@ class AuthorizationRulesTest extends PostgresTest implements AuthorizationRulesC
                 secured(HttpMethod.DELETE, "/dismiss/1", "manager", "admin"),
                 secured(HttpMethod.DELETE, "/schedule/1", "manager", "admin"),
                 secured(HttpMethod.GET, "/name/1", "admin"),
+                secured(HttpMethod.GET, "/own/restaurant", "manager", "admin", "waiter"),
                 secured(HttpMethod.GET, "/workstation", "manager", "admin")
         );
     }

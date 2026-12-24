@@ -38,6 +38,7 @@ Before every commit: `./mvnw -B clean verify` (run with `-T 4`, modules in paral
 | 2026-12-24 | feat!: show the backend's message keys in the user's language | `messageText` and its spec are gone (the roadmap's end of this change). Specs answer with keys and assert on the same Polish texts; messages no real rule gives have test keys in `src/testing/backend-messages.ts`. A one-off check found every key of the backend in both files. Texts with typos that specs assert on are kept as they were |
 | 2026-12-24 | fix(employee): read the employee's id after the last hyphen of the username | Found while looking for a manager's restaurant: employees with a double first name could not log in at all |
 | 2026-12-24 | feat(order)!: take a statistics month with its year | Period of a month: `yyyy-MM`; day and year unchanged |
+| 2026-12-24 | feat(employee): tell a signed-in employee their own restaurant | The username comes from the token's `preferred_username`; the principal stays the Keycloak id, because the logs write it |
 
 ## Needs the owner
 

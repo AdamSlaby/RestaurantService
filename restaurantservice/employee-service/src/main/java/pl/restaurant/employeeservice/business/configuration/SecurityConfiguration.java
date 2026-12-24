@@ -27,6 +27,7 @@ public class SecurityConfiguration {
                 .requestMatchers(paths.matcher("/dismiss/{id}")).hasAnyRole(Role.MANAGER.toString(), Role.ADMIN.toString())
                 .requestMatchers(paths.matcher("/schedule/{id}")).hasAnyRole(Role.MANAGER.toString(), Role.ADMIN.toString())
                 .requestMatchers(paths.matcher("/name/{id}")).hasAnyRole(Role.ADMIN.toString())
+                .requestMatchers(paths.matcher("/own/restaurant")).hasAnyRole(Role.MANAGER.toString(), Role.ADMIN.toString(), Role.WAITER.toString())
                 .requestMatchers(paths.matcher("/exist/{id}")).permitAll()
                 .requestMatchers(paths.matcher("/workstation")).hasAnyRole(Role.MANAGER.toString(), Role.ADMIN.toString());
     }

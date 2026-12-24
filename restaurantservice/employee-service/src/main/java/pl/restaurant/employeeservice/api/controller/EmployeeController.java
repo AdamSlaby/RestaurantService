@@ -1,6 +1,9 @@
 package pl.restaurant.employeeservice.api.controller;
 
 import lombok.AllArgsConstructor;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.core.oidc.StandardClaimNames;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.bind.annotation.*;
 import pl.restaurant.employeeservice.api.request.*;
 import pl.restaurant.employeeservice.api.response.EmployeeInfo;
@@ -11,7 +14,6 @@ import pl.restaurant.employeeservice.business.service.EmployeeService;
 
 import jakarta.servlet.ServletException;
 import jakarta.validation.Valid;
-
 @RestController
 @AllArgsConstructor
 public class EmployeeController {
@@ -35,6 +37,11 @@ public class EmployeeController {
     @GetMapping("/name/{id}")
     public String getEmployeeFullName(@PathVariable("id") Long employeeId) {
         return employeeService.getEmployeeFullName(employeeId);
+    }
+
+    @GetMapping("/own/restaurant")
+    public Long getOwnRestaurantId(Authentication caller) {
+        return employeeService.getOwnRestaurantId(username(caller));
     }
 
     @PostMapping("/schedule/new")
@@ -76,5 +83,11 @@ public class EmployeeController {
     @DeleteMapping("/schedule/{id}")
     public void removeEmployeeSchedule(@PathVariable("id") Long scheduleId) {
         employeeService.removeEmployeeSchedule(scheduleId);
+    }
+
+    private static String username(Authentication caller) {
+        return caller instanceof JwtAuthenticationToken token
+                ? token.getToken().getClaimAsString(StandardClaimNames.PREFERRED_USERNAME)
+                : caller.getName();
     }
 }

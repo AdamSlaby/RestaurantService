@@ -32,4 +32,6 @@ public interface EmployeeService {
     boolean isAdminEmployeeExist(Long employeeId);
 
     String getEmployeeFullName(Long employeeId);
+
+    Long getOwnRestaurantId(String username);
 }

@@ -210,6 +210,11 @@ public class EmployeeServiceImpl implements EmployeeService {
         return employeeRepo.getEmployeeFullNameById(employeeId).orElseThrow(EmployeeNotFoundException::new);
     }
 
+    @Override
+    public Long getOwnRestaurantId(String username) {
+        return employeeRepo.getEmployeeRestaurantId(CredentialsGenerator.employeeId(username)).orElse(null);
+    }
+
     private Pageable mapSortEventToPageable(EmployeeFilters filter) {
         if (filter.getSortEvent() == null) {
             return PageRequest.of(filter.getPageNr(), pagingPolicy.pageSize());

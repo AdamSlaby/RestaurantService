@@ -121,6 +121,18 @@ public class EmployeeServiceTest extends PostgresTest {
     }
 
     @Test
+    public void theOwnRestaurantIsFoundByTheUsername() {
+        Employee employee = getEmployee("Kucharz");
+        AddressEntity address = AddressMapper.mapObjectToData(employee.getAddress());
+        WorkstationEntity workstation = workstationRepo.findById(employee.getWorkstationId()).get();
+        EmployeeEntity saved = employeeRepo.save(EmployeeMapper.mapObjectToData(employee, address, workstation));
+
+        assertThat(employeeService.getOwnRestaurantId("anna-maria-" + saved.getEmployeeId()))
+                .isEqualTo(saved.getRestaurantId()).isNotNull();
+        assertThat(employeeService.getOwnRestaurantId("anna-" + (saved.getEmployeeId() + 1))).isNull();
+    }
+
+    @Test
     public void dismissEmployeeFailure() {
         //given
         //when
