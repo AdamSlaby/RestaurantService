@@ -78,6 +78,7 @@ Written before the code, from the owner's decisions of 2026-12-20 (a table per s
 | 2026-12-24 | feat(dictionary): add the shared module of texts by language | Backend 1123 tests with the next commit. The language is resolved once per request by the module's locale resolver |
 | 2026-12-24 | feat(employee): name workstations in the user's language | Migration tested on a V2 schema with two workstations added by hand: they keep their name in both languages |
 | 2026-12-24 | fix(supply): keep the unit of small, fine and emptied stocks | Found while moving the units to codes; three tests failed before. Backend 1126 tests. Data: a liquid already stored as 0 g has to be set to a volume unit by hand |
+| 2026-12-24 | feat(menu): give units a code and a name in the user's language | Backend 1131 tests with the next commit |
 
 ## Needs the owner
 

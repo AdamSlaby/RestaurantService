@@ -2,14 +2,19 @@ package pl.restaurant.menuservice.integration;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import pl.restaurant.menuservice.api.request.Ingredient;
 import pl.restaurant.menuservice.api.request.Meal;
 import pl.restaurant.menuservice.business.exception.image.IncorrectImageExtensionException;
+import pl.restaurant.menuservice.api.request.Order;
+import pl.restaurant.menuservice.api.response.OrderValidation;
 import pl.restaurant.menuservice.business.service.MealService;
+import pl.restaurant.menuservice.business.service.client.SupplyServiceClient;
 import pl.restaurant.menuservice.data.entity.IngredientEntity;
 import pl.restaurant.menuservice.data.entity.MealEntity;
 import pl.restaurant.menuservice.data.entity.MealIngredientEntity;
@@ -31,6 +36,8 @@ import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -55,6 +62,9 @@ public class MealServiceUpdateTest extends PostgresTest {
     @Autowired
     private TypeRepo typeRepo;
 
+    @MockitoBean
+    private SupplyServiceClient supplyClient;
+
     @AfterEach
     public void clear() {
         mealIngredientRepo.deleteAll();
@@ -66,7 +76,7 @@ public class MealServiceUpdateTest extends PostgresTest {
     public void updateMealThatFailsKeepsTheMealsIngredients() {
         //given
         TypeEntity type = typeRepo.findByName("Dania główne").orElseThrow();
-        UnitEntity unit = unitRepo.findByName("g").orElseThrow();
+        UnitEntity unit = unitRepo.findByCode("G").orElseThrow();
         IngredientEntity eggs = ingredientRepo.save(new IngredientEntity("Jajka"));
         MealEntity meal = savedMealWithIngredient(type, eggs, unit, BigDecimal.valueOf(40));
         Meal update = update(type, ingredient(eggs, unit, BigDecimal.valueOf(50)))
@@ -84,7 +94,7 @@ public class MealServiceUpdateTest extends PostgresTest {
     public void updateMealCanKeepAnIngredientWithANewQuantity() {
         //given
         TypeEntity type = typeRepo.findByName("Dania główne").orElseThrow();
-        UnitEntity unit = unitRepo.findByName("g").orElseThrow();
+        UnitEntity unit = unitRepo.findByCode("G").orElseThrow();
         IngredientEntity eggs = ingredientRepo.save(new IngredientEntity("Jajka"));
         MealEntity meal = savedMealWithIngredient(type, eggs, unit, BigDecimal.valueOf(40));
         //when
@@ -98,7 +108,7 @@ public class MealServiceUpdateTest extends PostgresTest {
     public void updateMealReplacesTheIngredients() {
         //given
         TypeEntity type = typeRepo.findByName("Dania główne").orElseThrow();
-        UnitEntity unit = unitRepo.findByName("g").orElseThrow();
+        UnitEntity unit = unitRepo.findByCode("G").orElseThrow();
         IngredientEntity eggs = ingredientRepo.save(new IngredientEntity("Jajka"));
         IngredientEntity milk = ingredientRepo.save(new IngredientEntity("Mleko"));
         MealEntity meal = savedMealWithIngredient(type, eggs, unit, BigDecimal.valueOf(40));
@@ -106,6 +116,20 @@ public class MealServiceUpdateTest extends PostgresTest {
         mealService.updateMeal(meal.getMealId(), update(type, ingredient(milk, unit, BigDecimal.valueOf(30))).build());
         //then
         assertThat(quantitiesOf(meal)).containsOnlyKeys(milk.getIngredientId());
+    }
+
+    @Test
+    void theStockIsAskedForIngredientsWithTheCodeOfTheirUnit() {
+        IngredientEntity eggs = ingredientRepo.save(new IngredientEntity("Jajka"));
+        MealEntity meal = savedMealWithIngredient(typeRepo.findById(2).orElseThrow(), eggs,
+                unitRepo.findByCode("G").orElseThrow(), BigDecimal.valueOf(40));
+
+        mealService.validateOrders(1L, List.of(new Order(meal.getMealId(), 2, BigDecimal.valueOf(41))), "");
+
+        ArgumentCaptor<List<OrderValidation>> asked = ArgumentCaptor.captor();
+        verify(supplyClient).updateSupplies(eq(1L), asked.capture(), eq(""));
+        assertThat(asked.getValue().getFirst().getIngredients()).extracting(view -> view.getUnit().getCode())
+                .containsExactly("G");
     }
 
     private MealEntity savedMealWithIngredient(TypeEntity type, IngredientEntity ingredient, UnitEntity unit,

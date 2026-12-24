@@ -50,11 +50,11 @@ class MenuSchemaTest extends PostgresTest {
     void theMigrationsCreateTheMenuSchemaThatTheEntitiesExpect() {
         assertThat(jdbcTemplate.queryForList(
                 "select table_name from information_schema.tables where table_schema = 'menu' order by table_name",
-                String.class)).containsExactly("flyway_schema_history", "ingredient", "meal", "meal_ingredient", "menu",
+                String.class)).containsExactly("dictionary", "flyway_schema_history", "ingredient", "meal", "meal_ingredient", "menu",
                 "menu_meal", "type", "unit");
         assertThat(jdbcTemplate.queryForList(
                 "select version from menu.flyway_schema_history where success and version is not null order by installed_rank",
-                String.class)).containsExactly("1", "2", "3");
+                String.class)).containsExactly("1", "2", "3", "4");
     }
 
     @Test
@@ -76,12 +76,12 @@ class MenuSchemaTest extends PostgresTest {
 
     @Test
     void theSeedHoldsTheUnitsAndMealTypesAndNewOnesGetTheNextId() {
-        assertThat(jdbcTemplate.queryForList("select unit_id || ' ' || name from menu.unit order by unit_id",
-                String.class)).containsExactly("1 kg", "2 dag", "3 g", "4 l", "5 ml");
+        assertThat(jdbcTemplate.queryForList("select unit_id || ' ' || code from menu.unit order by unit_id",
+                String.class)).containsExactly("1 KG", "2 DAG", "3 G", "4 L", "5 ML");
         assertThat(jdbcTemplate.queryForList("select type_id || ' ' || name from menu.type order by type_id",
                 String.class)).containsExactly("1 Zupy", "2 Dania główne", "3 Ryby", "4 Sałatki", "5 Desery",
                 "6 Napoje");
-        UnitEntity unit = unitRepo.save(UnitEntity.builder().name("szt").build());
+        UnitEntity unit = unitRepo.save(UnitEntity.builder().code("PIECE").build());
         TypeEntity type = typeRepo.save(TypeEntity.builder().name("Przystawki").build());
 
         assertThat(unit.getUnitId()).isEqualTo(6);

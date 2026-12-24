@@ -57,6 +57,7 @@ public class MealServiceImpl implements MealService {
     private MealRepo mealRepo;
     private MealIngredientRepo mealIngredientRepo;
     private IngredientService ingredientService;
+    private UnitService unitService;
     private SupplyServiceClient supplyClient;
     private TypeRepo typeRepo;
     private MenuService menuService;
@@ -65,13 +66,15 @@ public class MealServiceImpl implements MealService {
     private FileStoragePolicy fileStoragePolicy;
 
     public MealServiceImpl(MealRepo mealRepo, MealIngredientRepo mealIngredientRepo,
-                           IngredientService ingredientService, SupplyServiceClient supplyClient,
+                           IngredientService ingredientService, UnitService unitService,
+                           SupplyServiceClient supplyClient,
                            TypeRepo typeRepo,
                            MenuService menuService, OrderServiceClient orderClient,
                            ImageStore imageStore, FileStoragePolicy fileStoragePolicy) {
         this.mealRepo = mealRepo;
         this.mealIngredientRepo = mealIngredientRepo;
         this.ingredientService = ingredientService;
+        this.unitService = unitService;
         this.supplyClient = supplyClient;
         this.typeRepo = typeRepo;
         this.menuService = menuService;
@@ -86,7 +89,7 @@ public class MealServiceImpl implements MealService {
                 .orElseThrow(MealNotFoundException::new);
         List<MealIngredientEntity> ingredients = mealIngredientRepo.findByMeal(mealEntity);
         return MealMapper.mapDataToInfo(mealEntity, ingredients,
-                fileStoragePolicy.publicUrl(mealEntity.getImageKey()));
+                fileStoragePolicy.publicUrl(mealEntity.getImageKey()), unitService.getUnitNames());
     }
 
     @Override
@@ -161,6 +164,7 @@ public class MealServiceImpl implements MealService {
 
     @Override
     public String validateOrders(Long restaurantId, List<Order> orders, String authHeader) {
+        Map<String, String> unitNames = unitService.getUnitNames();
         List<Integer> ids = orders.stream().map(Order::getDishId).collect(Collectors.toList());
         Map<Integer, MealEntity> meals = mealRepo.getAllByMealIdIn(ids).stream()
                 .collect(Collectors.toMap(MealEntity::getMealId, v -> v));
@@ -177,7 +181,7 @@ public class MealServiceImpl implements MealService {
                     .name(mealEntity.getName())
                     .amount(order.getAmount())
                     .ingredients(mealEntity.getIngredients().stream()
-                            .map(MealIngredientMapper::mapDataToView)
+                            .map(ingredient -> MealIngredientMapper.mapDataToView(ingredient, unitNames))
                             .collect(Collectors.toList()))
                     .build());
         }
@@ -187,6 +191,7 @@ public class MealServiceImpl implements MealService {
 
     @Override
     public void validateOrder(Long restaurantId, Order order) {
+        Map<String, String> unitNames = unitService.getUnitNames();
         MealEntity mealEntity = mealRepo.getByMealId(order.getDishId())
                 .orElseThrow(MealNotFoundException::new);
         OrderValidation orderValidation = OrderValidation.builder()
@@ -194,7 +199,7 @@ public class MealServiceImpl implements MealService {
                 .name(mealEntity.getName())
                 .amount(order.getAmount())
                 .ingredients(mealEntity.getIngredients().stream()
-                        .map(MealIngredientMapper::mapDataToView)
+                        .map(ingredient -> MealIngredientMapper.mapDataToView(ingredient, unitNames))
                         .collect(Collectors.toList()))
                 .build();
         supplyClient.checkSupplies(restaurantId, orderValidation);
@@ -202,6 +207,7 @@ public class MealServiceImpl implements MealService {
 
     @Override
     public void rollbackOrderSupplies(Long restaurantId, List<Order> orders, String authHeader) {
+        Map<String, String> unitNames = unitService.getUnitNames();
         List<Integer> ids = orders.stream().map(Order::getDishId).collect(Collectors.toList());
         List<MealEntity> meals = mealRepo.getAllByMealIdIn(ids);
         List<OrderValidation> orderList = new ArrayList<>();
@@ -213,7 +219,7 @@ public class MealServiceImpl implements MealService {
                     .name(mealEntity.getName())
                     .amount(order.getAmount())
                     .ingredients(mealEntity.getIngredients().stream()
-                            .map(MealIngredientMapper::mapDataToView)
+                            .map(ingredient -> MealIngredientMapper.mapDataToView(ingredient, unitNames))
                             .collect(Collectors.toList()))
                     .build());
         }

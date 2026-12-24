@@ -11,5 +11,6 @@ import lombok.Setter;
 @NoArgsConstructor
 public class Unit {
     private Integer id;
+    private String code;
     private String name;
 }

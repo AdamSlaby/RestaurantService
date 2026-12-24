@@ -90,7 +90,7 @@ public class MealControllerTest extends PostgresTest {
     @BeforeEach
     public void setUp() throws Exception {
 
-        getUnit("kg");
+        getUnit("KG");
         this.url = URI.create("http://localhost:" + port + "/").toURL();
     }
 
@@ -339,7 +339,7 @@ public class MealControllerTest extends PostgresTest {
                     .id(getIngredientEntity(ingredient).getIngredientId())
                     .name(ingredient)
                     .amount(BigDecimal.valueOf(40))
-                    .unitId(getUnit("g").getUnitId())
+                    .unitId(getUnit("G").getUnitId())
                     .build()));
         } catch (JacksonException e) {
             throw new RuntimeException(e);
@@ -355,7 +355,7 @@ public class MealControllerTest extends PostgresTest {
     }
 
     private UnitEntity getUnit(String unit) {
-        return unitRepo.findByName(unit).orElseThrow();
+        return unitRepo.findByCode(unit).orElseThrow();
     }
 
     private TypeEntity getTypeEntity(String typeName) {

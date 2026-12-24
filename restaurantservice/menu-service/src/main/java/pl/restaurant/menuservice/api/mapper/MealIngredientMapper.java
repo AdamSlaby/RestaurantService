@@ -6,6 +6,7 @@ import pl.restaurant.menuservice.api.response.Unit;
 import pl.restaurant.menuservice.data.entity.*;
 
 import java.math.BigDecimal;
+import java.util.Map;
 
 @UtilityClass
 public class MealIngredientMapper {
@@ -21,12 +22,13 @@ public class MealIngredientMapper {
     }
 
 
-    public static IngredientView mapDataToView(MealIngredientEntity ingredient) {
+    public static IngredientView mapDataToView(MealIngredientEntity ingredient, Map<String, String> unitNames) {
         return IngredientView.builder()
                 .id(ingredient.getIngredient().getIngredientId())
                 .name(ingredient.getIngredient().getName())
                 .amount(ingredient.getQuantity())
-                .unit(new Unit(ingredient.getUnit().getUnitId(), ingredient.getUnit().getName()))
+                .unit(new Unit(ingredient.getUnit().getUnitId(), ingredient.getUnit().getCode(),
+                        unitNames.get(ingredient.getUnit().getCode())))
                 .build();
 
     }
