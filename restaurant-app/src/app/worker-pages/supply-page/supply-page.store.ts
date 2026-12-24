@@ -4,6 +4,7 @@ import { patchState, signalStore, withComputed, withHooks, withMethods, withStat
 import { RxMethod, rxMethod } from '@ngrx/signals/rxjs-interop';
 import { catchError, EMPTY, filter, firstValueFrom, Observable, pipe, switchMap, tap } from 'rxjs';
 
+import { inEachLanguage } from '../../i18n/in-each-language';
 import { Unit } from '../../model/meal/unit';
 import { SupplyChange } from '../../model/supply/supply-info';
 import { IngredientService } from '../../service/ingredient.service';
@@ -210,7 +211,7 @@ export const SupplyPageStore = signalStore(
 		onInit(store): void {
 			store._loadSupplies(store.request);
 			store._loadNames(store.request);
-			store._loadUnits(store.request);
+			store._loadUnits(inEachLanguage(store.request));
 		},
 	}),
 );

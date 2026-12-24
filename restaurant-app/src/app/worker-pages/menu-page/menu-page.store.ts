@@ -4,6 +4,7 @@ import { patchState, signalStore, withComputed, withHooks, withMethods, withStat
 import { RxMethod, rxMethod } from '@ngrx/signals/rxjs-interop';
 import { catchError, EMPTY, firstValueFrom, Observable, pipe, switchMap, tap } from 'rxjs';
 
+import { inEachLanguage } from '../../i18n/in-each-language';
 import { IngredientInfo } from '../../model/meal/ingredient-info';
 import { MealFilters } from '../../model/meal/meal-filters';
 import { MealInfo } from '../../model/meal/meal-info';
@@ -246,10 +247,10 @@ export const MenuPageStore = signalStore(
 	withHooks({
 		onInit(store): void {
 			store._loadIngredients();
-			store._loadList(store.request);
+			store._loadList(inEachLanguage(store.request));
 			store.loadMenus();
-			store._loadTypes();
-			store._loadUnits();
+			store._loadTypes(inEachLanguage(() => undefined));
+			store._loadUnits(inEachLanguage(() => undefined));
 		},
 	}),
 );

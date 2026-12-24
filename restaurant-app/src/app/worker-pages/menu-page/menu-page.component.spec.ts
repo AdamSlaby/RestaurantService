@@ -11,6 +11,7 @@ import { FakeBackend } from '../../../testing/fake-backend';
 import { currentPage, pageEntry } from '../../../testing/pagination';
 import { Queries } from '../../../testing/queries';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
+import { switchToEnglish } from '../../../testing/switch-language';
 import { asInstance, fieldOf } from '../../../testing/typed';
 
 type User = ReturnType<typeof userEvent.setup>;
@@ -1360,5 +1361,20 @@ describe('Menu management page', () => {
 
 		expect(backend.requests('PATCH', UPDATE_MEAL)).toHaveLength(1);
 		expect(dialog().getByLabelText('Nazwa posiłku')).toHaveFocus();
+	});
+
+	it("names the types and the meals' types in English once the language is switched", async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage();
+
+		backend.on('GET', TYPES).reply(200, [aType({ name: 'Soups' })]);
+		backend.on('POST', MEAL_LIST).reply(200, { totalElements: 1, meals: [{ ...ZUREK, type: 'Soups' }] });
+		backend.on('GET', '/menu/unit/').reply(200, [{ id: 1, name: 'g' }]);
+
+		await switchToEnglish(user, backend);
+
+		expect(screen.queryByRole('option', { name: 'Soups' })).toBeInTheDocument();
+		expect(within(screen.getByRole('row', { name: /Żurek/ })).queryByText('Soups')).toBeInTheDocument();
+		expect(backend.requests('GET', '/menu/unit/').length).toBe(2);
 	});
 });

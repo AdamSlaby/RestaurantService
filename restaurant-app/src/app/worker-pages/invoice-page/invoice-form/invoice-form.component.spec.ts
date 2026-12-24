@@ -14,6 +14,7 @@ import { aSession, StoredSession } from '../../../../testing/builders/session';
 import { FakeBackend } from '../../../../testing/fake-backend';
 import { Queries } from '../../../../testing/queries';
 import { expectNoUnansweredRequests, renderApp } from '../../../../testing/render-app';
+import { switchToEnglish } from '../../../../testing/switch-language';
 import { asInstance, keysOf } from '../../../../testing/typed';
 import { SavedInvoice } from '../../../model/invoice/saved-invoice';
 
@@ -1189,5 +1190,25 @@ describe('Invoice form fields', () => {
 		await save(user, backend);
 
 		expect(savedBodies(backend)).toEqual([{ ...SAVED_INVOICE, goods: [{ ...POTATOES, taxPrice: 2.5 }] }]);
+	});
+
+	it('names the units in English once the language is switched, and keeps what is typed', async () => {
+		const user = userEvent.setup();
+		const backend = await openInvoicesPage();
+
+		await openInvoice(user, backend);
+
+		const number = field('nr');
+
+		await replace(user, number, 'FV/99');
+		backend.on('GET', '/supply/unit/').reply(200, [
+			{ id: 1, name: 'kg' },
+			{ id: 2, name: 'pcs' },
+		]);
+
+		await switchToEnglish(user, backend);
+
+		expect(number).toHaveValue('FV/99');
+		expect(screen.queryAllByRole('option', { name: 'pcs', selected: true }).length).toBe(1);
 	});
 });

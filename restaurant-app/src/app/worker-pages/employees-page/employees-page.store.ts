@@ -12,6 +12,7 @@ import {
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { catchError, EMPTY, filter, firstValueFrom, pipe, switchMap, tap } from 'rxjs';
 
+import { inEachLanguage } from '../../i18n/in-each-language';
 import { EmployeeFilters } from '../../model/employee/employee-filters';
 import { EmployeeListView } from '../../model/employee/employee-list-view';
 import { RestaurantShortInfo } from '../../model/restaurant/restaurant-short-info';
@@ -150,8 +151,8 @@ export const EmployeesPageStore = signalStore(
 	withHooks({
 		onInit(store): void {
 			store._loadRestaurants();
-			store._loadWorkstations();
-			store._load(store.request);
+			store._loadWorkstations(inEachLanguage(() => undefined));
+			store._load(inEachLanguage(store.request));
 		},
 	}),
 );

@@ -7,6 +7,7 @@ import { aSession } from '../../../testing/builders/session';
 import { FakeBackend } from '../../../testing/fake-backend';
 import { currentPage, pageEntry } from '../../../testing/pagination';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
+import { switchToEnglish } from '../../../testing/switch-language';
 import { asInstance, fieldOf } from '../../../testing/typed';
 import { ADMIN_IN_KRAKOW, chooseGdansk, TWO_RESTAURANTS } from '../../../testing/worker-restaurant';
 
@@ -442,5 +443,23 @@ describe('Employees page', () => {
 		await chooseGdansk(user, backend);
 
 		expect(screen.queryByRole('heading', { name: 'Informacje na temat pracownika' })).not.toBeInTheDocument();
+	});
+
+	it('names the workstations in English, and sorts the list by it, once the language is switched', async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeesPage();
+
+		backend.on('GET', '/employee/workstation').reply(200, [
+			{ id: 1, name: 'Waiter' },
+			{ id: 2, name: 'Cook' },
+		]);
+
+		await switchToEnglish(user, backend);
+
+		expect(within(screen.getByRole('row', { name: /Kowalski/ })).queryByText('Waiter')).toBeInTheDocument();
+		expect(backend.requests('POST', EMPLOYEES).map((request) => request.headers['Accept-Language'])).toEqual([
+			'pl',
+			'en',
+		]);
 	});
 });

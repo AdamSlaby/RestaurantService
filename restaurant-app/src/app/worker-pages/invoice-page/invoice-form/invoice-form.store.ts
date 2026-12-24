@@ -4,6 +4,7 @@ import { patchState, signalStore, withComputed, withHooks, withMethods, withStat
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { catchError, EMPTY, firstValueFrom, pipe, switchMap, tap } from 'rxjs';
 
+import { inEachLanguage } from '../../../i18n/in-each-language';
 import { Address } from '../../../model/address';
 import { Good } from '../../../model/invoice/good';
 import { GoodView } from '../../../model/invoice/good-view';
@@ -298,7 +299,7 @@ export const InvoiceFormStore = signalStore(
 	withHooks({
 		onInit(store): void {
 			store._loadNames();
-			store._loadUnits();
+			store._loadUnits(inEachLanguage(() => undefined));
 			store._loadTaxRates();
 		},
 	}),

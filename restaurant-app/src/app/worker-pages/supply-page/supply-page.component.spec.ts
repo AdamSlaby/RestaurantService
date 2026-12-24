@@ -8,6 +8,7 @@ import { aSupply } from '../../../testing/builders/supply';
 import { FakeBackend } from '../../../testing/fake-backend';
 import { Queries } from '../../../testing/queries';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
+import { switchToEnglish } from '../../../testing/switch-language';
 import { asInstance } from '../../../testing/typed';
 import { ADMIN_IN_KRAKOW, chooseGdansk, TWO_RESTAURANTS } from '../../../testing/worker-restaurant';
 
@@ -611,5 +612,19 @@ describe('Supply page', () => {
 
 		expect(backend.requests('POST', ADD_SUPPLY)).toHaveLength(1);
 		expect(dialog.getByLabelText('Nazwa składnika')).toHaveFocus();
+	});
+
+	it('names the units in English once the language is switched', async () => {
+		const user = userEvent.setup();
+		const backend = await openSupplyPage();
+
+		backend.on('GET', '/supply/unit/').reply(200, [
+			{ id: 1, name: 'kg' },
+			{ id: 2, name: 'pcs' },
+		]);
+
+		await switchToEnglish(user, backend);
+
+		expect(rows().map((row) => row[3])).toEqual(['kg', 'pcs']);
 	});
 });
