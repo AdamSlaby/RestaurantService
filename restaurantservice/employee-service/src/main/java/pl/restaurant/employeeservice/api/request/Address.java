@@ -15,7 +15,8 @@ import jakarta.validation.constraints.Size;
 public class Address {
     @Sensitive
     @NotBlank(message = "errors.address.cityRequired")
-    @Pattern(regexp = "^[\\p{L}\\p{M}]{3,57}$", message = "errors.address.cityInvalid")
+    @Pattern(regexp = "^(?=.{3,57}$)[\\p{L}\\p{M}]+((\\. |[ '-])[\\p{L}\\p{M}]+)*$",
+            message = "errors.address.cityInvalid")
     private String city;
 
     @Sensitive

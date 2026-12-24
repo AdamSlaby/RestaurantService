@@ -43,6 +43,18 @@ class LettersOfAnyLanguageTest {
     }
 
     @ParameterizedTest
+    @ValueSource(strings = {"Nowy Sącz", "Bielsko-Biała", "Kędzierzyn-Koźle", "St. Gallen", "L'Aquila"})
+    void aCityMayHaveSeveralWords(String value) {
+        assertThat(validator.validateValue(Address.class, "city", value)).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Ay", "Kr4ków", "Kraków ", "Bielsko--Biała", "Kraków!", "Nowy  Sącz"})
+    void aCityMayHoldNoOtherSigns(String value) {
+        assertThat(validator.validateValue(Address.class, "city", value)).isNotEmpty();
+    }
+
+    @ParameterizedTest
     @ValueSource(strings = {"Długa", "10 Lutego", "Św. Jana", "Hauptstraße", "Al. 3-go Maja", "Rue de l'Église"})
     void aStreetMayUseLettersOfAnyLanguageAndEveryDigit(String value) {
         assertThat(validator.validateValue(Address.class, "street", value)).isEmpty();
