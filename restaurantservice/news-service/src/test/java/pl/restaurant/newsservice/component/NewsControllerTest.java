@@ -16,7 +16,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.test.context.ActiveProfiles;
 import pl.restaurant.filestorage.FileStoragePolicy;
 import pl.restaurant.newsservice.api.response.News;
-import pl.restaurant.newsservice.api.response.NewsInfo;
+import pl.restaurant.newsservice.api.response.NewsPage;
 import pl.restaurant.newsservice.business.service.EmployeeServiceClient;
 import pl.restaurant.newsservice.data.entity.NewsEntity;
 import pl.restaurant.newsservice.data.repository.NewsRepo;
@@ -98,12 +98,12 @@ public class NewsControllerTest extends PostgresTest {
         //given
         int pageNr = 0;
         //when
-        EntityExchangeResult<NewsInfo[]> response = restTestClient
-                .get().uri(this.url + "list/info?pageNr=" + pageNr).exchange().returnResult(NewsInfo[].class);
+        EntityExchangeResult<NewsPage> response = restTestClient
+                .get().uri(this.url + "list/info?pageNr=" + pageNr).exchange().returnResult(NewsPage.class);
         //then
         assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getResponseBody()).hasSize(4);
-        assertThat(response.getResponseBody()[0].getContent().length()).isGreaterThan(0);
+        assertThat(response.getResponseBody().news()).hasSize(4);
+        assertThat(response.getResponseBody().news().get(0).getContent().length()).isGreaterThan(0);
     }
 
     @Test

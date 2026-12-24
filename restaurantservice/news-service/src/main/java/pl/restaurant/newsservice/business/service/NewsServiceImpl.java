@@ -12,6 +12,7 @@ import pl.restaurant.newsservice.api.request.SortDirection;
 import pl.restaurant.newsservice.api.response.News;
 import pl.restaurant.newsservice.api.response.NewsInfo;
 import pl.restaurant.newsservice.api.response.NewsListView;
+import pl.restaurant.newsservice.api.response.NewsPage;
 import pl.restaurant.newsservice.api.response.NewsShortInfo;
 import pl.restaurant.filestorage.FileStorageException;
 import pl.restaurant.filestorage.FileStoragePolicy;
@@ -31,7 +32,6 @@ import pl.restaurant.time.BusinessTime;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.transaction.annotation.Transactional;
 import java.io.IOException;
-import java.util.List;
 
 @Service
 public class NewsServiceImpl implements NewsService {
@@ -58,16 +58,16 @@ public class NewsServiceImpl implements NewsService {
     }
 
     @Override
-    public List<NewsInfo> getNews(Integer pageNr) {
+    public NewsPage getNews(Integer pageNr) {
         Pageable pageable = PageRequest.of(pageNr, pagingPolicy.customerPageSize(),
                 Sort.by(Sort.Direction.DESC, "publishedDate"));
-        List<NewsInfo> content = newsRepo.findAll(pageable).map(this::toNewsInfo).getContent();
-        content.forEach(el -> {
+        Page<NewsInfo> page = newsRepo.findAll(pageable).map(this::toNewsInfo);
+        page.forEach(el -> {
                     int index = el.getContent().indexOf(".", 200);
                     if (index >= 200)
                         el.setContent(el.getContent().substring(0, index + 1));
                 });
-        return content;
+        return new NewsPage(page.getContent(), page.isLast());
     }
 
     @Override

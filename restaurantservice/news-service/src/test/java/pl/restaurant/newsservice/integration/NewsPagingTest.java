@@ -34,8 +34,15 @@ class NewsPagingTest extends PostgresTest {
 
     @Test
     void customersGetPagesOfTheConfiguredSize() {
-        assertThat(newsService.getNews(0)).hasSize(2);
-        assertThat(newsService.getNews(1)).hasSize(2);
+        assertThat(newsService.getNews(0).news()).hasSize(2);
+        assertThat(newsService.getNews(1).news()).hasSize(2);
+    }
+
+    @Test
+    void aFullPageIsTheLastOneWhenNoNewsFollow() {
+        assertThat(newsService.getNews(0).last()).isFalse();
+        assertThat(newsService.getNews(1).last()).isTrue();
+        assertThat(newsService.getNews(2).last()).isTrue();
     }
 
     @Test

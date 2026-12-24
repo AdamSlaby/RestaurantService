@@ -8,12 +8,12 @@ import pl.restaurant.newsservice.api.request.NewsRequest;
 import pl.restaurant.newsservice.api.response.News;
 import pl.restaurant.newsservice.api.response.NewsInfo;
 import pl.restaurant.newsservice.api.response.NewsListView;
+import pl.restaurant.newsservice.api.response.NewsPage;
 import pl.restaurant.newsservice.business.service.NewsService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
-import java.util.List;
 
 @RestController
 @Validated
@@ -27,7 +27,7 @@ public class NewsController {
     }
 
     @GetMapping("/list/info")
-    public List<NewsInfo> getNews(@Valid @RequestParam("pageNr") @Min(value = 0, message = "errors.sort.pageNegative")
+    public NewsPage getNews(@Valid @RequestParam("pageNr") @Min(value = 0, message = "errors.sort.pageNegative")
                                       Integer pageNr) {
         return newsService.getNews(pageNr);
     }
