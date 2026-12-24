@@ -13,7 +13,7 @@ Nine Spring Boot services behind a Spring Cloud Gateway, registered in Eureka, s
 | Module | Port | What it does |
 |---|---|---|
 | `eureka` | 8761 | Service registry |
-| `gateway` | 9000 | The only entry point: routes `/<service>/**` to the services, CORS for the frontend, a rate limit on the public write endpoints, Swagger UI for all services |
+| `gateway` | 9000 | The only entry point: routes `/<service>/**` to the services, CORS for the frontend, the employees' login and session, a rate limit on the public write endpoints, Swagger UI for all services |
 | `mail-service` | 9995 | The contact form, and the confirmations of reservations and orders it receives through RabbitMQ |
 | `news-service` | 9996 | News with images |
 | `restaurant-service` | 9998 | Restaurants, opening hours, tables and reservations |
@@ -47,9 +47,9 @@ set -a; . ./.env; set +a
 |---|---|---|
 | Infrastructure | `EUREKA_URL`, `EUREKA_HOSTNAME`, `KEYCLOAK_URL`, `KEYCLOAK_ISSUER`, `DB_HOST`, `POSTGRES_PORT` | Defaults for a local setup |
 | | `RABBITMQ_ADDRESSES` | Required, the broker of `mail`, `restaurant` and `order` |
-| Addresses | `FRONTEND_ORIGIN` (the gateway's CORS), `GATEWAY_TRUSTED_PROXIES` (proxies whose `X-Forwarded-For` the gateway trusts), `PUBLIC_URL` (where the browser loads images from), `ORDER_SERVICE_PUBLIC_URL` (PayU's notification and PayPal's return addresses), `FRONTEND_URL` (where payments send the customer back), `IMAGES_PATH` (the image folder) | Defaults for a local setup |
+| Addresses | `FRONTEND_ORIGIN` (the app's address in the browser: the gateway's CORS and where a login comes back to), `GATEWAY_TRUSTED_PROXIES` (proxies whose `X-Forwarded-For` the gateway trusts), `PUBLIC_URL` (where the browser loads images from), `ORDER_SERVICE_PUBLIC_URL` (PayU's notification and PayPal's return addresses), `FRONTEND_URL` (where payments send the customer back), `IMAGES_PATH` (the image folder) | Defaults for a local setup |
 | Databases | `POSTGRES_PASSWORD`, `KEYCLOAK_DB_USERNAME`, `KEYCLOAK_DB_PASSWORD`, and `<SERVICE>_DB_USERNAME`, `<SERVICE>_DB_PASSWORD` for `NEWS`, `RESTAURANT`, `EMPLOYEE`, `MENU`, `SUPPLY` and `ORDER` | Secrets |
-| Keycloak clients | `EMPLOYEE_KEYCLOAK_CLIENT_SECRET`, `ORDER_KEYCLOAK_CLIENT_SECRET` | Secrets, from the one-time steps below |
+| Keycloak clients | `GATEWAY_KEYCLOAK_CLIENT_SECRET`, `EMPLOYEE_KEYCLOAK_CLIENT_SECRET`, `ORDER_KEYCLOAK_CLIENT_SECRET` | Secrets, from the one-time steps below |
 | Mail | `MAIL_HOST`, `MAIL_PORT` | Gmail's SMTP by default |
 | | `MAIL_USERNAME`, `MAIL_PASSWORD` | Secrets |
 | | `MAIL_FROM`, `MAIL_RESTAURANT_ADDRESS` (the contact form's recipient) | `MAIL_USERNAME` by default |
@@ -73,8 +73,9 @@ Once after the first restore (the admin console is at http://localhost:8080):
 1. `employee-service` creates, renames and deletes the employees' Keycloak accounts with its own service account (client credentials). Run `dev/keycloak-employee-service-account.sh` once with `KC_ADMIN_USER` and `KC_ADMIN_PASSWORD` set to a Keycloak admin (for example the temporary admin below): it switches on the service account of the `employee-service` client, adds the client scope `kc-admin-api` to the client as Default (since Keycloak 26 the admin API accepts only tokens with this scope's audience) and gives the service account the roles `manage-users` and `view-clients` of `realm-management`. The realm user `admin` is no longer used by the services; the script leaves it alone.
 2. Copy the client secret of `employee-service` into `EMPLOYEE_KEYCLOAK_CLIENT_SECRET`.
 3. `order-service` signs in to `menu-service` and `supply-service` with its own service account (client credentials). Run `dev/keycloak-order-service-account.sh` once with `KC_ADMIN_USER` and `KC_ADMIN_PASSWORD` set to a Keycloak admin (for example the temporary admin below): it makes the `order-service` client confidential with a service account, gives that account the `computer` role of `menu-service` and `supply-service`, switches off the client's password and browser logins and deletes the user `computer`, which nothing uses any more. Then copy the secret from Clients → `order-service` → Credentials into `ORDER_KEYCLOAK_CLIENT_SECRET`.
+4. The gateway signs the employees in with a client of its own. Run `dev/keycloak-gateway-client.sh` once with `KC_ADMIN_USER` and `KC_ADMIN_PASSWORD` set as above, and with `FRONTEND_ORIGIN` when the app is not at `http://localhost:4200`: it creates the confidential client `gateway` (authorization code flow with PKCE only) with the app's callback and logout addresses, and can be run again when the address changes. Then copy the secret from Clients → `gateway` → Credentials into `GATEWAY_KEYCLOAK_CLIENT_SECRET`; the gateway does not start without it.
 
-A backup taken afterwards keeps the client scope and both service accounts, so a later restore from it needs only the two secrets of steps 2 and 3.
+A backup taken afterwards keeps the client scope, both service accounts and the gateway's client, so a later restore from it needs only the three secrets of steps 2 to 4.
 
 If the admin console password is lost, create a temporary admin with a password from an environment variable:
 
@@ -144,7 +145,15 @@ Each request, outgoing call and RabbitMQ message gets one log line with its stat
 
 The gateway serves Swagger UI for all services at http://localhost:9000/swagger-ui.html.
 
-Every service except `mail`, `eureka` and the gateway is a Keycloak resource server: it accepts the realm's tokens and reads the roles of its own client (`manager`, `admin`, `waiter`, and `computer` for calls between services). Anything a service does not allow explicitly is refused. The gateway limits the public write endpoints per client: orders 10, reservations 5 and contact messages 3 per 10 minutes, then `429`.
+Every service except `mail`, `eureka` and the gateway is a Keycloak resource server: it accepts the realm's tokens and reads the roles of its own client (`manager`, `admin`, `waiter`, and `computer` for calls between services). Anything a service does not allow explicitly is refused. The gateway limits the public write endpoints per client: orders 10, reservations 5 and contact messages 3 per 10 minutes, then `429`; starting a login is limited to 30 per 10 minutes.
+
+The gateway is the frontend's backend for the login, so the browser never holds a token:
+
+- `GET /oauth2/authorization/keycloak` opens Keycloak's login page; Keycloak returns to `/login/oauth2/code/keycloak`, and the gateway sends the browser to the app's `/admin`, or to `/login?failed`. The browser reaches both under the app's own address and its `/api` prefix.
+- The tokens stay in the gateway's session. The browser gets its id in the cookie `SESSION` (`HttpOnly`, `Secure`, `SameSite=Lax`); the session ends after 30 idle minutes, with a logout, or when Keycloak no longer renews its token. It lives in the gateway's memory, so a restart of the gateway ends it.
+- Every request of a session goes on with its access token as `Authorization: Bearer`, renewed shortly before it expires, and without the browser's cookies. The services stay resource servers; the gateway itself allows everything and leaves the roles to them.
+- A write with the session cookie needs the value of the cookie `XSRF-TOKEN` in the header `X-XSRF-TOKEN`, otherwise `403`. Requests without a session (customers, PayU) need none.
+- `POST /logout` ends the session and answers `204` with Keycloak's logout page in `Location`, which the page then opens.
 
 ## Build and test
 

@@ -1,5 +1,13 @@
 server:
   port: 9000
+  reactive:
+    session:
+      timeout: 30m
+      cookie:
+        name: SESSION
+        http-only: true
+        secure: true
+        same-site: lax
 
 eureka:
   client:
@@ -14,6 +22,9 @@ spring:
       server:
         webflux:
           trusted-proxies: ${GATEWAY_TRUSTED_PROXIES:127\.0\.0\.1}
+          default-filters:
+            - TokenRelay=
+            - RemoveRequestHeader=Cookie
           routes:
             - id: RESTAURANT-SERVICE
               uri: lb://RESTAURANT-SERVICE
@@ -94,6 +105,12 @@ springdoc:
         url: /v3/api-docs/order
 
 app:
+  login:
+    issuer: ${KEYCLOAK_ISSUER:http://localhost:8080/realms/restaurant}
+    realm-url: ${KEYCLOAK_URL:http://localhost:8080/}realms/restaurant
+    client-id: gateway
+    client-secret: ${GATEWAY_KEYCLOAK_CLIENT_SECRET}
+    frontend-url: ${FRONTEND_ORIGIN:http://localhost:4200}
   rate-limit:
     trusted-proxies: 0
     max-clients: 100000
@@ -109,4 +126,8 @@ app:
       - method: POST
         path: /mail/
         requests: 3
+        window: 10m
+      - method: GET
+        path: /oauth2/authorization/keycloak
+        requests: 30
         window: 10m
