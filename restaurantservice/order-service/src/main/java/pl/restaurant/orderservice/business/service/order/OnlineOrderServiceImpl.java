@@ -53,7 +53,6 @@ import java.util.stream.Collectors;
 @Service
 @AllArgsConstructor
 public class OnlineOrderServiceImpl implements OnlineOrderService {
-    public static final String ONLINE_TYPE = "Online";
     private static final String BEARER_TOKEN = "Bearer ";
     private OnlineOrderRepo orderRepo;
     private AddressRepo addressRepo;

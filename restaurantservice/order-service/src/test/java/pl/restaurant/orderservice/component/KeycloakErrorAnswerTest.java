@@ -27,7 +27,7 @@ class KeycloakErrorAnswerTest extends PostgresTest {
     private static final String ORDER = """
             {"restaurantId":1,"name":"Jan","surname":"Kowalski","email":"jan@example.com","phoneNr":"600700800",
             "address":{"city":"Wroclaw","street":"Krotka","houseNr":"5","flatNr":"2","postcode":"50-001"},
-            "paymentMethod":"Gotówka","orders":[{"dishId":23,"name":"Pomidorowa","amount":1,"price":12.00}]}""";
+            "paymentMethod":"CASH","orders":[{"dishId":23,"name":"Pomidorowa","amount":1,"price":12.00}]}""";
 
     @LocalServerPort
     private int port;

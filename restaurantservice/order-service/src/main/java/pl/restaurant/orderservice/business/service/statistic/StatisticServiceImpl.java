@@ -153,7 +153,7 @@ public class StatisticServiceImpl implements StatisticService {
                 .Ylabel("Dochód z zamówień")
                 .name("Przychód z zamówień online w stosunku do liczby zamówień na miejscu")
                 .series(map.entrySet().stream()
-                        .map(e -> new ChartData(e.getKey().toString(), e.getValue().longValue()))
+                        .map(e -> new ChartData(e.getKey().name(), e.getValue().longValue()))
                         .collect(Collectors.toList()))
                 .build();
     }
@@ -165,7 +165,7 @@ public class StatisticServiceImpl implements StatisticService {
                 .Ylabel("Liczba zamówień")
                 .name("Liczba zamówień online w stosunku do liczby zamówień na miejscu")
                 .series(map.entrySet().stream()
-                        .map(e -> new ChartData(e.getKey().toString(), e.getValue()))
+                        .map(e -> new ChartData(e.getKey().name(), e.getValue()))
                         .collect(Collectors.toList()))
                 .build();
     }

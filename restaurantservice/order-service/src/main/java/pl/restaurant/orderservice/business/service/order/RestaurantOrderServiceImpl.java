@@ -41,7 +41,6 @@ import java.util.stream.Collectors;
 @Service
 @AllArgsConstructor
 public class RestaurantOrderServiceImpl implements RestaurantOrderService {
-    public static final String RESTAURANT_TYPE = "Restaurant";
     private static final String BEARER_TOKEN = "Bearer ";
     private RestaurantOrderRepo orderRepo;
     private RestaurantOrderMealRepo mealRepo;

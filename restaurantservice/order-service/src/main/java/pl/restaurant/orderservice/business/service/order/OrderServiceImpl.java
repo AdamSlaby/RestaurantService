@@ -30,7 +30,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import static pl.restaurant.orderservice.business.service.order.OnlineOrderServiceImpl.ONLINE_TYPE;
 
 @Service
 @AllArgsConstructor
@@ -44,7 +43,7 @@ public class OrderServiceImpl implements OrderService {
     public OrderListView getOrderList(OrderFilters filters) {
         Pageable pageable = mapSortEventToPageable(filters);
         Page<OrderShortInfo> page;
-        if (filters.getType().equals(ONLINE_TYPE))
+        if (filters.getType() == OrderType.ONLINE)
             page = onlineService.getOrderList(filters, pageable);
         else
             page = restaurantService.getOrderList(filters, pageable);
@@ -55,8 +54,8 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    public OrdersInfo getOrderInfo(Long orderId, String type) {
-        if (type.equals(ONLINE_TYPE))
+    public OrdersInfo getOrderInfo(Long orderId, OrderType type) {
+        if (type == OrderType.ONLINE)
             return new OrdersInfo(null, onlineService.getOrderInfo(orderId));
         else
             return new OrdersInfo(restaurantService.getOrderInfo(orderId), null);

@@ -1,6 +1,7 @@
 package pl.restaurant.orderservice.api.response;
 
 import lombok.*;
+import pl.restaurant.orderservice.api.response.chart.OrderType;
 
 import java.time.Instant;
 import java.util.List;
@@ -13,6 +14,6 @@ import java.util.List;
 public class ActiveOrder {
     private Long id;
     private List<DishShortInfo> dishesInfo;
-    private String orderType;
+    private OrderType orderType;
     private Instant orderDate;
 }
