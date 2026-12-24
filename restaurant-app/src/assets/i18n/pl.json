@@ -727,10 +727,16 @@
         "title": "Typy posiłków",
         "close": "Zamknij",
         "name": "Wpisz nazwę typu",
+        "nameEn": "Wpisz nazwę typu po angielsku",
         "newName": "Wpisz nazwę nowego typu",
+        "newNameEn": "Wpisz nazwę nowego typu po angielsku",
         "add": "Dodaj typ",
         "renameLabel": "Zmień nazwę typu: {{ name }}",
-        "saveFailed": "Nie udało się zapisać typu."
+        "saveFailed": "Nie udało się zapisać typu.",
+        "languages": {
+          "namePl": "PL",
+          "nameEn": "EN"
+        }
       },
       "seasons": {
         "winter": "Menu zimowe",
@@ -1344,6 +1350,7 @@
       "required": "Typ posiłku jest wymagany",
       "invalid": "Typ posiłku jest nieprawidłowy",
       "notFound": "Typ o podanym identyfikatorze nie istnieje",
+      "nameRequired": "Nazwa typu posiłku jest wymagana w obu językach",
       "nameTooLong": "Nazwa typu posiłku jest za długa",
       "nameTaken": "Typ posiłku o podanej nazwie już istnieje"
     },

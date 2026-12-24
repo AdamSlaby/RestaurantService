@@ -4,7 +4,7 @@ import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { errorsShownByPage } from '../interceptor/request-kind';
-import { Type } from '../model/meal/type';
+import { Type, TypeNames } from '../model/meal/type';
 import { API_URL } from './api-url';
 
 @Service()
@@ -20,11 +20,11 @@ export class TypeService {
 		return this.http.get<Type[]>(this.GET_ALL_TYPES);
 	}
 
-	public addType(type: string): Observable<Type> {
-		return this.http.post<Type>(this.ADD_TYPE, type, { context: errorsShownByPage() });
+	public addType(names: TypeNames): Observable<Type> {
+		return this.http.post<Type>(this.ADD_TYPE, names, { context: errorsShownByPage() });
 	}
 
-	public updateType(type: string, typeId: number): Observable<Type> {
-		return this.http.put<Type>(this.UPDATE_TYPE + typeId, type, { context: errorsShownByPage() });
+	public updateType(names: TypeNames, typeId: number): Observable<Type> {
+		return this.http.put<Type>(this.UPDATE_TYPE + typeId, names, { context: errorsShownByPage() });
 	}
 }

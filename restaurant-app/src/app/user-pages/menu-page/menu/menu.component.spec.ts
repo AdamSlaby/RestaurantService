@@ -48,12 +48,12 @@ describe('Menu page', () => {
 	it('shows each dish under the heading of its type', async () => {
 		await renderApp('/menu', {
 			replies: menuWith(
-				aDish({ id: 1, name: 'Żurek', type: 'Zupy' }),
-				aDish({ id: 2, name: 'Schabowy', type: 'Dania główne' }),
-				aDish({ id: 3, name: 'Dorsz', type: 'Ryby' }),
-				aDish({ id: 4, name: 'Grecka', type: 'Sałatki' }),
-				aDish({ id: 5, name: 'Sernik', type: 'Desery' }),
-				aDish({ id: 6, name: 'Kompot', type: 'Napoje' }),
+				aDish({ id: 1, name: 'Żurek', typeId: 1 }),
+				aDish({ id: 2, name: 'Schabowy', typeId: 2 }),
+				aDish({ id: 3, name: 'Dorsz', typeId: 3 }),
+				aDish({ id: 4, name: 'Grecka', typeId: 4 }),
+				aDish({ id: 5, name: 'Sernik', typeId: 5 }),
+				aDish({ id: 6, name: 'Kompot', typeId: 6 }),
 			),
 		});
 

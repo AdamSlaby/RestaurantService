@@ -81,6 +81,7 @@ Written before the code, from the owner's decisions of 2026-12-20 (a table per s
 | 2026-12-24 | feat(menu): give units a code and a name in the user's language | Backend 1131 tests with the next commit |
 | 2026-12-24 | feat(supply)!: convert units by code and name them in the user's language |  |
 | 2026-12-24 | feat(menu)!: name meal types per language and dishes' types by id | Decided: both names required, no fallback, so no group of dishes has a borrowed name. Types added by hand keep their Polish name in English until someone edits them. Backend 1143 tests |
+| 2026-12-24 | feat(menu)!: edit meal types in both languages and find dishes by type id | Found: a type added by hand has no section on the public menu and no tab on the order page (as before). Frontend green, 67 spec files |
 
 ## Needs the owner
 

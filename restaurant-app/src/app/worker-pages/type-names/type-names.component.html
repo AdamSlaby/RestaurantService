@@ -1,0 +1,24 @@
+<div class="input-group mb-2">
+	@for (field of fields; track field) {
+		<span class="input-group-text">{{ 'menuEditor.page.types.languages.' + field | translate }}</span>
+		<input
+			[value]="names()[field]"
+			(input)="change(field, $event)"
+			type="text"
+			[class.is-valid]="renamed()"
+			[class.is-invalid]="refused().includes(field)"
+			class="form-control"
+			[placeholder]="placeholders()[field] | translate"
+		/>
+	}
+	<button (click)="submitted.emit()" class="btn btn-outline-grey" type="button" [attr.aria-label]="action()">
+		<fa-icon [icon]="icon()" />
+	</button>
+</div>
+@if (reasons().length > 0) {
+	<div class="invalid-feedback d-block text-center" role="alert">
+		@for (reason of reasons(); track reason) {
+			<div>{{ reason | translate }}</div>
+		}
+	</div>
+}

@@ -8,9 +8,9 @@ import { NgbModal, NgbPagination, NgbTooltip, NgbActiveModal } from '@ng-bootstr
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
-import { textOf, withoutEmpty } from '../../forms/filters';
+import { withoutEmpty } from '../../forms/filters';
 import { translatedText } from '../../i18n/translated-text';
-import { Type } from '../../model/meal/type';
+import { Type, TypeNames } from '../../model/meal/type';
 import { Season } from '../../model/season';
 import { SortDirection } from '../../model/sort-direction';
 import { SortEvent } from '../../model/sort-event';
@@ -19,6 +19,7 @@ import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dial
 import { SortableHeaderComponent } from '../../shared/sortable-header/sortable-header.component';
 import { MealFormComponent } from '../meal-form/meal-form.component';
 import { SeasonMenuComponent } from '../season-menu/season-menu.component';
+import { TypeNamesComponent } from '../type-names/type-names.component';
 import { MenuPageStore } from './menu-page.store';
 
 /** The meals list's filters as typed; the name is sent only once typed. */
@@ -46,6 +47,7 @@ const NO_FILTERS: MealFilterDraft = { mealName: '', typeId: null };
 		NgbPagination,
 		SeasonMenuComponent,
 		MealFormComponent,
+		TypeNamesComponent,
 	],
 })
 export class MenuPageComponent {
@@ -65,11 +67,16 @@ export class MenuPageComponent {
 	protected readonly removeQuestion = translatedText('menuEditor.page.removeQuestion', () => ({
 		id: this.selectedMealId(),
 	}));
-	protected typeName = '';
-	protected readonly textOf = textOf;
+	/** The new type's names as typed. */
+	protected readonly newType = signal<TypeNames>({ namePl: '', nameEn: '' });
+	/** What the name fields of a stored and of a new type ask for, by language. */
+	protected readonly typePlaceholders: Record<'name' | 'newName', TypeNames> = {
+		name: { namePl: 'menuEditor.page.types.name', nameEn: 'menuEditor.page.types.nameEn' },
+		newName: { namePl: 'menuEditor.page.types.newName', nameEn: 'menuEditor.page.types.newNameEn' },
+	};
 	protected chosenMealId = -1;
 	/** The type names as typed in the type dialog, by type id, until they are saved. */
-	protected readonly typeDrafts = signal<ReadonlyMap<number, string>>(new Map());
+	protected readonly typeDrafts = signal<ReadonlyMap<number, TypeNames>>(new Map());
 
 	protected filterMeals(): void {
 		const { mealName, typeId } = this.filters().value();
@@ -121,23 +128,21 @@ export class MenuPageComponent {
 		this.open(removeMealForm);
 	}
 
-	protected draftTypeName(type: Type, name: string): void {
-		this.typeDrafts.update((drafts) => new Map(drafts).set(type.id, name));
+	protected draftType(type: Type, names: TypeNames): void {
+		this.typeDrafts.update((drafts) => new Map(drafts).set(type.id, names));
 	}
 
 	protected addType(): void {
-		void this.store.addType(this.typeName);
+		void this.store.addType(this.newType());
 	}
 
 	protected editType(type: Type, row: number): void {
-		void this.store.renameType({ ...type, name: this.typeDraft(type) }, row);
+		const { namePl, nameEn } = this.typeDrafts().get(type.id) ?? type;
+
+		void this.store.renameType(type.id, { namePl, nameEn }, row);
 	}
 
 	private open(content: TemplateRef<unknown>): void {
 		this.modalService.open(content, {});
-	}
-
-	private typeDraft(type: Type): string {
-		return this.typeDrafts().get(type.id) ?? type.name;
 	}
 }

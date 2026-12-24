@@ -38,9 +38,9 @@ export function aMealInfo(overrides: Partial<MealInfo> = {}): MealInfo {
 	};
 }
 
-/** A season's menu as `GET /menu/all` sends it: meals grouped under their type's name. */
+/** A season's menu as `GET /menu/all` sends it: meals grouped under their type's id. */
 export function aMenuView(
-	overrides: { id?: number; season?: string; mealMap?: Record<string, MealShortView[]> } = {},
+	overrides: { id?: number; season?: string; mealMap?: Record<number, MealShortView[]> } = {},
 ): unknown {
 	return {
 		id: 1,

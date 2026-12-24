@@ -14,7 +14,7 @@
 					<div ngbAccordionCollapse>
 						<div ngbAccordionBody>
 							<ng-template>
-								@for (dish of menuView.mealMap.get(type.name); track dish.id) {
+								@for (dish of menuView.mealMap.get(type.id); track dish.id) {
 									<div class="pb-2">
 										<button
 											type="button"
@@ -22,7 +22,7 @@
 											[attr.aria-label]="
 												'menuEditor.seasonMenu.removeLabel' | translate: { name: dish.name }
 											"
-											(click)="removeMealFromMenu(type.name, dish.id)"
+											(click)="removeMealFromMenu(type.id, dish.id)"
 										>
 											<fa-icon [icon]="faMinus" />
 										</button>
@@ -31,14 +31,14 @@
 								}
 								<div class="input-group mb-2">
 									<input
-										[value]="dishes[type.name] ?? ''"
-										(input)="dishes[type.name] = textOf($event)"
+										[value]="dishes[type.id] ?? ''"
+										(input)="dishes[type.id] = textOf($event)"
 										type="text"
 										class="form-control"
 										[placeholder]="'menuEditor.seasonMenu.dish' | translate"
 									/>
 									<button
-										(click)="addMealToMenu(type.name)"
+										(click)="addMealToMenu(type.id)"
 										class="btn btn-outline-grey"
 										type="button"
 										[attr.aria-label]="
@@ -48,9 +48,9 @@
 										<fa-icon [icon]="faPlus" />
 									</button>
 								</div>
-								@if (errors.has(type.name)) {
+								@if (errors.has(type.id)) {
 									<div class="invalid-feedback d-block">
-										{{ errors.get(type.name) | translate }}
+										{{ errors.get(type.id) | translate }}
 									</div>
 								}
 							</ng-template>

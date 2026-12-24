@@ -3,10 +3,18 @@ import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 
 import { DishOrderView } from '../../../model/dish/dish-order-view';
+import { DISH_TYPES } from '../../../model/dish/dish-types';
 import { BasketStore } from '../../../store/basket.store';
 
 /** The dish type of each tab, in tab order. */
-const TAB_TYPES = ['Zupy', 'Dania główne', 'Ryby', 'Sałatki', 'Desery', 'Napoje'];
+const TAB_TYPES: number[] = [
+	DISH_TYPES.soups,
+	DISH_TYPES.mainDishes,
+	DISH_TYPES.fish,
+	DISH_TYPES.salads,
+	DISH_TYPES.desserts,
+	DISH_TYPES.beverages,
+];
 const SHORTEST_PHRASE = 3;
 
 interface OrderFoodState {
@@ -25,7 +33,7 @@ export const OrderFoodStore = signalStore(
 			const searched = phrase();
 
 			return searched === null
-				? basket.dishes().filter((dish) => dish.type === TAB_TYPES[tab()])
+				? basket.dishes().filter((dish) => dish.typeId === TAB_TYPES[tab()])
 				: basket.dishes().filter((dish) => dish.name.toLowerCase().includes(searched.toLowerCase()));
 		}),
 	})),

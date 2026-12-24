@@ -726,11 +726,17 @@
       "types": {
         "title": "Dish types",
         "close": "Close",
-        "name": "Enter the type name",
-        "newName": "Enter the new type's name",
+        "name": "Enter the type name in Polish",
+        "nameEn": "Enter the type name in English",
+        "newName": "Enter the new type's name in Polish",
+        "newNameEn": "Enter the new type's name in English",
         "add": "Add type",
         "renameLabel": "Rename type: {{ name }}",
-        "saveFailed": "The type could not be saved."
+        "saveFailed": "The type could not be saved.",
+        "languages": {
+          "namePl": "PL",
+          "nameEn": "EN"
+        }
       },
       "seasons": {
         "winter": "Winter menu",
@@ -1344,6 +1350,7 @@
       "required": "The type of dish is required",
       "invalid": "The type of dish is invalid",
       "notFound": "This type does not exist",
+      "nameRequired": "The type's name is required in both languages",
       "nameTooLong": "The type's name is too long",
       "nameTaken": "A type with this name already exists"
     },

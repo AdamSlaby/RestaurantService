@@ -16,7 +16,7 @@ type User = ReturnType<typeof userEvent.setup>;
 
 const RESERVE = '/order/reserve';
 const RESERVED: ReservedOrder = { orderId: 42, secret: '6a0d9c1e-2f47-4b8a-8d15-3e7b9c0a4f62' };
-const ZUREK = aDishOrderView({ id: 1, name: 'Żurek', type: 'Zupy', price: 18.5 });
+const ZUREK = aDishOrderView({ id: 1, name: 'Żurek', typeId: 1, price: 18.5 });
 
 interface FormValues {
 	firstName: string;

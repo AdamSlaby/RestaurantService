@@ -16,9 +16,9 @@ const VALIDATE_ORDER = '/menu/meal/valid/1';
 
 type User = ReturnType<typeof userEvent.setup>;
 
-const ZUREK = aDishOrderView({ id: 1, name: 'Żurek', type: 'Zupy', price: 18.5 });
-const ROSOL = aDishOrderView({ id: 2, name: 'Rosół', type: 'Zupy', price: 15 });
-const DORSZ = aDishOrderView({ id: 3, name: 'Dorsz', type: 'Ryby', price: 32 });
+const ZUREK = aDishOrderView({ id: 1, name: 'Żurek', typeId: 1, price: 18.5 });
+const ROSOL = aDishOrderView({ id: 2, name: 'Rosół', typeId: 1, price: 15 });
+const DORSZ = aDishOrderView({ id: 3, name: 'Dorsz', typeId: 3, price: 32 });
 const ALL_DISHES = [ZUREK.name, ROSOL.name, DORSZ.name];
 
 function dishesToOrder(...dishes: DishOrderView[]): (backend: FakeBackend) => void {
@@ -59,8 +59,8 @@ describe('Order page', () => {
 	it('names the quantity and order buttons of each dish after the dish', async () => {
 		await renderApp('/order', {
 			replies: dishesToOrder(
-				aDishOrderView({ id: 1, name: 'Żurek', type: 'Zupy' }),
-				aDishOrderView({ id: 2, name: 'Rosół', type: 'Zupy' }),
+				aDishOrderView({ id: 1, name: 'Żurek', typeId: 1 }),
+				aDishOrderView({ id: 2, name: 'Rosół', typeId: 1 }),
 			),
 		});
 
@@ -79,7 +79,7 @@ describe('Order page', () => {
 	it('names the basket quantity buttons after the dish', async () => {
 		const user = userEvent.setup();
 		const { backend } = await renderApp('/order', {
-			replies: dishesToOrder(aDishOrderView({ id: 1, name: 'Żurek', type: 'Zupy' })),
+			replies: dishesToOrder(aDishOrderView({ id: 1, name: 'Żurek', typeId: 1 })),
 		});
 
 		backend.on('POST', VALIDATE_ORDER).reply(200, null);
@@ -96,7 +96,7 @@ describe('Order page', () => {
 	it('opens the dish search with the search button', async () => {
 		const user = userEvent.setup();
 
-		await renderApp('/order', { replies: dishesToOrder(aDishOrderView({ type: 'Zupy' })) });
+		await renderApp('/order', { replies: dishesToOrder(aDishOrderView({ typeId: 1 })) });
 
 		await user.click(screen.getByRole('button', { name: 'Szukaj' }));
 
@@ -106,7 +106,7 @@ describe('Order page', () => {
 	it('closes the dish search with the close button', async () => {
 		const user = userEvent.setup();
 
-		await renderApp('/order', { replies: dishesToOrder(aDishOrderView({ type: 'Zupy' })) });
+		await renderApp('/order', { replies: dishesToOrder(aDishOrderView({ typeId: 1 })) });
 
 		await user.click(screen.getByRole('button', { name: 'Szukaj' }));
 		await user.click(screen.getByRole('button', { name: 'Zamknij wyszukiwanie' }));

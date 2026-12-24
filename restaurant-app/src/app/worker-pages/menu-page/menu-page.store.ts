@@ -8,7 +8,7 @@ import { IngredientInfo } from '../../model/meal/ingredient-info';
 import { MealFilters } from '../../model/meal/meal-filters';
 import { MealInfo } from '../../model/meal/meal-info';
 import { MealListView } from '../../model/meal/meal-list-view';
-import { Type } from '../../model/meal/type';
+import { Type, TypeNames } from '../../model/meal/type';
 import { Unit } from '../../model/meal/unit';
 import { MenuView, MenuViewReply } from '../../model/menu-view';
 import { SortEvent } from '../../model/sort-event';
@@ -35,7 +35,7 @@ interface MenuPageState {
 	/** The meal the dialog edits, loaded before it opens. */
 	meal: MealInfo | null;
 	removeError: string | null;
-	/** The backend's messages about meal types: `type` for a new one, `type<row>` for a renamed one. */
+	/** The backend's messages about meal types: by field for a new one, by field and row for a renamed one. */
 	typeErrors: Map<string, string>;
 	/** The row of the type renamed last. */
 	renamedType: number | null;
@@ -45,7 +45,10 @@ const CLEARED_FILTERS: MealSearch = { mealName: null, typeId: null };
 
 /** The backend sends each menu's meals by type as an object; the page reads them as a `Map`. */
 function withMealMap(menu: MenuViewReply): MenuView {
-	return { ...menu, mealMap: new Map(Object.entries(menu.mealMap)) };
+	return {
+		...menu,
+		mealMap: new Map(Object.entries(menu.mealMap).map(([typeId, meals]) => [Number(typeId), meals])),
+	};
 }
 
 function typeErrors(error: unknown, suffix: string): Map<string, string> {
@@ -148,7 +151,7 @@ export const MenuPageStore = signalStore(
 			patchState(store, { meal: null });
 		},
 		/** Drops the meal from the type in the menu shown, once the backend has taken it off. */
-		takeOffMenu(menuId: number, type: string, mealId: number): void {
+		takeOffMenu(menuId: number, typeId: number, mealId: number): void {
 			patchState(store, {
 				menus: store.menus().map((menu) => {
 					if (menu.id !== menuId) {
@@ -158,8 +161,8 @@ export const MenuPageStore = signalStore(
 					const mealMap = new Map(menu.mealMap);
 
 					mealMap.set(
-						type,
-						(mealMap.get(type) ?? []).filter((meal) => meal.id !== mealId),
+						typeId,
+						(mealMap.get(typeId) ?? []).filter((meal) => meal.id !== mealId),
 					);
 
 					return { ...menu, mealMap };
@@ -203,10 +206,10 @@ export const MenuPageStore = signalStore(
 		},
 	})),
 	withMethods((store, typeService = inject(TypeService)) => ({
-		addType(name: string): Promise<boolean> {
+		addType(names: TypeNames): Promise<boolean> {
 			patchState(store, { typeErrors: new Map<string, string>() });
 
-			return firstValueFrom(typeService.addType(name)).then(
+			return firstValueFrom(typeService.addType(names)).then(
 				(type) => {
 					patchState(store, { types: [...store.types(), type] });
 
@@ -220,15 +223,13 @@ export const MenuPageStore = signalStore(
 			);
 		},
 		/** Renames the type in row `row`; false, with the reason under that row, when it fails. */
-		renameType(type: Type, row: number): Promise<boolean> {
+		renameType(typeId: number, names: TypeNames, row: number): Promise<boolean> {
 			patchState(store, { typeErrors: new Map<string, string>(), renamedType: null });
 
-			return firstValueFrom(typeService.updateType(type.name, type.id)).then(
-				() => {
+			return firstValueFrom(typeService.updateType(names, typeId)).then(
+				(renamed) => {
 					patchState(store, {
-						types: store
-							.types()
-							.map((stored) => (stored.id === type.id ? { ...stored, name: type.name } : stored)),
+						types: store.types().map((stored) => (stored.id === typeId ? renamed : stored)),
 						renamedType: row,
 					});
 
