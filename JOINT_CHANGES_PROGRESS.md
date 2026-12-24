@@ -25,6 +25,7 @@ Before every commit: `./mvnw -B clean verify` (run with `-T 4`, modules in paral
 | Date | Commit | Decided, verified, found |
 |---|---|---|
 | 2026-12-24 | docs: start the progress file of the joint changes | Baseline green on `master` (`c44e785`): backend 847 tests, no warnings; frontend 68 spec files |
+| 2026-12-24 | feat(mail): name the payment method in the order mail | Mail text stays Polish: the customer mail has no language. Unknown values pass through, so messages queued before the deployment still read well |
 
 ## Needs the owner
 

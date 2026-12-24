@@ -126,7 +126,7 @@ public class MailSenderImpl implements MailSender {
                 "                Piętro: " + (info.getFloor() == null ? "Brak" : info.getFloor())  + "\n" +
                 "                </p>\n" +
                 "                <p>\n" +
-                "                Sposób płatności: " + info.getPaymentMethod() + " \n" +
+                "                Sposób płatności: " + paymentMethodText(info.getPaymentMethod()) + " \n" +
                 "                </p>\n" +
                 "      </div>\n" +
                 "      <hr>\n" +
@@ -140,6 +140,16 @@ public class MailSenderImpl implements MailSender {
                 "      </div>\n" +
                 "    </div>\n" +
                 "</div>";
+    }
+
+    private static String paymentMethodText(String paymentMethod) {
+        return switch (paymentMethod) {
+            case "CASH" -> "Gotówka";
+            case "CARD" -> "Karta";
+            case "PAYPAL" -> "PayPal";
+            case "PAYU" -> "PayU";
+            case null, default -> paymentMethod;
+        };
     }
 
     private static String convertOrdersToString(List<OrderInfo> orders) {
