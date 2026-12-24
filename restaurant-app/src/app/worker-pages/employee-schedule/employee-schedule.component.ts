@@ -174,7 +174,6 @@ export class EmployeeScheduleComponent {
 					return serverErrors(
 						this.store.errors(),
 						{
-							startShiftDate: field.startShiftDate,
 							startShift: field.startShiftTime,
 							endShift: field.endShiftTime,
 						},

@@ -131,7 +131,6 @@ export class OrderInfoComponent {
 							email: field.email,
 							phoneNr: field.phoneNr,
 							floor: field.floor,
-							'address.floor': field.floor,
 							'address.city': field.address.city,
 							'address.street': field.address.street,
 							'address.houseNr': field.address.houseNr,

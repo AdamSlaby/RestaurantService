@@ -49,7 +49,7 @@ function ingredientFields(field: FieldTree<MealDraftForm>, count: number): Recor
 		return [
 			[`ingredients[${i}].name`, ingredient.name],
 			[`ingredients[${i}].amount`, ingredient.amount],
-			[`ingredients[${i}].unit`, ingredient.unitId],
+			[`ingredients[${i}].unitId`, ingredient.unitId],
 		];
 	});
 
@@ -129,7 +129,6 @@ export class MealFormComponent implements OnInit {
 						withoutImage(this.store.errors()),
 						{
 							typeId: field.typeId,
-							type: field.typeId,
 							name: field.name,
 							price: field.price,
 							...ingredientFields(field, ingredients.length),

@@ -890,6 +890,20 @@ describe('Order details', () => {
 		await backend.settled();
 	});
 
+	it("shows the backend's message about refused dishes under the dishes of a new online order", async () => {
+		const user = userEvent.setup();
+		const backend = await fillNewOnlineOrder(user);
+
+		backend.on('POST', RESERVE).reply(400, { orders: 'Zamówienie jest niepoprawne' });
+
+		await save(user, backend);
+
+		const message = screen.getByText('Zamówienie jest niepoprawne');
+		const positionOfSubmit = message.compareDocumentPosition(screen.getByRole('button', { name: 'Zapisz' }));
+
+		expect(positionOfSubmit).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+	});
+
 	ONLINE_BACKEND_FIELDS.forEach(([backendField, label]) => {
 		it(`shows the backend's message about ${backendField} under its field in a new online order`, async () => {
 			const user = userEvent.setup();

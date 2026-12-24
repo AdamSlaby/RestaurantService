@@ -27,16 +27,6 @@ interface MealFormState {
 	saveError: string | null;
 }
 
-/** The backend names the ingredients' own errors `ingredient[i]`; the form shows them under `ingredients[i]`. */
-function mealErrors(error: unknown): Map<string, string> {
-	return new Map(
-		[...ErrorUtility.fieldErrors(error)].map(([field, message]) => [
-			field.replace(/^ingredient\[/, 'ingredients['),
-			message,
-		]),
-	);
-}
-
 /** The meal dialog: saving a new meal or a changed one, with its picture and ingredients. */
 export const MealFormStore = signalStore(
 	withState<MealFormState>(() => ({ saving: false, errors: new Map(), saveError: null })),
@@ -65,7 +55,7 @@ export const MealFormStore = signalStore(
 					return true;
 				},
 				(error: unknown) => {
-					const errors = mealErrors(error);
+					const errors = ErrorUtility.fieldErrors(error);
 
 					patchState(store, {
 						saving: false,

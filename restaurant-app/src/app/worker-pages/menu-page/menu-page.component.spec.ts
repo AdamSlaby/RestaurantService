@@ -780,7 +780,9 @@ describe('Menu management page', () => {
 		const user = userEvent.setup();
 		const backend = await openMealDialog(user);
 
-		backend.on('PATCH', UPDATE_MEAL).reply(400, { 'ingredient[0].name': 'Składnik o podanej nazwie już istnieje' });
+		backend
+			.on('PATCH', UPDATE_MEAL)
+			.reply(400, { 'ingredients[0].name': 'Składnik o podanej nazwie już istnieje' });
 
 		await saveMeal(user, backend);
 
@@ -793,11 +795,11 @@ describe('Menu management page', () => {
 
 		backend
 			.on('PATCH', UPDATE_MEAL)
-			.reply(404, { 'ingredient[1].unit': '1 Jednostka o podanym identyfikatorze nie istnieje' });
+			.reply(404, { 'ingredients[1].unitId': 'Jednostka o podanym identyfikatorze nie istnieje' });
 
 		await saveMeal(user, backend);
 
-		expect(dialog().queryByText('1 Jednostka o podanym identyfikatorze nie istnieje')).toBeInTheDocument();
+		expect(dialog().queryByText('Jednostka o podanym identyfikatorze nie istnieje')).toBeInTheDocument();
 	});
 
 	it('loads the meal list again after a new meal is saved', async () => {
@@ -1265,7 +1267,7 @@ describe('Menu management page', () => {
 		const user = userEvent.setup();
 		const backend = await openMealDialog(user);
 
-		backend.on('PATCH', UPDATE_MEAL).reply(400, { 'ingredient[1].amount': 'Ilość jest za duża' });
+		backend.on('PATCH', UPDATE_MEAL).reply(400, { 'ingredients[1].amount': 'Ilość jest za duża' });
 
 		await saveMeal(user, backend);
 

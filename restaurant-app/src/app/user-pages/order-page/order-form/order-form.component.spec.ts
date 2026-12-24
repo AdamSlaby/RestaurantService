@@ -355,7 +355,7 @@ describe('Order form', () => {
 		const user = userEvent.setup();
 		const { backend } = await openOrderFormWithABasket(user);
 
-		backend.on('POST', RESERVE).reply(400, { order: 'Restauracja nie przyjmuje teraz zamówień' });
+		backend.on('POST', RESERVE).reply(400, { orders: 'Restauracja nie przyjmuje teraz zamówień' });
 
 		await fillOrderForm(user, VALID);
 		await submitOrder(user, backend);
