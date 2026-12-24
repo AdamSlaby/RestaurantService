@@ -76,7 +76,7 @@ class AuthorizationRulesTest extends PostgresTest implements AuthorizationRulesC
                 Arguments.of(HttpMethod.GET, "/"),
                 Arguments.of(HttpMethod.GET, "/reservation/hours"),
                 Arguments.of(HttpMethod.POST, "/reservation/"),
-                Arguments.of(HttpMethod.GET, "/fee/1"),
+                Arguments.of(HttpMethod.GET, "/delivery-terms/1"),
                 Arguments.of(HttpMethod.GET, "/exist/table/1"),
                 Arguments.of(HttpMethod.GET, "/v3/api-docs")
         );

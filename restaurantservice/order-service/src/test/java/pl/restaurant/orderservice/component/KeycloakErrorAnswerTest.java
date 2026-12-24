@@ -6,11 +6,13 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import pl.restaurant.orderservice.api.response.DeliveryTerms;
 import pl.restaurant.orderservice.business.exception.KeycloakErrorException;
 import pl.restaurant.orderservice.business.service.client.RestaurantServiceClient;
 import pl.restaurant.orderservice.business.service.client.keycloak.KeycloakClient;
 import pl.restaurant.testdatabase.PostgresTest;
 
+import java.math.BigDecimal;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -41,6 +43,7 @@ class KeycloakErrorAnswerTest extends PostgresTest {
     @Test
     void whenKeycloakRefusesTheServiceTokenTheOrderFailsAsAServerErrorWithoutTellingTheCustomerWhy() throws Exception {
         when(restaurantClient.isRestaurantExist(1L)).thenReturn(true);
+        when(restaurantClient.getDeliveryTerms(1L)).thenReturn(new DeliveryTerms(BigDecimal.ZERO, BigDecimal.ZERO));
         when(keycloakClient.accessToken()).thenThrow(new KeycloakErrorException("Keycloak refused the service token"));
 
         HttpResponse<String> response = HttpClient.newHttpClient().send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/reserve"))

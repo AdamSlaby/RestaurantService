@@ -46,5 +46,6 @@ public class OnlineOrder {
     @NotNull(message = "errors.order.paymentMethodRequired")
     private PaymentMethod paymentMethod;
 
+    @NotEmpty(message = "errors.dish.required")
     private List<@Valid Order> orders;
 }

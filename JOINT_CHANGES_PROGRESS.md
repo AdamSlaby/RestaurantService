@@ -44,6 +44,7 @@ Before every commit: `./mvnw -B clean verify` (run with `-T 4`, modules in paral
 | 2026-12-24 | feat(news)!: tell when a page of the public news is the last | Decided: a `last` flag, not a total, because the list only needs to know whether to offer more |
 | 2026-12-24 | fix(news): keep the order of news of the same day | Found while testing the last page |
 | 2026-12-24 | feat(news)!: end the news list from the backend's last flag | The frontend's copy of the page size is gone |
+| 2026-12-24 | feat(order)!: hold online orders to the restaurant's minimum | Decided: the minimum stays, per restaurant. The roadmap says the backend has none, but the restaurant's `minimalDeliveryPrice` was there, only unused. The fee counts towards it, as in the basket today. Found and fixed: an order without dishes was accepted. Backend 898 tests |
 
 ## Needs the owner
 

@@ -10,6 +10,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import pl.restaurant.orderservice.api.request.Address;
 import pl.restaurant.orderservice.api.request.OnlineOrder;
 import pl.restaurant.orderservice.api.request.Order;
+import pl.restaurant.orderservice.api.response.DeliveryTerms;
 import pl.restaurant.orderservice.api.response.OrderEmailInfo;
 import pl.restaurant.orderservice.api.response.RestaurantShortInfo;
 import pl.restaurant.orderservice.business.service.client.MenuServiceClient;
@@ -53,7 +54,7 @@ class OrderMessageTest extends PostgresTest {
     @Test
     void aCashOrderAndAConfirmedPaymentArePublishedToTheConfiguredQueue() {
         when(restaurantClient.isRestaurantExist(1L)).thenReturn(true);
-        when(restaurantClient.getRestaurantDeliveryFee(1L)).thenReturn(new BigDecimal("5.00"));
+        when(restaurantClient.getDeliveryTerms(1L)).thenReturn(new DeliveryTerms(new BigDecimal("5.00"), BigDecimal.ZERO));
         when(restaurantClient.getRestaurantShortInfo(anyLong())).thenReturn(new RestaurantShortInfo(1L, "Kielce", "Warszawska"));
         when(keycloakClient.accessToken()).thenReturn("access");
         when(menuClient.validateOrders(eq(1L), anyList(), anyString())).thenReturn(null);

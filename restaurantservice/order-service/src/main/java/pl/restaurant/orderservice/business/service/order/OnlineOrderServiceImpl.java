@@ -16,12 +16,14 @@ import pl.restaurant.orderservice.api.request.OnlineOrder;
 import pl.restaurant.orderservice.api.request.Order;
 import pl.restaurant.orderservice.api.request.OrderFilters;
 import pl.restaurant.orderservice.api.response.ActiveOrder;
+import pl.restaurant.orderservice.api.response.DeliveryTerms;
 import pl.restaurant.orderservice.api.response.OnlineOrderInfo;
 import pl.restaurant.orderservice.api.response.OrderShortInfo;
 import pl.restaurant.orderservice.api.response.RestaurantShortInfo;
 import pl.restaurant.orderservice.api.response.chart.ChartData;
 import pl.restaurant.orderservice.business.exception.CannotCompleteOrderException;
 import pl.restaurant.orderservice.business.exception.InvalidOrderException;
+import pl.restaurant.orderservice.business.exception.OrderBelowMinimumException;
 import pl.restaurant.orderservice.business.exception.OrderNotFoundException;
 import pl.restaurant.orderservice.business.exception.RestaurantNotFoundException;
 import pl.restaurant.orderservice.business.model.MealAmount;
@@ -119,22 +121,29 @@ public class OnlineOrderServiceImpl implements OnlineOrderService {
     public Long reserveOrder(OnlineOrder onlineOrder) {
         if (!restaurantClient.isRestaurantExist(onlineOrder.getRestaurantId()))
             throw new RestaurantNotFoundException();
+        BigDecimal price = priceWithDelivery(onlineOrder);
         String token = keycloakClient.accessToken();
         String error = menuClient.validateOrders(onlineOrder.getRestaurantId(), onlineOrder.getOrders(),
                 BEARER_TOKEN + token);
         if (error != null)
             throw new InvalidOrderException(error);
-        return getOnlineOrderServiceProxy().saveOrder(onlineOrder);
+        return getOnlineOrderServiceProxy().saveOrder(onlineOrder, price);
+    }
+
+    private BigDecimal priceWithDelivery(OnlineOrder onlineOrder) {
+        DeliveryTerms terms = restaurantClient.getDeliveryTerms(onlineOrder.getRestaurantId());
+        BigDecimal price = onlineOrder.getOrders().stream()
+                .map(Order::getPrice)
+                .reduce(terms.deliveryFee(), BigDecimal::add);
+        if (price.compareTo(terms.minimalDeliveryPrice()) < 0) {
+            throw new OrderBelowMinimumException();
+        }
+        return price;
     }
 
     @Transactional(propagation = Propagation.REQUIRED)
-    public Long saveOrder(OnlineOrder onlineOrder) {
+    public Long saveOrder(OnlineOrder onlineOrder, BigDecimal price) {
         try {
-            BigDecimal fee = restaurantClient.getRestaurantDeliveryFee(onlineOrder.getRestaurantId());
-            BigDecimal price = BigDecimal.ZERO;
-            for (Order order : onlineOrder.getOrders())
-                price = price.add(order.getPrice());
-            price = price.add(fee == null ? BigDecimal.ZERO : fee);
             AddressEntity address = addressRepo.save(AddressMapper.mapObjectToData(onlineOrder.getAddress()));
             OnlineOrderEntity onlineOrderEntity = orderRepo
                     .save(OnlineOrderMapper.mapObjectToData(onlineOrder, price, address, businessTime.now(), paymentTerms.paymentDeadline()));

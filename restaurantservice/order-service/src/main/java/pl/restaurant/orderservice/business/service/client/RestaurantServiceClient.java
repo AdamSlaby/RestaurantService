@@ -4,9 +4,8 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
+import pl.restaurant.orderservice.api.response.DeliveryTerms;
 import pl.restaurant.orderservice.api.response.RestaurantShortInfo;
-
-import java.math.BigDecimal;
 
 @FeignClient(name = "RESTAURANT-SERVICE")
 public interface RestaurantServiceClient {
@@ -20,6 +19,6 @@ public interface RestaurantServiceClient {
     boolean isRestaurantTableExists(@PathVariable("id") Long restaurantId,
                                            @RequestParam("tableId") Long tableId);
 
-    @GetMapping("/fee/{id}")
-    BigDecimal getRestaurantDeliveryFee(@PathVariable Long id);
+    @GetMapping("/delivery-terms/{id}")
+    DeliveryTerms getDeliveryTerms(@PathVariable("id") Long restaurantId);
 }

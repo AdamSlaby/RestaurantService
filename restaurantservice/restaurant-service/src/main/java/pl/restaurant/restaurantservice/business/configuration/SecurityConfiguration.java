@@ -18,7 +18,7 @@ public class SecurityConfiguration {
         return requests -> requests
                 .requestMatchers(paths.matcher("/info/{id}")).permitAll()
                 .requestMatchers(paths.matcher("/exist/{id}")).permitAll()
-                .requestMatchers(paths.matcher("/fee/{id}")).permitAll()
+                .requestMatchers(paths.matcher("/delivery-terms/{id}")).permitAll()
                 .requestMatchers(paths.matcher("/exist/table/{id}")).permitAll()
                 .requestMatchers(paths.matcher("/table")).hasAnyRole(Role.ADMIN.toString())
                 .requestMatchers(paths.matcher("/tables/{id}")).hasAnyRole(Role.ADMIN.toString(), Role.MANAGER.toString(), Role.WAITER.toString())

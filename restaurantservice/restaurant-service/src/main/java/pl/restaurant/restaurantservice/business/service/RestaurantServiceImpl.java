@@ -6,6 +6,7 @@ import org.springframework.util.Assert;
 import pl.restaurant.restaurantservice.api.mapper.*;
 import pl.restaurant.restaurantservice.api.request.OpeningHour;
 import pl.restaurant.restaurantservice.api.request.Restaurant;
+import pl.restaurant.restaurantservice.api.response.DeliveryTerms;
 import pl.restaurant.restaurantservice.api.response.RestaurantInfo;
 import pl.restaurant.restaurantservice.api.response.RestaurantShortInfo;
 import pl.restaurant.restaurantservice.api.response.Table;
@@ -16,7 +17,6 @@ import pl.restaurant.restaurantservice.data.repository.*;
 import pl.restaurant.time.BusinessTime;
 
 import org.springframework.transaction.annotation.Transactional;
-import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -153,8 +153,8 @@ public class RestaurantServiceImpl implements RestaurantService {
     }
 
     @Override
-    public BigDecimal getRestaurantDeliveryFee(Long id) {
-        return restaurantRepo.getRestaurantDeliveryFee(id)
+    public DeliveryTerms getDeliveryTerms(Long id) {
+        return restaurantRepo.getDeliveryTerms(id)
                 .orElseThrow(RestaurantNotFoundException::new);
     }
 }
