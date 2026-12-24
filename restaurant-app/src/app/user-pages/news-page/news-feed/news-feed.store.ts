@@ -7,14 +7,12 @@ import { catchError, concatMap, EMPTY, pipe, tap } from 'rxjs';
 import { NewsInfo } from '../../../model/news/news-info';
 import { NewsService } from '../../../service/news.service';
 
-const NEWS_PAGE_SIZE = 5;
-
 interface NewsFeedState {
 	/** Every page loaded so far, in page order; null until the first answer. */
 	feed: NewsInfo[] | null;
 	/** The page "Wczytaj więcej" asks for next, counted from 0. */
 	nextPage: number;
-	/** The last answer was shorter than a page, so there is nothing more to load. */
+	/** The last answer was the end of the list, so there is nothing more to load. */
 	lastPage: boolean;
 }
 
@@ -30,10 +28,10 @@ export const NewsFeedStore = signalStore(
 			pipe(
 				concatMap((page) =>
 					newsService.getNewsClientList(page).pipe(
-						tap((news) =>
+						tap(({ news, last }) =>
 							patchState(store, {
 								feed: [...(store.feed() ?? []), ...withDates(news)],
-								lastPage: news.length < NEWS_PAGE_SIZE,
+								lastPage: last,
 							}),
 						),
 						catchError(() => EMPTY),

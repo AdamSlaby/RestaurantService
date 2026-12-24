@@ -62,7 +62,9 @@ describe('Main page', () => {
 		const user = userEvent.setup();
 		const backend = await openMainPage();
 
-		backend.on('GET', '/news/list/info?pageNr=0').reply(200, [aNewsInfo({ title: 'Nowe menu zimowe' })]);
+		backend
+			.on('GET', '/news/list/info?pageNr=0')
+			.reply(200, { news: [aNewsInfo({ title: 'Nowe menu zimowe' })], last: true });
 
 		await user.click(screen.getByRole('link', { name: 'Zobacz więcej' }));
 		await backend.settled();
