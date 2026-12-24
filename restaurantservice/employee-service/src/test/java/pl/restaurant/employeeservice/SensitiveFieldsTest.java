@@ -7,8 +7,6 @@ import org.springframework.test.context.ActiveProfiles;
 import pl.restaurant.employeeservice.api.request.Address;
 import pl.restaurant.employeeservice.api.request.Credentials;
 import pl.restaurant.employeeservice.api.request.Employee;
-import pl.restaurant.employeeservice.api.response.KeycloakResponse;
-import pl.restaurant.employeeservice.api.response.LoginResponse;
 import pl.restaurant.employeeservice.api.response.RestaurantShortInfo;
 import pl.restaurant.logging.PayloadLoggingPolicy;
 import pl.restaurant.logging.check.SensitiveFieldsCheck;
@@ -33,7 +31,6 @@ class SensitiveFieldsTest extends PostgresTest {
     void everyFieldOfALoggedTypeThatLooksPersonalIsMaskedOrAllowed() {
         SensitiveFieldsCheck.inPackages("pl.restaurant.employeeservice.api.request", "pl.restaurant.employeeservice.api.response")
                 .allowing(RestaurantShortInfo.class, "city", "street")
-                .allowing(KeycloakResponse.class, "token_type")
                 .assertMaskedBy(policy);
     }
 
@@ -49,13 +46,9 @@ class SensitiveFieldsTest extends PostgresTest {
     }
 
     @Test
-    void credentialsAndTokensAreMasked() {
+    void credentialsAreMasked() {
         String credentials = masker.mask(new Credentials("jkowalski", "s3cret"));
-        String login = masker.mask(LoginResponse.builder().accessToken("eyJ.access").refreshToken("eyJ.refresh").fullName("Jan Kowalski")
-                .role("waiter").restaurantId(1L).employeeId(7L).build());
 
         assertThat(credentials).isEqualTo("{\"username\":\"***\",\"password\":\"***\"}");
-        assertThat(login).contains("\"accessToken\":\"***\"", "\"refreshToken\":\"***\"", "\"fullName\":\"Jan Kowalski\"")
-                .doesNotContain("eyJ.access", "eyJ.refresh");
     }
 }

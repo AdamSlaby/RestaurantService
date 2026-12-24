@@ -8,13 +8,11 @@ import org.springframework.web.bind.annotation.*;
 import pl.restaurant.employeeservice.api.request.*;
 import pl.restaurant.employeeservice.api.response.EmployeeInfo;
 import pl.restaurant.employeeservice.api.response.EmployeeListView;
-import pl.restaurant.employeeservice.api.response.LoginResponse;
 import pl.restaurant.employeeservice.api.response.OwnProfile;
 import pl.restaurant.employeeservice.api.response.ScheduleInfo;
 import pl.restaurant.employeeservice.business.service.EmployeeService;
 import pl.restaurant.security.Role;
 
-import jakarta.servlet.ServletException;
 import jakarta.validation.Valid;
 
 import java.util.stream.Stream;
@@ -57,16 +55,6 @@ public class EmployeeController {
     @PostMapping("/schedule/new")
     public ScheduleInfo addScheduleForEmployee(@RequestBody @Valid Schedule schedule) {
         return employeeService.addScheduleForEmployee(schedule);
-    }
-
-    @PostMapping("/login")
-    public LoginResponse logIn(@RequestBody @Valid Credentials credentials) {
-        return employeeService.logIn(credentials);
-    }
-
-    @PostMapping("/logout")
-    public void logOut(@RequestBody @Valid LogoutRequest logoutRequest) throws ServletException {
-        employeeService.logOut(logoutRequest);
     }
 
     @PostMapping()

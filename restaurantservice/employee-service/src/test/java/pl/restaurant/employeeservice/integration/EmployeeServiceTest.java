@@ -22,7 +22,6 @@ import pl.restaurant.employeeservice.business.exception.EmployeeNotFoundExceptio
 import pl.restaurant.employeeservice.business.exception.InvalidPeselException;
 import pl.restaurant.employeeservice.business.service.EmployeeService;
 import pl.restaurant.employeeservice.business.service.client.keycloak.KeycloakAccountClient;
-import pl.restaurant.employeeservice.business.service.LoginService;
 import pl.restaurant.employeeservice.business.service.RestaurantServiceClient;
 import pl.restaurant.employeeservice.data.entity.AddressEntity;
 import pl.restaurant.employeeservice.data.entity.EmployeeEntity;
@@ -69,9 +68,6 @@ public class EmployeeServiceTest extends PostgresTest {
 
     @MockitoBean
     private KeycloakAccountClient keycloakAccountClient;
-
-    @MockitoBean
-    private LoginService loginService;
 
     @MockitoBean
     private RestaurantServiceClient client;

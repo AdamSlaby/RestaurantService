@@ -8,6 +8,4 @@ public interface KeycloakAccountClient {
     void updateAccount(String username, AccountDetails details);
 
     void deleteAccount(String username);
-
-    AccountSummary account(String username);
 }

@@ -86,7 +86,6 @@ class AuthorizationRulesTest extends PostgresTest implements AuthorizationRulesC
                 secured(HttpMethod.POST, "/list", "manager", "admin"),
                 secured(HttpMethod.GET, "/info/1", "manager", "admin"),
                 secured(HttpMethod.POST, "/schedule/new", "manager", "admin"),
-                secured(HttpMethod.POST, "/logout", "manager", "admin", "waiter"),
                 secured(HttpMethod.POST, "/", "manager", "admin"),
                 secured(HttpMethod.PUT, "/schedule", "manager", "admin"),
                 secured(HttpMethod.PUT, "/1", "manager", "admin"),
@@ -102,7 +101,6 @@ class AuthorizationRulesTest extends PostgresTest implements AuthorizationRulesC
     @Override
     public Stream<Arguments> publicEndpoints() {
         return Stream.of(
-                Arguments.of(HttpMethod.POST, "/login"),
                 Arguments.of(HttpMethod.GET, "/exist/1"),
                 Arguments.of(HttpMethod.GET, "/v3/api-docs")
         );
@@ -112,6 +110,8 @@ class AuthorizationRulesTest extends PostgresTest implements AuthorizationRulesC
     public Stream<Arguments> deniedEndpoints() {
         return Stream.of(
                 Arguments.of(HttpMethod.GET, "/favicon.ico"),
+                Arguments.of(HttpMethod.POST, "/login"),
+                Arguments.of(HttpMethod.POST, "/logout"),
                 Arguments.of(HttpMethod.DELETE, "/1"),
                 Arguments.of(HttpMethod.GET, "/not/mapped")
         );

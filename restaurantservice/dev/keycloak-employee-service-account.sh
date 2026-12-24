@@ -14,7 +14,8 @@ if [ -z "$scope" ]; then
   echo "the realm has no client scope kc-admin-api" >&2
   exit 1
 fi
-kcadm update "clients/$client" -r restaurant -s serviceAccountsEnabled=true
+kcadm update "clients/$client" -r restaurant -s serviceAccountsEnabled=true \
+  -s directAccessGrantsEnabled=false -s standardFlowEnabled=false
 kcadm update "clients/$client/default-client-scopes/$scope" -r restaurant -n
 kcadm add-roles -r restaurant --uusername service-account-employee-service --cclientid realm-management \
   --rolename manage-users --rolename view-clients

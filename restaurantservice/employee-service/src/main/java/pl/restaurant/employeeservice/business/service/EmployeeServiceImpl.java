@@ -18,7 +18,6 @@ import pl.restaurant.employeeservice.api.response.*;
 import pl.restaurant.employeeservice.business.exception.*;
 import pl.restaurant.employeeservice.business.utility.CredentialsGenerator;
 import pl.restaurant.employeeservice.business.service.client.keycloak.AccountDetails;
-import pl.restaurant.employeeservice.business.service.client.keycloak.AccountSummary;
 import pl.restaurant.employeeservice.business.service.client.keycloak.KeycloakAccountClient;
 import pl.restaurant.employeeservice.business.utility.ValidationUtility;
 import pl.restaurant.employeeservice.data.entity.AddressEntity;
@@ -48,7 +47,6 @@ public class EmployeeServiceImpl implements EmployeeService {
     private RestaurantServiceClient restaurantServiceClient;
     private AddressRepo addressRepo;
     private WorkstationRepo workstationRepo;
-    private LoginService loginService;
     private KeycloakAccountClient keycloakAccountClient;
     private BusinessTime businessTime;
     private PagingPolicy pagingPolicy;
@@ -77,31 +75,6 @@ public class EmployeeServiceImpl implements EmployeeService {
                 .getRestaurantShortInfo(employee.getRestaurantId());
 
         return EmployeeMapper.mapDataToInfo(employee, restaurantInfo, schedules);
-    }
-
-    @Override
-    public LoginResponse logIn(Credentials credentials) {
-        KeycloakResponse response = loginService.login(credentials);
-        AccountSummary account = keycloakAccountClient.account(credentials.getUsername());
-        Long employeeId = CredentialsGenerator.employeeId(credentials.getUsername());
-        Long restaurantId = null;
-        Optional<Long> restaurantIdOpt = employeeRepo.getEmployeeRestaurantId(employeeId);
-        if (restaurantIdOpt.isPresent())
-            restaurantId = restaurantIdOpt.get();
-
-        return LoginResponse.builder()
-                .accessToken(response.getAccess_token())
-                .refreshToken(response.getRefresh_token())
-                .employeeId(employeeId)
-                .fullName(account.firstName() + " " + account.lastName())
-                .role(account.role())
-                .restaurantId(restaurantId)
-                .build();
-    }
-
-    @Override
-    public void logOut(LogoutRequest logoutRequest) {
-        loginService.logout(logoutRequest);
     }
 
     @Override

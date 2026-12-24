@@ -62,14 +62,6 @@ public class KeycloakSdkAccountClient implements KeycloakAccountClient {
         realm().users().get(found.get(0).getId()).remove();
     }
 
-    @Override
-    public AccountSummary account(String username) {
-        UserResource user = user(username);
-        UserRepresentation representation = user.toRepresentation();
-        String role = user.roles().clientLevel(client(policy.clientId()).getId()).listAll().get(0).getName();
-        return new AccountSummary(representation.getFirstName(), representation.getLastName(), role);
-    }
-
     private RealmResource realm() {
         return keycloak.realm(policy.realm());
     }

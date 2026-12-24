@@ -23,14 +23,6 @@ public class EmployeeIncorrectDataAdvice {
         errors.put("startShift", ex.getMessage());
         return errors;
     }
-    @ResponseBody
-    @ExceptionHandler(InvalidLoginCredentialsException.class)
-    @ResponseStatus(HttpStatus.UNAUTHORIZED)
-    public Map<String, String> invalidCredentialsHandler(InvalidLoginCredentialsException ex) {
-        Map<String, String> errors = new HashMap<>();
-        errors.put("password", ex.getMessage());
-        return errors;
-    }
 
     @ResponseBody
     @ExceptionHandler(WorkstationNotFoundException.class)

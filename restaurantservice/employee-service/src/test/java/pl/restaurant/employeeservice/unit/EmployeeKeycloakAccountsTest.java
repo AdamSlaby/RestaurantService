@@ -7,13 +7,9 @@ import pl.restaurant.dictionary.Language;
 import pl.restaurant.employeeservice.api.request.Address;
 import pl.restaurant.employeeservice.api.request.Credentials;
 import pl.restaurant.employeeservice.api.request.Employee;
-import pl.restaurant.employeeservice.api.response.KeycloakResponse;
-import pl.restaurant.employeeservice.api.response.LoginResponse;
 import pl.restaurant.employeeservice.business.service.EmployeeServiceImpl;
-import pl.restaurant.employeeservice.business.service.LoginService;
 import pl.restaurant.employeeservice.business.service.RestaurantServiceClient;
 import pl.restaurant.employeeservice.business.service.client.keycloak.AccountDetails;
-import pl.restaurant.employeeservice.business.service.client.keycloak.AccountSummary;
 import pl.restaurant.employeeservice.business.service.client.keycloak.KeycloakAccountClient;
 import pl.restaurant.employeeservice.data.entity.AddressEntity;
 import pl.restaurant.employeeservice.data.entity.EmployeeEntity;
@@ -40,10 +36,9 @@ class EmployeeKeycloakAccountsTest {
     private final AddressRepo addressRepo = mock(AddressRepo.class);
     private final WorkstationRepo workstationRepo = mock(WorkstationRepo.class);
     private final RestaurantServiceClient restaurantServiceClient = mock(RestaurantServiceClient.class);
-    private final LoginService loginService = mock(LoginService.class);
     private final KeycloakAccountClient accounts = mock(KeycloakAccountClient.class);
     private final EmployeeServiceImpl service = new EmployeeServiceImpl(employeeRepo, mock(ScheduleRepo.class),
-            restaurantServiceClient, addressRepo, workstationRepo, loginService, accounts, mock(BusinessTime.class), () -> 10,
+            restaurantServiceClient, addressRepo, workstationRepo, accounts, mock(BusinessTime.class), () -> 10,
             () -> Language.PL);
 
     @ParameterizedTest
@@ -97,21 +92,6 @@ class EmployeeKeycloakAccountsTest {
         service.dismissEmployee(7L);
 
         verify(accounts).deleteAccount("marek-7");
-    }
-
-    @Test
-    void theLoginAnswerTakesTheNameAndRoleFromTheAccount() {
-        Credentials credentials = new Credentials("marek-7", "secret");
-        when(loginService.login(credentials)).thenReturn(new KeycloakResponse("access", "refresh", "300", "1800", "Bearer"));
-        when(accounts.account("marek-7")).thenReturn(new AccountSummary("Marek", "Kowalski", "waiter"));
-        when(employeeRepo.getEmployeeRestaurantId(7L)).thenReturn(Optional.of(1L));
-
-        LoginResponse response = service.logIn(credentials);
-
-        assertThat(response.getFullName()).isEqualTo("Marek Kowalski");
-        assertThat(response.getRole()).isEqualTo("waiter");
-        assertThat(response.getAccessToken()).isEqualTo("access");
-        assertThat(response.getRefreshToken()).isEqualTo("refresh");
     }
 
     private WorkstationEntity givenWorkstation(int id, String code) {

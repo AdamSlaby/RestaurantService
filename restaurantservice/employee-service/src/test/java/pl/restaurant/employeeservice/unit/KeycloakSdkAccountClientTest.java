@@ -13,7 +13,6 @@ import org.keycloak.representations.idm.CredentialRepresentation;
 import org.keycloak.representations.idm.RoleRepresentation;
 import org.keycloak.representations.idm.UserRepresentation;
 import pl.restaurant.employeeservice.business.service.client.keycloak.AccountDetails;
-import pl.restaurant.employeeservice.business.service.client.keycloak.AccountSummary;
 import pl.restaurant.employeeservice.business.service.client.keycloak.KeycloakAccountNotFoundException;
 import pl.restaurant.employeeservice.business.service.client.keycloak.KeycloakAdminPolicy;
 import pl.restaurant.employeeservice.business.service.client.keycloak.KeycloakSdkAccountClient;
@@ -84,18 +83,6 @@ class KeycloakSdkAccountClientTest {
         assertThat(updated.getValue().getUsername()).isEqualTo("piotr-7");
         assertThat(updated.getValue().getFirstName()).isEqualTo("Piotr");
         verify(user).remove();
-    }
-
-    @Test
-    void readsTheNameAndTheRoleInTheOwnServicesClient() {
-        UserRepresentation representation = new UserRepresentation();
-        representation.setFirstName("Marek");
-        representation.setLastName("Kowalski");
-        when(user.toRepresentation()).thenReturn(representation);
-        RoleScopeResource ownRoles = givenClient("employee-service", "employee-uuid");
-        when(ownRoles.listAll()).thenReturn(List.of(role("employee-uuid", "manager")));
-
-        assertThat(client.account("marek-7")).isEqualTo(new AccountSummary("Marek", "Kowalski", "manager"));
     }
 
     @Test
