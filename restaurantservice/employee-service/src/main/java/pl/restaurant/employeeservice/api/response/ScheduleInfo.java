@@ -12,13 +12,13 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ScheduleInfo {
-    @NotNull(message = "Identyfikator harmonogrmu nie może być pusty")
-    @Min(value = 1, message = "Identyfikator harmonogramu nie może być liczbą ujemną")
+    @NotNull(message = "errors.schedule.required")
+    @Min(value = 1, message = "errors.schedule.invalid")
     private Long id;
 
-    @NotNull(message = "Data i godzina rozpoczęcia pracy nie może być pusta")
+    @NotNull(message = "errors.schedule.startRequired")
     private LocalDateTime startShift;
 
-    @NotNull(message = "Data i godzina zakończenia pracy nie może być pusta")
+    @NotNull(message = "errors.schedule.endRequired")
     private LocalDateTime endShift;
 }

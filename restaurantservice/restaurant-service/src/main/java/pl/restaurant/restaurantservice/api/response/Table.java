@@ -13,6 +13,6 @@ import jakarta.validation.constraints.NotNull;
 public class Table {
     private Long id;
 
-    @NotNull(message = "Liczba miejsc przy stole jest wymagana")
+    @NotNull(message = "errors.table.seatsRequired")
     private int seatsNr;
 }

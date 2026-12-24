@@ -12,9 +12,9 @@ import jakarta.validation.constraints.NotBlank;
 @AllArgsConstructor
 @NoArgsConstructor
 public class Credentials {
-    @NotBlank(message = "Nazwa użytkownika nie może być pusta")
+    @NotBlank(message = "errors.login.usernameRequired")
     private String username;
 
-    @NotBlank(message = "Hasło użytkownika nie może być puste")
+    @NotBlank(message = "errors.login.passwordRequired")
     private String password;
 }

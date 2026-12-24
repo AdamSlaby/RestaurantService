@@ -12,6 +12,6 @@ import jakarta.validation.constraints.NotEmpty;
 @AllArgsConstructor
 @NoArgsConstructor
 public class LogoutRequest {
-    @NotEmpty(message = "Refresh token cannot be empty")
+    @NotEmpty(message = "errors.login.refreshTokenRequired")
     private String refreshToken;
 }

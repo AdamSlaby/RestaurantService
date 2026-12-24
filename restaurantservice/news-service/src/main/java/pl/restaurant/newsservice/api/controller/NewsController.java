@@ -27,7 +27,7 @@ public class NewsController {
     }
 
     @GetMapping("/list/info")
-    public List<NewsInfo> getNews(@Valid @RequestParam("pageNr") @Min(value = 0, message = "Page number cannot be negative number")
+    public List<NewsInfo> getNews(@Valid @RequestParam("pageNr") @Min(value = 0, message = "errors.sort.pageNegative")
                                       Integer pageNr) {
         return newsService.getNews(pageNr);
     }

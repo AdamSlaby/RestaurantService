@@ -15,16 +15,16 @@ import jakarta.validation.constraints.Size;
 @AllArgsConstructor
 @NoArgsConstructor
 public class NewsRequest {
-    @NotNull(message = "Identyfikator pracownika nie może być pusty")
+    @NotNull(message = "errors.employee.required")
     private Long employeeId;
 
     private MultipartFile image;
 
-    @NotBlank(message = "Tytuł wiadomości nie może być psuty")
-    @Size(max = 200, message = "Tytuł jest zbyt długi")
+    @NotBlank(message = "errors.news.titleRequired")
+    @Size(max = 200, message = "errors.news.titleTooLong")
     private String title;
 
-    @NotBlank(message = "Zawartość wiadomości nie może być pusta")
-    @Size(max = 2500, message = "Zawartość wiadomości jest zbyt długa")
+    @NotBlank(message = "errors.news.contentRequired")
+    @Size(max = 2500, message = "errors.news.contentTooLong")
     private String content;
 }

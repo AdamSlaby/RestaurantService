@@ -12,10 +12,10 @@ import jakarta.validation.constraints.Pattern;
 @AllArgsConstructor
 @NoArgsConstructor
 public class SortEvent {
-    @NotBlank(message = "Nazwa sortowanej kolumny nie może być pusta")
-    @Pattern(regexp = "^[a-zA-Z]*$", message = "Nazwa sortowanej kolumny jest nieprawidłowa")
+    @NotBlank(message = "errors.sort.columnRequired")
+    @Pattern(regexp = "^[a-zA-Z]*$", message = "errors.sort.columnInvalid")
     private String column;
 
-    @NotNull(message = "Kierunek sortowania nie może być pusty")
+    @NotNull(message = "errors.sort.directionRequired")
     private SortDirection direction;
 }

@@ -18,46 +18,46 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @NoArgsConstructor
 public class Employee {
-    @NotNull(message = "Identyfikator restauracji nie może być pusty")
-    @Min(value = 0, message = "Identyfikator restauracji nie może być liczbą ujemną")
+    @NotNull(message = "errors.restaurant.required")
+    @Min(value = 0, message = "errors.restaurant.invalid")
     private Long restaurantId;
 
-    @NotBlank(message = "Imię pracownika jest wymagane")
-    @Pattern(regexp = "^[a-zA-ZĄąĆćĘęŁłŃńÓóŚśŹźŻż]{3,32}$", message = "Podane imię jest nieprawidłowe")
+    @NotBlank(message = "errors.name.required")
+    @Pattern(regexp = "^[a-zA-ZĄąĆćĘęŁłŃńÓóŚśŹźŻż]{3,32}$", message = "errors.name.invalid")
     private String name;
 
-    @NotBlank(message = "Nazwisko pracownika jest wymagane")
+    @NotBlank(message = "errors.surname.required")
     @Pattern(regexp = "^[a-zA-ZĄąĆćĘęŁłŃńÓóŚśŹźŻż]{3,32}(-[a-zA-ZĄąĆćĘęŁłŃńÓóŚśŹźŻż]{3,32})?$",
-            message = "Podane nazwisko jest nieprawidłowe")
+            message = "errors.surname.invalid")
     private String surname;
 
-    @NotNull(message = "Identyfikator stanowiska pracy nie może być pusty")
-    @Min(value = 0, message = "Identyfikator stanowsika pracy nie może być liczbą ujemną")
+    @NotNull(message = "errors.workstation.required")
+    @Min(value = 0, message = "errors.workstation.invalid")
     private Integer workstationId;
 
     @Sensitive
-    @NotBlank(message = "Numer telefonu pracownika jest wymagany")
+    @NotBlank(message = "errors.phone.required")
     @Pattern(regexp = "^(?<!\\w)(\\(?(\\+|00)?48\\)?)?[ -]?\\d{3}[ -]?\\d{3}[ -]?\\d{3}(?!\\w)$",
-            message = "Podany numer telefonu jest nieprawidłowy")
+            message = "errors.phone.invalid")
     private String phoneNr;
 
-    @NotBlank(message = "Pesel pracownika jest wymagany")
-    @Pattern(regexp = "^\\d{11}$", message = "Podany pesel jest nieprawidłowy")
+    @NotBlank(message = "errors.employee.peselRequired")
+    @Pattern(regexp = "^\\d{11}$", message = "errors.employee.peselInvalid")
     private String pesel;
 
-    @NotBlank(message = "Numer konta bankowego pracownika jest wymagany")
+    @NotBlank(message = "errors.employee.accountNrRequired")
     @Pattern(regexp = "^\\d{2}[ ]\\d{4}[ ]\\d{4}[ ]\\d{4}[ ]\\d{4}[ ]\\d{4}[ ]\\d{4}|\\d{26}$",
-            message = "Podany numer konta bankowego jest nieprawidłowy")
+            message = "errors.employee.accountNrInvalid")
     private String accountNr;
 
-    @NotNull(message = "Pensja pracownika jest wymagana")
-    @Digits(integer = 5, fraction = 2, message = "Podana pensja jest nieprawidłowa")
+    @NotNull(message = "errors.employee.salaryRequired")
+    @Digits(integer = 5, fraction = 2, message = "errors.employee.salaryInvalid")
     private BigDecimal salary;
 
-    @NotNull(message = "Status pracownika jest wymagany")
+    @NotNull(message = "errors.employee.statusRequired")
     private Boolean active;
 
-    @NotNull(message = "Data zatrudnienia pracownika jest wymagana")
+    @NotNull(message = "errors.employee.hiredRequired")
     private LocalDate employmentDate;
 
     private LocalDate dismissalDate;

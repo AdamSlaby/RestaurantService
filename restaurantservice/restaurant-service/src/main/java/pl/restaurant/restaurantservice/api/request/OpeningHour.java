@@ -15,14 +15,14 @@ import java.time.LocalDateTime;
 public class OpeningHour {
     private Long hourId;
 
-    @NotNull(message = "Numer dnia tygodnia jest wymagany")
+    @NotNull(message = "errors.openingHours.dayRequired")
     private Integer weekDayNr;
 
-    @NotNull(message = "Godzina otwrcia jest wymagana")
+    @NotNull(message = "errors.openingHours.fromRequired")
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
     private LocalDateTime fromHour;
 
-    @NotNull(message = "Godzina zamknięcia jest wymagana")
+    @NotNull(message = "errors.openingHours.toRequired")
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
     private LocalDateTime toHour;
 }

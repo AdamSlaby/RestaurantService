@@ -14,28 +14,28 @@ import jakarta.validation.constraints.Size;
 @NoArgsConstructor
 public class Address {
     @Sensitive
-    @NotBlank(message = "Nazwa miasta jest wymagana")
-    @Pattern(regexp = "^[a-zA-ZĄąĆćĘęŁłŃńÓóŚśŹźŻż]{3,57}$", message = "Nazwa miasta jest nieprawidłowa")
+    @NotBlank(message = "errors.address.cityRequired")
+    @Pattern(regexp = "^[a-zA-ZĄąĆćĘęŁłŃńÓóŚśŹźŻż]{3,57}$", message = "errors.address.cityInvalid")
     private String city;
 
     @Sensitive
-    @NotBlank(message = "Nazwa ulicy jest wymagana")
-    @Pattern(regexp = "^[1-9a-zA-ZĄąĆćĘęŁłŃńÓóŚśŹźŻż -.]{3,57}$", message = "Nazwa ulicy jest nieprawidłowa")
+    @NotBlank(message = "errors.address.streetRequired")
+    @Pattern(regexp = "^[1-9a-zA-ZĄąĆćĘęŁłŃńÓóŚśŹźŻż -.]{3,57}$", message = "errors.address.streetInvalid")
     private String street;
 
     @Sensitive
-    @NotBlank(message = "Numer domu jest wymagany")
-    @Pattern(regexp = "^([1-9]\\d*(?:[ -]?(?:[a-zA-Z]+|[0-9]\\d*))?)$", message = "Numer domu jest nieprawidłowy")
-    @Size(max = 5, message = "Numer domu jest zbyt długi")
+    @NotBlank(message = "errors.address.houseNrRequired")
+    @Pattern(regexp = "^([1-9]\\d*(?:[ -]?(?:[a-zA-Z]+|[0-9]\\d*))?)$", message = "errors.address.houseNrInvalid")
+    @Size(max = 5, message = "errors.address.houseNrTooLong")
     private String houseNr;
 
     @Sensitive
-    @NotBlank(message = "Numer mieszkania jest wymagany")
-    @Pattern(regexp = "^[1-9]\\d{0,3}$", message = "Numer mieszkania jest nieprawidłowy")
+    @NotBlank(message = "errors.address.flatNrRequired")
+    @Pattern(regexp = "^[1-9]\\d{0,3}$", message = "errors.address.flatNrInvalid")
     private String flatNr;
 
     @Sensitive
-    @NotBlank(message = "Kod pocztowy jest wymagany")
-    @Pattern(regexp = "^\\d{2}-\\d{3}$", message = "Kod pocztowy jest nieprawidłowy")
+    @NotBlank(message = "errors.address.postcodeRequired")
+    @Pattern(regexp = "^\\d{2}-\\d{3}$", message = "errors.address.postcodeInvalid")
     private String postcode;
 }

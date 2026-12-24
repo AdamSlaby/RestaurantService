@@ -16,25 +16,25 @@ import jakarta.validation.constraints.Size;
 @AllArgsConstructor
 @NoArgsConstructor
 public class MailInfo {
-    @NotBlank(message = "Podane imię nie może być puste")
-    @Pattern(regexp = "^[a-zA-ZĄąĆćĘęŁłŃńÓóŚśŹźŻż]{3,32}$", message = "Podane imię jest nieprawidłowe")
+    @NotBlank(message = "errors.name.required")
+    @Pattern(regexp = "^[a-zA-ZĄąĆćĘęŁłŃńÓóŚśŹźŻż]{3,32}$", message = "errors.name.invalid")
     private String name;
 
     @Sensitive
-    @NotBlank(message = "Email jest wymagany")
-    @Email(message = "Podany email jest nieprawidłowy")
-    @Size(max = 30, message = "Podany email jest za długi")
+    @NotBlank(message = "errors.email.required")
+    @Email(message = "errors.email.invalid")
+    @Size(max = 30, message = "errors.email.tooLong")
     private String email;
 
     @Sensitive
-    @NotBlank(message = "Numer telefonu jest wymagany")
+    @NotBlank(message = "errors.phone.required")
     @Pattern(regexp = "^(?<!\\w)(\\(?(\\+|00)?48\\)?)?[ -]?\\d{3}[ -]?\\d{3}[ -]?\\d{3}(?!\\w)$",
-            message = "Numer telefonu jest nieprawidłowy")
+            message = "errors.phone.invalid")
     private String phoneNumber;
 
-    @NotBlank(message = "Temat maila nie może być pusty")
+    @NotBlank(message = "errors.mail.subjectRequired")
     private String subject;
 
-    @NotBlank(message = "Treść maila nie może być pusta")
+    @NotBlank(message = "errors.mail.contentRequired")
     private String content;
 }
