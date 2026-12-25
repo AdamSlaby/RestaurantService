@@ -1,4 +1,7 @@
 spring:
+  threads:
+    virtual:
+      enabled: true
   application:
     name: NEWS-SERVICE
   profiles:
@@ -29,12 +32,6 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8080/realms/restaurant}
-
-server:
-  tomcat:
-    threads:
-      max: 50
-    max-connections: 20
 
 eureka:
   client:

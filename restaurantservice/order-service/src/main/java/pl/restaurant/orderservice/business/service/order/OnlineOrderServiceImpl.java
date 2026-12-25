@@ -304,7 +304,7 @@ public class OnlineOrderServiceImpl implements OnlineOrderService {
                 .collect(Collectors.toMap(MealAmount::getMealId, v -> v));
     }
 
-    @Scheduled(fixedRateString = "${app.payment.terms.unpaid-check-interval}")
+    @Scheduled(fixedDelayString = "${app.payment.terms.unpaid-check-interval}")
     public void checkIfOrderWasPaid() {
         Instant from = businessTime.now().minus(paymentTerms.unpaidCheckWindow());
         Instant to = businessTime.startOf(businessTime.today().plusDays(1));

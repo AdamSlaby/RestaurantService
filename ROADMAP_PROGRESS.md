@@ -52,6 +52,7 @@ Before every commit: `./mvnw -B clean verify` for a backend change, all parts of
 | 2026-12-25 | test: create test data with instancio instead of easy-random | 17 test files; 1286 tests as before |
 | 2026-12-25 | build(employee): move to passay 2 | The existing password test covers the rules |
 | 2026-12-25 | build: fail on unused imports | Decided: only unused imports, no formatter; one would rewrite nearly every file and hide the history. Tried with an import added by hand: the build fails and names it |
+| 2026-12-25 | perf: serve requests on virtual threads | Not measured under load. The gateway is reactive and keeps its event loop |
 
 ## Needs the owner
 
