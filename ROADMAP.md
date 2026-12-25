@@ -26,7 +26,6 @@ The first set is done on the branch `roadmap/joint-changes`; what each change ne
 
 From the backend migration's plan (section 9) and progress file, checked against `migration/spring-boot-4` on 2026-12-23 after F3 (`f0a4a82`). Done there and left out: PayPal's v1 SDK (now the Orders API v2), the hard-coded Feign URLs, inline `ObjectMapper` and `RestTemplate` (no `RestTemplate` or `TestRestTemplate` is left), the security configuration copied into six services (one shared module), uploads checked by extension (checked by content), and the Dockerfiles (layered images for `linux/arm64`, see section 4).
 
-- Code: the mail service builds its HTML by string concatenation and inserts the customer's name unescaped (a template engine, or at least escaping); Lombok classes where records fit.
 - Runtime: virtual threads instead of the capped Tomcat pool; Actuator, metrics (none of the services has Actuator today).
 - Architecture: whether Eureka and nine separately deployed services still earn their cost for an application of this size (and on one small server, see section 4).
 - Employees and Keycloak: changing an employee's position does not change their Keycloak role, and one moved between a position with an account and one without neither gets nor loses the account; dismissing and hiring again is the way around it today.
@@ -74,6 +73,8 @@ Click through every area: restaurant selection, menu, order with basket and orde
 - **Statistics** (joint changes): a month of last year; a manager's and a waiter's dashboard and a manager's charts for their own restaurant (the order service asks the employee service for it), an admin's for one and for all restaurants.
 - **News list** (joint changes): with exactly five news, no "Wczytaj więcej" under them.
 - **Basket** (joint changes): the fee and the minimum are the chosen restaurant's own (change them on its page and reopen the order page); check that each stored restaurant has a sensible minimum, since the backend enforces it now.
+- **Names** (sections 2 to 4): an order, a reservation and an employee named Jo O'Brien, Anna Maria and one with the typographic apostrophe (’) a phone inserts; Keycloak accepts the employee's name and the login with a hyphen in place of the space or apostrophe.
+- **Confirmation mails** (sections 2 to 4): the mail of a reservation and of an order look as before, with the logo.
 - **Letters of any language** (joint changes): an order and a reservation for a name and a street with letters outside Polish and a 0 ("10 Lutego"); an employee with a Cyrillic first name gets the login `employee-<id>` and can log in.
 - **Reservations** (joint changes): the hours offered follow the restaurant's opening hours of that weekday (a day open past midnight too) and today's past hours are gone; a booked table disappears from the hours it overlaps; the worker page lists all restaurants' reservations with their restaurant when an admin chooses "Wszystkie".
 - **Large groups** (sections 2 to 4): the hours offered for a group of nine or more come at once, and the booking takes the fewest tables that seat them.
