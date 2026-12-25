@@ -23,30 +23,24 @@ The first set is done on the branch `roadmap/joint-changes`; what each change ne
 
 From the backend migration's plan (section 9) and progress file, checked against `migration/spring-boot-4` on 2026-12-23 after F3 (`f0a4a82`). Done there and left out: PayPal's v1 SDK (now the Orders API v2), the hard-coded Feign URLs, inline `ObjectMapper` and `RestTemplate` (no `RestTemplate` or `TestRestTemplate` is left), the security configuration copied into six services (one shared module), uploads checked by extension (checked by content), and the Dockerfiles (layered images for `linux/arm64`, see section 4).
 
-- Runtime: virtual threads instead of the capped Tomcat pool; Actuator, metrics (none of the services has Actuator today).
+- Metrics: every service has them on its management port, but nothing collects them; a Prometheus and Grafana need memory the server may not have.
 - Architecture: whether Eureka and nine separately deployed services still earn their cost for an application of this size (and on one small server, see section 4).
 - Employees and Keycloak: changing an employee's position does not change their Keycloak role, and one moved between a position with an account and one without neither gets nor loses the account; dismissing and hiring again is the way around it today.
 - Employees and Keycloak: the realm user `admin` (it holds `realm-admin`) is no longer used by any service; delete it or keep it as a person's admin login (owner).
-- Tokens are checked for their issuer, not their audience; the roles per client limit what a token from another client can do.
-- File storage: a failed delete after the commit leaves the file behind (logged, not retried); a table for file metadata waits for the first files that need ownership or several references (invoice files, employee documents); object storage would be a second implementation of `FileStorage`.
-- Rate limit and login sessions: kept in memory per gateway; a restart ends the sessions, and with more than one gateway each has its own (Spring Session with Redis then). The session refresh expects Keycloak's default of reusable refresh tokens ("Revoke Refresh Token" off): parallel requests may renew with the same one.
+- Tokens are checked for their issuer, not their audience: decided to leave it, since every service reads only its own client's roles, so a token without them opens nothing.
+- File storage (waits for a need): a failed delete after the commit leaves the file behind (logged, not retried); a table for file metadata waits for the first files that need ownership or several references (invoice files, employee documents); object storage would be a second implementation of `FileStorage`.
+- Rate limit and login sessions (waits for a second gateway): kept in memory per gateway; a restart ends the sessions, and with more than one gateway each has its own (Spring Session with Redis then). The session refresh expects Keycloak's default of reusable refresh tokens ("Revoke Refresh Token" off): parallel requests may renew with the same one.
 - Dependencies: two third-party warnings to watch on upgrades: Hibernate Validator's `HV000271` for Spring Cloud Gateway's own `GatewayProperties.routes`, and the JDK's `sun.misc.Unsafe` warning caused by Lombok during compilation.
 
 ## 4. Deployment
 
-- The frontend image serves the app and proxies `/api` to the gateway: set `API_GATEWAY` (inside the container; its `localhost` default works only with host networking) and `IMAGE_ORIGIN` (where the browser loads images from, for the Content-Security-Policy).
-- The backend's `PUBLIC_URL` for images must be an address the browser reaches, for example the frontend's `/api` prefix (then `IMAGE_ORIGIN` is the app's own origin).
-- HTTPS: the app calls `/api` on its own origin, so it is the server's TLS. The session cookie is `Secure`: without HTTPS a browser keeps it only on `localhost`.
-- Target from the backend plan: an Oracle Cloud Always Free Arm VM (2 OCPUs, 12 GB): nine Spring Boot JVMs, Keycloak and PostgreSQL share it; every image must exist for `linux/arm64`; uploaded images need a mounted volume and a backup.
-- Backend images (F3): every service has a layered image on `eclipse-temurin:25-jre` for `linux/amd64` and `linux/arm64`, running as uid 1000 in UTC with the heap at 75 % of the container's memory (`JAVA_TOOL_OPTIONS`); still to do: a memory limit per container (nine JVMs and Keycloak in 12 GB), a compose file for the images, and volumes for news's and menu's `IMAGES_PATH` writable by uid 1000.
-- Profiles: the services' `application.yaml` makes `dev` the active profile, and the settings of a running system (data source, ports, Keycloak, payments, the image folder) live only in `application-dev.yaml`; a server needs a profile of its own with those settings, so the logs are ECS JSON and response payloads and SQL statements stay out of them (all three are switched on only in `dev`).
-- Keycloak, once on the real realm: run `dev/keycloak-order-service-account.sh`, `dev/keycloak-employee-service-account.sh` and `dev/keycloak-gateway-client.sh` (with the server's `FRONTEND_ORIGIN`) with a Keycloak admin, then copy the three clients' secrets into `ORDER_KEYCLOAK_CLIENT_SECRET`, `EMPLOYEE_KEYCLOAK_CLIENT_SECRET` and `GATEWAY_KEYCLOAK_CLIENT_SECRET` (README, one-time steps); the old variables `EMPLOYEE_KEYCLOAK_USERNAME`, `EMPLOYEE_KEYCLOAK_PASSWORD`, `ORDER_KEYCLOAK_USERNAME` and `ORDER_KEYCLOAK_PASSWORD` can go from `.env`. Check whether brute-force detection is on in the realm.
-- Settings for the server's addresses: `FRONTEND_ORIGIN` (the gateway's CORS, and where a login comes back to), `EUREKA_HOSTNAME`, `PUBLIC_URL` (images), `ORDER_SERVICE_PUBLIC_URL` (PayU's notification and PayPal's return addresses; PayU must reach it from the internet), `FRONTEND_URL`, `MAIL_FROM` and `MAIL_RESTAURANT_ADDRESS`.
-- Behind a reverse proxy: put its address into `GATEWAY_TRUSTED_PROXIES`, then check again that PayU receives the buyer's address (`customerIp`) and that the rate limit counts clients, not the proxy.
-- Eureka stays without authentication; it must not be reachable from outside (decided, G3).
+The setup is in `restaurantservice/compose.server.yaml` and `restaurantservice/deploy/`, described under "Server" in the backend's README. It ran on a development machine with throwaway secrets: the whole stack over HTTPS, login, calls between services, mails, backup. What needs the owner:
+
+- A server: the plan is an Oracle Cloud Always Free Arm VM (2 OCPUs, 12 GB). The limits add up to about 8 GB, the stack used 4 GB at rest. The images were run only on `linux/amd64`.
+- Two DNS names and their TLS certificates (Caddy asks Let's Encrypt for them, which needs ports 80 and 443 open).
+- The secrets in the server's `.env`, the Keycloak steps, real payment accounts, and a nightly `deploy/backup.sh` whose folder is fetched to another machine.
+- With real payments: check that PayU receives the buyer's address (`customerIp`), not the proxy's.
 - Mail: messages that keep failing land in the queues `failed.reservation` and `failed.order`; someone has to look at them.
-- Keycloak's login page: the theme folder `dev/keycloak-themes` must reach the server's Keycloak (mounted at `/opt/keycloak/themes`), and Keycloak must run with `start` and its public address, not `start-dev`.
-- Backups: `dev/backup-sample-data.sh` writes the six schemas, Keycloak's database and the image folders; the server needs the same regularly, kept away from the server.
 
 ## 5. Later
 
@@ -70,6 +64,7 @@ Click through every area: restaurant selection, menu, order with basket and orde
 - **News list** (joint changes): with exactly five news, no "Wczytaj więcej" under them.
 - **Basket** (joint changes): the fee and the minimum are the chosen restaurant's own (change them on its page and reopen the order page); check that each stored restaurant has a sensible minimum, since the backend enforces it now.
 - **Added meal types** (sections 2 to 4): a type added in the menu editor gets a section on the public menu and a tab on the order page once a dish of it is on the menu, in both languages; a renamed type shows its new name there.
+- **Server setup** (sections 2 to 4): the README's section "Server" from start to finish on the real server; the admin console opens only through the tunnel; a restart of the machine brings everything back; a backup made there restores into an empty volume.
 - **Names** (sections 2 to 4): an order, a reservation and an employee named Jo O'Brien, Anna Maria and one with the typographic apostrophe (’) a phone inserts; Keycloak accepts the employee's name and the login with a hyphen in place of the space or apostrophe.
 - **Confirmation mails** (sections 2 to 4): the mail of a reservation and of an order look as before, with the logo.
 - **Letters of any language** (joint changes): an order and a reservation for a name and a street with letters outside Polish and a 0 ("10 Lutego"); an employee with a Cyrillic first name gets the login `employee-<id>` and can log in.

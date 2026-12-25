@@ -20,5 +20,7 @@ kcadm update "clients/$client" -r restaurant -s publicClient=false -s standardFl
   -s "attributes.\"post.logout.redirect.uris\"=$frontend/login"
 kcadm update realms/restaurant -s loginTheme=restaurant -s loginWithEmailAllowed=false \
   -s internationalizationEnabled=true -s 'supportedLocales=["pl","en"]' -s defaultLocale=pl
+kcadm update realms/restaurant -s bruteForceProtected=true -s permanentLockout=false -s failureFactor=10 \
+  -s waitIncrementSeconds=60 -s maxFailureWaitSeconds=900 -s maxDeltaTimeSeconds=43200
 kcadm update authentication/required-actions/VERIFY_PROFILE -r restaurant -s enabled=false
 echo "employees sign in through the gateway's client for $frontend; copy its secret from Clients -> gateway -> Credentials into GATEWAY_KEYCLOAK_CLIENT_SECRET"

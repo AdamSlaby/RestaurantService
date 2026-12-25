@@ -137,7 +137,9 @@ The services run in UTC and decide "today" in the business zone (`app.time.zone`
 
 ## Profiles and logs
 
-Every service's `application.yaml` makes `dev` the active profile, and the settings of a running system (data source, ports, Keycloak, payments, the image folder) are in `application-dev.yaml`; there is no profile for a server yet. In `dev` the logs are readable lines, include the response bodies and log SQL statements; in any other profile they are ECS JSON and leave the response bodies out.
+The settings of a running system (data source, ports, Keycloak, payments, the image folder) are in each service's `application-server.yaml`. A server starts the services with the profile `server`; the logs are ECS JSON and leave the response bodies out. `application.yaml` makes `dev` the active profile, which takes in `server` and adds what helps while developing: readable log lines with the response bodies and the SQL statements.
+
+`GET /actuator/health` says whether a service is up, without details and without a login. Other Actuator endpoints are not exposed on the service's own port.
 
 Each request, outgoing call and RabbitMQ message gets one log line with its status and duration, its payload masked: wherever they appear, usernames, passwords, secrets and tokens, PESEL numbers, account numbers, salaries, an invoice buyer's NIP and address (the seller's stay visible) and the PayU buyer's IP address; by annotation, the contact data and addresses of customers, guests and employees. Names stay visible. The lines carry a `traceId` shared by the gateway, the calls between services and the RabbitMQ messages, and the Keycloak id of the signed-in user as `userId`.
 
@@ -175,3 +177,34 @@ docker buildx build --platform linux/arm64 -t restaurant/news-service:0.0.1 news
 ```
 
 The unpacking runs on the build machine's own platform, so images for `linux/arm64` (the Oracle Cloud target) build on an x86 machine without emulation. Both platforms in one image (`--platform linux/amd64,linux/arm64`) build and stay local with Docker's containerd image store; to publish them, add `--push` and a registry tag. The heap is limited to 75 % of the container's memory through `JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=75.0`; set a memory limit per container and override the variable where needed. The services that store images (`news-service`, `menu-service`) need a volume for `IMAGES_PATH` that the user `1000` can write.
+
+## Server
+
+`compose.server.yaml` adds to `compose.yaml` what a server needs: the images of the nine services and the frontend, Keycloak in production mode, memory limits (about 8 GB together), health checks, log rotation, and Caddy as the only way in, which gets and renews the TLS certificates by itself. Only ports 80 and 443 are public; PostgreSQL and Keycloak's own port listen on the server's `127.0.0.1`.
+
+Two DNS names must lead to the server, for example `restaurant.example` for the app and `auth.restaurant.example` for Keycloak's login page. The app's name also serves the API under `/api`. The second name passes only the login of the realm `restaurant`; the admin console is not reachable from outside.
+
+First start:
+
+1. Install Docker, open ports 80 and 443, and copy this folder to the server, with `../restaurant-app` next to it when the images are built there.
+2. Write `.env` from `.env.example` and fill in its section "Server" too. `COMPOSE_FILE` there makes every `docker compose` command and every script under `dev/` use both files. Create the folder of `IMAGES_PATH` so that the user `1000` can write to it. For real payments also set `PAYPAL_API_URL`, `PAYU_API_URL`, `PAYU_POS_ID` and `PAYU_CLIENT_ID`.
+3. Bring the images: build the jars (`./mvnw -B clean package -DskipTests`) and then run `docker compose build` on the server, or push the images from the build machine to a registry (see above).
+4. Load the variables (`set -a; . ./.env; set +a`), then `docker compose up -d postgres`, restore a backup or start with an empty realm, and `docker compose up -d keycloak`.
+5. With `KC_ADMIN_USER` and `KC_ADMIN_PASSWORD` set, run the three scripts of the one-time steps above, then `dev/keycloak-server-admin.sh`, and put the three clients' secrets into `.env`.
+6. `docker compose up -d`. The gateway answers `503` for about half a minute, until it knows the services.
+
+Keycloak's admin console opens through an SSH tunnel, at http://localhost:8080 after `ssh -L 8080:localhost:8080 <server>`. After 10 wrong passwords an account waits, a minute at first and up to 15 minutes.
+
+An update: replace the jars or images, then `docker compose up -d --build` (or `pull` and `up -d`). `docker compose ps` shows the health of each container. Each service gives its metrics on port 9090 inside the network, for example:
+
+```
+docker compose exec menu-service bash -c 'exec 3<>/dev/tcp/localhost/9090; printf "GET /actuator/metrics/jvm.memory.used HTTP/1.0\r\n\r\n" >&3; cat <&3'
+```
+
+`deploy/backup.sh <folder> [how many to keep]` writes a dated backup in the format of the sample data, so `dev/restore-sample-data.sh` restores it, and deletes the oldest beyond the number (14 by default). Run it every night, for example with cron:
+
+```
+30 3 * * * /srv/restaurant/restaurantservice/deploy/backup.sh /srv/backups
+```
+
+A backup on the same machine does not survive the machine: fetch the folder from another one, for example with `rsync -a <server>:/srv/backups/ <local folder>/`. It holds personal data, password hashes and the clients' secrets.
