@@ -570,7 +570,7 @@ describe('Menu management page', () => {
 
 		await confirmRemoval(user, backend);
 
-		expect(dialog().queryByText('POsiłek o podanym identyfikatorze nie istnieje')).toBeInTheDocument();
+		expect(dialog().queryByText('Posiłek o podanym identyfikatorze nie istnieje')).toBeInTheDocument();
 	});
 
 	it('shows a general message when the removal fails without a reason', async () => {
@@ -1170,7 +1170,7 @@ describe('Menu management page', () => {
 		await backend.settled();
 
 		expect(
-			panel('Menu zimowe', 'Zupy').queryByText('POsiłek o podanym identyfikatorze nie istnieje'),
+			panel('Menu zimowe', 'Zupy').queryByText('Posiłek o podanym identyfikatorze nie istnieje'),
 		).toBeInTheDocument();
 	});
 

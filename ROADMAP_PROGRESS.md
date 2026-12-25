@@ -43,6 +43,7 @@ Before every commit: `./mvnw -B clean verify` for a backend change, all parts of
 | 2026-12-25 | feat: accept short and joined first names and surnames | Decided: spaces too (van der Berg, Anna Maria) and the typographic apostrophe phones insert; one rule for both names |
 | 2026-12-25 | feat(app): accept short and joined first names and surnames | 66 spec files green. The specs' too short names are one letter now |
 | 2026-12-25 | fix(app): show managers and waiters only their own restaurant |  |
+| 2026-12-25 | fix(app): correct three typos in the Polish messages |  |
 
 ## Needs the owner
 

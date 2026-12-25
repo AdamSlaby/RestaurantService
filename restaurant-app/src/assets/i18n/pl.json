@@ -1327,7 +1327,7 @@
     "dish": {
       "required": "Posiłek jest wymagany",
       "invalid": "Posiłek jest nieprawidłowy",
-      "notFound": "POsiłek o podanym identyfikatorze nie istnieje",
+      "notFound": "Posiłek o podanym identyfikatorze nie istnieje",
       "nameRequired": "Nazwa posiłku nie może być pusta",
       "nameTooLong": "Nazwa posiłku jest za długa",
       "nameTaken": "Posiłek o podanej nazwie już istnieje",
@@ -1394,7 +1394,7 @@
       "required": "Lista godzin otwarcia nie może być pusta",
       "notSevenDays": "Lista godzin otwarcia musi zawierać wszystkie 7 dni",
       "dayRequired": "Numer dnia tygodnia jest wymagany",
-      "fromRequired": "Godzina otwrcia jest wymagana",
+      "fromRequired": "Godzina otwarcia jest wymagana",
       "toRequired": "Godzina zamknięcia jest wymagana"
     },
     "delivery": {
@@ -1415,7 +1415,7 @@
       "titleTooLong": "Tytuł jest zbyt długi",
       "contentRequired": "Zawartość wiadomości nie może być pusta",
       "contentTooLong": "Zawartość wiadomości jest zbyt długa",
-      "notFound": "Wiadomość o podanym iddentyfikatorze nie istnieje"
+      "notFound": "Wiadomość o podanym identyfikatorze nie istnieje"
     },
     "image": {
       "required": "Obraz dla wiadomości jest wymagany",

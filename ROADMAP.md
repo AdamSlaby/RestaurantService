@@ -20,7 +20,6 @@ The first set is done on the branch `roadmap/joint-changes`; what each change ne
 | `@angular/animations` | Deprecated since Angular 20.2; only ngx-charts still needs it (with `@angular/platform-browser-dynamic`), hence one lint exception for `provideAnimations()`. Drop all three when ngx-charts moves off them |
 | Chart axis numbers | ngx-charts formats axis ticks in the browser's locale, not the app's language (the same below 1000) |
 | Visual snapshots | A few Playwright snapshots of the style guide page, optional |
-| Typos in Polish texts | Three messages in `pl.json` (`errors.dish.notFound`, `errors.openingHours.fromRequired`, `errors.news.notFound`), kept because specs assert them; correct both together |
 | Hand-added meal types | The public menu and the order page show the six meal types the database starts with (by id); a type added in the menu editor is shown on neither. Decide whether every type gets a section, then read the sections from `/menu/types` |
 
 ## 3. Backend only

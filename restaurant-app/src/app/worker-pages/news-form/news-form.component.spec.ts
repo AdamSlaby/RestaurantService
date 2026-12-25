@@ -517,7 +517,7 @@ describe('News form', () => {
 
 		await save(user, backend);
 
-		expect(screen.queryByText('Wiadomość o podanym iddentyfikatorze nie istnieje')).toBeInTheDocument();
+		expect(screen.queryByText('Wiadomość o podanym identyfikatorze nie istnieje')).toBeInTheDocument();
 	});
 
 	it("drops the backend's message and the error summary once the rejected field is changed", async () => {

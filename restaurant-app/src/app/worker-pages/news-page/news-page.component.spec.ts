@@ -376,7 +376,7 @@ describe('Worker news page', () => {
 		await confirmRemoval(user, backend);
 
 		expect(
-			within(screen.getByRole('dialog')).queryByText('Wiadomość o podanym iddentyfikatorze nie istnieje'),
+			within(screen.getByRole('dialog')).queryByText('Wiadomość o podanym identyfikatorze nie istnieje'),
 		).toBeInTheDocument();
 	});
 

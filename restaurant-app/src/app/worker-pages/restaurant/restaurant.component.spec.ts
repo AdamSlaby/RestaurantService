@@ -440,7 +440,7 @@ describe('Restaurant page', () => {
 
 		await save(user, backend);
 
-		expect(screen.queryByText('Godzina otwrcia jest wymagana')).toBeInTheDocument();
+		expect(screen.queryByText('Godzina otwarcia jest wymagana')).toBeInTheDocument();
 	});
 
 	it('starts a new restaurant with its own empty opening hours', async () => {
