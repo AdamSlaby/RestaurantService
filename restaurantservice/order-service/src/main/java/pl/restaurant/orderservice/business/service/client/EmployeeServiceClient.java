@@ -1,11 +1,9 @@
 package pl.restaurant.orderservice.business.service.client;
 
-import org.springframework.cloud.openfeign.FeignClient;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.service.annotation.GetExchange;
 
-@FeignClient(name = "EMPLOYEE-SERVICE")
 public interface EmployeeServiceClient {
-    @GetMapping("/own/restaurant")
+    @GetExchange("/own/restaurant")
     Long getOwnRestaurantId(@RequestHeader("Authorization") String authorizationHeader);
 }

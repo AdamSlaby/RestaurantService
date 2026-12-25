@@ -3,6 +3,10 @@ spring:
     name: EMPLOYEE-SERVICE
   profiles:
     active: dev
+  http:
+    clients:
+      connect-timeout: 10s
+      read-timeout: 60s
   jackson:
     deserialization:
       fail-on-null-for-primitives: false

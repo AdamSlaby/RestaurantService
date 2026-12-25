@@ -23,7 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
 @ActiveProfiles("test")
-class FeignTracingTest extends PostgresTest {
+class ServiceCallTracingTest extends PostgresTest {
     private static final AtomicReference<String> RECEIVED = new AtomicReference<>();
     private static HttpServer employeeService;
 
@@ -54,12 +54,12 @@ class FeignTracingTest extends PostgresTest {
 
     @DynamicPropertySource
     static void employeeServiceUrl(DynamicPropertyRegistry registry) {
-        registry.add("spring.cloud.openfeign.client.config.EMPLOYEE-SERVICE.url",
+        registry.add("spring.cloud.discovery.client.simple.instances.EMPLOYEE-SERVICE[0].uri",
                 () -> "http://127.0.0.1:" + employeeService.getAddress().getPort());
     }
 
     @Test
-    void aFeignCallCarriesTheCurrentTraceToTheOtherService() {
+    void aServiceCallCarriesTheCurrentTraceToTheOtherService() {
         Span span = tracer.nextSpan().name("check").start();
         Tracer.SpanInScope scope = tracer.withSpan(span);
         boolean exists;
