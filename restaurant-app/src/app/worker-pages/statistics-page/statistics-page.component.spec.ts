@@ -5,6 +5,7 @@ import { aRestaurantShortInfo } from '../../../testing/builders/restaurant-short
 import { aSession, StoredSession } from '../../../testing/builders/session';
 import { FakeBackend } from '../../../testing/fake-backend';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
+import { switchToEnglish } from '../../../testing/switch-language';
 import { fieldOf } from '../../../testing/typed';
 import { ADMIN_IN_KRAKOW, chooseGdansk, TWO_RESTAURANTS } from '../../../testing/worker-restaurant';
 
@@ -193,6 +194,22 @@ describe('Statistics page', () => {
 		const legend = within(screen.getByRole('figure')).getAllByRole('listitem');
 
 		expect(legend.map((item) => item.textContent?.trim())).toEqual(['Gotówka', 'PayU']);
+	});
+
+	it("writes the axis numbers in the app's language, also after a switch", async () => {
+		const user = userEvent.setup();
+		const backend = await openStatisticsPage();
+
+		backend.on('POST', STATISTICS).reply(200, { ...CHART, series: [{ name: 'ONLINE', value: 4000 }] });
+		await choose(user, 'Typ wykresu', 'Wykres kolumnowy');
+		await generate(user, backend);
+
+		const inPolish = screen.queryAllByText('4 000').length;
+
+		await switchToEnglish(user, backend);
+
+		expect(inPolish).toBeGreaterThan(0);
+		expect(screen.queryAllByText('4,000').length).toBeGreaterThan(0);
 	});
 
 	it('draws the chart in the chosen chart type', async () => {

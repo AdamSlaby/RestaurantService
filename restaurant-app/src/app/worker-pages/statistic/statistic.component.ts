@@ -8,6 +8,7 @@ import { LegendPosition, BarChartModule, LineChartModule, PieChartModule } from 
 
 import { NgbDateToStringAdapter } from '../../adapter/datepicker-string-adapter';
 import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
+import { axisNumbers } from '../../i18n/axis-numbers';
 import { translatedText } from '../../i18n/translated-text';
 import { ChartGenerateDataOptions } from '../../model/chart/chart-generate-data-options';
 import { ChartName } from '../../model/chart/chart-name';
@@ -62,6 +63,7 @@ export class StatisticComponent implements AfterViewInit, OnDestroy {
 			orderType: OrderType.ALL,
 		}),
 	);
+	protected readonly axisNumbers = axisNumbers();
 	/** The chart's size; its width follows the chart's box. */
 	protected readonly view = signal<[number, number]>([0, 400]);
 	protected monthArr = Array.from({ length: 12 }, (_, i) => i + 1);

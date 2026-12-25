@@ -14,6 +14,7 @@ import { NgbModal, NgbTooltip, NgbActiveModal } from '@ng-bootstrap/ng-bootstrap
 import { TranslatePipe } from '@ngx-translate/core';
 import { LineChartModule } from '@swimlane/ngx-charts';
 
+import { axisNumbers } from '../../i18n/axis-numbers';
 import { translatedText } from '../../i18n/translated-text';
 import { ORDER_TYPE_LABELS } from '../../model/order-type';
 import { ActiveOrder } from '../../model/order/active-order';
@@ -60,6 +61,7 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
 	protected readonly shownChart = computed(() =>
 		this.store.chart().map((chart) => ({ ...chart, name: this.chartTitle() })),
 	);
+	protected readonly axisNumbers = axisNumbers();
 	/** The chart's size; its width follows the chart's box. */
 	protected readonly view = signal<[number, number]>([0, 400]);
 
