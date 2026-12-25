@@ -20,11 +20,6 @@ public class UnitServiceImpl implements UnitService {
     private Dictionaries dictionaries;
 
     @Override
-    public boolean validateUnitIds(List<Integer> unitIds) {
-        return unitRepo.existsAllByUnitIdIn(unitIds);
-    }
-
-    @Override
     public UnitEntity getUnit(Integer unitId, String fieldName) {
         return unitRepo.findById(unitId)
                 .orElseThrow(() -> new UnitNotFoundException(fieldName));
