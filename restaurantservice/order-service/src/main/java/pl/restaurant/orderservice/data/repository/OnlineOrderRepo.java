@@ -49,7 +49,7 @@ public interface OnlineOrderRepo extends JpaRepository<OnlineOrderEntity, Long> 
 
     @Query("select distinct o " +
             "from OnlineOrderEntity o left join fetch o.meals " +
-            "where o.deliveryDate is null and o.restaurantId = :rId and o.isPaid = true")
+            "where o.deliveryDate is null and (:rId is null or o.restaurantId = :rId) and o.isPaid = true")
     List<OnlineOrderEntity> getActiveOrders(@Param("rId") Long restaurantId);
 
     @Query("select distinct o from OnlineOrderEntity o left join fetch o.meals " +

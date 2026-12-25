@@ -49,7 +49,7 @@ public interface RestaurantOrderRepo extends JpaRepository<RestaurantOrderEntity
 
     @Query("select o " +
             "from RestaurantOrderEntity o " +
-            "where o.deliveryDate is null and o.restaurantId = :rId")
+            "where o.deliveryDate is null and (:rId is null or o.restaurantId = :rId)")
     List<RestaurantOrderEntity> getActiveOrders(@Param("rId") Long restaurantId);
 
     @Query("select sum(o.price) from RestaurantOrderEntity o where o.orderDate >= :from and " +

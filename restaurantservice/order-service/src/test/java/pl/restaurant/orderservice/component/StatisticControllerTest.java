@@ -19,6 +19,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.ActiveProfiles;
+import pl.restaurant.orderservice.api.response.ActiveOrder;
 import pl.restaurant.orderservice.api.response.chart.Chart;
 import pl.restaurant.orderservice.api.response.chart.ChartData;
 import pl.restaurant.orderservice.data.entity.*;
@@ -117,6 +118,21 @@ public class StatisticControllerTest extends PostgresTest {
     public void clear() {
         onlineOrderRepo.deleteAll();
         restaurantOrderRepo.deleteAll();
+    }
+
+    @Test
+    void theActiveOrdersOfAllRestaurantsAreListedWhenNoneIsChosen() {
+        OnlineOrderEntity online = getOnlineOrder(1L, clock.instant());
+        online.setDeliveryDate(null);
+        onlineOrderRepo.save(online);
+
+        assertThat(activeOrders("active")).hasSize(2);
+        assertThat(activeOrders("active?rId=1")).hasSize(1);
+    }
+
+    private ActiveOrder[] activeOrders(String path) {
+        return restTestClient.get().uri(this.url + path).exchange().expectStatus().isOk()
+                .returnResult(ActiveOrder[].class).getResponseBody();
     }
 
     @Test
