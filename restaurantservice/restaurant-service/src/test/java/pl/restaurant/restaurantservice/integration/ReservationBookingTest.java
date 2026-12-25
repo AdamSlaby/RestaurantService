@@ -108,10 +108,10 @@ class ReservationBookingTest extends PostgresTest {
         reservationService.addReservation(reservation(otherRestaurantId, DAY.atTime(12, 0)));
         startAnotherRequest();
 
-        assertThat(reservationService.getReservations(DAY.atTime(14, 0), null))
+        assertThat(reservationService.getReservations(DAY, null))
                 .extracting(info -> info.getRestaurant().getRestaurantId(), info -> info.getFromHour().getHour())
                 .containsExactly(tuple(otherRestaurantId, 12), tuple(restaurantId, 16));
-        assertThat(reservationService.getReservations(DAY.atTime(14, 0), restaurantId))
+        assertThat(reservationService.getReservations(DAY, restaurantId))
                 .extracting(info -> info.getRestaurant().getStreet()).containsExactly("Długa");
     }
 
@@ -121,7 +121,7 @@ class ReservationBookingTest extends PostgresTest {
     }
 
     private List<Integer> offeredHours(Long restaurant) {
-        return reservationService.getAvailableHours(restaurant, DAY.atTime(14, 0), 2).stream()
+        return reservationService.getAvailableHours(restaurant, DAY, 2).stream()
                 .map(AvailableHour::getHour).map(LocalDateTime::getHour).toList();
     }
 

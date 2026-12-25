@@ -10,7 +10,7 @@ import pl.restaurant.restaurantservice.api.controller.ReservationController;
 import pl.restaurant.restaurantservice.business.service.ReservationService;
 import pl.restaurant.security.RestaurantAccess;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -20,7 +20,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class ReservationControllerAccessTest {
-    private static final LocalDateTime DAY = LocalDateTime.of(2026, 12, 28, 0, 0);
+    private static final LocalDate DAY = LocalDate.of(2026, 12, 28);
     private static final Long OTHER = 4L;
     private static final RestaurantAccess ACCESS = mock(RestaurantAccess.class);
     private static final ReservationService RESERVATIONS = mock(ReservationService.class);

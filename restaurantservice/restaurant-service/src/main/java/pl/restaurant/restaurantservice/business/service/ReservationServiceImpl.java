@@ -25,6 +25,7 @@ import pl.restaurant.restaurantservice.data.repository.RestaurantTableEntityRepo
 import pl.restaurant.time.BusinessTime;
 
 import org.springframework.transaction.annotation.Transactional;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -59,8 +60,8 @@ public class ReservationServiceImpl implements ReservationService {
     }
 
     @Override
-    public List<ReservationShortInfo> getReservations(LocalDateTime dateTime, Long restaurantId) {
-        LocalDateTime from = dateTime.toLocalDate().atStartOfDay();
+    public List<ReservationShortInfo> getReservations(LocalDate day, Long restaurantId) {
+        LocalDateTime from = day.atStartOfDay();
         List<ReservationEntity> reservations = reservationTableRepo.getReservationsFromDate(from, from.plusDays(1), restaurantId);
         return reservations.stream()
                 .map(ReservationMapper::mapDataToShortInfo)
@@ -68,10 +69,10 @@ public class ReservationServiceImpl implements ReservationService {
     }
 
     @Override
-    public List<AvailableHour> getAvailableHours(Long restaurantId, LocalDateTime dateTime, int peopleNr) {
+    public List<AvailableHour> getAvailableHours(Long restaurantId, LocalDate day, int peopleNr) {
         Set<FoodTableEntity> tables = new LinkedHashSet<>(restaurantTableRepo.getAllByRestaurantId(restaurantId));
-        List<LocalDateTime> starts = reservationSlots.startsOn(dateTime.toLocalDate(), restaurantId);
-        LocalDateTime startOfDay = dateTime.toLocalDate().atStartOfDay();
+        List<LocalDateTime> starts = reservationSlots.startsOn(day, restaurantId);
+        LocalDateTime startOfDay = day.atStartOfDay();
         List<ReservationEntity> reservations = reservationTableRepo.getOverlapping(restaurantId, startOfDay,
                 startOfDay.plusDays(1).plus(reservationPolicy.length()));
         AvailableHoursTemplate template;

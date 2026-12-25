@@ -113,7 +113,7 @@ public class RestaurantTimesTest extends PostgresTest {
     }
 
     @Test
-    void openingHoursAreShownOnTheRestaurantsDay() {
+    void openingHoursAreTheRestaurantsTimesWithoutADay() {
         RestaurantEntity restaurant = restaurantRepo.save(RestaurantEntity.builder()
                 .email("kontakt@example.test").phoneNr("123456789")
                 .deliveryFee(new BigDecimal("5.00")).minimalDeliveryPrice(new BigDecimal("30.00"))
@@ -122,12 +122,11 @@ public class RestaurantTimesTest extends PostgresTest {
                 .build());
         openingHourRepo.save(OpeningHourEntity.builder().restaurant(restaurant).weekDayNr(6)
                 .fromHour(LocalTime.of(12, 0)).toHour(LocalTime.of(22, 0)).build());
-        clock.set(Instant.parse("2026-12-18T23:30:00Z"));
 
         List<OpeningHour> hours = restaurantService.getRestaurantInfo(restaurant.getRestaurantId()).getOpeningHours();
 
-        assertThat(hours).extracting(OpeningHour::getFromHour).containsExactly(LocalDateTime.parse("2026-12-19T12:00:00"));
-        assertThat(hours).extracting(OpeningHour::getToHour).containsExactly(LocalDateTime.parse("2026-12-19T22:00:00"));
+        assertThat(hours).extracting(OpeningHour::getFromHour).containsExactly(LocalTime.of(12, 0));
+        assertThat(hours).extracting(OpeningHour::getToHour).containsExactly(LocalTime.of(22, 0));
     }
 
     @Test

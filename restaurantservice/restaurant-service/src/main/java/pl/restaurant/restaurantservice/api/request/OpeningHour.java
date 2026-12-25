@@ -1,10 +1,9 @@
 package pl.restaurant.restaurantservice.api.request;
 
 import lombok.*;
-import org.springframework.format.annotation.DateTimeFormat;
 
 import jakarta.validation.constraints.NotNull;
-import java.time.LocalDateTime;
+import java.time.LocalTime;
 
 @Getter
 @Setter
@@ -19,10 +18,8 @@ public class OpeningHour {
     private Integer weekDayNr;
 
     @NotNull(message = "errors.openingHours.fromRequired")
-    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
-    private LocalDateTime fromHour;
+    private LocalTime fromHour;
 
     @NotNull(message = "errors.openingHours.toRequired")
-    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
-    private LocalDateTime toHour;
+    private LocalTime toHour;
 }

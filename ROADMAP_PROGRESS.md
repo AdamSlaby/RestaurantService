@@ -60,6 +60,7 @@ Before every commit: `./mvnw -B clean verify` for a backend change, all parts of
 | 2026-12-25 | fix(order): give the calls to payu time limits | test with a server that does not answer |
 | 2026-12-25 | fix(employee): keep the account in step with the position | decided: inactive counts as dismissed; roles only by tests, not against a live Keycloak |
 | 2026-12-25 | feat(app): show the login of an employee whose new position has one | the page test covers it |
+| 2026-12-25 | feat: take and send days and opening hours as what they are | decided: changed on the wire first, so that the frontend's Temporal types fit; between this commit and the frontend's ones the reservation and opening hours do not work together |
 
 ## Needs the owner
 

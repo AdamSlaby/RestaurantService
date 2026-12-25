@@ -11,7 +11,7 @@ import pl.restaurant.restaurantservice.business.service.ReservationService;
 import pl.restaurant.security.RestaurantAccess;
 
 import jakarta.validation.Valid;
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -28,20 +28,20 @@ public class ReservationController {
     }
 
     @GetMapping("/list")
-    public List<ReservationShortInfo> getReservations(@RequestParam("date") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
-                                                          LocalDateTime dateTime,
+    public List<ReservationShortInfo> getReservations(@RequestParam("date") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+                                                          LocalDate day,
                                                       @RequestParam(value = "restaurant", required = false)
                                                       Long restaurantId) {
         restaurantAccess.check(restaurantId);
-        return reservationService.getReservations(dateTime, restaurantId);
+        return reservationService.getReservations(day, restaurantId);
     }
 
     @GetMapping("/hours")
-    public List<AvailableHour> getAvailableHours(@RequestParam("date") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
-                                                     LocalDateTime dateTime,
+    public List<AvailableHour> getAvailableHours(@RequestParam("date") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+                                                     LocalDate day,
                                                  @RequestParam("people") int peopleNr,
                                                  @RequestParam("restaurant") Long restaurantId) {
-        return reservationService.getAvailableHours(restaurantId, dateTime, peopleNr);
+        return reservationService.getAvailableHours(restaurantId, day, peopleNr);
     }
 
     @PostMapping("/")

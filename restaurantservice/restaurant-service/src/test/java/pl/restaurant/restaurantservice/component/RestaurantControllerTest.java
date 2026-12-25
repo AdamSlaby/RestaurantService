@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.math.BigDecimal;
 import java.net.URI;
 import java.net.URL;
-import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -104,6 +104,18 @@ public class RestaurantControllerTest extends PostgresTest {
     }
 
     @Test
+    void openingHoursAreSentAsTimesAndTheFreeHoursAreAskedForByDay() {
+        restTestClient.post().uri(base + "new").body(getRestaurant()).exchange().expectStatus().isOk();
+        Long restaurantId = repo.findAll().get(0).getRestaurantId();
+
+        restTestClient.get().uri(base + "info/" + restaurantId).exchange().expectBody()
+                .jsonPath("$.openingHours[0].fromHour").isEqualTo("08:00:00")
+                .jsonPath("$.openingHours[0].toHour").isEqualTo("16:00:00");
+        restTestClient.get().uri(base + "reservation/hours?date=2026-12-28&people=2&restaurant=" + restaurantId)
+                .exchange().expectStatus().isOk();
+    }
+
+    @Test
     public void getRestaurantInfoWhichNotExist() {
         //given
         Restaurant restaurant = getRestaurant();
@@ -136,8 +148,8 @@ public class RestaurantControllerTest extends PostgresTest {
     private OpeningHour getOpeningHour(int weekdayNr) {
         return OpeningHour.builder()
                 .weekDayNr(weekdayNr)
-                .fromHour(LocalDateTime.now().withHour(8).withMinute(0).withSecond(0).withNano(0))
-                .toHour(LocalDateTime.now().withHour(16).withMinute(0).withSecond(0).withNano(0))
+                .fromHour(LocalTime.of(8, 0))
+                .toHour(LocalTime.of(16, 0))
                 .build();
     }
 

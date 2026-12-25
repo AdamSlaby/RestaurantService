@@ -8,7 +8,7 @@ import lombok.Setter;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import pl.restaurant.orderservice.api.response.chart.OrderType;
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 
 @Getter
 @Setter
@@ -20,7 +20,7 @@ public class OrderFilters {
 
     @NotNull(message = "errors.order.typeRequired")
     private OrderType type;
-    private LocalDateTime orderDate;
+    private LocalDate orderDate;
     private Boolean isCompleted;
 
     @Valid

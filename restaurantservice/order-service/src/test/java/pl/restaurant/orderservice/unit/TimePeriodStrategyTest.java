@@ -27,10 +27,10 @@ class TimePeriodStrategyTest {
 
     @ParameterizedTest(name = "day {0} runs from {1} to {2}")
     @CsvSource(delimiter = ';', value = {
-            "Fri, 18 Dec 2026 00:00:00 GMT; 2026-12-17T23:00:00Z; 2026-12-18T23:00:00Z",
-            "Tue, 14 Jul 2026 00:00:00 GMT; 2026-07-13T22:00:00Z; 2026-07-14T22:00:00Z",
-            "Sun, 29 Mar 2026 00:00:00 GMT; 2026-03-28T23:00:00Z; 2026-03-29T22:00:00Z",
-            "Sun, 25 Oct 2026 00:00:00 GMT; 2026-10-24T22:00:00Z; 2026-10-25T23:00:00Z"
+            "2026-12-18; 2026-12-17T23:00:00Z; 2026-12-18T23:00:00Z",
+            "2026-07-14; 2026-07-13T22:00:00Z; 2026-07-14T22:00:00Z",
+            "2026-03-29; 2026-03-28T23:00:00Z; 2026-03-29T22:00:00Z",
+            "2026-10-25; 2026-10-24T22:00:00Z; 2026-10-25T23:00:00Z"
     })
     void aDayRunsFromMidnightToTheNextOneInWarsaw(String period, String from, String to) {
         assertPeriod(new DayTimePeriodStrategy(TIME), period, from, to);

@@ -5,7 +5,7 @@ import pl.restaurant.restaurantservice.api.response.AvailableHour;
 import pl.restaurant.restaurantservice.api.response.ReservationInfo;
 import pl.restaurant.restaurantservice.api.response.ReservationShortInfo;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.List;
 
 public interface ReservationService {
@@ -13,9 +13,9 @@ public interface ReservationService {
 
     ReservationInfo getReservationInfo(Long reservationId);
 
-    List<ReservationShortInfo> getReservations(LocalDateTime dateTime, Long restaurantId);
+    List<ReservationShortInfo> getReservations(LocalDate day, Long restaurantId);
 
-    List<AvailableHour> getAvailableHours(Long restaurantId, LocalDateTime dateTime, int peopleNr);
+    List<AvailableHour> getAvailableHours(Long restaurantId, LocalDate day, int peopleNr);
 
     void addReservation(Reservation reservation);
 

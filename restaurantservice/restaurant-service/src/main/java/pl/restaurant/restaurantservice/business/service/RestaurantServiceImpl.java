@@ -14,7 +14,6 @@ import pl.restaurant.restaurantservice.business.exception.RestaurantNotFoundExce
 import pl.restaurant.restaurantservice.business.exception.TableNotFoundException;
 import pl.restaurant.restaurantservice.data.entity.*;
 import pl.restaurant.restaurantservice.data.repository.*;
-import pl.restaurant.time.BusinessTime;
 
 import org.springframework.transaction.annotation.Transactional;
 import java.util.*;
@@ -29,14 +28,12 @@ public class RestaurantServiceImpl implements RestaurantService {
     private TableRepo tableRepo;
     private RestaurantTableEntityRepo restaurantTableRepo;
     private TableService tableService;
-    private BusinessTime businessTime;
     @Override
     @Transactional
     public RestaurantInfo getRestaurantInfo(Long id) {
         RestaurantEntity restaurantEntity = restaurantRepo.findById(id)
                 .orElseThrow(RestaurantNotFoundException::new);
-        List<OpeningHour> hours = OpeningHourMapper.mapDataToObject(openingHourRepo.getHoursByRestaurant(id),
-                businessTime.today());
+        List<OpeningHour> hours = OpeningHourMapper.mapDataToObject(openingHourRepo.getHoursByRestaurant(id));
         return RestaurantMapper.mapRestaurantToInfo(restaurantEntity, hours);
     }
 
@@ -77,8 +74,7 @@ public class RestaurantServiceImpl implements RestaurantService {
         RestaurantEntity restaurantEntity = restaurantRepo
                 .findById(id)
                 .orElseThrow(RestaurantNotFoundException::new);
-        List<OpeningHour> hours = OpeningHourMapper.mapDataToObject(openingHourRepo.getHoursByRestaurant(id),
-                businessTime.today());
+        List<OpeningHour> hours = OpeningHourMapper.mapDataToObject(openingHourRepo.getHoursByRestaurant(id));
         return RestaurantMapper.mapDataToObject(restaurantEntity, hours);
     }
 
@@ -134,8 +130,8 @@ public class RestaurantServiceImpl implements RestaurantService {
         for (OpeningHourEntity hour: openingHours) {
             OpeningHour openingHour = hours.get(hour.getHourId());
             if (openingHour != null) {
-                hour.setFromHour(openingHour.getFromHour().toLocalTime());
-                hour.setToHour(openingHour.getToHour().toLocalTime());
+                hour.setFromHour(openingHour.getFromHour());
+                hour.setToHour(openingHour.getToHour());
             }
         }
         restaurantRepo.save(restaurantEntity);

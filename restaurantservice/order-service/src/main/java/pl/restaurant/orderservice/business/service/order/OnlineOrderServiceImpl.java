@@ -47,7 +47,6 @@ import pl.restaurant.time.BusinessTime;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -98,11 +97,10 @@ public class OnlineOrderServiceImpl implements OnlineOrderService {
 
     @Override
     public Page<OrderShortInfo> getOrderList(OrderFilters filters, Pageable pageable) {
-        LocalDateTime orderDate = filters.getOrderDate();
+        LocalDate day = filters.getOrderDate();
         Instant from = null;
         Instant to = null;
-        if (orderDate != null) {
-            LocalDate day = orderDate.toLocalDate();
+        if (day != null) {
             from = businessTime.startOf(day);
             to = businessTime.startOf(day.plusDays(1));
         }

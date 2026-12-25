@@ -41,7 +41,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
 
@@ -132,8 +132,8 @@ public class OrderTimesTest extends PostgresTest {
         GenerateChartOptions day = new GenerateChartOptions();
         day.setChartName(ChartName.COMPARE_ORDERS_AMOUNT);
         day.setPeriodType(PeriodType.DAY);
-        day.setPeriod("Fri, 18 Dec 2026 00:00:00 GMT");
-        OrderFilters filters = new OrderFilters(1L, null, OrderType.RESTAURANT, LocalDateTime.parse("2026-12-18T00:00:00"),
+        day.setPeriod("2026-12-18");
+        OrderFilters filters = new OrderFilters(1L, null, OrderType.RESTAURANT, LocalDate.parse("2026-12-18"),
                 true, null, 0);
 
         assertThat(statisticService.getStatistics(day).getSeries())
@@ -147,7 +147,7 @@ public class OrderTimesTest extends PostgresTest {
     void theOrderListOfADayHoldsTheOrdersOfThatPolishDay() {
         RestaurantOrderEntity afterMidnight = deliveredRestaurantOrder(Instant.parse("2026-12-18T23:10:00Z"));
         deliveredRestaurantOrder(Instant.parse("2026-12-18T22:50:00Z"));
-        OrderFilters filters = new OrderFilters(1L, null, OrderType.RESTAURANT, LocalDateTime.parse("2026-12-19T00:00:00"),
+        OrderFilters filters = new OrderFilters(1L, null, OrderType.RESTAURANT, LocalDate.parse("2026-12-19"),
                 true, null, 0);
 
         List<OrderShortInfo> orders = restaurantOrderService.getOrderList(filters, PageRequest.of(0, 10)).getContent();
