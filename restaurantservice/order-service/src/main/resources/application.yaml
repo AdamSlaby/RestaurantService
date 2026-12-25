@@ -29,6 +29,12 @@ spring:
         jwt:
           issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8080/realms/restaurant}
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
 server:
   request:
     header:
@@ -40,15 +46,6 @@ eureka:
   client:
     service-url:
       defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
-
-management:
-  endpoints:
-    web:
-      exposure:
-        include: "*"
-  endpoint:
-    httptrace:
-      enabled: true
 
 app:
   payment:

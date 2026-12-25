@@ -12,6 +12,10 @@
     <description>order-service</description>
     <dependencies>
         <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <dependency>
             <groupId>pl.restaurant</groupId>
             <artifactId>logging</artifactId>
         </dependency>

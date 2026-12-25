@@ -8,6 +8,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -48,6 +49,12 @@ class ResourceServerChainTest {
     @Test
     void theCommonPathsAreOpen() throws Exception {
         mvc.perform(get("/v3/api-docs")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void theHealthEndpointsAreReadableWithoutATokenButNotWritable() throws Exception {
+        mvc.perform(get("/actuator/health")).andExpect(status().isNotFound());
+        mvc.perform(post("/actuator/health")).andExpect(status().isUnauthorized());
     }
 
     @Test

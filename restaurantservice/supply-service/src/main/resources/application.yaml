@@ -27,6 +27,12 @@ spring:
         jwt:
           issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8080/realms/restaurant}
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
 eureka:
   client:
     service-url:
