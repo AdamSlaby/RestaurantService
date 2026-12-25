@@ -11,7 +11,7 @@ Work on `ROADMAP.md` sections 2 to 4 on the branch `roadmap/sections-2-to-4`, wh
 5. Mail templates
 6. Frontend: typos, axis numbers, hand-added meal types
 7. Dependencies and build: passay, Instancio, unused imports
-8. HTTP interface clients instead of OpenFeign
+8. HTTP interface clients instead of OpenFeign (done before step 3, which needed new clients)
 9. Virtual threads, health and metrics
 10. Deployment: server profile, compose file, Keycloak in production mode, backups
 11. Dates as `Temporal`, the largest and only in the frontend, so last
@@ -58,7 +58,7 @@ Before every commit: `./mvnw -B clean verify` for a backend change, all parts of
 | 2026-12-25 | feat: add the setup of a server | Decided: Caddy as the proxy, since it renews certificates by itself. Ran the whole stack with throwaway secrets: start in 15 s, 4 GB, login over HTTPS, a reservation and its mail, a new employee named Anna Maria O’Brien, an invoice, 600 requests from 120 clients, spoofed X-Forwarded-For ignored by the rate limit, backups. Found and fixed: behind nginx the app kept the old address of a recreated gateway. Not checked: arm64, real certificates, PayU's customerIp |
 | 2026-12-25 | fix(order): list the active orders of all restaurants | a component test fails without it |
 | 2026-12-25 | fix(order): give the calls to payu time limits | test with a server that does not answer |
-| 2026-12-25 | fix(employee): keep the account in step with the position | decided: inactive counts as dismissed; roles only by tests, not against a live Keycloak |
+| 2026-12-25 | fix(employee): keep the account in step with the position | decided: inactive counts as dismissed; checked live at the end: waiter, administrator, manager, cook, waiter, inactive and active again against a real Keycloak |
 | 2026-12-25 | feat(app): show the login of an employee whose new position has one | the page test covers it |
 | 2026-12-25 | feat: take and send days and opening hours as what they are | decided: changed on the wire first, so that the frontend's Temporal types fit; between this commit and the frontend's ones the reservation and opening hours do not work together |
 | 2026-12-25 | refactor(app): hold opening hours as Temporal times | follows the backend's times without a day |
@@ -68,6 +68,21 @@ Before every commit: `./mvnw -B clean verify` for a backend change, all parts of
 | 2026-12-25 | refactor(app): hold moments as Temporal instants | all tests also in New York and Auckland; 14 pages identical at 1400 px, natively and on the polyfill (browser without Temporal); done in slices by kind, not adapters then stores then pipes, so that each commit works |
 | 2026-12-25 | fix(employee): save an employee's new restaurant | the component test fails without it; three small findings added to ROADMAP.md section 3 |
 
+## Checked at the end
+
+The whole stack in containers with throwaway secrets, through the public gateway: opening hours, a reservation asked for, booked and listed by day, its mail, the order filter's day, a day's chart, a shift, and the account of an employee through six changes of position. Removed afterwards.
+
 ## Needs the owner
 
+- The steps in `JOINT_CHANGES_PROGRESS.md`; `dev/keycloak-gateway-client.sh` now also turns on the protection against guessed passwords, so it is worth running again.
+- Accounts of people whose position was changed before this branch: their Keycloak role is still the old one. Saving the employee does not repair it, since only a change of position does; compare the two lists once.
+- The server and everything in `ROADMAP.md` section 4.
+- Decisions: Eureka and nine services, the realm user `admin` (`ROADMAP.md` section 3).
+- The smoke tests in `ROADMAP.md` section 6, once in Safari because of the `Temporal` polyfill.
+
 ## Left for later
+
+- `ROADMAP.md` section 1: the chart titles and axis labels, added after this work was planned.
+- `@angular/animations`: waits for ngx-charts.
+- The small findings, metrics collection, file storage and shared sessions in `ROADMAP.md` section 3.
+- Not checked: `linux/arm64`, real certificates, real payments, PayU's `customerIp`, restoring a backup made by `deploy/backup.sh`.
