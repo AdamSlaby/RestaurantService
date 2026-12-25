@@ -25,6 +25,7 @@ import pl.restaurant.employeeservice.data.entity.EmployeeEntity;
 import pl.restaurant.employeeservice.data.entity.WorkstationEntity;
 import pl.restaurant.employeeservice.data.repository.EmployeeRepo;
 import pl.restaurant.employeeservice.data.repository.WorkstationRepo;
+import pl.restaurant.security.RestaurantAccess;
 import pl.restaurant.testdatabase.PostgresTest;
 
 import java.math.BigDecimal;
@@ -48,6 +49,9 @@ public class EmployeeControllerTest extends PostgresTest {
 
     @Autowired
     private WorkstationRepo workstationRepo;
+
+    @MockitoBean
+    private RestaurantAccess restaurantAccess;
 
     @MockitoBean
     private RestaurantServiceClient client;

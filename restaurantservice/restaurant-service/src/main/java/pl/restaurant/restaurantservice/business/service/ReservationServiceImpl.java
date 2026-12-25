@@ -46,6 +46,11 @@ public class ReservationServiceImpl implements ReservationService {
     private ReservationSlots reservationSlots;
 
     @Override
+    public Long getRestaurantId(Long reservationId) {
+        return reservationTableRepo.getRestaurantId(reservationId).orElseThrow(ReservationNotFoundException::new);
+    }
+
+    @Override
     public ReservationInfo getReservationInfo(Long reservationId) {
         ReservationEntity reservation = reservationRepo.findById(reservationId)
                 .orElseThrow(ReservationNotFoundException::new);

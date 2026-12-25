@@ -38,6 +38,7 @@ Before every commit: `./mvnw -B clean verify` for a backend change, all parts of
 | 2026-12-25 | fix(restaurant): find the tables of a large group without trying every order | Found: the old search also missed better choices (three cases of the new test fail on it, one times out) |
 | 2026-12-25 | refactor: call the other services through http interface clients | Moved before the access step, which needs new clients. The tracing test now finds the other service by name through the load balancer; new tests for how a refusal and a failure are told apart. Not checked against a running Eureka. The time limits also apply to the Keycloak and PayPal clients, which had none |
 | 2026-12-25 | refactor(logging): remove the logging of feign calls | PayloadFeignLogger and its tests are gone with the library; the same cases are tested for RestClient. The log lines now start with Call instead of Feign |
+| 2026-12-25 | feat: limit managers and waiters to the data of their own restaurant | Decided: the check stays in the controllers, where the statistics had it, so the scheduled jobs and calls inside a service need no signed-in person. A reservation without tables belongs to no restaurant and is not found any more |
 
 ## Needs the owner
 

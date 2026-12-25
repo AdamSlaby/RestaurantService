@@ -69,6 +69,11 @@ public class RestaurantOrderServiceImpl implements RestaurantOrderService {
     }
 
     @Override
+    public Long getRestaurantId(Long orderId) {
+        return orderRepo.findById(orderId).map(RestaurantOrderEntity::getRestaurantId).orElseThrow(OrderNotFoundException::new);
+    }
+
+    @Override
     public RestaurantOrderInfo getOrderInfo(Long orderId) {
         RestaurantOrderEntity order = orderRepo.getByOrderId(orderId)
                 .orElseThrow(OrderNotFoundException::new);

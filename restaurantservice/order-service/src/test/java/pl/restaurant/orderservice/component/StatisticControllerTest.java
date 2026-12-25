@@ -27,7 +27,7 @@ import pl.restaurant.orderservice.data.repository.OnlineOrderMealRepo;
 import pl.restaurant.orderservice.data.repository.OnlineOrderRepo;
 import pl.restaurant.orderservice.data.repository.RestaurantOrderMealRepo;
 import pl.restaurant.orderservice.data.repository.RestaurantOrderRepo;
-import pl.restaurant.orderservice.business.service.statistic.RestaurantAccess;
+import pl.restaurant.security.RestaurantAccess;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import pl.restaurant.testdatabase.PostgresTest;
 

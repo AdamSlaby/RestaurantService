@@ -15,6 +15,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.ActiveProfiles;
+import pl.restaurant.security.RestaurantAccess;
 import pl.restaurant.supplyservice.api.mapper.AddressMapper;
 import pl.restaurant.supplyservice.api.mapper.InvoiceMapper;
 import pl.restaurant.supplyservice.api.request.Address;
@@ -62,6 +63,9 @@ public class InvoiceControllerTest extends PostgresTest {
 
     @Autowired
     private SupplyRepo supplyRepo;
+
+    @MockitoBean
+    private RestaurantAccess restaurantAccess;
 
     @MockitoBean
     private RestaurantServiceClient restaurantClient;

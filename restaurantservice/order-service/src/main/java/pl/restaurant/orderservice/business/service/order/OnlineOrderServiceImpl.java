@@ -84,6 +84,11 @@ public class OnlineOrderServiceImpl implements OnlineOrderService {
     }
 
     @Override
+    public Long getRestaurantId(Long orderId) {
+        return orderRepo.findById(orderId).map(OnlineOrderEntity::getRestaurantId).orElseThrow(OrderNotFoundException::new);
+    }
+
+    @Override
     public OnlineOrderInfo getOrderInfo(Long orderId) {
         OnlineOrderEntity order = orderRepo.getByOrderId(orderId)
                 .orElseThrow(OrderNotFoundException::new);

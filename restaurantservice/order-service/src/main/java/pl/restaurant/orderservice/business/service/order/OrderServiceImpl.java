@@ -54,6 +54,11 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
+    public Long getRestaurantId(Long orderId, OrderType type) {
+        return type == OrderType.ONLINE ? onlineService.getRestaurantId(orderId) : restaurantService.getRestaurantId(orderId);
+    }
+
+    @Override
     public OrdersInfo getOrderInfo(Long orderId, OrderType type) {
         if (type == OrderType.ONLINE)
             return new OrdersInfo(null, onlineService.getOrderInfo(orderId));

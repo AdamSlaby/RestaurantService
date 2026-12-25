@@ -78,6 +78,12 @@ public class ReservationTableRepoTest extends PostgresTest {
     }
 
     @Test
+    public void theRestaurantOfAReservationIsFoundThroughItsTables() {
+        assertThat(repo.getRestaurantId(this.reservationId)).contains(this.restaurantId);
+        assertThat(repo.getRestaurantId(-1L)).isEmpty();
+    }
+
+    @Test
     public void deleteReservationsByNotExistingId() {
         //given
         //when

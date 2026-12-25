@@ -47,6 +47,11 @@ public class InvoiceServiceImpl implements InvoiceService {
     private GoodService goodService;
     private TaxCheck taxCheck;
 
+    @Override
+    public Long getRestaurantId(String invoiceNr) {
+        return invoiceRepo.getByInvoiceNr(invoiceNr).map(InvoiceEntity::getRestaurantId)
+                .orElseThrow(InvoiceNotFoundException::new);
+    }
 
     @Override
     public InvoiceView getInvoice(String invoiceNr) {

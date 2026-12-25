@@ -22,6 +22,8 @@ import java.util.Map;
 public interface OnlineOrderService {
     OnlineOrderEntity getOrder(Long orderId);
     OnlineOrderEntity getOrderToPay(Long orderId, String secret);
+    Long getRestaurantId(Long orderId);
+
     OnlineOrderInfo getOrderInfo(Long orderId);
     Page<OrderShortInfo> getOrderList(OrderFilters filters, Pageable pageable);
     List<ActiveOrder> getActiveOrders(Long restaurantId);

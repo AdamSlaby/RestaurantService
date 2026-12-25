@@ -1,4 +1,4 @@
-package pl.restaurant.orderservice.business.service.statistic;
+package pl.restaurant.security;
 
 public interface RestaurantAccess {
     void check(Long restaurantId);

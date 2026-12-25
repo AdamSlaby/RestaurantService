@@ -189,6 +189,16 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override
+    public Long getRestaurantId(Long employeeId) {
+        return employeeRepo.getEmployeeRestaurantId(employeeId).orElseThrow(EmployeeNotFoundException::new);
+    }
+
+    @Override
+    public Long getRestaurantIdOfSchedule(Long scheduleId) {
+        return scheduleRepo.getRestaurantId(scheduleId).orElseThrow(ScheduleNotFoundException::new);
+    }
+
+    @Override
     public Long getOwnRestaurantId(String username) {
         return employeeRepo.getEmployeeRestaurantId(CredentialsGenerator.employeeId(username)).orElse(null);
     }

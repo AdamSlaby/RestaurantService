@@ -5,8 +5,8 @@ import org.springframework.web.bind.annotation.*;
 import pl.restaurant.orderservice.api.request.GenerateChartOptions;
 import pl.restaurant.orderservice.api.response.chart.Chart;
 import pl.restaurant.orderservice.api.response.chart.OrderType;
-import pl.restaurant.orderservice.business.service.statistic.RestaurantAccess;
 import pl.restaurant.orderservice.business.service.statistic.StatisticService;
+import pl.restaurant.security.RestaurantAccess;
 
 import jakarta.validation.Valid;
 import java.math.BigDecimal;

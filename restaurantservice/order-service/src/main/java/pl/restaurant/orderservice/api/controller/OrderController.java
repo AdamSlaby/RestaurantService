@@ -13,6 +13,7 @@ import pl.restaurant.orderservice.api.response.chart.OrderType;
 import pl.restaurant.orderservice.business.service.order.OnlineOrderService;
 import pl.restaurant.orderservice.business.service.order.OrderService;
 import pl.restaurant.orderservice.business.service.order.RestaurantOrderService;
+import pl.restaurant.security.RestaurantAccess;
 
 import jakarta.validation.Valid;
 import java.util.List;
@@ -23,19 +24,23 @@ public class OrderController {
     private OnlineOrderService onlineOrderService;
     private RestaurantOrderService restaurantOrderService;
     private OrderService orderService;
+    private RestaurantAccess restaurantAccess;
 
     @PostMapping("/list")
     public OrderListView getOrderList(@RequestBody @Valid OrderFilters filters) {
+        restaurantAccess.check(filters.getRestaurantId());
         return orderService.getOrderList(filters);
     }
 
     @GetMapping("/info/{id}")
     public OrdersInfo getOrderInfo(@PathVariable("id") Long orderId, @RequestParam("type") OrderType type) {
+        restaurantAccess.check(orderService.getRestaurantId(orderId, type));
         return orderService.getOrderInfo(orderId, type);
     }
 
     @GetMapping("/active")
     public List<ActiveOrder> getActiveOrders(@RequestParam(value = "rId", required = false) Long restaurantId) {
+        restaurantAccess.check(restaurantId);
         return orderService.getActiveOrders(restaurantId);
     }
 
@@ -46,6 +51,7 @@ public class OrderController {
 
     @PostMapping("/restaurant")
     public void addRestaurantOrder(@RequestBody @Valid RestaurantOrder order) {
+        restaurantAccess.check(order.getRestaurantId());
         restaurantOrderService.addRestaurantOrder(order);
     }
 
@@ -56,16 +62,20 @@ public class OrderController {
 
     @PatchMapping("/restaurant/update/{id}")
     public void updateRestaurantOrder(@PathVariable("id") Long orderId, @RequestBody @Valid RestaurantOrder order) {
+        restaurantAccess.check(orderService.getRestaurantId(orderId, OrderType.RESTAURANT));
+        restaurantAccess.check(order.getRestaurantId());
         restaurantOrderService.updateOrder(orderId, order);
     }
 
     @PatchMapping("/restaurant/{id}")
     public void completeRestaurantOrder(@PathVariable("id") Long orderId) {
+        restaurantAccess.check(orderService.getRestaurantId(orderId, OrderType.RESTAURANT));
         restaurantOrderService.completeOrder(orderId);
     }
 
     @PatchMapping("/online/{id}")
     public void completeOnlineOrder(@PathVariable("id") Long orderId) {
+        restaurantAccess.check(orderService.getRestaurantId(orderId, OrderType.ONLINE));
         onlineOrderService.completeOrder(orderId);
     }
 }

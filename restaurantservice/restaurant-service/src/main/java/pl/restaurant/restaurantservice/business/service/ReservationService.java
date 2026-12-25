@@ -9,6 +9,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public interface ReservationService {
+    Long getRestaurantId(Long reservationId);
+
     ReservationInfo getReservationInfo(Long reservationId);
 
     List<ReservationShortInfo> getReservations(LocalDateTime dateTime, Long restaurantId);

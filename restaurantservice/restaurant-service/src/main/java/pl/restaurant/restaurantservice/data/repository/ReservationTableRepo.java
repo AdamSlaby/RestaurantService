@@ -10,11 +10,17 @@ import pl.restaurant.restaurantservice.data.entity.ReservationTableId;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 public interface ReservationTableRepo extends JpaRepository<ReservationTableEntity, ReservationTableId> {
     @Modifying
     @Query("delete from ReservationTableEntity r where r.reservation.reservationId = :id")
     void deleteAllByReservationId(@Param("id") Long reservationId);
+
+    @Query("""
+            select distinct r.restaurantTable.restaurant.restaurantId from ReservationTableEntity r
+            where r.reservation.reservationId = :id""")
+    Optional<Long> getRestaurantId(@Param("id") Long reservationId);
 
     @Query("""
             select count(r) from ReservationTableEntity r

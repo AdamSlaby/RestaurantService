@@ -8,6 +8,7 @@ import pl.restaurant.restaurantservice.api.response.AvailableHour;
 import pl.restaurant.restaurantservice.api.response.ReservationInfo;
 import pl.restaurant.restaurantservice.api.response.ReservationShortInfo;
 import pl.restaurant.restaurantservice.business.service.ReservationService;
+import pl.restaurant.security.RestaurantAccess;
 
 import jakarta.validation.Valid;
 import java.time.LocalDateTime;
@@ -18,9 +19,11 @@ import java.util.List;
 @AllArgsConstructor
 public class ReservationController {
     private ReservationService reservationService;
+    private RestaurantAccess restaurantAccess;
 
     @GetMapping("/info/{id}")
     public ReservationInfo getReservationInfo(@PathVariable("id") Long reservationId) {
+        restaurantAccess.check(reservationService.getRestaurantId(reservationId));
         return reservationService.getReservationInfo(reservationId);
     }
 
@@ -29,6 +32,7 @@ public class ReservationController {
                                                           LocalDateTime dateTime,
                                                       @RequestParam(value = "restaurant", required = false)
                                                       Long restaurantId) {
+        restaurantAccess.check(restaurantId);
         return reservationService.getReservations(dateTime, restaurantId);
     }
 
@@ -47,6 +51,7 @@ public class ReservationController {
 
     @DeleteMapping("/{id}")
     public void deleteReservation(@PathVariable("id") Long reservationId) {
+        restaurantAccess.check(reservationService.getRestaurantId(reservationId));
         reservationService.deleteReservation(reservationId);
     }
 }

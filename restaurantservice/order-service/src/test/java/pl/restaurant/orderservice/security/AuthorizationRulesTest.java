@@ -24,8 +24,8 @@ import pl.restaurant.orderservice.business.service.order.RestaurantOrderService;
 import pl.restaurant.orderservice.business.service.payment.PaypalService;
 import pl.restaurant.orderservice.business.service.payment.PayuService;
 import pl.restaurant.orderservice.business.service.statistic.StatisticService;
+import pl.restaurant.security.RestaurantAccess;
 import pl.restaurant.security.test.AuthorizationRulesContract;
-import pl.restaurant.orderservice.business.service.statistic.RestaurantAccess;
 import pl.restaurant.testdatabase.PostgresTest;
 
 import java.util.stream.Stream;

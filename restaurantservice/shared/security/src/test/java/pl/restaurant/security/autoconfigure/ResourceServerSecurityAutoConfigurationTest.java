@@ -14,9 +14,11 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.web.SecurityFilterChain;
 import pl.restaurant.security.AuthorizationRules;
+import pl.restaurant.security.OwnRestaurant;
 import pl.restaurant.security.ResourceServerPolicy;
 import pl.restaurant.security.RestAccessDeniedHandler;
 import pl.restaurant.security.RestAuthenticationEntryPoint;
+import pl.restaurant.security.RestaurantAccess;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -36,6 +38,15 @@ class ResourceServerSecurityAutoConfigurationTest {
             assertThat(context).hasSingleBean(RestAuthenticationEntryPoint.class);
             assertThat(context).hasSingleBean(RestAccessDeniedHandler.class);
         });
+    }
+
+    @Test
+    void restaurantAccessIsThereOnlyForAServiceThatKnowsTheCallersRestaurant() {
+        runner.withPropertyValues("app.keycloak.client-id=news-service").withUserConfiguration(ServiceRules.class)
+                .run(context -> assertThat(context).doesNotHaveBean(RestaurantAccess.class));
+        runner.withPropertyValues("app.keycloak.client-id=news-service").withUserConfiguration(ServiceRules.class)
+                .withBean(OwnRestaurant.class, () -> caller -> 1L)
+                .run(context -> assertThat(context).hasSingleBean(RestaurantAccess.class));
     }
 
     @Test

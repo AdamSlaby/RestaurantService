@@ -11,6 +11,7 @@ import pl.restaurant.employeeservice.api.response.EmployeeListView;
 import pl.restaurant.employeeservice.api.response.OwnProfile;
 import pl.restaurant.employeeservice.api.response.ScheduleInfo;
 import pl.restaurant.employeeservice.business.service.EmployeeService;
+import pl.restaurant.security.RestaurantAccess;
 import pl.restaurant.security.Role;
 
 import jakarta.validation.Valid;
@@ -21,14 +22,17 @@ import java.util.stream.Stream;
 @AllArgsConstructor
 public class EmployeeController {
     private EmployeeService employeeService;
+    private RestaurantAccess restaurantAccess;
 
     @PostMapping("/list")
     public EmployeeListView getEmployees(@RequestBody @Valid EmployeeFilters filter) {
+        restaurantAccess.check(filter.getRestaurantId());
         return employeeService.getEmployees(filter);
     }
 
     @GetMapping("/info/{id}")
     public EmployeeInfo getEmployeeInfo(@PathVariable("id") Long employeeId) {
+        restaurantAccess.check(employeeService.getRestaurantId(employeeId));
         return employeeService.getEmployeeInfo(employeeId);
     }
 
@@ -54,32 +58,39 @@ public class EmployeeController {
 
     @PostMapping("/schedule/new")
     public ScheduleInfo addScheduleForEmployee(@RequestBody @Valid Schedule schedule) {
+        restaurantAccess.check(employeeService.getRestaurantId(schedule.getEmployeeId()));
         return employeeService.addScheduleForEmployee(schedule);
     }
 
     @PostMapping()
     public Credentials addEmployee(@RequestBody @Valid Employee employee) {
+        restaurantAccess.check(employee.getRestaurantId());
         return employeeService.addEmployee(employee);
     }
 
     @PutMapping("/schedule")
     public ScheduleInfo updateEmployeeSchedule(@RequestBody @Valid ScheduleInfo scheduleInfo) {
+        restaurantAccess.check(employeeService.getRestaurantIdOfSchedule(scheduleInfo.getId()));
         return employeeService.updateEmployeeSchedule(scheduleInfo);
     }
 
     @PutMapping("/{id}")
     public void updateEmployee(@RequestBody @Valid Employee employee,
                                @PathVariable("id") Long employeeId) {
+        restaurantAccess.check(employeeService.getRestaurantId(employeeId));
+        restaurantAccess.check(employee.getRestaurantId());
         employeeService.updateEmployee(employee, employeeId);
     }
 
     @DeleteMapping("/dismiss/{id}")
     public void dismissEmployee(@PathVariable("id") Long employeeId) {
+        restaurantAccess.check(employeeService.getRestaurantId(employeeId));
         employeeService.dismissEmployee(employeeId);
     }
 
     @DeleteMapping("/schedule/{id}")
     public void removeEmployeeSchedule(@PathVariable("id") Long scheduleId) {
+        restaurantAccess.check(employeeService.getRestaurantIdOfSchedule(scheduleId));
         employeeService.removeEmployeeSchedule(scheduleId);
     }
 

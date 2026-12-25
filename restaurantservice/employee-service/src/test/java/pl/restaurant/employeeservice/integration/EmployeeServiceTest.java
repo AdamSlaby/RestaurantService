@@ -20,6 +20,7 @@ import pl.restaurant.employeeservice.api.request.Employee;
 import pl.restaurant.employeeservice.api.request.Schedule;
 import pl.restaurant.employeeservice.business.exception.EmployeeNotFoundException;
 import pl.restaurant.employeeservice.business.exception.InvalidPeselException;
+import pl.restaurant.employeeservice.business.exception.ScheduleNotFoundException;
 import pl.restaurant.employeeservice.business.service.EmployeeService;
 import pl.restaurant.employeeservice.business.service.client.keycloak.KeycloakAccountClient;
 import pl.restaurant.employeeservice.business.service.RestaurantServiceClient;
@@ -128,6 +129,21 @@ public class EmployeeServiceTest extends PostgresTest {
         assertThat(employeeService.getOwnRestaurantId("anna-maria-" + saved.getEmployeeId()))
                 .isEqualTo(saved.getRestaurantId()).isNotNull();
         assertThat(employeeService.getOwnRestaurantId("anna-" + (saved.getEmployeeId() + 1))).isNull();
+    }
+
+    @Test
+    public void theRestaurantOfAnEmployeeAndOfTheirShiftIsFound() {
+        Employee employee = getEmployee("COOK");
+        AddressEntity address = AddressMapper.mapObjectToData(employee.getAddress());
+        WorkstationEntity workstation = workstationRepo.findById(employee.getWorkstationId()).get();
+        EmployeeEntity saved = employeeRepo.save(EmployeeMapper.mapObjectToData(employee, address, workstation));
+        LocalDateTime start = businessTime.localNow().plusDays(1);
+        Long shift = employeeService.addScheduleForEmployee(new Schedule(saved.getEmployeeId(), start, start.plusHours(8))).getId();
+
+        assertThat(employeeService.getRestaurantId(saved.getEmployeeId())).isEqualTo(saved.getRestaurantId()).isNotNull();
+        assertThat(employeeService.getRestaurantIdOfSchedule(shift)).isEqualTo(saved.getRestaurantId());
+        assertThrows(EmployeeNotFoundException.class, () -> employeeService.getRestaurantId(saved.getEmployeeId() + 1));
+        assertThrows(ScheduleNotFoundException.class, () -> employeeService.getRestaurantIdOfSchedule(shift + 1));
     }
 
     @Test

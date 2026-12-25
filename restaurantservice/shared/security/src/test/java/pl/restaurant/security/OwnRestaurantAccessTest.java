@@ -1,4 +1,4 @@
-package pl.restaurant.orderservice.unit;
+package pl.restaurant.security;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -7,17 +7,16 @@ import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
-import pl.restaurant.orderservice.business.service.client.EmployeeServiceClient;
-import pl.restaurant.orderservice.business.service.statistic.OwnRestaurantAccess;
 
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class OwnRestaurantAccessTest {
-    private final EmployeeServiceClient employees = mock(EmployeeServiceClient.class);
-    private final OwnRestaurantAccess access = new OwnRestaurantAccess(employees);
+    private final OwnRestaurant ownRestaurant = mock(OwnRestaurant.class);
+    private final OwnRestaurantAccess access = new OwnRestaurantAccess(ownRestaurant);
 
     @AfterEach
     void logOut() {
@@ -27,7 +26,7 @@ class OwnRestaurantAccessTest {
     @Test
     void aManagerSeesTheirOwnRestaurant() {
         logIn("manager");
-        when(employees.getOwnRestaurantId("Bearer token")).thenReturn(3L);
+        when(ownRestaurant.of(any())).thenReturn(3L);
 
         assertThatCode(() -> access.check(3L)).doesNotThrowAnyException();
     }
@@ -35,7 +34,7 @@ class OwnRestaurantAccessTest {
     @Test
     void aManagerIsRefusedAnotherRestaurantAndAllOfThem() {
         logIn("manager");
-        when(employees.getOwnRestaurantId("Bearer token")).thenReturn(3L);
+        when(ownRestaurant.of(any())).thenReturn(3L);
 
         assertThatThrownBy(() -> access.check(4L)).isInstanceOf(AccessDeniedException.class);
         assertThatThrownBy(() -> access.check(null)).isInstanceOf(AccessDeniedException.class);
@@ -44,7 +43,7 @@ class OwnRestaurantAccessTest {
     @Test
     void anEmployeeWithoutARestaurantIsRefused() {
         logIn("waiter");
-        when(employees.getOwnRestaurantId("Bearer token")).thenReturn(null);
+        when(ownRestaurant.of(any())).thenReturn(null);
 
         assertThatThrownBy(() -> access.check(3L)).isInstanceOf(AccessDeniedException.class);
         assertThatThrownBy(() -> access.check(null)).isInstanceOf(AccessDeniedException.class);

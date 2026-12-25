@@ -9,12 +9,18 @@ import pl.restaurant.orderservice.business.exception.DishRefusalHandler;
 import pl.restaurant.orderservice.business.service.client.EmployeeServiceClient;
 import pl.restaurant.orderservice.business.service.client.MenuServiceClient;
 import pl.restaurant.orderservice.business.service.client.RestaurantServiceClient;
+import pl.restaurant.security.OwnRestaurant;
 
 @Configuration
 @ImportHttpServices(group = "EMPLOYEE-SERVICE", types = EmployeeServiceClient.class)
 @ImportHttpServices(group = "MENU-SERVICE", types = MenuServiceClient.class)
 @ImportHttpServices(group = "RESTAURANT-SERVICE", types = RestaurantServiceClient.class)
 public class ServiceClientsConfiguration {
+
+    @Bean
+    public OwnRestaurant ownRestaurant(EmployeeServiceClient employees) {
+        return caller -> employees.getOwnRestaurantId("Bearer " + caller.getTokenValue());
+    }
 
     @Bean
     public RestClientHttpServiceGroupConfigurer refusalsOfOtherServices() {
