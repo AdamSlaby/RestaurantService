@@ -11,6 +11,7 @@ import pl.restaurant.employeeservice.api.request.Employee;
 import pl.restaurant.employeeservice.api.request.EmployeeFilters;
 import pl.restaurant.employeeservice.api.request.Schedule;
 import pl.restaurant.employeeservice.api.response.ScheduleInfo;
+import pl.restaurant.employeeservice.business.service.AdministratorAccess;
 import pl.restaurant.employeeservice.business.service.EmployeeService;
 import pl.restaurant.security.RestaurantAccess;
 
@@ -27,7 +28,8 @@ class EmployeeControllerAccessTest {
     private static final Long OTHER = 4L;
     private static final RestaurantAccess ACCESS = mock(RestaurantAccess.class);
     private static final EmployeeService EMPLOYEES = mock(EmployeeService.class);
-    private static final EmployeeController CONTROLLER = new EmployeeController(EMPLOYEES, ACCESS);
+    private static final EmployeeController CONTROLLER = new EmployeeController(EMPLOYEES, ACCESS,
+            mock(AdministratorAccess.class));
 
     @BeforeEach
     void theCallerMaySeeOnlyTheirOwnRestaurant() {

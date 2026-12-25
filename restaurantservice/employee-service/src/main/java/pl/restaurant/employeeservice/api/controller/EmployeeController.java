@@ -10,6 +10,7 @@ import pl.restaurant.employeeservice.api.response.EmployeeInfo;
 import pl.restaurant.employeeservice.api.response.EmployeeListView;
 import pl.restaurant.employeeservice.api.response.OwnProfile;
 import pl.restaurant.employeeservice.api.response.ScheduleInfo;
+import pl.restaurant.employeeservice.business.service.AdministratorAccess;
 import pl.restaurant.employeeservice.business.service.EmployeeService;
 import pl.restaurant.security.RestaurantAccess;
 import pl.restaurant.security.Role;
@@ -23,6 +24,7 @@ import java.util.stream.Stream;
 public class EmployeeController {
     private EmployeeService employeeService;
     private RestaurantAccess restaurantAccess;
+    private AdministratorAccess administratorAccess;
 
     @PostMapping("/list")
     public EmployeeListView getEmployees(@RequestBody @Valid EmployeeFilters filter) {
@@ -65,6 +67,7 @@ public class EmployeeController {
     @PostMapping()
     public Credentials addEmployee(@RequestBody @Valid Employee employee) {
         restaurantAccess.check(employee.getRestaurantId());
+        administratorAccess.checkWorkstation(employee.getWorkstationId());
         return employeeService.addEmployee(employee);
     }
 
@@ -79,12 +82,15 @@ public class EmployeeController {
                                @PathVariable("id") Long employeeId) {
         restaurantAccess.check(employeeService.getRestaurantId(employeeId));
         restaurantAccess.check(employee.getRestaurantId());
+        administratorAccess.checkEmployee(employeeId);
+        administratorAccess.checkWorkstation(employee.getWorkstationId());
         employeeService.updateEmployee(employee, employeeId);
     }
 
     @DeleteMapping("/dismiss/{id}")
     public void dismissEmployee(@PathVariable("id") Long employeeId) {
         restaurantAccess.check(employeeService.getRestaurantId(employeeId));
+        administratorAccess.checkEmployee(employeeId);
         employeeService.dismissEmployee(employeeId);
     }
 
@@ -102,8 +108,7 @@ public class EmployeeController {
 
     private static Role role(Authentication caller) {
         return Stream.of(Role.ADMIN, Role.MANAGER, Role.WAITER)
-                .filter(role -> caller.getAuthorities().stream()
-                        .anyMatch(authority -> ("ROLE_" + role).equals(authority.getAuthority())))
+                .filter(role -> role.isHeldBy(caller))
                 .findFirst().orElseThrow();
     }
 }

@@ -34,6 +34,13 @@ public class EmployeeIncorrectDataAdvice {
     }
 
     @ResponseBody
+    @ExceptionHandler(AdministratorWorkstationException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, String> administratorWorkstationHandler(AdministratorWorkstationException ex) {
+        return Map.of("workstationId", ex.getMessage());
+    }
+
+    @ResponseBody
     @ExceptionHandler(InvalidAccountException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> invalidAccountNrHandler(InvalidAccountException ex) {
