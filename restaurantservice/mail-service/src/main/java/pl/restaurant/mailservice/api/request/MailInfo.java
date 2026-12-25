@@ -32,9 +32,11 @@ public class MailInfo {
             message = "errors.phone.invalid")
     private String phoneNumber;
 
+    @Sensitive
     @NotBlank(message = "errors.mail.subjectRequired")
     private String subject;
 
+    @Sensitive
     @NotBlank(message = "errors.mail.contentRequired")
     private String content;
 }

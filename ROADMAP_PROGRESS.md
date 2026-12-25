@@ -33,6 +33,7 @@ Before every commit: `./mvnw -B clean verify` for a backend change, all parts of
 | 2026-12-25 | fix(menu): give back the stock of a refused order dish by dish | The new test fails without the change |
 | 2026-12-25 | refactor(supply): remove the unused check of several units |  |
 | 2026-12-25 | fix(employee): report an account that keycloak refuses |  |
+| 2026-12-25 | fix(mail): keep the text of contact messages out of the logs | Decided: masked like the contact data; the message itself arrives by mail |
 
 ## Needs the owner
 
