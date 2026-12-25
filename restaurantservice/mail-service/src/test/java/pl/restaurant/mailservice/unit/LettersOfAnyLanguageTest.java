@@ -18,8 +18,8 @@ class LettersOfAnyLanguageTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"An", "J4n", "Jan!", "Jan Paweł"})
-    void aNameMayHoldNothingButLetters(String value) {
+    @ValueSource(strings = {"A", "J4n", "Jan!", "Jan  Paweł"})
+    void aNameMayHoldNothingButJoinedWordsOfLetters(String value) {
         assertThat(validator.validateValue(MailInfo.class, "name", value)).isNotEmpty();
     }
 }

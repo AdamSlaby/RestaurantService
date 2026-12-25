@@ -16,8 +16,9 @@ import static org.passay.DigestDictionaryRule.ERROR_CODE;
 
 @UtilityClass
 public class CredentialsGenerator {
-    // Keycloak refuses usernames with letters of other scripts
+    // Keycloak refuses usernames with letters of other scripts, spaces and apostrophes
     private final Pattern LATIN = Pattern.compile("[\\p{IsLatin}\\p{IsCommon}]+");
+    private final Pattern NAME_JOINER = Pattern.compile("[ '’]");
     private final String NON_LATIN_LOGIN = "employee";
 
     public String generatePassword() {
@@ -50,7 +51,7 @@ public class CredentialsGenerator {
     }
 
     public String generateUsername(String name, Long id) {
-        String composedName = Normalizer.normalize(name, Normalizer.Form.NFC);
+        String composedName = NAME_JOINER.matcher(Normalizer.normalize(name, Normalizer.Form.NFC)).replaceAll("-");
         String loginName = LATIN.matcher(composedName).matches() ? composedName.toLowerCase(Locale.ROOT) : NON_LATIN_LOGIN;
         return loginName + "-" + id;
     }

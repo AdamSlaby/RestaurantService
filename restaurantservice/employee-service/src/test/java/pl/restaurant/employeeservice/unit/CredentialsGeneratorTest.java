@@ -55,6 +55,13 @@ public class CredentialsGeneratorTest {
         assertThat(CredentialsGenerator.generateUsername(name, 5L)).isEqualTo(username);
     }
 
+    @ParameterizedTest
+    @CsvSource(quoteCharacter = '"', value = {"Anna Maria, anna-maria-5", "D'Arcy, d-arcy-5", "D’Arcy, d-arcy-5"})
+    public void spacesAndApostrophesOfANameBecomeHyphensInTheLogin(String name, String username) {
+        assertThat(CredentialsGenerator.generateUsername(name, 5L)).isEqualTo(username);
+        assertThat(CredentialsGenerator.employeeId(username)).isEqualTo(5L);
+    }
+
     @Test
     public void aNameTypedWithSeparateAccentsGivesTheSameLoginAsTheComposedOne() {
         assertThat(CredentialsGenerator.generateUsername("Zoe\u0308", 5L)).isEqualTo("zoë-5");

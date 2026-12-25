@@ -20,11 +20,11 @@ public class OnlineOrder {
     private Long restaurantId;
 
     @NotEmpty(message = "errors.name.required")
-    @Pattern(regexp = "^[\\p{L}\\p{M}]{3,32}$", message = "errors.name.invalid")
+    @Pattern(regexp = "^(?=.{2,33}$)[\\p{L}\\p{M}]+([ '’-][\\p{L}\\p{M}]+)*$", message = "errors.name.invalid")
     private String name;
 
     @NotBlank(message = "errors.surname.required")
-    @Pattern(regexp = "^[\\p{L}\\p{M}]{3,32}(-[\\p{L}\\p{M}]{3,32})?$",
+    @Pattern(regexp = "^(?=.{2,33}$)[\\p{L}\\p{M}]+([ '’-][\\p{L}\\p{M}]+)*$",
             message = "errors.surname.invalid")
     private String surname;
 

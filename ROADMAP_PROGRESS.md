@@ -40,6 +40,7 @@ Before every commit: `./mvnw -B clean verify` for a backend change, all parts of
 | 2026-12-25 | refactor(logging): remove the logging of feign calls | PayloadFeignLogger and its tests are gone with the library; the same cases are tested for RestClient. The log lines now start with Call instead of Feign |
 | 2026-12-25 | feat: limit managers and waiters to the data of their own restaurant | Decided: the check stays in the controllers, where the statistics had it, so the scheduled jobs and calls inside a service need no signed-in person. A reservation without tables belongs to no restaurant and is not found any more |
 | 2026-12-25 | fix(employee): let only an administrator manage administrators | Found while working on the access rules. The new test fails without the check. The text of errors.workstation.administratorOnly follows in the frontend commit. Found and left (ROADMAP section 3): a changed position does not change the Keycloak role |
+| 2026-12-25 | feat: accept short and joined first names and surnames | Decided: spaces too (van der Berg, Anna Maria) and the typographic apostrophe phones insert; one rule for both names |
 
 ## Needs the owner
 

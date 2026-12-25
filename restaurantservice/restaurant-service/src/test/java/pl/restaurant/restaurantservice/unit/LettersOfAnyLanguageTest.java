@@ -19,8 +19,8 @@ class LettersOfAnyLanguageTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"An", "J4n", "Jan!", "Jan Paweł"})
-    void aNameMayHoldNothingButLetters(String value) {
+    @ValueSource(strings = {"A", "J4n", "Jan!", "Jan  Paweł"})
+    void aNameMayHoldNothingButJoinedWordsOfLetters(String value) {
         assertThat(validator.validateValue(Reservation.class, "name", value)).isNotEmpty();
     }
 
@@ -31,8 +31,8 @@ class LettersOfAnyLanguageTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"Nowak-", "Now4k", "Nowak-Kos-Lis"})
-    void aSurnameMayHoldNothingButLettersAndOneHyphen(String value) {
+    @ValueSource(strings = {"Nowak-", "Now4k", "Nowak--Kos"})
+    void aSurnameMayHoldNothingButJoinedWordsOfLetters(String value) {
         assertThat(validator.validateValue(Reservation.class, "surname", value)).isNotEmpty();
     }
 
