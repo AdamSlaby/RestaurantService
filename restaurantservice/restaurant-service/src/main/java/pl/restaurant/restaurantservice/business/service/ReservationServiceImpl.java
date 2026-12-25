@@ -13,6 +13,7 @@ import pl.restaurant.restaurantservice.business.exception.CannotDeleteReservatio
 import pl.restaurant.restaurantservice.business.exception.ReservationAlreadyExistsException;
 import pl.restaurant.restaurantservice.business.exception.ReservationNotFoundException;
 import pl.restaurant.restaurantservice.business.exception.ReservationSlotNotOfferedException;
+import pl.restaurant.restaurantservice.business.exception.TableNotFoundException;
 import pl.restaurant.restaurantservice.business.templetemethod.AvailableHoursForLargeGroupTemplate;
 import pl.restaurant.restaurantservice.business.templetemethod.AvailableHoursForSmallGroupTemplate;
 import pl.restaurant.restaurantservice.business.templetemethod.AvailableHoursTemplate;
@@ -79,6 +80,7 @@ public class ReservationServiceImpl implements ReservationService {
     @Override
     @Transactional
     public void addReservation(Reservation reservation) {
+        lockTables(reservation);
         checkSlotIsFree(reservation);
         ReservationEntity save = reservationRepo.save(ReservationMapper.mapObjectToData(reservation, reservationPolicy.length()));
         for (Long id : reservation.getTableIds()) {
@@ -92,6 +94,13 @@ public class ReservationServiceImpl implements ReservationService {
         Optional<RestaurantShortInfo> restaurant = restaurantRepo.getRestaurant(reservation.getRestaurantId());
         restaurant.ifPresent(restaurantShortInfo -> rabbitTemplate.convertAndSend(messagingPolicy.reservationQueue(),
                 ReservationMapper.mapDataToEmailInfo(save, reservation, restaurantShortInfo)));
+    }
+
+    private void lockTables(Reservation reservation) {
+        Set<Long> tableIds = Set.copyOf(reservation.getTableIds());
+        if (restaurantTableRepo.lockTables(reservation.getRestaurantId(), tableIds).size() != tableIds.size()) {
+            throw new TableNotFoundException();
+        }
     }
 
     private void checkSlotIsFree(Reservation reservation) {

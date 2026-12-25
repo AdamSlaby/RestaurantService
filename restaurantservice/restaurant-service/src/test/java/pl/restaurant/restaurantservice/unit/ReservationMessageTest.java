@@ -9,6 +9,7 @@ import pl.restaurant.restaurantservice.business.service.MessagingPolicy;
 import pl.restaurant.restaurantservice.business.service.ReservationServiceImpl;
 import pl.restaurant.restaurantservice.business.service.ReservationSlots;
 import pl.restaurant.restaurantservice.data.entity.ReservationEntity;
+import pl.restaurant.restaurantservice.data.entity.RestaurantTableEntity;
 import pl.restaurant.restaurantservice.data.repository.ReservationRepo;
 import pl.restaurant.restaurantservice.data.repository.ReservationTableRepo;
 import pl.restaurant.restaurantservice.data.repository.RestaurantRepo;
@@ -35,8 +36,9 @@ class ReservationMessageTest {
     private final RabbitTemplate rabbitTemplate = mock(RabbitTemplate.class);
     private final MessagingPolicy messaging = () -> "bookings-test";
     private final ReservationSlots slots = mock(ReservationSlots.class);
+    private final RestaurantTableEntityRepo restaurantTableRepo = mock(RestaurantTableEntityRepo.class);
     private final ReservationServiceImpl service = new ReservationServiceImpl(reservationRepo, reservationTableRepo,
-            mock(RestaurantTableEntityRepo.class), rabbitTemplate, restaurantRepo, mock(BusinessTime.class), messaging,
+            restaurantTableRepo, rabbitTemplate, restaurantRepo, mock(BusinessTime.class), messaging,
             () -> Duration.ofHours(2), slots);
 
     @Test
@@ -44,6 +46,7 @@ class ReservationMessageTest {
         Reservation reservation = Reservation.builder().restaurantId(1L).name("Jan").surname("Kowalski").phoneNr("600700800")
                 .email("jan@example.com").fromHour(LocalDateTime.of(2026, 12, 28, 12, 0)).peopleNr(2).tableIds(List.of(5L)).build();
         when(slots.startsOn(LocalDate.of(2026, 12, 28), 1L)).thenReturn(List.of(reservation.getFromHour()));
+        when(restaurantTableRepo.lockTables(eq(1L), any())).thenReturn(List.of(new RestaurantTableEntity()));
         when(reservationTableRepo.countOverlapping(any(), anyList(), any(LocalDateTime.class), any(LocalDateTime.class)))
                 .thenReturn(0L);
         when(reservationRepo.save(any(ReservationEntity.class))).thenAnswer(invocation -> {
