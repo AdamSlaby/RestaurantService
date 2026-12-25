@@ -37,6 +37,12 @@ describe('LocalDatePipe', () => {
 		});
 	});
 
+	it('shows a time without a day', () => {
+		const time = pipe.transform(Temporal.PlainTime.from('08:05'), 'time');
+
+		expect(time).toBe('08:05');
+	});
+
 	it('reads a date and time without a zone as local time', () => {
 		const time = pipe.transform('2026-12-15T17:05:00', 'time');
 

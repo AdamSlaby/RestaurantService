@@ -1,15 +1,19 @@
-import { NgbTimeDateAdapter } from './timepicker-adapter';
+import { NgbPlainTimeAdapter } from './timepicker-adapter';
 
-describe('NgbTimeDateAdapter', () => {
-	const adapter = new NgbTimeDateAdapter();
+describe('NgbPlainTimeAdapter', () => {
+	const adapter = new NgbPlainTimeAdapter();
 
 	describe('fromModel', () => {
-		it('shows the time of day of a time stored in UTC, in every timezone', () => {
-			const stored = new Date(Date.UTC(2026, 11, 8, 14, 30, 15));
-
-			const result = adapter.fromModel(stored);
+		it('shows the hour, the minute and the second of the time', () => {
+			const result = adapter.fromModel(Temporal.PlainTime.from('14:30:15'));
 
 			expect(result).toEqual({ hour: 14, minute: 30, second: 15 });
+		});
+
+		it('shows midnight, which is no missing time', () => {
+			const result = adapter.fromModel(Temporal.PlainTime.from('00:00'));
+
+			expect(result).toEqual({ hour: 0, minute: 0, second: 0 });
 		});
 
 		it('shows nothing for a missing time', () => {
@@ -20,21 +24,10 @@ describe('NgbTimeDateAdapter', () => {
 	});
 
 	describe('toModel', () => {
-		// Only the time of day is asserted: the date part comes from the real clock.
-		it('stores the picked time as that time of day in UTC', () => {
-			const picked = { hour: 14, minute: 30, second: 15 };
+		it('stores the picked time', () => {
+			const result = adapter.toModel({ hour: 22, minute: 45, second: 0 });
 
-			const result = adapter.toModel(picked);
-
-			expect([result?.getUTCHours(), result?.getUTCMinutes(), result?.getUTCSeconds()]).toEqual([14, 30, 15]);
-		});
-
-		it('shows the picked time again after storing it', () => {
-			const picked = { hour: 22, minute: 45, second: 0 };
-
-			const result = adapter.fromModel(adapter.toModel(picked));
-
-			expect(result).toEqual(picked);
+			expect(result?.toString()).toBe('22:45:00');
 		});
 
 		it('stores nothing when no time is picked', () => {

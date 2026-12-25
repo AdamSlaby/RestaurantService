@@ -1,10 +1,10 @@
-/** A day's opening hours as the backend sends them: zone-less wall-clock times. */
+/** A day's opening hours as the backend sends them: times without a day. */
 export function anOpeningHours(weekDayNr: number, overrides: Record<string, unknown> = {}): Record<string, unknown> {
 	return {
 		hourId: weekDayNr,
 		weekDayNr,
-		fromHour: '2026-12-15T10:00:00',
-		toHour: '2026-12-15T22:00:00',
+		fromHour: '10:00:00',
+		toHour: '22:00:00',
 		...overrides,
 	};
 }

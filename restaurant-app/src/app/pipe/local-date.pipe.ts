@@ -5,6 +5,12 @@ import { LanguageService } from '../i18n/language.service';
 
 export type LocalDateFormat = 'time' | 'mediumDate' | 'longDate' | 'fullDate';
 
+/** `Date`, text and number are left until every page holds `Temporal` values. */
+type LocalValue = Temporal.PlainTime | Date | string | number;
+
+/** Any day: only the time of a `PlainTime` is shown. */
+const SOME_DAY = '2000-01-01';
+
 const OPTIONS: Record<LocalDateFormat, Intl.DateTimeFormatOptions> = {
 	time: { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' },
 	mediumDate: { day: 'numeric', month: 'short', year: 'numeric' },
@@ -23,11 +29,7 @@ export class LocalDatePipe implements PipeTransform {
 	private readonly locale = inject(LanguageService).locale;
 	private last: { key: string; value: unknown; text: string } | null = null;
 
-	public transform(
-		value: Date | string | number | null | undefined,
-		format: LocalDateFormat,
-		timeZone?: string,
-	): string {
+	public transform(value: LocalValue | null | undefined, format: LocalDateFormat, timeZone?: string): string {
 		const key = `${this.locale()}|${format}|${timeZone ?? ''}`;
 
 		let last = this.last;
@@ -40,7 +42,13 @@ export class LocalDatePipe implements PipeTransform {
 		return last.text;
 	}
 
-	private text(value: Date | string | number | null | undefined, format: LocalDateFormat, timeZone?: string): string {
+	private text(value: LocalValue | null | undefined, format: LocalDateFormat, timeZone?: string): string {
+		if (value instanceof Temporal.PlainTime) {
+			const moment = Temporal.PlainDate.from(SOME_DAY).toZonedDateTime({ timeZone: 'UTC', plainTime: value });
+
+			return dateFormat(this.locale(), { ...OPTIONS[format], timeZone: 'UTC' }).format(moment.epochMilliseconds);
+		}
+
 		const moment = LocalDatePipe.toDate(value);
 
 		if (moment === null || Number.isNaN(moment.getTime())) {

@@ -19,13 +19,13 @@ interface ContactPageState {
 	errors: Map<string, string>;
 }
 
-function withDates(info: RestaurantInfo): RestaurantInfo {
+function withTimes(info: RestaurantInfo): RestaurantInfo {
 	return {
 		...info,
 		openingHours: info.openingHours.map((hour) => ({
 			...hour,
-			fromHour: new Date(hour.fromHour),
-			toHour: new Date(hour.toHour),
+			fromHour: Temporal.PlainTime.from(hour.fromHour),
+			toHour: Temporal.PlainTime.from(hour.toHour),
 		})),
 	};
 }
@@ -43,7 +43,7 @@ export const ContactPageStore = signalStore(
 				pipe(
 					switchMap(() =>
 						restaurantService.getRestaurantInfo(visitor.restaurantId()).pipe(
-							tap((info) => patchState(store, { info: withDates(info) })),
+							tap((info) => patchState(store, { info: withTimes(info) })),
 							catchError(() => EMPTY),
 						),
 					),

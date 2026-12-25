@@ -41,8 +41,8 @@ const ALL_RESTAURANTS = '/restaurant/';
 const STORED_HOURS = [1, 2, 3, 4, 5, 6, 7].map((day) => ({
 	hourId: day,
 	weekDayNr: day,
-	fromHour: '2026-12-15T10:00:00.000Z',
-	toHour: '2026-12-15T22:00:00.000Z',
+	fromHour: '10:00:00',
+	toHour: '22:00:00',
 }));
 
 interface Fields {
@@ -181,7 +181,7 @@ describe('Restaurant page', () => {
 		await openRestaurantPage(
 			aRestaurantDetails({
 				openingHours: [
-					anOpeningHours(1, { fromHour: '2026-12-15T08:30:00', toHour: '2026-12-15T23:15:00' }),
+					anOpeningHours(1, { fromHour: '08:30:00', toHour: '23:15:00' }),
 					...[2, 3, 4, 5, 6, 7].map((day) => anOpeningHours(day)),
 				],
 			}),
@@ -198,7 +198,7 @@ describe('Restaurant page', () => {
 		const backend = await openRestaurantPage(
 			aRestaurantDetails({
 				openingHours: [
-					anOpeningHours(1, { fromHour: '2026-12-15T08:30:00', toHour: '2026-12-15T23:15:00' }),
+					anOpeningHours(1, { fromHour: '08:30:00', toHour: '23:15:00' }),
 					...[2, 3, 4, 5, 6, 7].map((day) => anOpeningHours(day)),
 				],
 			}),
@@ -216,7 +216,7 @@ describe('Restaurant page', () => {
 				fieldOf(request.body, 'openingHours', 0, 'toHour'),
 			]);
 
-		expect(monday).toEqual([['2026-12-15T08:30:00.000Z', '2026-12-15T23:15:00.000Z']]);
+		expect(monday).toEqual([['08:30:00', '23:15:00']]);
 	});
 
 	it('sends an opening time changed in its picker', async () => {
@@ -234,9 +234,9 @@ describe('Restaurant page', () => {
 
 		const monday = backend
 			.requests('PUT', UPDATE)
-			.map((request) => String(fieldOf(request.body, 'openingHours', 0, 'fromHour')));
+			.map((request) => fieldOf(request.body, 'openingHours', 0, 'fromHour'));
 
-		expect(monday.map((time) => time.slice(11))).toEqual(['09:45:00.000Z']);
+		expect(monday).toEqual(['09:45:00']);
 	});
 
 	it("fills the form with the restaurant's contact, online sale details and address", async () => {

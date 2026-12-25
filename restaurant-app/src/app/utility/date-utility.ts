@@ -31,19 +31,6 @@ export class DateUtility {
 		return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), date.getHours(), date.getMinutes());
 	}
 
-	public static mapNgbTimeStructToDate(time: NgbTimeStruct): Date {
-		return DateUtility.wallClockAsUtc(DateUtility.localDayOf(new Date()), time);
-	}
-
-	/** Reads a backend time without a zone as UTC; a time naming its zone, or a Date, stays that moment. */
-	public static parseAsUtc(value: string | Date): Date {
-		if (value instanceof Date) {
-			return value;
-		}
-
-		return new Date(/(Z|[+-]\d\d:?\d\d)$/.test(value) ? value : `${value}Z`);
-	}
-
 	public static mapNgbDateStructToDateString(date: NgbDateStruct): string {
 		return DateUtility.utcMidnightOf(date).toUTCString();
 	}

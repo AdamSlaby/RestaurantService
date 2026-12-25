@@ -6,7 +6,7 @@ import { faInfo, faMinus, faPenToSquare, faPlus } from '@fortawesome/free-solid-
 import { NgbTimeAdapter, NgbTimepicker } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { NgbTimeDateAdapter } from '../../adapter/timepicker-adapter';
+import { NgbPlainTimeAdapter } from '../../adapter/timepicker-adapter';
 import { addressSchema } from '../../forms/address-schema';
 import { numberOf } from '../../forms/filters';
 import { requiredMatching } from '../../forms/rules';
@@ -64,7 +64,7 @@ function hourFields(field: FieldTree<RestaurantDraft>, days: number): Record<str
 	selector: 'app-restaurant',
 	templateUrl: './restaurant.component.html',
 	styleUrls: ['./restaurant.component.scss'],
-	providers: [RestaurantStore, { provide: NgbTimeAdapter, useClass: NgbTimeDateAdapter }],
+	providers: [RestaurantStore, { provide: NgbTimeAdapter, useClass: NgbPlainTimeAdapter }],
 	imports: [TranslatePipe, FieldErrorsComponent, FaIconComponent, FormRoot, FormField, NgbTimepicker, DayPipe],
 })
 export class RestaurantComponent {

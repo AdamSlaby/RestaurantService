@@ -2,23 +2,14 @@ import { Service } from '@angular/core';
 
 import { NgbTimeAdapter, NgbTimeStruct } from '@ng-bootstrap/ng-bootstrap';
 
-import { DateUtility } from '../utility/date-utility';
-
+/** Lets a timepicker's field hold a `Temporal.PlainTime`. */
 @Service({ autoProvided: false })
-export class NgbTimeDateAdapter extends NgbTimeAdapter<Date> {
-	public fromModel(value: Date | null): NgbTimeStruct | null {
-		if (!value) {
-			return null;
-		}
-
-		return {
-			hour: value.getUTCHours(),
-			minute: value.getUTCMinutes(),
-			second: value.getUTCSeconds(),
-		};
+export class NgbPlainTimeAdapter extends NgbTimeAdapter<Temporal.PlainTime> {
+	public fromModel(value: Temporal.PlainTime | null): NgbTimeStruct | null {
+		return value ? { hour: value.hour, minute: value.minute, second: value.second } : null;
 	}
 
-	public toModel(time: NgbTimeStruct | null): Date | null {
-		return time ? DateUtility.mapNgbTimeStructToDate(time) : null;
+	public toModel(time: NgbTimeStruct | null): Temporal.PlainTime | null {
+		return time ? Temporal.PlainTime.from(time) : null;
 	}
 }

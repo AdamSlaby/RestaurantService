@@ -1,6 +1,6 @@
 export interface OpeningHour {
 	hourId: number;
 	weekDayNr: number;
-	fromHour: Date;
-	toHour: Date;
+	fromHour: Temporal.PlainTime;
+	toHour: Temporal.PlainTime;
 }

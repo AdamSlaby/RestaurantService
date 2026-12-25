@@ -48,6 +48,7 @@
     "bootstrap": "5.3.9",
     "libphonenumber-js": "1.13.18",
     "rxjs": "7.8.2",
+    "temporal-polyfill": "1.0.9",
     "tslib": "2.9.1"
   },
   "devDependencies": {
