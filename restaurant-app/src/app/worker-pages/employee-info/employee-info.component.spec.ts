@@ -674,7 +674,7 @@ describe('Employee details', () => {
 describe('Employee schedule', () => {
 	afterEach(() => expectNoUnansweredRequests());
 
-	it('sends a new shift with its wall-clock times written as UTC', async () => {
+	it('sends a new shift with its wall-clock times', async () => {
 		const user = userEvent.setup();
 		const backend = await openEmployeeDetails(user);
 
@@ -688,8 +688,8 @@ describe('Employee schedule', () => {
 		expect(backend.requests('POST', ADD_SHIFT).map((request) => request.body)).toEqual([
 			{
 				employeeId: 1,
-				startShift: `${TODAY}T08:00:00.000Z`,
-				endShift: `${TODAY}T12:30:00.000Z`,
+				startShift: `${TODAY}T08:00:00`,
+				endShift: `${TODAY}T12:30:00`,
 			},
 		]);
 	});
@@ -821,8 +821,8 @@ describe('Employee schedule', () => {
 		expect(backend.requests('PUT', UPDATE_SHIFT).map((request) => request.body)).toEqual([
 			{
 				id: '7',
-				startShift: `${TODAY}T10:00:00.000Z`,
-				endShift: `${TODAY}T20:00:00.000Z`,
+				startShift: `${TODAY}T10:00:00`,
+				endShift: `${TODAY}T20:00:00`,
 			},
 		]);
 	});
@@ -883,8 +883,8 @@ describe('Employee schedule', () => {
 		expect(backend.requests('POST', ADD_SHIFT).map((request) => request.body)).toEqual([
 			{
 				employeeId: 1,
-				startShift: `${TODAY}T19:00:00.000Z`,
-				endShift: `${TODAY}T21:00:00.000Z`,
+				startShift: `${TODAY}T19:00:00`,
+				endShift: `${TODAY}T21:00:00`,
 			},
 		]);
 		expect(backend.requests('PUT', UPDATE_SHIFT)).toEqual([]);
@@ -923,8 +923,8 @@ describe('Employee schedule', () => {
 		await submitShift(user, backend, { date: '', start: '11:00', end: '' });
 
 		expect(backend.requests('PUT', UPDATE_SHIFT).map((request) => request.body)).toEqual([
-			{ id: '7', startShift: `${TODAY}T10:00:00.000Z`, endShift: `${TODAY}T20:00:00.000Z` },
-			{ id: '7', startShift: `${TODAY}T11:00:00.000Z`, endShift: `${TODAY}T20:00:00.000Z` },
+			{ id: '7', startShift: `${TODAY}T10:00:00`, endShift: `${TODAY}T20:00:00` },
+			{ id: '7', startShift: `${TODAY}T11:00:00`, endShift: `${TODAY}T20:00:00` },
 		]);
 		expect(backend.requests('POST', ADD_SHIFT)).toEqual([]);
 	});

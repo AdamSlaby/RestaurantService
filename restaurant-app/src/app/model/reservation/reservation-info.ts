@@ -5,6 +5,6 @@ export interface ReservationInfo {
 	surname: string;
 	email: string;
 	phoneNr: string;
-	fromHour: Date;
-	toHour: Date;
+	fromHour: Temporal.PlainDateTime;
+	toHour: Temporal.PlainDateTime;
 }

@@ -19,6 +19,8 @@ interface ReservationsRequest {
 /** A row of the list: a reservation with its tables written out. */
 export interface ReservationRow extends ReservationShortInfo {
 	tables: string;
+	/** It has not started yet, so it can still be removed. */
+	upcoming: boolean;
 }
 
 interface ReservationsState {
@@ -57,13 +59,18 @@ export const ReservationsStore = signalStore(
 		shown: computed((): ReservationRow[] => {
 			const table = tableId();
 			const wanted = reservationId();
+			const now = Temporal.Now.plainDateTimeISO();
 
 			return reservations()
 				.filter(
 					(reservation) =>
 						(!table || reservation.tableIds.includes(table)) && (!wanted || reservation.id === wanted),
 				)
-				.map((reservation) => ({ ...reservation, tables: reservation.tableIds.join(', ') }));
+				.map((reservation) => ({
+					...reservation,
+					tables: reservation.tableIds.join(', '),
+					upcoming: Temporal.PlainDateTime.compare(reservation.fromHour, now) > 0,
+				}));
 		}),
 		detailsTables: computed(() => details()?.tableIds.join(', ') ?? ''),
 	})),
@@ -77,8 +84,8 @@ export const ReservationsStore = signalStore(
 							patchState(store, {
 								reservations: reservations.map((reservation) => ({
 									...reservation,
-									fromHour: new Date(reservation.fromHour),
-									toHour: new Date(reservation.toHour),
+									fromHour: Temporal.PlainDateTime.from(reservation.fromHour),
+									toHour: Temporal.PlainDateTime.from(reservation.toHour),
 								})),
 							}),
 						),
@@ -110,7 +117,11 @@ export const ReservationsStore = signalStore(
 			return firstValueFrom(reservationService.getReservationInfo(reservationId)).then(
 				(details) => {
 					patchState(store, {
-						details: { ...details, fromHour: new Date(details.fromHour), toHour: new Date(details.toHour) },
+						details: {
+							...details,
+							fromHour: Temporal.PlainDateTime.from(details.fromHour),
+							toHour: Temporal.PlainDateTime.from(details.toHour),
+						},
 					});
 
 					return true;

@@ -38,9 +38,13 @@ export class ReservationService {
 		}
 	}
 
-	public getAvailableHours(date: Date, peopleNr: number, restaurantId: string | null): Observable<AvailableHour[]> {
+	public getAvailableHours(
+		day: Temporal.PlainDate,
+		peopleNr: number,
+		restaurantId: string | null,
+	): Observable<AvailableHour[]> {
 		return this.http.get<AvailableHour[]>(
-			this.GET_AVAILABLE_HOURS + `?date=${date.toISOString()}&people=${peopleNr}&restaurant=${restaurantId}`,
+			this.GET_AVAILABLE_HOURS + `?date=${day.toString()}&people=${peopleNr}&restaurant=${restaurantId}`,
 			{ context: publicRequest() },
 		);
 	}

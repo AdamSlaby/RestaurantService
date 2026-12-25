@@ -4,7 +4,7 @@ export interface Reservation {
 	surname: string;
 	phoneNr: string;
 	email: string;
-	fromHour: Date;
+	fromHour: Temporal.PlainDateTime;
 	peopleNr: number;
 	tableIds: number[];
 }

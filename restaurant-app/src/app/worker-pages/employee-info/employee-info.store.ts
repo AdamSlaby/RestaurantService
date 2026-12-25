@@ -98,8 +98,8 @@ export const EmployeeInfoStore = signalStore(
 												Temporal.PlainDate.from(employee.dismissalDate),
 											schedulesInfo: employee.schedulesInfo.map((shift) => ({
 												...shift,
-												startShift: new Date(shift.startShift),
-												endShift: new Date(shift.endShift),
+												startShift: Temporal.PlainDateTime.from(shift.startShift),
+												endShift: Temporal.PlainDateTime.from(shift.endShift),
 											})),
 										},
 										saved: false,

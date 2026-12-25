@@ -63,6 +63,7 @@ Before every commit: `./mvnw -B clean verify` for a backend change, all parts of
 | 2026-12-25 | feat: take and send days and opening hours as what they are | decided: changed on the wire first, so that the frontend's Temporal types fit; between this commit and the frontend's ones the reservation and opening hours do not work together |
 | 2026-12-25 | refactor(app): hold opening hours as Temporal times | follows the backend's times without a day |
 | 2026-12-25 | refactor(app): hold calendar days as Temporal dates | an unreadable typed date blocks saving as before |
+| 2026-12-25 | refactor(app): hold the restaurant's clock times as Temporal date-times | found: the reservations page judges today and what has started by the browser's clock (fixed next) |
 
 ## Needs the owner
 

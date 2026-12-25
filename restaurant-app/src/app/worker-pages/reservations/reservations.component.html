@@ -116,7 +116,7 @@
 									>
 										<fa-icon [icon]="faEye" />
 									</button>
-									@if (reservation.fromHour > now) {
+									@if (reservation.upcoming) {
 										<button
 											type="button"
 											class="icon-button icon-button-row text-danger"

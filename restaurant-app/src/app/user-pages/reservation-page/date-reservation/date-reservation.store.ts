@@ -1,6 +1,6 @@
 import { computed, inject } from '@angular/core';
 
-import { NgbDate, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
+import { NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { catchError, EMPTY, pipe, switchMap, tap } from 'rxjs';
@@ -8,7 +8,6 @@ import { catchError, EMPTY, pipe, switchMap, tap } from 'rxjs';
 import { AvailableHour } from '../../../model/reservation/available-hours';
 import { ReservationService } from '../../../service/reservation.service';
 import { VisitorStore } from '../../../store/visitor.store';
-import { DateUtility } from '../../../utility/date-utility';
 import { ReservationDraftStore } from '../reservation-draft.store';
 
 /** The largest party chosen with a button; larger ones are picked from the group list. */
@@ -19,16 +18,14 @@ interface DateReservationState {
 	guests: number | null;
 	/** Guests chosen from the group list. */
 	groupGuests: number | null;
-	/** The day picked in the calendar, as the calendar shows it. */
-	day: NgbDate | null;
-	/** The local moment the hours are asked for: 14:00 of the picked day, or the moment kept from an earlier visit. */
-	moment: Date | null;
+	/** The day picked in the calendar. */
+	day: Temporal.PlainDate | null;
 	/** The hours with free tables on the picked day; null until they are loaded. */
 	hours: AvailableHour[] | null;
 }
 
 interface HoursRequest {
-	moment: Date;
+	day: Temporal.PlainDate;
 	people: number;
 }
 
@@ -36,14 +33,11 @@ interface HoursRequest {
 function fromDraft(): DateReservationState {
 	const draft = inject(ReservationDraftStore);
 	const number = draft.people();
-	const moment = draft.moment();
-	const day = moment ? DateUtility.calendarDayOf(moment) : null;
 
 	return {
 		guests: number !== null && number <= LARGEST_BUTTON_PARTY ? number : null,
 		groupGuests: number !== null && number > LARGEST_BUTTON_PARTY ? number : null,
-		day: day ? new NgbDate(day.year, day.month, day.day) : null,
-		moment,
+		day: draft.moment()?.toPlainDate() ?? null,
 		hours: null,
 	};
 }
@@ -61,10 +55,12 @@ export const DateReservationStore = signalStore(
 
 		const loadHours = rxMethod<HoursRequest>(
 			pipe(
-				switchMap(({ moment, people }) =>
-					reservationService.getAvailableHours(moment, people, visitor.restaurantId()).pipe(
+				switchMap(({ day, people }) =>
+					reservationService.getAvailableHours(day, people, visitor.restaurantId()).pipe(
 						tap((hours) =>
-							patchState(store, { hours: hours.map((hour) => ({ ...hour, hour: new Date(hour.hour) })) }),
+							patchState(store, {
+								hours: hours.map((hour) => ({ ...hour, hour: Temporal.PlainDateTime.from(hour.hour) })),
+							}),
 						),
 						catchError(() => EMPTY),
 					),
@@ -80,31 +76,25 @@ export const DateReservationStore = signalStore(
 				patchState(store, { guests: null, groupGuests });
 			},
 			/** Asks for the free hours of the picked day, for the guests chosen. */
-			pickDay(day: NgbDateStruct): void {
+			pickDay(picked: NgbDateStruct): void {
 				const people = store.people();
 
 				if (people === null) {
 					return;
 				}
 
-				const moment = new Date(day.year, day.month - 1, day.day, 14, 0);
+				const day = Temporal.PlainDate.from(picked);
 
-				patchState(store, { day: new NgbDate(day.year, day.month, day.day), moment });
-				loadHours({ moment, people });
+				patchState(store, { day });
+				loadHours({ day, people });
 			},
-			/** Keeps the guests, the chosen hour of the picked day and its tables for the customer step. */
+			/** Keeps the guests, the chosen hour and its tables for the customer step. */
 			chooseHour(hour: AvailableHour): void {
-				const moment = store.moment();
 				const people = store.people();
 
-				if (moment === null || people === null) {
-					return;
+				if (people !== null) {
+					draft.keep(people, hour.hour, hour.tables);
 				}
-
-				const chosen = new Date(moment);
-
-				chosen.setHours(hour.hour.getHours(), hour.hour.getMinutes());
-				draft.keep(people, new Date(DateUtility.getUtcDAte(chosen)), hour.tables);
 			},
 		};
 	}),

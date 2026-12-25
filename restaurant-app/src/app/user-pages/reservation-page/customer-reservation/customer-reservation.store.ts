@@ -33,8 +33,8 @@ export const CustomerReservationStore = signalStore(
 			_reservationDraft: reservationDraft,
 			/** The number of guests chosen on the first step. */
 			peopleNr: reservationDraft.people() ?? 0,
-			/** The chosen moment: a UTC time that carries the restaurant's wall-clock time. */
-			date: reservationDraft.moment() ?? new Date(),
+			/** The chosen day and hour, on the restaurant's clock. */
+			date: reservationDraft.moment() ?? Temporal.Now.plainDateTimeISO(),
 			tables: reservationDraft.tables(),
 		};
 	}),

@@ -21,7 +21,7 @@ describe('LocalDatePipe', () => {
 		pipe = TestBed.runInInjectionContext(() => new LocalDatePipe());
 	});
 
-	const localTuesday = new Date(2026, 11, 15, 17, 5);
+	const tuesday = Temporal.PlainDateTime.from('2026-12-15T17:05');
 	const formats: [LocalDateFormat, string][] = [
 		['time', '17:05'],
 		['mediumDate', '15 gru 2026'],
@@ -30,8 +30,8 @@ describe('LocalDatePipe', () => {
 	];
 
 	formats.forEach(([format, text]) => {
-		it(`shows a local date in the ${format} format as "${text}"`, () => {
-			const result = pipe.transform(localTuesday, format);
+		it(`shows a date and time in the ${format} format as "${text}"`, () => {
+			const result = pipe.transform(tuesday, format);
 
 			expect(result).toBe(text);
 		});
@@ -49,39 +49,25 @@ describe('LocalDatePipe', () => {
 		expect(time).toBe('08:05');
 	});
 
-	it('reads a date and time without a zone as local time', () => {
-		const time = pipe.transform('2026-12-15T17:05:00', 'time');
+	it("shows a time that the browser's own clock skips in spring", () => {
+		const time = pipe.transform(Temporal.PlainDateTime.from('2026-03-29T02:30'), 'time');
 
-		expect(time).toBe('17:05');
+		expect(time).toBe('02:30');
 	});
 
-	it('reads a day without a time as local midnight', () => {
-		const day = pipe.transform('2026-12-15', 'fullDate');
+	it('shows nothing for a missing date', () => {
+		const texts = [null, undefined].map((value) => pipe.transform(value, 'longDate'));
 
-		expect(day).toBe('wtorek, 15 grudnia 2026');
-	});
-
-	it('shows the moment in the zone it is given', () => {
-		const lateInUtc = Date.UTC(2026, 11, 15, 23, 30);
-
-		const texts = [pipe.transform(lateInUtc, 'longDate', 'UTC'), pipe.transform(lateInUtc, 'time', 'UTC')];
-
-		expect(texts).toEqual(['15 grudnia 2026', '23:30']);
-	});
-
-	it('shows nothing for a missing or unreadable date', () => {
-		const texts = [null, undefined, '', 'no date'].map((value) => pipe.transform(value, 'longDate'));
-
-		expect(texts).toEqual(['', '', '', '']);
+		expect(texts).toEqual(['', '']);
 	});
 
 	it('follows the locale of the current language', () => {
 		const locale = signal('pl-PL');
 		const shown = pipeFollowing(locale);
-		const polish = shown.transform(localTuesday, 'longDate');
+		const polish = shown.transform(tuesday, 'longDate');
 
 		locale.set('en-GB');
 
-		expect([polish, shown.transform(localTuesday, 'longDate')]).toEqual(['15 grudnia 2026', '15 December 2026']);
+		expect([polish, shown.transform(tuesday, 'longDate')]).toEqual(['15 grudnia 2026', '15 December 2026']);
 	});
 });

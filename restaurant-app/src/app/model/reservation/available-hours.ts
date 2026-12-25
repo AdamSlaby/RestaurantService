@@ -1,4 +1,4 @@
 export interface AvailableHour {
-	hour: Date;
+	hour: Temporal.PlainDateTime;
 	tables: number[];
 }

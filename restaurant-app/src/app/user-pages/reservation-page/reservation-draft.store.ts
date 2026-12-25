@@ -4,8 +4,8 @@ import { patchState, signalStore, withComputed, withMethods, withState } from '@
 
 interface ReservationDraftState {
 	people: number | null;
-	/** The chosen moment as a UTC time that carries the restaurant's wall-clock time, as the backend reads it. */
-	moment: Date | null;
+	/** The chosen day and hour, on the restaurant's clock. */
+	moment: Temporal.PlainDateTime | null;
 	tables: number[];
 }
 
@@ -22,7 +22,7 @@ export const ReservationDraftStore = signalStore(
 		chosen: computed(() => people() !== null && moment() !== null),
 	})),
 	withMethods((store) => ({
-		keep(people: number, moment: Date, tables: number[]): void {
+		keep(people: number, moment: Temporal.PlainDateTime, tables: number[]): void {
 			patchState(store, { people, moment, tables });
 		},
 		clear(): void {

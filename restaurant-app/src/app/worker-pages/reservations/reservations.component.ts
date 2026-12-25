@@ -39,7 +39,6 @@ export class ReservationsComponent {
 	protected faEye = faEye;
 	private faPenToSquare = faPenToSquare;
 	protected faSearch = faSearch;
-	protected now = new Date();
 	protected readonly reservationToRemove = signal<number | null>(null);
 	protected readonly removeQuestion = translatedText('reservations.page.removeQuestion', () => ({
 		id: this.reservationToRemove() ?? '',

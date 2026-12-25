@@ -132,7 +132,7 @@ describe('Reservation customer step', () => {
 				surname: 'Nowak',
 				email: 'anna.nowak@example.pl',
 				phoneNr: '123456789',
-				fromHour: '2026-12-15T17:00:00.000Z',
+				fromHour: '2026-12-15T17:00:00',
 				peopleNr: 2,
 				tableIds: [3],
 			},

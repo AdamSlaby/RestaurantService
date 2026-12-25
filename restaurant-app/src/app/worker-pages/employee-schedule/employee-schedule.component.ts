@@ -26,7 +26,6 @@ import { ScheduleInfo } from '../../model/schedule/schedule-info';
 import { ScheduleUpdate } from '../../model/schedule/schedule-update';
 import { CalendarToggleComponent } from '../../shared/calendar-toggle/calendar-toggle.component';
 import { FieldErrorsComponent } from '../../shared/field-errors/field-errors.component';
-import { DateUtility } from '../../utility/date-utility';
 import { EmployeeScheduleStore } from './employee-schedule.store';
 
 /** A shift as the dialog edits it: its day and its start and end on that day. */
@@ -152,8 +151,9 @@ export class EmployeeScheduleComponent {
 					}
 
 					const scheduleId = this.editScheduleId();
-					const startShift = DateUtility.wallClockAsUtc(startShiftDate, startShiftTime);
-					const endShift = DateUtility.wallClockAsUtc(startShiftDate, endShiftTime);
+					const day = Temporal.PlainDate.from(startShiftDate);
+					const startShift = day.toPlainDateTime(startShiftTime);
+					const endShift = day.toPlainDateTime(endShiftTime);
 					const saved = scheduleId
 						? await this.store.change({ id: scheduleId, startShift, endShift } satisfies ScheduleUpdate)
 						: await this.store.add({
@@ -202,16 +202,12 @@ export class EmployeeScheduleComponent {
 		const shift = this.store.shifts().find((candidate) => candidate.id.toString() === id);
 
 		if (shift) {
-			const timeOf = (date: Date): NgbTimeStruct => ({
-				hour: date.getHours(),
-				minute: date.getMinutes(),
-				second: date.getSeconds(),
-			});
+			const { startShift: start, endShift: end } = shift;
 
 			this.scheduleForm().reset({
-				startShiftDate: DateUtility.localDayOf(shift.startShift),
-				startShiftTime: timeOf(shift.startShift),
-				endShiftTime: timeOf(shift.endShift),
+				startShiftDate: { year: start.year, month: start.month, day: start.day },
+				startShiftTime: { hour: start.hour, minute: start.minute, second: start.second },
+				endShiftTime: { hour: end.hour, minute: end.minute, second: end.second },
 			});
 		}
 

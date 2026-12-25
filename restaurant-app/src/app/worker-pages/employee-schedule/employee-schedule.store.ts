@@ -21,8 +21,12 @@ interface EmployeeScheduleState {
 	saveError: string | null;
 }
 
-function withDates(shift: ScheduleInfo): ScheduleInfo {
-	return { ...shift, startShift: new Date(shift.startShift), endShift: new Date(shift.endShift) };
+function withTimes(shift: ScheduleInfo): ScheduleInfo {
+	return {
+		...shift,
+		startShift: Temporal.PlainDateTime.from(shift.startShift),
+		endShift: Temporal.PlainDateTime.from(shift.endShift),
+	};
 }
 
 /** An employee's shifts in the week calendar: adding, changing and removing one. */
@@ -31,7 +35,11 @@ export const EmployeeScheduleStore = signalStore(
 	withComputed(({ shifts }) => ({
 		/** The shifts as the calendar shows them, the id as text as the calendar keeps it. */
 		events: computed((): EventInput[] =>
-			shifts().map((shift) => ({ id: shift.id.toString(), start: shift.startShift, end: shift.endShift })),
+			shifts().map((shift) => ({
+				id: shift.id.toString(),
+				start: shift.startShift.toString(),
+				end: shift.endShift.toString(),
+			})),
 		),
 	})),
 	withMethods((store, employeeService = inject(EmployeeService)) => {
@@ -54,7 +62,7 @@ export const EmployeeScheduleStore = signalStore(
 				patchState(store, { errors: new Map<string, string>(), saveError: null });
 
 				return firstValueFrom(employeeService.addScheduleForEmployee(schedule)).then((added) => {
-					patchState(store, { shifts: [...store.shifts(), withDates(added)] });
+					patchState(store, { shifts: [...store.shifts(), withTimes(added)] });
 
 					return true;
 				}, failed);
@@ -69,8 +77,8 @@ export const EmployeeScheduleStore = signalStore(
 							shift.id.toString() === schedule.id
 								? {
 										...shift,
-										startShift: new Date(changed.startShift),
-										endShift: new Date(changed.endShift),
+										startShift: Temporal.PlainDateTime.from(changed.startShift),
+										endShift: Temporal.PlainDateTime.from(changed.endShift),
 									}
 								: shift,
 						),
