@@ -14,12 +14,12 @@ type User = ReturnType<typeof userEvent.setup>;
 
 const ORDER_LIST = '/order/list';
 const ONLINE_ORDER = anOrderShortInfo({ id: 1, type: 'ONLINE' });
-const RESTAURANT_ORDER = anOrderShortInfo({ id: 2, type: 'RESTAURANT', price: 24, orderDate: '2026-12-14T18:00:00' });
+const RESTAURANT_ORDER = anOrderShortInfo({ id: 2, type: 'RESTAURANT', price: 24, orderDate: '2026-12-14T18:00:00Z' });
 const COMPLETED_ORDER = anOrderShortInfo({
 	id: 3,
 	type: 'RESTAURANT',
 	price: 50,
-	orderDate: '2026-07-13T10:00:00',
+	orderDate: '2026-07-13T10:00:00Z',
 	completed: true,
 });
 

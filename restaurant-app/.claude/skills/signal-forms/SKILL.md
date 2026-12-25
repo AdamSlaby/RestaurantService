@@ -32,8 +32,8 @@ store; see the `signal-stores` skill. The form holds what the user types.
   starts filled, since clearing the input writes `null`. A date or a choice that starts
   unset is `T | null`.
 - Plain objects and arrays only: no class instances, `Map` or `Set` (the framework does
-  not support them, though TypeScript accepts them). A date is a plain date struct or a
-  `Date`, never an object whose methods the code relies on.
+  not support them, though TypeScript accepts them). A day or a time is the picker's
+  plain struct or a `Temporal` value, which the form only hands on whole.
 - A static structure: no union of shapes and no `Group | null` for a group of fields.
   Every group is present with empty values; hide or disable the part that does not apply,
   so its values come back when the user switches back. A value a control handles as a
@@ -253,9 +253,9 @@ the field. Hidden wins over the other two.
 
 - Native `<input>` and `<textarea>`: `[formField]` directly.
 - `ngbDatepicker` and `ngb-timepicker`: `[formField]` directly, with the page's date or time
-  adapter provided as before; they are value accessors, which `[formField]` uses. Their own
-  validators (the datepicker's "not a date") do not carry over; put a rule in the schema if
-  a message is needed.
+  adapter provided as before; they are value accessors, which `[formField]` uses. Text that
+  is no date stays in the field as typed and makes it invalid, without a message; put a rule
+  in the schema if one is needed.
 - `<select>` with `[ngValue]` options (numbers, booleans, `null` placeholders, objects):
   import the shared select directive and `FormsModule` (the option directive comes only
   from it). Without the directive a select takes only string fields and writes the option's

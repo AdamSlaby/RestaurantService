@@ -61,12 +61,12 @@ disagree, this file wins; fix the spec or raise it with the owner.
 Three blocks separated by one blank line. No `// given` / `// when` / `// then`.
 
 ```ts
-it('stores the picked day as a Date at midnight UTC', () => {
+it('stores the picked day', () => {
   const picked = {year: 2026, month: 12, day: 8};
 
   const result = adapter.toModel(picked);
 
-  expect(result?.toISOString()).toBe('2026-12-08T00:00:00.000Z');
+  expect(result?.toString()).toBe('2026-12-08');
 });
 ```
 
@@ -171,9 +171,12 @@ previous year, next year.
 
 - Never read the real clock in a test. Pass a fake collaborator instead:
   `const calendar = {getToday: () => new NgbDate(2026, 12, 8)} as NgbCalendar;`
-- Every date assertion must hold in any timezone: either local values in and local
-  fields out (`new Date(2026, 11, 8, 23, 59)` → `{year, month, day}`), or UTC in and
-  UTC out (`toISOString()`, `getUTCHours()`). Never mix the two.
+- Days, times and moments are `Temporal` values: a day, a time or a restaurant's clock
+  time has no zone, a moment is an instant shown in the restaurant's zone. Build them from
+  text (`Temporal.PlainDate.from('2026-12-08')`) and compare them with `toEqual`, or as
+  text; no assertion may depend on the browser's zone.
+- A page that asks for the current day or time gets it from the fake clock (`now` of the
+  app renderer), which `Temporal.Now` follows too.
 - After writing date tests, run the suite under `TZ=America/New_York` and
   `TZ=Pacific/Auckland` as well as the local zone (Europe/Warsaw); CI runs UTC.
 - If the code reads the real clock and cannot take a fake without a production change,

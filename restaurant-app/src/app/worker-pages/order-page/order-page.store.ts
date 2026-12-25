@@ -28,6 +28,13 @@ interface OrderPageState {
 	list: OrderListView | null;
 }
 
+function withMoments(list: OrderListView): OrderListView {
+	return {
+		...list,
+		orders: list.orders.map((order) => ({ ...order, orderDate: Temporal.Instant.from(order.orderDate) })),
+	};
+}
+
 /** The worker orders page: the applied search, sort and page, and the orders they load. */
 export const OrderPageStore = signalStore(
 	withState<OrderPageState>({
@@ -57,7 +64,7 @@ export const OrderPageStore = signalStore(
 				filter((request) => request !== null),
 				switchMap((request) =>
 					orderService.getOrderList(request).pipe(
-						tap((list) => patchState(store, { list })),
+						tap((list) => patchState(store, { list: withMoments(list) })),
 						catchError(() => EMPTY),
 					),
 				),

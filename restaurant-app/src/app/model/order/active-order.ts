@@ -5,5 +5,5 @@ export interface ActiveOrder {
 	id: number;
 	dishesInfo: DishShortInfo[];
 	orderType: OrderType;
-	orderDate: Date;
+	orderDate: Temporal.Instant;
 }

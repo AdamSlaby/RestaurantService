@@ -64,6 +64,14 @@ interface OrderInfoState {
 	dishError: string | null;
 }
 
+function withMoments<T extends Pick<OnlineOrderInfo, 'orderDate' | 'deliveryDate'>>(order: T): T {
+	return {
+		...order,
+		orderDate: Temporal.Instant.from(order.orderDate),
+		deliveryDate: order.deliveryDate && Temporal.Instant.from(order.deliveryDate),
+	};
+}
+
 /** The stock check's body for a dish and the amount typed. */
 export function dishCheckOf(dish: DishListView, amount: number | null): DishCheck {
 	return { dishId: dish.id, amount, name: dish.name, price: dish.price * (amount ?? 0) };
@@ -140,8 +148,8 @@ export const OrderInfoStore = signalStore(
 									patchState(
 										store,
 										shown.type === OrderType.ONLINE
-											? { onlineOrder: info.onlineOrder }
-											: { restaurantOrder: info.restaurantOrder },
+											? { onlineOrder: withMoments(info.onlineOrder) }
+											: { restaurantOrder: withMoments(info.restaurantOrder) },
 									),
 								),
 								catchError(() => EMPTY),

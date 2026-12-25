@@ -4,6 +4,6 @@ export interface OrderShortInfo {
 	id: number;
 	type: OrderType;
 	price: number;
-	orderDate: Date;
+	orderDate: Temporal.Instant;
 	completed: boolean;
 }

@@ -325,7 +325,7 @@ describe('Order details', () => {
 
 		await openOnlineOrder(
 			user,
-			anOnlineOrderInfo({ orderDate: '2026-07-14T17:30:00', deliveryDate: '2026-07-14T18:15:00' }),
+			anOnlineOrderInfo({ orderDate: '2026-07-14T17:30:00Z', deliveryDate: '2026-07-14T18:15:00Z' }),
 		);
 
 		expect([shownUnder('Data zamówienia:'), shownUnder('Data realizacji zamówienia:')]).toEqual([
@@ -385,7 +385,7 @@ describe('Order details', () => {
 	it("shows a restaurant order's times in Warsaw time", async () => {
 		const user = userEvent.setup();
 
-		await openRestaurantOrder(user, aRestaurantOrderInfo({ orderDate: '2026-12-14T18:00:00' }));
+		await openRestaurantOrder(user, aRestaurantOrderInfo({ orderDate: '2026-12-14T18:00:00Z' }));
 
 		expect(shownUnder('Data zamówienia:')).toBe('14 gru 2026, 19:00');
 	});
@@ -462,7 +462,7 @@ describe('Order details', () => {
 
 		backend
 			.on('GET', '/order/info/3?type=RESTAURANT')
-			.reply(200, aRestaurantOrderInfo({ id: 3, deliveryDate: '2026-12-14T19:00:00' }));
+			.reply(200, aRestaurantOrderInfo({ id: 3, deliveryDate: '2026-12-14T19:00:00Z' }));
 
 		await user.click(screen.getByRole('button', { name: 'Zobacz detale zamówienia 3' }));
 		await backend.settled();
@@ -478,7 +478,7 @@ describe('Order details', () => {
 
 		backend
 			.on('GET', '/order/info/3?type=RESTAURANT')
-			.reply(200, aRestaurantOrderInfo({ id: 3, deliveryDate: '2026-12-14T19:00:00' }));
+			.reply(200, aRestaurantOrderInfo({ id: 3, deliveryDate: '2026-12-14T19:00:00Z' }));
 
 		await user.click(screen.getByRole('button', { name: 'Zobacz detale zamówienia 3' }));
 		await backend.settled();

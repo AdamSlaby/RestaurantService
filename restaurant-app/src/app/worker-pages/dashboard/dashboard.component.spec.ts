@@ -8,11 +8,11 @@ import { FakeBackend } from '../../../testing/fake-backend';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
 
 const ACTIVE_ORDERS = [
-	{ id: 12, orderType: 'ONLINE', orderDate: '2026-07-14T17:30:00', dishesInfo: [{ name: 'Żurek', amount: 2 }] },
+	{ id: 12, orderType: 'ONLINE', orderDate: '2026-07-14T17:30:00Z', dishesInfo: [{ name: 'Żurek', amount: 2 }] },
 	{
 		id: 13,
 		orderType: 'RESTAURANT',
-		orderDate: '2026-07-14T17:45:00',
+		orderDate: '2026-07-14T17:45:00Z',
 		dishesInfo: [{ name: 'Rosół', amount: 1 }],
 	},
 ];
@@ -54,7 +54,7 @@ describe('Dashboard', () => {
 					{
 						id: 12,
 						orderType: 'ONLINE',
-						orderDate: '2026-07-14T17:30:00',
+						orderDate: '2026-07-14T17:30:00Z',
 						dishesInfo: [{ name: 'Żurek', amount: 2 }],
 					},
 				]);

@@ -1,10 +1,10 @@
-/** A row of the worker order list (`POST /order/list`): times as the backend's zone-less UTC strings. */
+/** A row of the worker order list (`POST /order/list`): moments in UTC, as text. */
 export function anOrderShortInfo(overrides: Record<string, unknown> = {}): Record<string, unknown> {
 	return {
 		id: 1,
 		type: 'ONLINE',
 		price: 37,
-		orderDate: '2026-12-14T17:30:00',
+		orderDate: '2026-12-14T17:30:00Z',
 		completed: false,
 		...overrides,
 	};
@@ -22,7 +22,7 @@ export function anOnlineOrderInfo(overrides: Record<string, unknown> = {}): { on
 			phoneNr: '123456789',
 			address: { city: 'Kraków', street: 'Długa', houseNr: '5', flatNr: '2', postcode: '31-147' },
 			floor: null,
-			orderDate: '2026-12-14T17:30:00',
+			orderDate: '2026-12-14T17:30:00Z',
 			paid: false,
 			deliveryDate: null,
 			paymentMethod: 'CASH',
@@ -42,7 +42,7 @@ export function aRestaurantOrderInfo(overrides: Record<string, unknown> = {}): {
 			id: 2,
 			tableId: 4,
 			restaurantInfo: { restaurantId: 1, city: 'Kraków', street: 'Floriańska' },
-			orderDate: '2026-12-14T18:00:00',
+			orderDate: '2026-12-14T18:00:00Z',
 			deliveryDate: null,
 			orders: [{ dishId: 2, name: 'Pierogi ruskie', amount: 1, price: 24 }],
 			price: 24,
