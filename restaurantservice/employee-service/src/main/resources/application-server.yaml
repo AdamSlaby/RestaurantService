@@ -1,0 +1,17 @@
+server:
+  port: 9997
+
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${POSTGRES_PORT:5432}/restaurant
+    username: ${EMPLOYEE_DB_USERNAME}
+    password: ${EMPLOYEE_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
+
+app:
+  keycloak:
+    server-url: ${KEYCLOAK_URL:http://localhost:8080/}
+    realm: restaurant
+    client-secret: ${EMPLOYEE_KEYCLOAK_CLIENT_SECRET}
+    clients: employee-service,restaurant-service,news-service,menu-service,supply-service,order-service

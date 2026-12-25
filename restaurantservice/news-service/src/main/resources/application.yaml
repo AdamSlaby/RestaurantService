@@ -6,6 +6,8 @@ spring:
     name: NEWS-SERVICE
   profiles:
     active: dev
+    group:
+      dev: server
   http:
     clients:
       connect-timeout: 10s

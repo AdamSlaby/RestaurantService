@@ -6,6 +6,8 @@ spring:
     name: MAIL-SERVICE
   profiles:
     active: dev
+    group:
+      dev: server
   rabbitmq:
     listener:
       simple:

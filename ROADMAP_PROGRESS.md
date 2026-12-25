@@ -54,6 +54,7 @@ Before every commit: `./mvnw -B clean verify` for a backend change, all parts of
 | 2026-12-25 | build: fail on unused imports | Decided: only unused imports, no formatter; one would rewrite nearly every file and hide the history. Tried with an import added by hand: the build fails and names it |
 | 2026-12-25 | perf: serve requests on virtual threads | Not measured under load. The gateway is reactive and keeps its event loop |
 | 2026-12-25 | feat: report the health of every service | Metrics are on a separate port on a server only (compose.server.yaml) |
+| 2026-12-25 | feat: add a profile for a server | Decided: one file for the shared settings instead of a copy per profile. Started both profiles in containers |
 
 ## Needs the owner
 
