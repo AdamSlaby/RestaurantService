@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import jakarta.validation.ConstraintViolationException;
 import java.time.format.DateTimeParseException;
@@ -44,6 +45,13 @@ public class IncorrectDataAdvice {
         Map<String, String> errors = new HashMap<>();
         errors.put("orders", ex.getMessage());
         return errors;
+    }
+
+    @ResponseBody
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, String> unreadableParameterHandler(MethodArgumentTypeMismatchException ex) {
+        return Map.of(ex.getName(), "errors.request.parameterInvalid");
     }
 
     @ResponseBody

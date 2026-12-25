@@ -28,6 +28,7 @@ Before every commit: `./mvnw -B clean verify` for a backend change, all parts of
 | 2026-12-25 | fix(order): count every order on its own day | Half-open bounds in every order query. Two tests failed before. Commented-out queries removed |
 | 2026-12-25 | fix(order): show all hours of the day in the orders per hour chart | Decided: 24 hours, not the opening hours, since the chart is also shown for all restaurants at once and needs no other service |
 | 2026-12-25 | fix(order): roll back unpaid orders without meals too | The new test fails without the change |
+| 2026-12-25 | fix(order): name an unreadable parameter instead of the statistics period | New key errors.request.parameterInvalid; its texts follow in the next frontend commit |
 
 ## Needs the owner
 

@@ -110,6 +110,15 @@ class PaymentStartTest extends PostgresTest {
         verifyNoInteractions(payuClient, paypalClient);
     }
 
+    @Test
+    void anUnreadableOrderNumberIsNamedByItsParameter() throws Exception {
+        HttpResponse<String> response = post("/pay/payu/abc", "{\"secret\":\"" + secret + "\"}");
+
+        assertThat(response.statusCode()).isEqualTo(400);
+        assertThat(response.body()).isEqualTo("{\"id\":\"errors.request.parameterInvalid\"}");
+        verifyNoInteractions(payuClient);
+    }
+
     private HttpResponse<String> start(String provider, Integer id, String givenSecret) throws Exception {
         return post("/pay/" + provider + "/" + id, "{\"secret\":\"" + givenSecret + "\"}");
     }
