@@ -16,14 +16,16 @@ import pl.restaurant.time.BusinessTime;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 @Service
 @AllArgsConstructor
 public class StatisticServiceImpl implements StatisticService {
+    private static final int HOURS_OF_A_DAY = 24;
+
     private OrderService orderService;
     private BusinessTime businessTime;
 
@@ -50,20 +52,15 @@ public class StatisticServiceImpl implements StatisticService {
     @Override
     public Chart getOrderAmountFromHours(Long restaurantId, Instant from, Instant to, OrderType type) {
         List<Instant> orders = orderService.getOrderAmountFromHours(restaurantId, from, to, type);
-        Map<Integer, Integer> map = new LinkedHashMap<>();
-        for (int i = 8; i <= 20; i++)
-            map.put(i, 0);
-        for (Instant time : orders) {
-            int hour = time.atZone(businessTime.zone()).getHour();
-            map.put(hour, (map.get(hour) == null ? 0 : map.get(hour)) + 1);
-        }
+        Map<Integer, Long> ordersByHour = orders.stream()
+                .collect(Collectors.groupingBy(time -> time.atZone(businessTime.zone()).getHour(), Collectors.counting()));
         return Chart.builder()
                 .Xlabel("statistics.chart.axis.hour")
                 .Ylabel("statistics.chart.axis.orders")
                 .name("statistics.chart.title.ordersByHour")
-                .series(map.entrySet().stream()
-                        .map(e -> new ChartData(e.getKey() + ":00", Long.valueOf(e.getValue())))
-                        .collect(Collectors.toList()))
+                .series(IntStream.range(0, HOURS_OF_A_DAY)
+                        .mapToObj(hour -> new ChartData(hour + ":00", ordersByHour.getOrDefault(hour, 0L)))
+                        .toList())
                 .build();
     }
 

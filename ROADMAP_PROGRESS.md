@@ -26,6 +26,7 @@ Before every commit: `./mvnw -B clean verify` for a backend change, all parts of
 |---|---|---|
 | 2026-12-25 | docs: start the progress file of roadmap sections 2 to 4 | Baseline green: 1153 backend tests, 66 frontend spec files |
 | 2026-12-25 | fix(order): count every order on its own day | Half-open bounds in every order query. Two tests failed before. Commented-out queries removed |
+| 2026-12-25 | fix(order): show all hours of the day in the orders per hour chart | Decided: 24 hours, not the opening hours, since the chart is also shown for all restaurants at once and needs no other service |
 
 ## Needs the owner
 

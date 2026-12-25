@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -30,14 +31,19 @@ class OrdersPerHourChartTest {
         when(orderService.getOrderAmountFromHours(any(), any(), any(), any())).thenReturn(new ArrayList<>(List.of(
                 Instant.parse("2026-12-18T17:30:00Z"),
                 Instant.parse("2026-07-14T17:30:00Z"),
-                Instant.parse("2026-07-14T17:45:00Z"))));
+                Instant.parse("2026-07-14T17:45:00Z"),
+                Instant.parse("2026-12-18T22:15:00Z"),
+                Instant.parse("2026-12-18T05:00:00Z"))));
         StatisticServiceImpl service = new StatisticServiceImpl(orderService, new ClockBusinessTime(
                 Clock.fixed(Instant.parse("2026-12-18T12:00:00Z"), ZoneOffset.UTC), () -> ZoneId.of("Europe/Warsaw")));
 
         Chart chart = service.getOrderAmountFromHours(1L, Instant.EPOCH, Instant.EPOCH, OrderType.ALL);
 
+        assertThat(chart.getSeries()).extracting(ChartData::getName)
+                .containsExactlyElementsOf(IntStream.range(0, 24).mapToObj(hour -> hour + ":00").toList());
         Map<String, Long> counts = chart.getSeries().stream()
                 .collect(Collectors.toMap(ChartData::getName, ChartData::getValue));
-        assertThat(counts).containsEntry("18:00", 1L).containsEntry("19:00", 2L).containsEntry("17:00", 0L);
+        assertThat(counts).containsEntry("18:00", 1L).containsEntry("19:00", 2L).containsEntry("17:00", 0L)
+                .containsEntry("6:00", 1L).containsEntry("23:00", 1L);
     }
 }

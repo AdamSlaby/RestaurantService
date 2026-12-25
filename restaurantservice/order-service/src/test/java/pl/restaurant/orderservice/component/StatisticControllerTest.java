@@ -283,7 +283,7 @@ public class StatisticControllerTest extends PostgresTest {
                 .collect(Collectors.toList()).get(0);
         //then
         assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getResponseBody().getSeries()).hasSize(13);
+        assertThat(response.getResponseBody().getSeries()).hasSize(24);
         assertThat(chartData.getValue()).isEqualTo(orders);
     }
 
@@ -300,7 +300,7 @@ public class StatisticControllerTest extends PostgresTest {
                 .collect(Collectors.toList()).get(0);
         //then
         assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getResponseBody().getSeries()).hasSize(13);
+        assertThat(response.getResponseBody().getSeries()).hasSize(24);
         assertThat(chartData.getValue()).isEqualTo(orders);
     }
 
