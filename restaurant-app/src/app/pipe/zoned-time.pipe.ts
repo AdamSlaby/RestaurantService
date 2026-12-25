@@ -2,6 +2,7 @@ import { inject, Pipe, PipeTransform } from '@angular/core';
 
 import { dateFormat } from '../i18n/formats';
 import { LanguageService } from '../i18n/language.service';
+import { RESTAURANT_ZONE } from '../utility/restaurant-zone';
 
 export type ZonedTimeFormat = 'dateTime' | 'time';
 
@@ -22,7 +23,7 @@ export class ZonedTimePipe implements PipeTransform {
 	public transform(
 		value: Date | string | null | undefined,
 		format: ZonedTimeFormat = 'dateTime',
-		timeZone = 'Europe/Warsaw',
+		timeZone = RESTAURANT_ZONE,
 	): string {
 		const key = `${this.locale()}|${format}|${timeZone}`;
 		let last = this.last;

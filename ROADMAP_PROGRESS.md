@@ -64,6 +64,7 @@ Before every commit: `./mvnw -B clean verify` for a backend change, all parts of
 | 2026-12-25 | refactor(app): hold opening hours as Temporal times | follows the backend's times without a day |
 | 2026-12-25 | refactor(app): hold calendar days as Temporal dates | an unreadable typed date blocks saving as before |
 | 2026-12-25 | refactor(app): hold the restaurant's clock times as Temporal date-times | found: the reservations page judges today and what has started by the browser's clock (fixed next) |
+| 2026-12-25 | fix(app): judge reservations by the restaurant's clock | two tests, failing before in UTC and New York |
 
 ## Needs the owner
 

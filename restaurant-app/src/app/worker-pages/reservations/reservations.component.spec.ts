@@ -41,10 +41,11 @@ const LATE = aReservationShortInfo({
 async function openReservationsPage(
 	reservations: ReservationShortInfoReply[] = [STARTED, EVENING, LATE],
 	session: StoredSession = MANAGER,
+	now = NOW,
 ): Promise<FakeBackend> {
 	const { backend } = await renderApp('/admin/reservations', {
 		session,
-		now: NOW,
+		now,
 		replies: (replies) => {
 			replies.on('GET', '/restaurant/').reply(200, [aRestaurantShortInfo()]);
 			replies.on('GET', TODAYS_RESERVATIONS).reply(200, reservations);
@@ -412,6 +413,24 @@ describe('Worker reservations page', () => {
 		const messages = screen.getAllByRole('alert').map((alert) => alert.textContent?.trim());
 
 		expect(messages).toEqual(['Nie udało się wczytać detali rezerwacji.']);
+	});
+
+	it("opens on the restaurant's day when it is still yesterday in UTC", async () => {
+		await openReservationsPage([EVENING], MANAGER, new Date('2026-12-14T23:30:00Z'));
+
+		expect(shownIds()).toEqual(['8']);
+	});
+
+	it("offers to remove only the reservations not started yet on the restaurant's clock", async () => {
+		const quarterAgo = aReservationShortInfo({ id: 5, fromHour: '2026-12-15T08:45:00' });
+		const inAQuarter = aReservationShortInfo({ id: 6, fromHour: '2026-12-15T09:15:00' });
+
+		await openReservationsPage([quarterAgo, inAQuarter]);
+
+		expect([5, 6].map((id) => screen.queryByRole('button', { name: `Usuń rezerwację ${id}` }) !== null)).toEqual([
+			false,
+			true,
+		]);
 	});
 
 	it('separates several tables with a comma and a space', async () => {

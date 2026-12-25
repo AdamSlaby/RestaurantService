@@ -9,6 +9,7 @@ import { ReservationShortInfo } from '../../model/reservation/reservation-short-
 import { ReservationService } from '../../service/reservation.service';
 import { SessionStore } from '../../store/session.store';
 import { ErrorUtility } from '../../utility/error-utility';
+import { RESTAURANT_ZONE } from '../../utility/restaurant-zone';
 
 /** What the list request asks for: the reservations of one calendar day, of one restaurant or of all with null. */
 interface ReservationsRequest {
@@ -24,7 +25,7 @@ export interface ReservationRow extends ReservationShortInfo {
 }
 
 interface ReservationsState {
-	/** The day shown. */
+	/** The day shown; the restaurant's today when the page opens. */
 	day: Temporal.PlainDate;
 	reservations: ReservationShortInfo[];
 	tableId: number | null;
@@ -38,7 +39,7 @@ interface ReservationsState {
 /** The worker reservations page: one day's reservations of the chosen restaurant or of all, their filters, details and removal. */
 export const ReservationsStore = signalStore(
 	withState<ReservationsState>(() => ({
-		day: Temporal.Now.plainDateISO(),
+		day: Temporal.Now.plainDateISO(RESTAURANT_ZONE),
 		reservations: [],
 		tableId: null,
 		reservationId: null,
@@ -59,7 +60,7 @@ export const ReservationsStore = signalStore(
 		shown: computed((): ReservationRow[] => {
 			const table = tableId();
 			const wanted = reservationId();
-			const now = Temporal.Now.plainDateTimeISO();
+			const now = Temporal.Now.plainDateTimeISO(RESTAURANT_ZONE);
 
 			return reservations()
 				.filter(
