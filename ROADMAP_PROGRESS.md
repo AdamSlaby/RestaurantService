@@ -25,6 +25,7 @@ Before every commit: `./mvnw -B clean verify` for a backend change, all parts of
 | Date | Commit | Decided, verified, found |
 |---|---|---|
 | 2026-12-25 | docs: start the progress file of roadmap sections 2 to 4 | Baseline green: 1153 backend tests, 66 frontend spec files |
+| 2026-12-25 | fix(order): count every order on its own day | Half-open bounds in every order query. Two tests failed before. Commented-out queries removed |
 
 ## Needs the owner
 

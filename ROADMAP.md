@@ -33,7 +33,6 @@ From the backend migration's plan (section 9) and progress file, checked against
 - Code: the mail service builds its HTML by string concatenation and inserts the customer's name unescaped (a template engine, or at least escaping); Lombok classes where records fit.
 - Runtime: virtual threads instead of the capped Tomcat pool; Actuator, metrics (none of the services has Actuator today).
 - Architecture: whether Eureka and nine separately deployed services still earn their cost for an application of this size (and on one small server, see section 4).
-- Order times: day bounds are 00:00:00 exclusive (`> :from`) to 23:59:59 inclusive (`<= :to`), so an order at exactly midnight or in a day's last second is counted on neither day; use half-open bounds.
 - Orders per hour chart: pre-filled 8:00–20:00, other hours appended at the end; fill all 24 hours or the opening hours, in order.
 - Unpaid online orders: the check that rolls back unpaid PayU and PayPal orders fetches the meals with an inner join, so an order without meals is never checked (real orders always have meals).
 - Reservations: two bookings sent at the same moment can both get the same table (check and insert are not guarded by a lock or a constraint). The search for the best tables of a large group tries every order of the tables, so its time explodes with many small tables and a large number of guests, on a public endpoint without an upper limit of guests.

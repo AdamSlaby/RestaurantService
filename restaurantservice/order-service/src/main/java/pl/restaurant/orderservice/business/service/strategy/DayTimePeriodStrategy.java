@@ -18,6 +18,6 @@ public class DayTimePeriodStrategy implements TimePeriodStrategy {
     @Override
     public Time calculateTimePeriod(GenerateChartOptions data) {
         LocalDate day = LocalDateTime.parse(data.getPeriod(), DateTimeFormatter.RFC_1123_DATE_TIME).toLocalDate();
-        return new Time(businessTime.startOf(day), businessTime.startOf(day.plusDays(1)).minusSeconds(1));
+        return new Time(businessTime.startOf(day), businessTime.startOf(day.plusDays(1)));
     }
 }

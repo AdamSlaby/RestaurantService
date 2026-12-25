@@ -24,7 +24,7 @@ public interface OnlineOrderRepo extends JpaRepository<OnlineOrderEntity, Long> 
             "from OnlineOrderEntity o " +
             "where (:rId is null or o.restaurantId = :rId) and " +
             "(:oId is null or o.orderId = :oId) and " +
-            "(cast(:from as Instant) is null or (o.orderDate > :from and o.orderDate < :to)) and " +
+            "(cast(:from as Instant) is null or (o.orderDate >= :from and o.orderDate < :to)) and " +
             "(:done is null or o.deliveryDate is not null)")
     Page<OrderShortInfo> getDeliveredOrders(@Param("rId") Long restaurantId,
                                             @Param("oId") Long orderId,
@@ -38,7 +38,7 @@ public interface OnlineOrderRepo extends JpaRepository<OnlineOrderEntity, Long> 
             "from OnlineOrderEntity o " +
             "where (:rId is null or o.restaurantId = :rId) and " +
             "(:oId is null or o.orderId = :oId) and " +
-            "(cast(:from as Instant) is null or (o.orderDate > :from and o.orderDate < :to)) and " +
+            "(cast(:from as Instant) is null or (o.orderDate >= :from and o.orderDate < :to)) and " +
             "(:done is null or o.deliveryDate is null)")
     Page<OrderShortInfo> getNotDeliveredOrders(@Param("rId") Long restaurantId,
                                             @Param("oId") Long orderId,
@@ -53,63 +53,57 @@ public interface OnlineOrderRepo extends JpaRepository<OnlineOrderEntity, Long> 
     List<OnlineOrderEntity> getActiveOrders(@Param("rId") Long restaurantId);
 
     @Query("select distinct o from OnlineOrderEntity o join fetch o.meals " +
-            "where o.orderDate > :from and o.orderDate < :to")
+            "where o.orderDate >= :from and o.orderDate < :to")
     List<OnlineOrderEntity> getOrdersByDate(@Param("from") Instant from,
                                             @Param("to") Instant to);
 
-    @Query("select sum(o.price) from OnlineOrderEntity o where o.orderDate > :from and " +
-            "o.orderDate <= :to and o.isPaid = true and " +
+    @Query("select sum(o.price) from OnlineOrderEntity o where o.orderDate >= :from and " +
+            "o.orderDate < :to and o.isPaid = true and " +
             "(:rId is null or o.restaurantId = :rId)")
     BigDecimal getTodayIncome(@Param("rId") Long restaurantId,
                               @Param("from") Instant from,
                               @Param("to") Instant to);
 
-    @Query("select count(o) from OnlineOrderEntity o where o.orderDate > :from and " +
-            "o.orderDate <= :to and o.deliveryDate is not null and " +
+    @Query("select count(o) from OnlineOrderEntity o where o.orderDate >= :from and " +
+            "o.orderDate < :to and o.deliveryDate is not null and " +
             "(:rId is null or o.restaurantId = :rId)")
     Integer getTodayDeliveredOrders(@Param("rId") Long restaurantId,
                                     @Param("from") Instant from,
                                     @Param("to") Instant to);
 
-//    @Query("select count(o.meals.size) from OnlineOrderEntity o where o.orderDate > :from and " +
-//            "o.orderDate <= :to and o.deliveryDate is not null and " +
-//            "(:rId is null or o.restaurantId = :rId)")
-//    Integer getTodayDeliveredMealsAmount(@Param("rId") Long restaurantId,
-//                                         @Param("from") Instant from,
-//                                         @Param("to") Instant to);
 
-    @Query("select count(o) from OnlineOrderEntity o where o.orderDate > :from and " +
-            "o.orderDate <= :to and o.deliveryDate is null and o.isPaid = true and " +
+    @Query("select count(o) from OnlineOrderEntity o where o.orderDate >= :from and " +
+            "o.orderDate < :to and o.deliveryDate is null and o.isPaid = true and " +
             "(:rId is null or o.restaurantId = :rId)")
     Integer getActiveOrdersAmount(@Param("rId") Long restaurantId,
                                   @Param("from") Instant from,
                                   @Param("to") Instant to);
 
-    @Query("select o.orderDate from OnlineOrderEntity o where o.orderDate > :from and " +
-            "o.orderDate <= :to and o.isPaid = true and " +
+    @Query("select o.orderDate from OnlineOrderEntity o where o.orderDate >= :from and " +
+            "o.orderDate < :to and o.isPaid = true and " +
             "(:rId is null or o.restaurantId = :rId)")
     List<Instant> getOrderAmountFromHours(@Param("rId") Long restaurantId,
                                                 @Param("from") Instant from,
                                                 @Param("to") Instant to);
 
 
-    @Query("select count(o) from OnlineOrderEntity o where o.orderDate > :from and " +
-            "o.orderDate <= :to and o.isPaid = true and o.deliveryDate is not null and " +
+    @Query("select count(o) from OnlineOrderEntity o where o.orderDate >= :from and " +
+            "o.orderDate < :to and o.isPaid = true and o.deliveryDate is not null and " +
             "(:rId is null or o.restaurantId = :rId)")
     Long getCompareOrderChart(@Param("rId") Long restaurantId,
                               @Param("from") Instant from,
                               @Param("to") Instant to);
 
-    @Query("select sum(o.price) from OnlineOrderEntity o where o.orderDate > :from and " +
-            "o.orderDate <= :to and o.isPaid = true and o.deliveryDate is not null and " +
+    @Query("select sum(o.price) from OnlineOrderEntity o where o.orderDate >= :from and " +
+            "o.orderDate < :to and o.isPaid = true and o.deliveryDate is not null and " +
             "(:rId is null or o.restaurantId = :rId)")
     BigDecimal getCompareOrderIncomeChart(@Param("rId") Long restaurantId,
                                     @Param("from") Instant from,
                                     @Param("to") Instant to);
 
     @Query("select new pl.restaurant.orderservice.api.response.chart.ChartData(concat(o.paymentMethod, '') , count(o)) " +
-            "from OnlineOrderEntity o where o.orderDate > :from and " +
-            "o.orderDate <= :to and o.isPaid = true and o.deliveryDate is not null and " +
+            "from OnlineOrderEntity o where o.orderDate >= :from and " +
+            "o.orderDate < :to and o.isPaid = true and o.deliveryDate is not null and " +
             "(:rId is null or o.restaurantId = :rId) " +
             "group by o.paymentMethod")
     List<ChartData> getPaymentMethodAmountChart(@Param("rId") Long placeId,
@@ -118,8 +112,8 @@ public interface OnlineOrderRepo extends JpaRepository<OnlineOrderEntity, Long> 
 
     @Query("select new pl.restaurant.orderservice.api.response.chart.ChartData(cast(t.dishes as Integer), count(*)) " +
             "from (select o.orderId as id, count(m) as dishes " +
-            "from OnlineOrderEntity o join o.meals m where o.orderDate > :from and " +
-            "o.orderDate <= :to and o.isPaid = true and o.deliveryDate is not null and " +
+            "from OnlineOrderEntity o join o.meals m where o.orderDate >= :from and " +
+            "o.orderDate < :to and o.isPaid = true and o.deliveryDate is not null and " +
             "(:rId is null or o.restaurantId = :rId) " +
             "group by o.orderId) t " +
             "group by t.dishes")
@@ -130,8 +124,8 @@ public interface OnlineOrderRepo extends JpaRepository<OnlineOrderEntity, Long> 
     @Query("select new pl.restaurant.orderservice.api.response.chart.ChartData(cast(t.dishes as Integer), avg(t.seconds)) " +
             "from (select o.orderId as id, count(m) as dishes, " +
             "((o.deliveryDate - o.orderDate) by second) as seconds " +
-            "from OnlineOrderEntity o join o.meals m where o.orderDate > :from and " +
-            "o.orderDate <= :to and o.isPaid = true and o.deliveryDate is not null and " +
+            "from OnlineOrderEntity o join o.meals m where o.orderDate >= :from and " +
+            "o.orderDate < :to and o.isPaid = true and o.deliveryDate is not null and " +
             "(:rId is null or o.restaurantId = :rId) " +
             "group by o.orderId, o.orderDate, o.deliveryDate) t " +
             "group by t.dishes")

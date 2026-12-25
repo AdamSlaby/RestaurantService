@@ -99,7 +99,7 @@ public class OnlineOrderServiceImpl implements OnlineOrderService {
         if (orderDate != null) {
             LocalDate day = orderDate.toLocalDate();
             from = businessTime.startOf(day);
-            to = businessTime.startOf(day.plusDays(1)).minusSeconds(1);
+            to = businessTime.startOf(day.plusDays(1));
         }
         if (filters.getIsCompleted() != null && filters.getIsCompleted())
             return orderRepo.getDeliveredOrders(filters.getRestaurantId(), filters.getOrderId(), from, to,
@@ -302,7 +302,7 @@ public class OnlineOrderServiceImpl implements OnlineOrderService {
     @Scheduled(fixedRateString = "${app.payment.terms.unpaid-check-interval}")
     public void checkIfOrderWasPaid() {
         Instant from = businessTime.now().minus(paymentTerms.unpaidCheckWindow());
-        Instant to = businessTime.startOf(businessTime.today().plusDays(1)).minusSeconds(1);
+        Instant to = businessTime.startOf(businessTime.today().plusDays(1));
         List<OnlineOrderEntity> orders = orderRepo.getOrdersByDate(from, to);
         for (OnlineOrderEntity order : orders) {
             if (isOrderUnpaid(order))

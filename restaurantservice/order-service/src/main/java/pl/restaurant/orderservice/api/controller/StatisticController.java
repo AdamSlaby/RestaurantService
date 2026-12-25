@@ -50,7 +50,7 @@ public class StatisticController {
     public Chart getOrderAmountFromHours(@RequestParam(value = "rId", required = false) Long restaurantId) {
         restaurantAccess.check(restaurantId);
         Instant from = businessTime.startOf(businessTime.today());
-        Instant to = businessTime.now();
+        Instant to = businessTime.startOf(businessTime.today().plusDays(1));
         return statisticService.getOrderAmountFromHours(restaurantId, from, to, OrderType.ALL);
     }
 

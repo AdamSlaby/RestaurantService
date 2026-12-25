@@ -58,7 +58,7 @@ public class RestaurantOrderServiceImpl implements RestaurantOrderService {
         if (orderDate != null) {
             LocalDate day = orderDate.toLocalDate();
             from = businessTime.startOf(day);
-            to = businessTime.startOf(day.plusDays(1)).minusSeconds(1);
+            to = businessTime.startOf(day.plusDays(1));
         }
         if (filters.getIsCompleted() != null && filters.getIsCompleted()) {
             return orderRepo.getDeliveredOrders(filters.getRestaurantId(), filters.getOrderId(), from, to,

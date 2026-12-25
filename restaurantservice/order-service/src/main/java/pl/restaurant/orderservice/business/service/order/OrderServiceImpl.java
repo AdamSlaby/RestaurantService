@@ -94,7 +94,7 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public BigDecimal getTodayIncome(Long restaurantId) {
         Instant from = businessTime.startOf(businessTime.today());
-        Instant to = businessTime.now();
+        Instant to = businessTime.startOf(businessTime.today().plusDays(1));
         BigDecimal value = onlineService.getTodayIncome(restaurantId, from, to);
         return value.add(restaurantService.getTodayIncome(restaurantId, from, to));
     }
@@ -102,7 +102,7 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public Integer getTodayDeliveredOrders(Long restaurantId) {
         Instant from = businessTime.startOf(businessTime.today());
-        Instant to = businessTime.now();
+        Instant to = businessTime.startOf(businessTime.today().plusDays(1));
         Integer amount = onlineService.getTodayDeliveredOrders(restaurantId, from, to);
         return amount + restaurantService.getTodayDeliveredOrders(restaurantId, from, to);
     }
@@ -110,7 +110,7 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public Integer getTodayDeliveredMealsAmount(Long restaurantId) {
         Instant from = businessTime.startOf(businessTime.today());
-        Instant to = businessTime.now();
+        Instant to = businessTime.startOf(businessTime.today().plusDays(1));
         Integer amount = onlineService.getTodayDeliveredMealsAmount(restaurantId, from, to);
         return amount + restaurantService.getTodayDeliveredMealsAmount(restaurantId, from, to);
     }
@@ -118,7 +118,7 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public Integer getActiveOrdersAmount(Long restaurantId) {
         Instant from = businessTime.startOf(businessTime.today());
-        Instant to = businessTime.now();
+        Instant to = businessTime.startOf(businessTime.today().plusDays(1));
         Integer amount = onlineService.getActiveOrdersAmount(restaurantId, from, to);
         return amount + restaurantService.getActiveOrdersAmount(restaurantId, from, to);
     }

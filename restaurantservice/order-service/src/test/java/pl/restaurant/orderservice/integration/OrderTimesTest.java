@@ -12,6 +12,10 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import pl.restaurant.orderservice.api.request.GenerateChartOptions;
+import pl.restaurant.orderservice.api.response.chart.ChartData;
+import pl.restaurant.orderservice.api.response.chart.ChartName;
+import pl.restaurant.orderservice.api.response.chart.PeriodType;
 import pl.restaurant.orderservice.api.request.OrderFilters;
 import pl.restaurant.orderservice.api.response.ActiveOrder;
 import pl.restaurant.orderservice.api.response.OrderShortInfo;
@@ -117,6 +121,26 @@ public class OrderTimesTest extends PostgresTest {
         deliveredRestaurantOrder(Instant.parse("2026-07-14T21:50:00Z"));
 
         assertThat(statisticService.getTodayDeliveredOrders(1L)).isEqualTo(1);
+    }
+
+    @Test
+    void anOrderAtMidnightAndOneInTheLastSecondCountOnTheirDay() {
+        Instant midnight = Instant.parse("2026-12-17T23:00:00Z");
+        Instant lastMoment = Instant.parse("2026-12-18T22:59:59.500Z");
+        Instant nextMidnight = Instant.parse("2026-12-18T23:00:00Z");
+        List.of(midnight, lastMoment, nextMidnight).forEach(this::deliveredRestaurantOrder);
+        GenerateChartOptions day = new GenerateChartOptions();
+        day.setChartName(ChartName.COMPARE_ORDERS_AMOUNT);
+        day.setPeriodType(PeriodType.DAY);
+        day.setPeriod("Fri, 18 Dec 2026 00:00:00 GMT");
+        OrderFilters filters = new OrderFilters(1L, null, OrderType.RESTAURANT, LocalDateTime.parse("2026-12-18T00:00:00"),
+                true, null, 0);
+
+        assertThat(statisticService.getStatistics(day).getSeries())
+                .filteredOn(value -> value.getName().equals(OrderType.RESTAURANT.name()))
+                .extracting(ChartData::getValue).containsExactly(2L);
+        assertThat(restaurantOrderService.getOrderList(filters, PageRequest.of(0, 10)).getContent())
+                .extracting(OrderShortInfo::getOrderDate).containsExactlyInAnyOrder(midnight, lastMoment);
     }
 
     @Test
