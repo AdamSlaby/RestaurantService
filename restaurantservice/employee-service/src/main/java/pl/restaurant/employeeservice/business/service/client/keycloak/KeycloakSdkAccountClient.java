@@ -1,5 +1,6 @@
 package pl.restaurant.employeeservice.business.service.client.keycloak;
 
+import jakarta.ws.rs.core.Response;
 import lombok.extern.slf4j.Slf4j;
 import org.keycloak.admin.client.Keycloak;
 import org.keycloak.admin.client.resource.RealmResource;
@@ -34,7 +35,11 @@ public class KeycloakSdkAccountClient implements KeycloakAccountClient {
         user.setId(id);
         user.setCredentials(Collections.singletonList(credential));
         user.setEnabled(true);
-        realm().users().create(user);
+        try (Response answer = realm().users().create(user)) {
+            if (answer.getStatusInfo().getFamily() != Response.Status.Family.SUCCESSFUL) {
+                throw new KeycloakAccountNotCreatedException(answer.getStatus());
+            }
+        }
     }
 
     @Override
