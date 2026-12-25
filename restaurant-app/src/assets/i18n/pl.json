@@ -1262,6 +1262,9 @@
     }
   },
   "errors": {
+    "request": {
+      "parameterInvalid": "Podana wartość jest nieprawidłowa"
+    },
     "restaurant": {
       "required": "Identyfikator restauracji nie może być pusty",
       "invalid": "Restauracja jest nieprawidłowa",
@@ -1436,7 +1439,8 @@
     "workstation": {
       "required": "Stanowisko pracy jest wymagane",
       "invalid": "Stanowisko pracy jest nieprawidłowe",
-      "notFound": "Stanowisko pracy o podanym identyfikatorze nie istnieje"
+      "notFound": "Stanowisko pracy o podanym identyfikatorze nie istnieje",
+      "administratorOnly": "Stanowisko administratora może nadać tylko administrator"
     },
     "schedule": {
       "required": "Zmiana jest wymagana",

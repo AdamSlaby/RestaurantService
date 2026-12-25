@@ -49,7 +49,7 @@ export class OrderFormComponent implements AfterViewInit {
 				invalid: 'order.form.name.invalid',
 				tooLong: { max: 32, message: 'order.form.name.tooLong' },
 			});
-			requiredMatching(path.surname, RegexPattern.SURNAME, {
+			requiredMatching(path.surname, RegexPattern.NAME, {
 				required: 'order.form.surname.required',
 				invalid: 'order.form.surname.invalid',
 				tooLong: { max: 32, message: 'order.form.surname.tooLong' },

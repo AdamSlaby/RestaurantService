@@ -190,7 +190,7 @@ const RULES: Rule[] = [
 	{
 		field: 'first name',
 		problem: 'too short',
-		values: { ...CUSTOMER, firstName: 'An' },
+		values: { ...CUSTOMER, firstName: 'A' },
 		message: 'Imię jest nieprawidłowe',
 	},
 	{ field: 'surname', problem: 'missing', values: { ...CUSTOMER, surname: '' }, message: 'Nazwisko jest wymagane' },

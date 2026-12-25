@@ -119,7 +119,7 @@ interface Rule {
 
 const RULES: Rule[] = [
 	{ field: 'firstName', problem: 'missing', value: '', message: 'Imię jest wymagane' },
-	{ field: 'firstName', problem: 'too short', value: 'Al', message: 'Imię jest nieprawidłowe' },
+	{ field: 'firstName', problem: 'too short', value: 'A', message: 'Imię jest nieprawidłowe' },
 	{
 		field: 'firstName',
 		problem: 'longer than 32 characters',
@@ -127,7 +127,7 @@ const RULES: Rule[] = [
 		message: 'Imię jest za długie. Może mieć maksymalnie 32 znaki',
 	},
 	{ field: 'surname', problem: 'missing', value: '', message: 'Nazwisko jest wymagane' },
-	{ field: 'surname', problem: 'too short', value: 'Ko', message: 'Nazwisko jest nieprawidłowe' },
+	{ field: 'surname', problem: 'too short', value: 'K', message: 'Nazwisko jest nieprawidłowe' },
 	{
 		field: 'surname',
 		problem: 'longer than 32 characters',

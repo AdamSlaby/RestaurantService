@@ -27,7 +27,6 @@ The first set is done on the branch `roadmap/joint-changes`; what each change ne
 
 From the backend migration's plan (section 9) and progress file, checked against `migration/spring-boot-4` on 2026-12-23 after F3 (`f0a4a82`). Done there and left out: PayPal's v1 SDK (now the Orders API v2), the hard-coded Feign URLs, inline `ObjectMapper` and `RestTemplate` (no `RestTemplate` or `TestRestTemplate` is left), the security configuration copied into six services (one shared module), uploads checked by extension (checked by content), and the Dockerfiles (layered images for `linux/arm64`, see section 4).
 
-- Names: a first name takes only letters, three or more (no "Anna-Maria", no "Jo"), a surname one hyphen but no apostrophe ("O'Brien"); both sides agree, so it is a joint change.
 - Code: the mail service builds its HTML by string concatenation and inserts the customer's name unescaped (a template engine, or at least escaping); Lombok classes where records fit.
 - Runtime: virtual threads instead of the capped Tomcat pool; Actuator, metrics (none of the services has Actuator today).
 - Architecture: whether Eureka and nine separately deployed services still earn their cost for an application of this size (and on one small server, see section 4).

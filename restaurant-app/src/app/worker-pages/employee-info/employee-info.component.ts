@@ -95,7 +95,7 @@ export class EmployeeInfoComponent {
 				invalid: 'employees.personal.name.invalid',
 				tooLong: { max: 32, message: 'employees.personal.name.tooLong' },
 			});
-			requiredMatching(path.surname, RegexPattern.SURNAME, {
+			requiredMatching(path.surname, RegexPattern.NAME, {
 				required: 'employees.personal.surname.required',
 				invalid: 'employees.personal.surname.invalid',
 			});

@@ -97,7 +97,7 @@ export class OrderInfoComponent {
 				invalid: 'orders.customer.name.invalid',
 				tooLong: { max: 32, message: 'orders.customer.name.tooLong' },
 			});
-			requiredMatching(path.surname, RegexPattern.SURNAME, {
+			requiredMatching(path.surname, RegexPattern.NAME, {
 				required: 'orders.customer.surname.required',
 				invalid: 'orders.customer.surname.invalid',
 				tooLong: { max: 32, message: 'orders.customer.surname.tooLong' },

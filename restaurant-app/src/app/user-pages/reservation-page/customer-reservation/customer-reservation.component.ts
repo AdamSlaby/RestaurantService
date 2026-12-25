@@ -38,7 +38,7 @@ export class CustomerReservationComponent implements AfterViewInit {
 				invalid: 'reservation.customer.name.invalid',
 				tooLong: { max: 32, message: 'reservation.customer.name.tooLong' },
 			});
-			requiredMatching(path.surname, RegexPattern.SURNAME, {
+			requiredMatching(path.surname, RegexPattern.NAME, {
 				required: 'reservation.customer.surname.required',
 				invalid: 'reservation.customer.surname.invalid',
 				tooLong: { max: 32, message: 'reservation.customer.surname.tooLong' },

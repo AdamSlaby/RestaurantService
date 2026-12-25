@@ -91,7 +91,7 @@ interface Rule {
 
 const RULES: Rule[] = [
 	{ field: 'name', problem: 'missing', value: '', message: 'Imię jest wymagane' },
-	{ field: 'name', problem: 'too short', value: 'An', message: 'Imię jest nieprawidłowe' },
+	{ field: 'name', problem: 'too short', value: 'A', message: 'Imię jest nieprawidłowe' },
 	{
 		field: 'name',
 		problem: 'longer than 32 characters',

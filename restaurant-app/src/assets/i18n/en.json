@@ -1262,6 +1262,9 @@
     }
   },
   "errors": {
+    "request": {
+      "parameterInvalid": "The value is invalid"
+    },
     "restaurant": {
       "required": "The restaurant is required",
       "invalid": "The restaurant is invalid",
@@ -1436,7 +1439,8 @@
     "workstation": {
       "required": "The position is required",
       "invalid": "The position is invalid",
-      "notFound": "This position does not exist"
+      "notFound": "This position does not exist",
+      "administratorOnly": "Only an administrator can give the administrator position"
     },
     "schedule": {
       "required": "The shift is required",
