@@ -1,0 +1,31 @@
+# Roadmap sections 2 to 4: progress
+
+Work on `ROADMAP.md` sections 2 to 4 on the branch `roadmap/sections-2-to-4`, which starts from `roadmap/joint-changes` (reviewed separately, see `JOINT_CHANGES_PROGRESS.md`). One line per commit, newest last. Read this first when resuming. Reasons and details are in the commit messages.
+
+## Order
+
+1. Small backend fixes: malformed numbers, day bounds, orders per hour, unpaid orders, ingredient order, stock given back, Keycloak's answer, unused unit check, contact text in the logs
+2. Reservations: simultaneous bookings, the table search for large groups
+3. Access to one's own restaurant only
+4. Names with hyphens, apostrophes and two letters (both sides)
+5. Mail templates
+6. Frontend: typos, axis numbers, hand-added meal types
+7. Dependencies and build: passay, Instancio, unused imports
+8. HTTP interface clients instead of OpenFeign
+9. Virtual threads, health and metrics
+10. Deployment: server profile, compose file, Keycloak in production mode, backups
+11. Dates as `Temporal`, the largest and only in the frontend, so last
+
+## Checks
+
+Before every commit: `./mvnw -B clean verify` for a backend change, all parts of `pnpm run check` for a frontend change (with the New York and Auckland runs where dates are touched).
+
+## Commits
+
+| Date | Commit | Decided, verified, found |
+|---|---|---|
+| 2026-12-25 | docs: start the progress file of roadmap sections 2 to 4 | Baseline green: 1153 backend tests, 66 frontend spec files |
+
+## Needs the owner
+
+## Left for later
