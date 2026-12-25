@@ -10,7 +10,6 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
 import pl.restaurant.logging.ThrowSite;
 import pl.restaurant.logging.client.PayloadLoggingInterceptor;
-import pl.restaurant.logging.feign.PayloadFeignLogger;
 import pl.restaurant.logging.http.PayloadCapturingAdvice;
 import pl.restaurant.logging.http.RequestLoggingFilter;
 import pl.restaurant.logging.masking.PayloadMasker;
@@ -18,6 +17,7 @@ import pl.restaurant.logging.rabbit.LoggingContainerCustomizer;
 import pl.restaurant.logging.rabbit.MaskingMessageConverter;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 
 class LoggingAutoConfigurationTest {
     private static final String[] SETTINGS = {"app.logging.masked-fields=pesel", "app.logging.payload-max-length=50"};
@@ -34,23 +34,21 @@ class LoggingAutoConfigurationTest {
                     assertThat(context).hasSingleBean(PayloadCapturingAdvice.class);
                     assertThat(context).hasSingleBean(PayloadLoggingInterceptor.class);
                     assertThat(context).hasSingleBean(RestClientCustomizer.class);
-                    assertThat(context.getBean(feign.Logger.class)).isInstanceOf(PayloadFeignLogger.class);
-                    assertThat(context.getBean(feign.Logger.Level.class)).isEqualTo(feign.Logger.Level.BASIC);
                     assertThat(context).hasSingleBean(LoggingContainerCustomizer.class);
                 });
     }
 
     @Test
-    void aServiceWithoutWebFeignOrRabbitGetsOnlyTheMaskerAndTheThrowSite() {
+    void aServiceWithoutWebRestClientOrRabbitGetsOnlyTheMaskerAndTheThrowSite() {
         new ApplicationContextRunner()
                 .withConfiguration(AutoConfigurations.of(LoggingAutoConfiguration.class))
-                .withClassLoader(new FilteredClassLoader("feign", "org.springframework.amqp"))
+                .withClassLoader(new FilteredClassLoader("org.springframework.boot.restclient", "org.springframework.amqp"))
                 .withPropertyValues(SETTINGS)
                 .run(context -> {
                     assertThat(context).hasSingleBean(PayloadMasker.class);
                     assertThat(context).hasSingleBean(ThrowSite.class);
                     assertThat(context).doesNotHaveBean(RequestLoggingFilter.class);
-                    assertThat(context).doesNotHaveBean("payloadFeignLogger");
+                    assertThat(context).doesNotHaveBean(PayloadLoggingInterceptor.class);
                     assertThat(context).doesNotHaveBean(LoggingContainerCustomizer.class);
                 });
     }
@@ -65,12 +63,12 @@ class LoggingAutoConfigurationTest {
     }
 
     @Test
-    void aServiceOwnFeignLoggerWins() {
-        feign.Logger own = new feign.Logger.NoOpLogger();
+    void aServicesOwnClientInterceptorWins() {
+        PayloadLoggingInterceptor own = mock(PayloadLoggingInterceptor.class);
         new ApplicationContextRunner()
                 .withConfiguration(AutoConfigurations.of(LoggingAutoConfiguration.class))
                 .withPropertyValues(SETTINGS)
-                .withBean(feign.Logger.class, () -> own)
-                .run(context -> assertThat(context.getBean(feign.Logger.class)).isSameAs(own));
+                .withBean(PayloadLoggingInterceptor.class, () -> own)
+                .run(context -> assertThat(context.getBean(PayloadLoggingInterceptor.class)).isSameAs(own));
     }
 }

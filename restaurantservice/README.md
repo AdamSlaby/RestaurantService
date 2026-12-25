@@ -139,7 +139,7 @@ The services run in UTC and decide "today" in the business zone (`app.time.zone`
 
 Every service's `application.yaml` makes `dev` the active profile, and the settings of a running system (data source, ports, Keycloak, payments, the image folder) are in `application-dev.yaml`; there is no profile for a server yet. In `dev` the logs are readable lines, include the response bodies and log SQL statements; in any other profile they are ECS JSON and leave the response bodies out.
 
-Each request, outgoing call and RabbitMQ message gets one log line with its status and duration, its payload masked: wherever they appear, usernames, passwords, secrets and tokens, PESEL numbers, account numbers, salaries, an invoice buyer's NIP and address (the seller's stay visible) and the PayU buyer's IP address; by annotation, the contact data and addresses of customers, guests and employees. Names stay visible. The lines carry a `traceId` shared by the gateway, the Feign calls and the RabbitMQ messages, and the Keycloak id of the signed-in user as `userId`.
+Each request, outgoing call and RabbitMQ message gets one log line with its status and duration, its payload masked: wherever they appear, usernames, passwords, secrets and tokens, PESEL numbers, account numbers, salaries, an invoice buyer's NIP and address (the seller's stay visible) and the PayU buyer's IP address; by annotation, the contact data and addresses of customers, guests and employees. Names stay visible. The lines carry a `traceId` shared by the gateway, the calls between services and the RabbitMQ messages, and the Keycloak id of the signed-in user as `userId`.
 
 ## API documentation and security
 

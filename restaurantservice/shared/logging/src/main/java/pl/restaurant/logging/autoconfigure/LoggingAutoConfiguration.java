@@ -20,7 +20,6 @@ import pl.restaurant.logging.PayloadLoggingPolicy;
 import pl.restaurant.logging.ThrowSite;
 import pl.restaurant.logging.client.PayloadLoggingInterceptor;
 import pl.restaurant.logging.client.PayloadLoggingRestClientCustomizer;
-import pl.restaurant.logging.feign.PayloadFeignLogger;
 import pl.restaurant.logging.http.PayloadCapturingAdvice;
 import pl.restaurant.logging.http.RequestLoggingFilter;
 import pl.restaurant.logging.http.UserIdInterceptor;
@@ -44,7 +43,7 @@ public class LoggingAutoConfiguration {
     ThrowSite throwSite(BeanFactory beanFactory) {
         List<String> packages = AutoConfigurationPackages.has(beanFactory) ? AutoConfigurationPackages.get(beanFactory) : List.of();
         String own = ThrowSite.class.getPackageName();
-        return new ThrowSite(packages, List.of(own + ".http", own + ".client", own + ".feign", own + ".rabbit"));
+        return new ThrowSite(packages, List.of(own + ".http", own + ".client", own + ".rabbit"));
     }
 
     @Configuration(proxyBeanMethods = false)
@@ -99,22 +98,6 @@ public class LoggingAutoConfiguration {
         @Order(Ordered.LOWEST_PRECEDENCE)
         RestClientCustomizer payloadLoggingRestClientCustomizer(PayloadLoggingInterceptor interceptor, PayloadMasker masker) {
             return new PayloadLoggingRestClientCustomizer(interceptor, masker);
-        }
-    }
-
-    @Configuration(proxyBeanMethods = false)
-    @ConditionalOnClass(name = "feign.Logger")
-    static class FeignLogging {
-        @Bean
-        @ConditionalOnMissingBean
-        feign.Logger payloadFeignLogger(PayloadMasker masker, PayloadLoggingPolicy policy, ThrowSite throwSite) {
-            return new PayloadFeignLogger(masker, policy, throwSite);
-        }
-
-        @Bean
-        @ConditionalOnMissingBean
-        feign.Logger.Level payloadFeignLoggerLevel() {
-            return feign.Logger.Level.BASIC;
         }
     }
 
