@@ -30,6 +30,7 @@ public class SecurityConfiguration {
                 .requestMatchers(paths.matcher("/meal/")).hasAnyRole(Role.ADMIN.toString())
                 .requestMatchers(paths.matcher("/meal/{id}")).hasAnyRole(Role.ADMIN.toString())
                 .requestMatchers(paths.matcher("/meal/rollback/{id}")).hasAnyRole(Role.COMPUTER.toString())
+                .requestMatchers(paths.matcher(HttpMethod.GET, "/type/")).permitAll()
                 .requestMatchers(paths.matcher("/type/")).hasAnyRole(Role.ADMIN.toString())
                 .requestMatchers(paths.matcher("/type/{id}")).hasAnyRole(Role.ADMIN.toString())
                 .requestMatchers(paths.matcher("/unit/")).hasAnyRole(Role.ADMIN.toString())
