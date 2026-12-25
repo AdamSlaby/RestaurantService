@@ -4,6 +4,7 @@ import jakarta.ws.rs.core.Response;
 import lombok.extern.slf4j.Slf4j;
 import org.keycloak.admin.client.Keycloak;
 import org.keycloak.admin.client.resource.RealmResource;
+import org.keycloak.admin.client.resource.RoleScopeResource;
 import org.keycloak.admin.client.resource.UserResource;
 import org.keycloak.representations.idm.ClientRepresentation;
 import org.keycloak.representations.idm.CredentialRepresentation;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.function.BiConsumer;
 
 @Slf4j
 @Component
@@ -44,12 +46,12 @@ public class KeycloakSdkAccountClient implements KeycloakAccountClient {
 
     @Override
     public void grantRoleInEveryService(String username, String role) {
-        UserResource user = user(username);
-        for (String clientId : policy.clients()) {
-            ClientRepresentation client = client(clientId);
-            RoleRepresentation roleRepresentation = realm().clients().get(client.getId()).roles().get(role).toRepresentation();
-            user.roles().clientLevel(client.getId()).add(List.of(roleRepresentation));
-        }
+        forEveryService(username, role, RoleScopeResource::add);
+    }
+
+    @Override
+    public void revokeRoleInEveryService(String username, String role) {
+        forEveryService(username, role, RoleScopeResource::remove);
     }
 
     @Override
@@ -65,6 +67,15 @@ public class KeycloakSdkAccountClient implements KeycloakAccountClient {
             return;
         }
         realm().users().get(found.get(0).getId()).remove();
+    }
+
+    private void forEveryService(String username, String role, BiConsumer<RoleScopeResource, List<RoleRepresentation>> change) {
+        UserResource user = user(username);
+        for (String clientId : policy.clients()) {
+            ClientRepresentation client = client(clientId);
+            RoleRepresentation roleRepresentation = realm().clients().get(client.getId()).roles().get(role).toRepresentation();
+            change.accept(user.roles().clientLevel(client.getId()), List.of(roleRepresentation));
+        }
     }
 
     private RealmResource realm() {

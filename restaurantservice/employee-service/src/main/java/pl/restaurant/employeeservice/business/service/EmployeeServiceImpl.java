@@ -104,10 +104,7 @@ public class EmployeeServiceImpl implements EmployeeService {
                 .orElseThrow(WorkstationNotFoundException::new);
         EmployeeEntity savedEmployee = employeeRepo
                 .save(EmployeeMapper.mapObjectToData(employee, address, workstation));
-        if (isKeycloakUser(workstation)) {
-            return createKeycloakUser(savedEmployee, workstation);
-        }
-        return new Credentials();
+        return accountRole(savedEmployee).map(role -> createKeycloakUser(savedEmployee, role)).orElseGet(Credentials::new);
     }
 
     @Override
@@ -127,13 +124,14 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     @Override
     @Transactional
-    public void updateEmployee(Employee employee, Long employeeId) {
+    public Credentials updateEmployee(Employee employee, Long employeeId) {
         validateEmployee(employee);
         if (!restaurantServiceClient.isRestaurantExist(employee.getRestaurantId()))
             throw new RestaurantNotFoundException();
         EmployeeEntity employeeEntity = employeeRepo.findById(employeeId)
                 .orElseThrow(EmployeeNotFoundException::new);
-        String oldName = employeeEntity.getName();
+        String oldUsername = CredentialsGenerator.generateUsername(employeeEntity.getName(), employeeId);
+        Optional<String> oldRole = accountRole(employeeEntity);
         employeeEntity.setName(employee.getName());
         employeeEntity.setSurname(employee.getSurname());
         employeeEntity.setWorkstation(workstationRepo.findById(employee.getWorkstationId())
@@ -151,11 +149,7 @@ public class EmployeeServiceImpl implements EmployeeService {
         employeeEntity.getAddress().setFlatNr(employee.getAddress().getFlatNr());
         employeeEntity.getAddress().setPostcode(employee.getAddress().getPostcode());
         employeeRepo.save(employeeEntity);
-        if (isKeycloakUser(employeeEntity.getWorkstation())) {
-            keycloakAccountClient.updateAccount(CredentialsGenerator.generateUsername(oldName, employeeId),
-                    new AccountDetails(CredentialsGenerator.generateUsername(employee.getName(), employeeId),
-                            employee.getName(), employee.getSurname()));
-        }
+        return updateKeycloakUser(oldUsername, oldRole, employeeEntity);
     }
 
     @Override
@@ -166,7 +160,7 @@ public class EmployeeServiceImpl implements EmployeeService {
         employee.setActive(false);
         employee.setDismissalDate(businessTime.today());
         employeeRepo.save(employee);
-        if (isKeycloakUser(employee.getWorkstation())) {
+        if (accountRole(employee.getWorkstation()).isPresent()) {
             keycloakAccountClient.deleteAccount(CredentialsGenerator
                     .generateUsername(employee.getName(), employee.getEmployeeId()));
         }
@@ -235,30 +229,47 @@ public class EmployeeServiceImpl implements EmployeeService {
         ValidationUtility.validateAccountNr(employee.getAccountNr());
     }
 
-    private boolean isKeycloakUser(WorkstationEntity workstation) {
-        return Objects.equals(workstation.getCode(), ADMIN) || Objects.equals(workstation.getCode(), MANAGER) ||
-                Objects.equals(workstation.getCode(), WAITER);
+    private static Optional<String> accountRole(EmployeeEntity employee) {
+        return employee.isActive() ? accountRole(employee.getWorkstation()) : Optional.empty();
     }
 
-    private Credentials createKeycloakUser(EmployeeEntity employee, WorkstationEntity workstation) {
+    private static Optional<String> accountRole(WorkstationEntity workstation) {
+        return switch (workstation.getCode()) {
+            case ADMIN -> Optional.of("admin");
+            case MANAGER -> Optional.of("manager");
+            case WAITER -> Optional.of("waiter");
+            default -> Optional.empty();
+        };
+    }
+
+    private Credentials createKeycloakUser(EmployeeEntity employee, String role) {
         String password = CredentialsGenerator.generatePassword();
-        String username = CredentialsGenerator.generateUsername(employee.getName(), employee.getEmployeeId());
-        keycloakAccountClient.createAccount(employee.getEmployeeId().toString(),
-                new AccountDetails(username, employee.getName(), employee.getSurname()), password);
-
-        addRoles(username, workstation);
-        return new Credentials(username, password);
+        AccountDetails details = accountDetails(employee);
+        keycloakAccountClient.createAccount(employee.getEmployeeId().toString(), details, password);
+        keycloakAccountClient.grantRoleInEveryService(details.username(), role);
+        return new Credentials(details.username(), password);
     }
 
-    private void addRoles(String username, WorkstationEntity workstation) {
-        String role;
-        if (Objects.equals(workstation.getCode(), ADMIN)) {
-            role = "admin";
-        } else if (Objects.equals(workstation.getCode(), MANAGER)) {
-            role = "manager";
-        } else {
-            role = "waiter";
+    private Credentials updateKeycloakUser(String oldUsername, Optional<String> oldRole, EmployeeEntity employee) {
+        Optional<String> newRole = accountRole(employee);
+        if (oldRole.isEmpty()) {
+            return newRole.map(role -> createKeycloakUser(employee, role)).orElseGet(Credentials::new);
         }
-        keycloakAccountClient.grantRoleInEveryService(username, role);
+        if (newRole.isEmpty()) {
+            keycloakAccountClient.deleteAccount(oldUsername);
+            return new Credentials();
+        }
+        AccountDetails details = accountDetails(employee);
+        keycloakAccountClient.updateAccount(oldUsername, details);
+        if (!newRole.equals(oldRole)) {
+            keycloakAccountClient.revokeRoleInEveryService(details.username(), oldRole.get());
+            keycloakAccountClient.grantRoleInEveryService(details.username(), newRole.get());
+        }
+        return new Credentials();
+    }
+
+    private static AccountDetails accountDetails(EmployeeEntity employee) {
+        String username = CredentialsGenerator.generateUsername(employee.getName(), employee.getEmployeeId());
+        return new AccountDetails(username, employee.getName(), employee.getSurname());
     }
 }

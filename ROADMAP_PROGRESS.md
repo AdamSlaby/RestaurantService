@@ -58,6 +58,7 @@ Before every commit: `./mvnw -B clean verify` for a backend change, all parts of
 | 2026-12-25 | feat: add the setup of a server | Decided: Caddy as the proxy, since it renews certificates by itself. Ran the whole stack with throwaway secrets: start in 15 s, 4 GB, login over HTTPS, a reservation and its mail, a new employee named Anna Maria O’Brien, an invoice, 600 requests from 120 clients, spoofed X-Forwarded-For ignored by the rate limit, backups. Found and fixed: behind nginx the app kept the old address of a recreated gateway. Not checked: arm64, real certificates, PayU's customerIp |
 | 2026-12-25 | fix(order): list the active orders of all restaurants | a component test fails without it |
 | 2026-12-25 | fix(order): give the calls to payu time limits | test with a server that does not answer |
+| 2026-12-25 | fix(employee): keep the account in step with the position | decided: inactive counts as dismissed; roles only by tests, not against a live Keycloak |
 
 ## Needs the owner
 

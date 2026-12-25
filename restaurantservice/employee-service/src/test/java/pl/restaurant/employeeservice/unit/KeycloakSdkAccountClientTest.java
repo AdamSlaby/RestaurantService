@@ -92,6 +92,17 @@ class KeycloakSdkAccountClientTest {
     }
 
     @Test
+    void takesTheRoleOfEachConfiguredServiceAway() {
+        RoleScopeResource newsRoles = givenClient("news-service", "news-uuid");
+        RoleScopeResource menuRoles = givenClient("menu-service", "menu-uuid");
+
+        client.revokeRoleInEveryService("marek-7", "waiter");
+
+        verify(newsRoles).remove(List.of(role("news-uuid", "waiter")));
+        verify(menuRoles).remove(List.of(role("menu-uuid", "waiter")));
+    }
+
+    @Test
     void updatesAndDeletesTheAccountFoundByItsUsername() {
         client.updateAccount("marek-7", new AccountDetails("piotr-7", "Piotr", "Kowalski"));
         client.deleteAccount("marek-7");

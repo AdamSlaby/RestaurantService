@@ -3,6 +3,7 @@ package pl.restaurant.employeeservice.unit;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.mockito.InOrder;
 import pl.restaurant.dictionary.Language;
 import pl.restaurant.employeeservice.api.request.Address;
 import pl.restaurant.employeeservice.api.request.Credentials;
@@ -26,9 +27,12 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 class EmployeeKeycloakAccountsTest {
@@ -85,6 +89,69 @@ class EmployeeKeycloakAccountsTest {
     }
 
     @Test
+    void renamingAloneChangesNoRole() {
+        givenStoredEmployeeAs("WAITER");
+        givenWorkstation(5, "WAITER");
+
+        service.updateEmployee(employee("Piotr", 5), 7L);
+
+        verify(accounts, never()).revokeRoleInEveryService(any(), any());
+        verify(accounts, never()).grantRoleInEveryService(any(), any());
+    }
+
+    @Test
+    void anotherPositionThatSignsInReplacesTheRole() {
+        givenStoredEmployeeAs("ADMINISTRATOR");
+        givenWorkstation(5, "WAITER");
+
+        Credentials credentials = service.updateEmployee(employee("Piotr", 5), 7L);
+
+        assertThat(credentials.getUsername()).isNull();
+        InOrder inOrder = inOrder(accounts);
+        inOrder.verify(accounts).updateAccount("marek-7", new AccountDetails("piotr-7", "Piotr", "Kowalski"));
+        inOrder.verify(accounts).revokeRoleInEveryService("piotr-7", "admin");
+        inOrder.verify(accounts).grantRoleInEveryService("piotr-7", "waiter");
+        verifyNoMoreInteractions(accounts);
+    }
+
+    @Test
+    void aPositionWithoutSigningInTakesTheAccountAway() {
+        givenStoredEmployeeAs("MANAGER");
+        givenWorkstation(6, "COOK");
+
+        service.updateEmployee(employee("Piotr", 6), 7L);
+
+        verify(accounts).deleteAccount("marek-7");
+        verifyNoMoreInteractions(accounts);
+    }
+
+    @Test
+    void anEmployeeMadeInactiveLosesTheAccount() {
+        givenStoredEmployeeAs("WAITER");
+        givenWorkstation(5, "WAITER");
+        Employee inactive = employee("Marek", 5);
+        inactive.setActive(false);
+
+        service.updateEmployee(inactive, 7L);
+
+        verify(accounts).deleteAccount("marek-7");
+        verifyNoMoreInteractions(accounts);
+    }
+
+    @Test
+    void aCookWhoBecomesAWaiterGetsAnAccountAndItsPasswordIsAnswered() {
+        givenStoredEmployeeAs("COOK");
+        givenWorkstation(5, "WAITER");
+
+        Credentials credentials = service.updateEmployee(employee("Marek", 5), 7L);
+
+        assertThat(credentials.getUsername()).isEqualTo("marek-7");
+        verify(accounts).createAccount("7", new AccountDetails("marek-7", "Marek", "Kowalski"), credentials.getPassword());
+        verify(accounts).grantRoleInEveryService("marek-7", "waiter");
+        verifyNoMoreInteractions(accounts);
+    }
+
+    @Test
     void dismissingAnEmployeeDeletesTheAccount() {
         WorkstationEntity waiter = givenWorkstation(5, "WAITER");
         when(employeeRepo.findById(7L)).thenReturn(Optional.of(stored(waiter)));
@@ -102,9 +169,16 @@ class EmployeeKeycloakAccountsTest {
         return workstation;
     }
 
+    private void givenStoredEmployeeAs(String code) {
+        when(restaurantServiceClient.isRestaurantExist(1L)).thenReturn(true);
+        WorkstationEntity workstation = givenWorkstation(1, code);
+        when(employeeRepo.findById(7L)).thenReturn(Optional.of(stored(workstation)));
+    }
+
     private static EmployeeEntity stored(WorkstationEntity workstation) {
         EmployeeEntity employee = new EmployeeEntity();
         employee.setEmployeeId(7L);
+        employee.setActive(true);
         employee.setName("Marek");
         employee.setSurname("Kowalski");
         employee.setWorkstation(workstation);

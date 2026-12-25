@@ -19,7 +19,7 @@ public interface EmployeeService {
 
     ScheduleInfo updateEmployeeSchedule(ScheduleInfo scheduleInfo);
 
-    void updateEmployee(Employee employee, Long employeeId);
+    Credentials updateEmployee(Employee employee, Long employeeId);
 
     void dismissEmployee(Long employeeId);
 

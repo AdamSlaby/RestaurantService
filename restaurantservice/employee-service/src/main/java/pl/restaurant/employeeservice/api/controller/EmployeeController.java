@@ -78,13 +78,13 @@ public class EmployeeController {
     }
 
     @PutMapping("/{id}")
-    public void updateEmployee(@RequestBody @Valid Employee employee,
-                               @PathVariable("id") Long employeeId) {
+    public Credentials updateEmployee(@RequestBody @Valid Employee employee,
+                                      @PathVariable("id") Long employeeId) {
         restaurantAccess.check(employeeService.getRestaurantId(employeeId));
         restaurantAccess.check(employee.getRestaurantId());
         administratorAccess.checkEmployee(employeeId);
         administratorAccess.checkWorkstation(employee.getWorkstationId());
-        employeeService.updateEmployee(employee, employeeId);
+        return employeeService.updateEmployee(employee, employeeId);
     }
 
     @DeleteMapping("/dismiss/{id}")

@@ -5,6 +5,8 @@ public interface KeycloakAccountClient {
 
     void grantRoleInEveryService(String username, String role);
 
+    void revokeRoleInEveryService(String username, String role);
+
     void updateAccount(String username, AccountDetails details);
 
     void deleteAccount(String username);
