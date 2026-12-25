@@ -21,52 +21,14 @@
 			</li>
 		}
 		@if (!showSearchInput()) {
-			<li [ngbNavItem]="0">
-				<a href="" ngbNavLink>{{ 'order.food.tabs.soups' | translate }}</a>
-				<ng-template ngbNavContent>
-					<app-order-list [dishes]="shown" />
-				</ng-template>
-			</li>
-		}
-		@if (!showSearchInput()) {
-			<li [ngbNavItem]="1">
-				<a href="" ngbNavLink>{{ 'order.food.tabs.mainDishes' | translate }}</a>
-				<ng-template ngbNavContent>
-					<app-order-list [dishes]="shown" />
-				</ng-template>
-			</li>
-		}
-		@if (!showSearchInput()) {
-			<li [ngbNavItem]="2">
-				<a href="" ngbNavLink>{{ 'order.food.tabs.fish' | translate }}</a>
-				<ng-template ngbNavContent>
-					<app-order-list [dishes]="shown" />
-				</ng-template>
-			</li>
-		}
-		@if (!showSearchInput()) {
-			<li [ngbNavItem]="3">
-				<a href="" ngbNavLink>{{ 'order.food.tabs.salads' | translate }}</a>
-				<ng-template ngbNavContent>
-					<app-order-list [dishes]="shown" />
-				</ng-template>
-			</li>
-		}
-		@if (!showSearchInput()) {
-			<li [ngbNavItem]="4">
-				<a href="" ngbNavLink>{{ 'order.food.tabs.desserts' | translate }}</a>
-				<ng-template ngbNavContent>
-					<app-order-list [dishes]="shown" />
-				</ng-template>
-			</li>
-		}
-		@if (!showSearchInput()) {
-			<li [ngbNavItem]="5">
-				<a href="" ngbNavLink>{{ 'order.food.tabs.beverages' | translate }}</a>
-				<ng-template ngbNavContent>
-					<app-order-list [dishes]="shown" />
-				</ng-template>
-			</li>
+			@for (type of store.tabs(); track type.typeId) {
+				<li [ngbNavItem]="type.typeId">
+					<a href="" ngbNavLink>{{ type.name ?? (type.fallback | translate) }}</a>
+					<ng-template ngbNavContent>
+						<app-order-list [dishes]="shown" />
+					</ng-template>
+				</li>
+			}
 		}
 
 		@if (showSearchInput()) {

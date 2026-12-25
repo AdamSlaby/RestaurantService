@@ -60,6 +60,7 @@ async function openOrderFormWithABasket(user: User): Promise<{ backend: FakeBack
 		viewportWidth: 1200,
 		replies: (replies) => {
 			replies.on('GET', '/menu/dishes/list').reply(200, [ZUREK]);
+			replies.on('GET', '/menu/type/').reply(200, []);
 			replies.on('GET', '/restaurant/delivery-terms/1').reply(200, aDeliveryTerms());
 		},
 	});

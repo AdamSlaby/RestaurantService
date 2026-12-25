@@ -48,6 +48,7 @@ Before every commit: `./mvnw -B clean verify` for a backend change, all parts of
 | 2026-12-25 | fix(mail): build the confirmation mails from templates | Compared by eye with the old HTML: same texts, layout and styles. Checked and no bug: a line break in the contact form's subject adds no mail header (ten cases tried; the mail library folds it). Decided: Lombok classes in the other services become records only when they are changed anyway, so the row is gone |
 | 2026-12-25 | fix(app): let nine people book a table | Found while reading the reservation page. The new test fails without the change |
 | 2026-12-25 | fix(app): write the chart axis numbers in the app's language | Left: the numbers in the charts' tooltips stay in the browser's locale; the library offers no formatter for the line chart's |
+| 2026-12-25 | feat(app): show added meal types on the public pages | Decided: an added type without dishes stays hidden, its section has the dimmed table image, and the header's dropdown keeps the six. 1400 px before and after: the same except that all dots of the section navigation show from the start, not only the first. Visual snapshots removed from the roadmap: they compare pixels and fonts differ between machines, so they would fail without a fault; before and after screenshots per change do the job |
 
 ## Needs the owner
 

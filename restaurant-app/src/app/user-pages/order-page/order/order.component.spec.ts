@@ -5,6 +5,7 @@ import { aDeliveryTerms } from '../../../../testing/builders/delivery-terms';
 import { aDishOrderView } from '../../../../testing/builders/dish-order-view';
 import { aRestaurantShortInfo } from '../../../../testing/builders/restaurant-short-info';
 import { aServerError } from '../../../../testing/builders/server-error';
+import { aType } from '../../../../testing/builders/type';
 import { FakeBackend } from '../../../../testing/fake-backend';
 import { Queries } from '../../../../testing/queries';
 import { expectNoUnansweredRequests, renderApp } from '../../../../testing/render-app';
@@ -19,11 +20,14 @@ type User = ReturnType<typeof userEvent.setup>;
 const ZUREK = aDishOrderView({ id: 1, name: 'Żurek', typeId: 1, price: 18.5 });
 const ROSOL = aDishOrderView({ id: 2, name: 'Rosół', typeId: 1, price: 15 });
 const DORSZ = aDishOrderView({ id: 3, name: 'Dorsz', typeId: 3, price: 32 });
+const SOUPS = aType({ id: 1, namePl: 'Zupy' });
+const WINES = aType({ id: 7, namePl: 'Wina' });
 const ALL_DISHES = [ZUREK.name, ROSOL.name, DORSZ.name];
 
 function dishesToOrder(...dishes: DishOrderView[]): (backend: FakeBackend) => void {
 	return (backend) => {
 		backend.on('GET', DISHES).reply(200, dishes);
+		backend.on('GET', '/menu/type/').reply(200, [SOUPS, WINES]);
 		backend.on('GET', DELIVERY_TERMS).reply(200, aDeliveryTerms());
 	};
 }
@@ -142,6 +146,32 @@ describe('Order page', () => {
 		await user.click(screen.getByRole('tab', { name: 'Ryby' }));
 
 		expect(listedDishes()).toEqual(['Dorsz']);
+	});
+
+	it('has a tab for a type added later that has a dish to order', async () => {
+		const user = userEvent.setup();
+
+		await renderApp('/order', {
+			replies: dishesToOrder(ZUREK, aDishOrderView({ id: 9, name: 'Riesling', typeId: 7 })),
+		});
+
+		await user.click(screen.getByRole('tab', { name: 'Wina' }));
+
+		expect(screen.queryByRole('heading', { name: 'Riesling', level: 5 })).toBeInTheDocument();
+		expect(listedDishes()).toEqual([]);
+	});
+
+	it('has no tab for a type added later without a dish to order', async () => {
+		await openOrderPage();
+
+		expect(screen.getAllByRole('tab').map((tab) => tab.textContent?.trim())).toEqual([
+			'Zupy',
+			'Dania główne',
+			'Ryby',
+			'Sałatki',
+			'Desery',
+			'Napoje',
+		]);
 	});
 
 	it('finds dishes of every category by three or more letters of their name', async () => {

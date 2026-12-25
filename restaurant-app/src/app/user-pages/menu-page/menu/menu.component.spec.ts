@@ -1,17 +1,28 @@
 import { screen, within } from '@testing-library/angular';
 
 import { aDish } from '../../../../testing/builders/dish';
+import { aType } from '../../../../testing/builders/type';
 import { FakeBackend } from '../../../../testing/fake-backend';
 import { expectNoUnansweredRequests, renderApp } from '../../../../testing/render-app';
 import { Dish } from '../../../model/dish/dish';
 
 const MENU = '/menu/dishes';
+const TYPES = '/menu/type/';
 /** The menu shows its section navigation only in windows at least this wide. */
 const NAVIGATION_FROM_WIDTH = 800;
-const SECTIONS = ['Zupy', 'Dania główne', 'Ryby', 'Sałatki', 'Desery', 'Napoje'];
+const SECTIONS = ['Zupy i kremy', 'Dania główne', 'Ryby', 'Sałatki', 'Desery', 'Napoje'];
 
 function menuWith(...dishes: Dish[]): (backend: FakeBackend) => void {
-	return (backend) => backend.on('GET', MENU).reply(200, dishes);
+	return (backend) => {
+		backend.on('GET', MENU).reply(200, dishes);
+		backend
+			.on('GET', TYPES)
+			.reply(200, [
+				aType({ id: 8, namePl: 'Wina' }),
+				aType({ id: 7, namePl: 'Pizza' }),
+				aType({ id: 1, namePl: 'Zupy i kremy' }),
+			]);
+	};
 }
 
 /** The text of the section heading that comes last before `element` on the page. */
@@ -61,7 +72,47 @@ describe('Menu page', () => {
 			headingAbove(screen.getByText(name)),
 		);
 
-		expect(headings).toEqual(['Zupy', 'Dania główne', 'Ryby', 'Sałatki', 'Desery', 'Napoje']);
+		expect(headings).toEqual(SECTIONS);
+	});
+
+	it('has a section after the others for each type added later that has a dish, oldest first', async () => {
+		await renderApp('/menu', {
+			viewportWidth: NAVIGATION_FROM_WIDTH,
+			replies: menuWith(
+				aDish({ id: 1, name: 'Riesling', typeId: 8 }),
+				aDish({ id: 2, name: 'Margherita', typeId: 7 }),
+			),
+		});
+
+		const navigation = within(screen.getByRole('navigation', { name: 'Sekcje menu' }));
+
+		expect(headingAbove(screen.getByText('Riesling'))).toBe('Wina');
+		expect(headingAbove(screen.getByText('Margherita'))).toBe('Pizza');
+		expect(navigation.getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual([
+			...SECTIONS,
+			'Pizza',
+			'Wina',
+		]);
+	});
+
+	it('has no section for a type added later without a dish', async () => {
+		await renderApp('/menu', { replies: menuWith(aDish({ typeId: 7 })) });
+
+		expect(screen.queryByRole('heading', { name: 'Pizza' })).toBeInTheDocument();
+		expect(screen.queryByRole('heading', { name: 'Wina' })).not.toBeInTheDocument();
+	});
+
+	it("names the first types by the app's own texts while their names cannot be loaded", async () => {
+		await renderApp('/menu', {
+			replies: (backend) => {
+				backend.on('GET', MENU).reply(200, []);
+				backend.on('GET', TYPES).reply(500, null);
+			},
+		});
+
+		const headings = screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent?.trim());
+
+		expect(headings.slice(0, 6)).toEqual(['Zupy', 'Dania główne', 'Ryby', 'Sałatki', 'Desery', 'Napoje']);
 	});
 
 	it('shows every dish of a type when the type has an odd number of dishes', async () => {
@@ -75,7 +126,7 @@ describe('Menu page', () => {
 
 		const headings = ['Żurek', 'Rosół', 'Pomidorowa'].map((name) => headingAbove(screen.getByText(name)));
 
-		expect(headings).toEqual(['Zupy', 'Zupy', 'Zupy']);
+		expect(headings).toEqual(['Zupy i kremy', 'Zupy i kremy', 'Zupy i kremy']);
 	});
 
 	it('shows a dish with its price in złoty and its ingredients', async () => {
@@ -118,7 +169,7 @@ describe('Menu page', () => {
 	it('leaves out the section navigation in a narrower window', async () => {
 		await renderApp('/menu', { viewportWidth: NAVIGATION_FROM_WIDTH - 1, replies: menuWith(aDish()) });
 
-		expect(screen.queryByRole('heading', { name: 'Zupy' })).toBeInTheDocument();
+		expect(screen.queryByRole('heading', { name: 'Zupy i kremy' })).toBeInTheDocument();
 		expect(screen.queryByRole('navigation', { name: 'Sekcje menu' })).not.toBeInTheDocument();
 	});
 });

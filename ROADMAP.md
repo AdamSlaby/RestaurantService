@@ -17,10 +17,7 @@ The first set is done on the branch `roadmap/joint-changes`; what each change ne
 | Change | Why and how |
 |---|---|
 | Dates as `Temporal` | Decided (owner): after the backend merge, as its own phase. The backend's API now sends exactly Temporal's four kinds: moments as `Instant` with `Z`, restaurant wall-clock times without a zone, calendar dates `yyyy-MM-dd`, opening hours as times. `Temporal.Instant` (shown in Europe/Warsaw), `PlainDateTime`, `PlainDate`, `PlainTime` instead of `Date`; the polyfill (20 kB gzipped) loaded only where the browser lacks it. Order: the datepicker and timepicker adapters and the models, then the stores, then the formatting pipes (the only place that formats). The "fake UTC" `Z` on sent wall-clock times, the reading of zone-less strings as UTC and the order filter's day sent as UTC midnight go. Test against the real backend, with the timezone runs |
-| `@angular/animations` | Deprecated since Angular 20.2; only ngx-charts still needs it (with `@angular/platform-browser-dynamic`), hence one lint exception for `provideAnimations()`. Drop all three when ngx-charts moves off them |
-| Chart axis numbers | ngx-charts formats axis ticks in the browser's locale, not the app's language (the same below 1000) |
-| Visual snapshots | A few Playwright snapshots of the style guide page, optional |
-| Hand-added meal types | The public menu and the order page show the six meal types the database starts with (by id); a type added in the menu editor is shown on neither. Decide whether every type gets a section, then read the sections from `/menu/types` |
+| `@angular/animations` | Deprecated since Angular 20.2; only ngx-charts still needs it (with `@angular/platform-browser-dynamic`), hence one lint exception for `provideAnimations()`. Drop all three when ngx-charts moves off them (still needed by 25.0.4, the newest on 2026-12-25) |
 
 ## 3. Backend only
 
@@ -73,6 +70,7 @@ Click through every area: restaurant selection, menu, order with basket and orde
 - **Statistics** (joint changes): a month of last year; a manager's and a waiter's dashboard and a manager's charts for their own restaurant (the order service asks the employee service for it), an admin's for one and for all restaurants.
 - **News list** (joint changes): with exactly five news, no "Wczytaj więcej" under them.
 - **Basket** (joint changes): the fee and the minimum are the chosen restaurant's own (change them on its page and reopen the order page); check that each stored restaurant has a sensible minimum, since the backend enforces it now.
+- **Added meal types** (sections 2 to 4): a type added in the menu editor gets a section on the public menu and a tab on the order page once a dish of it is on the menu, in both languages; a renamed type shows its new name there.
 - **Names** (sections 2 to 4): an order, a reservation and an employee named Jo O'Brien, Anna Maria and one with the typographic apostrophe (’) a phone inserts; Keycloak accepts the employee's name and the login with a hyphen in place of the space or apostrophe.
 - **Confirmation mails** (sections 2 to 4): the mail of a reservation and of an order look as before, with the logo.
 - **Letters of any language** (joint changes): an order and a reservation for a name and a street with letters outside Polish and a 0 ("10 Lutego"); an employee with a Cyrillic first name gets the login `employee-<id>` and can log in.

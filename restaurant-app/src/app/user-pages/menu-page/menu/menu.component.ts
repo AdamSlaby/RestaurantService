@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, inject, signal } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, inject, signal, viewChildren } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 import { TranslatePipe } from '@ngx-translate/core';
@@ -20,13 +20,10 @@ export class MenuComponent implements AfterViewInit {
 	protected readonly store = inject(MenuPageStore);
 	private route = inject(ActivatedRoute);
 
-	protected soupImg = 'assets/soup-image.jpg';
-	protected mainDishImg = 'assets/main_dish_image.jpg';
-	protected fishImg = 'assets/fish_image.jpg';
-	protected saladImg = 'assets/salad-image.jpg';
-	protected dessertImg = 'assets/dessert_image.jpg';
-	protected beverageImg = 'assets/beverage-picture.jpg';
+	private readonly sectionLinks = viewChildren<ElementRef<HTMLElement>>('sectionLink');
 	protected readonly activeFragment = signal<string | null>(null);
+	/** Whether the section links lie on a section's image, where they are light. */
+	protected readonly linksOnImage = signal(false);
 
 	public ngAfterViewInit(): void {
 		this.route.fragment.subscribe((fragment) => {
@@ -42,35 +39,18 @@ export class MenuComponent implements AfterViewInit {
 	}
 
 	protected onScroll(): void {
-		const images: HTMLElement[] = [];
-		const links: HTMLElement[] = [];
-		const imagesDivIds = ['soup', 'main-dish', 'fish', 'salad', 'dessert', 'beverage'];
-		const linkIds = ['soupLink', 'mainDishLink', 'fishLink', 'saladLink', 'dessertLink', 'beverageLink'];
+		const links = this.sectionLinks().map((link) => link.nativeElement);
+		const anchors = this.store.sections().map(({ anchor }) => anchor);
 
-		for (let i = 0; i < imagesDivIds.length; i++) {
-			this.isSectionActive(imagesDivIds[i]);
-
-			const image = document.getElementById(imagesDivIds[i]);
-			const link = document.getElementById(linkIds[i]);
-
-			if (image) {
-				images.push(image);
-			}
-
-			if (link) {
-				links.push(link);
-			}
+		for (const anchor of anchors) {
+			this.isSectionActive(anchor);
 		}
 
-		for (const image of images) {
-			if (this.checkSideNavOverlapImage(image, links[0], links[links.length - 1])) {
-				MenuComponent.showLinksAs(links, 'btn-outline-light', 'btn-outline-grey');
-
-				break;
-			} else {
-				MenuComponent.showLinksAs(links, 'btn-outline-grey', 'btn-outline-light');
-			}
-		}
+		this.linksOnImage.set(
+			anchors
+				.map((anchor) => document.getElementById(anchor))
+				.some((image) => image && this.checkSideNavOverlapImage(image, links[0], links[links.length - 1])),
+		);
 	}
 
 	protected scrollToSection(section: string): void {
@@ -102,13 +82,5 @@ export class MenuComponent implements AfterViewInit {
 		const bottomLinkBorder = linkBottom.getBoundingClientRect().bottom;
 
 		return topImageBorder < topLinkBorder && bottomImageBorder > bottomLinkBorder;
-	}
-
-	/** Gives the side menu's links one outline style instead of the other. */
-	private static showLinksAs(links: Element[], shown: string, hidden: string): void {
-		for (const link of links) {
-			link.classList.remove(hidden);
-			link.classList.add(shown);
-		}
 	}
 }

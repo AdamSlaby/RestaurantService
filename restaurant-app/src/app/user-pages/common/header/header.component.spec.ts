@@ -9,7 +9,12 @@ const CATEGORIES = ['zupy', 'dania główne', 'ryby', 'sałatki', 'desery', 'nap
 
 /** Any public page has the header; the menu page needs only its dish list. */
 async function openAPublicPage(): Promise<void> {
-	await renderApp('/menu', { replies: (backend) => backend.on('GET', '/menu/dishes').reply(200, []) });
+	await renderApp('/menu', {
+		replies: (backend) => {
+			backend.on('GET', '/menu/dishes').reply(200, []);
+			backend.on('GET', '/menu/type/').reply(200, []);
+		},
+	});
 }
 
 /** The test runner's window is narrower than Bootstrap's large breakpoint, so the navigation starts collapsed. */

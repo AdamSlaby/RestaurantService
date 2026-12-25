@@ -3,6 +3,7 @@ import { inject, Service } from '@angular/core';
 
 import { Observable } from 'rxjs';
 
+import { publicRequest } from '../interceptor/public-request';
 import { errorsShownByPage } from '../interceptor/request-kind';
 import { Type, TypeNames } from '../model/meal/type';
 import { API_URL } from './api-url';
@@ -17,7 +18,7 @@ export class TypeService {
 	private UPDATE_TYPE = `${this.COMMON_URL}/`;
 
 	public getAllTypes(): Observable<Type[]> {
-		return this.http.get<Type[]>(this.GET_ALL_TYPES);
+		return this.http.get<Type[]>(this.GET_ALL_TYPES, { context: publicRequest() });
 	}
 
 	public addType(names: TypeNames): Observable<Type> {

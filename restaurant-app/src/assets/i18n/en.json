@@ -70,7 +70,15 @@
     "languageSwitcher": {
       "label": "Language"
     },
-    "refusedDish": "{{ dish }}: {{ reason }}"
+    "refusedDish": "{{ dish }}: {{ reason }}",
+    "dishTypes": {
+      "soups": "Soups",
+      "mainDishes": "Main dishes",
+      "fish": "Fish",
+      "salads": "Salads",
+      "desserts": "Desserts",
+      "beverages": "Drinks"
+    }
   },
   "contact": {
     "page": {
@@ -178,15 +186,7 @@
   "menu": {
     "page": {
       "title": "Menu",
-      "sectionNav": "Menu sections",
-      "sections": {
-        "soups": "Soups",
-        "mainDishes": "Main dishes",
-        "fish": "Fish",
-        "salads": "Salads",
-        "desserts": "Desserts",
-        "beverages": "Drinks"
-      }
+      "sectionNav": "Menu sections"
     },
     "dishList": {
       "recommended": "recommended"
@@ -213,15 +213,7 @@
     },
     "food": {
       "search": "Search",
-      "closeSearch": "Close search",
-      "tabs": {
-        "soups": "Soups",
-        "mainDishes": "Main dishes",
-        "fish": "Fish",
-        "salads": "Salads",
-        "desserts": "Desserts",
-        "beverages": "Drinks"
-      }
+      "closeSearch": "Close search"
     },
     "list": {
       "dishImage": "dish",
