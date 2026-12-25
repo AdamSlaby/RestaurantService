@@ -128,7 +128,7 @@ describe('SessionStore', () => {
 			expect([session.isLoggedIn(), session.role(), session.chosenRestaurant()]).toEqual([true, 'waiter', '2']);
 		});
 
-		it('keeps the restaurant the same employee chose before a reload', async () => {
+		it('keeps the restaurant the same admin chose before a reload', async () => {
 			store(aSession({ role: 'admin', employeeId: '5', restaurantId: 'null' }));
 
 			const session = TestBed.inject(SessionStore);
@@ -137,6 +137,17 @@ describe('SessionStore', () => {
 			await session.confirm();
 
 			expect(session.chosenRestaurant()).toBeNull();
+		});
+
+		it('gives a manager moved to another restaurant that one', async () => {
+			store(aSession({ role: 'manager', employeeId: '5', restaurantId: '1' }));
+
+			const session = TestBed.inject(SessionStore);
+
+			backendSays(anOwnProfile({ role: 'manager', restaurantId: 2, employeeId: 5 }));
+			await session.confirm();
+
+			expect(session.chosenRestaurant()).toBe('2');
 		});
 
 		it("replaces another employee's stored name, role and restaurant", async () => {

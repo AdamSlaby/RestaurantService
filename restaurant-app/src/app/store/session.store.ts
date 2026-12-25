@@ -93,12 +93,12 @@ export const SessionStore = signalStore(
 
 		const start = (profile: OwnProfile): boolean => {
 			const employeeId = profile.employeeId.toString();
-			const sameEmployee = store.employeeId() === employeeId;
+			const keepsChoice = profile.role === 'admin' && store.employeeId() === employeeId;
 
 			write({
 				role: profile.role,
 				fullName: profile.fullName,
-				_restaurantId: sameEmployee ? store._restaurantId() : profile.restaurantId.toString(),
+				_restaurantId: keepsChoice ? store._restaurantId() : profile.restaurantId.toString(),
 				employeeId,
 			});
 			patchState(store, { _confirmed: true });
@@ -114,7 +114,7 @@ export const SessionStore = signalStore(
 		return {
 			/**
 			 * Whether an employee is signed in, as the backend says; asked once for each page load. The restaurant
-			 * they chose stays; another employee starts with their own.
+			 * an admin chose stays; everyone else gets their own, the only one the backend answers them for.
 			 */
 			confirm(): Promise<boolean> {
 				if (store._confirmed() && store.isLoggedIn()) {

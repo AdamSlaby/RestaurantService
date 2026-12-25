@@ -42,6 +42,7 @@ Before every commit: `./mvnw -B clean verify` for a backend change, all parts of
 | 2026-12-25 | fix(employee): let only an administrator manage administrators | Found while working on the access rules. The new test fails without the check. The text of errors.workstation.administratorOnly follows in the frontend commit. Found and left (ROADMAP section 3): a changed position does not change the Keycloak role |
 | 2026-12-25 | feat: accept short and joined first names and surnames | Decided: spaces too (van der Berg, Anna Maria) and the typographic apostrophe phones insert; one rule for both names |
 | 2026-12-25 | feat(app): accept short and joined first names and surnames | 66 spec files green. The specs' too short names are one letter now |
+| 2026-12-25 | fix(app): show managers and waiters only their own restaurant |  |
 
 ## Needs the owner
 

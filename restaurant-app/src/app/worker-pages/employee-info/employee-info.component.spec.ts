@@ -88,7 +88,7 @@ const NEW_EMPLOYEE: TextValues = {
 
 async function openEmployeesPage(): Promise<FakeBackend> {
 	const { backend } = await renderApp('/admin/employees', {
-		session: aSession({ role: 'manager', restaurantId: '1' }),
+		session: aSession({ role: 'admin', restaurantId: '1' }),
 		replies: (replies) => {
 			replies
 				.on('GET', '/restaurant/')

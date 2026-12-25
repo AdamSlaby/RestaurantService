@@ -128,6 +128,36 @@ describe('Employees page', () => {
 		]);
 	});
 
+	const offered: [string, string[]][] = [
+		['admin', ['Kraków, ul Floriańska', 'Kielce, ul Warszawska']],
+		['manager', ['Kraków, ul Floriańska']],
+	];
+
+	offered.forEach(([role, restaurants]) => {
+		it(`offers the ${role} the restaurants they may employ in`, async () => {
+			const user = userEvent.setup();
+
+			await renderApp('/admin/employees', {
+				session: aSession({ role, restaurantId: '1' }),
+				replies: (replies) => {
+					replies
+						.on('GET', '/restaurant/')
+						.reply(200, [
+							aRestaurantShortInfo(),
+							aRestaurantShortInfo({ restaurantId: 2, city: 'Kielce', street: 'Warszawska' }),
+						]);
+					replies.on('GET', '/employee/workstation').reply(200, []);
+					replies.on('POST', EMPLOYEES).reply(200, { totalElements: 0, employees: [] });
+				},
+			});
+			await user.click(screen.getByRole('button', { name: 'Dodaj nowego pracownika' }));
+
+			const options = within(screen.getByRole('combobox', { name: 'Miejsce pracy:' })).getAllByRole('option');
+
+			expect(options.map((option) => option.textContent.trim())).toEqual(restaurants);
+		});
+	});
+
 	it('asks for the employees of all restaurants when an admin sees all restaurants', async () => {
 		const { backend } = await renderApp('/admin/employees', {
 			session: aSession({ role: 'admin', restaurantId: 'null' }),
