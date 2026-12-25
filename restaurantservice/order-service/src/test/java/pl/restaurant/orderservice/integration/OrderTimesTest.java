@@ -199,6 +199,18 @@ public class OrderTimesTest extends PostgresTest {
     }
 
     @Test
+    void anUnpaidOrderWithoutMealsIsRolledBackToo() {
+        when(keycloakClient.accessToken()).thenReturn("access");
+        OnlineOrderEntity order = onlineOrderRepo.save(unpaidOnlineOrder(Instant.parse("2026-12-18T11:30:00Z"),
+                Instant.parse("2026-12-18T12:00:00Z")));
+
+        clock.set(Instant.parse("2026-12-18T12:00:00Z"));
+        onlineOrderService.checkIfOrderWasPaid();
+
+        assertThat(onlineOrderRepo.findById(order.getOrderId())).isEmpty();
+    }
+
+    @Test
     void orderTimesGoOutAsUtcWithAZ() {
         ActiveOrder order = ActiveOrder.builder().id(1L).orderType(OrderType.ONLINE)
                 .orderDate(Instant.parse("2026-12-18T17:30:00.348Z")).build();
