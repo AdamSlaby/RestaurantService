@@ -30,6 +30,7 @@ Before every commit: `./mvnw -B clean verify` for a backend change, all parts of
 | 2026-12-25 | fix(order): roll back unpaid orders without meals too | The new test fails without the change |
 | 2026-12-25 | fix(order): name an unreadable parameter instead of the statistics period | New key errors.request.parameterInvalid; its texts follow in the next frontend commit |
 | 2026-12-25 | fix(menu): list a dish's ingredients in a fixed order | Found: every ingredient list ended with a comma |
+| 2026-12-25 | fix(menu): give back the stock of a refused order dish by dish | The new test fails without the change |
 
 ## Needs the owner
 

@@ -36,6 +36,7 @@ import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 
@@ -132,10 +133,34 @@ public class MealServiceUpdateTest extends PostgresTest {
                 .containsExactly("G");
     }
 
+    @Test
+    void theStockOfARefusedOrderIsGivenBackForTheRightDishes() {
+        UnitEntity unit = unitRepo.findByCode("G").orElseThrow();
+        TypeEntity type = typeRepo.findById(2).orElseThrow();
+        MealEntity omelette = savedMealWithIngredient(type, ingredientRepo.save(new IngredientEntity("Jajka")), unit,
+                BigDecimal.valueOf(40));
+        MealEntity soup = savedMealWithIngredient("Zupa mleczna", type, ingredientRepo.save(new IngredientEntity("Mleko")),
+                unit, BigDecimal.valueOf(300));
+
+        mealService.rollbackOrderSupplies(1L, List.of(new Order(soup.getMealId(), 1, BigDecimal.TEN),
+                new Order(omelette.getMealId(), 5, BigDecimal.TEN)), "");
+
+        ArgumentCaptor<List<OrderValidation>> givenBack = ArgumentCaptor.captor();
+        verify(supplyClient).rollbackOrderSupplies(eq(1L), givenBack.capture(), eq(""));
+        assertThat(givenBack.getValue()).extracting(OrderValidation::getName, OrderValidation::getAmount,
+                        dish -> dish.getIngredients().getFirst().getName())
+                .containsExactly(tuple("Zupa mleczna", 1, "Mleko"), tuple("Omlet", 5, "Jajka"));
+    }
+
     private MealEntity savedMealWithIngredient(TypeEntity type, IngredientEntity ingredient, UnitEntity unit,
                                                BigDecimal quantity) {
+        return savedMealWithIngredient("Omlet", type, ingredient, unit, quantity);
+    }
+
+    private MealEntity savedMealWithIngredient(String name, TypeEntity type, IngredientEntity ingredient, UnitEntity unit,
+                                               BigDecimal quantity) {
         MealEntity meal = mealRepo.save(MealEntity.builder()
-                .name("Omlet")
+                .name(name)
                 .price(BigDecimal.valueOf(20.5))
                 .imageKey("omlet.jpg")
                 .isBest(false)

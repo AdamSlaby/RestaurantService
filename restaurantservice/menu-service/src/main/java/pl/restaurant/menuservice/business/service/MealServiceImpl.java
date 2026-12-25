@@ -214,11 +214,11 @@ public class MealServiceImpl implements MealService {
     public void rollbackOrderSupplies(Long restaurantId, List<Order> orders, String authHeader) {
         Map<String, String> unitNames = unitService.getUnitNames();
         List<Integer> ids = orders.stream().map(Order::getDishId).collect(Collectors.toList());
-        List<MealEntity> meals = mealRepo.getAllByMealIdIn(ids);
+        Map<Integer, MealEntity> meals = mealRepo.getAllByMealIdIn(ids).stream()
+                .collect(Collectors.toMap(MealEntity::getMealId, meal -> meal));
         List<OrderValidation> orderList = new ArrayList<>();
-        for (int i = 0; i < orders.size(); i++) {
-            Order order = orders.get(i);
-            MealEntity mealEntity = meals.get(i);
+        for (Order order : orders) {
+            MealEntity mealEntity = meals.get(order.getDishId());
             orderList.add(OrderValidation.builder()
                     .dishId(order.getDishId())
                     .name(mealEntity.getName())
