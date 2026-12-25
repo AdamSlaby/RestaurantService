@@ -6,6 +6,7 @@ Nine Spring Boot services behind a Spring Cloud Gateway, registered in Eureka, s
 
 - Java comes from `.sdkmanrc`. Build from this directory with `./mvnw -B clean verify`, always `clean`: an incremental build once kept stale classes.
 - Every module builds green with no new compiler warnings before a step is reported.
+- The build fails on an unused import; `./mvnw spotless:apply` removes them.
 
 ## Way of working
 

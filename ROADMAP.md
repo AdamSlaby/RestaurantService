@@ -30,8 +30,7 @@ From the backend migration's plan (section 9) and progress file, checked against
 - Tokens are checked for their issuer, not their audience; the roles per client limit what a token from another client can do.
 - File storage: a failed delete after the commit leaves the file behind (logged, not retried); a table for file metadata waits for the first files that need ownership or several references (invoice files, employee documents); object storage would be a second implementation of `FileStorage`.
 - Rate limit and login sessions: kept in memory per gateway; a restart ends the sessions, and with more than one gateway each has its own (Spring Session with Redis then). The session refresh expects Keycloak's default of reusable refresh tokens ("Revoke Refresh Token" off): parallel requests may renew with the same one.
-- Dependencies: passay 2.0.0 (a new major, the code uses 1.6.6); `easy-random` is unmaintained (17 test files; Instancio is the usual replacement); two third-party warnings to watch on upgrades: Hibernate Validator's `HV000271` for Spring Cloud Gateway's own `GatewayProperties.routes`, and the JDK's `sun.misc.Unsafe` warning caused by Lombok during compilation.
-- Build: the compiler does not report unused imports (removed once with OpenRewrite); whether the build should enforce them and a formatter (for example Spotless) is open.
+- Dependencies: two third-party warnings to watch on upgrades: Hibernate Validator's `HV000271` for Spring Cloud Gateway's own `GatewayProperties.routes`, and the JDK's `sun.misc.Unsafe` warning caused by Lombok during compilation.
 
 ## 4. Deployment
 

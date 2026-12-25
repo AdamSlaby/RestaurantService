@@ -51,6 +51,7 @@ Before every commit: `./mvnw -B clean verify` for a backend change, all parts of
 | 2026-12-25 | feat(app): show added meal types on the public pages | Decided: an added type without dishes stays hidden, its section has the dimmed table image, and the header's dropdown keeps the six. 1400 px before and after: the same except that all dots of the section navigation show from the start, not only the first. Visual snapshots removed from the roadmap: they compare pixels and fonts differ between machines, so they would fail without a fault; before and after screenshots per change do the job |
 | 2026-12-25 | test: create test data with instancio instead of easy-random | 17 test files; 1286 tests as before |
 | 2026-12-25 | build(employee): move to passay 2 | The existing password test covers the rules |
+| 2026-12-25 | build: fail on unused imports | Decided: only unused imports, no formatter; one would rewrite nearly every file and hide the history. Tried with an import added by hand: the build fails and names it |
 
 ## Needs the owner
 
