@@ -35,6 +35,7 @@ Before every commit: `./mvnw -B clean verify` for a backend change, all parts of
 | 2026-12-25 | fix(employee): report an account that keycloak refuses |  |
 | 2026-12-25 | fix(mail): keep the text of contact messages out of the logs | Decided: masked like the contact data; the message itself arrives by mail |
 | 2026-12-25 | fix(restaurant): let only one of two simultaneous bookings have a table | Both new tests fail without the change. Decided: a row lock on the tables, no constraint, since the bookings of a table may touch but not overlap |
+| 2026-12-25 | fix(restaurant): find the tables of a large group without trying every order | Found: the old search also missed better choices (three cases of the new test fail on it, one times out) |
 
 ## Needs the owner
 
