@@ -10,7 +10,9 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { textOf } from '../../../forms/filters';
 import { AvailableHour } from '../../../model/reservation/available-hours';
 import { LocalDatePipe } from '../../../pipe/local-date.pipe';
-import { DateReservationStore } from './date-reservation.store';
+import { DateReservationStore, LARGEST_BUTTON_PARTY } from './date-reservation.store';
+
+const LARGEST_GROUP = 29;
 
 @Component({
 	selector: 'app-date-reservation',
@@ -38,8 +40,11 @@ export class DateReservationComponent implements AfterViewInit {
 			return day ? { year: day.year, month: day.month, day: day.day } : null;
 		}),
 	);
-	protected guestsNumberArray = Array.from({ length: 8 }, (_, i) => i + 1);
-	protected guestsGroupNumberArray = Array.from({ length: 20 }, (_, i) => i + 10);
+	protected guestsNumberArray = Array.from({ length: LARGEST_BUTTON_PARTY }, (_, i) => i + 1);
+	protected guestsGroupNumberArray = Array.from(
+		{ length: LARGEST_GROUP - LARGEST_BUTTON_PARTY },
+		(_, i) => LARGEST_BUTTON_PARTY + 1 + i,
+	);
 
 	public ngAfterViewInit(): void {
 		this.route.fragment.subscribe((fragment) => {

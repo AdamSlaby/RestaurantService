@@ -12,7 +12,7 @@ import { DateUtility } from '../../../utility/date-utility';
 import { ReservationDraftStore } from '../reservation-draft.store';
 
 /** The largest party chosen with a button; larger ones are picked from the group list. */
-const LARGEST_BUTTON_PARTY = 10;
+export const LARGEST_BUTTON_PARTY = 8;
 
 interface DateReservationState {
 	/** Guests chosen with a button. */

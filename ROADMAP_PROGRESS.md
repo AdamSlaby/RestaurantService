@@ -46,6 +46,7 @@ Before every commit: `./mvnw -B clean verify` for a backend change, all parts of
 | 2026-12-25 | fix(app): correct three typos in the Polish messages |  |
 | 2026-12-25 | feat(menu): let anyone read the meal types | Needed for the sections of hand-added meal types |
 | 2026-12-25 | fix(mail): build the confirmation mails from templates | Compared by eye with the old HTML: same texts, layout and styles. Checked and no bug: a line break in the contact form's subject adds no mail header (ten cases tried; the mail library folds it). Decided: Lombok classes in the other services become records only when they are changed anyway, so the row is gone |
+| 2026-12-25 | fix(app): let nine people book a table | Found while reading the reservation page. The new test fails without the change |
 
 ## Needs the owner
 
