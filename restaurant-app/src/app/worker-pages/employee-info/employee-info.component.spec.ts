@@ -590,6 +590,18 @@ describe('Employee details', () => {
 		expect(screen.queryByText('Dane zostały zaktualizowane')).toBeInTheDocument();
 	});
 
+	it('shows the login of an employee whose new position comes with an account', async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeeDetails(user);
+
+		backend.on('PUT', UPDATE_EMPLOYEE).reply(200, { username: 'jan-7', password: 'Haslo-123' });
+
+		await save(user, backend);
+
+		expect(screen.queryByText(/jan-7/)).toBeInTheDocument();
+		expect(screen.queryByText(/Haslo-123/)).toBeInTheDocument();
+	});
+
 	it("shows the backend's message under the field it rejects", async () => {
 		const user = userEvent.setup();
 		const backend = await openEmployeeDetails(user);

@@ -58,8 +58,9 @@ export class EmployeeService {
 		return this.http.put<ScheduleInfo>(this.UPDATE_EMPLOYEE_SCHEDULE, schedule, { context: errorsShownByPage() });
 	}
 
-	public updateEmployee(employee: Employee, employeeId: number): Observable<void> {
-		return this.http.put<void>(this.UPDATE_EMPLOYEE + employeeId, employee);
+	/** Answers with a login only when the new position gave the employee an account. */
+	public updateEmployee(employee: Employee, employeeId: number): Observable<Credentials | null> {
+		return this.http.put<Credentials | null>(this.UPDATE_EMPLOYEE + employeeId, employee);
 	}
 
 	public dismissEmployee(employeeId: number): Observable<void> {

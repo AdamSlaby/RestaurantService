@@ -3,7 +3,7 @@ import { computed, inject } from '@angular/core';
 import { NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
-import { catchError, EMPTY, firstValueFrom, pipe, switchMap, tap } from 'rxjs';
+import { catchError, EMPTY, firstValueFrom, Observable, pipe, switchMap, tap } from 'rxjs';
 
 import { Address } from '../../model/address';
 import { Credentials } from '../../model/credentials';
@@ -39,7 +39,7 @@ interface EmployeeInfoState {
 	employeeId: number;
 	employee: EmployeeInfo | null;
 	saved: boolean;
-	/** A new employee's login, which the page shows once after saving. */
+	/** The login of an account just created, which the page shows once after saving. */
 	credentials: Credentials | null;
 	errors: Map<string, string>;
 }
@@ -121,17 +121,15 @@ export const EmployeeInfoStore = signalStore(
 				return false;
 			};
 
-			return store.isNew()
-				? firstValueFrom(employeeService.addEmployee(employee)).then((credentials) => {
-						patchState(store, { saved: true, credentials });
+			const answer: Observable<Credentials | null> = store.isNew()
+				? employeeService.addEmployee(employee)
+				: employeeService.updateEmployee(employee, store.employeeId());
 
-						return true;
-					}, failed)
-				: firstValueFrom(employeeService.updateEmployee(employee, store.employeeId())).then(() => {
-						patchState(store, { saved: true });
+			return firstValueFrom(answer).then((credentials) => {
+				patchState(store, { saved: true, credentials });
 
-						return true;
-					}, failed);
+				return true;
+			}, failed);
 		},
 	})),
 );
