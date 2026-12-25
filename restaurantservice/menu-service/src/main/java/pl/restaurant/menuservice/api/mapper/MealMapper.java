@@ -7,7 +7,9 @@ import pl.restaurant.menuservice.data.entity.MealEntity;
 import pl.restaurant.menuservice.data.entity.MealIngredientEntity;
 import pl.restaurant.menuservice.data.entity.TypeEntity;
 
+import java.text.Collator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -65,13 +67,10 @@ public class MealMapper {
     }
 
     private static String getIngredientsString(MealEntity meal) {
-        StringBuilder builder = new StringBuilder();
-        meal.getIngredients().forEach(el ->
-                builder.append(el.getIngredient().getName()).append(", "));
-        if (meal.getIngredients().size() > 1) {
-            builder.deleteCharAt(builder.length() - 1);
-        }
-        return builder.toString();
+        return meal.getIngredients().stream()
+                .map(ingredient -> ingredient.getIngredient().getName())
+                .sorted(Collator.getInstance(Locale.of("pl")))
+                .collect(Collectors.joining(", "));
     }
 
     public static DishListView mapDataToListView(MealEntity meal) {
