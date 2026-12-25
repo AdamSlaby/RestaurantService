@@ -132,6 +132,7 @@ public class EmployeeServiceImpl implements EmployeeService {
                 .orElseThrow(EmployeeNotFoundException::new);
         String oldUsername = CredentialsGenerator.generateUsername(employeeEntity.getName(), employeeId);
         Optional<String> oldRole = accountRole(employeeEntity);
+        employeeEntity.setRestaurantId(employee.getRestaurantId());
         employeeEntity.setName(employee.getName());
         employeeEntity.setSurname(employee.getSurname());
         employeeEntity.setWorkstation(workstationRepo.findById(employee.getWorkstationId())

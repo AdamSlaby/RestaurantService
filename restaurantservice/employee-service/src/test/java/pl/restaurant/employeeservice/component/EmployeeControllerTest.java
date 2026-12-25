@@ -107,6 +107,7 @@ public class EmployeeControllerTest extends PostgresTest {
         String pesel = "75072666566";
         employee.setPesel(pesel);
         employee.setWorkstationId(this.workstationId);
+        employee.setRestaurantId(2L);
         //when
         when(client.isRestaurantExist(any(Long.class))).thenReturn(true);
         EntityExchangeResult<String> response = restTestClient
@@ -116,6 +117,7 @@ public class EmployeeControllerTest extends PostgresTest {
         //then
         assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
         assertThat(updatedEmployee.getPesel()).isEqualTo(pesel);
+        assertThat(updatedEmployee.getRestaurantId()).isEqualTo(2L);
     }
 
     @Test
