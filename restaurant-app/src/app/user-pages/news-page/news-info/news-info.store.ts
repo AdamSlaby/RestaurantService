@@ -19,7 +19,9 @@ export const NewsInfoStore = signalStore(
 			pipe(
 				switchMap((newsId) =>
 					newsService.getNewsInfo(newsId).pipe(
-						tap((news) => patchState(store, { news: { ...news, date: new Date(news.date) } })),
+						tap((news) =>
+							patchState(store, { news: { ...news, date: Temporal.PlainDate.from(news.date) } }),
+						),
 						catchError(() => EMPTY),
 					),
 				),

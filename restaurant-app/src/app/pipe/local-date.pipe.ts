@@ -6,7 +6,7 @@ import { LanguageService } from '../i18n/language.service';
 export type LocalDateFormat = 'time' | 'mediumDate' | 'longDate' | 'fullDate';
 
 /** `Date`, text and number are left until every page holds `Temporal` values. */
-type LocalValue = Temporal.PlainTime | Date | string | number;
+type LocalValue = Temporal.PlainDate | Temporal.PlainTime | Date | string | number;
 
 /** Any day: only the time of a `PlainTime` is shown. */
 const SOME_DAY = '2000-01-01';
@@ -47,6 +47,14 @@ export class LocalDatePipe implements PipeTransform {
 			const moment = Temporal.PlainDate.from(SOME_DAY).toZonedDateTime({ timeZone: 'UTC', plainTime: value });
 
 			return dateFormat(this.locale(), { ...OPTIONS[format], timeZone: 'UTC' }).format(moment.epochMilliseconds);
+		}
+
+		if (value instanceof Temporal.PlainDate) {
+			const midnight = value.toZonedDateTime('UTC');
+
+			return dateFormat(this.locale(), { ...OPTIONS[format], timeZone: 'UTC' }).format(
+				midnight.epochMilliseconds,
+			);
 		}
 
 		const moment = LocalDatePipe.toDate(value);

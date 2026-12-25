@@ -8,7 +8,7 @@ import { faPlus, faEye, faPenToSquare } from '@fortawesome/free-solid-svg-icons'
 import { NgbDateAdapter, NgbInputDatepicker, NgbPagination, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { NgbDateToDateAdapter } from 'src/app/adapter/datepicker-date-adapter';
+import { NgbPlainDateAdapter } from 'src/app/adapter/datepicker-adapter';
 import { SortDirection } from 'src/app/model/sort-direction';
 
 import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
@@ -30,7 +30,7 @@ import { OrderPageStore } from './order-page.store';
 interface OrderFilterDraft {
 	orderId: number | null;
 	type: OrderType;
-	orderDate: Date | null;
+	orderDate: Temporal.PlainDate | null;
 	isCompleted: boolean | null;
 }
 
@@ -39,7 +39,7 @@ const NO_FILTERS: OrderFilterDraft = { orderId: null, type: OrderType.ONLINE, or
 @Component({
 	selector: 'app-order-page',
 	templateUrl: './order-page.component.html',
-	providers: [OrderPageStore, { provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }],
+	providers: [OrderPageStore, { provide: NgbDateAdapter, useClass: NgbPlainDateAdapter }],
 	imports: [
 		MoneyPipe,
 		TranslatePipe,

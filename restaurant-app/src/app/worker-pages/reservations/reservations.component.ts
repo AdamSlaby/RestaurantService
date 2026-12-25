@@ -6,7 +6,7 @@ import { faXmark, faEye, faPenToSquare, faSearch } from '@fortawesome/free-solid
 import { NgbDateAdapter, NgbModal, NgbInputDatepicker, NgbTooltip, NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { NgbDateToDateAdapter } from '../../adapter/datepicker-date-adapter';
+import { NgbPlainDateAdapter } from '../../adapter/datepicker-adapter';
 import { numberOf } from '../../forms/filters';
 import { translatedText } from '../../i18n/translated-text';
 import { LocalDatePipe } from '../../pipe/local-date.pipe';
@@ -18,7 +18,7 @@ import { ReservationsStore } from './reservations.store';
 @Component({
 	selector: 'app-reservations',
 	templateUrl: './reservations.component.html',
-	providers: [ReservationsStore, { provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }],
+	providers: [ReservationsStore, { provide: NgbDateAdapter, useClass: NgbPlainDateAdapter }],
 	imports: [
 		LocalDatePipe,
 		TranslatePipe,
@@ -46,7 +46,7 @@ export class ReservationsComponent {
 	}));
 	protected readonly numberOf = numberOf;
 	/** The chosen day as the store holds it; a day typed or picked goes to the store at once. */
-	protected readonly day = form(linkedSignal<Date | null>(() => this.store.day()));
+	protected readonly day = form(linkedSignal<Temporal.PlainDate | null>(() => this.store.day()));
 
 	constructor() {
 		this.applyTheChosenDay();
@@ -82,7 +82,7 @@ export class ReservationsComponent {
 			const day = this.day().value();
 
 			untracked(() => {
-				if (day instanceof Date && day.getTime() !== this.store.day().getTime()) {
+				if (day instanceof Temporal.PlainDate && !day.equals(this.store.day())) {
 					this.store.chooseDay(day);
 				}
 			});

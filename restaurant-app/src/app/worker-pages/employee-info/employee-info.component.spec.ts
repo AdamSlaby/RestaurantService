@@ -442,7 +442,7 @@ describe('Employee details', () => {
 			.requests('PUT', UPDATE_EMPLOYEE)
 			.map((request) => [fieldOf(request.body, 'employmentDate'), fieldOf(request.body, 'dismissalDate')]);
 
-		expect(days).toEqual([['2024-03-01T00:00:00.000Z', '2024-06-30T00:00:00.000Z']]);
+		expect(days).toEqual([['2024-03-01', '2024-06-30']]);
 	});
 
 	it('shows an inactive employee as inactive', async () => {
@@ -504,7 +504,7 @@ describe('Employee details', () => {
 		expect(backend.requests('POST', ADD_EMPLOYEE)).toEqual([]);
 	});
 
-	it('sends a new employee to the backend as active, with the dates as UTC midnight', async () => {
+	it('sends a new employee to the backend as active', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewEmployeeForm(user);
 
@@ -525,7 +525,7 @@ describe('Employee details', () => {
 				salary: 5200,
 				active: true,
 				accountNr: '61109010140000071219812874',
-				employmentDate: '2026-01-15T00:00:00.000Z',
+				employmentDate: '2026-01-15',
 				dismissalDate: null,
 				address: { city: 'Kraków', street: 'Floriańska', houseNr: '12', flatNr: '3', postcode: '31-019' },
 				restaurantId: 2,
@@ -570,8 +570,8 @@ describe('Employee details', () => {
 				salary: 4500,
 				active: false,
 				accountNr: '12345678901234567890123456',
-				employmentDate: '2024-04-02T00:00:00.000Z',
-				dismissalDate: '2026-12-31T00:00:00.000Z',
+				employmentDate: '2024-04-02',
+				dismissalDate: '2026-12-31',
 				address: { city: 'Kraków', street: 'Długa', houseNr: '5', flatNr: '2', postcode: '31-147' },
 				restaurantId: 1,
 			},

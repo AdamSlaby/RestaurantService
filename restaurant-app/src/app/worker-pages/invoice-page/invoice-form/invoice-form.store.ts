@@ -46,8 +46,8 @@ export interface GoodDraft {
 /** What the worker filled in on the invoice form. */
 export interface InvoiceDraft {
 	nr: string;
-	date: Date | null;
-	completionDate: Date | null;
+	date: Temporal.PlainDate | null;
+	completionDate: Temporal.PlainDate | null;
 	price: number | null;
 	seller: InvoiceParty;
 	buyer: InvoiceParty;
@@ -159,8 +159,8 @@ export const InvoiceFormStore = signalStore(
 									patchState(store, {
 										invoice: {
 											...invoice,
-											date: new Date(invoice.date),
-											completionDate: new Date(invoice.completionDate),
+											date: Temporal.PlainDate.from(invoice.date),
+											completionDate: Temporal.PlainDate.from(invoice.completionDate),
 										},
 										goodsWithDifferentTax: linesAt(
 											positionsWithDifferentTax(invoice.goods),

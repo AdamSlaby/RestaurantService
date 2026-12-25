@@ -30,8 +30,4 @@ export class DateUtility {
 	public static getUtcDAte(date: Date): number {
 		return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), date.getHours(), date.getMinutes());
 	}
-
-	public static mapNgbDateStructToDateString(date: NgbDateStruct): string {
-		return DateUtility.utcMidnightOf(date).toUTCString();
-	}
 }

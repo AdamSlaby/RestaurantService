@@ -42,7 +42,7 @@ export interface RenderAppOptions {
 	viewportWidth?: number;
 	/** "Today" for ng-bootstrap's calendar (datepickers); by default the real date. */
 	today?: NgbDateStruct;
-	/** The instant `new Date()` and `Date.now()` give, for pages that read the clock themselves; by default the real one. */
+	/** The instant the clock (`Date`, `Temporal.Now`) gives, for pages that read the clock themselves; by default the real one. */
 	now?: Date;
 	/** The language of the visitor's browser, which the app starts in; by default Polish, whatever the test browser's own. */
 	browserLanguage?: Language;
@@ -96,7 +96,13 @@ export async function renderApp(
 	startVisit(restaurantId, session, browserLanguage);
 
 	vi.useFakeTimers({
-		toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', ...(now ? (['Date'] as const) : [])],
+		toFake: [
+			'setTimeout',
+			'clearTimeout',
+			'setInterval',
+			'clearInterval',
+			...(now ? (['Date', 'Temporal'] as const) : []),
+		],
 	});
 
 	if (now) {

@@ -5,7 +5,7 @@ export interface OrderFilters {
 	restaurantId: string | null;
 	orderId?: number | null;
 	type: OrderType;
-	orderDate?: Date | null;
+	orderDate?: Temporal.PlainDate | null;
 	isCompleted: boolean | null;
 	sortEvent: SortEvent | null;
 	pageNr: number;

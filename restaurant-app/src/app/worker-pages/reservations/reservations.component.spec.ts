@@ -18,10 +18,10 @@ type User = ReturnType<typeof userEvent.setup>;
 
 /** 15 December 2026 in Warsaw, New York and Auckland alike. */
 const NOW = new Date('2026-12-15T08:00:00Z');
-const ALL_RESTAURANTS_RESERVATIONS = '/restaurant/reservation/list?date=2026-12-15T00:00:00.000Z';
-const TODAYS_RESERVATIONS = '/restaurant/reservation/list?date=2026-12-15T00:00:00.000Z&restaurant=1';
-const GDANSK_RESERVATIONS = '/restaurant/reservation/list?date=2026-12-15T00:00:00.000Z&restaurant=2';
-const PICKED_DAYS_RESERVATIONS = '/restaurant/reservation/list?date=2026-12-20T00:00:00.000Z&restaurant=1';
+const ALL_RESTAURANTS_RESERVATIONS = '/restaurant/reservation/list?date=2026-12-15';
+const TODAYS_RESERVATIONS = '/restaurant/reservation/list?date=2026-12-15&restaurant=1';
+const GDANSK_RESERVATIONS = '/restaurant/reservation/list?date=2026-12-15&restaurant=2';
+const PICKED_DAYS_RESERVATIONS = '/restaurant/reservation/list?date=2026-12-20&restaurant=1';
 const MANAGER = aSession({ role: 'manager', restaurantId: '1' });
 
 const STARTED = aReservationShortInfo({
@@ -164,7 +164,7 @@ describe('Worker reservations page', () => {
 		const backend = await openReservationsPage();
 		const earlier = backend.on('GET', PICKED_DAYS_RESERVATIONS).replyLater(200, [EVENING]);
 
-		backend.on('GET', '/restaurant/reservation/list?date=2026-12-21T00:00:00.000Z&restaurant=1').reply(200, [LATE]);
+		backend.on('GET', '/restaurant/reservation/list?date=2026-12-21&restaurant=1').reply(200, [LATE]);
 
 		await pickDay(user, backend, '2026-12-20');
 		await pickDay(user, backend, '2026-12-21');

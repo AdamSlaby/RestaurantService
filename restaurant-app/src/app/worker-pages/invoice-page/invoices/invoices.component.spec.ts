@@ -153,7 +153,7 @@ describe('Invoices page', () => {
 		expect(lastBody(backend)).toEqual({
 			restaurantId: '1',
 			nr: 'FV/12',
-			date: '2026-12-14T00:00:00.000Z',
+			date: '2026-12-14',
 			sellerName: 'Smak',
 			sortEvent: null,
 			pageNr: 0,

@@ -10,7 +10,7 @@ export interface Employee {
 	accountNr: string;
 	salary: number;
 	active: boolean;
-	employmentDate: Date | null;
-	dismissalDate: Date | null;
+	employmentDate: Temporal.PlainDate | null;
+	dismissalDate: Temporal.PlainDate | null;
 	address: Address;
 }

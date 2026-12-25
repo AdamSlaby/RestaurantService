@@ -37,6 +37,12 @@ describe('LocalDatePipe', () => {
 		});
 	});
 
+	it('shows a calendar day', () => {
+		const day = pipe.transform(Temporal.PlainDate.from('2026-12-15'), 'fullDate');
+
+		expect(day).toBe('wtorek, 15 grudnia 2026');
+	});
+
 	it('shows a time without a day', () => {
 		const time = pipe.transform(Temporal.PlainTime.from('08:05'), 'time');
 

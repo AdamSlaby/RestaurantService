@@ -8,12 +8,11 @@ import { ReservationInfo } from '../../model/reservation/reservation-info';
 import { ReservationShortInfo } from '../../model/reservation/reservation-short-info';
 import { ReservationService } from '../../service/reservation.service';
 import { SessionStore } from '../../store/session.store';
-import { DateUtility } from '../../utility/date-utility';
 import { ErrorUtility } from '../../utility/error-utility';
 
 /** What the list request asks for: the reservations of one calendar day, of one restaurant or of all with null. */
 interface ReservationsRequest {
-	day: Date;
+	day: Temporal.PlainDate;
 	restaurantId: string | null;
 }
 
@@ -23,8 +22,8 @@ export interface ReservationRow extends ReservationShortInfo {
 }
 
 interface ReservationsState {
-	/** The day shown, as the UTC midnight of its calendar day. */
-	day: Date;
+	/** The day shown. */
+	day: Temporal.PlainDate;
 	reservations: ReservationShortInfo[];
 	tableId: number | null;
 	reservationId: number | null;
@@ -37,7 +36,7 @@ interface ReservationsState {
 /** The worker reservations page: one day's reservations of the chosen restaurant or of all, their filters, details and removal. */
 export const ReservationsStore = signalStore(
 	withState<ReservationsState>(() => ({
-		day: DateUtility.utcMidnightOf(DateUtility.localDayOf(new Date())),
+		day: Temporal.Now.plainDateISO(),
 		reservations: [],
 		tableId: null,
 		reservationId: null,
@@ -88,7 +87,7 @@ export const ReservationsStore = signalStore(
 				),
 			),
 		),
-		chooseDay(day: Date): void {
+		chooseDay(day: Temporal.PlainDate): void {
 			patchState(store, { day });
 		},
 		/** Shows the reservations of this table; the id filter is emptied. */

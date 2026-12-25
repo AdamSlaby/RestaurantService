@@ -62,7 +62,7 @@ export const InvoicesStore = signalStore(
 									...list,
 									invoices: list.invoices.map((invoice) => ({
 										...invoice,
-										date: new Date(invoice.date),
+										date: Temporal.PlainDate.from(invoice.date),
 									})),
 								},
 							}),

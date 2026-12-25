@@ -6,7 +6,7 @@ import { NgbCalendar, NgbDateAdapter, NgbInputDatepicker } from '@ng-bootstrap/n
 import { TranslatePipe } from '@ngx-translate/core';
 import { LegendPosition, BarChartModule, LineChartModule, PieChartModule } from '@swimlane/ngx-charts';
 
-import { NgbDateToStringAdapter } from '../../adapter/datepicker-string-adapter';
+import { NgbPlainDateAdapter } from '../../adapter/datepicker-adapter';
 import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
 import { axisNumbers } from '../../i18n/axis-numbers';
 import { translatedText } from '../../i18n/translated-text';
@@ -18,7 +18,6 @@ import { PAYMENT_METHOD_LABELS } from '../../model/payment-method';
 import { PERIOD_TYPE_LABELS, PeriodType } from '../../model/period-type';
 import { MonthPipe } from '../../pipe/month.pipe';
 import { CalendarToggleComponent } from '../../shared/calendar-toggle/calendar-toggle.component';
-import { DateUtility } from '../../utility/date-utility';
 import { StatisticStore } from './statistic.store';
 
 /** A month with its year as the backend reads it: `2026-03`. */
@@ -29,7 +28,7 @@ function yearMonth(year: number, month: string): string {
 @Component({
 	selector: 'app-statistic',
 	templateUrl: './statistic.component.html',
-	providers: [StatisticStore, { provide: NgbDateAdapter, useClass: NgbDateToStringAdapter }],
+	providers: [StatisticStore, { provide: NgbDateAdapter, useClass: NgbPlainDateAdapter }],
 	imports: [
 		TranslatePipe,
 		CalendarToggleComponent,
@@ -57,7 +56,8 @@ export class StatisticComponent implements AfterViewInit, OnDestroy {
 	protected readonly options = form(
 		signal<ChartGenerateDataOptions>({
 			periodType: PeriodType.DAY,
-			period: DateUtility.mapNgbDateStructToDateString(this.today),
+			day: Temporal.PlainDate.from(this.today),
+			period: null,
 			monthYear: this.today.year,
 			chartType: ChartType.VERTICAL_BAR_CHART,
 			orderType: OrderType.ALL,
@@ -135,19 +135,31 @@ export class StatisticComponent implements AfterViewInit, OnDestroy {
 	}
 
 	protected periodChanged(): void {
+		this.options.day().value.set(null);
 		this.options.period().value.set(null);
 	}
 
 	protected generateChart(): void {
-		const { periodType, period, monthYear, orderType, chartType } = this.options().value();
+		const { periodType, orderType, chartType } = this.options().value();
 
 		this.store.generate({
 			chartName: this.chartName(),
 			periodType,
-			period: periodType === PeriodType.MONTH && period ? yearMonth(monthYear, period) : period,
+			period: this.chosenPeriod(),
 			orderType: this.orderTypeOption() ? orderType : OrderType.ALL,
 			chartType,
 		});
+	}
+
+	/** The period as the backend reads it: `2026-03-01`, `2026-03` or `2026`; null while none is chosen. */
+	private chosenPeriod(): string | null {
+		const { periodType, day, period, monthYear } = this.options().value();
+
+		if (periodType === PeriodType.DAY) {
+			return day && String(day);
+		}
+
+		return periodType === PeriodType.MONTH && period ? yearMonth(monthYear, period) : period;
 	}
 
 	private applyDefaultChartType(): void {

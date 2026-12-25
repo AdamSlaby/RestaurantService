@@ -260,7 +260,7 @@ describe('Worker orders page', () => {
 			restaurantId: '1',
 			orderId: 12,
 			isCompleted: true,
-			orderDate: '2026-12-14T00:00:00.000Z',
+			orderDate: '2026-12-14',
 			type: 'RESTAURANT',
 			sortEvent: null,
 			pageNr: 0,

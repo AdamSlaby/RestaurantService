@@ -13,14 +13,13 @@ import { EmployeeInfo } from '../../model/employee/employee-info';
 import { RegexPattern } from '../../model/regex-pattern';
 import { RestaurantShortInfo } from '../../model/restaurant/restaurant-short-info';
 import { WorkstationListView } from '../../model/workstation/workstation-list-view';
-import { DateUtility } from '../../utility/date-utility';
 import { EmployeeJobComponent } from '../employee-job/employee-job.component';
 import { EmployeePersonalComponent } from '../employee-personal/employee-personal.component';
 import { EmployeeScheduleComponent } from '../employee-schedule/employee-schedule.component';
 import { EmployeeDraft, EmployeeInfoStore } from './employee-info.store';
 
-function calendarDay(day: string | null | undefined): NgbDateStruct | null {
-	return day ? DateUtility.calendarDayOf(day) : null;
+function calendarDay(day: Temporal.PlainDate | null): NgbDateStruct | null {
+	return day && { year: day.year, month: day.month, day: day.day };
 }
 
 /** A new employee: nothing filled in, active. */

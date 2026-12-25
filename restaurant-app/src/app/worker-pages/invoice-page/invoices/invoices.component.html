@@ -84,7 +84,7 @@
 							@for (invoice of list.invoices; track invoice) {
 								<tr>
 									<th scope="row">{{ invoice.nr }}</th>
-									<td>{{ invoice.date | localDate: 'longDate' : 'UTC' }}</td>
+									<td>{{ invoice.date | localDate: 'longDate' }}</td>
 									<td>{{ invoice.sellerName }}</td>
 									<td>
 										{{ invoice.price | money }}

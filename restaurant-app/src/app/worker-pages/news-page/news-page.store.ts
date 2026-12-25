@@ -15,7 +15,7 @@ export interface NewsSearch {
 	newsId?: string | null;
 	employeeId?: string | null;
 	title?: string | null;
-	date?: Date | null;
+	date?: Temporal.PlainDate | null;
 }
 
 interface NewsPageState {
@@ -31,7 +31,7 @@ interface NewsPageState {
 const CLEARED_FILTERS: NewsSearch = { newsId: null, employeeId: null, title: null, date: null };
 
 function withDates(list: NewsListView): NewsListView {
-	return { ...list, news: list.news.map((news) => ({ ...news, date: new Date(news.date) })) };
+	return { ...list, news: list.news.map((news) => ({ ...news, date: Temporal.PlainDate.from(news.date) })) };
 }
 
 /** The worker news page: the applied search, sort and page, the news list they load, and removing a news item. */

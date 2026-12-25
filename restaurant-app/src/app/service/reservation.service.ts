@@ -28,12 +28,12 @@ export class ReservationService {
 		});
 	}
 
-	public getReservations(date: Date, restaurantId: string | null): Observable<ReservationShortInfo[]> {
+	public getReservations(day: Temporal.PlainDate, restaurantId: string | null): Observable<ReservationShortInfo[]> {
 		if (!restaurantId) {
-			return this.http.get<ReservationShortInfo[]>(this.GET_RESERVATIONS + `?date=${date.toISOString()}`);
+			return this.http.get<ReservationShortInfo[]>(this.GET_RESERVATIONS + `?date=${day.toString()}`);
 		} else {
 			return this.http.get<ReservationShortInfo[]>(
-				this.GET_RESERVATIONS + `?date=${date.toISOString()}&restaurant=${restaurantId}`,
+				this.GET_RESERVATIONS + `?date=${day.toString()}&restaurant=${restaurantId}`,
 			);
 		}
 	}

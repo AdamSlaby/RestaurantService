@@ -17,7 +17,7 @@ interface NewsFeedState {
 }
 
 function withDates(news: NewsInfo[]): NewsInfo[] {
-	return news.map((item) => ({ ...item, date: new Date(item.date) }));
+	return news.map((item) => ({ ...item, date: Temporal.PlainDate.from(item.date) }));
 }
 
 /** The public news list: pages of news added one below the other. */

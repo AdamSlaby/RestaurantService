@@ -10,8 +10,8 @@ export interface EmployeeInfo {
 	accountNr: string;
 	salary: number;
 	active: boolean;
-	employmentDate: string;
-	dismissalDate: string | null;
+	employmentDate: Temporal.PlainDate;
+	dismissalDate: Temporal.PlainDate | null;
 	address: Address;
 	restaurantInfo: RestaurantShortInfo;
 	schedulesInfo: ScheduleInfo[];

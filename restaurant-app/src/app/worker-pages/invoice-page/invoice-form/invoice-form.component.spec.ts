@@ -54,14 +54,14 @@ const BUYER_ADDRESS = { city: 'Kraków', street: 'Floriańska', houseNr: '10', f
 const SAVED_INVOICE = {
 	nr: INVOICE_NR,
 	restaurantId: 1,
-	date: '2026-12-14T00:00:00.000Z',
+	date: '2026-12-14',
 	sellerName: 'Hurtownia Smak',
 	buyerName: 'Restauracja Floriańska',
 	sellerAddress: SELLER_ADDRESS,
 	buyerAddress: BUYER_ADDRESS,
 	sellerNip: '1234563218',
 	buyerNip: '5260250274',
-	completionDate: '2026-12-15T00:00:00.000Z',
+	completionDate: '2026-12-15',
 	price: 61.5,
 	goods: [FLOUR, POTATOES],
 };

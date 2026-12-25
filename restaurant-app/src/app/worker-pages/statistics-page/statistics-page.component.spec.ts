@@ -150,7 +150,7 @@ describe('Statistics page', () => {
 	it("asks for today's date as a calendar day when it opens", async () => {
 		const backend = await openStatisticsPage();
 
-		expect(requests(backend).map((request) => request.period)).toEqual(['Thu, 10 Dec 2026 00:00:00 GMT']);
+		expect(requests(backend).map((request) => request.period)).toEqual(['2026-12-10']);
 	});
 
 	it("shows today's date in the day field when it opens, in every timezone", async () => {
@@ -293,7 +293,7 @@ describe('Statistics page', () => {
 
 		expect(lastRequest(backend)).toEqual({
 			periodType: 'DAY',
-			period: 'Mon, 14 Dec 2026 00:00:00 GMT',
+			period: '2026-12-14',
 			placeId: '1',
 			chartName: 'COMPARE_ORDERS_AMOUNT',
 			orderType: 'ALL',

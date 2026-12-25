@@ -10,7 +10,6 @@ import { Credentials } from '../../model/credentials';
 import { Employee } from '../../model/employee/employee';
 import { EmployeeInfo } from '../../model/employee/employee-info';
 import { EmployeeService } from '../../service/employee.service';
-import { DateUtility } from '../../utility/date-utility';
 import { ErrorUtility } from '../../utility/error-utility';
 
 /** The employee id that stands for a new employee. */
@@ -44,8 +43,8 @@ interface EmployeeInfoState {
 	errors: Map<string, string>;
 }
 
-function utcMidnightOrNull(day: NgbDateStruct | null): Date | null {
-	return day ? DateUtility.utcMidnightOf(day) : null;
+function plainDate(day: NgbDateStruct | null): Temporal.PlainDate | null {
+	return day ? Temporal.PlainDate.from(day) : null;
 }
 
 /** The body the backend takes for a new or changed employee. */
@@ -59,8 +58,8 @@ function employeeOf(draft: EmployeeDraft): Employee {
 		salary: draft.salary ?? 0,
 		active: draft.active === 'true',
 		accountNr: draft.accountNr,
-		employmentDate: utcMidnightOrNull(draft.employmentDate),
-		dismissalDate: utcMidnightOrNull(draft.dismissalDate),
+		employmentDate: plainDate(draft.employmentDate),
+		dismissalDate: plainDate(draft.dismissalDate),
 		address: draft.address,
 		restaurantId: draft.restaurantId ?? 0,
 	};
@@ -93,6 +92,10 @@ export const EmployeeInfoStore = signalStore(
 									patchState(store, {
 										employee: {
 											...employee,
+											employmentDate: Temporal.PlainDate.from(employee.employmentDate),
+											dismissalDate:
+												employee.dismissalDate &&
+												Temporal.PlainDate.from(employee.dismissalDate),
 											schedulesInfo: employee.schedulesInfo.map((shift) => ({
 												...shift,
 												startShift: new Date(shift.startShift),

@@ -1,6 +1,6 @@
 export interface InvoiceShortInfo {
 	nr: string;
-	date: Date;
+	date: Temporal.PlainDate;
 	sellerName: string;
 	price: number;
 }
