@@ -1,7 +1,7 @@
 package pl.restaurant.menuservice.integration;
 
-import org.jeasy.random.EasyRandom;
-import org.jeasy.random.EasyRandomParameters;
+import org.instancio.Instancio;
+import org.instancio.settings.Keys;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,6 +39,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest
 @ActiveProfiles("test")
 public class MenuServiceTest extends PostgresTest {
+    private long seed;
     @Autowired
     private MenuService menuService;
 
@@ -225,8 +226,7 @@ public class MenuServiceTest extends PostgresTest {
     }
 
     private MealEntity getMeal(String mealName, String typeName) {
-        EasyRandom generator = new EasyRandom(getParameters());
-        MealEntity meal = generator.nextObject(MealEntity.class);
+        MealEntity meal = random(MealEntity.class);
         meal.setMealId(null);
         meal.setName(mealName);
         meal.setBest(false);
@@ -241,10 +241,11 @@ public class MenuServiceTest extends PostgresTest {
         return typeRepo.findByNamePl(typeName).orElseThrow();
     }
 
-    private EasyRandomParameters getParameters() {
-        EasyRandomParameters parameters = new EasyRandomParameters();
-        parameters.stringLengthRange(3, 3);
-        parameters.collectionSizeRange(1, 3);
-        return parameters;
+    private <T> T random(Class<T> type) {
+        return Instancio.of(type)
+                .withSetting(Keys.STRING_MIN_LENGTH, 3).withSetting(Keys.STRING_MAX_LENGTH, 3)
+                .withSetting(Keys.COLLECTION_MIN_SIZE, 1).withSetting(Keys.COLLECTION_MAX_SIZE, 3)
+                .withSeed(seed++)
+                .create();
     }
 }

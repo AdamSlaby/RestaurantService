@@ -1,9 +1,8 @@
 package pl.restaurant.menuservice.component;
 
 import tools.jackson.databind.json.JsonMapper;
-import org.jeasy.random.EasyRandom;
-import org.jeasy.random.EasyRandomParameters;
-import org.jeasy.random.FieldPredicates;
+import org.instancio.Instancio;
+import org.instancio.settings.Keys;
 import jakarta.persistence.GeneratedValue;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -48,6 +47,7 @@ import java.nio.file.Path;
 import java.util.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.instancio.Select.fields;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -55,6 +55,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ActiveProfiles("test")
 @AutoConfigureRestTestClient
 public class MealControllerTest extends PostgresTest {
+    private long seed;
     @Autowired
     private RestTestClient restTestClient;
 
@@ -308,8 +309,7 @@ public class MealControllerTest extends PostgresTest {
     }
 
     private MealEntity getMealEntity(String mealName, String typeName) {
-        EasyRandom generator = new EasyRandom(getParameters());
-        MealEntity meal = generator.nextObject(MealEntity.class);
+        MealEntity meal = random(MealEntity.class);
         meal.setName(mealName);
         meal.setBest(false);
         meal.setType(getTypeEntity(typeName));
@@ -362,13 +362,13 @@ public class MealControllerTest extends PostgresTest {
         return typeRepo.findByNamePl(typeName).orElseThrow();
     }
 
-    @SuppressWarnings("unchecked")
-    private EasyRandomParameters getParameters() {
-        EasyRandomParameters parameters = new EasyRandomParameters();
-        parameters.stringLengthRange(3, 3);
-        parameters.collectionSizeRange(1, 3);
-        parameters.excludeField(FieldPredicates.isAnnotatedWith(GeneratedValue.class));
-        return parameters;
+    private <T> T random(Class<T> type) {
+        return Instancio.of(type)
+                .withSetting(Keys.STRING_MIN_LENGTH, 3).withSetting(Keys.STRING_MAX_LENGTH, 3)
+                .withSetting(Keys.COLLECTION_MIN_SIZE, 1).withSetting(Keys.COLLECTION_MAX_SIZE, 3)
+                .ignore(fields().annotated(GeneratedValue.class))
+                .withSeed(seed++)
+                .create();
     }
 
     @Test

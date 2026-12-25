@@ -2,10 +2,8 @@ package pl.restaurant.employeeservice.integration;
 
 import pl.restaurant.employeeservice.api.response.OwnProfile;
 import pl.restaurant.security.Role;
-import org.jeasy.random.EasyRandom;
-import org.jeasy.random.EasyRandomParameters;
-import org.jeasy.random.FieldPredicates;
-import jakarta.persistence.GeneratedValue;
+import org.instancio.Instancio;
+import org.instancio.settings.Keys;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,6 +47,7 @@ import static org.mockito.Mockito.when;
 @SpringBootTest
 @ActiveProfiles("test")
 public class EmployeeServiceTest extends PostgresTest {
+    private long seed;
     @Autowired
     private EmployeeService employeeService;
 
@@ -228,17 +227,15 @@ public class EmployeeServiceTest extends PostgresTest {
     }
     
     private Address getAddress() {
-        EasyRandom easyRandom = new EasyRandom(getParameters());
-        return easyRandom.nextObject(Address.class);
+        return random(Address.class);
     }
 
-    @SuppressWarnings("unchecked")
-    private EasyRandomParameters getParameters() {
-        EasyRandomParameters parameters = new EasyRandomParameters();
-        parameters.stringLengthRange(3, 3);
-        parameters.collectionSizeRange(1, 1);
-        parameters.excludeField(FieldPredicates.isAnnotatedWith(GeneratedValue.class));
-        return parameters;
+    private <T> T random(Class<T> type) {
+        return Instancio.of(type)
+                .withSetting(Keys.STRING_MIN_LENGTH, 3).withSetting(Keys.STRING_MAX_LENGTH, 3)
+                .withSetting(Keys.COLLECTION_MIN_SIZE, 1).withSetting(Keys.COLLECTION_MAX_SIZE, 1)
+                .withSeed(seed++)
+                .create();
     }
 
     private WorkstationEntity seededWorkstation(String code) {

@@ -1,7 +1,7 @@
 package pl.restaurant.newsservice.integration;
 
-import org.jeasy.random.EasyRandom;
-import org.jeasy.random.EasyRandomParameters;
+import org.instancio.Instancio;
+import org.instancio.settings.Keys;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @DataJpaTest
 @ActiveProfiles("test")
 public class NewsRepoTest extends PostgresTest {
+    private long seed;
     @Autowired
     private NewsRepo newsRepo;
 
@@ -129,8 +130,7 @@ public class NewsRepoTest extends PostgresTest {
     }
 
     private NewsEntity getNews(Long employeeId, String title, LocalDate date) {
-        EasyRandom random = new EasyRandom(getParameters());
-        NewsEntity news = random.nextObject(NewsEntity.class);
+        NewsEntity news = random(NewsEntity.class);
         news.setNewsId(null);
         news.setEmployeeId(employeeId);
         news.setTitle(title);
@@ -138,10 +138,11 @@ public class NewsRepoTest extends PostgresTest {
         return news;
     }
 
-    private EasyRandomParameters getParameters() {
-        EasyRandomParameters parameters = new EasyRandomParameters();
-        parameters.stringLengthRange(10, 10);
-        parameters.collectionSizeRange(1, 3);
-        return parameters;
+    private <T> T random(Class<T> type) {
+        return Instancio.of(type)
+                .withSetting(Keys.STRING_MIN_LENGTH, 10).withSetting(Keys.STRING_MAX_LENGTH, 10)
+                .withSetting(Keys.COLLECTION_MIN_SIZE, 1).withSetting(Keys.COLLECTION_MAX_SIZE, 3)
+                .withSeed(seed++)
+                .create();
     }
 }

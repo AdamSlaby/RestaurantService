@@ -38,7 +38,7 @@
         <keycloak-admin-client.version>26.0.13</keycloak-admin-client.version>
         <passay.version>1.6.6</passay.version>
         <tika.version>4.3.0</tika.version>
-        <easy-random.version>5.0.0</easy-random.version>
+        <instancio.version>6.2.2</instancio.version>
     </properties>
 
     <dependencyManagement>
@@ -131,9 +131,9 @@
                 <version>${tika.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.jeasy</groupId>
-                <artifactId>easy-random-core</artifactId>
-                <version>${easy-random.version}</version>
+                <groupId>org.instancio</groupId>
+                <artifactId>instancio-core</artifactId>
+                <version>${instancio.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

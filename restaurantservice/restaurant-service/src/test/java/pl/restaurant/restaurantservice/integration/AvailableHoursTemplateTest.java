@@ -1,7 +1,7 @@
 package pl.restaurant.restaurantservice.integration;
 
-import org.jeasy.random.EasyRandom;
-import org.jeasy.random.EasyRandomParameters;
+import org.instancio.Instancio;
+import org.instancio.settings.Keys;
 import org.junit.jupiter.api.Test;
 import pl.restaurant.restaurantservice.api.response.AvailableHour;
 import pl.restaurant.restaurantservice.business.templetemethod.AvailableHoursForSmallGroupTemplate;
@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class AvailableHoursTemplateTest {
+    private long seed;
 
     @Test
     public void getAvailableHoursForSmallGroupSuccess() {
@@ -115,8 +116,7 @@ public class AvailableHoursTemplateTest {
 
     private List<ReservationEntity> getReservations() {
         List<ReservationEntity> reservations = new ArrayList<>();
-        EasyRandom generator = new EasyRandom(getParameters());
-        ReservationEntity reservationEntity = generator.nextObject(ReservationEntity.class);
+        ReservationEntity reservationEntity = random(ReservationEntity.class);
         reservationEntity.setFromHour(LocalDateTime.now().withHour(18).withMinute(0).withSecond(0).withNano(0));
         reservationEntity.setToHour(LocalDateTime.now().withHour(20).withMinute(0).withSecond(0).withNano(0));
         FoodTableEntity table = new ArrayList<>(reservationEntity.getTables()).get(0).getRestaurantTable().getTable();
@@ -132,10 +132,11 @@ public class AvailableHoursTemplateTest {
         return reservations;
     }
 
-    private EasyRandomParameters getParameters() {
-        EasyRandomParameters parameters = new EasyRandomParameters();
-        parameters.stringLengthRange(3, 3);
-        parameters.collectionSizeRange(4, 4);
-        return parameters;
+    private <T> T random(Class<T> type) {
+        return Instancio.of(type)
+                .withSetting(Keys.STRING_MIN_LENGTH, 3).withSetting(Keys.STRING_MAX_LENGTH, 3)
+                .withSetting(Keys.COLLECTION_MIN_SIZE, 4).withSetting(Keys.COLLECTION_MAX_SIZE, 4)
+                .withSeed(seed++)
+                .create();
     }
 }

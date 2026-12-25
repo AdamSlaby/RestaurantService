@@ -1,7 +1,7 @@
 package pl.restaurant.supplyservice.integration;
 
-import org.jeasy.random.EasyRandom;
-import org.jeasy.random.EasyRandomParameters;
+import org.instancio.Instancio;
+import org.instancio.settings.Keys;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @DataJpaTest
 @ActiveProfiles("test")
 public class InvoiceRepoTest extends PostgresTest {
+    private long seed;
     @Autowired
     private InvoiceRepo invoiceRepo;
 
@@ -134,8 +135,7 @@ public class InvoiceRepoTest extends PostgresTest {
     }
 
     private InvoiceEntity getInvoice(String nr, LocalDate date, String sellerName, Long restaurantId) {
-        EasyRandom generator = new EasyRandom(getParameters());
-        InvoiceEntity invoice = generator.nextObject(InvoiceEntity.class);
+        InvoiceEntity invoice = random(InvoiceEntity.class);
         invoice.setInvoiceNr(nr);
         invoice.setDate(date);
         invoice.setSellerName(sellerName);
@@ -151,10 +151,11 @@ public class InvoiceRepoTest extends PostgresTest {
         return invoice;
     }
 
-    private EasyRandomParameters getParameters() {
-        EasyRandomParameters parameters = new EasyRandomParameters();
-        parameters.stringLengthRange(3, 3);
-        parameters.collectionSizeRange(1, 1);
-        return parameters;
+    private <T> T random(Class<T> type) {
+        return Instancio.of(type)
+                .withSetting(Keys.STRING_MIN_LENGTH, 3).withSetting(Keys.STRING_MAX_LENGTH, 3)
+                .withSetting(Keys.COLLECTION_MIN_SIZE, 1).withSetting(Keys.COLLECTION_MAX_SIZE, 1)
+                .withSeed(seed++)
+                .create();
     }
 }

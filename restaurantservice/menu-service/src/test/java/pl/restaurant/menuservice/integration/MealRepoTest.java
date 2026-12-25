@@ -1,8 +1,7 @@
 package pl.restaurant.menuservice.integration;
 
-import org.jeasy.random.EasyRandom;
-import org.jeasy.random.EasyRandomParameters;
-import org.jeasy.random.FieldPredicates;
+import org.instancio.Instancio;
+import org.instancio.settings.Keys;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,11 +26,13 @@ import java.util.Arrays;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.instancio.Select.fields;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @DataJpaTest
 @ActiveProfiles("test")
 public class MealRepoTest extends PostgresTest {
+    private long seed;
     @Autowired
     private MealRepo mealRepo;
 
@@ -138,8 +139,7 @@ public class MealRepoTest extends PostgresTest {
     }
 
     private MealEntity getMeal(String mealName, String typeName) {
-        EasyRandom generator = new EasyRandom(getParameters());
-        MealEntity meal = generator.nextObject(MealEntity.class);
+        MealEntity meal = random(MealEntity.class);
         meal.setName(mealName);
         meal.setBest(false);
         meal.setType(getTypeEntity(typeName));
@@ -153,12 +153,12 @@ public class MealRepoTest extends PostgresTest {
         return typeRepo.findByNamePl(typeName).orElseThrow();
     }
 
-    @SuppressWarnings("unchecked")
-    private EasyRandomParameters getParameters() {
-        EasyRandomParameters parameters = new EasyRandomParameters();
-        parameters.stringLengthRange(3, 3);
-        parameters.collectionSizeRange(1, 3);
-        parameters.excludeField(FieldPredicates.isAnnotatedWith(GeneratedValue.class));
-        return parameters;
+    private <T> T random(Class<T> type) {
+        return Instancio.of(type)
+                .withSetting(Keys.STRING_MIN_LENGTH, 3).withSetting(Keys.STRING_MAX_LENGTH, 3)
+                .withSetting(Keys.COLLECTION_MIN_SIZE, 1).withSetting(Keys.COLLECTION_MAX_SIZE, 3)
+                .ignore(fields().annotated(GeneratedValue.class))
+                .withSeed(seed++)
+                .create();
     }
 }

@@ -1,8 +1,7 @@
 package pl.restaurant.orderservice.component;
 
-import org.jeasy.random.EasyRandom;
-import org.jeasy.random.EasyRandomParameters;
-import org.jeasy.random.FieldPredicates;
+import org.instancio.Instancio;
+import org.instancio.settings.Keys;
 import jakarta.persistence.GeneratedValue;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -44,6 +43,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.instancio.Select.fields;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
@@ -51,6 +51,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @AutoConfigureRestTestClient
 @Import(StatisticControllerTest.FixedClockConfiguration.class)
 public class StatisticControllerTest extends PostgresTest {
+    private long seed;
     private static final ZoneId WARSAW = ZoneId.of("Europe/Warsaw");
 
     @TestConfiguration
@@ -320,10 +321,10 @@ public class StatisticControllerTest extends PostgresTest {
     }
 
     private OnlineOrderEntity getOnlineOrder(Long restaurantId, Instant from) {
-        EasyRandom generator = new EasyRandom(getParameters());
-        OnlineOrderEntity order = generator.nextObject(OnlineOrderEntity.class);
+        OnlineOrderEntity order = random(OnlineOrderEntity.class);
         order.setRestaurantId(restaurantId);
         order.setOrderDate(from);
+        order.setPaid(true);
         order.setAddress(getAddress());
         order.setPrice(BigDecimal.valueOf(20));
         order.setMeals(null);
@@ -341,8 +342,7 @@ public class StatisticControllerTest extends PostgresTest {
     }
 
     private RestaurantOrderEntity getRestaurantOrder(Long restaurantId, Instant date) {
-        EasyRandom generator = new EasyRandom(getParameters());
-        RestaurantOrderEntity restaurantOrder = generator.nextObject(RestaurantOrderEntity.class);
+        RestaurantOrderEntity restaurantOrder = random(RestaurantOrderEntity.class);
         restaurantOrder.setRestaurantId(restaurantId);
         restaurantOrder.setPrice(BigDecimal.valueOf(20));
         restaurantOrder.setTableId(1L);
@@ -363,18 +363,18 @@ public class StatisticControllerTest extends PostgresTest {
     }
 
     private AddressEntity getAddress() {
-        AddressEntity addressEntity = new EasyRandom(getParameters()).nextObject(AddressEntity.class);
+        AddressEntity addressEntity = random(AddressEntity.class);
         addressEntity.setOrder(null);
         addressEntity.setAddressId(null);
         return addressEntity;
     }
 
-    @SuppressWarnings("unchecked")
-    private EasyRandomParameters getParameters() {
-        EasyRandomParameters parameters = new EasyRandomParameters();
-        parameters.stringLengthRange(3, 3);
-        parameters.collectionSizeRange(1, 1);
-        parameters.excludeField(FieldPredicates.isAnnotatedWith(GeneratedValue.class));
-        return parameters;
+    private <T> T random(Class<T> type) {
+        return Instancio.of(type)
+                .withSetting(Keys.STRING_MIN_LENGTH, 3).withSetting(Keys.STRING_MAX_LENGTH, 3)
+                .withSetting(Keys.COLLECTION_MIN_SIZE, 1).withSetting(Keys.COLLECTION_MAX_SIZE, 1)
+                .ignore(fields().annotated(GeneratedValue.class))
+                .withSeed(seed++)
+                .create();
     }
 }

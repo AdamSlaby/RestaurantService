@@ -1,20 +1,21 @@
 package pl.restaurant.restaurantservice.integration;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.instancio.Select.fields;
 
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.jeasy.random.EasyRandom;
-import org.jeasy.random.EasyRandomParameters;
-import org.jeasy.random.FieldPredicates;
+import org.instancio.Instancio;
+import org.instancio.settings.Keys;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.test.context.ActiveProfiles;
 
 import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.OneToMany;
 import pl.restaurant.restaurantservice.data.entity.OpeningHourEntity;
 import pl.restaurant.restaurantservice.data.entity.RestaurantEntity;
 import pl.restaurant.restaurantservice.data.repository.OpeningHourRepo;
@@ -24,6 +25,7 @@ import pl.restaurant.testdatabase.PostgresTest;
 @DataJpaTest
 @ActiveProfiles("test")
 public class OpeningHourRepoTest extends PostgresTest {
+    private long seed;
     @Autowired
     OpeningHourRepo repo;
 
@@ -33,9 +35,8 @@ public class OpeningHourRepoTest extends PostgresTest {
     @Test
     public void getOpeningHoursByRestaurantIdInAscOrder() {
         // given
-        EasyRandom generator = new EasyRandom(getParameters());
-        RestaurantEntity restaurant = restaurantRepo.save(generator.nextObject(RestaurantEntity.class));
-        RestaurantEntity restaurant2 = restaurantRepo.save(generator.nextObject(RestaurantEntity.class));
+        RestaurantEntity restaurant = restaurantRepo.save(random(RestaurantEntity.class));
+        RestaurantEntity restaurant2 = restaurantRepo.save(random(RestaurantEntity.class));
         repo.saveAll(getOpeningHours(restaurant));
         repo.saveAll(getOpeningHours(restaurant2));
         // when
@@ -72,12 +73,15 @@ public class OpeningHourRepoTest extends PostgresTest {
         return list;
     }
 
-    @SuppressWarnings("unchecked")
-    private EasyRandomParameters getParameters() {
-        EasyRandomParameters parameters = new EasyRandomParameters();
-        parameters.stringLengthRange(3, 3);
-        parameters.collectionSizeRange(1, 3);
-        parameters.excludeField(FieldPredicates.isAnnotatedWith(GeneratedValue.class));
-        return parameters;
+    private <T> T random(Class<T> type) {
+        return Instancio.of(type)
+                .withSetting(Keys.STRING_MIN_LENGTH, 3).withSetting(Keys.STRING_MAX_LENGTH, 3)
+                .withSetting(Keys.COLLECTION_MIN_SIZE, 1).withSetting(Keys.COLLECTION_MAX_SIZE, 3)
+                .withSetting(Keys.JPA_ENABLED, true)
+                .ignore(fields().annotated(GeneratedValue.class))
+                .ignore(fields().annotated(OneToMany.class))
+                .lenient()
+                .withSeed(seed++)
+                .create();
     }
 }

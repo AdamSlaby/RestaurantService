@@ -1,7 +1,7 @@
 package pl.restaurant.orderservice.unit;
 
-import org.jeasy.random.EasyRandom;
-import org.jeasy.random.EasyRandomParameters;
+import org.instancio.Instancio;
+import org.instancio.settings.Keys;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import org.junit.jupiter.api.Test;
@@ -27,12 +27,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 public class OrderMapperTest {
+    private long seed;
 
     @Test
     public void mapDataToObjectSuccessOnlineOrder() {
         //given
-        OnlineOrderMealEntity onlineOrderMealEntity = new EasyRandom(getParameters())
-                .nextObject(OnlineOrderMealEntity.class);
+        OnlineOrderMealEntity onlineOrderMealEntity = random(OnlineOrderMealEntity.class);
         //when
         OrderInfo orderInfo = OrderMapper.mapDataToObject(onlineOrderMealEntity);
         //then
@@ -46,8 +46,7 @@ public class OrderMapperTest {
     @Test
     public void mapDataToObjectSuccessRestaurantOrder() {
         //given
-        RestaurantOrderMealEntity restaurantOrderMealEntity = new EasyRandom(getParameters())
-                .nextObject(RestaurantOrderMealEntity.class);
+        RestaurantOrderMealEntity restaurantOrderMealEntity = random(RestaurantOrderMealEntity.class);
         //when
         OrderInfo orderInfo = OrderMapper.mapDataToObject(restaurantOrderMealEntity);
         //then
@@ -80,11 +79,12 @@ public class OrderMapperTest {
         }
     }
 
-    private EasyRandomParameters getParameters() {
-        EasyRandomParameters parameters = new EasyRandomParameters();
-        parameters.stringLengthRange(3, 3);
-        parameters.collectionSizeRange(1, 1);
-        return parameters;
+    private <T> T random(Class<T> type) {
+        return Instancio.of(type)
+                .withSetting(Keys.STRING_MIN_LENGTH, 3).withSetting(Keys.STRING_MAX_LENGTH, 3)
+                .withSetting(Keys.COLLECTION_MIN_SIZE, 1).withSetting(Keys.COLLECTION_MAX_SIZE, 1)
+                .withSeed(seed++)
+                .create();
     }
 
     @Test

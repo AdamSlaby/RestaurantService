@@ -1,7 +1,7 @@
 package pl.restaurant.supplyservice.component;
 
-import org.jeasy.random.EasyRandom;
-import org.jeasy.random.EasyRandomParameters;
+import org.instancio.Instancio;
+import org.instancio.settings.Keys;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -49,6 +49,7 @@ import static org.mockito.Mockito.when;
 @ActiveProfiles("test")
 @AutoConfigureRestTestClient
 public class InvoiceControllerTest extends PostgresTest {
+    private long seed;
     @Autowired
     private RestTestClient restTestClient;
 
@@ -227,8 +228,7 @@ public class InvoiceControllerTest extends PostgresTest {
     }
 
     private Invoice getInvoice() {
-        EasyRandom generator = new EasyRandom(getParameters());
-        Invoice invoice = generator.nextObject(Invoice.class);
+        Invoice invoice = random(Invoice.class);
         invoice.setNr("210001");
         invoice.setRestaurantId(1L);
         invoice.setGoods(getGoods());
@@ -251,9 +251,8 @@ public class InvoiceControllerTest extends PostgresTest {
     }
 
     private List<Good> getGoods() {
-        EasyRandom generator = new EasyRandom(getParameters());
         List<Good> goods = new ArrayList<>();
-        Good good = generator.nextObject(Good.class);
+        Good good = random(Good.class);
         good.setIngredientId(1);
         good.setQuantity(BigDecimal.valueOf(50));
         good.setUnitId(getUnit("DAG").getUnitId());
@@ -277,10 +276,11 @@ public class InvoiceControllerTest extends PostgresTest {
         return unitRepo.findByCode(name).orElseThrow();
     }
 
-    private EasyRandomParameters getParameters() {
-        EasyRandomParameters parameters = new EasyRandomParameters();
-        parameters.stringLengthRange(3, 3);
-        parameters.collectionSizeRange(1, 1);
-        return parameters;
+    private <T> T random(Class<T> type) {
+        return Instancio.of(type)
+                .withSetting(Keys.STRING_MIN_LENGTH, 3).withSetting(Keys.STRING_MAX_LENGTH, 3)
+                .withSetting(Keys.COLLECTION_MIN_SIZE, 1).withSetting(Keys.COLLECTION_MAX_SIZE, 1)
+                .withSeed(seed++)
+                .create();
     }
 }

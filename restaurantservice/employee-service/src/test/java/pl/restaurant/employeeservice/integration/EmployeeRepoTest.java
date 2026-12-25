@@ -1,8 +1,7 @@
 package pl.restaurant.employeeservice.integration;
 
-import org.jeasy.random.EasyRandom;
-import org.jeasy.random.EasyRandomParameters;
-import org.jeasy.random.FieldPredicates;
+import org.instancio.Instancio;
+import org.instancio.settings.Keys;
 import jakarta.persistence.GeneratedValue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,14 +23,17 @@ import pl.restaurant.employeeservice.data.repository.WorkstationRepo;
 import pl.restaurant.testdatabase.PostgresTest;
 
 import java.math.BigDecimal;
+import java.util.HashSet;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.instancio.Select.fields;
 
 @DataJpaTest
 @ImportAutoConfiguration(DictionaryAutoConfiguration.class)
 @ActiveProfiles("test")
 public class EmployeeRepoTest extends PostgresTest {
+    private long seed;
     @Autowired
     private EmployeeRepo repo;
 
@@ -139,10 +141,10 @@ public class EmployeeRepoTest extends PostgresTest {
     }
 
     private EmployeeEntity getEmployee(long restaurantId, boolean active, String surname) {
-        EasyRandom generator = new EasyRandom(getParameters());
-        EmployeeEntity employee = generator.nextObject(EmployeeEntity.class);
+        EmployeeEntity employee = random(EmployeeEntity.class);
         employee.setRestaurantId(restaurantId);
         employee.setActive(active);
+        employee.setSchedules(new HashSet<>());
         employee.setSurname(surname);
         employee.setSalary(BigDecimal.valueOf(100.00));
         employee.getWorkstation().setEmployees(null);
@@ -153,12 +155,12 @@ public class EmployeeRepoTest extends PostgresTest {
         return employee;
     }
 
-    @SuppressWarnings("unchecked")
-    private EasyRandomParameters getParameters() {
-        EasyRandomParameters parameters = new EasyRandomParameters();
-        parameters.stringLengthRange(3, 3);
-        parameters.collectionSizeRange(1, 1);
-        parameters.excludeField(FieldPredicates.isAnnotatedWith(GeneratedValue.class));
-        return parameters;
+    private <T> T random(Class<T> type) {
+        return Instancio.of(type)
+                .withSetting(Keys.STRING_MIN_LENGTH, 3).withSetting(Keys.STRING_MAX_LENGTH, 3)
+                .withSetting(Keys.COLLECTION_MIN_SIZE, 1).withSetting(Keys.COLLECTION_MAX_SIZE, 1)
+                .ignore(fields().annotated(GeneratedValue.class))
+                .withSeed(seed++)
+                .create();
     }
 }

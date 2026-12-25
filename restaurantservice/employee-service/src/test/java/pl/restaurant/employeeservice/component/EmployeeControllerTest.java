@@ -1,7 +1,7 @@
 package pl.restaurant.employeeservice.component;
 
-import org.jeasy.random.EasyRandom;
-import org.jeasy.random.EasyRandomParameters;
+import org.instancio.Instancio;
+import org.instancio.settings.Keys;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -41,6 +41,7 @@ import static org.mockito.Mockito.when;
 @ActiveProfiles("test")
 @AutoConfigureRestTestClient
 public class EmployeeControllerTest extends PostgresTest {
+    private long seed;
     @Autowired
     private RestTestClient restTestClient;
 
@@ -79,7 +80,7 @@ public class EmployeeControllerTest extends PostgresTest {
     @Test
     public void getEmployeeInfoSuccess() {
         //given
-        RestaurantShortInfo shortInfo = new EasyRandom(getParameters()).nextObject(RestaurantShortInfo.class);
+        RestaurantShortInfo shortInfo = random(RestaurantShortInfo.class);
         //when
         when(client.getRestaurantShortInfo(any(Long.class))).thenReturn(shortInfo);
         EntityExchangeResult<EmployeeInfo> response = restTestClient
@@ -170,8 +171,7 @@ public class EmployeeControllerTest extends PostgresTest {
     }
 
     private AddressEntity getAddress() {
-        EasyRandom easyRandom = new EasyRandom(getParameters());
-        AddressEntity address = easyRandom.nextObject(AddressEntity.class);
+        AddressEntity address = random(AddressEntity.class);
         address.setAddressId(null);
         address.setEmployee(null);
         address.setCity("Kielce");
@@ -182,11 +182,12 @@ public class EmployeeControllerTest extends PostgresTest {
         return address;
     }
 
-    private EasyRandomParameters getParameters() {
-        EasyRandomParameters parameters = new EasyRandomParameters();
-        parameters.stringLengthRange(3, 3);
-        parameters.collectionSizeRange(1, 1);
-        return parameters;
+    private <T> T random(Class<T> type) {
+        return Instancio.of(type)
+                .withSetting(Keys.STRING_MIN_LENGTH, 3).withSetting(Keys.STRING_MAX_LENGTH, 3)
+                .withSetting(Keys.COLLECTION_MIN_SIZE, 1).withSetting(Keys.COLLECTION_MAX_SIZE, 1)
+                .withSeed(seed++)
+                .create();
     }
 
     private WorkstationEntity seededWorkstation(String code) {

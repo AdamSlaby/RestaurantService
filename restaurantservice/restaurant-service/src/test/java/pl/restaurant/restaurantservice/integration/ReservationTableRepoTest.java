@@ -1,15 +1,15 @@
 package pl.restaurant.restaurantservice.integration;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.instancio.Select.fields;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.jeasy.random.EasyRandom;
-import org.jeasy.random.EasyRandomParameters;
-import org.jeasy.random.FieldPredicates;
+import org.instancio.Instancio;
+import org.instancio.settings.Keys;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +17,7 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.test.context.ActiveProfiles;
 
 import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.OneToMany;
 import pl.restaurant.restaurantservice.data.entity.FoodTableEntity;
 import pl.restaurant.restaurantservice.data.entity.ReservationEntity;
 import pl.restaurant.restaurantservice.data.entity.ReservationTableEntity;
@@ -33,6 +34,7 @@ import pl.restaurant.testdatabase.PostgresTest;
 @DataJpaTest
 @ActiveProfiles("test")
 public class ReservationTableRepoTest extends PostgresTest {
+    private long seed;
     @Autowired
     ReservationTableRepo repo;
 
@@ -54,17 +56,16 @@ public class ReservationTableRepoTest extends PostgresTest {
 
     @BeforeEach
     public void prepareDatabase() {
-        EasyRandom generator = new EasyRandom(getParameters());
-        RestaurantEntity restaurant = saveRestaurant(generator);
+        RestaurantEntity restaurant = saveRestaurant();
         this.restaurantId = restaurant.getRestaurantId();
-        FoodTableEntity table = saveTable(generator);
+        FoodTableEntity table = saveTable();
         this.tableId = table.getTableId();
-        RestaurantTableEntity restaurantTableEntity = saveRestaurantTable(generator, restaurant, table);
-        ReservationEntity reservation = saveReservation(generator, 16, 18);
-        ReservationTableEntity reservationTableEntity = saveReservationTable(generator, restaurantTableEntity, reservation);
+        RestaurantTableEntity restaurantTableEntity = saveRestaurantTable(restaurant, table);
+        ReservationEntity reservation = saveReservation(16, 18);
+        ReservationTableEntity reservationTableEntity = saveReservationTable(restaurantTableEntity, reservation);
         this.reservationId = reservationTableEntity.getReservation().getReservationId();
-        ReservationEntity reservation2 = saveReservation(generator, 18, 20);
-        saveReservationTable(generator, restaurantTableEntity, reservation2);
+        ReservationEntity reservation2 = saveReservation(18, 20);
+        saveReservationTable(restaurantTableEntity, reservation2);
     }
 
     @Test
@@ -188,34 +189,37 @@ public class ReservationTableRepoTest extends PostgresTest {
         assertThat(reservations).hasSize(0);
     }
 
-    @SuppressWarnings("unchecked")
-    private EasyRandomParameters getParameters() {
-        EasyRandomParameters parameters = new EasyRandomParameters();
-        parameters.stringLengthRange(3, 3);
-        parameters.collectionSizeRange(1, 3);
-        parameters.excludeField(FieldPredicates.isAnnotatedWith(GeneratedValue.class));
-        return parameters;
+    private <T> T random(Class<T> type) {
+        return Instancio.of(type)
+                .withSetting(Keys.STRING_MIN_LENGTH, 3).withSetting(Keys.STRING_MAX_LENGTH, 3)
+                .withSetting(Keys.COLLECTION_MIN_SIZE, 1).withSetting(Keys.COLLECTION_MAX_SIZE, 3)
+                .withSetting(Keys.JPA_ENABLED, true)
+                .ignore(fields().annotated(GeneratedValue.class))
+                .ignore(fields().annotated(OneToMany.class))
+                .lenient()
+                .withSeed(seed++)
+                .create();
     }
 
-    private RestaurantEntity saveRestaurant(EasyRandom generator) {
-        return restaurantRepo.save(generator.nextObject(RestaurantEntity.class));
+    private RestaurantEntity saveRestaurant() {
+        return restaurantRepo.save(random(RestaurantEntity.class));
     }
 
-    private ReservationEntity saveReservation(EasyRandom generator, int from, int to) {
-        ReservationEntity reservation = generator.nextObject(ReservationEntity.class);
+    private ReservationEntity saveReservation(int from, int to) {
+        ReservationEntity reservation = random(ReservationEntity.class);
         reservation.setTables(null);
         reservation.setFromHour(LocalDateTime.now().withHour(from).withMinute(0).withSecond(0).withNano(0));
         reservation.setToHour(LocalDateTime.now().withHour(to).withMinute(0).withSecond(0).withNano(0));
         return reservationRepo.save(reservation);
     }
 
-    private FoodTableEntity saveTable(EasyRandom generator) {
-        FoodTableEntity table = generator.nextObject(FoodTableEntity.class);
+    private FoodTableEntity saveTable() {
+        FoodTableEntity table = random(FoodTableEntity.class);
         return tableRepo.save(table);
     }
 
-    private RestaurantTableEntity saveRestaurantTable(EasyRandom generator, RestaurantEntity restaurant, FoodTableEntity table) {
-        RestaurantTableEntity restaurantTableEntity = generator.nextObject(RestaurantTableEntity.class);
+    private RestaurantTableEntity saveRestaurantTable(RestaurantEntity restaurant, FoodTableEntity table) {
+        RestaurantTableEntity restaurantTableEntity = random(RestaurantTableEntity.class);
         restaurantTableEntity.setRestaurantTableId(new RestaurantTableId(restaurant.getRestaurantId(), table.getTableId()));
         restaurantTableEntity.setRestaurant(restaurant);
         restaurantTableEntity.setTable(table);
@@ -223,9 +227,9 @@ public class ReservationTableRepoTest extends PostgresTest {
         return restaurantTableEntityRepo.save(restaurantTableEntity);
     }
 
-    private ReservationTableEntity saveReservationTable(EasyRandom generator, RestaurantTableEntity restaurantTableEntity,
+    private ReservationTableEntity saveReservationTable(RestaurantTableEntity restaurantTableEntity,
                                                         ReservationEntity reservation) {
-        ReservationTableEntity reservationTableEntity = generator.nextObject(ReservationTableEntity.class);
+        ReservationTableEntity reservationTableEntity = random(ReservationTableEntity.class);
         reservationTableEntity.getReservationTableId()
                 .setReservationId(reservation.getReservationId());
         reservationTableEntity.getReservationTableId()
