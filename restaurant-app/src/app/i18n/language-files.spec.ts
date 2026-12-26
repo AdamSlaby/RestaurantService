@@ -1,8 +1,5 @@
-import englishTexts from '../../assets/i18n/en.json';
-import polishTexts from '../../assets/i18n/pl.json';
-import { Language, LANGUAGES } from './language.service';
-
-const FILES: Record<Language, unknown> = { pl: polishTexts, en: englishTexts };
+import { LANGUAGE_TEXTS } from '../../testing/language-texts';
+import { LANGUAGES } from './languages';
 
 /** Every text of a language file by its key, `feature.component.element`. */
 function textsOf(file: unknown, prefix = ''): Map<string, unknown> {
@@ -25,18 +22,18 @@ function parametersOf(text: unknown): string[] {
 	return typeof text === 'string' ? [...text.matchAll(/\{\{\s*(\w+)\s*\}\}/g)].map((match) => match[1]).sort() : [];
 }
 
-const polish = textsOf(polishTexts);
+const polish = textsOf(LANGUAGE_TEXTS.pl);
 
 describe('Language files', () => {
 	LANGUAGES.forEach((language) => {
 		it(`gives ${language} exactly the keys Polish has`, () => {
-			const keys = [...textsOf(FILES[language]).keys()].sort();
+			const keys = [...textsOf(LANGUAGE_TEXTS[language]).keys()].sort();
 
 			expect(keys).toEqual([...polish.keys()].sort());
 		});
 
 		it(`gives every ${language} key a text with the parameters of its Polish text`, () => {
-			const texts = textsOf(FILES[language]);
+			const texts = textsOf(LANGUAGE_TEXTS[language]);
 			const wrong = [...polish].filter(([key, text]) => {
 				const own = texts.get(key);
 

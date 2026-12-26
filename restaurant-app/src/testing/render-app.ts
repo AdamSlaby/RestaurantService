@@ -11,10 +11,8 @@ import { filter, of } from 'rxjs';
 
 import { AppComponent } from '../app/app.component';
 import { appConfig, appInterceptors } from '../app/app.config';
-import { Language } from '../app/i18n/language.service';
+import { isLanguage, Language } from '../app/i18n/languages';
 import { PageNavigation } from '../app/service/page-navigation';
-import englishTexts from '../assets/i18n/en.json';
-import polishTexts from '../assets/i18n/pl.json';
 import { BACKEND_TEST_MESSAGES } from './backend-messages';
 import { anOwnProfile } from './builders/own-profile';
 import { aRestaurantInfo } from './builders/restaurant-info';
@@ -22,6 +20,7 @@ import { StoredSession } from './builders/session';
 import { FakeBackend } from './fake-backend';
 import { FakePageNavigation } from './fake-page-navigation';
 import { FixedCalendar } from './fixed-calendar';
+import { LANGUAGE_TEXTS } from './language-texts';
 import { keysOf } from './typed';
 import { setViewportWidth } from './viewport';
 
@@ -126,7 +125,7 @@ export async function renderApp(
 			...appConfig.providers,
 			provideTranslateLoader((): TranslateLoader => ({
 				getTranslation: (lang) =>
-					of(lang === 'en' ? englishTexts : { ...polishTexts, test: BACKEND_TEST_MESSAGES }),
+					of({ ...(isLanguage(lang) ? LANGUAGE_TEXTS[lang] : {}), test: BACKEND_TEST_MESSAGES }),
 			})),
 			provideHttpClient(withXhr(), withInterceptors([...appInterceptors, backend.interceptor])),
 			{ provide: PageNavigation, useValue: navigation },

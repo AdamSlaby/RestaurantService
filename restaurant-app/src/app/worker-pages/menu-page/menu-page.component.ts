@@ -68,12 +68,7 @@ export class MenuPageComponent {
 		id: this.selectedMealId(),
 	}));
 	/** The new type's names as typed. */
-	protected readonly newType = signal<TypeNames>({ namePl: '', nameEn: '' });
-	/** What the name fields of a stored and of a new type ask for, by language. */
-	protected readonly typePlaceholders: Record<'name' | 'newName', TypeNames> = {
-		name: { namePl: 'menuEditor.page.types.name', nameEn: 'menuEditor.page.types.nameEn' },
-		newName: { namePl: 'menuEditor.page.types.newName', nameEn: 'menuEditor.page.types.newNameEn' },
-	};
+	protected readonly newType = signal<TypeNames>({});
 	protected chosenMealId = -1;
 	/** The type names as typed in the type dialog, by type id, until they are saved. */
 	protected readonly typeDrafts = signal<ReadonlyMap<number, TypeNames>>(new Map());
@@ -137,9 +132,7 @@ export class MenuPageComponent {
 	}
 
 	protected editType(type: Type, row: number): void {
-		const { namePl, nameEn } = this.typeDrafts().get(type.id) ?? type;
-
-		void this.store.renameType(type.id, { namePl, nameEn }, row);
+		void this.store.renameType(type.id, this.typeDrafts().get(type.id) ?? type.names, row);
 	}
 
 	private open(content: TemplateRef<unknown>, options: NgbModalOptions = {}): void {

@@ -70,6 +70,7 @@ Before every commit: `./mvnw -B clean verify` for a backend change, all parts of
 | 2026-12-26 | refactor: declare collections by their interface | Found in review. The only two in all modules, tests included |
 | 2026-12-26 | refactor(menu): keep a meal type's names in a row per language | Found in review: a column per language. V5, not on `master` yet, now puts the names in `type_name` directly; the API sends and takes `names` by language. Needs the frontend commit below |
 | 2026-12-26 | refactor(dictionary): let the enum alone define the languages | The `CHECK` on the language is gone from the three `dictionary` tables, in the migrations themselves, which are not on `master` yet |
+| 2026-12-26 | refactor(app): keep every language's settings in one place | A language is one entry in `languages.ts` and its text file. The types dialog draws a field for each language, with one placeholder text |
 
 ## Checked at the end
 

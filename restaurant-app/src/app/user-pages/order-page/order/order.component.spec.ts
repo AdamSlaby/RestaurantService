@@ -20,8 +20,8 @@ type User = ReturnType<typeof userEvent.setup>;
 const ZUREK = aDishOrderView({ id: 1, name: 'Żurek', typeId: 1, price: 18.5 });
 const ROSOL = aDishOrderView({ id: 2, name: 'Rosół', typeId: 1, price: 15 });
 const DORSZ = aDishOrderView({ id: 3, name: 'Dorsz', typeId: 3, price: 32 });
-const SOUPS = aType({ id: 1, namePl: 'Zupy' });
-const WINES = aType({ id: 7, namePl: 'Wina' });
+const SOUPS = aType({ id: 1, names: { PL: 'Zupy' } });
+const WINES = aType({ id: 7, names: { PL: 'Wina' } });
 const ALL_DISHES = [ZUREK.name, ROSOL.name, DORSZ.name];
 
 function dishesToOrder(...dishes: DishOrderView[]): (backend: FakeBackend) => void {

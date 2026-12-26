@@ -211,12 +211,12 @@
 	</div>
 	<div class="modal-body">
 		@for (type of types; track type.id; let i = $index) {
-			@let names = typeDrafts.get(type.id) ?? type;
+			@let names = typeDrafts.get(type.id) ?? type.names;
 			<app-type-names
 				[names]="names"
 				(namesChange)="draftType(type, $event)"
-				[placeholders]="typePlaceholders.name"
-				[action]="'menuEditor.page.types.renameLabel' | translate: { name: names.namePl }"
+				placeholder="menuEditor.page.types.name"
+				[action]="'menuEditor.page.types.renameLabel' | translate: { name: names.PL ?? type.name }"
 				[icon]="faPenToSquare"
 				[errors]="errors"
 				[errorSuffix]="i.toString()"
@@ -226,7 +226,7 @@
 		}
 		<app-type-names
 			[(names)]="newType"
-			[placeholders]="typePlaceholders.newName"
+			placeholder="menuEditor.page.types.newName"
 			[action]="'menuEditor.page.types.add' | translate"
 			[icon]="faPlus"
 			[errors]="errors"

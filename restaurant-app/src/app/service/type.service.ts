@@ -22,10 +22,10 @@ export class TypeService {
 	}
 
 	public addType(names: TypeNames): Observable<Type> {
-		return this.http.post<Type>(this.ADD_TYPE, names, { context: errorsShownByPage() });
+		return this.http.post<Type>(this.ADD_TYPE, { names }, { context: errorsShownByPage() });
 	}
 
 	public updateType(names: TypeNames, typeId: number): Observable<Type> {
-		return this.http.put<Type>(this.UPDATE_TYPE + typeId, names, { context: errorsShownByPage() });
+		return this.http.put<Type>(this.UPDATE_TYPE + typeId, { names }, { context: errorsShownByPage() });
 	}
 }

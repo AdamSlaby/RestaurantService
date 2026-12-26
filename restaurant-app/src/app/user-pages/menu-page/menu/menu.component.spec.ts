@@ -18,9 +18,9 @@ function menuWith(...dishes: Dish[]): (backend: FakeBackend) => void {
 		backend
 			.on('GET', TYPES)
 			.reply(200, [
-				aType({ id: 8, namePl: 'Wina' }),
-				aType({ id: 7, namePl: 'Pizza' }),
-				aType({ id: 1, namePl: 'Zupy i kremy' }),
+				aType({ id: 8, names: { PL: 'Wina' } }),
+				aType({ id: 7, names: { PL: 'Pizza' } }),
+				aType({ id: 1, names: { PL: 'Zupy i kremy' } }),
 			]);
 	};
 }

@@ -2,9 +2,7 @@ import { Component, computed, inject, input, signal, viewChild, TemplateRef } fr
 import { form, FormField, FormRoot, required } from '@angular/forms/signals';
 
 import { FullCalendarModule } from '@fullcalendar/angular';
-import { CalendarOptions, LocaleInput } from '@fullcalendar/core';
-import enGbLocale from '@fullcalendar/core/locales/en-gb';
-import plLocale from '@fullcalendar/core/locales/pl';
+import { CalendarOptions } from '@fullcalendar/core';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import {
 	NgbCalendar,
@@ -19,7 +17,8 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { notBeforeToday } from '../../forms/rules';
 import { serverErrors } from '../../forms/server-errors';
-import { Language, LanguageService } from '../../i18n/language.service';
+import { LanguageService } from '../../i18n/language.service';
+import { LANGUAGE_SETTINGS } from '../../i18n/languages';
 import { translatedText } from '../../i18n/translated-text';
 import { Schedule } from '../../model/schedule/schedule';
 import { ScheduleInfo } from '../../model/schedule/schedule-info';
@@ -34,9 +33,6 @@ interface ShiftDraft {
 	startShiftTime: NgbTimeStruct | null;
 	endShiftTime: NgbTimeStruct | null;
 }
-
-/** FullCalendar's texts and formats for each language. */
-const CALENDAR_LOCALES: Record<Language, LocaleInput> = { pl: plLocale, en: enGbLocale };
 
 const NO_SHIFT: ShiftDraft = { startShiftDate: null, startShiftTime: null, endShiftTime: null };
 
@@ -120,7 +116,7 @@ export class EmployeeScheduleComponent {
 	/** The settings with the button's text and the events; a language change draws the calendar again. */
 	protected readonly calendarOptions = computed((): CalendarOptions => ({
 		...this.calendarSettings,
-		locale: CALENDAR_LOCALES[this.language()],
+		locale: LANGUAGE_SETTINGS[this.language()].calendar,
 		customButtons: {
 			addEventButton: {
 				text: this.addShiftText(),

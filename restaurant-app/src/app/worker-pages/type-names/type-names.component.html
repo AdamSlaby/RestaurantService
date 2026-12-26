@@ -1,14 +1,14 @@
 <div class="input-group mb-2">
-	@for (field of fields; track field) {
-		<span class="input-group-text">{{ 'menuEditor.page.types.languages.' + field | translate }}</span>
+	@for (language of languages(); track language.code) {
+		<span class="input-group-text">{{ language.code }}</span>
 		<input
-			[value]="names()[field]"
-			(input)="change(field, $event)"
+			[value]="names()[language.code] ?? ''"
+			(input)="change(language.code, $event)"
 			type="text"
 			[class.is-valid]="renamed()"
-			[class.is-invalid]="refused().includes(field)"
+			[class.is-invalid]="refused().includes(language.code)"
 			class="form-control"
-			[placeholder]="placeholders()[field] | translate"
+			[placeholder]="placeholder() | translate: { language: language.name }"
 		/>
 	}
 	<button (click)="submitted.emit()" class="btn btn-outline-grey" type="button" [attr.aria-label]="action()">

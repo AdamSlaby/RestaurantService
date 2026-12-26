@@ -10,7 +10,8 @@ import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 
 import { routes } from './app.routes';
 import { LanguageDatepickerI18n } from './i18n/language-datepicker-i18n';
-import { LANGUAGES, LanguageService } from './i18n/language.service';
+import { LanguageService } from './i18n/language.service';
+import { LANGUAGES } from './i18n/languages';
 import { UnknownKeyHandler } from './i18n/unknown-key.handler';
 import { acceptLanguageInterceptor } from './interceptor/accept-language.interceptor';
 import { errorNotificationInterceptor } from './interceptor/error-notification.interceptor';

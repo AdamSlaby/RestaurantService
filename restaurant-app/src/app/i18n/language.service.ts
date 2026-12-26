@@ -4,16 +4,7 @@ import { computed, inject, Service, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom, Observable, tap } from 'rxjs';
 
-/** The languages the app has texts for; the first is used when nothing else fits. */
-export const LANGUAGES = ['pl', 'en'] as const;
-
-export type Language = (typeof LANGUAGES)[number];
-
-/** The locale each language formats dates, times and amounts in. */
-const LOCALES: Record<Language, string> = { pl: 'pl-PL', en: 'en-GB' };
-
-/** Each language's name in that language, as a language switcher shows it whatever the current language. */
-export const LANGUAGE_NAMES: Record<Language, string> = { pl: 'Polski', en: 'English' };
+import { isLanguage, Language, LANGUAGE_SETTINGS, LANGUAGES } from './languages';
 
 const STORAGE_KEY = 'language';
 
@@ -26,7 +17,7 @@ export class LanguageService {
 
 	public readonly language = this.current.asReadonly();
 	/** The locale of the current language, for `Intl` formats. */
-	public readonly locale = computed(() => LOCALES[this.current()]);
+	public readonly locale = computed(() => LANGUAGE_SETTINGS[this.current()].locale);
 
 	/** Loads the texts of the current language and marks the page as written in it; the app waits for them before its first page. */
 	public load(): Observable<unknown> {
@@ -62,8 +53,4 @@ function startLanguage(): Language {
 	const fromBrowser = navigator.languages.map((tag) => tag.split('-')[0]).find(isLanguage);
 
 	return fromBrowser ?? LANGUAGES[0];
-}
-
-function isLanguage(value: string | null | undefined): value is Language {
-	return LANGUAGES.some((language) => language === value);
 }
