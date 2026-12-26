@@ -1,4 +1,4 @@
-package pl.restaurant.dictionary;
+package pl.restaurant.language;
 
 import java.util.Arrays;
 import java.util.List;

@@ -20,7 +20,7 @@ import jakarta.persistence.MapKeyEnumerated;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
-import pl.restaurant.dictionary.Language;
+import pl.restaurant.language.Language;
 
 import java.io.Serial;
 import java.io.Serializable;

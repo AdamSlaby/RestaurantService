@@ -24,7 +24,8 @@ Nine Spring Boot services behind a Spring Cloud Gateway, registered in Eureka, s
 
 The libraries under `shared/` are plain jars that a service adds as a dependency; each configures itself through Spring Boot's auto-configuration:
 
-- `dictionary`: reference data (workstations, units) with its Polish and English texts from the service's `dictionary` table, in the language of `Accept-Language`, Polish when it names neither.
+- `language`: the languages of the application, and the one a request asks for with `Accept-Language`, Polish when it names neither.
+- `dictionary`: reference data (workstations, units) with its Polish and English texts from the service's `dictionary` table, in the request's language.
 - `file-storage`: images on disk, named by a UUID, their type detected from the content, written and deleted together with the database transaction.
 - `time`: the UTC clock and the business zone (`app.time.zone`) for "now" and "today".
 - `service-clients`: reads another service's refusal of a dish, so that it is passed on with its place in the order; the service registers the handler for its clients itself.

@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
-import pl.restaurant.dictionary.Language;
+import pl.restaurant.language.Language;
 import pl.restaurant.menuservice.api.request.MealMenu;
 import pl.restaurant.menuservice.api.response.Dish;
 import pl.restaurant.menuservice.api.response.DishOrderView;

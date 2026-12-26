@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.multipart.MultipartFile;
-import pl.restaurant.dictionary.RequestLanguage;
+import pl.restaurant.language.RequestLanguage;
 import pl.restaurant.menuservice.api.mapper.MealIngredientMapper;
 import pl.restaurant.menuservice.api.mapper.MealMapper;
 import pl.restaurant.menuservice.api.request.*;

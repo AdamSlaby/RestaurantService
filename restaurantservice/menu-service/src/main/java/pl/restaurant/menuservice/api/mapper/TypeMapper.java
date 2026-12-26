@@ -1,7 +1,7 @@
 package pl.restaurant.menuservice.api.mapper;
 
 import lombok.experimental.UtilityClass;
-import pl.restaurant.dictionary.Language;
+import pl.restaurant.language.Language;
 import pl.restaurant.menuservice.api.response.Type;
 import pl.restaurant.menuservice.data.entity.TypeEntity;
 

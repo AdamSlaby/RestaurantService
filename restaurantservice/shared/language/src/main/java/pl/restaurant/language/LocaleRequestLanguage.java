@@ -1,4 +1,4 @@
-package pl.restaurant.dictionary;
+package pl.restaurant.language;
 
 import org.springframework.context.i18n.LocaleContext;
 import org.springframework.context.i18n.LocaleContextHolder;

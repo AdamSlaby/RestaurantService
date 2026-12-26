@@ -2,7 +2,7 @@ package pl.restaurant.menuservice.api.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import pl.restaurant.dictionary.Language;
+import pl.restaurant.language.Language;
 
 import java.util.EnumMap;
 import java.util.Map;

@@ -6,7 +6,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.security.access.AccessDeniedException;
-import pl.restaurant.dictionary.Language;
 import pl.restaurant.employeeservice.api.request.Employee;
 import pl.restaurant.employeeservice.api.request.EmployeeFilters;
 import pl.restaurant.employeeservice.api.request.Schedule;
@@ -21,6 +20,7 @@ import pl.restaurant.employeeservice.data.repository.AddressRepo;
 import pl.restaurant.employeeservice.data.repository.EmployeeRepo;
 import pl.restaurant.employeeservice.data.repository.ScheduleRepo;
 import pl.restaurant.employeeservice.data.repository.WorkstationRepo;
+import pl.restaurant.language.Language;
 import pl.restaurant.security.RestaurantAccess;
 import pl.restaurant.time.BusinessTime;
 

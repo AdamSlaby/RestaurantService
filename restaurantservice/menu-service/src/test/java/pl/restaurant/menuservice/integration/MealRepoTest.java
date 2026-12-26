@@ -10,7 +10,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.test.context.ActiveProfiles;
-import pl.restaurant.dictionary.Language;
+import pl.restaurant.language.Language;
 import pl.restaurant.menuservice.api.response.MealShortInfo;
 import pl.restaurant.menuservice.data.entity.MealEntity;
 import pl.restaurant.menuservice.data.entity.TypeEntity;

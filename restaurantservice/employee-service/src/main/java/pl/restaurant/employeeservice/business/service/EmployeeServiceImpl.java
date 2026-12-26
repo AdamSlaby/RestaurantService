@@ -1,6 +1,7 @@
 package pl.restaurant.employeeservice.business.service;
 
 import pl.restaurant.employeeservice.api.response.OwnProfile;
+import pl.restaurant.language.RequestLanguage;
 import pl.restaurant.security.RestaurantAccess;
 import pl.restaurant.security.Role;
 import lombok.AllArgsConstructor;
@@ -10,7 +11,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import pl.restaurant.dictionary.RequestLanguage;
 import pl.restaurant.employeeservice.api.mapper.AddressMapper;
 import pl.restaurant.employeeservice.api.mapper.EmployeeMapper;
 import pl.restaurant.employeeservice.api.mapper.ScheduleMapper;

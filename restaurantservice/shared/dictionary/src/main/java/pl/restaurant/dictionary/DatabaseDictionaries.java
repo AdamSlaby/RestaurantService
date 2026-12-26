@@ -2,6 +2,8 @@ package pl.restaurant.dictionary;
 
 import pl.restaurant.dictionary.data.DictionaryEntryEntity;
 import pl.restaurant.dictionary.data.DictionaryRepo;
+import pl.restaurant.language.Language;
+import pl.restaurant.language.RequestLanguage;
 
 import java.util.EnumSet;
 import java.util.LinkedHashMap;

@@ -4,7 +4,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.InOrder;
-import pl.restaurant.dictionary.Language;
 import pl.restaurant.employeeservice.api.request.Address;
 import pl.restaurant.employeeservice.api.request.Credentials;
 import pl.restaurant.employeeservice.api.request.Employee;
@@ -20,6 +19,7 @@ import pl.restaurant.employeeservice.data.repository.AddressRepo;
 import pl.restaurant.employeeservice.data.repository.EmployeeRepo;
 import pl.restaurant.employeeservice.data.repository.ScheduleRepo;
 import pl.restaurant.employeeservice.data.repository.WorkstationRepo;
+import pl.restaurant.language.Language;
 import pl.restaurant.security.RestaurantAccess;
 import pl.restaurant.time.BusinessTime;
 

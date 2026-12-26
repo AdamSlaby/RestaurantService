@@ -1,7 +1,7 @@
 package pl.restaurant.dictionary.data;
 
 import org.springframework.data.repository.Repository;
-import pl.restaurant.dictionary.Language;
+import pl.restaurant.language.Language;
 
 import java.util.Collection;
 import java.util.List;

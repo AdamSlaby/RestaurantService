@@ -4,7 +4,6 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import pl.restaurant.dictionary.Language;
 import pl.restaurant.employeeservice.api.request.EmployeeFilters;
 import pl.restaurant.employeeservice.api.request.SortDirection;
 import pl.restaurant.employeeservice.api.request.SortEvent;
@@ -16,6 +15,7 @@ import pl.restaurant.employeeservice.data.repository.AddressRepo;
 import pl.restaurant.employeeservice.data.repository.EmployeeRepo;
 import pl.restaurant.employeeservice.data.repository.ScheduleRepo;
 import pl.restaurant.employeeservice.data.repository.WorkstationRepo;
+import pl.restaurant.language.Language;
 import pl.restaurant.security.RestaurantAccess;
 import pl.restaurant.time.BusinessTime;
 

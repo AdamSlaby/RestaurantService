@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import pl.restaurant.dictionary.Language;
+import pl.restaurant.language.Language;
 import pl.restaurant.menuservice.api.response.MealShortInfo;
 import pl.restaurant.menuservice.data.entity.MealEntity;
 
@@ -24,7 +24,7 @@ public interface MealRepo extends JpaRepository<MealEntity, Integer> {
                 , m.name, m.price)
             from MealEntity m
             left join m.type.names typeName on key(typeName) = :language
-            left join m.type.names defaultTypeName on key(defaultTypeName) = :#{T(pl.restaurant.dictionary.Language).DEFAULT}
+            left join m.type.names defaultTypeName on key(defaultTypeName) = :#{T(pl.restaurant.language.Language).DEFAULT}
             where (:tId is null or m.type.typeId = :tId) and
                 (:name is null or m.name like %:name%)
             """)

@@ -5,9 +5,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import pl.restaurant.dictionary.Language;
 import pl.restaurant.employeeservice.api.response.EmployeeShortInfo;
 import pl.restaurant.employeeservice.data.entity.EmployeeEntity;
+import pl.restaurant.language.Language;
 
 import java.util.Optional;
 

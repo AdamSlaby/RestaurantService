@@ -4,7 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import pl.restaurant.dictionary.Language;
+import pl.restaurant.language.Language;
 
 import java.util.Map;
 

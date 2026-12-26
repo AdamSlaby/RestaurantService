@@ -16,6 +16,7 @@
         <module>time</module>
         <module>service-clients</module>
         <module>test-database</module>
+        <module>language</module>
         <module>dictionary</module>
         <module>logging</module>
         <module>security</module>

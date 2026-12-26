@@ -16,8 +16,8 @@
             <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-webmvc</artifactId>
+            <groupId>pl.restaurant</groupId>
+            <artifactId>language</artifactId>
         </dependency>
         <dependency>
             <groupId>pl.restaurant</groupId>

@@ -1,4 +1,4 @@
-package pl.restaurant.dictionary;
+package pl.restaurant.language;
 
 public interface RequestLanguage {
     Language current();

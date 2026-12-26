@@ -13,13 +13,14 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.test.context.ActiveProfiles;
-import pl.restaurant.dictionary.Language;
 import pl.restaurant.dictionary.autoconfigure.DictionaryAutoConfiguration;
 import pl.restaurant.employeeservice.api.response.EmployeeShortInfo;
 import pl.restaurant.employeeservice.data.entity.EmployeeEntity;
 import pl.restaurant.employeeservice.data.entity.WorkstationEntity;
 import pl.restaurant.employeeservice.data.repository.EmployeeRepo;
 import pl.restaurant.employeeservice.data.repository.WorkstationRepo;
+import pl.restaurant.language.Language;
+import pl.restaurant.language.autoconfigure.LanguageAutoConfiguration;
 import pl.restaurant.testdatabase.PostgresTest;
 
 import java.math.BigDecimal;
@@ -30,7 +31,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.instancio.Select.fields;
 
 @DataJpaTest
-@ImportAutoConfiguration(DictionaryAutoConfiguration.class)
+@ImportAutoConfiguration({LanguageAutoConfiguration.class, DictionaryAutoConfiguration.class})
 @ActiveProfiles("test")
 public class EmployeeRepoTest extends PostgresTest {
     private long seed;
