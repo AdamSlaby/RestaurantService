@@ -13,9 +13,6 @@ import java.io.IOException;
 
 @Service
 public class RabbitmqListenerImpl implements RabbitmqListener {
-    private static final String RESERVATION_CONFIRMATION = "Potwierdzenie dokonania rezerwacji";
-    private static final String ORDER_CONFIRMATION = "Dziękujemy za zamówienie w Restaurant";
-
     private final MailSender mailSender;
     private final ConfirmationContent content;
     private final Resource logo;
@@ -30,14 +27,16 @@ public class RabbitmqListenerImpl implements RabbitmqListener {
     @RabbitListener(queuesToDeclare = @Queue("${app.messaging.reservation-queue}"))
     @Override
     public void receiveReservationMessage(ReservationEmailInfo info) throws MessagingException, IOException {
-        mailSender.sendMail(info.email(), RESERVATION_CONFIRMATION,
-                content.ofReservation(info), true, logo.getContentAsByteArray());
+        send(info.email(), content.ofReservation(info));
     }
 
     @RabbitListener(queuesToDeclare = @Queue("${app.messaging.order-queue}"))
     @Override
     public void receiveOrderMessage(OrderEmailInfo info) throws MessagingException, IOException {
-        mailSender.sendMail(info.email(), ORDER_CONFIRMATION,
-                content.ofOrder(info), true, logo.getContentAsByteArray());
+        send(info.email(), content.ofOrder(info));
+    }
+
+    private void send(String addressee, Confirmation confirmation) throws MessagingException, IOException {
+        mailSender.sendMail(addressee, confirmation.subject(), confirmation.content(), true, logo.getContentAsByteArray());
     }
 }

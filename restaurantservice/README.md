@@ -14,7 +14,7 @@ Nine Spring Boot services behind a Spring Cloud Gateway, registered in Eureka, s
 |---|---|---|
 | `eureka` | 8761 | Service registry |
 | `gateway` | 9000 | The only entry point: routes `/<service>/**` to the services, CORS for the frontend, the employees' login and session, a rate limit on the public write endpoints, Swagger UI for all services |
-| `mail-service` | 9995 | The contact form, and the confirmations of reservations and orders it receives through RabbitMQ |
+| `mail-service` | 9995 | The contact form, and the confirmations of reservations and orders it receives through RabbitMQ, in the guest's language; the texts are in `messages*.properties` |
 | `news-service` | 9996 | News with images |
 | `restaurant-service` | 9998 | Restaurants, opening hours, tables and reservations |
 | `employee-service` | 9997 | Employees, workstations and schedules; their Keycloak accounts |

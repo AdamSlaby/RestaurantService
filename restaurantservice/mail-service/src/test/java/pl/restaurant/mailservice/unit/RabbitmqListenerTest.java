@@ -12,6 +12,7 @@ import pl.restaurant.mailservice.api.request.OrderEmailInfo;
 import pl.restaurant.mailservice.api.request.OrderInfo;
 import pl.restaurant.mailservice.api.request.ReservationEmailInfo;
 import pl.restaurant.mailservice.api.request.RestaurantShortInfo;
+import pl.restaurant.mailservice.business.service.Confirmation;
 import pl.restaurant.mailservice.business.service.ConfirmationContent;
 import pl.restaurant.mailservice.business.service.MailSender;
 import pl.restaurant.mailservice.business.service.RabbitmqListenerImpl;
@@ -43,15 +44,15 @@ class RabbitmqListenerTest {
 
     @BeforeEach
     void setUp() {
-        when(content.ofReservation(any())).thenReturn("reservation");
-        when(content.ofOrder(any())).thenReturn("order");
+        when(content.ofReservation(any())).thenReturn(new Confirmation("booked", "reservation"));
+        when(content.ofOrder(any())).thenReturn(new Confirmation("ordered", "order"));
     }
 
     @Test
     void aReservationIsConfirmedWithoutTheListenerWritingItToTheLog(CapturedOutput output) throws Exception {
         listener.receiveReservationMessage(reservation());
 
-        verify(mailSender).sendMail(eq("jan@example.com"), anyString(), anyString(), eq(true), any(byte[].class));
+        verify(mailSender).sendMail(eq("jan@example.com"), eq("booked"), eq("reservation"), eq(true), any(byte[].class));
         assertThat(output).doesNotContain("jan@example.com", "600700800", "Kowalski");
     }
 

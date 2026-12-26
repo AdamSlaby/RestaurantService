@@ -9,6 +9,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import pl.restaurant.language.RequestLanguage;
 import pl.restaurant.orderservice.api.mapper.AddressMapper;
 import pl.restaurant.orderservice.api.mapper.OnlineOrderMapper;
 import pl.restaurant.orderservice.api.request.GenerateChartOptions;
@@ -70,6 +71,7 @@ public class OnlineOrderServiceImpl implements OnlineOrderService {
     private PaymentTermsPolicy paymentTerms;
     private BusinessTime businessTime;
     private RestaurantAccess restaurantAccess;
+    private RequestLanguage requestLanguage;
 
     @Override
     public OnlineOrderEntity getOrder(Long orderId) {
@@ -156,7 +158,7 @@ public class OnlineOrderServiceImpl implements OnlineOrderService {
         try {
             AddressEntity address = addressRepo.save(AddressMapper.mapObjectToData(onlineOrder.getAddress()));
             OnlineOrderEntity newOrder = OnlineOrderMapper.mapObjectToData(onlineOrder, price, address,
-                    businessTime.now(), paymentTerms.paymentDeadline());
+                    businessTime.now(), paymentTerms.paymentDeadline(), requestLanguage.current());
             newOrder.setPaymentSecret(PaymentKeys.generate());
             OnlineOrderEntity onlineOrderEntity = orderRepo.save(newOrder);
             Set<OnlineOrderMealEntity> meals = new HashSet<>();

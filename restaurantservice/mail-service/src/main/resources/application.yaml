@@ -8,6 +8,8 @@ spring:
     active: dev
     group:
       dev: server
+  messages:
+    fallback-to-system-locale: false
   rabbitmq:
     listener:
       simple:

@@ -3,6 +3,7 @@ package pl.restaurant.restaurantservice.business.service;
 import lombok.AllArgsConstructor;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
+import pl.restaurant.language.RequestLanguage;
 import pl.restaurant.restaurantservice.api.mapper.ReservationMapper;
 import pl.restaurant.restaurantservice.api.request.Reservation;
 import pl.restaurant.restaurantservice.api.response.AvailableHour;
@@ -47,6 +48,7 @@ public class ReservationServiceImpl implements ReservationService {
     private ReservationPolicy reservationPolicy;
     private ReservationSlots reservationSlots;
     private RestaurantAccess restaurantAccess;
+    private RequestLanguage requestLanguage;
 
     @Override
     public ReservationInfo getReservationInfo(Long reservationId) {
@@ -98,7 +100,7 @@ public class ReservationServiceImpl implements ReservationService {
         }
         Optional<RestaurantShortInfo> restaurant = restaurantRepo.getRestaurant(reservation.getRestaurantId());
         restaurant.ifPresent(restaurantShortInfo -> rabbitTemplate.convertAndSend(messagingPolicy.reservationQueue(),
-                ReservationMapper.mapDataToEmailInfo(save, reservation, restaurantShortInfo)));
+                ReservationMapper.mapDataToEmailInfo(save, reservation, restaurantShortInfo, requestLanguage.current())));
     }
 
     private void lockTables(Reservation reservation) {

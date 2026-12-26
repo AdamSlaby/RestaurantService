@@ -17,6 +17,10 @@
         </dependency>
         <dependency>
             <groupId>pl.restaurant</groupId>
+            <artifactId>language</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>pl.restaurant</groupId>
             <artifactId>logging</artifactId>
         </dependency>
         <dependency>

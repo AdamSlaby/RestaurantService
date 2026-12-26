@@ -72,6 +72,9 @@ Before every commit: `./mvnw -B clean verify` for a backend change, all parts of
 | 2026-12-26 | refactor(dictionary): let the enum alone define the languages | The `CHECK` on the language is gone from the three `dictionary` tables, in the migrations themselves, which are not on `master` yet |
 | 2026-12-26 | refactor(app): keep every language's settings in one place | A language is one entry in `languages.ts` and its text file. The types dialog draws a field for each language, with one placeholder text |
 | 2026-12-26 | refactor(shared): read a refused dish in one place | Found in review: menu and order held the same handler, exception and test |
+| 2026-12-26 | refactor(security): check access to a restaurant's data in the services | Asked for in review: the controllers checked it, so another caller of a service could skip it |
+| 2026-12-26 | refactor(language): give the languages a module of their own | For services that need the language but have no `dictionary` table |
+| 2026-12-26 | feat(mail): write the confirmations in the guest's language | Decided: Thymeleaf stays, with one template per mail and the texts in `messages*.properties`. An online order keeps its language (V3), since a payment is confirmed without the guest's request. Amounts in the Polish mail now have a comma |
 
 ## Checked at the end
 

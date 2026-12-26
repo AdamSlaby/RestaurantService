@@ -4,34 +4,34 @@
         <img src="cid:restaurantIcon" alt="restaurant-icon"/>
     </div>
     <div style="text-align: center; background-color: white; color: #333333; padding: 5rem 1rem;width: 30%;margin: auto;min-width: 400px">
-        <h2>Hej <span th:text="|${order.name} ${order.surname}|"></span></h2>
+        <h2>[[#{greeting}]] <span th:text="|${order.name} ${order.surname}|"></span></h2>
         <div style="margin-bottom: 1em; align-content: center; padding: 0.5rem 2rem; text-align: left;font-size: 18px;">
             <p style="text-align: justify;">
-                Dziękujemy za dokonanie zamówienia w naszej restauracji Restaurant.
-                Poniżej znajdują się informacje na temat zamówienia.
+                [[#{order.thanks}]]
+                [[#{order.intro}]]
             </p>
         </div>
         <div style="height: auto; width: auto;font-size: 1rem;text-align: left;padding-left: 2rem;margin-bottom: 1.5rem;">
-            <h3>Informacje o zamówieniu:</h3>
-            <p>Identyfikator zamówienia: <span th:text="${order.id}"></span></p>
-            <p>Adres restauracji: <span th:text="${order.restaurantInfo}"></span></p>
-            <p>Imię i nazwisko rezerwującego: <span th:text="|${order.name} ${order.surname}|"></span></p>
-            <p>Numer telefonu: <span th:text="${order.phoneNr}"></span></p>
-            <p>Adres dostawy: <span th:text="${order.address}"></span></p>
-            <p>Piętro: <span th:text="${order.floor} ?: 'Brak'"></span></p>
-            <p>Sposób płatności: <span th:text="${paymentMethod}"></span></p>
+            <h3>[[#{order.details}]]:</h3>
+            <p>[[#{order.id}]]: <span th:text="${order.id}"></span></p>
+            <p>[[#{order.restaurant}]]: <span th:text="${order.restaurantInfo}"></span></p>
+            <p>[[#{order.name}]]: <span th:text="|${order.name} ${order.surname}|"></span></p>
+            <p>[[#{order.phone}]]: <span th:text="${order.phoneNr}"></span></p>
+            <p>[[#{order.address}]]: <span th:text="${order.address}"></span></p>
+            <p>[[#{order.floor}]]: <span th:text="${order.floor} ?: #{order.noFloor}"></span></p>
+            <p>[[#{order.paymentMethod}]]: <span th:text="${paymentMethod}"></span></p>
         </div>
         <hr>
         <div style="height: auto; width: auto;font-size: 1rem;text-align: left;padding: 0 2rem;">
-            <h3 style="justify-content: center;">Zamówienie:</h3>
+            <h3 style="justify-content: center;">[[#{order.dishes}]]:</h3>
             <div th:each="dish, row : ${order.orders}" style="margin: 1em 0">
-                <div style="float: left;" th:text="|${row.count}. ${dish.name} Ilość: ${dish.amount}|"></div>
-                <div style="float: right;" th:text="|${dish.price} zł|"></div>
+                <div style="float: left;" th:text="|${row.count}. ${dish.name} #{order.amount}: ${dish.amount}|"></div>
+                <div style="float: right;" th:text="|${#numbers.formatDecimal(dish.price, 1, 'DEFAULT', 2, 'DEFAULT')} zł|"></div>
                 <div style="clear: both;"></div>
             </div>
             <div style="margin: 1em 0">
-                <div style="float: left;">Razem</div>
-                <div style="float: right;" th:text="|${order.price} zł|"></div>
+                <div style="float: left;">[[#{order.total}]]</div>
+                <div style="float: right;" th:text="|${#numbers.formatDecimal(order.price, 1, 'DEFAULT', 2, 'DEFAULT')} zł|"></div>
                 <div style="clear: both;"></div>
             </div>
         </div>

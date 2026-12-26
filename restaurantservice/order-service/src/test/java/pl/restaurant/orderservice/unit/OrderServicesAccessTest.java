@@ -8,6 +8,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.context.ApplicationContext;
 import org.springframework.security.access.AccessDeniedException;
+import pl.restaurant.language.Language;
 import pl.restaurant.orderservice.api.request.GenerateChartOptions;
 import pl.restaurant.orderservice.api.request.OrderFilters;
 import pl.restaurant.orderservice.api.request.RestaurantOrder;
@@ -55,7 +56,7 @@ class OrderServicesAccessTest {
     private static final OnlineOrderServiceImpl ONLINE_ORDERS = new OnlineOrderServiceImpl(ONLINE, mock(AddressRepo.class),
             mock(OnlineOrderMealRepo.class), MENU, mock(RestaurantServiceClient.class), mock(RabbitTemplate.class),
             mock(ApplicationContext.class), mock(KeycloakClient.class), mock(MessagingPolicy.class),
-            mock(PaymentTermsPolicy.class), TIME, ACCESS);
+            mock(PaymentTermsPolicy.class), TIME, ACCESS, () -> Language.PL);
     private static final RestaurantOrderServiceImpl RESTAURANT_ORDERS = new RestaurantOrderServiceImpl(RESTAURANT,
             mock(RestaurantOrderMealRepo.class), MENU, mock(RestaurantServiceClient.class),
             mock(ApplicationContext.class), mock(KeycloakClient.class), TIME, ACCESS);

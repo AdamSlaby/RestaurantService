@@ -1,6 +1,7 @@
 package pl.restaurant.restaurantservice.api.mapper;
 
 import lombok.experimental.UtilityClass;
+import pl.restaurant.language.Language;
 import pl.restaurant.restaurantservice.api.request.Reservation;
 import pl.restaurant.restaurantservice.api.response.ReservationEmailInfo;
 import pl.restaurant.restaurantservice.api.response.ReservationInfo;
@@ -62,10 +63,11 @@ public class ReservationMapper {
                 .build();
     }
 
-    public static ReservationEmailInfo mapDataToEmailInfo(ReservationEntity reservationEntity, Reservation reservation
-            , RestaurantShortInfo restaurant) {
+    public static ReservationEmailInfo mapDataToEmailInfo(ReservationEntity reservationEntity, Reservation reservation,
+                                                          RestaurantShortInfo restaurant, Language language) {
         return ReservationEmailInfo.builder()
                 .id(reservationEntity.getReservationId())
+                .language(language)
                 .restaurantInfo(restaurant.getCity() + " ul." + restaurant.getStreet())
                 .tableIds(reservation.getTableIds())
                 .name(reservation.getName())

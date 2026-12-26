@@ -7,6 +7,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.security.access.AccessDeniedException;
+import pl.restaurant.language.Language;
 import pl.restaurant.restaurantservice.business.service.MessagingPolicy;
 import pl.restaurant.restaurantservice.business.service.ReservationPolicy;
 import pl.restaurant.restaurantservice.business.service.ReservationServiceImpl;
@@ -40,7 +41,7 @@ class ReservationServiceAccessTest {
     private static final ReservationServiceImpl SERVICE = new ReservationServiceImpl(RESERVATIONS, TABLES,
             mock(RestaurantTableEntityRepo.class), mock(RabbitTemplate.class), mock(RestaurantRepo.class),
             mock(BusinessTime.class), mock(MessagingPolicy.class), mock(ReservationPolicy.class),
-            mock(ReservationSlots.class), ACCESS);
+            mock(ReservationSlots.class), ACCESS, () -> Language.PL);
 
     @BeforeEach
     void theCallerMaySeeOnlyTheirOwnRestaurant() {

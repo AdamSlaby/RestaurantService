@@ -1,6 +1,7 @@
 package pl.restaurant.orderservice.api.mapper;
 
 import lombok.experimental.UtilityClass;
+import pl.restaurant.language.Language;
 import pl.restaurant.orderservice.api.request.OnlineOrder;
 import pl.restaurant.orderservice.api.request.Order;
 import pl.restaurant.orderservice.api.response.*;
@@ -50,7 +51,7 @@ public class OnlineOrderMapper {
     }
 
     public static OnlineOrderEntity mapObjectToData(OnlineOrder order, BigDecimal price, AddressEntity address,
-                                                    Instant now, Duration paymentDeadline) {
+                                                    Instant now, Duration paymentDeadline, Language language) {
         Instant timeToPaid = order.getPaymentMethod() == PaymentMethod.PAYPAL ||
                 order.getPaymentMethod() == PaymentMethod.PAYU ? now.plus(paymentDeadline) : null;
         boolean isPaid = order.getPaymentMethod() != PaymentMethod.PAYPAL &&
@@ -69,6 +70,7 @@ public class OnlineOrderMapper {
                 .paymentMethod(order.getPaymentMethod())
                 .price(price)
                 .address(address)
+                .language(language)
                 .build();
     }
 
@@ -94,6 +96,7 @@ public class OnlineOrderMapper {
     public static OrderEmailInfo mapDataToEmailInfo(OnlineOrderEntity order, RestaurantShortInfo restaurant) {
         return OrderEmailInfo.builder()
                 .id(order.getOrderId())
+                .language(order.getLanguage())
                 .restaurantInfo(restaurant)
                 .name(order.getName())
                 .surname(order.getSurname())
@@ -113,6 +116,7 @@ public class OnlineOrderMapper {
                                                     RestaurantShortInfo restaurant) {
         return OrderEmailInfo.builder()
                 .id(order.getOrderId())
+                .language(order.getLanguage())
                 .restaurantInfo(restaurant)
                 .name(order.getName())
                 .surname(order.getSurname())

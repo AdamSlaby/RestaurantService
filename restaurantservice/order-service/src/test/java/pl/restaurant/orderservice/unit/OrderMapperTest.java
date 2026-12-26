@@ -5,6 +5,7 @@ import org.instancio.settings.Keys;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import org.junit.jupiter.api.Test;
+import pl.restaurant.language.Language;
 import pl.restaurant.orderservice.api.mapper.OnlineOrderMapper;
 import pl.restaurant.orderservice.api.mapper.OrderMapper;
 import pl.restaurant.orderservice.api.mapper.RestaurantOrderMapper;
@@ -94,7 +95,7 @@ public class OrderMapperTest {
         OnlineOrder order = new OnlineOrder();
         order.setPaymentMethod(PaymentMethod.PAYU);
         //when
-        OnlineOrderEntity entity = OnlineOrderMapper.mapObjectToData(order, BigDecimal.TEN, null, now, Duration.ofMinutes(15));
+        OnlineOrderEntity entity = OnlineOrderMapper.mapObjectToData(order, BigDecimal.TEN, null, now, Duration.ofMinutes(15), Language.PL);
         //then
         assertThat(entity.getOrderDate()).isEqualTo(now);
         assertThat(entity.getTimeToPaid()).isEqualTo(Instant.parse("2026-10-25T01:00:00Z"));
@@ -108,7 +109,7 @@ public class OrderMapperTest {
         OnlineOrder order = new OnlineOrder();
         order.setPaymentMethod(PaymentMethod.CASH);
         //when
-        OnlineOrderEntity entity = OnlineOrderMapper.mapObjectToData(order, BigDecimal.TEN, null, now, Duration.ofMinutes(15));
+        OnlineOrderEntity entity = OnlineOrderMapper.mapObjectToData(order, BigDecimal.TEN, null, now, Duration.ofMinutes(15), Language.PL);
         //then
         assertThat(entity.getOrderDate()).isEqualTo(now);
         assertThat(entity.getTimeToPaid()).isNull();

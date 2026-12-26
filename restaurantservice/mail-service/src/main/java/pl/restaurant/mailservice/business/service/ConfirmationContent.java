@@ -4,7 +4,7 @@ import pl.restaurant.mailservice.api.request.OrderEmailInfo;
 import pl.restaurant.mailservice.api.request.ReservationEmailInfo;
 
 public interface ConfirmationContent {
-    String ofReservation(ReservationEmailInfo reservation);
+    Confirmation ofReservation(ReservationEmailInfo reservation);
 
-    String ofOrder(OrderEmailInfo order);
+    Confirmation ofOrder(OrderEmailInfo order);
 }
