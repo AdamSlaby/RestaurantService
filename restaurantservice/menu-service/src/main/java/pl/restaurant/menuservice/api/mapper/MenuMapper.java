@@ -8,16 +8,15 @@ import pl.restaurant.menuservice.data.entity.MenuEntity;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @UtilityClass
 public class MenuMapper {
     public MenuView mapDataToView(MenuEntity menu) {
-        HashMap<Integer, List<MealShortView>> mealMap = new HashMap<>();
-        menu.getMeals()
-                .forEach(el -> {
-                    mealMap.computeIfAbsent(el.getType().getTypeId(), k -> new ArrayList<>());
-                    mealMap.get(el.getType().getTypeId()).add(new MealShortView(el.getMealId(), el.getName()));
-                });
+        Map<Integer, List<MealShortView>> mealMap = new HashMap<>();
+        menu.getMeals().forEach(meal -> mealMap
+                .computeIfAbsent(meal.getType().getTypeId(), typeId -> new ArrayList<>())
+                .add(new MealShortView(meal.getMealId(), meal.getName())));
         return MenuView.builder()
                 .id(menu.getMenuId())
                 .season(menu.getSeason())

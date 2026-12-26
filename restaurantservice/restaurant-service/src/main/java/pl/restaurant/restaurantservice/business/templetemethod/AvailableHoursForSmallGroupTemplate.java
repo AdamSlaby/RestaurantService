@@ -12,7 +12,7 @@ public class AvailableHoursForSmallGroupTemplate extends AvailableHoursTemplate 
     @Override
     void addAvailableHours(Set<FoodTableEntity> availableTables, List<AvailableHour> hours, LocalDateTime start,
                            int peopleNr) {
-        ArrayList<FoodTableEntity> tables = new ArrayList<>(availableTables);
+        List<FoodTableEntity> tables = new ArrayList<>(availableTables);
         if (tables.get(tables.size() - 1).getSeatsNr() >= peopleNr) {
             for (FoodTableEntity table : availableTables) {
                 if (table.getSeatsNr() - peopleNr >= 0) {
