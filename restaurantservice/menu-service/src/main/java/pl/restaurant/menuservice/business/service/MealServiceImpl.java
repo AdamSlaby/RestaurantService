@@ -10,7 +10,6 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.multipart.MultipartFile;
 import pl.restaurant.language.RequestLanguage;
 import pl.restaurant.menuservice.api.mapper.MealIngredientMapper;
 import pl.restaurant.menuservice.api.mapper.MealMapper;
@@ -32,16 +31,9 @@ import pl.restaurant.menuservice.data.repository.MealRepo;
 import pl.restaurant.menuservice.data.repository.TypeRepo;
 import tools.jackson.core.JacksonException;
 import org.springframework.transaction.annotation.Transactional;
-import pl.restaurant.filestorage.FileStorageException;
 import pl.restaurant.filestorage.FileStoragePolicy;
 import pl.restaurant.filestorage.ImageStore;
-import pl.restaurant.filestorage.RejectedFileException;
-import pl.restaurant.menuservice.business.exception.image.CannotSaveImageException;
-import pl.restaurant.menuservice.business.exception.image.IncorrectImageException;
-import pl.restaurant.menuservice.business.exception.image.IncorrectImageExtensionException;
-import pl.restaurant.menuservice.business.exception.image.InvalidImageSizeException;
 
-import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -66,6 +58,7 @@ public class MealServiceImpl implements MealService {
     private MenuService menuService;
     private OrderServiceClient orderClient;
     private ImageStore imageStore;
+    private UploadedImages uploadedImages;
     private FileStoragePolicy fileStoragePolicy;
 
     public MealServiceImpl(MealRepo mealRepo, MealIngredientRepo mealIngredientRepo,
@@ -73,7 +66,8 @@ public class MealServiceImpl implements MealService {
                            SupplyServiceClient supplyClient,
                            TypeRepo typeRepo, RequestLanguage requestLanguage,
                            MenuService menuService, OrderServiceClient orderClient,
-                           ImageStore imageStore, FileStoragePolicy fileStoragePolicy) {
+                           ImageStore imageStore, UploadedImages uploadedImages,
+                           FileStoragePolicy fileStoragePolicy) {
         this.mealRepo = mealRepo;
         this.mealIngredientRepo = mealIngredientRepo;
         this.ingredientService = ingredientService;
@@ -84,6 +78,7 @@ public class MealServiceImpl implements MealService {
         this.menuService = menuService;
         this.orderClient = orderClient;
         this.imageStore = imageStore;
+        this.uploadedImages = uploadedImages;
         this.fileStoragePolicy = fileStoragePolicy;
     }
 
@@ -124,8 +119,7 @@ public class MealServiceImpl implements MealService {
         List<Ingredient> ingredients = deserializeStringToList(meal.getIngredients());
         if (mealRepo.existsByName(meal.getName()))
             throw new MealAlreadyExistsException();
-        requireImage(meal.getImage());
-        String imageKey = storeImage(meal.getImage());
+        String imageKey = uploadedImages.store(meal.getImage());
         TypeEntity type = typeRepo.findById(meal.getTypeId())
                 .orElseThrow(TypeNotFoundException::new);
         MealEntity mealEntity = mealRepo.save(MealMapper.mapObjectToData(meal, type, imageKey));
@@ -260,29 +254,9 @@ public class MealServiceImpl implements MealService {
     }
 
     private void updateMealImage(Meal meal, MealEntity mealEntity) {
-        String imageKey = storeImage(meal.getImage());
+        String imageKey = uploadedImages.store(meal.getImage());
         imageStore.deleteAfterCommit(mealEntity.getImageKey());
         mealEntity.setImageKey(imageKey);
-    }
-
-    private void requireImage(MultipartFile image) {
-        if (image == null) {
-            throw new IncorrectImageException();
-        }
-    }
-
-    private String storeImage(MultipartFile image) {
-        try {
-            return imageStore.storeForTransaction(image.getInputStream());
-        } catch (RejectedFileException ex) {
-            throw switch (ex.reason()) {
-                case EMPTY -> new IncorrectImageException();
-                case TOO_LARGE -> new InvalidImageSizeException();
-                case TYPE_NOT_ALLOWED -> new IncorrectImageExtensionException();
-            };
-        } catch (IOException | FileStorageException ex) {
-            throw new CannotSaveImageException();
-        }
     }
 
     private List<Ingredient> deserializeStringToList(String json) {
