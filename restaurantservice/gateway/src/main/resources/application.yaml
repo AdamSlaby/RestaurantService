@@ -117,6 +117,10 @@ app:
     client-id: gateway
     client-secret: ${GATEWAY_KEYCLOAK_CLIENT_SECRET}
     frontend-url: ${FRONTEND_ORIGIN:http://localhost:4200}
+    callback-path: /api/login/oauth2/code/{registration}
+    worker-page-path: /admin
+    login-page-path: /login
+    failed-login-page-path: /login?failed
   rate-limit:
     trusted-proxies: 0
     max-clients: 100000
