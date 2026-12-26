@@ -5,8 +5,7 @@ CREATE TABLE dictionary (
     language      varchar(2)  NOT NULL,
     text          varchar(60) NOT NULL,
     CONSTRAINT dictionary_pk PRIMARY KEY (dictionary_id),
-    CONSTRAINT dictionary_dictionary_code_language_uk UNIQUE (dictionary, code, language),
-    CONSTRAINT dictionary_language_ck CHECK (language IN ('PL', 'EN'))
+    CONSTRAINT dictionary_dictionary_code_language_uk UNIQUE (dictionary, code, language)
 );
 
 INSERT INTO dictionary (dictionary, code, language, text) VALUES

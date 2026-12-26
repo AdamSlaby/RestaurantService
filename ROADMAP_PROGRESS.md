@@ -69,6 +69,7 @@ Before every commit: `./mvnw -B clean verify` for a backend change, all parts of
 | 2026-12-25 | fix(employee): save an employee's new restaurant | the component test fails without it; three small findings added to ROADMAP.md section 3 |
 | 2026-12-26 | refactor: declare collections by their interface | Found in review. The only two in all modules, tests included |
 | 2026-12-26 | refactor(menu): keep a meal type's names in a row per language | Found in review: a column per language. V5, not on `master` yet, now puts the names in `type_name` directly; the API sends and takes `names` by language. Needs the frontend commit below |
+| 2026-12-26 | refactor(dictionary): let the enum alone define the languages | The `CHECK` on the language is gone from the three `dictionary` tables, in the migrations themselves, which are not on `master` yet |
 
 ## Checked at the end
 
