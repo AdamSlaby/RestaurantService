@@ -5,7 +5,7 @@ import pl.restaurant.orderservice.business.exception.IncorrectDataAdvice;
 import pl.restaurant.orderservice.business.exception.InvalidOrderException;
 import pl.restaurant.orderservice.business.exception.PaypalErrorException;
 import pl.restaurant.orderservice.business.exception.PayuErrorException;
-import pl.restaurant.orderservice.business.exception.SupplyErrorException;
+import pl.restaurant.serviceclients.SupplyErrorException;
 
 import java.util.Map;
 

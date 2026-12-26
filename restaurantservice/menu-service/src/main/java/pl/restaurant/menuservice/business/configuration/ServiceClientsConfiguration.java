@@ -5,9 +5,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.web.client.support.RestClientHttpServiceGroupConfigurer;
 import org.springframework.web.service.registry.ImportHttpServices;
-import pl.restaurant.menuservice.business.exception.DishRefusalHandler;
 import pl.restaurant.menuservice.business.service.client.OrderServiceClient;
 import pl.restaurant.menuservice.business.service.client.SupplyServiceClient;
+import pl.restaurant.serviceclients.DishRefusalHandler;
 
 @Configuration
 @ImportHttpServices(group = "ORDER-SERVICE", types = OrderServiceClient.class)

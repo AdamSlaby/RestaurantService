@@ -13,8 +13,8 @@ import org.springframework.boot.restclient.autoconfigure.service.HttpServiceClie
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.web.client.HttpServerErrorException;
 import pl.restaurant.orderservice.business.configuration.ServiceClientsConfiguration;
-import pl.restaurant.orderservice.business.exception.SupplyErrorException;
 import pl.restaurant.orderservice.business.service.client.MenuServiceClient;
+import pl.restaurant.serviceclients.SupplyErrorException;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;

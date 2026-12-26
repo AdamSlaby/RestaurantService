@@ -1,12 +1,10 @@
-package pl.restaurant.orderservice.unit;
+package pl.restaurant.serviceclients;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.http.client.MockClientHttpRequest;
 import org.springframework.mock.http.client.MockClientHttpResponse;
 import org.springframework.web.client.HttpClientErrorException;
-import pl.restaurant.orderservice.business.exception.DishRefusalHandler;
-import pl.restaurant.orderservice.business.exception.SupplyErrorException;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -19,7 +17,7 @@ class DishRefusalHandlerTest {
     private final DishRefusalHandler handler = new DishRefusalHandler();
 
     @Test
-    void menuRefusalBecomesSupplyErrorWithItsMessage() {
+    void aRefusalBecomesSupplyErrorWithItsMessage() {
         assertThatThrownBy(() -> handle("{\"message\":\"Pierogi ruskie skończył się. Proszę wybrać inny posiłek\"}"))
                 .isInstanceOf(SupplyErrorException.class)
                 .hasMessage("Pierogi ruskie skończył się. Proszę wybrać inny posiłek");

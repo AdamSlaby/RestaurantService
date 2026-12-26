@@ -24,6 +24,10 @@
             <artifactId>time</artifactId>
         </dependency>
         <dependency>
+            <groupId>pl.restaurant</groupId>
+            <artifactId>service-clients</artifactId>
+        </dependency>
+        <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-rabbitmq</artifactId>
         </dependency>

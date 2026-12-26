@@ -14,6 +14,7 @@
     <modules>
         <module>file-storage</module>
         <module>time</module>
+        <module>service-clients</module>
         <module>test-database</module>
         <module>dictionary</module>
         <module>logging</module>

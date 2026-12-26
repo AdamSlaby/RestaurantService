@@ -5,11 +5,11 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.web.client.support.RestClientHttpServiceGroupConfigurer;
 import org.springframework.web.service.registry.ImportHttpServices;
-import pl.restaurant.orderservice.business.exception.DishRefusalHandler;
 import pl.restaurant.orderservice.business.service.client.EmployeeServiceClient;
 import pl.restaurant.orderservice.business.service.client.MenuServiceClient;
 import pl.restaurant.orderservice.business.service.client.RestaurantServiceClient;
 import pl.restaurant.security.OwnRestaurant;
+import pl.restaurant.serviceclients.DishRefusalHandler;
 
 @Configuration
 @ImportHttpServices(group = "EMPLOYEE-SERVICE", types = EmployeeServiceClient.class)

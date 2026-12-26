@@ -27,6 +27,7 @@ The libraries under `shared/` are plain jars that a service adds as a dependency
 - `dictionary`: reference data (workstations, units) with its Polish and English texts from the service's `dictionary` table, in the language of `Accept-Language`, Polish when it names neither.
 - `file-storage`: images on disk, named by a UUID, their type detected from the content, written and deleted together with the database transaction.
 - `time`: the UTC clock and the business zone (`app.time.zone`) for "now" and "today".
+- `service-clients`: reads another service's refusal of a dish, so that it is passed on with its place in the order; the service registers the handler for its clients itself.
 - `logging`: one masked log line per request, outgoing call and RabbitMQ message, structured as ECS JSON, with trace ids.
 - `security`: the Keycloak resource server setup, the realm's roles and the `401` and `403` answers; a service contributes only its own `AuthorizationRules`.
 - `security-test` and `test-database`, for tests only: security switched off in the `test` profile, the shared authorization test methods, and PostgreSQL in Testcontainers.

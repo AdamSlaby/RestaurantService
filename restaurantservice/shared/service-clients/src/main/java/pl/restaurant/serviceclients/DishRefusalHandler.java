@@ -1,4 +1,4 @@
-package pl.restaurant.orderservice.business.exception;
+package pl.restaurant.serviceclients;
 
 import org.springframework.http.HttpRequest;
 import org.springframework.http.client.ClientHttpResponse;

@@ -29,6 +29,10 @@
         </dependency>
         <dependency>
             <groupId>pl.restaurant</groupId>
+            <artifactId>service-clients</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>pl.restaurant</groupId>
             <artifactId>file-storage</artifactId>
         </dependency>
         <dependency>

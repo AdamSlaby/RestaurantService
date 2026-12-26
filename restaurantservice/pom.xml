@@ -88,6 +88,11 @@
             </dependency>
             <dependency>
                 <groupId>pl.restaurant</groupId>
+                <artifactId>service-clients</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>pl.restaurant</groupId>
                 <artifactId>test-database</artifactId>
                 <version>${project.version}</version>
             </dependency>
