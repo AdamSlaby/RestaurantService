@@ -8,6 +8,8 @@ import pl.restaurant.filestorage.FileStoragePolicy;
 
 @Configuration
 public class WebConfiguration implements WebMvcConfigurer {
+    private static final String BUNDLED_TYPE_IMAGES = "classpath:/type-images/";
+
     private final FileStoragePolicy fileStoragePolicy;
 
     public WebConfiguration(FileStoragePolicy fileStoragePolicy) {
@@ -17,7 +19,8 @@ public class WebConfiguration implements WebMvcConfigurer {
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         registry.addResourceHandler("/image/**")
-                .addResourceLocations("file:" + fileStoragePolicy.basePath().toAbsolutePath().normalize() + "/")
+                .addResourceLocations("file:" + fileStoragePolicy.basePath().toAbsolutePath().normalize() + "/",
+                        BUNDLED_TYPE_IMAGES)
                 .setCacheControl(CacheControl.maxAge(fileStoragePolicy.cacheMaxAge()).cachePublic().immutable());
     }
 }

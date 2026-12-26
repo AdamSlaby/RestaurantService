@@ -12,7 +12,10 @@ import java.util.Optional;
 
 public interface TypeRepo extends JpaRepository<TypeEntity, Integer> {
     @EntityGraph(attributePaths = "names")
-    List<TypeEntity> findAllByOrderByTypeId();
+    List<TypeEntity> findAllByOrderByDisplayOrderAscTypeIdAsc();
+
+    @Query("select coalesce(max(t.displayOrder), 0) from TypeEntity t")
+    int findLastDisplayOrder();
 
     @Query("""
             select t from TypeEntity t join t.names name

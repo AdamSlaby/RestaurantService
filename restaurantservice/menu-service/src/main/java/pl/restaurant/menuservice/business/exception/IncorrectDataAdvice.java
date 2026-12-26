@@ -21,6 +21,7 @@ import pl.restaurant.menuservice.business.exception.meal.MealOnMenuException;
 import pl.restaurant.menuservice.business.exception.menu.MenuNotFoundException;
 import pl.restaurant.menuservice.business.exception.type.TypeAlreadyExistsException;
 import pl.restaurant.menuservice.business.exception.type.TypeNotFoundException;
+import pl.restaurant.menuservice.business.exception.type.TypeOrderOutdatedException;
 import pl.restaurant.serviceclients.SupplyErrorException;
 
 import jakarta.validation.ConstraintViolationException;
@@ -132,6 +133,13 @@ public class IncorrectDataAdvice {
         Map<String, String> errors = new HashMap<>();
         errors.put(ex.getFieldName(), ex.getMessage());
         return errors;
+    }
+
+    @ResponseBody
+    @ExceptionHandler(TypeOrderOutdatedException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, String> typeOrderOutdatedHandler(TypeOrderOutdatedException ex) {
+        return Map.of("type", ex.getMessage());
     }
 
     @ResponseBody

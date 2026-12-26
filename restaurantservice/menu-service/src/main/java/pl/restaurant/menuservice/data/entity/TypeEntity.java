@@ -41,6 +41,12 @@ public class TypeEntity implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer typeId;
 
+    @Column(length = 64, nullable = false)
+    private String imageKey;
+
+    @Column(nullable = false)
+    private int displayOrder;
+
     @ElementCollection
     @CollectionTable(name = "type_name", joinColumns = @JoinColumn(name = "type_id"))
     @MapKeyColumn(name = "language", length = 2)
@@ -51,8 +57,10 @@ public class TypeEntity implements Serializable {
     @OneToMany(mappedBy = "type", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private Set<MealEntity> meals;
 
-    public TypeEntity(Map<Language, String> names) {
+    public TypeEntity(Map<Language, String> names, String imageKey, int displayOrder) {
         this.names.putAll(names);
+        this.imageKey = imageKey;
+        this.displayOrder = displayOrder;
     }
 
     public String getName(Language language) {

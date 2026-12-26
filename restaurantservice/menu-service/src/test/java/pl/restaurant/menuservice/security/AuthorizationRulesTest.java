@@ -80,6 +80,8 @@ class AuthorizationRulesTest extends PostgresTest implements AuthorizationRulesC
                 secured(HttpMethod.POST, "/meal/meals/1", "computer"),
                 secured(HttpMethod.POST, "/type/", "admin"),
                 secured(HttpMethod.PUT, "/type/1", "admin"),
+                secured(HttpMethod.PUT, "/type/1/image", "admin"),
+                secured(HttpMethod.PUT, "/type/order", "admin"),
                 secured(HttpMethod.GET, "/unit/", "admin"),
                 secured(HttpMethod.GET, "/all", "admin"),
                 secured(HttpMethod.DELETE, "/1", "admin"),

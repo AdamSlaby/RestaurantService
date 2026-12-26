@@ -16,4 +16,7 @@ public class Type {
     private Integer id;
     private String name;
     private Map<Language, String> names;
+    private String imageUrl;
+    /** Whether a dish of this type is on the current season's menu. */
+    private boolean onMenu;
 }

@@ -19,6 +19,7 @@ import pl.restaurant.menuservice.data.repository.MenuRepo;
 import pl.restaurant.time.BusinessTime;
 
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -101,5 +102,10 @@ public class MenuServiceImpl implements MenuService {
 
     public Season getCurrentSeason() {
         return SEASONS[businessTime.today().getMonthValue() - 1];
+    }
+
+    @Override
+    public Set<Integer> getTypeIdsOnMenu() {
+        return menuRepo.findTypeIdsBySeason(getCurrentSeason());
     }
 }

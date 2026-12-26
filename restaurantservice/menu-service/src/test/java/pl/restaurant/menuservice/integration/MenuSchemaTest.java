@@ -56,7 +56,7 @@ class MenuSchemaTest extends PostgresTest {
                 "menu_meal", "type", "type_name", "unit");
         assertThat(jdbcTemplate.queryForList(
                 "select version from menu.flyway_schema_history where success and version is not null order by installed_rank",
-                String.class)).containsExactly("1", "2", "3", "4", "5");
+                String.class)).containsExactly("1", "2", "3", "4", "5", "6");
     }
 
     @Test
@@ -86,7 +86,8 @@ class MenuSchemaTest extends PostgresTest {
                 """, String.class)).containsExactly("1 Zupy / Soups", "2 Dania główne / Main courses", "3 Ryby / Fish",
                 "4 Sałatki / Salads", "5 Desery / Desserts", "6 Napoje / Beverages");
         UnitEntity unit = unitRepo.save(UnitEntity.builder().code("PIECE").build());
-        TypeEntity type = typeRepo.save(new TypeEntity(Map.of(Language.PL, "Przystawki", Language.EN, "Starters")));
+        TypeEntity type = typeRepo.save(new TypeEntity(Map.of(Language.PL, "Przystawki", Language.EN, "Starters"),
+                "type-default.jpg", 7));
 
         assertThat(unit.getUnitId()).isEqualTo(6);
         assertThat(type.getTypeId()).isEqualTo(7);
@@ -107,6 +108,25 @@ class MenuSchemaTest extends PostgresTest {
             assertThat(jdbcTemplate.queryForList("""
                     select language || ' ' || name from menu_upgrade.type_name where type_id = 7 order by language
                     """, String.class)).containsExactly("EN Pizze", "PL Pizze");
+        } finally {
+            upgrade.load().clean();
+        }
+    }
+
+    @Test
+    void theFirstTypesGetTheirOwnImagesAndATypeAddedLaterTheDefaultOneInTheOrderTheyWereAdded() {
+        FluentConfiguration upgrade = Flyway.configure().dataSource(dataSource).schemas("menu_upgrade")
+                .locations("classpath:db/migration").cleanDisabled(false);
+        try {
+            upgrade.target("5").load().migrate();
+            jdbcTemplate.update("insert into menu_upgrade.type default values");
+
+            upgrade.target("6").load().migrate();
+
+            assertThat(jdbcTemplate.queryForList("""
+                    select type_id || ' ' || image_key from menu_upgrade.type order by display_order
+                    """, String.class)).containsExactly("1 type-soups.jpg", "2 type-main-courses.jpg", "3 type-fish.jpg",
+                    "4 type-salads.jpg", "5 type-desserts.jpg", "6 type-beverages.jpg", "7 type-default.jpg");
         } finally {
             upgrade.load().clean();
         }
