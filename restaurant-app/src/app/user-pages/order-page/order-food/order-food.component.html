@@ -23,7 +23,7 @@
 		@if (!showSearchInput()) {
 			@for (type of store.tabs(); track type.typeId) {
 				<li [ngbNavItem]="type.typeId">
-					<a href="" ngbNavLink>{{ type.name ?? (type.fallback | translate) }}</a>
+					<a href="" ngbNavLink>{{ type.name }}</a>
 					<ng-template ngbNavContent>
 						<app-order-list [dishes]="shown" />
 					</ng-template>

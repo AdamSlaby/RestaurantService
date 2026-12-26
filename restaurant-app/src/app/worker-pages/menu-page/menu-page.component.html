@@ -212,17 +212,57 @@
 	<div class="modal-body">
 		@for (type of types; track type.id; let i = $index) {
 			@let names = typeDrafts.get(type.id) ?? type.names;
-			<app-type-names
-				[names]="names"
-				(namesChange)="draftType(type, $event)"
-				placeholder="menuEditor.page.types.name"
-				[action]="'menuEditor.page.types.renameLabel' | translate: { name: names.PL ?? type.name }"
-				[icon]="faPenToSquare"
-				[errors]="errors"
-				[errorSuffix]="i.toString()"
-				[renamed]="correctType === i"
-				(submitted)="editType(type, i)"
-			/>
+			<div class="d-flex align-items-start gap-2">
+				<div class="btn-group">
+					<button
+						type="button"
+						class="btn btn-outline-grey"
+						[disabled]="$first"
+						[attr.aria-label]="'menuEditor.page.types.moveUp' | translate: { name: type.name }"
+						(click)="store.moveType(i, -1)"
+					>
+						<fa-icon [icon]="faArrowUp" />
+					</button>
+					<button
+						type="button"
+						class="btn btn-outline-grey"
+						[disabled]="$last"
+						[attr.aria-label]="'menuEditor.page.types.moveDown' | translate: { name: type.name }"
+						(click)="store.moveType(i, 1)"
+					>
+						<fa-icon [icon]="faArrowDown" />
+					</button>
+				</div>
+				<div>
+					<input
+						type="file"
+						class="btn-check"
+						accept=".jpeg,.jpg,.png,.webp"
+						[id]="'typeImage' + type.id"
+						[attr.aria-label]="'menuEditor.page.types.imageLabel' | translate: { name: type.name }"
+						(change)="changeTypeImage(type, $event, i)"
+					/>
+					<label
+						class="btn btn-outline-grey p-1"
+						[for]="'typeImage' + type.id"
+						[ngbTooltip]="'menuEditor.page.types.image' | translate"
+					>
+						<img [src]="type.imageUrl" alt="" class="object-fit-cover rounded-1" width="48" height="28" />
+					</label>
+				</div>
+				<app-type-names
+					class="flex-grow-1"
+					[names]="names"
+					(namesChange)="draftType(type, $event)"
+					placeholder="menuEditor.page.types.name"
+					[action]="'menuEditor.page.types.renameLabel' | translate: { name: names.PL ?? type.name }"
+					[icon]="faPenToSquare"
+					[errors]="errors"
+					[errorSuffix]="i.toString()"
+					[renamed]="correctType === i"
+					(submitted)="editType(type, i)"
+				/>
+			</div>
 		}
 		<app-type-names
 			[(names)]="newType"

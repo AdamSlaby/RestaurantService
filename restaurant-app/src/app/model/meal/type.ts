@@ -8,4 +8,7 @@ export interface Type {
 	/** The name in the user's language. */
 	name: string;
 	names: TypeNames;
+	imageUrl: string;
+	/** Whether a dish of this type is on the current season's menu. */
+	onMenu: boolean;
 }

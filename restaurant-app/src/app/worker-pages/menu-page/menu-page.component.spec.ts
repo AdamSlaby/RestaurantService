@@ -36,6 +36,15 @@ const MENUS = [
 	aMenuView({ id: 4, season: 'AUTUMN' }),
 ];
 
+const MAIN_COURSES = aType({ id: 2, names: { PL: 'Dania główne', EN: 'Main courses' } });
+
+/** The Polish names in the types dialog, from its first row to its last. */
+function typeNames(): string[] {
+	return dialog()
+		.getAllByPlaceholderText('Wpisz nazwę typu (polski)')
+		.map((field: HTMLElement) => asInstance(field, HTMLInputElement).value);
+}
+
 async function openMenuPage(totalElements = 2): Promise<FakeBackend> {
 	const { backend } = await renderApp('/admin/menu', {
 		session: aSession({ role: 'admin', restaurantId: 'null' }),
@@ -47,9 +56,7 @@ async function openMenuPage(totalElements = 2): Promise<FakeBackend> {
 			]);
 			replies.on('POST', MEAL_LIST).reply(200, { totalElements, meals: [ZUREK, PIEROGI] });
 			replies.on('GET', '/menu/all').reply(200, MENUS);
-			replies
-				.on('GET', '/menu/type/')
-				.reply(200, [aType(), aType({ id: 2, names: { PL: 'Dania główne', EN: 'Main courses' } })]);
+			replies.on('GET', '/menu/type/').reply(200, [aType(), MAIN_COURSES]);
 			replies.on('GET', '/menu/unit/').reply(200, [
 				{ id: 1, name: 'g' },
 				{ id: 2, name: 'ml' },
@@ -862,11 +869,7 @@ describe('Menu management page', () => {
 
 		await openTypesDialog(user);
 
-		expect(
-			dialog()
-				.getAllByPlaceholderText('Wpisz nazwę typu (polski)')
-				.map((field: HTMLElement) => asInstance(field, HTMLInputElement).value),
-		).toEqual(['Zupy', 'Dania główne']);
+		expect(typeNames()).toEqual(['Zupy', 'Dania główne']);
 	});
 
 	it('names the language of each type name in the language of the page', async () => {
@@ -992,6 +995,100 @@ describe('Menu management page', () => {
 		await backend.settled();
 
 		expect(dialog().getAllByText('Nazwa typu posiłku jest wymagana w każdym języku').length).toBe(1);
+	});
+
+	it("sends a type's new picture and shows it", async () => {
+		const user = userEvent.setup({ pointerEventsCheck: 0 });
+		const backend = await openTypesDialog(user);
+		const image = new File(['jpg'], 'zupy.jpg', { type: 'image/jpeg' });
+
+		backend.on('PUT', '/menu/type/1/image').reply(200, aType({ imageUrl: 'data:image/jpeg;base64,bmV3' }));
+
+		await user.upload(dialog().getByLabelText('Zmień zdjęcie typu: Zupy'), image);
+		await backend.settled();
+
+		const [request] = backend.requests('PUT', '/menu/type/1/image');
+
+		expect(asInstance(asInstance(request.body, FormData).get('image'), File).name).toBe('zupy.jpg');
+		expect(
+			dialog()
+				.getAllByRole('presentation')
+				.map((picture: HTMLElement) => picture.getAttribute('src')),
+		).toContain('data:image/jpeg;base64,bmV3');
+	});
+
+	it("shows the backend's message when it refuses a type's picture", async () => {
+		const user = userEvent.setup({ pointerEventsCheck: 0 });
+		const backend = await openTypesDialog(user);
+
+		backend.on('PUT', '/menu/type/1/image').reply(400, { image: 'errors.image.tooLarge' });
+
+		await user.upload(
+			dialog().getByLabelText('Zmień zdjęcie typu: Zupy'),
+			new File(['jpg'], 'zupy.jpg', { type: 'image/jpeg' }),
+		);
+		await backend.settled();
+
+		expect(dialog().getByRole('alert')).toHaveTextContent('Rozmiar obrazka jest zbyt duży');
+	});
+
+	it('moves a type up and lists the types in the order the backend answers', async () => {
+		const user = userEvent.setup();
+		const backend = await openTypesDialog(user);
+
+		backend.on('PUT', '/menu/type/order').reply(200, [MAIN_COURSES, aType()]);
+
+		await user.click(dialog().getByRole('button', { name: 'Przesuń wyżej: Dania główne' }));
+		await backend.settled();
+
+		expect(backend.requests('PUT', '/menu/type/order').map((request) => request.body)).toEqual([[2, 1]]);
+		expect(typeNames()).toEqual(['Dania główne', 'Zupy']);
+	});
+
+	it('moves a type down', async () => {
+		const user = userEvent.setup();
+		const backend = await openTypesDialog(user);
+
+		backend.on('PUT', '/menu/type/order').reply(200, [MAIN_COURSES, aType()]);
+
+		await user.click(dialog().getByRole('button', { name: 'Przesuń niżej: Zupy' }));
+		await backend.settled();
+
+		expect(backend.requests('PUT', '/menu/type/order').map((request) => request.body)).toEqual([[2, 1]]);
+	});
+
+	it('cannot move the first type up or the last one down', async () => {
+		await openTypesDialog(userEvent.setup());
+
+		expect(dialog().getByRole('button', { name: 'Przesuń wyżej: Zupy' })).toBeDisabled();
+		expect(dialog().getByRole('button', { name: 'Przesuń niżej: Dania główne' })).toBeDisabled();
+	});
+
+	it('keeps the order and says why when the backend refuses a move', async () => {
+		const user = userEvent.setup();
+		const backend = await openTypesDialog(user);
+
+		backend.on('PUT', '/menu/type/order').reply(400, { type: 'errors.dishType.orderOutdated' });
+
+		await user.click(dialog().getByRole('button', { name: 'Przesuń niżej: Zupy' }));
+		await backend.settled();
+
+		expect(typeNames()).toEqual(['Zupy', 'Dania główne']);
+		expect(dialog().getByRole('alert')).toHaveTextContent(
+			'Lista typów posiłków zmieniła się w międzyczasie. Odśwież stronę i spróbuj ponownie',
+		);
+	});
+
+	it('sends one move at a time', async () => {
+		const user = userEvent.setup({ delay: null });
+		const backend = await openTypesDialog(user);
+
+		backend.on('PUT', '/menu/type/order').reply(200, [MAIN_COURSES, aType()]);
+
+		await user.dblClick(dialog().getByRole('button', { name: 'Przesuń niżej: Zupy' }));
+		await backend.settled();
+
+		expect(backend.requests('PUT', '/menu/type/order').length).toBe(1);
 	});
 
 	it('sends a new meal type to the backend', async () => {

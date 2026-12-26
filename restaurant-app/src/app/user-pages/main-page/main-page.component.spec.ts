@@ -55,7 +55,7 @@ describe('Main page', () => {
 			screen.getByRole('link', { name }).getAttribute('href'),
 		);
 
-		expect(targets).toEqual(['/menu#soup', '/reservation', '/order']);
+		expect(targets).toEqual(['/menu', '/reservation', '/order']);
 	});
 
 	it('opens the news from the see-more link', async () => {

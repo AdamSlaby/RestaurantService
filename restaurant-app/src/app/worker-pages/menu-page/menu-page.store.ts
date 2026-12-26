@@ -40,6 +40,8 @@ interface MenuPageState {
 	typeErrors: Map<string, string>;
 	/** The row of the type renamed last. */
 	renamedType: number | null;
+	/** Whether a new order of the types is being saved; another move waits for it. */
+	_orderingTypes: boolean;
 }
 
 const CLEARED_FILTERS: MealSearch = { mealName: null, typeId: null };
@@ -87,6 +89,7 @@ export const MenuPageStore = signalStore(
 		removeError: null,
 		typeErrors: new Map(),
 		renamedType: null,
+		_orderingTypes: false,
 	})),
 	withComputed(({ filters, sort, page, menus }) => ({
 		/** What the list request sends; any change loads the list again. */
@@ -238,6 +241,51 @@ export const MenuPageStore = signalStore(
 				},
 				(error: unknown) => {
 					patchState(store, { typeErrors: typeErrors(error, row.toString()) });
+
+					return false;
+				},
+			);
+		},
+	})),
+	withMethods((store, typeService = inject(TypeService)) => ({
+		/** Gives the type in row `row` a new picture; false, with the reason under that row, when it fails. */
+		changeTypeImage(typeId: number, image: File, row: number): Promise<boolean> {
+			patchState(store, { typeErrors: new Map<string, string>() });
+
+			return firstValueFrom(typeService.updateImage(image, typeId)).then(
+				(changed) => {
+					patchState(store, {
+						types: store.types().map((stored) => (stored.id === typeId ? changed : stored)),
+					});
+
+					return true;
+				},
+				(error: unknown) => {
+					patchState(store, { typeErrors: typeErrors(error, row.toString()) });
+
+					return false;
+				},
+			);
+		},
+		/** Moves the type in row `row` one row up or down; false, with the reason under that row, when it fails. */
+		moveType(row: number, change: -1 | 1): Promise<boolean> {
+			if (store._orderingTypes()) {
+				return Promise.resolve(false);
+			}
+
+			const ids = store.types().map(({ id }) => id);
+
+			ids.splice(row + change, 0, ...ids.splice(row, 1));
+			patchState(store, { typeErrors: new Map<string, string>(), renamedType: null, _orderingTypes: true });
+
+			return firstValueFrom(typeService.orderTypes(ids)).then(
+				(types) => {
+					patchState(store, { types, _orderingTypes: false });
+
+					return true;
+				},
+				(error: unknown) => {
+					patchState(store, { typeErrors: typeErrors(error, row.toString()), _orderingTypes: false });
 
 					return false;
 				},

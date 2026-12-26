@@ -21,13 +21,15 @@ const ZUREK = aDishOrderView({ id: 1, name: 'Żurek', typeId: 1, price: 18.5 });
 const ROSOL = aDishOrderView({ id: 2, name: 'Rosół', typeId: 1, price: 15 });
 const DORSZ = aDishOrderView({ id: 3, name: 'Dorsz', typeId: 3, price: 32 });
 const SOUPS = aType({ id: 1, names: { PL: 'Zupy' } });
+const FISH = aType({ id: 3, names: { PL: 'Ryby' } });
 const WINES = aType({ id: 7, names: { PL: 'Wina' } });
+const DESSERTS = aType({ id: 5, names: { PL: 'Desery' }, onMenu: false });
 const ALL_DISHES = [ZUREK.name, ROSOL.name, DORSZ.name];
 
 function dishesToOrder(...dishes: DishOrderView[]): (backend: FakeBackend) => void {
 	return (backend) => {
 		backend.on('GET', DISHES).reply(200, dishes);
-		backend.on('GET', '/menu/type/').reply(200, [SOUPS, WINES]);
+		backend.on('GET', '/menu/type/').reply(200, [SOUPS, WINES, DESSERTS, FISH]);
 		backend.on('GET', DELIVERY_TERMS).reply(200, aDeliveryTerms());
 	};
 }
@@ -148,7 +150,7 @@ describe('Order page', () => {
 		expect(listedDishes()).toEqual(['Dorsz']);
 	});
 
-	it('has a tab for a type added later that has a dish to order', async () => {
+	it('shows the dishes of a type added later under its tab', async () => {
 		const user = userEvent.setup();
 
 		await renderApp('/order', {
@@ -161,17 +163,10 @@ describe('Order page', () => {
 		expect(listedDishes()).toEqual([]);
 	});
 
-	it('has no tab for a type added later without a dish to order', async () => {
+	it('has a tab for each type on the menu, in the order the backend lists them', async () => {
 		await openOrderPage();
 
-		expect(screen.getAllByRole('tab').map((tab) => tab.textContent?.trim())).toEqual([
-			'Zupy',
-			'Dania główne',
-			'Ryby',
-			'Sałatki',
-			'Desery',
-			'Napoje',
-		]);
+		expect(screen.getAllByRole('tab').map((tab) => tab.textContent?.trim())).toEqual(['Zupy', 'Wina', 'Ryby']);
 	});
 
 	it('finds dishes of every category by three or more letters of their name', async () => {

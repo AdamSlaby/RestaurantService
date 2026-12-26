@@ -9,7 +9,7 @@
 			[id]="section.anchor"
 			[urlImage]="section.image"
 			[minHeight]="$first ? 600 : 500"
-			[content]="section.name ?? (section.fallback | translate)"
+			[content]="section.name"
 			[primary]="false"
 		/>
 		<div [id]="section.anchor + 'Content'" class="row">
@@ -30,7 +30,7 @@
 				[style.--position]="$index"
 				[class.btn-outline-light]="onImage"
 				[class.btn-outline-grey]="!onImage"
-				[attr.aria-label]="section.name ?? (section.fallback | translate)"
+				[attr.aria-label]="section.name"
 				[class.active]="active === section.anchor"
 				[attr.aria-current]="active === section.anchor ? 'true' : null"
 				(click)="scrollToSection(section.anchor)"

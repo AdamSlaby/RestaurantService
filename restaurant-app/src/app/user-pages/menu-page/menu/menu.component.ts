@@ -1,4 +1,5 @@
-import { AfterViewInit, Component, ElementRef, inject, signal, viewChildren } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, signal, viewChildren } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 
 import { TranslatePipe } from '@ngx-translate/core';
@@ -16,26 +17,18 @@ import { MenuPageStore } from './menu-page.store';
 	providers: [MenuPageStore],
 	imports: [TranslatePipe, HeaderComponent, TopicImageComponent, DishListComponent, FooterComponent],
 })
-export class MenuComponent implements AfterViewInit {
+export class MenuComponent {
 	protected readonly store = inject(MenuPageStore);
-	private route = inject(ActivatedRoute);
+	private readonly fragment = toSignal(inject(ActivatedRoute).fragment);
+	private readonly loaded = computed(() => this.store.sections().length > 0 && this.store.dishes().length > 0);
 
 	private readonly sectionLinks = viewChildren<ElementRef<HTMLElement>>('sectionLink');
 	protected readonly activeFragment = signal<string | null>(null);
 	/** Whether the section links lie on a section's image, where they are light. */
 	protected readonly linksOnImage = signal(false);
 
-	public ngAfterViewInit(): void {
-		this.route.fragment.subscribe((fragment) => {
-			const element = document.querySelector('#' + fragment);
-
-			setTimeout(() => {
-				if (element && fragment) {
-					element.scrollIntoView();
-					this.activeFragment.set(fragment);
-				}
-			}, 100);
-		});
+	constructor() {
+		this.scrollToLinkedSection();
 	}
 
 	protected onScroll(): void {
@@ -59,6 +52,28 @@ export class MenuComponent implements AfterViewInit {
 		if (element) {
 			element.scrollIntoView();
 		}
+	}
+
+	/** Once the sections and their dishes are there: a dish list drawn later would move the section away. */
+	private scrollToLinkedSection(): void {
+		effect((onCleanup) => {
+			const fragment = this.fragment();
+
+			if (!fragment || !this.loaded()) {
+				return;
+			}
+
+			const scroll = setTimeout(() => {
+				const element = document.getElementById(fragment);
+
+				if (element) {
+					element.scrollIntoView();
+					this.activeFragment.set(fragment);
+				}
+			}, 100);
+
+			onCleanup(() => clearTimeout(scroll));
+		});
 	}
 
 	private isSectionActive(fragment: string): void {

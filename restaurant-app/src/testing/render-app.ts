@@ -17,6 +17,7 @@ import { BACKEND_TEST_MESSAGES } from './backend-messages';
 import { anOwnProfile } from './builders/own-profile';
 import { aRestaurantInfo } from './builders/restaurant-info';
 import { StoredSession } from './builders/session';
+import { aType } from './builders/type';
 import { FakeBackend } from './fake-backend';
 import { FakePageNavigation } from './fake-page-navigation';
 import { FixedCalendar } from './fixed-calendar';
@@ -31,7 +32,7 @@ export interface RenderAppOptions {
 	session?: StoredSession;
 	/**
 	 * Declares the backend's replies for requests the page sends while it opens. Called
-	 * after the default footer reply is declared, so it can override it.
+	 * after the default header and footer replies are declared, so it can override them.
 	 */
 	replies?: (backend: FakeBackend) => void;
 	/**
@@ -84,9 +85,9 @@ function startVisit(restaurantId: number | null, session: StoredSession | undefi
  * real configuration, routes, guards, interceptor and services; only the backend and
  * full-page navigation are fakes. Starts from empty local and session storage.
  *
- * The public pages' footer loads the selected restaurant's details on every page;
- * the reply to that request is declared here, so tests only declare the replies of
- * their page; the `replies` option can override it.
+ * The public pages' header loads the meal types and their footer the selected
+ * restaurant's details on every page; the replies to those requests are declared here,
+ * so tests only declare the replies of their page; the `replies` option can override them.
  */
 export async function renderApp(
 	url: string,
@@ -115,6 +116,7 @@ export async function renderApp(
 	const backend = await FakeBackend.start();
 
 	backend.on('GET', `/restaurant/info/${restaurantId}`).reply(200, aRestaurantInfo());
+	backend.on('GET', '/menu/type/').reply(200, [aType()]);
 	answerWhoIsLoggedIn(backend, session);
 	replies?.(backend);
 

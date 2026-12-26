@@ -42,7 +42,7 @@ export class TypeNamesComponent {
 	/** Each reason once, though several names may be refused for the same one. */
 	protected readonly reasons = computed(() => [
 		...new Set(
-			[...LANGUAGE_CODES.map(fieldOf), 'type']
+			[...LANGUAGE_CODES.map(fieldOf), 'image', 'type']
 				.map((field) => this.errors().get(field + this.errorSuffix()))
 				.filter((reason) => reason !== undefined),
 		),

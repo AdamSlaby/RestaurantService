@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { form, FormField } from '@angular/forms/signals';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faEye, faPenToSquare, faPlus, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { faArrowDown, faArrowUp, faEye, faPenToSquare, faPlus, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { NgbModal, NgbModalOptions, NgbPagination, NgbTooltip, NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -56,6 +56,8 @@ export class MenuPageComponent {
 
 	private readonly headers = viewChildren(SortableHeaderComponent);
 	protected faPlus = faPlus;
+	protected faArrowUp = faArrowUp;
+	protected faArrowDown = faArrowDown;
 	protected faEye = faEye;
 	protected faPenToSquare = faPenToSquare;
 	protected faXmark = faXmark;
@@ -133,6 +135,16 @@ export class MenuPageComponent {
 
 	protected editType(type: Type, row: number): void {
 		void this.store.renameType(type.id, this.typeDrafts().get(type.id) ?? type.names, row);
+	}
+
+	protected changeTypeImage(type: Type, event: Event, row: number): void {
+		const input = event.target instanceof HTMLInputElement ? event.target : null;
+		const image = input?.files?.[0];
+
+		if (input && image) {
+			void this.store.changeTypeImage(type.id, image, row);
+			input.value = '';
+		}
 	}
 
 	private open(content: TemplateRef<unknown>, options: NgbModalOptions = {}): void {

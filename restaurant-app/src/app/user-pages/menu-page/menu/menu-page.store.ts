@@ -5,9 +5,9 @@ import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { catchError, EMPTY, pipe, switchMap, tap } from 'rxjs';
 
 import { Dish } from '../../../model/dish/dish';
-import { DishSection, dishSections } from '../../../model/dish/dish-section';
+import { DishSection } from '../../../model/dish/dish-section';
 import { MenuService } from '../../../service/menu.service';
-import { withDishTypes } from '../../../store/dish-types.feature';
+import { DishTypesStore } from '../../../store/dish-types.store';
 
 interface MenuPageState {
 	dishes: Dish[];
@@ -30,10 +30,9 @@ function inTwoColumns(dishes: Dish[], typeId: number): DishColumns {
 /** The public menu page: the restaurant's dishes, by type in two columns. */
 export const MenuPageStore = signalStore(
 	withState<MenuPageState>({ dishes: [] }),
-	withDishTypes,
-	withComputed(({ dishes, types }) => ({
+	withComputed(({ dishes }, dishTypes = inject(DishTypesStore)) => ({
 		sections: computed((): MenuSection[] =>
-			dishSections(types(), dishes()).map((section) => ({
+			dishTypes.sections().map((section) => ({
 				...section,
 				columns: inTwoColumns(dishes(), section.typeId),
 			})),

@@ -4,5 +4,12 @@ import { Type } from '../../app/model/meal/type';
 export function aType(overrides: Partial<Type> = {}): Type {
 	const names = { PL: 'Zupy', EN: 'Soups', ...overrides.names };
 
-	return { id: 1, name: names.PL, ...overrides, names };
+	return {
+		id: 1,
+		name: names.PL,
+		imageUrl: 'http://localhost:9000/menu/image/type-soups.jpg',
+		onMenu: true,
+		...overrides,
+		names,
+	};
 }

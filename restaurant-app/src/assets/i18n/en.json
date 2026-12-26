@@ -70,15 +70,7 @@
     "languageSwitcher": {
       "label": "Language"
     },
-    "refusedDish": "{{ dish }}: {{ reason }}",
-    "dishTypes": {
-      "soups": "Soups",
-      "mainDishes": "Main dishes",
-      "fish": "Fish",
-      "salads": "Salads",
-      "desserts": "Desserts",
-      "beverages": "Drinks"
-    }
+    "refusedDish": "{{ dish }}: {{ reason }}"
   },
   "contact": {
     "page": {
@@ -132,15 +124,7 @@
       "logo": "Icon",
       "navigation": "Navigation",
       "news": "news",
-      "menu": {
-        "toggle": "menu",
-        "soups": "soups",
-        "mainDishes": "main dishes",
-        "fish": "fish",
-        "salads": "salads",
-        "desserts": "desserts",
-        "beverages": "drinks"
-      },
+      "menu": "menu",
       "order": "order",
       "reservation": "reservation",
       "contact": "contact"
@@ -713,7 +697,11 @@
         "newName": "Enter the new type's name ({{ language }})",
         "add": "Add type",
         "renameLabel": "Rename type: {{ name }}",
-        "saveFailed": "The type could not be saved."
+        "saveFailed": "The type could not be saved.",
+        "image": "Change the picture",
+        "imageLabel": "Change the type's picture: {{ name }}",
+        "moveUp": "Move up: {{ name }}",
+        "moveDown": "Move down: {{ name }}"
       },
       "seasons": {
         "winter": "Winter menu",
@@ -1332,7 +1320,8 @@
       "notFound": "This type does not exist",
       "nameRequired": "The type's name is required in every language",
       "nameTooLong": "The type's name is too long",
-      "nameTaken": "A type with this name already exists"
+      "nameTaken": "A type with this name already exists",
+      "orderOutdated": "The list of dish types has changed in the meantime. Reload the page and try again"
     },
     "menu": {
       "required": "The menu is required",

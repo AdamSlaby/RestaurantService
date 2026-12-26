@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/angular';
+import userEvent from '@testing-library/user-event';
 
 import { aDish } from '../../../../testing/builders/dish';
 import { aType } from '../../../../testing/builders/type';
@@ -10,7 +11,7 @@ const MENU = '/menu/dishes';
 const TYPES = '/menu/type/';
 /** The menu shows its section navigation only in windows at least this wide. */
 const NAVIGATION_FROM_WIDTH = 800;
-const SECTIONS = ['Zupy i kremy', 'Dania główne', 'Ryby', 'Sałatki', 'Desery', 'Napoje'];
+const SECTIONS = ['Wina', 'Zupy i kremy', 'Pizza'];
 
 function menuWith(...dishes: Dish[]): (backend: FakeBackend) => void {
 	return (backend) => {
@@ -19,8 +20,9 @@ function menuWith(...dishes: Dish[]): (backend: FakeBackend) => void {
 			.on('GET', TYPES)
 			.reply(200, [
 				aType({ id: 8, names: { PL: 'Wina' } }),
-				aType({ id: 7, names: { PL: 'Pizza' } }),
 				aType({ id: 1, names: { PL: 'Zupy i kremy' } }),
+				aType({ id: 3, names: { PL: 'Ryby' }, onMenu: false }),
+				aType({ id: 7, names: { PL: 'Pizza' }, imageUrl: 'http://localhost:9000/menu/image/pizza.jpg' }),
 			]);
 	};
 }
@@ -60,59 +62,54 @@ describe('Menu page', () => {
 		await renderApp('/menu', {
 			replies: menuWith(
 				aDish({ id: 1, name: 'Żurek', typeId: 1 }),
-				aDish({ id: 2, name: 'Schabowy', typeId: 2 }),
-				aDish({ id: 3, name: 'Dorsz', typeId: 3 }),
-				aDish({ id: 4, name: 'Grecka', typeId: 4 }),
-				aDish({ id: 5, name: 'Sernik', typeId: 5 }),
-				aDish({ id: 6, name: 'Kompot', typeId: 6 }),
+				aDish({ id: 2, name: 'Margherita', typeId: 7 }),
+				aDish({ id: 3, name: 'Riesling', typeId: 8 }),
 			),
 		});
 
-		const headings = ['Żurek', 'Schabowy', 'Dorsz', 'Grecka', 'Sernik', 'Kompot'].map((name) =>
-			headingAbove(screen.getByText(name)),
-		);
+		const headings = ['Riesling', 'Żurek', 'Margherita'].map((name) => headingAbove(screen.getByText(name)));
 
 		expect(headings).toEqual(SECTIONS);
 	});
 
-	it('has a section after the others for each type added later that has a dish, oldest first', async () => {
-		await renderApp('/menu', {
-			viewportWidth: NAVIGATION_FROM_WIDTH,
-			replies: menuWith(
-				aDish({ id: 1, name: 'Riesling', typeId: 8 }),
-				aDish({ id: 2, name: 'Margherita', typeId: 7 }),
-			),
-		});
-
-		const navigation = within(screen.getByRole('navigation', { name: 'Sekcje menu' }));
-
-		expect(headingAbove(screen.getByText('Riesling'))).toBe('Wina');
-		expect(headingAbove(screen.getByText('Margherita'))).toBe('Pizza');
-		expect(navigation.getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual([
-			...SECTIONS,
-			'Pizza',
-			'Wina',
-		]);
-	});
-
-	it('has no section for a type added later without a dish', async () => {
-		await renderApp('/menu', { replies: menuWith(aDish({ typeId: 7 })) });
-
-		expect(screen.queryByRole('heading', { name: 'Pizza' })).toBeInTheDocument();
-		expect(screen.queryByRole('heading', { name: 'Wina' })).not.toBeInTheDocument();
-	});
-
-	it("names the first types by the app's own texts while their names cannot be loaded", async () => {
-		await renderApp('/menu', {
-			replies: (backend) => {
-				backend.on('GET', MENU).reply(200, []);
-				backend.on('GET', TYPES).reply(500, null);
-			},
-		});
+	it('has a section for each type on the menu, in the order the backend lists them', async () => {
+		await renderApp('/menu', { replies: menuWith(aDish()) });
 
 		const headings = screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent?.trim());
 
-		expect(headings.slice(0, 6)).toEqual(['Zupy', 'Dania główne', 'Ryby', 'Sałatki', 'Desery', 'Napoje']);
+		expect(headings.slice(0, 3)).toEqual(SECTIONS);
+		expect(headings).not.toContain('Ryby');
+	});
+
+	it("shows a type's picture above its dishes", async () => {
+		await renderApp('/menu', { replies: menuWith(aDish()) });
+
+		const pictures = [...document.querySelectorAll<HTMLElement>('.bg-image')].map(
+			(picture) => picture.style.backgroundImage,
+		);
+
+		expect(pictures[2]).toBe('url("http://localhost:9000/menu/image/pizza.jpg")');
+	});
+
+	it('opens at the section a link on another page leads to', async () => {
+		const user = userEvent.setup();
+		const { backend } = await renderApp('/main-site', {
+			viewportWidth: NAVIGATION_FROM_WIDTH,
+			replies: (replies) => {
+				menuWith(aDish({ name: 'Margherita', typeId: 7 }))(replies);
+				replies.on('GET', '/menu/meal/best').reply(200, []);
+			},
+		});
+
+		await user.click(screen.getByRole('button', { name: 'Nawigacja' }));
+		await user.click(screen.getByRole('button', { name: 'menu' }));
+		await user.click(screen.getByRole('link', { name: 'Pizza' }));
+		await backend.settled();
+		await vi.advanceTimersByTimeAsync(100);
+
+		const navigation = within(screen.getByRole('navigation', { name: 'Sekcje menu' }));
+
+		expect(navigation.getByRole('button', { name: 'Pizza' })).toHaveAttribute('aria-current', 'true');
 	});
 
 	it('shows every dish of a type when the type has an odd number of dishes', async () => {

@@ -70,15 +70,7 @@
     "languageSwitcher": {
       "label": "Język"
     },
-    "refusedDish": "{{ dish }}: {{ reason }}",
-    "dishTypes": {
-      "soups": "Zupy",
-      "mainDishes": "Dania główne",
-      "fish": "Ryby",
-      "salads": "Sałatki",
-      "desserts": "Desery",
-      "beverages": "Napoje"
-    }
+    "refusedDish": "{{ dish }}: {{ reason }}"
   },
   "contact": {
     "page": {
@@ -132,15 +124,7 @@
       "logo": "Icon",
       "navigation": "Nawigacja",
       "news": "aktualności",
-      "menu": {
-        "toggle": "menu",
-        "soups": "zupy",
-        "mainDishes": "dania główne",
-        "fish": "ryby",
-        "salads": "sałatki",
-        "desserts": "desery",
-        "beverages": "napoje"
-      },
+      "menu": "menu",
       "order": "zamów",
       "reservation": "rezerwacja",
       "contact": "kontakt"
@@ -713,7 +697,11 @@
         "newName": "Wpisz nazwę nowego typu ({{ language }})",
         "add": "Dodaj typ",
         "renameLabel": "Zmień nazwę typu: {{ name }}",
-        "saveFailed": "Nie udało się zapisać typu."
+        "saveFailed": "Nie udało się zapisać typu.",
+        "image": "Zmień zdjęcie",
+        "imageLabel": "Zmień zdjęcie typu: {{ name }}",
+        "moveUp": "Przesuń wyżej: {{ name }}",
+        "moveDown": "Przesuń niżej: {{ name }}"
       },
       "seasons": {
         "winter": "Menu zimowe",
@@ -1332,7 +1320,8 @@
       "notFound": "Typ o podanym identyfikatorze nie istnieje",
       "nameRequired": "Nazwa typu posiłku jest wymagana w każdym języku",
       "nameTooLong": "Nazwa typu posiłku jest za długa",
-      "nameTaken": "Typ posiłku o podanej nazwie już istnieje"
+      "nameTaken": "Typ posiłku o podanej nazwie już istnieje",
+      "orderOutdated": "Lista typów posiłków zmieniła się w międzyczasie. Odśwież stronę i spróbuj ponownie"
     },
     "menu": {
       "required": "Menu jest wymagane",

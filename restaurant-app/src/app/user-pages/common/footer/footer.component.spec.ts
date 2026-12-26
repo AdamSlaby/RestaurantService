@@ -11,7 +11,6 @@ describe('Public page footer', () => {
 		await renderApp('/menu', {
 			replies: (backend) => {
 				backend.on('GET', '/menu/dishes').reply(200, []);
-				backend.on('GET', '/menu/type/').reply(200, []);
 				backend
 					.on('GET', '/restaurant/info/1')
 					.reply(200, aRestaurantInfo({ openingHours: [anOpeningHour()] }));
