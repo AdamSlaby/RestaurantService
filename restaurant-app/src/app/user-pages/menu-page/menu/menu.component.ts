@@ -1,4 +1,4 @@
-import { Component, computed, effect, ElementRef, inject, signal, viewChildren } from '@angular/core';
+import { afterRenderEffect, Component, computed, ElementRef, inject, signal, viewChildren } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 
@@ -54,25 +54,18 @@ export class MenuComponent {
 		}
 	}
 
-	/** Once the sections and their dishes are there: a dish list drawn later would move the section away. */
+	/** Once the sections and dishes are drawn, and again once the fonts are loaded: both move the sections. */
 	private scrollToLinkedSection(): void {
-		effect((onCleanup) => {
+		afterRenderEffect(() => {
 			const fragment = this.fragment();
 
 			if (!fragment || !this.loaded()) {
 				return;
 			}
 
-			const scroll = setTimeout(() => {
-				const element = document.getElementById(fragment);
-
-				if (element) {
-					element.scrollIntoView();
-					this.activeFragment.set(fragment);
-				}
-			}, 100);
-
-			onCleanup(() => clearTimeout(scroll));
+			this.scrollToSection(fragment);
+			this.activeFragment.set(fragment);
+			void document.fonts.ready.then(() => this.scrollToSection(fragment));
 		});
 	}
 
