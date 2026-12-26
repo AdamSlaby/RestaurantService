@@ -23,6 +23,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import pl.restaurant.filestorage.FileStoragePolicy;
+import pl.restaurant.dictionary.Language;
 import pl.restaurant.menuservice.api.request.Ingredient;
 import pl.restaurant.menuservice.api.request.Meal;
 import pl.restaurant.menuservice.api.request.Order;
@@ -359,13 +360,14 @@ public class MealControllerTest extends PostgresTest {
     }
 
     private TypeEntity getTypeEntity(String typeName) {
-        return typeRepo.findByNamePl(typeName).orElseThrow();
+        return typeRepo.findByName(Language.PL, typeName).orElseThrow();
     }
 
     private <T> T random(Class<T> type) {
         return Instancio.of(type)
                 .withSetting(Keys.STRING_MIN_LENGTH, 3).withSetting(Keys.STRING_MAX_LENGTH, 3)
                 .withSetting(Keys.COLLECTION_MIN_SIZE, 1).withSetting(Keys.COLLECTION_MAX_SIZE, 3)
+                .withSetting(Keys.MAP_MIN_SIZE, 1).withSetting(Keys.MAP_MAX_SIZE, 1)
                 .ignore(fields().annotated(GeneratedValue.class))
                 .withSeed(seed++)
                 .create();

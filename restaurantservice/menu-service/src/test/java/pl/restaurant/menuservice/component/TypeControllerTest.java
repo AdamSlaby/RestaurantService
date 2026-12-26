@@ -16,6 +16,8 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import pl.restaurant.testdatabase.PostgresTest;
 
+import java.util.Map;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
@@ -31,7 +33,9 @@ class TypeControllerTest extends PostgresTest {
     @AfterEach
     void restoreTheSeed() {
         jdbcTemplate.update("delete from menu.type where type_id > 6");
-        jdbcTemplate.update("update menu.type set name_pl = 'Zupy', name_en = 'Soups' where type_id = 1");
+        jdbcTemplate.update("""
+                update menu.type_name set name = case language when 'PL' then 'Zupy' else 'Soups' end where type_id = 1
+                """);
     }
 
     @ParameterizedTest
@@ -40,7 +44,7 @@ class TypeControllerTest extends PostgresTest {
         MvcTestResult types = mvc.get().uri("/type/").header("Accept-Language", language).exchange();
 
         assertThat(types).bodyJson().extractingPath("$[0]")
-                .hasToString("{id=1, name=%s, namePl=Zupy, nameEn=Soups}".formatted(name));
+                .isEqualTo(Map.of("id", 1, "name", name, "names", Map.of("PL", "Zupy", "EN", "Soups")));
         assertThat(types).bodyJson().extractingPath("$.length()").isEqualTo(6);
     }
 
@@ -64,7 +68,7 @@ class TypeControllerTest extends PostgresTest {
     @Test
     void aTypeIsAddedWithANameInEachLanguage() {
         assertThat(send(HttpMethod.POST, "/type/", "Przystawki", "Starters")).hasStatusOk()
-                .bodyJson().extractingPath("$.nameEn").isEqualTo("Starters");
+                .bodyJson().extractingPath("$.names.EN").isEqualTo("Starters");
         assertThat(names()).isEqualTo("Przystawki / Starters");
     }
 
@@ -72,17 +76,17 @@ class TypeControllerTest extends PostgresTest {
     void oneNameOfATypeCanChangeWhileTheOtherStays() {
         assertThat(send(HttpMethod.PUT, "/type/1", "Zupy", "Broths")).hasStatusOk();
 
-        assertThat(jdbcTemplate.queryForObject("select name_en from menu.type where type_id = 1", String.class))
+        assertThat(jdbcTemplate.queryForObject("select name from menu.type_name where type_id = 1 and language = 'EN'", String.class))
                 .isEqualTo("Broths");
     }
 
     @ParameterizedTest(name = "{0} / {1}")
     @CsvSource(value = {
-            "Ryby, Pike, namePl, errors.dishType.nameTaken",
-            "Szczupak, Fish, nameEn, errors.dishType.nameTaken",
-            "'', Pike, namePl, errors.dishType.nameRequired",
-            "Szczupak, NULL, nameEn, errors.dishType.nameRequired",
-            "Szczupak, Sixteen letters., nameEn, errors.dishType.nameTooLong"
+            "Ryby, Pike, names[PL], errors.dishType.nameTaken",
+            "Szczupak, Fish, names[EN], errors.dishType.nameTaken",
+            "'', Pike, names[PL], errors.dishType.nameRequired",
+            "Szczupak, NULL, names[EN], errors.dishType.nameRequired",
+            "Szczupak, Sixteen letters., names[EN], errors.dishType.nameTooLong"
     }, nullValues = "NULL")
     void aRefusedNameIsReportedUnderItsOwnField(String namePl, String nameEn, String field, String message) {
         for (MvcTestResult refused : new MvcTestResult[]{send(HttpMethod.POST, "/type/", namePl, nameEn),
@@ -92,8 +96,15 @@ class TypeControllerTest extends PostgresTest {
         }
     }
 
+    @Test
+    void aLanguageLeftOutIsReportedAsAMissingName() {
+        assertThat(mvc.post().uri("/type/").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"names\": {\"PL\": \"Szczupak\"}}")).hasStatus(HttpStatus.BAD_REQUEST)
+                .bodyJson().isStrictlyEqualTo("{\"names[EN]\": \"errors.dishType.nameRequired\"}");
+    }
+
     private MvcTestResult send(HttpMethod method, String uri, String namePl, String nameEn) {
-        String body = "{\"namePl\": %s, \"nameEn\": %s}".formatted(quoted(namePl), quoted(nameEn));
+        String body = "{\"names\": {\"PL\": %s, \"EN\": %s}}".formatted(quoted(namePl), quoted(nameEn));
         return mvc.method(method).uri(uri).contentType(MediaType.APPLICATION_JSON).content(body).exchange();
     }
 
@@ -102,7 +113,9 @@ class TypeControllerTest extends PostgresTest {
     }
 
     private String names() {
-        return jdbcTemplate.queryForObject(
-                "select name_pl || ' / ' || name_en from menu.type order by type_id desc limit 1", String.class);
+        return jdbcTemplate.queryForObject("""
+                select string_agg(name, ' / ' order by language desc)
+                from menu.type_name group by type_id order by type_id desc limit 1
+                """, String.class);
     }
 }

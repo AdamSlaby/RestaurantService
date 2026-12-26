@@ -3,6 +3,7 @@ package pl.restaurant.menuservice.business.service;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import pl.restaurant.dictionary.Language;
 import pl.restaurant.dictionary.RequestLanguage;
 import pl.restaurant.menuservice.api.mapper.TypeMapper;
 import pl.restaurant.menuservice.api.request.TypeNames;
@@ -33,7 +34,7 @@ public class TypeServiceImpl implements TypeService {
     @Transactional
     public Type addType(TypeNames names) {
         requireFreeNames(names, null);
-        return saved(new TypeEntity(names.namePl(), names.nameEn()));
+        return saved(new TypeEntity(names.names()));
     }
 
     @Override
@@ -42,8 +43,7 @@ public class TypeServiceImpl implements TypeService {
         TypeEntity type = typeRepo.findById(typeId)
                 .orElseThrow(TypeNotFoundException::new);
         requireFreeNames(names, typeId);
-        type.setNamePl(names.namePl());
-        type.setNameEn(names.nameEn());
+        type.rename(names.names());
         return saved(type);
     }
 
@@ -52,13 +52,13 @@ public class TypeServiceImpl implements TypeService {
     }
 
     private void requireFreeNames(TypeNames names, Integer typeId) {
-        requireFree(typeRepo.findByNamePl(names.namePl()), typeId, "namePl");
-        requireFree(typeRepo.findByNameEn(names.nameEn()), typeId, "nameEn");
+        names.names().forEach((language, name) -> requireFree(language, name, typeId));
     }
 
-    private static void requireFree(Optional<TypeEntity> named, Integer typeId, String fieldName) {
+    private void requireFree(Language language, String name, Integer typeId) {
+        Optional<TypeEntity> named = typeRepo.findByName(language, name);
         if (named.isPresent() && !Objects.equals(named.get().getTypeId(), typeId)) {
-            throw new TypeAlreadyExistsException(fieldName);
+            throw new TypeAlreadyExistsException("names[%s]".formatted(language));
         }
     }
 }

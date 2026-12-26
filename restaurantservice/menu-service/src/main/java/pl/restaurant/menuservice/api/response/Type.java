@@ -4,6 +4,9 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import pl.restaurant.dictionary.Language;
+
+import java.util.Map;
 
 @Getter
 @Setter
@@ -12,6 +15,5 @@ import lombok.Setter;
 public class Type {
     private Integer id;
     private String name;
-    private String namePl;
-    private String nameEn;
+    private Map<Language, String> names;
 }

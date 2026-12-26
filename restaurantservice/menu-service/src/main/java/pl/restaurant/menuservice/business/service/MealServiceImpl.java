@@ -5,12 +5,12 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.JpaSort;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.multipart.MultipartFile;
-import pl.restaurant.dictionary.Language;
 import pl.restaurant.dictionary.RequestLanguage;
 import pl.restaurant.menuservice.api.mapper.MealIngredientMapper;
 import pl.restaurant.menuservice.api.mapper.MealMapper;
@@ -105,7 +105,7 @@ public class MealServiceImpl implements MealService {
     public MealListView getMeals(MealFilters filters) {
         Pageable pageable = mapSortEventToPageable(filters);
         Page<MealShortInfo> page = mealRepo.getMeals(filters.getMealName(), filters.getTypeId(),
-                requestLanguage.current().name(), pageable);
+                requestLanguage.current(), pageable);
         return new MealListView(page.getTotalElements(), page.getContent());
     }
 
@@ -246,18 +246,17 @@ public class MealServiceImpl implements MealService {
             try {
                 String column = filters.getSortEvent().getColumn();
                 MealEntity.class.getDeclaredField(column);
-                if (column.equals("type"))
-                    column = requestLanguage.current() == Language.EN ? "type.nameEn" : "type.namePl";
-                if (filters.getSortEvent().getDirection().equals(SortDirection.ASC))
-                    return PageRequest.of(filters.getPageNr(), AMOUNT, Sort.by(Sort.Direction.ASC, column));
-                else if (filters.getSortEvent().getDirection().equals(SortDirection.DESC)) {
-                    return PageRequest.of(filters.getPageNr(), AMOUNT, Sort.by(Sort.Direction.DESC, column));
-                } else
-                    return PageRequest.of(filters.getPageNr(), AMOUNT, Sort.by(column));
+                Sort.Direction direction = filters.getSortEvent().getDirection().equals(SortDirection.DESC)
+                        ? Sort.Direction.DESC : Sort.Direction.ASC;
+                return PageRequest.of(filters.getPageNr(), AMOUNT, sortBy(column, direction));
             } catch (NoSuchFieldException e) {
                 throw new ColumnNotFoundException();
             }
         }
+    }
+
+    private static Sort sortBy(String column, Sort.Direction direction) {
+        return column.equals("type") ? JpaSort.unsafe(direction, MealRepo.TYPE_NAME) : Sort.by(direction, column);
     }
 
     private void updateMealImage(Meal meal, MealEntity mealEntity) {

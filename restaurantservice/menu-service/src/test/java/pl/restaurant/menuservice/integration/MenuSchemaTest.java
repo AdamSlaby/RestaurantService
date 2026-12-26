@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
+import pl.restaurant.dictionary.Language;
 import pl.restaurant.menuservice.data.entity.MealEntity;
 import pl.restaurant.menuservice.data.entity.MenuEntity;
 import pl.restaurant.menuservice.data.entity.Season;
@@ -21,6 +22,7 @@ import pl.restaurant.testdatabase.PostgresTest;
 import javax.sql.DataSource;
 import java.math.BigDecimal;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -51,7 +53,7 @@ class MenuSchemaTest extends PostgresTest {
         assertThat(jdbcTemplate.queryForList(
                 "select table_name from information_schema.tables where table_schema = 'menu' order by table_name",
                 String.class)).containsExactly("dictionary", "flyway_schema_history", "ingredient", "meal", "meal_ingredient", "menu",
-                "menu_meal", "type", "unit");
+                "menu_meal", "type", "type_name", "unit");
         assertThat(jdbcTemplate.queryForList(
                 "select version from menu.flyway_schema_history where success and version is not null order by installed_rank",
                 String.class)).containsExactly("1", "2", "3", "4", "5");
@@ -78,16 +80,36 @@ class MenuSchemaTest extends PostgresTest {
     void theSeedHoldsTheUnitsAndMealTypesAndNewOnesGetTheNextId() {
         assertThat(jdbcTemplate.queryForList("select unit_id || ' ' || code from menu.unit order by unit_id",
                 String.class)).containsExactly("1 KG", "2 DAG", "3 G", "4 L", "5 ML");
-        assertThat(jdbcTemplate.queryForList("select type_id || ' ' || name_pl || ' / ' || name_en from menu.type order by type_id",
-                String.class)).containsExactly("1 Zupy / Soups", "2 Dania główne / Main courses", "3 Ryby / Fish",
+        assertThat(jdbcTemplate.queryForList("""
+                select type_id || ' ' || string_agg(name, ' / ' order by language desc)
+                from menu.type_name group by type_id order by type_id
+                """, String.class)).containsExactly("1 Zupy / Soups", "2 Dania główne / Main courses", "3 Ryby / Fish",
                 "4 Sałatki / Salads", "5 Desery / Desserts", "6 Napoje / Beverages");
         UnitEntity unit = unitRepo.save(UnitEntity.builder().code("PIECE").build());
-        TypeEntity type = typeRepo.save(new TypeEntity("Przystawki", "Starters"));
+        TypeEntity type = typeRepo.save(new TypeEntity(Map.of(Language.PL, "Przystawki", Language.EN, "Starters")));
 
         assertThat(unit.getUnitId()).isEqualTo(6);
         assertThat(type.getTypeId()).isEqualTo(7);
         unitRepo.delete(unit);
         typeRepo.delete(type);
+    }
+
+    @Test
+    void aTypeAddedByHandKeepsItsNameInEveryLanguage() {
+        FluentConfiguration upgrade = Flyway.configure().dataSource(dataSource).schemas("menu_upgrade")
+                .locations("classpath:db/migration").cleanDisabled(false);
+        try {
+            upgrade.target("4").load().migrate();
+            jdbcTemplate.update("insert into menu_upgrade.type (name) values ('Pizze')");
+
+            upgrade.target("5").load().migrate();
+
+            assertThat(jdbcTemplate.queryForList("""
+                    select language || ' ' || name from menu_upgrade.type_name where type_id = 7 order by language
+                    """, String.class)).containsExactly("EN Pizze", "PL Pizze");
+        } finally {
+            upgrade.load().clean();
+        }
     }
 
     @Test

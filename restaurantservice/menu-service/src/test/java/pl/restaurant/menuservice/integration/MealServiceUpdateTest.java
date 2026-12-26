@@ -8,6 +8,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import pl.restaurant.dictionary.Language;
 import pl.restaurant.menuservice.api.request.Ingredient;
 import pl.restaurant.menuservice.api.request.Meal;
 import pl.restaurant.menuservice.business.exception.image.IncorrectImageExtensionException;
@@ -76,7 +77,7 @@ public class MealServiceUpdateTest extends PostgresTest {
     @Test
     public void updateMealThatFailsKeepsTheMealsIngredients() {
         //given
-        TypeEntity type = typeRepo.findByNamePl("Dania główne").orElseThrow();
+        TypeEntity type = typeRepo.findByName(Language.PL, "Dania główne").orElseThrow();
         UnitEntity unit = unitRepo.findByCode("G").orElseThrow();
         IngredientEntity eggs = ingredientRepo.save(new IngredientEntity("Jajka"));
         MealEntity meal = savedMealWithIngredient(type, eggs, unit, BigDecimal.valueOf(40));
@@ -94,7 +95,7 @@ public class MealServiceUpdateTest extends PostgresTest {
     @Test
     public void updateMealCanKeepAnIngredientWithANewQuantity() {
         //given
-        TypeEntity type = typeRepo.findByNamePl("Dania główne").orElseThrow();
+        TypeEntity type = typeRepo.findByName(Language.PL, "Dania główne").orElseThrow();
         UnitEntity unit = unitRepo.findByCode("G").orElseThrow();
         IngredientEntity eggs = ingredientRepo.save(new IngredientEntity("Jajka"));
         MealEntity meal = savedMealWithIngredient(type, eggs, unit, BigDecimal.valueOf(40));
@@ -108,7 +109,7 @@ public class MealServiceUpdateTest extends PostgresTest {
     @Test
     public void updateMealReplacesTheIngredients() {
         //given
-        TypeEntity type = typeRepo.findByNamePl("Dania główne").orElseThrow();
+        TypeEntity type = typeRepo.findByName(Language.PL, "Dania główne").orElseThrow();
         UnitEntity unit = unitRepo.findByCode("G").orElseThrow();
         IngredientEntity eggs = ingredientRepo.save(new IngredientEntity("Jajka"));
         IngredientEntity milk = ingredientRepo.save(new IngredientEntity("Mleko"));

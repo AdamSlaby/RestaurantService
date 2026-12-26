@@ -68,6 +68,7 @@ Before every commit: `./mvnw -B clean verify` for a backend change, all parts of
 | 2026-12-25 | refactor(app): hold moments as Temporal instants | all tests also in New York and Auckland; 14 pages identical at 1400 px, natively and on the polyfill (browser without Temporal); done in slices by kind, not adapters then stores then pipes, so that each commit works |
 | 2026-12-25 | fix(employee): save an employee's new restaurant | the component test fails without it; three small findings added to ROADMAP.md section 3 |
 | 2026-12-26 | refactor: declare collections by their interface | Found in review. The only two in all modules, tests included |
+| 2026-12-26 | refactor(menu): keep a meal type's names in a row per language | Found in review: a column per language. V5, not on `master` yet, now puts the names in `type_name` directly; the API sends and takes `names` by language. Needs the frontend commit below |
 
 ## Checked at the end
 
