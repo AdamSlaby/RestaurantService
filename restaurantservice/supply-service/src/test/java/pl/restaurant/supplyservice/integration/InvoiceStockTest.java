@@ -23,6 +23,7 @@ import pl.restaurant.supplyservice.data.repository.GoodRepo;
 import pl.restaurant.supplyservice.data.repository.InvoiceRepo;
 import pl.restaurant.supplyservice.data.repository.SupplyRepo;
 import pl.restaurant.supplyservice.data.repository.UnitRepo;
+import pl.restaurant.security.RestaurantAccess;
 import pl.restaurant.testdatabase.PostgresTest;
 
 import java.math.BigDecimal;
@@ -61,6 +62,9 @@ class InvoiceStockTest extends PostgresTest {
 
     @MockitoBean
     private MenuServiceClient menuClient;
+
+    @MockitoBean
+    private RestaurantAccess restaurantAccess;
 
     @BeforeEach
     void anInvoiceForTwoKilogramsOfFlourAddedToTenOfEach() {

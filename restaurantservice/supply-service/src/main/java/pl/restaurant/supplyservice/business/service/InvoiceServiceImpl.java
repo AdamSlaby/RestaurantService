@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import pl.restaurant.security.RestaurantAccess;
 import pl.restaurant.supplyservice.api.mapper.AddressMapper;
 import pl.restaurant.supplyservice.api.mapper.GoodMapper;
 import pl.restaurant.supplyservice.api.mapper.InvoiceMapper;
@@ -46,17 +47,13 @@ public class InvoiceServiceImpl implements InvoiceService {
     private AddressRepo addressRepo;
     private GoodService goodService;
     private TaxCheck taxCheck;
-
-    @Override
-    public Long getRestaurantId(String invoiceNr) {
-        return invoiceRepo.getByInvoiceNr(invoiceNr).map(InvoiceEntity::getRestaurantId)
-                .orElseThrow(InvoiceNotFoundException::new);
-    }
+    private RestaurantAccess restaurantAccess;
 
     @Override
     public InvoiceView getInvoice(String invoiceNr) {
         InvoiceEntity invoiceEntity = invoiceRepo.getByInvoiceNr(invoiceNr)
                 .orElseThrow(InvoiceNotFoundException::new);
+        restaurantAccess.check(invoiceEntity.getRestaurantId());
         RestaurantShortInfo restaurantShortInfo = restaurantClient
                 .getRestaurantShortInfo(invoiceEntity.getRestaurantId());
         return InvoiceMapper.mapDataToView(invoiceEntity, restaurantShortInfo, goodsOf(invoiceEntity));
@@ -77,6 +74,7 @@ public class InvoiceServiceImpl implements InvoiceService {
 
     @Override
     public InvoiceListView getInvoiceList(InvoiceFilters filters) {
+        restaurantAccess.check(filters.getRestaurantId());
         Pageable pageable = mapSortEventToPageable(filters);
         Page<InvoiceShortInfo> page = invoiceRepo.
                 getInvoiceList(filters.getNr(), filters.getDate(), filters.getSellerName(),
@@ -90,6 +88,7 @@ public class InvoiceServiceImpl implements InvoiceService {
     @Override
     @Transactional
     public SavedInvoice addInvoice(Invoice invoice, String authorizationHeader) {
+        restaurantAccess.check(invoice.getRestaurantId());
         validateInvoice(invoice, authorizationHeader);
         if (invoiceRepo.existsByInvoiceNr(invoice.getNr()))
             throw new InvoiceAlreadyExistsException();
@@ -106,9 +105,11 @@ public class InvoiceServiceImpl implements InvoiceService {
     @Override
     @Transactional
     public SavedInvoice updateInvoice(String invoiceNr, Invoice invoice, String authorizationHeader) {
-        validateInvoice(invoice, authorizationHeader);
         InvoiceEntity invoiceEntity = invoiceRepo.getByInvoiceNr(invoiceNr)
                 .orElseThrow(InvoiceNotFoundException::new);
+        restaurantAccess.check(invoiceEntity.getRestaurantId());
+        restaurantAccess.check(invoice.getRestaurantId());
+        validateInvoice(invoice, authorizationHeader);
         if (invoiceRepo.existsByInvoiceNr(invoice.getNr()) && !invoiceEntity.getInvoiceNr().equals(invoice.getNr()))
             throw new InvoiceAlreadyExistsException();
         Long previousRestaurantId = invoiceEntity.getRestaurantId();

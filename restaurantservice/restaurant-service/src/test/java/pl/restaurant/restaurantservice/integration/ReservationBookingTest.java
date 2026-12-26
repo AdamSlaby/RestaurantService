@@ -24,6 +24,7 @@ import pl.restaurant.restaurantservice.data.repository.OpeningHourRepo;
 import pl.restaurant.restaurantservice.data.repository.RestaurantRepo;
 import pl.restaurant.restaurantservice.data.repository.RestaurantTableEntityRepo;
 import pl.restaurant.restaurantservice.data.repository.TableRepo;
+import pl.restaurant.security.RestaurantAccess;
 import pl.restaurant.testdatabase.PostgresTest;
 
 import java.math.BigDecimal;
@@ -65,6 +66,9 @@ class ReservationBookingTest extends PostgresTest {
 
     private Long tableId;
     private Long restaurantId;
+
+    @MockitoBean
+    private RestaurantAccess restaurantAccess;
 
     @BeforeEach
     void aRestaurantOpenFromTwelveToEighteenWithOneTable() {

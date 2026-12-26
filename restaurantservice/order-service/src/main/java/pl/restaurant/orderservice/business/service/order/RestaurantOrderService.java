@@ -19,8 +19,6 @@ import java.util.Map;
 
 public interface RestaurantOrderService {
     Page<OrderShortInfo> getOrderList(OrderFilters filters, Pageable pageable);
-    Long getRestaurantId(Long orderId);
-
     RestaurantOrderInfo getOrderInfo(Long orderId);
     List<ActiveOrder> getActiveOrders(Long restaurantId);
     void addRestaurantOrder(RestaurantOrder order);

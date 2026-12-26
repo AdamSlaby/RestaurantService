@@ -19,6 +19,7 @@ import pl.restaurant.employeeservice.api.request.Schedule;
 import pl.restaurant.employeeservice.business.exception.EmployeeNotFoundException;
 import pl.restaurant.employeeservice.business.exception.InvalidPeselException;
 import pl.restaurant.employeeservice.business.exception.ScheduleNotFoundException;
+import pl.restaurant.employeeservice.business.service.AdministratorAccess;
 import pl.restaurant.employeeservice.business.service.EmployeeService;
 import pl.restaurant.employeeservice.business.service.client.keycloak.KeycloakAccountClient;
 import pl.restaurant.employeeservice.business.service.RestaurantServiceClient;
@@ -31,6 +32,7 @@ import pl.restaurant.employeeservice.data.repository.EmployeeRepo;
 import pl.restaurant.employeeservice.data.repository.ScheduleRepo;
 import pl.restaurant.employeeservice.data.repository.WorkstationRepo;
 import pl.restaurant.time.BusinessTime;
+import pl.restaurant.security.RestaurantAccess;
 import pl.restaurant.testdatabase.PostgresTest;
 
 import java.math.BigDecimal;
@@ -42,6 +44,8 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @SpringBootTest
@@ -71,6 +75,12 @@ public class EmployeeServiceTest extends PostgresTest {
 
     @MockitoBean
     private RestaurantServiceClient client;
+
+    @MockitoBean
+    private RestaurantAccess restaurantAccess;
+
+    @MockitoBean
+    private AdministratorAccess administratorAccess;
 
     @AfterEach
     public void clear() {
@@ -131,7 +141,7 @@ public class EmployeeServiceTest extends PostgresTest {
     }
 
     @Test
-    public void theRestaurantOfAnEmployeeAndOfTheirShiftIsFound() {
+    public void theRestaurantOfAnEmployeeAndOfTheirShiftIsChecked() {
         Employee employee = getEmployee("COOK");
         AddressEntity address = AddressMapper.mapObjectToData(employee.getAddress());
         WorkstationEntity workstation = workstationRepo.findById(employee.getWorkstationId()).get();
@@ -139,10 +149,13 @@ public class EmployeeServiceTest extends PostgresTest {
         LocalDateTime start = businessTime.localNow().plusDays(1);
         Long shift = employeeService.addScheduleForEmployee(new Schedule(saved.getEmployeeId(), start, start.plusHours(8))).getId();
 
-        assertThat(employeeService.getRestaurantId(saved.getEmployeeId())).isEqualTo(saved.getRestaurantId()).isNotNull();
-        assertThat(employeeService.getRestaurantIdOfSchedule(shift)).isEqualTo(saved.getRestaurantId());
-        assertThrows(EmployeeNotFoundException.class, () -> employeeService.getRestaurantId(saved.getEmployeeId() + 1));
-        assertThrows(ScheduleNotFoundException.class, () -> employeeService.getRestaurantIdOfSchedule(shift + 1));
+        assertThat(saved.getRestaurantId()).isNotNull();
+        verify(restaurantAccess).check(saved.getRestaurantId());
+        assertThrows(EmployeeNotFoundException.class, () -> employeeService.getEmployeeInfo(saved.getEmployeeId() + 1));
+        assertThrows(ScheduleNotFoundException.class, () -> employeeService.removeEmployeeSchedule(shift + 1));
+        clearInvocations(restaurantAccess);
+        employeeService.removeEmployeeSchedule(shift);
+        verify(restaurantAccess).check(saved.getRestaurantId());
     }
 
     @Test

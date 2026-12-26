@@ -14,6 +14,7 @@ import pl.restaurant.restaurantservice.data.repository.ReservationRepo;
 import pl.restaurant.restaurantservice.data.repository.ReservationTableRepo;
 import pl.restaurant.restaurantservice.data.repository.RestaurantRepo;
 import pl.restaurant.restaurantservice.data.repository.RestaurantTableEntityRepo;
+import pl.restaurant.security.RestaurantAccess;
 import pl.restaurant.time.BusinessTime;
 
 import java.time.Duration;
@@ -39,7 +40,7 @@ class ReservationMessageTest {
     private final RestaurantTableEntityRepo restaurantTableRepo = mock(RestaurantTableEntityRepo.class);
     private final ReservationServiceImpl service = new ReservationServiceImpl(reservationRepo, reservationTableRepo,
             restaurantTableRepo, rabbitTemplate, restaurantRepo, mock(BusinessTime.class), messaging,
-            () -> Duration.ofHours(2), slots);
+            () -> Duration.ofHours(2), slots, mock(RestaurantAccess.class));
 
     @Test
     void aSavedReservationIsPublishedToTheConfiguredQueue() {

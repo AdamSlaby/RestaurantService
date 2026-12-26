@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.expression.Operation;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import pl.restaurant.security.RestaurantAccess;
 import pl.restaurant.supplyservice.api.mapper.SupplyMapper;
 import pl.restaurant.supplyservice.api.mapper.UnitMapper;
 import pl.restaurant.supplyservice.api.request.*;
@@ -34,6 +35,7 @@ public class SupplyServiceImpl implements SupplyService {
     private UnitService unitService;
     private MenuServiceClient menuClientService;
     private RestaurantServiceClient restaurantService;
+    private RestaurantAccess restaurantAccess;
 
     @Override
     public void addSupplyValue(Long restaurantId, Good good, UnitEntity unit, String fieldName) {
@@ -84,12 +86,14 @@ public class SupplyServiceImpl implements SupplyService {
 
     @Override
     public List<SupplyInfo> getAllSupplies(Long restaurantId) {
+        restaurantAccess.check(restaurantId);
         return supplyRepo.getAllSupplies(restaurantId);
     }
 
     @Override
     @Transactional
     public void updateSupply(SupplyInfo supply) {
+        restaurantAccess.check(supply.getRestaurantId());
         SupplyEntity supplyEntity = supplyRepo.findById(new RestaurantIngredientId(supply.getRestaurantId(),
                         supply.getIngredientId()))
                 .orElseThrow(SupplyNotFoundException::new);
@@ -102,6 +106,7 @@ public class SupplyServiceImpl implements SupplyService {
 
     @Override
     public SupplyInfo addSupply(NewSupply supply, String authorization) {
+        restaurantAccess.check(supply.getRestaurantId());
         Integer ingredientId = menuClientService
                 .getIngredient(supply.getIngredientName(), authorization);
         if (!restaurantService.isRestaurantExist(supply.getRestaurantId()))

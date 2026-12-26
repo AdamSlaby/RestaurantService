@@ -28,6 +28,7 @@ import pl.restaurant.orderservice.business.service.statistic.Time;
 import pl.restaurant.orderservice.data.entity.RestaurantOrderEntity;
 import pl.restaurant.orderservice.data.repository.RestaurantOrderMealRepo;
 import pl.restaurant.orderservice.data.repository.RestaurantOrderRepo;
+import pl.restaurant.security.RestaurantAccess;
 import pl.restaurant.time.BusinessTime;
 
 import java.math.BigDecimal;
@@ -48,6 +49,7 @@ public class RestaurantOrderServiceImpl implements RestaurantOrderService {
     private ApplicationContext applicationContext;
     private KeycloakClient keycloakClient;
     private BusinessTime businessTime;
+    private RestaurantAccess restaurantAccess;
 
     @Override
     public Page<OrderShortInfo> getOrderList(OrderFilters filters, Pageable pageable) {
@@ -67,14 +69,10 @@ public class RestaurantOrderServiceImpl implements RestaurantOrderService {
     }
 
     @Override
-    public Long getRestaurantId(Long orderId) {
-        return orderRepo.findById(orderId).map(RestaurantOrderEntity::getRestaurantId).orElseThrow(OrderNotFoundException::new);
-    }
-
-    @Override
     public RestaurantOrderInfo getOrderInfo(Long orderId) {
         RestaurantOrderEntity order = orderRepo.getByOrderId(orderId)
                 .orElseThrow(OrderNotFoundException::new);
+        restaurantAccess.check(order.getRestaurantId());
         RestaurantShortInfo restaurant = restaurantClient.getRestaurantShortInfo(order.getRestaurantId());
         return RestaurantOrderMapper.mapDataToInfo(order, restaurant);
     }
@@ -88,6 +86,7 @@ public class RestaurantOrderServiceImpl implements RestaurantOrderService {
 
     @Override
     public void addRestaurantOrder(RestaurantOrder restaurantOrder) {
+        restaurantAccess.check(restaurantOrder.getRestaurantId());
         if (!restaurantClient.isRestaurantTableExists(restaurantOrder.getRestaurantId(), restaurantOrder.getTableId()))
             throw new TableNotFoundException();
         String token = keycloakClient.accessToken();
@@ -111,6 +110,8 @@ public class RestaurantOrderServiceImpl implements RestaurantOrderService {
     public void updateOrder(Long orderId, RestaurantOrder order) {
         RestaurantOrderEntity restaurantOrderEntity = orderRepo.getByOrderId(orderId)
                 .orElseThrow(OrderNotFoundException::new);
+        restaurantAccess.check(restaurantOrderEntity.getRestaurantId());
+        restaurantAccess.check(order.getRestaurantId());
         if (restaurantOrderEntity.getDeliveryDate() != null)
             throw new CannotUpdateOrderException();
         String token = keycloakClient.accessToken();
@@ -133,6 +134,7 @@ public class RestaurantOrderServiceImpl implements RestaurantOrderService {
     public void completeOrder(Long orderId) {
         RestaurantOrderEntity order = orderRepo.findById(orderId)
                 .orElseThrow(OrderNotFoundException::new);
+        restaurantAccess.check(order.getRestaurantId());
         order.setDeliveryDate(businessTime.now());
         orderRepo.save(order);
     }

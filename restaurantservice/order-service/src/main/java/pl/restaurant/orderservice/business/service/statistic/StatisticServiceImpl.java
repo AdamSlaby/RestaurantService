@@ -12,6 +12,7 @@ import pl.restaurant.orderservice.business.service.strategy.DayTimePeriodStrateg
 import pl.restaurant.orderservice.business.service.strategy.MonthTimePeriodStrategy;
 import pl.restaurant.orderservice.business.service.strategy.TimePeriodStrategyContext;
 import pl.restaurant.orderservice.business.service.strategy.YearTimePeriodStrategy;
+import pl.restaurant.security.RestaurantAccess;
 import pl.restaurant.time.BusinessTime;
 
 import java.math.BigDecimal;
@@ -28,29 +29,39 @@ public class StatisticServiceImpl implements StatisticService {
 
     private OrderService orderService;
     private BusinessTime businessTime;
+    private RestaurantAccess restaurantAccess;
 
     @Override
     public BigDecimal getTodayIncome(Long restaurantId) {
+        restaurantAccess.check(restaurantId);
         return orderService.getTodayIncome(restaurantId);
     }
 
     @Override
     public Integer getTodayDeliveredOrders(Long restaurantId) {
+        restaurantAccess.check(restaurantId);
         return orderService.getTodayDeliveredOrders(restaurantId);
     }
 
     @Override
     public Integer getTodayDeliveredMealsAmount(Long restaurantId) {
+        restaurantAccess.check(restaurantId);
         return orderService.getTodayDeliveredMealsAmount(restaurantId);
     }
 
     @Override
     public Integer getActiveOrdersAmount(Long restaurantId) {
+        restaurantAccess.check(restaurantId);
         return orderService.getActiveOrdersAmount(restaurantId);
     }
 
     @Override
     public Chart getOrderAmountFromHours(Long restaurantId, Instant from, Instant to, OrderType type) {
+        restaurantAccess.check(restaurantId);
+        return ordersByHourChart(restaurantId, from, to, type);
+    }
+
+    private Chart ordersByHourChart(Long restaurantId, Instant from, Instant to, OrderType type) {
         List<Instant> orders = orderService.getOrderAmountFromHours(restaurantId, from, to, type);
         Map<Integer, Long> ordersByHour = orders.stream()
                 .collect(Collectors.groupingBy(time -> time.atZone(businessTime.zone()).getHour(), Collectors.counting()));
@@ -66,6 +77,7 @@ public class StatisticServiceImpl implements StatisticService {
 
     @Override
     public Chart getStatistics(GenerateChartOptions data) {
+        restaurantAccess.check(data.getPlaceId());
         Time time = setTime(data);
         switch (data.getChartName()) {
             case COMPARE_ORDERS_AMOUNT:
@@ -130,7 +142,7 @@ public class StatisticServiceImpl implements StatisticService {
     }
 
     private Chart getOrdersInHoursChart(Time time, GenerateChartOptions data) {
-        return getOrderAmountFromHours(data.getPlaceId(), time.getFrom(), time.getTo(), data.getOrderType());
+        return ordersByHourChart(data.getPlaceId(), time.getFrom(), time.getTo(), data.getOrderType());
     }
 
     private Chart getPaymentMethodAmountChart(Time time, GenerateChartOptions data) {

@@ -22,6 +22,7 @@ import pl.restaurant.restaurantservice.data.repository.ReservationRepo;
 import pl.restaurant.restaurantservice.data.repository.ReservationTableRepo;
 import pl.restaurant.restaurantservice.data.repository.RestaurantRepo;
 import pl.restaurant.restaurantservice.data.repository.RestaurantTableEntityRepo;
+import pl.restaurant.security.RestaurantAccess;
 import pl.restaurant.time.BusinessTime;
 
 import org.springframework.transaction.annotation.Transactional;
@@ -45,14 +46,11 @@ public class ReservationServiceImpl implements ReservationService {
     private MessagingPolicy messagingPolicy;
     private ReservationPolicy reservationPolicy;
     private ReservationSlots reservationSlots;
-
-    @Override
-    public Long getRestaurantId(Long reservationId) {
-        return reservationTableRepo.getRestaurantId(reservationId).orElseThrow(ReservationNotFoundException::new);
-    }
+    private RestaurantAccess restaurantAccess;
 
     @Override
     public ReservationInfo getReservationInfo(Long reservationId) {
+        checkAccess(reservationId);
         ReservationEntity reservation = reservationRepo.findById(reservationId)
                 .orElseThrow(ReservationNotFoundException::new);
         Set<ReservationTableEntity> tables = reservation.getTables();
@@ -61,6 +59,7 @@ public class ReservationServiceImpl implements ReservationService {
 
     @Override
     public List<ReservationShortInfo> getReservations(LocalDate day, Long restaurantId) {
+        restaurantAccess.check(restaurantId);
         LocalDateTime from = day.atStartOfDay();
         List<ReservationEntity> reservations = reservationTableRepo.getReservationsFromDate(from, from.plusDays(1), restaurantId);
         return reservations.stream()
@@ -124,11 +123,17 @@ public class ReservationServiceImpl implements ReservationService {
     @Override
     @Transactional
     public void deleteReservation(Long reservationId) {
+        checkAccess(reservationId);
         LocalDateTime fromHour = reservationRepo.getReservationFromHour(reservationId)
                 .orElseThrow(ReservationNotFoundException::new);
         if (businessTime.localNow().isAfter(fromHour))
             throw new CannotDeleteReservationException();
         reservationTableRepo.deleteAllByReservationId(reservationId);
         reservationRepo.deleteById(reservationId);
+    }
+
+    private void checkAccess(Long reservationId) {
+        restaurantAccess.check(reservationTableRepo.getRestaurantId(reservationId)
+                .orElseThrow(ReservationNotFoundException::new));
     }
 }

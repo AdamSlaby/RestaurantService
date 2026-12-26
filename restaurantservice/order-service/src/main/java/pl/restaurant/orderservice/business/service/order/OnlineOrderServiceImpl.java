@@ -42,6 +42,7 @@ import pl.restaurant.orderservice.data.entity.PaymentMethod;
 import pl.restaurant.orderservice.data.repository.AddressRepo;
 import pl.restaurant.orderservice.data.repository.OnlineOrderMealRepo;
 import pl.restaurant.orderservice.data.repository.OnlineOrderRepo;
+import pl.restaurant.security.RestaurantAccess;
 import pl.restaurant.time.BusinessTime;
 
 import java.math.BigDecimal;
@@ -68,6 +69,7 @@ public class OnlineOrderServiceImpl implements OnlineOrderService {
     private MessagingPolicy messagingPolicy;
     private PaymentTermsPolicy paymentTerms;
     private BusinessTime businessTime;
+    private RestaurantAccess restaurantAccess;
 
     @Override
     public OnlineOrderEntity getOrder(Long orderId) {
@@ -83,14 +85,10 @@ public class OnlineOrderServiceImpl implements OnlineOrderService {
     }
 
     @Override
-    public Long getRestaurantId(Long orderId) {
-        return orderRepo.findById(orderId).map(OnlineOrderEntity::getRestaurantId).orElseThrow(OrderNotFoundException::new);
-    }
-
-    @Override
     public OnlineOrderInfo getOrderInfo(Long orderId) {
         OnlineOrderEntity order = orderRepo.getByOrderId(orderId)
                 .orElseThrow(OrderNotFoundException::new);
+        restaurantAccess.check(order.getRestaurantId());
         RestaurantShortInfo restaurant = restaurantClient.getRestaurantShortInfo(order.getRestaurantId());
         return OnlineOrderMapper.mapDataToInfo(order, restaurant);
     }
@@ -222,6 +220,7 @@ public class OnlineOrderServiceImpl implements OnlineOrderService {
     @Override
     public void completeOrder(Long orderId) {
         OnlineOrderEntity order = orderRepo.findById(orderId).orElseThrow(OrderNotFoundException::new);
+        restaurantAccess.check(order.getRestaurantId());
         if (!order.isPaid() && (order.getPaymentMethod() == PaymentMethod.PAYPAL ||
                 order.getPaymentMethod() == PaymentMethod.PAYU))
             throw new CannotCompleteOrderException();

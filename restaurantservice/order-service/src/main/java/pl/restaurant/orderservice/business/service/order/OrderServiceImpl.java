@@ -19,6 +19,7 @@ import pl.restaurant.orderservice.business.exception.ColumnNotFoundException;
 import pl.restaurant.orderservice.business.model.MealAmount;
 import pl.restaurant.orderservice.business.service.statistic.Time;
 import pl.restaurant.orderservice.data.entity.OnlineOrderEntity;
+import pl.restaurant.security.RestaurantAccess;
 
 import java.math.BigDecimal;
 import pl.restaurant.time.BusinessTime;
@@ -38,9 +39,11 @@ public class OrderServiceImpl implements OrderService {
     private OnlineOrderService onlineService;
     private RestaurantOrderService restaurantService;
     private BusinessTime businessTime;
+    private RestaurantAccess restaurantAccess;
 
     @Override
     public OrderListView getOrderList(OrderFilters filters) {
+        restaurantAccess.check(filters.getRestaurantId());
         Pageable pageable = mapSortEventToPageable(filters);
         Page<OrderShortInfo> page;
         if (filters.getType() == OrderType.ONLINE)
@@ -54,11 +57,6 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    public Long getRestaurantId(Long orderId, OrderType type) {
-        return type == OrderType.ONLINE ? onlineService.getRestaurantId(orderId) : restaurantService.getRestaurantId(orderId);
-    }
-
-    @Override
     public OrdersInfo getOrderInfo(Long orderId, OrderType type) {
         if (type == OrderType.ONLINE)
             return new OrdersInfo(null, onlineService.getOrderInfo(orderId));
@@ -68,6 +66,7 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     public List<ActiveOrder> getActiveOrders(Long restaurantId) {
+        restaurantAccess.check(restaurantId);
         List<ActiveOrder> orders = onlineService.getActiveOrders(restaurantId);
         orders.addAll(restaurantService.getActiveOrders(restaurantId));
         return orders;

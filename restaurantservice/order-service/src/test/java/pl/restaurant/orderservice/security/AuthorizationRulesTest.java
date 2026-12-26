@@ -23,7 +23,6 @@ import pl.restaurant.orderservice.business.service.order.OrderService;
 import pl.restaurant.orderservice.business.service.order.RestaurantOrderService;
 import pl.restaurant.orderservice.business.service.payment.PaypalService;
 import pl.restaurant.orderservice.business.service.payment.PayuService;
-import pl.restaurant.orderservice.business.service.statistic.StatisticService;
 import pl.restaurant.security.RestaurantAccess;
 import pl.restaurant.security.test.AuthorizationRulesContract;
 import pl.restaurant.testdatabase.PostgresTest;
@@ -80,9 +79,6 @@ class AuthorizationRulesTest extends PostgresTest implements AuthorizationRulesC
 
     @MockitoBean
     private PayuService payuService;
-
-    @MockitoBean
-    private StatisticService statisticService;
 
     @BeforeEach
     void setUp() throws Exception {

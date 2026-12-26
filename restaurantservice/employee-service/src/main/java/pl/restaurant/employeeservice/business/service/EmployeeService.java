@@ -29,10 +29,6 @@ public interface EmployeeService {
 
     String getEmployeeFullName(Long employeeId);
 
-    Long getRestaurantId(Long employeeId);
-
-    Long getRestaurantIdOfSchedule(Long scheduleId);
-
     Long getOwnRestaurantId(String username);
 
     OwnProfile getOwnProfile(String username, Role role);

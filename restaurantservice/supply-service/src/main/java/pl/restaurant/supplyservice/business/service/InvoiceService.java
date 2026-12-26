@@ -10,8 +10,6 @@ import pl.restaurant.supplyservice.api.response.TaxRate;
 import java.util.List;
 
 public interface InvoiceService {
-    Long getRestaurantId(String invoiceNr);
-
     InvoiceView getInvoice(String invoiceNr);
 
     InvoiceListView getInvoiceList(InvoiceFilters filters);

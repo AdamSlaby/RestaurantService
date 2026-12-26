@@ -24,6 +24,7 @@ import pl.restaurant.orderservice.data.entity.RestaurantOrderMealEntity;
 import pl.restaurant.orderservice.data.repository.RestaurantOrderMealRepo;
 import pl.restaurant.orderservice.data.repository.RestaurantOrderRepo;
 import pl.restaurant.time.BusinessTime;
+import pl.restaurant.security.RestaurantAccess;
 import pl.restaurant.testdatabase.PostgresTest;
 
 import java.math.BigDecimal;
@@ -62,6 +63,9 @@ public class RestaurantOrderServiceTest extends PostgresTest {
 
     @MockitoBean
     private MenuServiceClient menuService;
+
+    @MockitoBean
+    private RestaurantAccess restaurantAccess;
 
     @BeforeEach
     public void setUp() {

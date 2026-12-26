@@ -1,6 +1,7 @@
 package pl.restaurant.employeeservice.business.service;
 
 import pl.restaurant.employeeservice.api.response.OwnProfile;
+import pl.restaurant.security.RestaurantAccess;
 import pl.restaurant.security.Role;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -51,9 +52,12 @@ public class EmployeeServiceImpl implements EmployeeService {
     private BusinessTime businessTime;
     private PagingPolicy pagingPolicy;
     private RequestLanguage requestLanguage;
+    private RestaurantAccess restaurantAccess;
+    private AdministratorAccess administratorAccess;
 
     @Override
     public EmployeeListView getEmployees(EmployeeFilters filter) {
+        restaurantAccess.check(filter.getRestaurantId());
         Pageable pageable = mapSortEventToPageable(filter);
         Page<EmployeeShortInfo> page = employeeRepo.getEmployees(filter.getRestaurantId(), filter.getEmployeeId(),
                 filter.getActive(), filter.getSurname(), filter.getWorkstationId(),
@@ -69,6 +73,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     public EmployeeInfo getEmployeeInfo(Long employeeId) {
         EmployeeEntity employee = employeeRepo.findById(employeeId)
                 .orElseThrow(EmployeeNotFoundException::new);
+        restaurantAccess.check(employee.getRestaurantId());
         LocalDateTime dateTime = businessTime.localNow().withHour(1);
         List<ScheduleInfo> schedules = scheduleRepo.getSchedulesFromDate(dateTime, employee.getEmployeeId());
         RestaurantShortInfo restaurantInfo = restaurantServiceClient
@@ -79,12 +84,13 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     @Override
     public ScheduleInfo addScheduleForEmployee(Schedule schedule) {
+        EmployeeEntity employee = employeeRepo.findById(schedule.getEmployeeId())
+                .orElseThrow(EmployeeNotFoundException::new);
+        restaurantAccess.check(employee.getRestaurantId());
         if (scheduleRepo.getScheduleByDateAndEmployeeId(schedule.getStartShift(),
                 schedule.getEndShift(), schedule.getEmployeeId()).isPresent()) {
             throw new ScheduleAlreadyExistsException();
         }
-        EmployeeEntity employee = employeeRepo.findById(schedule.getEmployeeId())
-                .orElseThrow(EmployeeNotFoundException::new);
         ScheduleEntity savedSchedule = scheduleRepo.save(ScheduleEntity.builder()
                 .employee(employee)
                 .startShift(schedule.getStartShift())
@@ -96,6 +102,8 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override
     @Transactional(rollbackFor = NoSuchMethodError.class)
     public Credentials addEmployee(Employee employee) {
+        restaurantAccess.check(employee.getRestaurantId());
+        administratorAccess.checkWorkstation(employee.getWorkstationId());
         validateEmployee(employee);
         if (!restaurantServiceClient.isRestaurantExist(employee.getRestaurantId()))
             throw new RestaurantNotFoundException();
@@ -112,6 +120,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     public ScheduleInfo updateEmployeeSchedule(ScheduleInfo scheduleInfo) {
         ScheduleEntity schedule = scheduleRepo.findById(scheduleInfo.getId())
                 .orElseThrow(ScheduleNotFoundException::new);
+        restaurantAccess.check(schedule.getEmployee().getRestaurantId());
         Optional<ScheduleEntity> savedSchedule = scheduleRepo.getScheduleByDateAndEmployeeId(scheduleInfo.getStartShift(),
                 scheduleInfo.getEndShift(), schedule.getEmployee().getEmployeeId());
         if (savedSchedule.isPresent() && !Objects.equals(savedSchedule.get().getScheduleId(), scheduleInfo.getId())) {
@@ -125,11 +134,15 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override
     @Transactional
     public Credentials updateEmployee(Employee employee, Long employeeId) {
+        EmployeeEntity employeeEntity = employeeRepo.findById(employeeId)
+                .orElseThrow(EmployeeNotFoundException::new);
+        restaurantAccess.check(employeeEntity.getRestaurantId());
+        restaurantAccess.check(employee.getRestaurantId());
+        administratorAccess.checkEmployee(employeeId);
+        administratorAccess.checkWorkstation(employee.getWorkstationId());
         validateEmployee(employee);
         if (!restaurantServiceClient.isRestaurantExist(employee.getRestaurantId()))
             throw new RestaurantNotFoundException();
-        EmployeeEntity employeeEntity = employeeRepo.findById(employeeId)
-                .orElseThrow(EmployeeNotFoundException::new);
         String oldUsername = CredentialsGenerator.generateUsername(employeeEntity.getName(), employeeId);
         Optional<String> oldRole = accountRole(employeeEntity);
         employeeEntity.setRestaurantId(employee.getRestaurantId());
@@ -158,6 +171,8 @@ public class EmployeeServiceImpl implements EmployeeService {
     public void dismissEmployee(Long employeeId) {
         EmployeeEntity employee = employeeRepo.findById(employeeId)
                 .orElseThrow(EmployeeNotFoundException::new);
+        restaurantAccess.check(employee.getRestaurantId());
+        administratorAccess.checkEmployee(employeeId);
         employee.setActive(false);
         employee.setDismissalDate(businessTime.today());
         employeeRepo.save(employee);
@@ -170,6 +185,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override
     @Transactional
     public void removeEmployeeSchedule(Long scheduleId) {
+        restaurantAccess.check(scheduleRepo.getRestaurantId(scheduleId).orElseThrow(ScheduleNotFoundException::new));
         scheduleRepo.deleteById(scheduleId);
     }
 
@@ -181,16 +197,6 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override
     public String getEmployeeFullName(Long employeeId) {
         return employeeRepo.getEmployeeFullNameById(employeeId).orElseThrow(EmployeeNotFoundException::new);
-    }
-
-    @Override
-    public Long getRestaurantId(Long employeeId) {
-        return employeeRepo.getEmployeeRestaurantId(employeeId).orElseThrow(EmployeeNotFoundException::new);
-    }
-
-    @Override
-    public Long getRestaurantIdOfSchedule(Long scheduleId) {
-        return scheduleRepo.getRestaurantId(scheduleId).orElseThrow(ScheduleNotFoundException::new);
     }
 
     @Override

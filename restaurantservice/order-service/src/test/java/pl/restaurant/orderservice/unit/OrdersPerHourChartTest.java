@@ -6,6 +6,7 @@ import pl.restaurant.orderservice.api.response.chart.ChartData;
 import pl.restaurant.orderservice.api.response.chart.OrderType;
 import pl.restaurant.orderservice.business.service.order.OrderService;
 import pl.restaurant.orderservice.business.service.statistic.StatisticServiceImpl;
+import pl.restaurant.security.RestaurantAccess;
 import pl.restaurant.time.ClockBusinessTime;
 
 import java.time.Clock;
@@ -35,7 +36,8 @@ class OrdersPerHourChartTest {
                 Instant.parse("2026-12-18T22:15:00Z"),
                 Instant.parse("2026-12-18T05:00:00Z"))));
         StatisticServiceImpl service = new StatisticServiceImpl(orderService, new ClockBusinessTime(
-                Clock.fixed(Instant.parse("2026-12-18T12:00:00Z"), ZoneOffset.UTC), () -> ZoneId.of("Europe/Warsaw")));
+                Clock.fixed(Instant.parse("2026-12-18T12:00:00Z"), ZoneOffset.UTC), () -> ZoneId.of("Europe/Warsaw")),
+                mock(RestaurantAccess.class));
 
         Chart chart = service.getOrderAmountFromHours(1L, Instant.EPOCH, Instant.EPOCH, OrderType.ALL);
 

@@ -23,6 +23,7 @@ import pl.restaurant.supplyservice.data.entity.SupplyEntity;
 import pl.restaurant.supplyservice.data.entity.UnitEntity;
 import pl.restaurant.supplyservice.data.repository.SupplyRepo;
 import pl.restaurant.supplyservice.data.repository.UnitRepo;
+import pl.restaurant.security.RestaurantAccess;
 import pl.restaurant.testdatabase.PostgresTest;
 
 import java.math.BigDecimal;
@@ -53,6 +54,9 @@ public class SupplyServiceTest extends PostgresTest {
 
     @MockitoBean
     private MenuServiceClient menuClient;
+
+    @MockitoBean
+    private RestaurantAccess restaurantAccess;
 
     @BeforeEach
     public void fillDatabase() {

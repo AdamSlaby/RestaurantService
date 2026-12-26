@@ -11,7 +11,6 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
-import pl.restaurant.security.RestaurantAccess;
 import pl.restaurant.supplyservice.business.service.InvoiceService;
 import pl.restaurant.supplyservice.business.service.SupplyService;
 import pl.restaurant.supplyservice.business.service.UnitService;
@@ -36,9 +35,6 @@ class AuthorizationRulesTest extends PostgresTest implements AuthorizationRulesC
     @Autowired
     @Qualifier("requestMappingHandlerMapping")
     private RequestMappingHandlerMapping handlerMapping;
-
-    @MockitoBean
-    private RestaurantAccess restaurantAccess;
 
     @MockitoBean
     private SupplyService supplyService;

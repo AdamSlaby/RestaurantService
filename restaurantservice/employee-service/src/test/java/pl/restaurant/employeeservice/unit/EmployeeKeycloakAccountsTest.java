@@ -8,6 +8,7 @@ import pl.restaurant.dictionary.Language;
 import pl.restaurant.employeeservice.api.request.Address;
 import pl.restaurant.employeeservice.api.request.Credentials;
 import pl.restaurant.employeeservice.api.request.Employee;
+import pl.restaurant.employeeservice.business.service.AdministratorAccess;
 import pl.restaurant.employeeservice.business.service.EmployeeServiceImpl;
 import pl.restaurant.employeeservice.business.service.RestaurantServiceClient;
 import pl.restaurant.employeeservice.business.service.client.keycloak.AccountDetails;
@@ -19,6 +20,7 @@ import pl.restaurant.employeeservice.data.repository.AddressRepo;
 import pl.restaurant.employeeservice.data.repository.EmployeeRepo;
 import pl.restaurant.employeeservice.data.repository.ScheduleRepo;
 import pl.restaurant.employeeservice.data.repository.WorkstationRepo;
+import pl.restaurant.security.RestaurantAccess;
 import pl.restaurant.time.BusinessTime;
 
 import java.math.BigDecimal;
@@ -43,7 +45,8 @@ class EmployeeKeycloakAccountsTest {
     private final KeycloakAccountClient accounts = mock(KeycloakAccountClient.class);
     private final EmployeeServiceImpl service = new EmployeeServiceImpl(employeeRepo, mock(ScheduleRepo.class),
             restaurantServiceClient, addressRepo, workstationRepo, accounts, mock(BusinessTime.class), () -> 10,
-            () -> Language.PL);
+            () -> Language.PL, mock(RestaurantAccess.class),
+            mock(AdministratorAccess.class));
 
     @ParameterizedTest
     @CsvSource({"ADMINISTRATOR, admin", "MANAGER, manager", "WAITER, waiter"})
