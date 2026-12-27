@@ -32,8 +32,8 @@ store; see the `signal-stores` skill. The form holds what the user types.
   starts filled, since clearing the input writes `null`. A date or a choice that starts
   unset is `T | null`.
 - Plain objects and arrays only: no class instances, `Map` or `Set` (the framework does
-  not support them, though TypeScript accepts them). A date is a plain date struct or a
-  `Date`, never an object whose methods the code relies on.
+  not support them, though TypeScript accepts them). A day or a time is the picker's
+  plain struct or a `Temporal` value, which the form only hands on whole.
 - A static structure: no union of shapes and no `Group | null` for a group of fields.
   Every group is present with empty values; hide or disable the part that does not apply,
   so its values come back when the user switches back. A value a control handles as a
@@ -154,10 +154,10 @@ the field. Hidden wins over the other two.
   field marks it too, so a message also appears when an emptied field is left. That is the
   guides' way and the owner's choice: no "submitted" flag of our own.
 - The form's own errors (backend errors no field takes) under the submit button:
-  `@for (error of exampleForm().errors(); track error.message)`, each shown through the shared
-  message-text pipe, which the field-messages component uses too: a known key's text,
-  otherwise the message as it is, since the backend still sends sentences. Once it sends
-  keys, the `translate` pipe takes its place.
+  `@for (error of exampleForm().errors(); track error.message)`, each shown as
+  `{{ error.message | translate }}`, as the field-messages component does: our messages and
+  the backend's are all keys. A backend message shown outside the form (a picture's, a
+  dialog's) needs the pipe as well, or the user sees the raw key.
 - Labels, placeholders, options and the button's text go through the `translate` pipe
   (`[placeholder]="'booking.page.name.placeholder' | translate"`), values as parameters
   (`'booking.page.table.option' | translate: { table }`).
@@ -253,9 +253,9 @@ the field. Hidden wins over the other two.
 
 - Native `<input>` and `<textarea>`: `[formField]` directly.
 - `ngbDatepicker` and `ngb-timepicker`: `[formField]` directly, with the page's date or time
-  adapter provided as before; they are value accessors, which `[formField]` uses. Their own
-  validators (the datepicker's "not a date") do not carry over; put a rule in the schema if
-  a message is needed.
+  adapter provided as before; they are value accessors, which `[formField]` uses. Text that
+  is no date stays in the field as typed and makes it invalid, without a message; put a rule
+  in the schema if one is needed.
 - `<select>` with `[ngValue]` options (numbers, booleans, `null` placeholders, objects):
   import the shared select directive and `FormsModule` (the option directive comes only
   from it). Without the directive a select takes only string fields and writes the option's

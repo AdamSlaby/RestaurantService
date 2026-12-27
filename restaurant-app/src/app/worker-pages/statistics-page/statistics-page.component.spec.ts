@@ -5,6 +5,7 @@ import { aRestaurantShortInfo } from '../../../testing/builders/restaurant-short
 import { aSession, StoredSession } from '../../../testing/builders/session';
 import { FakeBackend } from '../../../testing/fake-backend';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
+import { switchToEnglish } from '../../../testing/switch-language';
 import { fieldOf } from '../../../testing/typed';
 import { ADMIN_IN_KRAKOW, chooseGdansk, TWO_RESTAURANTS } from '../../../testing/worker-restaurant';
 
@@ -29,18 +30,15 @@ const DISHES_SOLD = 'Liczba sprzedanych poszczególnych potraw';
 const DISH_INCOME = 'Zarobek ze sprzedanych poszczególnych potraw';
 const COMPLETION_TIME = 'Średni czas realizacji zamówienia w zależności od ilości dań';
 const ORDER_SIZES = 'Liczba zamówień pod względem liczby potraw w zamówieniu';
-// The backend still names these two charts with the old wording.
-const DISH_INCOME_SENT = 'Zrobek ze sprzedanych poszczególnych potraw';
-const ORDER_SIZES_SENT = 'Ilość zamówień pod względem potraw w zamówienia';
 const TODAY = { year: 2026, month: 12, day: 10 };
 
 const CHART = {
-	Xlabel: 'Typ zamówienia',
-	Ylabel: 'Liczba zamówień',
-	name: 'Liczba zamówień online w stosunku do liczby zamówień na miejscu',
+	Xlabel: 'statistics.chart.axis.orderType',
+	Ylabel: 'statistics.chart.axis.orders',
+	name: 'statistics.chart.title.compareOrdersAmount',
 	series: [
-		{ name: 'Online', value: 12 },
-		{ name: 'W restauracji', value: 30 },
+		{ name: 'ONLINE', value: 12 },
+		{ name: 'RESTAURANT', value: 30 },
 	],
 };
 
@@ -142,17 +140,17 @@ describe('Statistics page', () => {
 
 		expect(requests(backend).length).toBe(1);
 		expect(request).toEqual({
-			periodType: 'Dzień',
+			periodType: 'DAY',
 			placeId: '1',
-			chartName: ORDERS_COMPARED,
-			orderType: 'Wszystkie',
+			chartName: 'COMPARE_ORDERS_AMOUNT',
+			orderType: 'ALL',
 		});
 	});
 
 	it("asks for today's date as a calendar day when it opens", async () => {
 		const backend = await openStatisticsPage();
 
-		expect(requests(backend).map((request) => request.period)).toEqual(['Thu, 10 Dec 2026 00:00:00 GMT']);
+		expect(requests(backend).map((request) => request.period)).toEqual(['2026-12-10']);
 	});
 
 	it("shows today's date in the day field when it opens, in every timezone", async () => {
@@ -164,7 +162,54 @@ describe('Statistics page', () => {
 	it('draws the first chart as a pie chart when it opens', async () => {
 		await openStatisticsPage();
 
-		expect(screen.queryByRole('figure', { name: `Wykres kołowy: ${CHART.name}` })).toBeInTheDocument();
+		expect(screen.queryByRole('figure', { name: `Wykres kołowy: ${ORDERS_COMPARED}` })).toBeInTheDocument();
+	});
+
+	it('names the compared order types in Polish', async () => {
+		const user = userEvent.setup();
+		const backend = await openStatisticsPage();
+
+		await choose(user, 'Typ wykresu', 'Wykres kolumnowy');
+		await generate(user, backend);
+
+		const legend = within(screen.getByRole('figure')).getAllByRole('listitem');
+
+		expect(legend.map((item) => item.textContent?.trim())).toEqual(['Online', 'W restauracji']);
+	});
+
+	it('names the payment methods in Polish', async () => {
+		const user = userEvent.setup();
+		const backend = await openStatisticsPage();
+
+		backend.on('POST', STATISTICS).reply(200, {
+			...CHART,
+			series: [
+				{ name: 'CASH', value: 3 },
+				{ name: 'PAYU', value: 1 },
+			],
+		});
+
+		await chooseChart(user, backend, PAYMENT_METHODS);
+
+		const legend = within(screen.getByRole('figure')).getAllByRole('listitem');
+
+		expect(legend.map((item) => item.textContent?.trim())).toEqual(['Gotówka', 'PayU']);
+	});
+
+	it("writes the axis numbers in the app's language, also after a switch", async () => {
+		const user = userEvent.setup();
+		const backend = await openStatisticsPage();
+
+		backend.on('POST', STATISTICS).reply(200, { ...CHART, series: [{ name: 'ONLINE', value: 4000 }] });
+		await choose(user, 'Typ wykresu', 'Wykres kolumnowy');
+		await generate(user, backend);
+
+		const inPolish = screen.queryAllByText('4 000').length;
+
+		await switchToEnglish(user, backend);
+
+		expect(inPolish).toBeGreaterThan(0);
+		expect(screen.queryAllByText('4,000').length).toBeGreaterThan(0);
 	});
 
 	it('draws the chart in the chosen chart type', async () => {
@@ -174,7 +219,7 @@ describe('Statistics page', () => {
 		await choose(user, 'Typ wykresu', 'Wykres kolumnowy');
 		await generate(user, backend);
 
-		expect(screen.queryByRole('figure', { name: `Wykres kolumnowy: ${CHART.name}` })).toBeInTheDocument();
+		expect(screen.queryByRole('figure', { name: `Wykres kolumnowy: ${ORDERS_COMPARED}` })).toBeInTheDocument();
 	});
 
 	it('asks for the statistics of all restaurants when an admin sees all restaurants', async () => {
@@ -187,9 +232,7 @@ describe('Statistics page', () => {
 		const user = userEvent.setup();
 		const backend = await openStatisticsPage();
 
-		backend
-			.on('POST', STATISTICS)
-			.reply(200, { ...CHART, name: 'Średni czas dostaw zamówień w zależności od liczby posiłków' });
+		backend.on('POST', STATISTICS).reply(200, { ...CHART, name: 'statistics.chart.title.averageCompletionTime' });
 
 		await chooseChart(user, backend, COMPLETION_TIME);
 
@@ -201,10 +244,10 @@ describe('Statistics page', () => {
 	it("shows the chart chosen last, not an earlier chart's answer that arrives after it", async () => {
 		const user = userEvent.setup();
 		const backend = await openStatisticsPage();
-		const earlier = backend.on('POST', STATISTICS).replyLater(200, { ...CHART, name: 'Wcześniejszy wykres' });
+		const earlier = backend.on('POST', STATISTICS).replyLater(200, { ...CHART, name: 'test.earlierChart' });
 
 		await chooseChart(user, backend, ORDERS_BY_HOUR);
-		backend.on('POST', STATISTICS).reply(200, { ...CHART, name: 'Późniejszy wykres' });
+		backend.on('POST', STATISTICS).reply(200, { ...CHART, name: 'test.laterChart' });
 		await chooseChart(user, backend, DISHES_SOLD);
 		earlier.release();
 		await backend.settled();
@@ -218,7 +261,7 @@ describe('Statistics page', () => {
 
 		await chooseChart(user, backend, ORDERS_BY_HOUR);
 
-		expect(lastRequest(backend).chartName).toBe(ORDERS_BY_HOUR);
+		expect(lastRequest(backend).chartName).toBe('ORDERS_AMOUNT_IN_DIFFERENT_HOURS');
 	});
 
 	CHART_FILTERS.forEach(([chart, chartType, orderType]) => {
@@ -249,11 +292,11 @@ describe('Statistics page', () => {
 		await generate(user, backend);
 
 		expect(lastRequest(backend)).toEqual({
-			periodType: 'Dzień',
-			period: 'Mon, 14 Dec 2026 00:00:00 GMT',
+			periodType: 'DAY',
+			period: '2026-12-14',
 			placeId: '1',
-			chartName: ORDERS_COMPARED,
-			orderType: 'Wszystkie',
+			chartName: 'COMPARE_ORDERS_AMOUNT',
+			orderType: 'ALL',
 		});
 	});
 
@@ -268,7 +311,7 @@ describe('Statistics page', () => {
 		expect(screen.getByRole('textbox', { name: 'Dzień' })).toHaveValue('2026-12-14');
 	});
 
-	it('asks for the chosen month', async () => {
+	it('asks for the chosen month of the current year', async () => {
 		const user = userEvent.setup();
 		const backend = await openStatisticsPage();
 
@@ -276,7 +319,19 @@ describe('Statistics page', () => {
 		await choose(user, 'Miesiąc', 'Marzec');
 		await generate(user, backend);
 
-		expect([lastRequest(backend).periodType, lastRequest(backend).period]).toEqual(['Miesiąc', 3]);
+		expect([lastRequest(backend).periodType, lastRequest(backend).period]).toEqual(['MONTH', '2026-03']);
+	});
+
+	it('asks for the chosen month of an earlier year', async () => {
+		const user = userEvent.setup();
+		const backend = await openStatisticsPage();
+
+		await choosePeriod(user, 'Miesiąc');
+		await choose(user, 'Miesiąc', 'Grudzień');
+		await choose(user, 'Rok', '2025');
+		await generate(user, backend);
+
+		expect([lastRequest(backend).periodType, lastRequest(backend).period]).toEqual(['MONTH', '2025-12']);
 	});
 
 	it('asks for the chosen year', async () => {
@@ -287,7 +342,7 @@ describe('Statistics page', () => {
 		await choose(user, 'Rok', '2025');
 		await generate(user, backend);
 
-		expect([lastRequest(backend).periodType, lastRequest(backend).period]).toEqual(['Rok', 2025]);
+		expect([lastRequest(backend).periodType, lastRequest(backend).period]).toEqual(['YEAR', 2025]);
 	});
 
 	it('asks for the chosen order type', async () => {
@@ -299,14 +354,17 @@ describe('Statistics page', () => {
 		await choose(user, 'Typ zamówienia', 'Online');
 		await generate(user, backend);
 
-		expect([lastRequest(backend).chartName, lastRequest(backend).orderType]).toEqual([DISHES_SOLD, 'Online']);
+		expect([lastRequest(backend).chartName, lastRequest(backend).orderType]).toEqual([
+			'SOLD_DISH_AMOUNT',
+			'ONLINE',
+		]);
 	});
 
 	it("shows the backend's message under the period", async () => {
 		const user = userEvent.setup();
 		const backend = await openStatisticsPage();
 
-		backend.on('POST', STATISTICS).reply(400, { period: 'Okres nie może być pusty' });
+		backend.on('POST', STATISTICS).reply(400, { period: 'errors.statistics.periodRequired' });
 
 		await choosePeriod(user, 'Miesiąc');
 		await generate(user, backend);
@@ -325,12 +383,12 @@ describe('Statistics page', () => {
 		await chooseChart(user, backend, PAYMENT_METHODS);
 
 		expect([lastRequest(backend).chartName, lastRequest(backend).orderType]).toEqual([
-			PAYMENT_METHODS,
-			'Wszystkie',
+			'ORDERS_AMOUNT_USING_DIFFERENT_PAYMENT_METHODS',
+			'ALL',
 		]);
 	});
 
-	it('shows corrected chart names and sends the names the backend knows', async () => {
+	it('shows the chart names in Polish and sends their constant names', async () => {
 		const user = userEvent.setup();
 		const backend = await openStatisticsPage();
 
@@ -341,7 +399,7 @@ describe('Statistics page', () => {
 			requests(backend)
 				.slice(1)
 				.map((request) => request.chartName),
-		).toEqual([DISH_INCOME_SENT, ORDER_SIZES_SENT]);
+		).toEqual(['SOLD_DISH_INCOME', 'ORDERS_AMOUNT_CONSIDERING_DISHES_AMOUNT_IN_EACH']);
 	});
 
 	it('asks for the restaurant chosen in the top bar, without a restaurant field of its own', async () => {
@@ -358,7 +416,7 @@ describe('Statistics page', () => {
 		const user = userEvent.setup();
 		const backend = await openStatisticsPage();
 
-		backend.on('POST', STATISTICS).reply(400, { period: 'Okres nie może być pusty' });
+		backend.on('POST', STATISTICS).reply(400, { period: 'errors.statistics.periodRequired' });
 
 		await choosePeriod(user, 'Miesiąc');
 		await generate(user, backend);

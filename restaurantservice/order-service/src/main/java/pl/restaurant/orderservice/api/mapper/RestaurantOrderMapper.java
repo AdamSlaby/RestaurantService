@@ -7,6 +7,7 @@ import pl.restaurant.orderservice.api.response.ActiveOrder;
 import pl.restaurant.orderservice.api.response.DishShortInfo;
 import pl.restaurant.orderservice.api.response.RestaurantOrderInfo;
 import pl.restaurant.orderservice.api.response.RestaurantShortInfo;
+import pl.restaurant.orderservice.api.response.chart.OrderType;
 import pl.restaurant.orderservice.data.entity.OrderMealId;
 import pl.restaurant.orderservice.data.entity.RestaurantOrderEntity;
 import pl.restaurant.orderservice.data.entity.RestaurantOrderMealEntity;
@@ -14,7 +15,6 @@ import pl.restaurant.orderservice.data.entity.RestaurantOrderMealEntity;
 import java.time.Instant;
 import java.util.stream.Collectors;
 
-import static pl.restaurant.orderservice.business.service.order.RestaurantOrderServiceImpl.RESTAURANT_TYPE;
 
 @UtilityClass
 public class RestaurantOrderMapper {
@@ -38,7 +38,7 @@ public class RestaurantOrderMapper {
                 .dishesInfo(order.getMeals().stream()
                         .map(el -> new DishShortInfo(el.getMealName(), el.getQuantity()))
                         .collect(Collectors.toList()))
-                .orderType(RESTAURANT_TYPE)
+                .orderType(OrderType.RESTAURANT)
                 .orderDate(order.getOrderDate())
                 .build();
     }

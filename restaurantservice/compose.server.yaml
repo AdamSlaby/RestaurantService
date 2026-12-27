@@ -1,0 +1,213 @@
+# The server's additions to compose.yaml; see "Server" in README.md
+x-logs: &logs
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+x-environment: &environment
+  SPRING_PROFILES_ACTIVE: server
+  JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=50.0
+  MANAGEMENT_SERVER_PORT: 9090
+  MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,metrics
+  SPRINGDOC_API_DOCS_ENABLED: "false"
+  SPRINGDOC_SWAGGER_UI_ENABLED: "false"
+  EUREKA_URL: http://eureka:8761/eureka
+  EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+  DB_HOST: postgres
+  POSTGRES_PORT: 5432
+  KEYCLOAK_URL: http://keycloak:8080/
+  KEYCLOAK_ISSUER: https://${AUTH_DOMAIN:?}/realms/restaurant
+  SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/restaurant/protocol/openid-connect/certs
+
+x-service: &service
+  restart: unless-stopped
+  logging: *logs
+  mem_limit: 640m
+  healthcheck:
+    test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/9090 && printf 'GET /actuator/health/readiness HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '\"UP\"' <&3"]
+    interval: 15s
+    timeout: 5s
+    retries: 5
+    start_period: 120s
+  depends_on:
+    postgres:
+      condition: service_healthy
+    eureka:
+      condition: service_healthy
+
+services:
+  caddy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    logging: *logs
+    mem_limit: 128m
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?}
+      AUTH_DOMAIN: ${AUTH_DOMAIN:?}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      - frontend
+      - gateway
+      - keycloak
+
+  frontend:
+    image: restaurant/frontend:${IMAGE_TAG:-latest}
+    build: ../restaurant-app
+    restart: unless-stopped
+    logging: *logs
+    mem_limit: 64m
+    environment:
+      IMAGE_ORIGIN: https://${APP_DOMAIN:?}
+
+  postgres:
+    restart: unless-stopped
+    logging: *logs
+    mem_limit: 768m
+
+  keycloak:
+    command: start
+    restart: unless-stopped
+    logging: *logs
+    mem_limit: 1g
+    environment:
+      KC_HOSTNAME: https://${AUTH_DOMAIN:?}
+      KC_HOSTNAME_ADMIN: http://localhost:8080
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+      KC_HEALTH_ENABLED: "true"
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/9000 && printf 'GET /health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '\"UP\"' <&3"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 180s
+
+  eureka:
+    <<: *service
+    image: restaurant/eureka:${IMAGE_TAG:-latest}
+    build: ./eureka
+    mem_limit: 512m
+    environment:
+      <<: *environment
+      EUREKA_HOSTNAME: eureka
+    depends_on: []
+
+  gateway:
+    <<: *service
+    image: restaurant/gateway:${IMAGE_TAG:-latest}
+    build: ./gateway
+    environment:
+      <<: *environment
+      FRONTEND_ORIGIN: https://${APP_DOMAIN:?}
+      GATEWAY_KEYCLOAK_CLIENT_SECRET: ${GATEWAY_KEYCLOAK_CLIENT_SECRET:?}
+      GATEWAY_TRUSTED_PROXIES: 172\.30\.0\.\d+
+      APP_RATE_LIMIT_TRUSTED_PROXIES: 1
+    depends_on:
+      eureka:
+        condition: service_healthy
+
+  mail-service:
+    <<: *service
+    image: restaurant/mail-service:${IMAGE_TAG:-latest}
+    build: ./mail-service
+    environment:
+      <<: *environment
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:?}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:?}
+      MAIL_FROM: ${MAIL_FROM:-${MAIL_USERNAME}}
+      MAIL_RESTAURANT_ADDRESS: ${MAIL_RESTAURANT_ADDRESS:-${MAIL_USERNAME}}
+      RABBITMQ_ADDRESSES: ${RABBITMQ_ADDRESSES:?}
+
+  news-service:
+    <<: *service
+    image: restaurant/news-service:${IMAGE_TAG:-latest}
+    build: ./news-service
+    environment:
+      <<: *environment
+      NEWS_DB_USERNAME: ${NEWS_DB_USERNAME:?}
+      NEWS_DB_PASSWORD: ${NEWS_DB_PASSWORD:?}
+      IMAGES_PATH: /images/
+      PUBLIC_URL: https://${APP_DOMAIN:?}/api
+    volumes:
+      - ${IMAGES_PATH:?}:/images
+
+  restaurant-service:
+    <<: *service
+    image: restaurant/restaurant-service:${IMAGE_TAG:-latest}
+    build: ./restaurant-service
+    environment:
+      <<: *environment
+      RESTAURANT_DB_USERNAME: ${RESTAURANT_DB_USERNAME:?}
+      RESTAURANT_DB_PASSWORD: ${RESTAURANT_DB_PASSWORD:?}
+      RABBITMQ_ADDRESSES: ${RABBITMQ_ADDRESSES:?}
+
+  employee-service:
+    <<: *service
+    image: restaurant/employee-service:${IMAGE_TAG:-latest}
+    build: ./employee-service
+    environment:
+      <<: *environment
+      EMPLOYEE_DB_USERNAME: ${EMPLOYEE_DB_USERNAME:?}
+      EMPLOYEE_DB_PASSWORD: ${EMPLOYEE_DB_PASSWORD:?}
+      EMPLOYEE_KEYCLOAK_CLIENT_SECRET: ${EMPLOYEE_KEYCLOAK_CLIENT_SECRET:?}
+
+  menu-service:
+    <<: *service
+    image: restaurant/menu-service:${IMAGE_TAG:-latest}
+    build: ./menu-service
+    environment:
+      <<: *environment
+      MENU_DB_USERNAME: ${MENU_DB_USERNAME:?}
+      MENU_DB_PASSWORD: ${MENU_DB_PASSWORD:?}
+      IMAGES_PATH: /images/
+      PUBLIC_URL: https://${APP_DOMAIN:?}/api
+    volumes:
+      - ${IMAGES_PATH:?}:/images
+
+  supply-service:
+    <<: *service
+    image: restaurant/supply-service:${IMAGE_TAG:-latest}
+    build: ./supply-service
+    environment:
+      <<: *environment
+      SUPPLY_DB_USERNAME: ${SUPPLY_DB_USERNAME:?}
+      SUPPLY_DB_PASSWORD: ${SUPPLY_DB_PASSWORD:?}
+
+  order-service:
+    <<: *service
+    image: restaurant/order-service:${IMAGE_TAG:-latest}
+    build: ./order-service
+    environment:
+      <<: *environment
+      ORDER_DB_USERNAME: ${ORDER_DB_USERNAME:?}
+      ORDER_DB_PASSWORD: ${ORDER_DB_PASSWORD:?}
+      ORDER_KEYCLOAK_CLIENT_SECRET: ${ORDER_KEYCLOAK_CLIENT_SECRET:?}
+      RABBITMQ_ADDRESSES: ${RABBITMQ_ADDRESSES:?}
+      PAYPAL_API_URL: ${PAYPAL_API_URL:-https://api-m.sandbox.paypal.com}
+      PAYPAL_CLIENT_ID: ${PAYPAL_CLIENT_ID:?}
+      PAYPAL_CLIENT_SECRET: ${PAYPAL_CLIENT_SECRET:?}
+      PAYU_API_URL: ${PAYU_API_URL:-https://secure.snd.payu.com}
+      PAYU_POS_ID: ${PAYU_POS_ID:-435993}
+      PAYU_CLIENT_ID: ${PAYU_CLIENT_ID:-435993}
+      PAYU_CLIENT_SECRET: ${PAYU_CLIENT_SECRET:?}
+      PAYU_MD5_KEY: ${PAYU_MD5_KEY:?}
+      ORDER_SERVICE_PUBLIC_URL: https://${APP_DOMAIN:?}/api/order
+      FRONTEND_URL: https://${APP_DOMAIN:?}/order
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+
+volumes:
+  caddy-data:

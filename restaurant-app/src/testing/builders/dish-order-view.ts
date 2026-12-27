@@ -5,7 +5,7 @@ export function aDishOrderView(overrides: Partial<DishOrderView> = {}): DishOrde
 		id: 1,
 		imageUrl: 'https://example.test/pierogi.jpg',
 		name: 'Pierogi ruskie',
-		type: 'Danie główne',
+		typeId: 2,
 		ingredients: 'ciasto, ziemniaki, twaróg, cebula',
 		amount: 1,
 		price: 25,

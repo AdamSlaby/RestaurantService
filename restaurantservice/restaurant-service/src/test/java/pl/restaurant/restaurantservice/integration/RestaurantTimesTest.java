@@ -11,6 +11,7 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import pl.restaurant.restaurantservice.api.request.OpeningHour;
 import pl.restaurant.restaurantservice.api.request.Reservation;
 import pl.restaurant.restaurantservice.business.exception.CannotDeleteReservationException;
@@ -18,12 +19,21 @@ import pl.restaurant.restaurantservice.business.service.ReservationService;
 import pl.restaurant.restaurantservice.business.service.RestaurantService;
 import pl.restaurant.restaurantservice.config.MutableClock;
 import pl.restaurant.restaurantservice.data.entity.AddressEntity;
+import pl.restaurant.restaurantservice.data.entity.FoodTableEntity;
 import pl.restaurant.restaurantservice.data.entity.OpeningHourEntity;
 import pl.restaurant.restaurantservice.data.entity.ReservationEntity;
+import pl.restaurant.restaurantservice.data.entity.ReservationTableEntity;
+import pl.restaurant.restaurantservice.data.entity.ReservationTableId;
 import pl.restaurant.restaurantservice.data.entity.RestaurantEntity;
+import pl.restaurant.restaurantservice.data.entity.RestaurantTableEntity;
+import pl.restaurant.restaurantservice.data.entity.RestaurantTableId;
 import pl.restaurant.restaurantservice.data.repository.OpeningHourRepo;
 import pl.restaurant.restaurantservice.data.repository.ReservationRepo;
+import pl.restaurant.restaurantservice.data.repository.ReservationTableRepo;
 import pl.restaurant.restaurantservice.data.repository.RestaurantRepo;
+import pl.restaurant.restaurantservice.data.repository.RestaurantTableEntityRepo;
+import pl.restaurant.restaurantservice.data.repository.TableRepo;
+import pl.restaurant.security.RestaurantAccess;
 import pl.restaurant.testdatabase.PostgresTest;
 
 import java.math.BigDecimal;
@@ -67,11 +77,25 @@ public class RestaurantTimesTest extends PostgresTest {
     private OpeningHourRepo openingHourRepo;
 
     @Autowired
+    private TableRepo tableRepo;
+
+    @Autowired
+    private RestaurantTableEntityRepo restaurantTableRepo;
+
+    @Autowired
+    private ReservationTableRepo reservationTableRepo;
+
+    @Autowired
     private Validator validator;
+
+    @MockitoBean
+    private RestaurantAccess restaurantAccess;
 
     @AfterEach
     void clear() {
         reservationRepo.deleteAll();
+        restaurantTableRepo.deleteAll();
+        tableRepo.deleteAll();
         openingHourRepo.deleteAll();
         restaurantRepo.deleteAll();
     }
@@ -84,7 +108,7 @@ public class RestaurantTimesTest extends PostgresTest {
             "2026-07-14T17:00:01Z, 2026-07-14T19:00:00, false"
     })
     void aReservationCanBeCancelledUntilItStartsOnTheRestaurantsClock(String now, String slot, boolean allowed) {
-        Long id = reservationRepo.save(reservation(LocalDateTime.parse(slot))).getReservationId();
+        Long id = reservationOfATable(LocalDateTime.parse(slot));
         clock.set(Instant.parse(now));
 
         if (allowed) {
@@ -113,21 +137,15 @@ public class RestaurantTimesTest extends PostgresTest {
     }
 
     @Test
-    void openingHoursAreShownOnTheRestaurantsDay() {
-        RestaurantEntity restaurant = restaurantRepo.save(RestaurantEntity.builder()
-                .email("kontakt@example.test").phoneNr("123456789")
-                .deliveryFee(new BigDecimal("5.00")).minimalDeliveryPrice(new BigDecimal("30.00"))
-                .address(AddressEntity.builder().city("Kraków").street("Długa").houseNr("2").flatNr("3")
-                        .postcode("30-001").build())
-                .build());
+    void openingHoursAreTheRestaurantsTimesWithoutADay() {
+        RestaurantEntity restaurant = restaurant();
         openingHourRepo.save(OpeningHourEntity.builder().restaurant(restaurant).weekDayNr(6)
                 .fromHour(LocalTime.of(12, 0)).toHour(LocalTime.of(22, 0)).build());
-        clock.set(Instant.parse("2026-12-18T23:30:00Z"));
 
         List<OpeningHour> hours = restaurantService.getRestaurantInfo(restaurant.getRestaurantId()).getOpeningHours();
 
-        assertThat(hours).extracting(OpeningHour::getFromHour).containsExactly(LocalDateTime.parse("2026-12-19T12:00:00"));
-        assertThat(hours).extracting(OpeningHour::getToHour).containsExactly(LocalDateTime.parse("2026-12-19T22:00:00"));
+        assertThat(hours).extracting(OpeningHour::getFromHour).containsExactly(LocalTime.of(12, 0));
+        assertThat(hours).extracting(OpeningHour::getToHour).containsExactly(LocalTime.of(22, 0));
     }
 
     @Test
@@ -136,6 +154,28 @@ public class RestaurantTimesTest extends PostgresTest {
 
         assertThat(reservationRepo.findById(id).orElseThrow().getFromHour())
                 .isEqualTo(LocalDateTime.parse("2026-10-25T02:30:00"));
+    }
+
+    private Long reservationOfATable(LocalDateTime fromHour) {
+        RestaurantEntity restaurant = restaurant();
+        FoodTableEntity table = tableRepo.save(new FoodTableEntity(null, 4));
+        RestaurantTableId tableId = new RestaurantTableId(restaurant.getRestaurantId(), table.getTableId());
+        RestaurantTableEntity restaurantTable = restaurantTableRepo.save(RestaurantTableEntity.builder()
+                .restaurantTableId(tableId).restaurant(restaurant).table(table).build());
+        ReservationEntity reservation = reservationRepo.save(reservation(fromHour));
+        reservationTableRepo.save(ReservationTableEntity.builder()
+                .reservationTableId(new ReservationTableId(reservation.getReservationId(), tableId))
+                .reservation(reservation).restaurantTable(restaurantTable).build());
+        return reservation.getReservationId();
+    }
+
+    private RestaurantEntity restaurant() {
+        return restaurantRepo.save(RestaurantEntity.builder()
+                .email("kontakt@example.test").phoneNr("123456789")
+                .deliveryFee(new BigDecimal("5.00")).minimalDeliveryPrice(new BigDecimal("30.00"))
+                .address(AddressEntity.builder().city("Kraków").street("Długa").houseNr("2").flatNr("3")
+                        .postcode("30-001").build())
+                .build());
     }
 
     private static ReservationEntity reservation(LocalDateTime fromHour) {

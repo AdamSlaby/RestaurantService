@@ -1,9 +1,8 @@
 package pl.restaurant.menuservice.component;
 
 import tools.jackson.databind.json.JsonMapper;
-import org.jeasy.random.EasyRandom;
-import org.jeasy.random.EasyRandomParameters;
-import org.jeasy.random.FieldPredicates;
+import org.instancio.Instancio;
+import org.instancio.settings.Keys;
 import jakarta.persistence.GeneratedValue;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,12 +23,14 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import pl.restaurant.filestorage.FileStoragePolicy;
+import pl.restaurant.language.Language;
 import pl.restaurant.menuservice.api.request.Ingredient;
 import pl.restaurant.menuservice.api.request.Meal;
 import pl.restaurant.menuservice.api.request.Order;
 import pl.restaurant.menuservice.data.entity.IngredientEntity;
 import pl.restaurant.menuservice.data.entity.MealEntity;
 import pl.restaurant.menuservice.data.entity.MenuEntity;
+import pl.restaurant.menuservice.data.entity.Season;
 import pl.restaurant.menuservice.data.entity.TypeEntity;
 import pl.restaurant.menuservice.data.entity.UnitEntity;
 import pl.restaurant.menuservice.data.repository.*;
@@ -47,6 +48,7 @@ import java.nio.file.Path;
 import java.util.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.instancio.Select.fields;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -54,6 +56,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ActiveProfiles("test")
 @AutoConfigureRestTestClient
 public class MealControllerTest extends PostgresTest {
+    private long seed;
     @Autowired
     private RestTestClient restTestClient;
 
@@ -89,7 +92,7 @@ public class MealControllerTest extends PostgresTest {
     @BeforeEach
     public void setUp() throws Exception {
 
-        getUnit("kg");
+        getUnit("KG");
         this.url = URI.create("http://localhost:" + port + "/").toURL();
     }
 
@@ -250,7 +253,7 @@ public class MealControllerTest extends PostgresTest {
         File image = storedImage(filename);
         Integer mealId = mealRepo.save(meal).getMealId();
         TransactionTemplate transaction = new TransactionTemplate(transactionManager);
-        Integer menuId = transaction.execute(status -> menuRepo.save(MenuEntity.builder().season("Zima")
+        Integer menuId = transaction.execute(status -> menuRepo.save(MenuEntity.builder().season(Season.WINTER)
                 .meals(new HashSet<>(Set.of(mealRepo.findById(mealId).orElseThrow()))).build()).getMenuId());
         try {
             //when
@@ -283,7 +286,7 @@ public class MealControllerTest extends PostgresTest {
     }
 
     @Test
-    public void validateOrdersAnswersPolishTextInUtf8() {
+    public void validateOrdersAnswersTheMessageKeyInUtf8() {
         //given
         List<Order> orders = List.of(new Order(0, 1, BigDecimal.TEN));
         //when
@@ -295,7 +298,7 @@ public class MealControllerTest extends PostgresTest {
         assertThat(response.getResponseHeaders().getContentType())
                 .isEqualTo(MediaType.parseMediaType("text/plain;charset=UTF-8"));
         assertThat(response.getResponseBody())
-                .isEqualTo("Posiłek o podanym identyfikatorze nie istnieje".getBytes(StandardCharsets.UTF_8));
+                .isEqualTo("errors.dish.notFound".getBytes(StandardCharsets.UTF_8));
     }
 
     private void mapObjectToMap(MultiValueMap<String, Object> body, Meal meal) {
@@ -307,8 +310,7 @@ public class MealControllerTest extends PostgresTest {
     }
 
     private MealEntity getMealEntity(String mealName, String typeName) {
-        EasyRandom generator = new EasyRandom(getParameters());
-        MealEntity meal = generator.nextObject(MealEntity.class);
+        MealEntity meal = random(MealEntity.class);
         meal.setName(mealName);
         meal.setBest(false);
         meal.setType(getTypeEntity(typeName));
@@ -338,7 +340,7 @@ public class MealControllerTest extends PostgresTest {
                     .id(getIngredientEntity(ingredient).getIngredientId())
                     .name(ingredient)
                     .amount(BigDecimal.valueOf(40))
-                    .unitId(getUnit("g").getUnitId())
+                    .unitId(getUnit("G").getUnitId())
                     .build()));
         } catch (JacksonException e) {
             throw new RuntimeException(e);
@@ -354,20 +356,21 @@ public class MealControllerTest extends PostgresTest {
     }
 
     private UnitEntity getUnit(String unit) {
-        return unitRepo.findByName(unit).orElseThrow();
+        return unitRepo.findByCode(unit).orElseThrow();
     }
 
     private TypeEntity getTypeEntity(String typeName) {
-        return typeRepo.findByName(typeName).orElseThrow();
+        return typeRepo.findByName(Language.PL, typeName).orElseThrow();
     }
 
-    @SuppressWarnings("unchecked")
-    private EasyRandomParameters getParameters() {
-        EasyRandomParameters parameters = new EasyRandomParameters();
-        parameters.stringLengthRange(3, 3);
-        parameters.collectionSizeRange(1, 3);
-        parameters.excludeField(FieldPredicates.isAnnotatedWith(GeneratedValue.class));
-        return parameters;
+    private <T> T random(Class<T> type) {
+        return Instancio.of(type)
+                .withSetting(Keys.STRING_MIN_LENGTH, 3).withSetting(Keys.STRING_MAX_LENGTH, 3)
+                .withSetting(Keys.COLLECTION_MIN_SIZE, 1).withSetting(Keys.COLLECTION_MAX_SIZE, 3)
+                .withSetting(Keys.MAP_MIN_SIZE, 1).withSetting(Keys.MAP_MAX_SIZE, 1)
+                .ignore(fields().annotated(GeneratedValue.class))
+                .withSeed(seed++)
+                .create();
     }
 
     @Test

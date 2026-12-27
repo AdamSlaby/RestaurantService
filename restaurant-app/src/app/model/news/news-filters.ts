@@ -4,7 +4,7 @@ export interface NewsFilters {
 	newsId?: string | null;
 	employeeId?: string | null;
 	title?: string | null;
-	date?: Date | null;
+	date?: Temporal.PlainDate | null;
 	sortEvent: SortEvent | null;
 	pageNr: number;
 }

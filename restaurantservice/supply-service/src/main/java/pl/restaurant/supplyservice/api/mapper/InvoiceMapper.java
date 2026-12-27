@@ -2,17 +2,18 @@ package pl.restaurant.supplyservice.api.mapper;
 
 import lombok.experimental.UtilityClass;
 import pl.restaurant.supplyservice.api.request.Invoice;
+import pl.restaurant.supplyservice.api.response.GoodView;
 import pl.restaurant.supplyservice.api.response.InvoiceView;
 import pl.restaurant.supplyservice.api.response.RestaurantShortInfo;
 import pl.restaurant.supplyservice.data.entity.AddressEntity;
 import pl.restaurant.supplyservice.data.entity.InvoiceEntity;
 
-import java.util.stream.Collectors;
+import java.util.List;
 
 @UtilityClass
 public class InvoiceMapper {
 
-    public static InvoiceView mapDataToView(InvoiceEntity invoice, RestaurantShortInfo info) {
+    public static InvoiceView mapDataToView(InvoiceEntity invoice, RestaurantShortInfo info, List<GoodView> goods) {
         return InvoiceView.builder()
                 .nr(invoice.getInvoiceNr())
                 .restaurantId(invoice.getRestaurantId())
@@ -26,9 +27,7 @@ public class InvoiceMapper {
                 .buyerNip(invoice.getBuyerNip())
                 .completionDate(invoice.getCompletionDate())
                 .price(invoice.getPrice())
-                .goods(invoice.getGoods().stream()
-                        .map(GoodMapper::mapDataToView)
-                        .collect(Collectors.toList()))
+                .goods(goods)
                 .build();
     }
 

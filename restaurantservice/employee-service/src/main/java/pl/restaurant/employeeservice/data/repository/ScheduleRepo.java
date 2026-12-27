@@ -28,4 +28,7 @@ public interface ScheduleRepo extends JpaRepository<ScheduleEntity, Long> {
     Optional<ScheduleEntity> getScheduleByDateAndEmployeeId(@Param("startDate") LocalDateTime from,
                                                             @Param("endDate") LocalDateTime to,
                                                             @Param("id") Long employeeId);
+
+    @Query("select s.employee.restaurantId from ScheduleEntity s where s.scheduleId = :id")
+    Optional<Long> getRestaurantId(@Param("id") Long scheduleId);
 }

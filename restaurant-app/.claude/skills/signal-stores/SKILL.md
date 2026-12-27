@@ -37,8 +37,9 @@ clean every time the page opens. Components never hold shared state themselves.
   store, guard or service calls them. Each stored value belongs to one shared store, which
   reads it once when it is created, writes it on every change and keeps the key and the
   parsing to itself; everything else reads the store's signal.
-- Store only what should survive a reload: the employee's login (`localStorage`, shared
-  by the tabs, followed across them with the `storage` event) and the visitor's chosen
+- Never store a token or anything else that opens the backend.
+- Store only what should survive a reload: who is signed in and which restaurant they look
+  at (`localStorage`, shared by the tabs, followed across them with the `storage` event) and the visitor's chosen
   restaurant (`sessionStorage`, one tab).
 - A draft that several routed steps share (a booking made in two steps) is not stored: it
   lives in memory in a flow store, and is cleared when the flow is finished. The router

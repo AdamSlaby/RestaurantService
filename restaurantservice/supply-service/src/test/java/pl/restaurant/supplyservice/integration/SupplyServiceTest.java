@@ -23,6 +23,7 @@ import pl.restaurant.supplyservice.data.entity.SupplyEntity;
 import pl.restaurant.supplyservice.data.entity.UnitEntity;
 import pl.restaurant.supplyservice.data.repository.SupplyRepo;
 import pl.restaurant.supplyservice.data.repository.UnitRepo;
+import pl.restaurant.security.RestaurantAccess;
 import pl.restaurant.testdatabase.PostgresTest;
 
 import java.math.BigDecimal;
@@ -30,6 +31,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -53,6 +55,9 @@ public class SupplyServiceTest extends PostgresTest {
     @MockitoBean
     private MenuServiceClient menuClient;
 
+    @MockitoBean
+    private RestaurantAccess restaurantAccess;
+
     @BeforeEach
     public void fillDatabase() {
         supplyRepo.save(getSupply(1, 1));
@@ -69,7 +74,7 @@ public class SupplyServiceTest extends PostgresTest {
     public void addSupplySuccess() {
         //given
         NewSupply supply = new NewSupply(1L, "Mięso", BigDecimal.valueOf(1),
-                getUnit("kg").getUnitId());
+                getUnit("KG").getUnitId());
         String authorization = "Bearer token";
         //when
         when(menuClient.getIngredient(any(String.class), any(String.class))).thenReturn(4);
@@ -78,7 +83,7 @@ public class SupplyServiceTest extends PostgresTest {
         //then
         assertThat(supplyInfo.getIngredientId()).isEqualTo(4);
         assertThat(supplyInfo.getQuantity()).isEqualTo(BigDecimal.valueOf(1));
-        assertThat(supplyInfo.getUnitId()).isEqualTo(getUnit("kg").getUnitId());
+        assertThat(supplyInfo.getUnitId()).isEqualTo(getUnit("KG").getUnitId());
         assertThat(supplyInfo.getRestaurantId()).isEqualTo(1L);
     }
 
@@ -86,7 +91,7 @@ public class SupplyServiceTest extends PostgresTest {
     public void addSupplyFailureRestaurantDoesNotExist() {
         //given
         NewSupply supply = new NewSupply(1L, "Mięso", BigDecimal.valueOf(1),
-                getUnit("kg").getUnitId());
+                getUnit("KG").getUnitId());
         String authorization = "Bearer token";
         //when
         when(menuClient.getIngredient(any(String.class), any(String.class))).thenReturn(4);
@@ -99,7 +104,7 @@ public class SupplyServiceTest extends PostgresTest {
     public void addSupplyFailureSupplyAlreadyExists() {
         //given
         NewSupply supply = new NewSupply(1L, "Mięso", BigDecimal.valueOf(1),
-                getUnit("kg").getUnitId());
+                getUnit("KG").getUnitId());
         String authorization = "Bearer token";
         //when
         when(menuClient.getIngredient(any(String.class), any(String.class))).thenReturn(3);
@@ -154,16 +159,36 @@ public class SupplyServiceTest extends PostgresTest {
         assertThrows(SupplyErrorException.class, () -> supplyService.updateSupplies(restaurantId, orders));
     }
 
+    @Test
+    public void updateSuppliesNamesTheSoldOutDishByItsPlaceInTheOrder() {
+        List<OrderValidation> orders = List.of(getOrderValidation(BigDecimal.valueOf(1)),
+                getOrderValidation(BigDecimal.valueOf(49.1)));
+
+        assertThatThrownBy(() -> supplyService.updateSupplies(1L, orders))
+                .isInstanceOfSatisfying(SupplyErrorException.class,
+                        ex -> assertThat(ex.getFieldName()).isEqualTo("orders[1].dishId"))
+                .hasMessage("errors.dish.soldOut");
+    }
+
+    @Test
+    public void aDishWithAnIngredientTheRestaurantDoesNotStockIsSoldOut() {
+        OrderValidation order = getOrderValidation(BigDecimal.valueOf(1));
+
+        assertThatThrownBy(() -> supplyService.checkSupplies(999L, order))
+                .isInstanceOf(SupplyErrorException.class)
+                .hasMessage("errors.dish.soldOut");
+    }
+
     private SupplyEntity getSupply(long restaurantId, int ingredientId) {
         return SupplyEntity.builder()
                 .restaurantIngredientId(new RestaurantIngredientId(restaurantId, ingredientId))
                 .quantity(BigDecimal.valueOf(1))
-                .unit(getUnit("kg"))
+                .unit(getUnit("KG"))
                 .build();
     }
 
     private UnitEntity getUnit(String name) {
-        return unitRepo.findByName(name).orElseThrow();
+        return unitRepo.findByCode(name).orElseThrow();
     }
 
     private OrderValidation getOrderValidation(BigDecimal quantity) {
@@ -178,11 +203,11 @@ public class SupplyServiceTest extends PostgresTest {
     private List<IngredientView> getIngredientList(BigDecimal quantity) {
         List<IngredientView> ingredients = new ArrayList<>();
         ingredients.add(new IngredientView(1, "", quantity,
-                new Unit(getUnit("dag").getUnitId(), "dag")));
+                new Unit(getUnit("DAG").getUnitId(), "DAG", null)));
         ingredients.add(new IngredientView(2, "", quantity,
-                new Unit(getUnit("dag").getUnitId(), "dag")));
+                new Unit(getUnit("DAG").getUnitId(), "DAG", null)));
         ingredients.add(new IngredientView(3, "", quantity,
-                new Unit(getUnit("dag").getUnitId(), "dag")));
+                new Unit(getUnit("DAG").getUnitId(), "DAG", null)));
         return ingredients;
     }
 }

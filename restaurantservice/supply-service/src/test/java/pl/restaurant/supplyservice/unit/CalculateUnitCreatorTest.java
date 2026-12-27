@@ -16,10 +16,10 @@ public class CalculateUnitCreatorTest {
     public void createMassUnitCalculatorSuccess() {
         //given
         UnitEntity unit = UnitEntity.builder()
-                .name("kg")
+                .code("KG")
                 .build();
         UnitEntity unit2 = UnitEntity.builder()
-                .name("g")
+                .code("G")
                 .build();
         //when
         CalculateUnitCreator creator = new CalculateUnitCreator();
@@ -32,10 +32,10 @@ public class CalculateUnitCreatorTest {
     public void createVolumeUnitCalculatorSuccess() {
         //given
         UnitEntity unit = UnitEntity.builder()
-                .name("l")
+                .code("L")
                 .build();
         UnitEntity unit2 = UnitEntity.builder()
-                .name("ml")
+                .code("ML")
                 .build();
         //when
         CalculateUnitCreator creator = new CalculateUnitCreator();
@@ -48,10 +48,10 @@ public class CalculateUnitCreatorTest {
     public void createUnitCalculatorFailureTwoDifferentUnits() {
         //given
         UnitEntity unit = UnitEntity.builder()
-                .name("kg")
+                .code("KG")
                 .build();
         UnitEntity unit2 = UnitEntity.builder()
-                .name("ml")
+                .code("ML")
                 .build();
         //when
         CalculateUnitCreator creator = new CalculateUnitCreator();
@@ -63,10 +63,10 @@ public class CalculateUnitCreatorTest {
     public void createUnitCalculatorFailureUnknownUnits() {
         //given
         UnitEntity unit = UnitEntity.builder()
-                .name("cm")
+                .code("cm")
                 .build();
         UnitEntity unit2 = UnitEntity.builder()
-                .name("mm")
+                .code("mm")
                 .build();
         //when
         CalculateUnitCreator creator = new CalculateUnitCreator();

@@ -8,7 +8,11 @@ export interface ShiftReply {
 }
 
 /** An employee's details as `GET /employee/info/{id}` returns them, with dates as the backend's strings. */
-export type EmployeeInfoReply = Omit<EmployeeInfo, 'schedulesInfo'> & { schedulesInfo: ShiftReply[] };
+export type EmployeeInfoReply = Omit<EmployeeInfo, 'employmentDate' | 'dismissalDate' | 'schedulesInfo'> & {
+	employmentDate: string;
+	dismissalDate: string | null;
+	schedulesInfo: ShiftReply[];
+};
 
 export function anEmployeeInfo(overrides: Partial<EmployeeInfoReply> = {}): EmployeeInfoReply {
 	return {

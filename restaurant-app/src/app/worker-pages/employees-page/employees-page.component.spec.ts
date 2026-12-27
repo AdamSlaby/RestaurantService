@@ -7,6 +7,7 @@ import { aSession } from '../../../testing/builders/session';
 import { FakeBackend } from '../../../testing/fake-backend';
 import { currentPage, pageEntry } from '../../../testing/pagination';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
+import { switchToEnglish } from '../../../testing/switch-language';
 import { asInstance, fieldOf } from '../../../testing/typed';
 import { ADMIN_IN_KRAKOW, chooseGdansk, TWO_RESTAURANTS } from '../../../testing/worker-restaurant';
 
@@ -125,6 +126,36 @@ describe('Employees page', () => {
 			['1', 'Kowalski', 'Jan', 'Kelner'],
 			['2', 'Nowak', 'Anna', 'Kucharz'],
 		]);
+	});
+
+	const offered: [string, string[]][] = [
+		['admin', ['Kraków, ul Floriańska', 'Kielce, ul Warszawska']],
+		['manager', ['Kraków, ul Floriańska']],
+	];
+
+	offered.forEach(([role, restaurants]) => {
+		it(`offers the ${role} the restaurants they may employ in`, async () => {
+			const user = userEvent.setup();
+
+			await renderApp('/admin/employees', {
+				session: aSession({ role, restaurantId: '1' }),
+				replies: (replies) => {
+					replies
+						.on('GET', '/restaurant/')
+						.reply(200, [
+							aRestaurantShortInfo(),
+							aRestaurantShortInfo({ restaurantId: 2, city: 'Kielce', street: 'Warszawska' }),
+						]);
+					replies.on('GET', '/employee/workstation').reply(200, []);
+					replies.on('POST', EMPLOYEES).reply(200, { totalElements: 0, employees: [] });
+				},
+			});
+			await user.click(screen.getByRole('button', { name: 'Dodaj nowego pracownika' }));
+
+			const options = within(screen.getByRole('combobox', { name: 'Miejsce pracy:' })).getAllByRole('option');
+
+			expect(options.map((option) => option.textContent.trim())).toEqual(restaurants);
+		});
 	});
 
 	it('asks for the employees of all restaurants when an admin sees all restaurants', async () => {
@@ -354,7 +385,7 @@ describe('Employees page', () => {
 		const user = userEvent.setup();
 		const backend = await openEmployeesPage();
 
-		backend.on('DELETE', '/employee/dismiss/1').reply(400, { employeeId: 'Pracownik nie może zostać zwolniony' });
+		backend.on('DELETE', '/employee/dismiss/1').reply(400, { employeeId: 'test.employeeNotDismissible' });
 
 		await user.click(screen.getByRole('button', { name: 'Zwolnij: Jan Kowalski' }));
 		await user.click(screen.getByRole('button', { name: 'Tak' }));
@@ -442,5 +473,23 @@ describe('Employees page', () => {
 		await chooseGdansk(user, backend);
 
 		expect(screen.queryByRole('heading', { name: 'Informacje na temat pracownika' })).not.toBeInTheDocument();
+	});
+
+	it('names the workstations in English, and sorts the list by it, once the language is switched', async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeesPage();
+
+		backend.on('GET', '/employee/workstation').reply(200, [
+			{ id: 1, name: 'Waiter' },
+			{ id: 2, name: 'Cook' },
+		]);
+
+		await switchToEnglish(user, backend);
+
+		expect(within(screen.getByRole('row', { name: /Kowalski/ })).queryByText('Waiter')).toBeInTheDocument();
+		expect(backend.requests('POST', EMPLOYEES).map((request) => request.headers['Accept-Language'])).toEqual([
+			'pl',
+			'en',
+		]);
 	});
 });

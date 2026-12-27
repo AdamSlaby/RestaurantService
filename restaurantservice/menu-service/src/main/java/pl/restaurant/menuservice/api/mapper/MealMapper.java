@@ -7,13 +7,16 @@ import pl.restaurant.menuservice.data.entity.MealEntity;
 import pl.restaurant.menuservice.data.entity.MealIngredientEntity;
 import pl.restaurant.menuservice.data.entity.TypeEntity;
 
+import java.text.Collator;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @UtilityClass
 public class MealMapper {
     public static MealInfo mapDataToInfo(MealEntity mealEntity, List<MealIngredientEntity> ingredients,
-                                         String imageUrl) {
+                                         String imageUrl, Map<String, String> unitNames) {
         return MealInfo.builder()
                 .id(mealEntity.getMealId())
                 .name(mealEntity.getName())
@@ -21,7 +24,7 @@ public class MealMapper {
                 .price(mealEntity.getPrice())
                 .imageUrl(imageUrl)
                 .ingredients(ingredients.stream()
-                        .map(MealIngredientMapper::mapDataToView)
+                        .map(ingredient -> MealIngredientMapper.mapDataToView(ingredient, unitNames))
                         .collect(Collectors.toList()))
                 .build();
     }
@@ -44,7 +47,7 @@ public class MealMapper {
         return Dish.builder()
                 .id(meal.getMealId())
                 .name(meal.getName())
-                .type(meal.getType().getName())
+                .typeId(meal.getType().getTypeId())
                 .ingredients(getIngredientsString(meal))
                 .price(meal.getPrice())
                 .isBest(meal.isBest())
@@ -56,7 +59,7 @@ public class MealMapper {
                 .id(meal.getMealId())
                 .imageUrl(imageUrl)
                 .name(meal.getName())
-                .type(meal.getType().getName())
+                .typeId(meal.getType().getTypeId())
                 .ingredients(getIngredientsString(meal))
                 .amount(1)
                 .price(meal.getPrice())
@@ -64,13 +67,10 @@ public class MealMapper {
     }
 
     private static String getIngredientsString(MealEntity meal) {
-        StringBuilder builder = new StringBuilder();
-        meal.getIngredients().forEach(el ->
-                builder.append(el.getIngredient().getName()).append(", "));
-        if (meal.getIngredients().size() > 1) {
-            builder.deleteCharAt(builder.length() - 1);
-        }
-        return builder.toString();
+        return meal.getIngredients().stream()
+                .map(ingredient -> ingredient.getIngredient().getName())
+                .sorted(Collator.getInstance(Locale.of("pl")))
+                .collect(Collectors.joining(", "));
     }
 
     public static DishListView mapDataToListView(MealEntity meal) {

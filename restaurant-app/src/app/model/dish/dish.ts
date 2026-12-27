@@ -1,7 +1,7 @@
 export interface Dish {
 	id: number;
 	name: string;
-	type: string;
+	typeId: number;
 	ingredients: string;
 	price: number;
 	best: boolean;

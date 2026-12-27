@@ -12,6 +12,7 @@ import {
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { catchError, EMPTY, filter, firstValueFrom, pipe, switchMap, tap } from 'rxjs';
 
+import { inEachLanguage } from '../../i18n/in-each-language';
 import { EmployeeFilters } from '../../model/employee/employee-filters';
 import { EmployeeListView } from '../../model/employee/employee-list-view';
 import { RestaurantShortInfo } from '../../model/restaurant/restaurant-short-info';
@@ -34,7 +35,7 @@ interface EmployeesPageState {
 	filters: EmployeeSearch;
 	sort: SortEvent | null;
 	list: EmployeeListView | null;
-	restaurants: RestaurantShortInfo[];
+	_allRestaurants: RestaurantShortInfo[];
 	workstations: WorkstationListView[];
 	dismissError: string | null;
 }
@@ -49,7 +50,7 @@ export const EmployeesPageStore = signalStore(
 		filters: OPENING_FILTERS,
 		sort: null,
 		list: null,
-		restaurants: [],
+		_allRestaurants: [],
 		workstations: [],
 		dismissError: null,
 	}),
@@ -57,7 +58,7 @@ export const EmployeesPageStore = signalStore(
 		/** The page shown, counted from 1 as the pagination shows it; the first page again when another restaurant is chosen. */
 		page: linkedSignal({ source: inject(SessionStore).chosenRestaurant, computation: () => 1 }),
 	})),
-	withComputed(({ filters, sort, page, workstations }, session = inject(SessionStore)) => ({
+	withComputed(({ filters, sort, page, workstations, _allRestaurants }, session = inject(SessionStore)) => ({
 		/** What the list request sends; any change loads the list again. Null once the session ends. */
 		request: computed((): EmployeeFilters | null => {
 			const restaurant = session.workerRestaurant();
@@ -66,6 +67,14 @@ export const EmployeesPageStore = signalStore(
 				? null
 				: { restaurantId: restaurant.id, ...filters(), sortEvent: sort(), pageNr: page() - 1 };
 		}),
+		/** Where an employee can work: any restaurant for an admin, only their own for a manager. */
+		restaurants: computed(() =>
+			session.role() === 'admin'
+				? _allRestaurants()
+				: _allRestaurants().filter(
+						({ restaurantId }) => restaurantId.toString() === session.chosenRestaurant(),
+					),
+		),
 		workstationNames: computed(
 			() => new Map(workstations().map((workstation) => [workstation.id, workstation.name])),
 		),
@@ -90,7 +99,7 @@ export const EmployeesPageStore = signalStore(
 				pipe(
 					switchMap(() =>
 						restaurantService.getAllRestaurants().pipe(
-							tap((restaurants) => patchState(store, { restaurants })),
+							tap((restaurants) => patchState(store, { _allRestaurants: restaurants })),
 							catchError(() => EMPTY),
 						),
 					),
@@ -150,8 +159,8 @@ export const EmployeesPageStore = signalStore(
 	withHooks({
 		onInit(store): void {
 			store._loadRestaurants();
-			store._loadWorkstations();
-			store._load(store.request);
+			store._loadWorkstations(inEachLanguage(() => undefined));
+			store._load(inEachLanguage(store.request));
 		},
 	}),
 );

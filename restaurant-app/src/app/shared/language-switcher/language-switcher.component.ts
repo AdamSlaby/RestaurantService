@@ -3,7 +3,8 @@ import { Component, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { textOf } from '../../forms/filters';
-import { LANGUAGE_NAMES, LANGUAGES, LanguageService } from '../../i18n/language.service';
+import { LanguageService } from '../../i18n/language.service';
+import { LANGUAGE_SETTINGS, LANGUAGES } from '../../i18n/languages';
 
 /** A select of the app's languages, each named in itself; choosing one switches the app and remembers it. */
 @Component({
@@ -16,7 +17,7 @@ export class LanguageSwitcherComponent {
 
 	protected readonly current = this.languageService.language;
 	protected readonly languages = LANGUAGES;
-	protected readonly names = LANGUAGE_NAMES;
+	protected readonly settings = LANGUAGE_SETTINGS;
 
 	protected choose(event: Event): void {
 		const chosen = textOf(event);

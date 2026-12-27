@@ -1,8 +1,15 @@
 spring:
+  threads:
+    virtual:
+      enabled: true
   application:
     name: MAIL-SERVICE
   profiles:
     active: dev
+    group:
+      dev: server
+  messages:
+    fallback-to-system-locale: false
   rabbitmq:
     listener:
       simple:
@@ -13,11 +20,14 @@ spring:
           initial-interval: 1s
           multiplier: 2
 
-server:
-  tomcat:
-    threads:
-      max: 50
-    max-connections: 20
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  health:
+    mail:
+      enabled: false
 
 eureka:
   client:

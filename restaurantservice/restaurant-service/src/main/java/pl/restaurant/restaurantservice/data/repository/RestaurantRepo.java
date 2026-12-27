@@ -3,11 +3,11 @@ package pl.restaurant.restaurantservice.data.repository;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import pl.restaurant.restaurantservice.api.response.DeliveryTerms;
 import pl.restaurant.restaurantservice.api.response.RestaurantInfo;
 import pl.restaurant.restaurantservice.api.response.RestaurantShortInfo;
 import pl.restaurant.restaurantservice.data.entity.RestaurantEntity;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -27,6 +27,9 @@ public interface RestaurantRepo extends JpaRepository<RestaurantEntity, Long> {
 
     boolean existsByRestaurantId(Long restaurantId);
 
-    @Query("select r.deliveryFee from RestaurantEntity r where r.restaurantId = :id")
-    Optional<BigDecimal> getRestaurantDeliveryFee(@Param("id") Long id);
+    @Query("""
+            select new pl.restaurant.restaurantservice.api.response.DeliveryTerms(r.deliveryFee, r.minimalDeliveryPrice)
+            from RestaurantEntity r
+            where r.restaurantId = :id""")
+    Optional<DeliveryTerms> getDeliveryTerms(@Param("id") Long id);
 }

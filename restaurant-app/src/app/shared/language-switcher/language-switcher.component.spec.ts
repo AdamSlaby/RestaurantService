@@ -47,7 +47,7 @@ describe('Language switcher', () => {
 
 		await choose(user, 'English');
 
-		expect(screen.getByRole('heading', { name: 'Login form' })).toBeInTheDocument();
+		expect(screen.getByRole('heading', { name: 'Employee login' })).toBeInTheDocument();
 		expect(document.documentElement.lang).toBe('en');
 	});
 

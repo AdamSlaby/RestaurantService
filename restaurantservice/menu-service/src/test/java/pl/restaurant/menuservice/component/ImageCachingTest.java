@@ -2,6 +2,8 @@ package pl.restaurant.menuservice.component;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -46,6 +48,14 @@ class ImageCachingTest extends PostgresTest {
         mvc.perform(get("/image/" + KEY))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Cache-Control", "max-age=31536000, public, immutable"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"soups", "main-courses", "fish", "salads", "desserts", "beverages", "default"})
+    void theMealTypesFirstImagesComeWithTheService(String name) throws Exception {
+        mvc.perform(get("/image/type-" + name + ".jpg"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", "image/jpeg"));
     }
 
     @Test

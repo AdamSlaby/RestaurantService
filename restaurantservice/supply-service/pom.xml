@@ -13,6 +13,14 @@
 
     <dependencies>
         <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>pl.restaurant</groupId>
+            <artifactId>dictionary</artifactId>
+        </dependency>
+        <dependency>
             <groupId>pl.restaurant</groupId>
             <artifactId>logging</artifactId>
         </dependency>
@@ -47,12 +55,8 @@
         </dependency>
 
         <dependency>
-            <groupId>org.springframework.cloud</groupId>
-            <artifactId>spring-cloud-starter-openfeign</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>io.github.openfeign</groupId>
-            <artifactId>feign-micrometer</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-restclient</artifactId>
         </dependency>
 
         <dependency>
@@ -88,10 +92,9 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- https://mvnrepository.com/artifact/org.jeasy/easy-random-core -->
         <dependency>
-            <groupId>org.jeasy</groupId>
-            <artifactId>easy-random-core</artifactId>
+            <groupId>org.instancio</groupId>
+            <artifactId>instancio-core</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>

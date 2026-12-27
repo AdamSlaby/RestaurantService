@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnDestroy, effect, inject, input, signal, untracked } from '@angular/core';
+import { AfterViewInit, Component, computed, OnDestroy, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { form, FormField } from '@angular/forms/signals';
 
@@ -6,26 +6,30 @@ import { NgbCalendar, NgbDateAdapter, NgbInputDatepicker } from '@ng-bootstrap/n
 import { TranslatePipe } from '@ngx-translate/core';
 import { LegendPosition, BarChartModule, LineChartModule, PieChartModule } from '@swimlane/ngx-charts';
 
-import { NgbDateToStringAdapter } from '../../adapter/datepicker-string-adapter';
+import { NgbPlainDateAdapter } from '../../adapter/datepicker-adapter';
 import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
-import { MessageTextPipe } from '../../i18n/message-text.pipe';
+import { axisNumbers } from '../../i18n/axis-numbers';
 import { translatedText } from '../../i18n/translated-text';
 import { ChartGenerateDataOptions } from '../../model/chart/chart-generate-data-options';
 import { ChartName } from '../../model/chart/chart-name';
 import { CHART_TYPE_LABELS, ChartType } from '../../model/chart/chart-type';
 import { ORDER_TYPE_LABELS, OrderType } from '../../model/order-type';
+import { PAYMENT_METHOD_LABELS } from '../../model/payment-method';
 import { PERIOD_TYPE_LABELS, PeriodType } from '../../model/period-type';
 import { MonthPipe } from '../../pipe/month.pipe';
 import { CalendarToggleComponent } from '../../shared/calendar-toggle/calendar-toggle.component';
-import { DateUtility } from '../../utility/date-utility';
 import { StatisticStore } from './statistic.store';
+
+/** A month with its year as the backend reads it: `2026-03`. */
+function yearMonth(year: number, month: string): string {
+	return `${year}-${String(month).padStart(2, '0')}`;
+}
 
 @Component({
 	selector: 'app-statistic',
 	templateUrl: './statistic.component.html',
-	providers: [StatisticStore, { provide: NgbDateAdapter, useClass: NgbDateToStringAdapter }],
+	providers: [StatisticStore, { provide: NgbDateAdapter, useClass: NgbPlainDateAdapter }],
 	imports: [
-		MessageTextPipe,
 		TranslatePipe,
 		CalendarToggleComponent,
 		FormField,
@@ -47,19 +51,23 @@ export class StatisticComponent implements AfterViewInit, OnDestroy {
 	public readonly orderTypeOption = input.required<boolean>();
 	public readonly defaultChartType = input.required<ChartType>();
 
+	private readonly today = inject(NgbCalendar).getToday();
 	/** The options as chosen in the fields, applied by "Generuj" or by choosing another chart. */
 	protected readonly options = form(
 		signal<ChartGenerateDataOptions>({
 			periodType: PeriodType.DAY,
-			period: DateUtility.mapNgbDateStructToDateString(inject(NgbCalendar).getToday()),
+			day: Temporal.PlainDate.from(this.today),
+			period: null,
+			monthYear: this.today.year,
 			chartType: ChartType.VERTICAL_BAR_CHART,
 			orderType: OrderType.ALL,
 		}),
 	);
+	protected readonly axisNumbers = axisNumbers();
 	/** The chart's size; its width follows the chart's box. */
 	protected readonly view = signal<[number, number]>([0, 400]);
 	protected monthArr = Array.from({ length: 12 }, (_, i) => i + 1);
-	protected yearArr = Array.from({ length: 10 }, (_, i) => new Date().getFullYear() - i);
+	protected yearArr = Array.from({ length: 10 }, (_, i) => this.today.year - i);
 	protected periodType = PeriodType;
 	protected readonly periodTypeLabels = PERIOD_TYPE_LABELS;
 	protected readonly chartTypeLabels = CHART_TYPE_LABELS;
@@ -69,11 +77,34 @@ export class StatisticComponent implements AfterViewInit, OnDestroy {
 
 		return type ? CHART_TYPE_LABELS[type] : '';
 	});
+	private readonly chartTitle = translatedText(() => this.store.chart()?.name ?? '');
 	/** The chart's accessible name: its type and its title. */
 	protected readonly figureLabel = translatedText('statistics.chart.figure', () => ({
 		type: this.shownTypeText(),
-		name: this.store.chart()?.name ?? '',
+		name: this.chartTitle(),
 	}));
+	/** The texts of the order types and payment methods, which the backend sends by their constant names. */
+	private readonly seriesTexts = new Map(
+		Object.entries({ ...ORDER_TYPE_LABELS, ...PAYMENT_METHOD_LABELS }).map(([name, key]) => [
+			name,
+			translatedText(key),
+		]),
+	);
+	/** The loaded chart with its title and its values named in the current language. */
+	protected readonly shownChart = computed(() => {
+		const chart = this.store.chart();
+
+		return (
+			chart && {
+				...chart,
+				name: this.chartTitle(),
+				series: chart.series.map(({ name, value }) => ({
+					name: this.seriesTexts.get(name)?.() ?? name,
+					value,
+				})),
+			}
+		);
+	});
 	protected chartType = ChartType;
 	protected position = LegendPosition;
 	private observer?: ResizeObserver;
@@ -104,19 +135,31 @@ export class StatisticComponent implements AfterViewInit, OnDestroy {
 	}
 
 	protected periodChanged(): void {
+		this.options.day().value.set(null);
 		this.options.period().value.set(null);
 	}
 
 	protected generateChart(): void {
-		const { periodType, period, orderType, chartType } = this.options().value();
+		const { periodType, orderType, chartType } = this.options().value();
 
 		this.store.generate({
 			chartName: this.chartName(),
 			periodType,
-			period,
+			period: this.chosenPeriod(),
 			orderType: this.orderTypeOption() ? orderType : OrderType.ALL,
 			chartType,
 		});
+	}
+
+	/** The period as the backend reads it: `2026-03-01`, `2026-03` or `2026`; null while none is chosen. */
+	private chosenPeriod(): string | null {
+		const { periodType, day, period, monthYear } = this.options().value();
+
+		if (periodType === PeriodType.DAY) {
+			return day && String(day);
+		}
+
+		return periodType === PeriodType.MONTH && period ? yearMonth(monthYear, period) : period;
 	}
 
 	private applyDefaultChartType(): void {

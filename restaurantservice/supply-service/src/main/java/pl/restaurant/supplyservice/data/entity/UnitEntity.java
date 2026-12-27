@@ -31,8 +31,8 @@ public class UnitEntity implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer unitId;
 
-    @Column(length = 5, nullable = false)
-    private String name;
+    @Column(length = 30, nullable = false)
+    private String code;
 
     @OneToMany(mappedBy = "unit", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private Set<SupplyEntity> supplies;

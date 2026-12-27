@@ -19,6 +19,7 @@ import pl.restaurant.orderservice.business.exception.ColumnNotFoundException;
 import pl.restaurant.orderservice.business.model.MealAmount;
 import pl.restaurant.orderservice.business.service.statistic.Time;
 import pl.restaurant.orderservice.data.entity.OnlineOrderEntity;
+import pl.restaurant.security.RestaurantAccess;
 
 import java.math.BigDecimal;
 import pl.restaurant.time.BusinessTime;
@@ -30,7 +31,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import static pl.restaurant.orderservice.business.service.order.OnlineOrderServiceImpl.ONLINE_TYPE;
 
 @Service
 @AllArgsConstructor
@@ -39,12 +39,14 @@ public class OrderServiceImpl implements OrderService {
     private OnlineOrderService onlineService;
     private RestaurantOrderService restaurantService;
     private BusinessTime businessTime;
+    private RestaurantAccess restaurantAccess;
 
     @Override
     public OrderListView getOrderList(OrderFilters filters) {
+        restaurantAccess.check(filters.getRestaurantId());
         Pageable pageable = mapSortEventToPageable(filters);
         Page<OrderShortInfo> page;
-        if (filters.getType().equals(ONLINE_TYPE))
+        if (filters.getType() == OrderType.ONLINE)
             page = onlineService.getOrderList(filters, pageable);
         else
             page = restaurantService.getOrderList(filters, pageable);
@@ -55,8 +57,8 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    public OrdersInfo getOrderInfo(Long orderId, String type) {
-        if (type.equals(ONLINE_TYPE))
+    public OrdersInfo getOrderInfo(Long orderId, OrderType type) {
+        if (type == OrderType.ONLINE)
             return new OrdersInfo(null, onlineService.getOrderInfo(orderId));
         else
             return new OrdersInfo(restaurantService.getOrderInfo(orderId), null);
@@ -64,6 +66,7 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     public List<ActiveOrder> getActiveOrders(Long restaurantId) {
+        restaurantAccess.check(restaurantId);
         List<ActiveOrder> orders = onlineService.getActiveOrders(restaurantId);
         orders.addAll(restaurantService.getActiveOrders(restaurantId));
         return orders;
@@ -95,7 +98,7 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public BigDecimal getTodayIncome(Long restaurantId) {
         Instant from = businessTime.startOf(businessTime.today());
-        Instant to = businessTime.now();
+        Instant to = businessTime.startOf(businessTime.today().plusDays(1));
         BigDecimal value = onlineService.getTodayIncome(restaurantId, from, to);
         return value.add(restaurantService.getTodayIncome(restaurantId, from, to));
     }
@@ -103,7 +106,7 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public Integer getTodayDeliveredOrders(Long restaurantId) {
         Instant from = businessTime.startOf(businessTime.today());
-        Instant to = businessTime.now();
+        Instant to = businessTime.startOf(businessTime.today().plusDays(1));
         Integer amount = onlineService.getTodayDeliveredOrders(restaurantId, from, to);
         return amount + restaurantService.getTodayDeliveredOrders(restaurantId, from, to);
     }
@@ -111,7 +114,7 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public Integer getTodayDeliveredMealsAmount(Long restaurantId) {
         Instant from = businessTime.startOf(businessTime.today());
-        Instant to = businessTime.now();
+        Instant to = businessTime.startOf(businessTime.today().plusDays(1));
         Integer amount = onlineService.getTodayDeliveredMealsAmount(restaurantId, from, to);
         return amount + restaurantService.getTodayDeliveredMealsAmount(restaurantId, from, to);
     }
@@ -119,7 +122,7 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public Integer getActiveOrdersAmount(Long restaurantId) {
         Instant from = businessTime.startOf(businessTime.today());
-        Instant to = businessTime.now();
+        Instant to = businessTime.startOf(businessTime.today().plusDays(1));
         Integer amount = onlineService.getActiveOrdersAmount(restaurantId, from, to);
         return amount + restaurantService.getActiveOrdersAmount(restaurantId, from, to);
     }

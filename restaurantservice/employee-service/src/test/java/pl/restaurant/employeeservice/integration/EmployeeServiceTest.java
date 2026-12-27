@@ -1,9 +1,9 @@
 package pl.restaurant.employeeservice.integration;
 
-import org.jeasy.random.EasyRandom;
-import org.jeasy.random.EasyRandomParameters;
-import org.jeasy.random.FieldPredicates;
-import jakarta.persistence.GeneratedValue;
+import pl.restaurant.employeeservice.api.response.OwnProfile;
+import pl.restaurant.security.Role;
+import org.instancio.Instancio;
+import org.instancio.settings.Keys;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,9 +18,10 @@ import pl.restaurant.employeeservice.api.request.Employee;
 import pl.restaurant.employeeservice.api.request.Schedule;
 import pl.restaurant.employeeservice.business.exception.EmployeeNotFoundException;
 import pl.restaurant.employeeservice.business.exception.InvalidPeselException;
+import pl.restaurant.employeeservice.business.exception.ScheduleNotFoundException;
+import pl.restaurant.employeeservice.business.service.AdministratorAccess;
 import pl.restaurant.employeeservice.business.service.EmployeeService;
 import pl.restaurant.employeeservice.business.service.client.keycloak.KeycloakAccountClient;
-import pl.restaurant.employeeservice.business.service.LoginService;
 import pl.restaurant.employeeservice.business.service.RestaurantServiceClient;
 import pl.restaurant.employeeservice.data.entity.AddressEntity;
 import pl.restaurant.employeeservice.data.entity.EmployeeEntity;
@@ -31,6 +32,7 @@ import pl.restaurant.employeeservice.data.repository.EmployeeRepo;
 import pl.restaurant.employeeservice.data.repository.ScheduleRepo;
 import pl.restaurant.employeeservice.data.repository.WorkstationRepo;
 import pl.restaurant.time.BusinessTime;
+import pl.restaurant.security.RestaurantAccess;
 import pl.restaurant.testdatabase.PostgresTest;
 
 import java.math.BigDecimal;
@@ -42,11 +44,14 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @SpringBootTest
 @ActiveProfiles("test")
 public class EmployeeServiceTest extends PostgresTest {
+    private long seed;
     @Autowired
     private EmployeeService employeeService;
 
@@ -69,10 +74,13 @@ public class EmployeeServiceTest extends PostgresTest {
     private KeycloakAccountClient keycloakAccountClient;
 
     @MockitoBean
-    private LoginService loginService;
+    private RestaurantServiceClient client;
 
     @MockitoBean
-    private RestaurantServiceClient client;
+    private RestaurantAccess restaurantAccess;
+
+    @MockitoBean
+    private AdministratorAccess administratorAccess;
 
     @AfterEach
     public void clear() {
@@ -82,7 +90,7 @@ public class EmployeeServiceTest extends PostgresTest {
     @Test
     public void addOrdinaryEmployeeSuccess() {
         //given
-        Employee employee = getEmployee("Kucharz");
+        Employee employee = getEmployee("COOK");
         //when
         when(client.isRestaurantExist(any(Long.class))).thenReturn(true);
         Credentials credentials = employeeService.addEmployee(employee);
@@ -96,7 +104,7 @@ public class EmployeeServiceTest extends PostgresTest {
     @Test
     public void addOrdinaryEmployeeFailure() {
         //given
-        Employee employee = getEmployee("Administrator");
+        Employee employee = getEmployee("ADMINISTRATOR");
         employee.setPesel("06222157266");
         //when
         when(client.isRestaurantExist(any(Long.class))).thenReturn(true);
@@ -107,7 +115,7 @@ public class EmployeeServiceTest extends PostgresTest {
     @Test
     public void dismissEmployeeSuccess() {
         //given
-        Employee employee = getEmployee("Kucharz");
+        Employee employee = getEmployee("COOK");
         AddressEntity address = AddressMapper.mapObjectToData(employee.getAddress());
         WorkstationEntity workstation = workstationRepo.findById(employee.getWorkstationId()).get();
         Long employeeId = employeeRepo.save(EmployeeMapper.mapObjectToData(employee, address, workstation)).getEmployeeId();
@@ -121,6 +129,53 @@ public class EmployeeServiceTest extends PostgresTest {
     }
 
     @Test
+    public void theOwnRestaurantIsFoundByTheUsername() {
+        Employee employee = getEmployee("COOK");
+        AddressEntity address = AddressMapper.mapObjectToData(employee.getAddress());
+        WorkstationEntity workstation = workstationRepo.findById(employee.getWorkstationId()).get();
+        EmployeeEntity saved = employeeRepo.save(EmployeeMapper.mapObjectToData(employee, address, workstation));
+
+        assertThat(employeeService.getOwnRestaurantId("anna-maria-" + saved.getEmployeeId()))
+                .isEqualTo(saved.getRestaurantId()).isNotNull();
+        assertThat(employeeService.getOwnRestaurantId("anna-" + (saved.getEmployeeId() + 1))).isNull();
+    }
+
+    @Test
+    public void theRestaurantOfAnEmployeeAndOfTheirShiftIsChecked() {
+        Employee employee = getEmployee("COOK");
+        AddressEntity address = AddressMapper.mapObjectToData(employee.getAddress());
+        WorkstationEntity workstation = workstationRepo.findById(employee.getWorkstationId()).get();
+        EmployeeEntity saved = employeeRepo.save(EmployeeMapper.mapObjectToData(employee, address, workstation));
+        LocalDateTime start = businessTime.localNow().plusDays(1);
+        Long shift = employeeService.addScheduleForEmployee(new Schedule(saved.getEmployeeId(), start, start.plusHours(8))).getId();
+
+        assertThat(saved.getRestaurantId()).isNotNull();
+        verify(restaurantAccess).check(saved.getRestaurantId());
+        assertThrows(EmployeeNotFoundException.class, () -> employeeService.getEmployeeInfo(saved.getEmployeeId() + 1));
+        assertThrows(ScheduleNotFoundException.class, () -> employeeService.removeEmployeeSchedule(shift + 1));
+        clearInvocations(restaurantAccess);
+        employeeService.removeEmployeeSchedule(shift);
+        verify(restaurantAccess).check(saved.getRestaurantId());
+    }
+
+    @Test
+    public void theOwnProfileIsFoundByTheUsername() {
+        Employee employee = getEmployee("COOK");
+        AddressEntity address = AddressMapper.mapObjectToData(employee.getAddress());
+        WorkstationEntity workstation = workstationRepo.findById(employee.getWorkstationId()).get();
+        EmployeeEntity saved = employeeRepo.save(EmployeeMapper.mapObjectToData(employee, address, workstation));
+
+        assertThat(employeeService.getOwnProfile("anna-maria-" + saved.getEmployeeId(), Role.WAITER))
+                .isEqualTo(new OwnProfile(saved.getEmployeeId(), saved.getName() + " " + saved.getSurname(), "waiter",
+                        saved.getRestaurantId()));
+    }
+
+    @Test
+    public void anAccountWithoutAnEmployeeHasNoOwnProfile() {
+        assertThrows(EmployeeNotFoundException.class, () -> employeeService.getOwnProfile("anna-0", Role.WAITER));
+    }
+
+    @Test
     public void dismissEmployeeFailure() {
         //given
         //when
@@ -131,7 +186,7 @@ public class EmployeeServiceTest extends PostgresTest {
     @Test
     public void addScheduleForEmployeeSuccess() {
         //given
-        Employee employee = getEmployee("Kucharz");
+        Employee employee = getEmployee("COOK");
         AddressEntity address = AddressMapper.mapObjectToData(employee.getAddress());
         WorkstationEntity workstation = workstationRepo.findById(employee.getWorkstationId()).get();
         Long employeeId = employeeRepo.save(EmployeeMapper.mapObjectToData(employee, address, workstation)).getEmployeeId();
@@ -185,22 +240,20 @@ public class EmployeeServiceTest extends PostgresTest {
     }
     
     private Address getAddress() {
-        EasyRandom easyRandom = new EasyRandom(getParameters());
-        return easyRandom.nextObject(Address.class);
+        return random(Address.class);
     }
 
-    @SuppressWarnings("unchecked")
-    private EasyRandomParameters getParameters() {
-        EasyRandomParameters parameters = new EasyRandomParameters();
-        parameters.stringLengthRange(3, 3);
-        parameters.collectionSizeRange(1, 1);
-        parameters.excludeField(FieldPredicates.isAnnotatedWith(GeneratedValue.class));
-        return parameters;
+    private <T> T random(Class<T> type) {
+        return Instancio.of(type)
+                .withSetting(Keys.STRING_MIN_LENGTH, 3).withSetting(Keys.STRING_MAX_LENGTH, 3)
+                .withSetting(Keys.COLLECTION_MIN_SIZE, 1).withSetting(Keys.COLLECTION_MAX_SIZE, 1)
+                .withSeed(seed++)
+                .create();
     }
 
-    private WorkstationEntity seededWorkstation(String name) {
+    private WorkstationEntity seededWorkstation(String code) {
         return workstationRepo.findAll().stream()
-                .filter(workstation -> workstation.getName().equals(name))
+                .filter(workstation -> workstation.getCode().equals(code))
                 .findFirst().orElseThrow();
     }
 }

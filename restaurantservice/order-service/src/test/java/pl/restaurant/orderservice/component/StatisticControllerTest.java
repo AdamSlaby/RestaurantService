@@ -1,8 +1,7 @@
 package pl.restaurant.orderservice.component;
 
-import org.jeasy.random.EasyRandom;
-import org.jeasy.random.EasyRandomParameters;
-import org.jeasy.random.FieldPredicates;
+import org.instancio.Instancio;
+import org.instancio.settings.Keys;
 import jakarta.persistence.GeneratedValue;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -20,6 +19,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.ActiveProfiles;
+import pl.restaurant.orderservice.api.response.ActiveOrder;
 import pl.restaurant.orderservice.api.response.chart.Chart;
 import pl.restaurant.orderservice.api.response.chart.ChartData;
 import pl.restaurant.orderservice.data.entity.*;
@@ -27,6 +27,8 @@ import pl.restaurant.orderservice.data.repository.OnlineOrderMealRepo;
 import pl.restaurant.orderservice.data.repository.OnlineOrderRepo;
 import pl.restaurant.orderservice.data.repository.RestaurantOrderMealRepo;
 import pl.restaurant.orderservice.data.repository.RestaurantOrderRepo;
+import pl.restaurant.security.RestaurantAccess;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import pl.restaurant.testdatabase.PostgresTest;
 
 import java.math.BigDecimal;
@@ -42,6 +44,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.instancio.Select.fields;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
@@ -49,6 +52,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @AutoConfigureRestTestClient
 @Import(StatisticControllerTest.FixedClockConfiguration.class)
 public class StatisticControllerTest extends PostgresTest {
+    private long seed;
     private static final ZoneId WARSAW = ZoneId.of("Europe/Warsaw");
 
     @TestConfiguration
@@ -59,6 +63,9 @@ public class StatisticControllerTest extends PostgresTest {
             return Clock.fixed(LocalDateTime.of(2026, 6, 15, 12, 30).atZone(WARSAW).toInstant(), ZoneOffset.UTC);
         }
     }
+
+    @MockitoBean
+    private RestaurantAccess restaurantAccess;
 
     @Autowired
     private Clock clock;
@@ -111,6 +118,21 @@ public class StatisticControllerTest extends PostgresTest {
     public void clear() {
         onlineOrderRepo.deleteAll();
         restaurantOrderRepo.deleteAll();
+    }
+
+    @Test
+    void theActiveOrdersOfAllRestaurantsAreListedWhenNoneIsChosen() {
+        OnlineOrderEntity online = getOnlineOrder(1L, clock.instant());
+        online.setDeliveryDate(null);
+        onlineOrderRepo.save(online);
+
+        assertThat(activeOrders("active")).hasSize(2);
+        assertThat(activeOrders("active?rId=1")).hasSize(1);
+    }
+
+    private ActiveOrder[] activeOrders(String path) {
+        return restTestClient.get().uri(this.url + path).exchange().expectStatus().isOk()
+                .returnResult(ActiveOrder[].class).getResponseBody();
     }
 
     @Test
@@ -278,7 +300,7 @@ public class StatisticControllerTest extends PostgresTest {
                 .collect(Collectors.toList()).get(0);
         //then
         assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getResponseBody().getSeries()).hasSize(13);
+        assertThat(response.getResponseBody().getSeries()).hasSize(24);
         assertThat(chartData.getValue()).isEqualTo(orders);
     }
 
@@ -295,7 +317,7 @@ public class StatisticControllerTest extends PostgresTest {
                 .collect(Collectors.toList()).get(0);
         //then
         assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getResponseBody().getSeries()).hasSize(13);
+        assertThat(response.getResponseBody().getSeries()).hasSize(24);
         assertThat(chartData.getValue()).isEqualTo(orders);
     }
 
@@ -315,10 +337,10 @@ public class StatisticControllerTest extends PostgresTest {
     }
 
     private OnlineOrderEntity getOnlineOrder(Long restaurantId, Instant from) {
-        EasyRandom generator = new EasyRandom(getParameters());
-        OnlineOrderEntity order = generator.nextObject(OnlineOrderEntity.class);
+        OnlineOrderEntity order = random(OnlineOrderEntity.class);
         order.setRestaurantId(restaurantId);
         order.setOrderDate(from);
+        order.setPaid(true);
         order.setAddress(getAddress());
         order.setPrice(BigDecimal.valueOf(20));
         order.setMeals(null);
@@ -336,8 +358,7 @@ public class StatisticControllerTest extends PostgresTest {
     }
 
     private RestaurantOrderEntity getRestaurantOrder(Long restaurantId, Instant date) {
-        EasyRandom generator = new EasyRandom(getParameters());
-        RestaurantOrderEntity restaurantOrder = generator.nextObject(RestaurantOrderEntity.class);
+        RestaurantOrderEntity restaurantOrder = random(RestaurantOrderEntity.class);
         restaurantOrder.setRestaurantId(restaurantId);
         restaurantOrder.setPrice(BigDecimal.valueOf(20));
         restaurantOrder.setTableId(1L);
@@ -358,18 +379,18 @@ public class StatisticControllerTest extends PostgresTest {
     }
 
     private AddressEntity getAddress() {
-        AddressEntity addressEntity = new EasyRandom(getParameters()).nextObject(AddressEntity.class);
+        AddressEntity addressEntity = random(AddressEntity.class);
         addressEntity.setOrder(null);
         addressEntity.setAddressId(null);
         return addressEntity;
     }
 
-    @SuppressWarnings("unchecked")
-    private EasyRandomParameters getParameters() {
-        EasyRandomParameters parameters = new EasyRandomParameters();
-        parameters.stringLengthRange(3, 3);
-        parameters.collectionSizeRange(1, 1);
-        parameters.excludeField(FieldPredicates.isAnnotatedWith(GeneratedValue.class));
-        return parameters;
+    private <T> T random(Class<T> type) {
+        return Instancio.of(type)
+                .withSetting(Keys.STRING_MIN_LENGTH, 3).withSetting(Keys.STRING_MAX_LENGTH, 3)
+                .withSetting(Keys.COLLECTION_MIN_SIZE, 1).withSetting(Keys.COLLECTION_MAX_SIZE, 1)
+                .ignore(fields().annotated(GeneratedValue.class))
+                .withSeed(seed++)
+                .create();
     }
 }

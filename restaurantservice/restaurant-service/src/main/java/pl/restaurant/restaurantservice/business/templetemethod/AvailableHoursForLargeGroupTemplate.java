@@ -5,48 +5,46 @@ import pl.restaurant.restaurantservice.data.entity.FoodTableEntity;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 public class AvailableHoursForLargeGroupTemplate extends AvailableHoursTemplate {
-    private List<FoodTableEntity> tables;
-    private int result;
-    private int tablesSize;
+    private static final Comparator<Map.Entry<Integer, List<FoodTableEntity>>> FEWEST_TABLES_THEN_SEATS =
+            Comparator.<Map.Entry<Integer, List<FoodTableEntity>>>comparingInt(choice -> choice.getValue().size())
+                    .thenComparingInt(Map.Entry::getKey);
 
     @Override
-    void addAvailableHours(Set<FoodTableEntity> availableTables, List<AvailableHour> hours, int hour,
-                           LocalDateTime dateTime, int peopleNr) {
-        result = Integer.MIN_VALUE;
-        tablesSize = Integer.MAX_VALUE;
-        calculateBestTables(peopleNr, new ArrayList<>(), availableTables, peopleNr);
-        List<Long> tableIds = tables.stream().map(FoodTableEntity::getTableId).collect(Collectors.toList());
-        hours.add(new AvailableHour(dateTime.withHour(hour).withMinute(0).withSecond(0).withNano(0), tableIds));
+    void addAvailableHours(Set<FoodTableEntity> availableTables, List<AvailableHour> hours, LocalDateTime start,
+                           int peopleNr) {
+        List<Long> tableIds = fewestTablesBySeats(availableTables, peopleNr).entrySet().stream()
+                .filter(choice -> choice.getKey() >= peopleNr)
+                .min(FEWEST_TABLES_THEN_SEATS)
+                .orElseThrow().getValue().stream()
+                .map(FoodTableEntity::getTableId)
+                .toList();
+        hours.add(new AvailableHour(start, tableIds));
     }
 
-    private void setTables(List<FoodTableEntity> tables, int peopleNr) {
-        int suma = 0;
-        for (FoodTableEntity table:tables)
-            suma += table.getSeatsNr();
-        int rest = suma - peopleNr;
-        if ((rest == 0 || rest > result) && tablesSize > tables.size()) {
-            this.tables = tables;
-            this.result = rest;
-            tablesSize = tables.size();
+    private static Map<Integer, List<FoodTableEntity>> fewestTablesBySeats(Set<FoodTableEntity> tables, int peopleNr) {
+        Map<Integer, List<FoodTableEntity>> choices = new HashMap<>();
+        choices.put(0, List.of());
+        for (FoodTableEntity table : tables) {
+            Map.copyOf(choices).forEach((seats, chosen) -> {
+                if (seats < peopleNr) {
+                    choices.merge(seats + table.getSeatsNr(), with(chosen, table),
+                            (known, found) -> found.size() < known.size() ? found : known);
+                }
+            });
         }
+        return choices;
     }
 
-    public void calculateBestTables(int seats, List<FoodTableEntity> tables,
-                                    Set<FoodTableEntity> availableTables, int peopleNr) {
-        if (seats <= 0)
-            setTables(tables, peopleNr);
-        for (FoodTableEntity table: availableTables) {
-            LinkedHashSet<FoodTableEntity> copy = new LinkedHashSet<>(availableTables);
-            copy.remove(table);
-            List<FoodTableEntity> list = new ArrayList<>(tables);
-            list.add(table);
-            calculateBestTables(seats - table.getSeatsNr(), list, copy, peopleNr);
-        }
+    private static List<FoodTableEntity> with(List<FoodTableEntity> chosen, FoodTableEntity table) {
+        List<FoodTableEntity> tables = new ArrayList<>(chosen);
+        tables.add(table);
+        return tables;
     }
 }

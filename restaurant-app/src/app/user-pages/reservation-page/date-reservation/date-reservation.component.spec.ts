@@ -131,6 +131,16 @@ describe('Reservation date step', () => {
 		expect(screen.queryByRole('combobox', { name: 'Grupa osób' })).toBeInTheDocument();
 	});
 
+	it('offers every number of people from one to 29, each once', async () => {
+		await renderApp('/reservation', { today: TODAY });
+
+		const buttons = screen.getAllByRole('button', { name: /^\d+$/ });
+		const options = screen.getAllByRole('option', { name: /^\d+$/ });
+		const numbers = [...buttons, ...options].map((choice) => Number(choice.textContent));
+
+		expect(numbers).toEqual(Array.from({ length: 29 }, (_, i) => i + 1));
+	});
+
 	it('marks only the chosen number of people as pressed', async () => {
 		const user = userEvent.setup();
 

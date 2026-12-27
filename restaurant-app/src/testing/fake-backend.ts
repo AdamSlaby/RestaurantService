@@ -29,6 +29,7 @@ export interface ReceivedRequest {
 interface Reply {
 	status: number;
 	body: unknown;
+	headers?: Record<string, string>;
 	/** Held until the test releases it (`replyLater`). */
 	released?: Promise<void>;
 }
@@ -85,13 +86,13 @@ export class FakeBackend {
 		method: Method,
 		path: string,
 	): {
-		reply: (status: number, body: unknown) => void;
+		reply: (status: number, body: unknown, headers?: Record<string, string>) => void;
 		replyLater: (status: number, body: unknown) => { release: () => void };
 	} {
 		const requestKey = key(method, path);
 
 		return {
-			reply: (status, body) => this.replies.set(requestKey, { status, body }),
+			reply: (status, body, headers) => this.replies.set(requestKey, { status, body, headers }),
 			replyLater: (status, body): { release: () => void } => {
 				let release = (): void => undefined;
 				const released = new Promise<void>((resolve) => (release = resolve));
@@ -190,9 +191,11 @@ export class FakeBackend {
 			this.heldReplies--;
 		}
 
+		const init = { status: reply.status, headers: reply.headers };
+
 		return typeof reply.body === 'string'
-			? HttpResponse.text(reply.body, { status: reply.status })
-			: HttpResponse.json(reply.body ?? null, { status: reply.status });
+			? HttpResponse.text(reply.body, init)
+			: HttpResponse.json(reply.body ?? null, init);
 	}
 }
 

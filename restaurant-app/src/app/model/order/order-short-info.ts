@@ -1,7 +1,9 @@
+import { OrderType } from '../order-type';
+
 export interface OrderShortInfo {
 	id: number;
-	type: string;
+	type: OrderType;
 	price: number;
-	orderDate: Date;
+	orderDate: Temporal.Instant;
 	completed: boolean;
 }

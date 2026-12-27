@@ -48,6 +48,11 @@
 		</tbody>
 	</table>
 	<app-field-errors [state]="list" />
+	@for (refused of store.refusedDishes(); track $index) {
+		<div class="invalid-feedback d-block">
+			{{ 'shared.refusedDish' | translate: { dish: refused.name, reason: (refused.message | translate) } }}
+		</div>
+	}
 
 	@if (addable()) {
 		<div class="form-group mb-2 mb-md-4">
@@ -78,7 +83,7 @@
 				/>
 				@if (dishError !== null) {
 					<div class="invalid-feedback d-block">
-						{{ dishError | messageText }}
+						{{ dishError | translate }}
 					</div>
 				}
 				<button (click)="addDish()" class="btn btn-outline-grey" type="button">

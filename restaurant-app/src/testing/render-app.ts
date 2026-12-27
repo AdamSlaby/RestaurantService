@@ -11,26 +11,28 @@ import { filter, of } from 'rxjs';
 
 import { AppComponent } from '../app/app.component';
 import { appConfig, appInterceptors } from '../app/app.config';
-import { Language } from '../app/i18n/language.service';
+import { isLanguage, Language } from '../app/i18n/languages';
 import { PageNavigation } from '../app/service/page-navigation';
-import englishTexts from '../assets/i18n/en.json';
-import polishTexts from '../assets/i18n/pl.json';
+import { BACKEND_TEST_MESSAGES } from './backend-messages';
+import { anOwnProfile } from './builders/own-profile';
 import { aRestaurantInfo } from './builders/restaurant-info';
 import { StoredSession } from './builders/session';
+import { aType } from './builders/type';
 import { FakeBackend } from './fake-backend';
 import { FakePageNavigation } from './fake-page-navigation';
 import { FixedCalendar } from './fixed-calendar';
+import { LANGUAGE_TEXTS } from './language-texts';
 import { keysOf } from './typed';
 import { setViewportWidth } from './viewport';
 
 export interface RenderAppOptions {
 	/** The restaurant the visitor picked on the start page; `null` when none was picked. */
 	restaurantId?: number | null;
-	/** A logged-in employee; by default nobody is logged in. */
+	/** A logged-in employee, stored by an earlier page and known to the backend; by default nobody is logged in. */
 	session?: StoredSession;
 	/**
 	 * Declares the backend's replies for requests the page sends while it opens. Called
-	 * after the default footer reply is declared, so it can override it.
+	 * after the default header and footer replies are declared, so it can override them.
 	 */
 	replies?: (backend: FakeBackend) => void;
 	/**
@@ -40,7 +42,7 @@ export interface RenderAppOptions {
 	viewportWidth?: number;
 	/** "Today" for ng-bootstrap's calendar (datepickers); by default the real date. */
 	today?: NgbDateStruct;
-	/** The instant `new Date()` and `Date.now()` give, for pages that read the clock themselves; by default the real one. */
+	/** The instant the clock (`Date`, `Temporal.Now`) gives, for pages that read the clock themselves; by default the real one. */
 	now?: Date;
 	/** The language of the visitor's browser, which the app starts in; by default Polish, whatever the test browser's own. */
 	browserLanguage?: Language;
@@ -83,9 +85,9 @@ function startVisit(restaurantId: number | null, session: StoredSession | undefi
  * real configuration, routes, guards, interceptor and services; only the backend and
  * full-page navigation are fakes. Starts from empty local and session storage.
  *
- * The public pages' footer loads the selected restaurant's details on every page;
- * the reply to that request is declared here, so tests only declare the replies of
- * their page; the `replies` option can override it.
+ * The public pages' header loads the meal types and their footer the selected
+ * restaurant's details on every page; the replies to those requests are declared here,
+ * so tests only declare the replies of their page; the `replies` option can override them.
  */
 export async function renderApp(
 	url: string,
@@ -94,7 +96,13 @@ export async function renderApp(
 	startVisit(restaurantId, session, browserLanguage);
 
 	vi.useFakeTimers({
-		toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', ...(now ? (['Date'] as const) : [])],
+		toFake: [
+			'setTimeout',
+			'clearTimeout',
+			'setInterval',
+			'clearInterval',
+			...(now ? (['Date', 'Temporal'] as const) : []),
+		],
 	});
 
 	if (now) {
@@ -108,6 +116,8 @@ export async function renderApp(
 	const backend = await FakeBackend.start();
 
 	backend.on('GET', `/restaurant/info/${restaurantId}`).reply(200, aRestaurantInfo());
+	backend.on('GET', '/menu/type/').reply(200, [aType()]);
+	answerWhoIsLoggedIn(backend, session);
 	replies?.(backend);
 
 	const navigation = new FakePageNavigation();
@@ -116,7 +126,8 @@ export async function renderApp(
 		providers: [
 			...appConfig.providers,
 			provideTranslateLoader((): TranslateLoader => ({
-				getTranslation: (lang) => of(lang === 'en' ? englishTexts : polishTexts),
+				getTranslation: (lang) =>
+					of({ ...(isLanguage(lang) ? LANGUAGE_TEXTS[lang] : {}), test: BACKEND_TEST_MESSAGES }),
 			})),
 			provideHttpClient(withXhr(), withInterceptors([...appInterceptors, backend.interceptor])),
 			{ provide: PageNavigation, useValue: navigation },
@@ -143,6 +154,18 @@ export async function renderApp(
 	await backend.settled();
 
 	return { backend, navigation, url: () => router.url, lazyRoutesLoaded };
+}
+
+function answerWhoIsLoggedIn(backend: FakeBackend, session: StoredSession | undefined): void {
+	if (session) {
+		const { fullName, role, employeeId } = session;
+
+		backend
+			.on('GET', '/employee/own/profile')
+			.reply(200, anOwnProfile({ fullName, role, employeeId: Number(employeeId) }));
+	} else {
+		backend.on('GET', '/employee/own/profile').reply(401, null);
+	}
 }
 
 /** Fails the test if the app sent a request for which the test declared no reply. Call it in `afterEach` of every flow spec. */

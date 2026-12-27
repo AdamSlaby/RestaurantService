@@ -1,26 +1,37 @@
 import { screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
+import { aDeliveryTerms } from '../../../../testing/builders/delivery-terms';
 import { aDishOrderView } from '../../../../testing/builders/dish-order-view';
 import { aRestaurantShortInfo } from '../../../../testing/builders/restaurant-short-info';
 import { aServerError } from '../../../../testing/builders/server-error';
+import { aType } from '../../../../testing/builders/type';
 import { FakeBackend } from '../../../../testing/fake-backend';
 import { Queries } from '../../../../testing/queries';
 import { expectNoUnansweredRequests, renderApp } from '../../../../testing/render-app';
 import { DishOrderView } from '../../../model/dish/dish-order-view';
 
 const DISHES = '/menu/dishes/list';
+const DELIVERY_TERMS = '/restaurant/delivery-terms/1';
 const VALIDATE_ORDER = '/menu/meal/valid/1';
 
 type User = ReturnType<typeof userEvent.setup>;
 
-const ZUREK = aDishOrderView({ id: 1, name: 'Żurek', type: 'Zupy', price: 18.5 });
-const ROSOL = aDishOrderView({ id: 2, name: 'Rosół', type: 'Zupy', price: 15 });
-const DORSZ = aDishOrderView({ id: 3, name: 'Dorsz', type: 'Ryby', price: 32 });
+const ZUREK = aDishOrderView({ id: 1, name: 'Żurek', typeId: 1, price: 18.5 });
+const ROSOL = aDishOrderView({ id: 2, name: 'Rosół', typeId: 1, price: 15 });
+const DORSZ = aDishOrderView({ id: 3, name: 'Dorsz', typeId: 3, price: 32 });
+const SOUPS = aType({ id: 1, names: { PL: 'Zupy' } });
+const FISH = aType({ id: 3, names: { PL: 'Ryby' } });
+const WINES = aType({ id: 7, names: { PL: 'Wina' } });
+const DESSERTS = aType({ id: 5, names: { PL: 'Desery' }, onMenu: false });
 const ALL_DISHES = [ZUREK.name, ROSOL.name, DORSZ.name];
 
 function dishesToOrder(...dishes: DishOrderView[]): (backend: FakeBackend) => void {
-	return (backend) => backend.on('GET', DISHES).reply(200, dishes);
+	return (backend) => {
+		backend.on('GET', DISHES).reply(200, dishes);
+		backend.on('GET', '/menu/type/').reply(200, [SOUPS, WINES, DESSERTS, FISH]);
+		backend.on('GET', DELIVERY_TERMS).reply(200, aDeliveryTerms());
+	};
 }
 
 async function openOrderPage(viewportWidth?: number): Promise<FakeBackend> {
@@ -54,8 +65,8 @@ describe('Order page', () => {
 	it('names the quantity and order buttons of each dish after the dish', async () => {
 		await renderApp('/order', {
 			replies: dishesToOrder(
-				aDishOrderView({ id: 1, name: 'Żurek', type: 'Zupy' }),
-				aDishOrderView({ id: 2, name: 'Rosół', type: 'Zupy' }),
+				aDishOrderView({ id: 1, name: 'Żurek', typeId: 1 }),
+				aDishOrderView({ id: 2, name: 'Rosół', typeId: 1 }),
 			),
 		});
 
@@ -74,7 +85,7 @@ describe('Order page', () => {
 	it('names the basket quantity buttons after the dish', async () => {
 		const user = userEvent.setup();
 		const { backend } = await renderApp('/order', {
-			replies: dishesToOrder(aDishOrderView({ id: 1, name: 'Żurek', type: 'Zupy' })),
+			replies: dishesToOrder(aDishOrderView({ id: 1, name: 'Żurek', typeId: 1 })),
 		});
 
 		backend.on('POST', VALIDATE_ORDER).reply(200, null);
@@ -91,7 +102,7 @@ describe('Order page', () => {
 	it('opens the dish search with the search button', async () => {
 		const user = userEvent.setup();
 
-		await renderApp('/order', { replies: dishesToOrder(aDishOrderView({ type: 'Zupy' })) });
+		await renderApp('/order', { replies: dishesToOrder(aDishOrderView({ typeId: 1 })) });
 
 		await user.click(screen.getByRole('button', { name: 'Szukaj' }));
 
@@ -101,7 +112,7 @@ describe('Order page', () => {
 	it('closes the dish search with the close button', async () => {
 		const user = userEvent.setup();
 
-		await renderApp('/order', { replies: dishesToOrder(aDishOrderView({ type: 'Zupy' })) });
+		await renderApp('/order', { replies: dishesToOrder(aDishOrderView({ typeId: 1 })) });
 
 		await user.click(screen.getByRole('button', { name: 'Szukaj' }));
 		await user.click(screen.getByRole('button', { name: 'Zamknij wyszukiwanie' }));
@@ -137,6 +148,25 @@ describe('Order page', () => {
 		await user.click(screen.getByRole('tab', { name: 'Ryby' }));
 
 		expect(listedDishes()).toEqual(['Dorsz']);
+	});
+
+	it('shows the dishes of a type added later under its tab', async () => {
+		const user = userEvent.setup();
+
+		await renderApp('/order', {
+			replies: dishesToOrder(ZUREK, aDishOrderView({ id: 9, name: 'Riesling', typeId: 7 })),
+		});
+
+		await user.click(screen.getByRole('tab', { name: 'Wina' }));
+
+		expect(screen.queryByRole('heading', { name: 'Riesling', level: 5 })).toBeInTheDocument();
+		expect(listedDishes()).toEqual([]);
+	});
+
+	it('has a tab for each type on the menu, in the order the backend lists them', async () => {
+		await openOrderPage();
+
+		expect(screen.getAllByRole('tab').map((tab) => tab.textContent?.trim())).toEqual(['Zupy', 'Wina', 'Ryby']);
 	});
 
 	it('finds dishes of every category by three or more letters of their name', async () => {
@@ -219,7 +249,7 @@ describe('Order page', () => {
 		const user = userEvent.setup();
 		const backend = await openOrderPage();
 
-		backend.on('POST', VALIDATE_ORDER).reply(400, { message: 'Brak składników do przygotowania dania' });
+		backend.on('POST', VALIDATE_ORDER).reply(400, { message: 'test.noStock' });
 
 		await orderDish(user, backend, 'Żurek');
 
@@ -268,7 +298,7 @@ describe('Order page', () => {
 		const user = userEvent.setup();
 		const backend = await openOrderPage();
 
-		backend.on('POST', VALIDATE_ORDER).reply(400, { message: 'Brak składników do przygotowania dania' });
+		backend.on('POST', VALIDATE_ORDER).reply(400, { message: 'test.noStock' });
 		await user.click(screen.getByRole('button', { name: 'Szukaj' }));
 		await user.type(screen.getByRole('textbox', { name: 'Szukaj' }), 'żur');
 		await orderDish(user, backend, 'Żurek');
@@ -318,6 +348,48 @@ describe('Order page', () => {
 				'Minimalna wartość zamówienia z dostawą wynosi 30 zł (brakuje 10,00 zł). Dodaj dania do koszyka.',
 			),
 		).toBeInTheDocument();
+		expect(basket.getByRole('button', { name: 'Przejdź do kasy' }).hasAttribute('disabled')).toBe(true);
+	});
+
+	it("asks for the restaurant's own fee and minimum", async () => {
+		const user = userEvent.setup();
+		const { backend } = await renderApp('/order', {
+			replies: (replies) => {
+				dishesToOrder(ZUREK)(replies);
+				replies
+					.on('GET', DELIVERY_TERMS)
+					.reply(200, aDeliveryTerms({ deliveryFee: 7.5, minimalDeliveryPrice: 40.5 }));
+			},
+		});
+
+		backend.on('POST', VALIDATE_ORDER).reply(200, null);
+		await orderDish(user, backend, 'Żurek');
+
+		const basket = await openBasket(user);
+
+		expect(basket.queryByText('7,50 zł')).toBeInTheDocument();
+		expect(
+			basket.queryByText(
+				'Minimalna wartość zamówienia z dostawą wynosi 40,50 zł (brakuje 14,50 zł). Dodaj dania do koszyka.',
+			),
+		).toBeInTheDocument();
+	});
+
+	it('keeps checkout disabled when the delivery terms cannot be loaded', async () => {
+		const user = userEvent.setup();
+		const { backend } = await renderApp('/order', {
+			replies: (replies) => {
+				dishesToOrder(DORSZ)(replies);
+				replies.on('GET', DELIVERY_TERMS).reply(500, null);
+			},
+		});
+
+		backend.on('POST', VALIDATE_ORDER).reply(200, null);
+		await user.click(screen.getByRole('tab', { name: 'Ryby' }));
+		await orderDish(user, backend, 'Dorsz');
+
+		const basket = await openBasket(user);
+
 		expect(basket.getByRole('button', { name: 'Przejdź do kasy' }).hasAttribute('disabled')).toBe(true);
 	});
 

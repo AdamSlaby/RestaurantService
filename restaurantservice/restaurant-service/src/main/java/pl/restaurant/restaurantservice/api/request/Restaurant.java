@@ -27,28 +27,28 @@ public class Restaurant {
     @Valid
     private Address address;
 
-    @NotBlank(message = "Email restauracji jest wymagany")
-    @Email(message = "Podany email jest nieprawidłowy")
-    @Size(max = 30, message = "Podany email jest za długi")
+    @NotBlank(message = "errors.email.required")
+    @Email(message = "errors.email.invalid")
+    @Size(max = 30, message = "errors.email.tooLong")
     private String email;
 
-    @NotBlank(message = "Numer telefonu restauracji jest wymagany")
+    @NotBlank(message = "errors.phone.required")
     @Pattern(regexp = "^(?<!\\w)(\\(?(\\+|00)?48\\)?)?[ -]?\\d{3}[ -]?\\d{3}[ -]?\\d{3}(?!\\w)$",
-            message = "Numer telefonu jest nieprawidłowy")
+            message = "errors.phone.invalid")
     private String phoneNr;
 
-    @NotNull(message = "Opłata za dowóz jest wymagana")
-    @Min(value = 0, message = "Opłata za dowóz nie może być liczbą ujemną")
-    @Digits(integer = 2, fraction = 2, message = "Podana opłata za dwóz jest nieprawidłowa")
+    @NotNull(message = "errors.delivery.feeRequired")
+    @Min(value = 0, message = "errors.delivery.feeNegative")
+    @Digits(integer = 2, fraction = 2, message = "errors.delivery.feeInvalid")
     private BigDecimal deliveryFee;
 
-    @NotNull(message = "Minimalna cena dostawy jest wymagana")
-    @Min(value = 0, message = "Minimalna cena dostawy nie może być liczbą ujemną")
-    @Digits(integer = 3, fraction = 2, message = "Podana minimalna cena dostawy jest nieprawidłowa")
+    @NotNull(message = "errors.delivery.minimumRequired")
+    @Min(value = 0, message = "errors.delivery.minimumNegative")
+    @Digits(integer = 3, fraction = 2, message = "errors.delivery.minimumInvalid")
     private BigDecimal minimalDeliveryPrice;
 
-    @NotEmpty(message = "Lista godzin otwarcia nie może być pusta")
-    @Size(min = 7, max = 7, message = "Lista godzin otwarcia musi zawierać wszystkie 7 dni")
+    @NotEmpty(message = "errors.openingHours.required")
+    @Size(min = 7, max = 7, message = "errors.openingHours.notSevenDays")
     private List<@Valid OpeningHour> openingHours;
 
     private List<@Valid Table> tables;

@@ -1,8 +1,10 @@
 package pl.restaurant.employeeservice.business.service.client.keycloak;
 
+import jakarta.ws.rs.core.Response;
 import lombok.extern.slf4j.Slf4j;
 import org.keycloak.admin.client.Keycloak;
 import org.keycloak.admin.client.resource.RealmResource;
+import org.keycloak.admin.client.resource.RoleScopeResource;
 import org.keycloak.admin.client.resource.UserResource;
 import org.keycloak.representations.idm.ClientRepresentation;
 import org.keycloak.representations.idm.CredentialRepresentation;
@@ -12,6 +14,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.function.BiConsumer;
 
 @Slf4j
 @Component
@@ -27,24 +30,28 @@ public class KeycloakSdkAccountClient implements KeycloakAccountClient {
     @Override
     public void createAccount(String id, AccountDetails details, String password) {
         CredentialRepresentation credential = new CredentialRepresentation();
-        credential.setTemporary(false);
+        credential.setTemporary(true);
         credential.setType(CredentialRepresentation.PASSWORD);
         credential.setValue(password);
         UserRepresentation user = representation(details);
         user.setId(id);
         user.setCredentials(Collections.singletonList(credential));
         user.setEnabled(true);
-        realm().users().create(user);
+        try (Response answer = realm().users().create(user)) {
+            if (answer.getStatusInfo().getFamily() != Response.Status.Family.SUCCESSFUL) {
+                throw new KeycloakAccountNotCreatedException(answer.getStatus());
+            }
+        }
     }
 
     @Override
     public void grantRoleInEveryService(String username, String role) {
-        UserResource user = user(username);
-        for (String clientId : policy.clients()) {
-            ClientRepresentation client = client(clientId);
-            RoleRepresentation roleRepresentation = realm().clients().get(client.getId()).roles().get(role).toRepresentation();
-            user.roles().clientLevel(client.getId()).add(List.of(roleRepresentation));
-        }
+        forEveryService(username, role, RoleScopeResource::add);
+    }
+
+    @Override
+    public void revokeRoleInEveryService(String username, String role) {
+        forEveryService(username, role, RoleScopeResource::remove);
     }
 
     @Override
@@ -62,12 +69,13 @@ public class KeycloakSdkAccountClient implements KeycloakAccountClient {
         realm().users().get(found.get(0).getId()).remove();
     }
 
-    @Override
-    public AccountSummary account(String username) {
+    private void forEveryService(String username, String role, BiConsumer<RoleScopeResource, List<RoleRepresentation>> change) {
         UserResource user = user(username);
-        UserRepresentation representation = user.toRepresentation();
-        String role = user.roles().clientLevel(client(policy.clientId()).getId()).listAll().get(0).getName();
-        return new AccountSummary(representation.getFirstName(), representation.getLastName(), role);
+        for (String clientId : policy.clients()) {
+            ClientRepresentation client = client(clientId);
+            RoleRepresentation roleRepresentation = realm().clients().get(client.getId()).roles().get(role).toRepresentation();
+            change.accept(user.roles().clientLevel(client.getId()), List.of(roleRepresentation));
+        }
     }
 
     private RealmResource realm() {

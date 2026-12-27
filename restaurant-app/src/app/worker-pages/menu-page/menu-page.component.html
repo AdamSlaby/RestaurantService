@@ -151,7 +151,7 @@
 		<app-season-menu
 			[heading]="'menuEditor.page.seasons.winter' | translate"
 			[menu]="menuBySeason.get(season.WINTER)"
-			(removed)="store.takeOffMenu(menuBySeason.get(season.WINTER)?.id ?? -1, $event.type, $event.mealId)"
+			(removed)="store.takeOffMenu(menuBySeason.get(season.WINTER)?.id ?? -1, $event.typeId, $event.mealId)"
 			[types]="types"
 			[firstOpen]="true"
 			(changed)="store.loadMenus()"
@@ -162,7 +162,7 @@
 		<app-season-menu
 			[heading]="'menuEditor.page.seasons.spring' | translate"
 			[menu]="menuBySeason.get(season.SPRING)"
-			(removed)="store.takeOffMenu(menuBySeason.get(season.SPRING)?.id ?? -1, $event.type, $event.mealId)"
+			(removed)="store.takeOffMenu(menuBySeason.get(season.SPRING)?.id ?? -1, $event.typeId, $event.mealId)"
 			[types]="types"
 			(changed)="store.loadMenus()"
 		/>
@@ -172,7 +172,7 @@
 		<app-season-menu
 			[heading]="'menuEditor.page.seasons.summer' | translate"
 			[menu]="menuBySeason.get(season.SUMMER)"
-			(removed)="store.takeOffMenu(menuBySeason.get(season.SUMMER)?.id ?? -1, $event.type, $event.mealId)"
+			(removed)="store.takeOffMenu(menuBySeason.get(season.SUMMER)?.id ?? -1, $event.typeId, $event.mealId)"
 			[types]="types"
 			(changed)="store.loadMenus()"
 		/>
@@ -182,7 +182,7 @@
 		<app-season-menu
 			[heading]="'menuEditor.page.seasons.autumn' | translate"
 			[menu]="menuBySeason.get(season.AUTUMN)"
-			(removed)="store.takeOffMenu(menuBySeason.get(season.AUTUMN)?.id ?? -1, $event.type, $event.mealId)"
+			(removed)="store.takeOffMenu(menuBySeason.get(season.AUTUMN)?.id ?? -1, $event.typeId, $event.mealId)"
 			[types]="types"
 			(changed)="store.loadMenus()"
 		/>
@@ -211,58 +211,67 @@
 	</div>
 	<div class="modal-body">
 		@for (type of types; track type.id; let i = $index) {
-			<div class="input-group mb-2">
-				<input
-					[value]="typeDrafts.get(type.id) ?? type.name"
-					(input)="draftTypeName(type, textOf($event))"
-					type="text"
-					[class.is-valid]="correctType === i"
-					class="form-control"
-					[placeholder]="'menuEditor.page.types.name' | translate"
+			@let names = typeDrafts.get(type.id) ?? type.names;
+			<div class="d-flex align-items-start gap-2">
+				<div class="btn-group">
+					<button
+						type="button"
+						class="btn btn-outline-grey"
+						[disabled]="$first"
+						[attr.aria-label]="'menuEditor.page.types.moveUp' | translate: { name: type.name }"
+						(click)="store.moveType(i, -1)"
+					>
+						<fa-icon [icon]="faArrowUp" />
+					</button>
+					<button
+						type="button"
+						class="btn btn-outline-grey"
+						[disabled]="$last"
+						[attr.aria-label]="'menuEditor.page.types.moveDown' | translate: { name: type.name }"
+						(click)="store.moveType(i, 1)"
+					>
+						<fa-icon [icon]="faArrowDown" />
+					</button>
+				</div>
+				<div>
+					<input
+						type="file"
+						class="btn-check"
+						accept=".jpeg,.jpg,.png,.webp"
+						[id]="'typeImage' + type.id"
+						[attr.aria-label]="'menuEditor.page.types.imageLabel' | translate: { name: type.name }"
+						(change)="changeTypeImage(type, $event, i)"
+					/>
+					<label
+						class="btn btn-outline-grey p-1"
+						[for]="'typeImage' + type.id"
+						[ngbTooltip]="'menuEditor.page.types.image' | translate"
+					>
+						<img [src]="type.imageUrl" alt="" class="object-fit-cover rounded-1" width="48" height="28" />
+					</label>
+				</div>
+				<app-type-names
+					class="flex-grow-1"
+					[names]="names"
+					(namesChange)="draftType(type, $event)"
+					placeholder="menuEditor.page.types.name"
+					[action]="'menuEditor.page.types.renameLabel' | translate: { name: names.PL ?? type.name }"
+					[icon]="faPenToSquare"
+					[errors]="errors"
+					[errorSuffix]="i.toString()"
+					[renamed]="correctType === i"
+					(submitted)="editType(type, i)"
 				/>
-				<button
-					(click)="editType(type, i)"
-					class="btn btn-outline-grey"
-					type="button"
-					[attr.aria-label]="
-						'menuEditor.page.types.renameLabel' | translate: { name: typeDrafts.get(type.id) ?? type.name }
-					"
-				>
-					<fa-icon [icon]="faPenToSquare" />
-				</button>
-			</div>
-			@if (errors.has('type' + i)) {
-				<div class="invalid-feedback d-block" role="alert">
-					<div class="d-flex justify-content-center align-items-center">
-						{{ errors.get('type' + i) | messageText }}
-					</div>
-				</div>
-			}
-		}
-		<div class="input-group mb-2">
-			<input
-				[value]="typeName"
-				(input)="typeName = textOf($event)"
-				type="text"
-				class="form-control"
-				[placeholder]="'menuEditor.page.types.newName' | translate"
-			/>
-			<button
-				(click)="addType()"
-				class="btn btn-outline-grey"
-				type="button"
-				[attr.aria-label]="'menuEditor.page.types.add' | translate"
-			>
-				<fa-icon [icon]="faPlus" />
-			</button>
-		</div>
-		@if (errors.has('type')) {
-			<div class="invalid-feedback d-block" role="alert">
-				<div class="d-flex justify-content-center align-items-center">
-					{{ errors.get('type') | messageText }}
-				</div>
 			</div>
 		}
+		<app-type-names
+			[(names)]="newType"
+			placeholder="menuEditor.page.types.newName"
+			[action]="'menuEditor.page.types.add' | translate"
+			[icon]="faPlus"
+			[errors]="errors"
+			(submitted)="addType()"
+		/>
 	</div>
 </ng-template>
 

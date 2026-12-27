@@ -28,8 +28,8 @@ public class IngredientController {
     }
 
     @PostMapping("/name")
-    public Integer getIngredient(@RequestBody @NotEmpty(message = "Nazwa składnika nie może być pusta")
-                                     @Size(max = 30, message = "Nazwa składnika jest za długa")
+    public Integer getIngredient(@RequestBody @NotEmpty(message = "errors.ingredient.nameRequired")
+                                     @Size(max = 30, message = "errors.ingredient.nameTooLong")
                                      String ingredient) {
         return ingredientService.getIngredient(ingredient);
     }

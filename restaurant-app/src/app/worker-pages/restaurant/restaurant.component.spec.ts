@@ -41,8 +41,8 @@ const ALL_RESTAURANTS = '/restaurant/';
 const STORED_HOURS = [1, 2, 3, 4, 5, 6, 7].map((day) => ({
 	hourId: day,
 	weekDayNr: day,
-	fromHour: '2026-12-15T10:00:00.000Z',
-	toHour: '2026-12-15T22:00:00.000Z',
+	fromHour: '10:00:00',
+	toHour: '22:00:00',
 }));
 
 interface Fields {
@@ -181,7 +181,7 @@ describe('Restaurant page', () => {
 		await openRestaurantPage(
 			aRestaurantDetails({
 				openingHours: [
-					anOpeningHours(1, { fromHour: '2026-12-15T08:30:00', toHour: '2026-12-15T23:15:00' }),
+					anOpeningHours(1, { fromHour: '08:30:00', toHour: '23:15:00' }),
 					...[2, 3, 4, 5, 6, 7].map((day) => anOpeningHours(day)),
 				],
 			}),
@@ -198,7 +198,7 @@ describe('Restaurant page', () => {
 		const backend = await openRestaurantPage(
 			aRestaurantDetails({
 				openingHours: [
-					anOpeningHours(1, { fromHour: '2026-12-15T08:30:00', toHour: '2026-12-15T23:15:00' }),
+					anOpeningHours(1, { fromHour: '08:30:00', toHour: '23:15:00' }),
 					...[2, 3, 4, 5, 6, 7].map((day) => anOpeningHours(day)),
 				],
 			}),
@@ -216,7 +216,7 @@ describe('Restaurant page', () => {
 				fieldOf(request.body, 'openingHours', 0, 'toHour'),
 			]);
 
-		expect(monday).toEqual([['2026-12-15T08:30:00.000Z', '2026-12-15T23:15:00.000Z']]);
+		expect(monday).toEqual([['08:30:00', '23:15:00']]);
 	});
 
 	it('sends an opening time changed in its picker', async () => {
@@ -234,9 +234,9 @@ describe('Restaurant page', () => {
 
 		const monday = backend
 			.requests('PUT', UPDATE)
-			.map((request) => String(fieldOf(request.body, 'openingHours', 0, 'fromHour')));
+			.map((request) => fieldOf(request.body, 'openingHours', 0, 'fromHour'));
 
-		expect(monday.map((time) => time.slice(11))).toEqual(['09:45:00.000Z']);
+		expect(monday).toEqual(['09:45:00']);
 	});
 
 	it("fills the form with the restaurant's contact, online sale details and address", async () => {
@@ -317,7 +317,7 @@ describe('Restaurant page', () => {
 		const user = userEvent.setup();
 		const backend = await openRestaurantPage();
 
-		backend.on('PUT', UPDATE).reply(400, { 'address.houseNr': 'Numer domu jest zbyt długi' });
+		backend.on('PUT', UPDATE).reply(400, { 'address.houseNr': 'errors.address.houseNrTooLong' });
 
 		await save(user, backend);
 
@@ -340,7 +340,7 @@ describe('Restaurant page', () => {
 		const user = userEvent.setup();
 		const backend = await openRestaurantPage();
 
-		backend.on('PUT', UPDATE).reply(400, { email: 'Podany email jest za długi' });
+		backend.on('PUT', UPDATE).reply(400, { email: 'errors.email.tooLong' });
 
 		await save(user, backend);
 
@@ -436,11 +436,11 @@ describe('Restaurant page', () => {
 		const user = userEvent.setup();
 		const backend = await openRestaurantPage();
 
-		backend.on('PUT', UPDATE).reply(400, { 'openingHours[0].fromHour': 'Godzina otwrcia jest wymagana' });
+		backend.on('PUT', UPDATE).reply(400, { 'openingHours[0].fromHour': 'errors.openingHours.fromRequired' });
 
 		await save(user, backend);
 
-		expect(screen.queryByText('Godzina otwrcia jest wymagana')).toBeInTheDocument();
+		expect(screen.queryByText('Godzina otwarcia jest wymagana')).toBeInTheDocument();
 	});
 
 	it('starts a new restaurant with its own empty opening hours', async () => {
@@ -661,7 +661,7 @@ describe('Restaurant page', () => {
 			const user = userEvent.setup();
 			const backend = await openRestaurantPage();
 
-			backend.on('PUT', UPDATE).reply(400, { [backendField]: 'Pole odrzucone przez serwer' });
+			backend.on('PUT', UPDATE).reply(400, { [backendField]: 'test.fieldRejected' });
 
 			await save(user, backend);
 
@@ -673,7 +673,7 @@ describe('Restaurant page', () => {
 		const user = userEvent.setup();
 		const backend = await openRestaurantPage();
 
-		backend.on('PUT', UPDATE).reply(400, { 'openingHours[1].toHour': 'Godzina zamknięcia jest wymagana' });
+		backend.on('PUT', UPDATE).reply(400, { 'openingHours[1].toHour': 'errors.openingHours.toRequired' });
 
 		await save(user, backend);
 
@@ -688,7 +688,7 @@ describe('Restaurant page', () => {
 		const user = userEvent.setup();
 		const backend = await openRestaurantPage();
 
-		backend.on('PUT', UPDATE).reply(400, { restaurantId: 'Restauracja nie istnieje' });
+		backend.on('PUT', UPDATE).reply(400, { restaurantId: 'test.noRestaurant' });
 
 		await save(user, backend);
 
@@ -699,7 +699,7 @@ describe('Restaurant page', () => {
 		const user = userEvent.setup();
 		const backend = await openRestaurantPage();
 
-		backend.on('PUT', UPDATE).reply(400, { email: 'Email jest już zajęty' });
+		backend.on('PUT', UPDATE).reply(400, { email: 'test.emailTaken' });
 		await save(user, backend);
 
 		await user.type(screen.getByLabelText(LABELS.email), 'x');
@@ -712,7 +712,7 @@ describe('Restaurant page', () => {
 		const user = userEvent.setup();
 		const backend = await openRestaurantPage();
 
-		backend.on('PUT', UPDATE).reply(400, { email: 'Email jest już zajęty' });
+		backend.on('PUT', UPDATE).reply(400, { email: 'test.emailTaken' });
 		await save(user, backend);
 
 		await save(user, backend);

@@ -12,63 +12,72 @@ import pl.restaurant.orderservice.business.service.strategy.DayTimePeriodStrateg
 import pl.restaurant.orderservice.business.service.strategy.MonthTimePeriodStrategy;
 import pl.restaurant.orderservice.business.service.strategy.TimePeriodStrategyContext;
 import pl.restaurant.orderservice.business.service.strategy.YearTimePeriodStrategy;
+import pl.restaurant.security.RestaurantAccess;
 import pl.restaurant.time.BusinessTime;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 @Service
 @AllArgsConstructor
 public class StatisticServiceImpl implements StatisticService {
+    private static final int HOURS_OF_A_DAY = 24;
+
     private OrderService orderService;
     private BusinessTime businessTime;
+    private RestaurantAccess restaurantAccess;
 
     @Override
     public BigDecimal getTodayIncome(Long restaurantId) {
+        restaurantAccess.check(restaurantId);
         return orderService.getTodayIncome(restaurantId);
     }
 
     @Override
     public Integer getTodayDeliveredOrders(Long restaurantId) {
+        restaurantAccess.check(restaurantId);
         return orderService.getTodayDeliveredOrders(restaurantId);
     }
 
     @Override
     public Integer getTodayDeliveredMealsAmount(Long restaurantId) {
+        restaurantAccess.check(restaurantId);
         return orderService.getTodayDeliveredMealsAmount(restaurantId);
     }
 
     @Override
     public Integer getActiveOrdersAmount(Long restaurantId) {
+        restaurantAccess.check(restaurantId);
         return orderService.getActiveOrdersAmount(restaurantId);
     }
 
     @Override
     public Chart getOrderAmountFromHours(Long restaurantId, Instant from, Instant to, OrderType type) {
+        restaurantAccess.check(restaurantId);
+        return ordersByHourChart(restaurantId, from, to, type);
+    }
+
+    private Chart ordersByHourChart(Long restaurantId, Instant from, Instant to, OrderType type) {
         List<Instant> orders = orderService.getOrderAmountFromHours(restaurantId, from, to, type);
-        Map<Integer, Integer> map = new LinkedHashMap<>();
-        for (int i = 8; i <= 20; i++)
-            map.put(i, 0);
-        for (Instant time : orders) {
-            int hour = time.atZone(businessTime.zone()).getHour();
-            map.put(hour, (map.get(hour) == null ? 0 : map.get(hour)) + 1);
-        }
+        Map<Integer, Long> ordersByHour = orders.stream()
+                .collect(Collectors.groupingBy(time -> time.atZone(businessTime.zone()).getHour(), Collectors.counting()));
         return Chart.builder()
-                .Xlabel("Godzina")
-                .Ylabel("Liczba zamówień")
-                .name("Liczba zamówień w zależności od godziny")
-                .series(map.entrySet().stream()
-                        .map(e -> new ChartData(e.getKey() + ":00", Long.valueOf(e.getValue())))
-                        .collect(Collectors.toList()))
+                .Xlabel("statistics.chart.axis.hour")
+                .Ylabel("statistics.chart.axis.orders")
+                .name("statistics.chart.title.ordersByHour")
+                .series(IntStream.range(0, HOURS_OF_A_DAY)
+                        .mapToObj(hour -> new ChartData(hour + ":00", ordersByHour.getOrDefault(hour, 0L)))
+                        .toList())
                 .build();
     }
 
     @Override
     public Chart getStatistics(GenerateChartOptions data) {
+        restaurantAccess.check(data.getPlaceId());
         Time time = setTime(data);
         switch (data.getChartName()) {
             case COMPARE_ORDERS_AMOUNT:
@@ -95,9 +104,9 @@ public class StatisticServiceImpl implements StatisticService {
     private Chart getAvgCompletionTimeWithDishesAmountChart(Time time, GenerateChartOptions data) {
         List<ChartData> list = orderService.getAvgCompletionTimeWithDishesAmountChart(time, data);
         return Chart.builder()
-                .Xlabel("Liczba potraw z zamówieniu")
-                .Ylabel("Średni czas dostawy potaw w minutach")
-                .name("Średni czas dostaw zamówień w zależności od liczby posiłków")
+                .Xlabel("statistics.chart.axis.dishesInOrder")
+                .Ylabel("statistics.chart.axis.averageMinutes")
+                .name("statistics.chart.title.averageCompletionTime")
                 .series(list)
                 .build();
     }
@@ -105,9 +114,9 @@ public class StatisticServiceImpl implements StatisticService {
     private Chart getOrdersAmountWithDishesAmountChart(Time time, GenerateChartOptions data) {
         List<ChartData> list = orderService.getOrdersAmountWithDishesAmountChart(time, data);
         return Chart.builder()
-                .Xlabel("Liczba potraw w zamówieniu")
-                .Ylabel("Liczba takich zamówień")
-                .name("Liczba zamówień pod względem ilości potraw w nich")
+                .Xlabel("statistics.chart.axis.dishesInOrder")
+                .Ylabel("statistics.chart.axis.orders")
+                .name("statistics.chart.title.ordersByDishCount")
                 .series(list)
                 .build();
     }
@@ -115,9 +124,9 @@ public class StatisticServiceImpl implements StatisticService {
     private Chart getDishIncomeChart(Time time, GenerateChartOptions data) {
         List<ChartData> list = orderService.getDishIncomeChart(time, data);
         return Chart.builder()
-                .Xlabel("Potrawa")
-                .Ylabel("Dochód ze sprzedanych potraw")
-                .name("Dochód ze sprzedanych poszczególnych potraw")
+                .Xlabel("statistics.chart.axis.dish")
+                .Ylabel("statistics.chart.axis.dishIncome")
+                .name("statistics.chart.title.soldDishIncome")
                 .series(list)
                 .build();
     }
@@ -125,23 +134,23 @@ public class StatisticServiceImpl implements StatisticService {
     private Chart getDishAmountChart(Time time, GenerateChartOptions data) {
         List<ChartData> list = orderService.getDishAmountChart(time, data);
         return Chart.builder()
-                .Xlabel("Potrawa")
-                .Ylabel("Liczba sprzedanych potraw")
-                .name("Liczba sprzedanych poszczególnych potraw")
+                .Xlabel("statistics.chart.axis.dish")
+                .Ylabel("statistics.chart.axis.soldDishes")
+                .name("statistics.chart.title.soldDishAmount")
                 .series(list)
                 .build();
     }
 
     private Chart getOrdersInHoursChart(Time time, GenerateChartOptions data) {
-        return getOrderAmountFromHours(data.getPlaceId(), time.getFrom(), time.getTo(), data.getOrderType());
+        return ordersByHourChart(data.getPlaceId(), time.getFrom(), time.getTo(), data.getOrderType());
     }
 
     private Chart getPaymentMethodAmountChart(Time time, GenerateChartOptions data) {
         List<ChartData> list = orderService.getPaymentMethodAmountChart(time, data);
         return Chart.builder()
-                .Xlabel("Typ płatności")
-                .Ylabel("Liczba zamówień")
-                .name("Liczba zamówień z użyciem różnych metod płatności")
+                .Xlabel("statistics.chart.axis.paymentMethod")
+                .Ylabel("statistics.chart.axis.orders")
+                .name("statistics.chart.title.ordersByPaymentMethod")
                 .series(list)
                 .build();
     }
@@ -149,11 +158,11 @@ public class StatisticServiceImpl implements StatisticService {
     private Chart getCompareOrderIncomeChart(Time time, GenerateChartOptions data) {
         Map<OrderType, BigDecimal> map = orderService.getCompareOrderIncomeChart(time, data);
         return Chart.builder()
-                .Xlabel("Typ zamówienia")
-                .Ylabel("Dochód z zamówień")
-                .name("Przychód z zamówień online w stosunku do liczby zamówień na miejscu")
+                .Xlabel("statistics.chart.axis.orderType")
+                .Ylabel("statistics.chart.axis.orderIncome")
+                .name("statistics.chart.title.compareOrdersIncome")
                 .series(map.entrySet().stream()
-                        .map(e -> new ChartData(e.getKey().toString(), e.getValue().longValue()))
+                        .map(e -> new ChartData(e.getKey().name(), e.getValue().longValue()))
                         .collect(Collectors.toList()))
                 .build();
     }
@@ -161,11 +170,11 @@ public class StatisticServiceImpl implements StatisticService {
     private Chart getCompareOrderChart(Time time, GenerateChartOptions data) {
         Map<OrderType, Long> map = orderService.getCompareOrderChart(time, data);
         return Chart.builder()
-                .Xlabel("Typ zamówienia")
-                .Ylabel("Liczba zamówień")
-                .name("Liczba zamówień online w stosunku do liczby zamówień na miejscu")
+                .Xlabel("statistics.chart.axis.orderType")
+                .Ylabel("statistics.chart.axis.orders")
+                .name("statistics.chart.title.compareOrdersAmount")
                 .series(map.entrySet().stream()
-                        .map(e -> new ChartData(e.getKey().toString(), e.getValue()))
+                        .map(e -> new ChartData(e.getKey().name(), e.getValue()))
                         .collect(Collectors.toList()))
                 .build();
     }

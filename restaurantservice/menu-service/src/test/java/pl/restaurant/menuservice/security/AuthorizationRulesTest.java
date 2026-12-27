@@ -78,9 +78,10 @@ class AuthorizationRulesTest extends PostgresTest implements AuthorizationRulesC
                 secured(HttpMethod.DELETE, "/meal/1", "admin"),
                 secured(HttpMethod.POST, "/meal/rollback/1", "computer"),
                 secured(HttpMethod.POST, "/meal/meals/1", "computer"),
-                secured(HttpMethod.GET, "/type/", "admin"),
                 secured(HttpMethod.POST, "/type/", "admin"),
                 secured(HttpMethod.PUT, "/type/1", "admin"),
+                secured(HttpMethod.PUT, "/type/1/image", "admin"),
+                secured(HttpMethod.PUT, "/type/order", "admin"),
                 secured(HttpMethod.GET, "/unit/", "admin"),
                 secured(HttpMethod.GET, "/all", "admin"),
                 secured(HttpMethod.DELETE, "/1", "admin"),
@@ -91,6 +92,7 @@ class AuthorizationRulesTest extends PostgresTest implements AuthorizationRulesC
     @Override
     public Stream<Arguments> publicEndpoints() {
         return Stream.of(
+                Arguments.of(HttpMethod.GET, "/type/"),
                 Arguments.of(HttpMethod.GET, "/meal/best"),
                 Arguments.of(HttpMethod.POST, "/meal/valid/1"),
                 Arguments.of(HttpMethod.GET, "/dishes"),

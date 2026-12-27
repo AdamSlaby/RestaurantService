@@ -9,7 +9,6 @@ import { Restaurant, RestaurantOpeningHour } from '../../model/restaurant/restau
 import { Table } from '../../model/table';
 import { RestaurantService } from '../../service/restaurant.service';
 import { SessionStore } from '../../store/session.store';
-import { DateUtility } from '../../utility/date-utility';
 import { ErrorUtility } from '../../utility/error-utility';
 
 /** The id the backend takes for the tables of a restaurant not saved yet. */
@@ -43,8 +42,8 @@ function withParsedHours(restaurant: Restaurant): Restaurant {
 		...restaurant,
 		openingHours: restaurant.openingHours.map((hour) => ({
 			...hour,
-			fromHour: hour.fromHour && DateUtility.parseAsUtc(hour.fromHour),
-			toHour: hour.toHour && DateUtility.parseAsUtc(hour.toHour),
+			fromHour: hour.fromHour && Temporal.PlainTime.from(hour.fromHour),
+			toHour: hour.toHour && Temporal.PlainTime.from(hour.toHour),
 		})),
 	};
 }

@@ -50,7 +50,8 @@ const {openBrowser} = await import(`${process.cwd()}/.claude/skills/writing-test
 const [label] = process.argv.slice(2);
 const dir = process.env.SCRATCH;
 const ACTION = i => `document.querySelectorAll('app-employees-page tbody tr')[0].querySelectorAll('td:last-child > *')[${i}]`;
-const MANAGER = {accessToken: 't', refreshToken: 'r', role: 'manager', fullName: 'Jan Kowalski', restaurantId: '1', employeeId: '1'};
+// replies.json also needs GET /employee/own/profile: {"employeeId": 1, "fullName": "Jan Kowalski", "role": "manager", "restaurantId": 1}
+const MANAGER = {role: 'manager', fullName: 'Jan Kowalski', restaurantId: '1', employeeId: '1'};
 
 let port = 9400;
 for (const state of ['table', 'hover-action', 'dialog']) {

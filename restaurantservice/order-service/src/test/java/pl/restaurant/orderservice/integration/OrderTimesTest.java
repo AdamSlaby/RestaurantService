@@ -12,12 +12,18 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import pl.restaurant.orderservice.api.request.GenerateChartOptions;
+import pl.restaurant.orderservice.api.response.chart.ChartData;
+import pl.restaurant.orderservice.api.response.chart.ChartName;
+import pl.restaurant.orderservice.api.response.chart.PeriodType;
 import pl.restaurant.orderservice.api.request.OrderFilters;
 import pl.restaurant.orderservice.api.response.ActiveOrder;
 import pl.restaurant.orderservice.api.response.OrderShortInfo;
+import pl.restaurant.orderservice.api.response.chart.OrderType;
 import pl.restaurant.orderservice.business.service.client.keycloak.KeycloakClient;
 import pl.restaurant.orderservice.business.service.client.MenuServiceClient;
 import pl.restaurant.orderservice.business.service.order.OnlineOrderServiceImpl;
+import pl.restaurant.orderservice.business.service.order.OrderService;
 import pl.restaurant.orderservice.business.service.order.RestaurantOrderService;
 import pl.restaurant.orderservice.business.service.statistic.StatisticService;
 import pl.restaurant.orderservice.config.MutableClock;
@@ -30,12 +36,13 @@ import pl.restaurant.orderservice.data.entity.RestaurantOrderEntity;
 import pl.restaurant.orderservice.data.repository.OnlineOrderMealRepo;
 import pl.restaurant.orderservice.data.repository.OnlineOrderRepo;
 import pl.restaurant.orderservice.data.repository.RestaurantOrderRepo;
+import pl.restaurant.security.RestaurantAccess;
 import pl.restaurant.testdatabase.PostgresTest;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
 
@@ -66,6 +73,9 @@ public class OrderTimesTest extends PostgresTest {
     private RestaurantOrderService restaurantOrderService;
 
     @Autowired
+    private OrderService orderService;
+
+    @Autowired
     private OnlineOrderServiceImpl onlineOrderService;
 
     @Autowired
@@ -88,6 +98,9 @@ public class OrderTimesTest extends PostgresTest {
 
     @MockitoBean
     private KeycloakClient keycloakClient;
+
+    @MockitoBean
+    private RestaurantAccess restaurantAccess;
 
     @AfterEach
     void clear() {
@@ -115,15 +128,50 @@ public class OrderTimesTest extends PostgresTest {
     }
 
     @Test
+    void anOrderAtMidnightAndOneInTheLastSecondCountOnTheirDay() {
+        Instant midnight = Instant.parse("2026-12-17T23:00:00Z");
+        Instant lastMoment = Instant.parse("2026-12-18T22:59:59.500Z");
+        Instant nextMidnight = Instant.parse("2026-12-18T23:00:00Z");
+        List.of(midnight, lastMoment, nextMidnight).forEach(this::deliveredRestaurantOrder);
+        GenerateChartOptions day = new GenerateChartOptions();
+        day.setChartName(ChartName.COMPARE_ORDERS_AMOUNT);
+        day.setPeriodType(PeriodType.DAY);
+        day.setPeriod("2026-12-18");
+        OrderFilters filters = new OrderFilters(1L, null, OrderType.RESTAURANT, LocalDate.parse("2026-12-18"),
+                true, null, 0);
+
+        assertThat(statisticService.getStatistics(day).getSeries())
+                .filteredOn(value -> value.getName().equals(OrderType.RESTAURANT.name()))
+                .extracting(ChartData::getValue).containsExactly(2L);
+        assertThat(restaurantOrderService.getOrderList(filters, PageRequest.of(0, 10)).getContent())
+                .extracting(OrderShortInfo::getOrderDate).containsExactlyInAnyOrder(midnight, lastMoment);
+    }
+
+    @Test
     void theOrderListOfADayHoldsTheOrdersOfThatPolishDay() {
         RestaurantOrderEntity afterMidnight = deliveredRestaurantOrder(Instant.parse("2026-12-18T23:10:00Z"));
         deliveredRestaurantOrder(Instant.parse("2026-12-18T22:50:00Z"));
-        OrderFilters filters = new OrderFilters(1L, null, "Restaurant", LocalDateTime.parse("2026-12-19T00:00:00"),
+        OrderFilters filters = new OrderFilters(1L, null, OrderType.RESTAURANT, LocalDate.parse("2026-12-19"),
                 true, null, 0);
 
         List<OrderShortInfo> orders = restaurantOrderService.getOrderList(filters, PageRequest.of(0, 10)).getContent();
 
         assertThat(orders).extracting(OrderShortInfo::getId).containsExactly(afterMidnight.getOrderId());
+    }
+
+    @Test
+    void eachOrderListNamesTheTypeOfItsOrders() {
+        Instant orderDate = Instant.parse("2026-12-18T17:00:00Z");
+        restaurantOrderRepo.save(restaurantOrder(orderDate, null));
+        onlineOrderRepo.save(unpaidOnlineOrder(orderDate, orderDate.plusSeconds(1800)));
+
+        List<OrderType> types = List.of(OrderType.RESTAURANT, OrderType.ONLINE);
+
+        assertThat(types).allSatisfy(type -> assertThat(orderService
+                .getOrderList(new OrderFilters(1L, null, type, null, null, null, 0)).getOrders())
+                .extracting(OrderShortInfo::getType).containsExactly(type));
+        assertThat(types).allSatisfy(type -> assertThat(orderService
+                .getOrderList(new OrderFilters(1L, null, type, null, true, null, 0)).getOrders()).isEmpty());
     }
 
     @Test
@@ -155,8 +203,20 @@ public class OrderTimesTest extends PostgresTest {
     }
 
     @Test
+    void anUnpaidOrderWithoutMealsIsRolledBackToo() {
+        when(keycloakClient.accessToken()).thenReturn("access");
+        OnlineOrderEntity order = onlineOrderRepo.save(unpaidOnlineOrder(Instant.parse("2026-12-18T11:30:00Z"),
+                Instant.parse("2026-12-18T12:00:00Z")));
+
+        clock.set(Instant.parse("2026-12-18T12:00:00Z"));
+        onlineOrderService.checkIfOrderWasPaid();
+
+        assertThat(onlineOrderRepo.findById(order.getOrderId())).isEmpty();
+    }
+
+    @Test
     void orderTimesGoOutAsUtcWithAZ() {
-        ActiveOrder order = ActiveOrder.builder().id(1L).orderType("Online")
+        ActiveOrder order = ActiveOrder.builder().id(1L).orderType(OrderType.ONLINE)
                 .orderDate(Instant.parse("2026-12-18T17:30:00.348Z")).build();
 
         assertThat(jsonMapper.writeValueAsString(order)).contains("\"orderDate\":\"2026-12-18T17:30:00.348Z\"");

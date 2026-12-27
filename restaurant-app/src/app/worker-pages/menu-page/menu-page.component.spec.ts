@@ -5,11 +5,13 @@ import { aMealInfo, aMealShortInfo, aMenuView, anIngredientView } from '../../..
 import { aRestaurantShortInfo } from '../../../testing/builders/restaurant-short-info';
 import { aServerError } from '../../../testing/builders/server-error';
 import { aSession } from '../../../testing/builders/session';
+import { aType } from '../../../testing/builders/type';
 import { answerDashboard } from '../../../testing/dashboard';
 import { FakeBackend } from '../../../testing/fake-backend';
 import { currentPage, pageEntry } from '../../../testing/pagination';
 import { Queries } from '../../../testing/queries';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
+import { switchToEnglish } from '../../../testing/switch-language';
 import { asInstance, fieldOf } from '../../../testing/typed';
 
 type User = ReturnType<typeof userEvent.setup>;
@@ -23,16 +25,25 @@ const PRICE_SORT = { column: 'price', direction: 0 };
 
 const WINTER_WITH_PIEROGI = aMenuView({
 	id: 1,
-	season: 'Zima',
-	mealMap: { Zupy: [{ id: 1, name: 'Żurek' }], 'Dania główne': [{ id: 2, name: 'Pierogi ruskie' }] },
+	season: 'WINTER',
+	mealMap: { 1: [{ id: 1, name: 'Żurek' }], 2: [{ id: 2, name: 'Pierogi ruskie' }] },
 });
 
 const MENUS = [
-	aMenuView({ id: 1, season: 'Zima', mealMap: { Zupy: [{ id: 1, name: 'Żurek' }] } }),
-	aMenuView({ id: 2, season: 'Wiosna' }),
-	aMenuView({ id: 3, season: 'Lato' }),
-	aMenuView({ id: 4, season: 'Jesień' }),
+	aMenuView({ id: 1, season: 'WINTER', mealMap: { 1: [{ id: 1, name: 'Żurek' }] } }),
+	aMenuView({ id: 2, season: 'SPRING' }),
+	aMenuView({ id: 3, season: 'SUMMER' }),
+	aMenuView({ id: 4, season: 'AUTUMN' }),
 ];
+
+const MAIN_COURSES = aType({ id: 2, names: { PL: 'Dania główne', EN: 'Main courses' } });
+
+/** The Polish names in the types dialog, from its first row to its last. */
+function typeNames(): string[] {
+	return dialog()
+		.getAllByPlaceholderText('Wpisz nazwę typu (polski)')
+		.map((field: HTMLElement) => asInstance(field, HTMLInputElement).value);
+}
 
 async function openMenuPage(totalElements = 2): Promise<FakeBackend> {
 	const { backend } = await renderApp('/admin/menu', {
@@ -45,10 +56,7 @@ async function openMenuPage(totalElements = 2): Promise<FakeBackend> {
 			]);
 			replies.on('POST', MEAL_LIST).reply(200, { totalElements, meals: [ZUREK, PIEROGI] });
 			replies.on('GET', '/menu/all').reply(200, MENUS);
-			replies.on('GET', '/menu/type/').reply(200, [
-				{ id: 1, name: 'Zupy' },
-				{ id: 2, name: 'Dania główne' },
-			]);
+			replies.on('GET', '/menu/type/').reply(200, [aType(), MAIN_COURSES]);
 			replies.on('GET', '/menu/unit/').reply(200, [
 				{ id: 1, name: 'g' },
 				{ id: 2, name: 'ml' },
@@ -210,6 +218,7 @@ const MEAL_RULES: MealRule[] = [
 ];
 
 const TYPES = '/menu/type/';
+const BEVERAGES = aType({ id: 3, names: { PL: 'Napoje', EN: 'Beverages' } });
 const MENU = '/menu/';
 const TAKEN = 'Posiłek już został dodany do danego menu.';
 
@@ -564,11 +573,11 @@ describe('Menu management page', () => {
 		const user = userEvent.setup();
 		const backend = await openMenuPage();
 
-		backend.on('DELETE', '/menu/meal/1').reply(404, { meal: 'POsiłek o podanym identyfikatorze nie istnieje' });
+		backend.on('DELETE', '/menu/meal/1').reply(404, { meal: 'errors.dish.notFound' });
 
 		await confirmRemoval(user, backend);
 
-		expect(dialog().queryByText('POsiłek o podanym identyfikatorze nie istnieje')).toBeInTheDocument();
+		expect(dialog().queryByText('Posiłek o podanym identyfikatorze nie istnieje')).toBeInTheDocument();
 	});
 
 	it('shows a general message when the removal fails without a reason', async () => {
@@ -724,7 +733,7 @@ describe('Menu management page', () => {
 		const user = userEvent.setup();
 		const backend = await openMealDialog(user);
 
-		backend.on('PATCH', UPDATE_MEAL).reply(400, { name: 'Posiłek o podanej nazwie już istnieje' });
+		backend.on('PATCH', UPDATE_MEAL).reply(400, { name: 'errors.dish.nameTaken' });
 
 		await saveMeal(user, backend);
 
@@ -735,7 +744,7 @@ describe('Menu management page', () => {
 		const user = userEvent.setup();
 		const backend = await openMealDialog(user);
 
-		backend.on('PATCH', UPDATE_MEAL).reply(404, { typeId: 'Typ o podanym identyfikatorze nie istnieje' });
+		backend.on('PATCH', UPDATE_MEAL).reply(404, { typeId: 'errors.dishType.notFound' });
 
 		await saveMeal(user, backend);
 
@@ -780,7 +789,7 @@ describe('Menu management page', () => {
 		const user = userEvent.setup();
 		const backend = await openMealDialog(user);
 
-		backend.on('PATCH', UPDATE_MEAL).reply(400, { 'ingredient[0].name': 'Składnik o podanej nazwie już istnieje' });
+		backend.on('PATCH', UPDATE_MEAL).reply(400, { 'ingredients[0].name': 'test.ingredientTaken' });
 
 		await saveMeal(user, backend);
 
@@ -791,13 +800,11 @@ describe('Menu management page', () => {
 		const user = userEvent.setup();
 		const backend = await openMealDialog(user);
 
-		backend
-			.on('PATCH', UPDATE_MEAL)
-			.reply(404, { 'ingredient[1].unit': '1 Jednostka o podanym identyfikatorze nie istnieje' });
+		backend.on('PATCH', UPDATE_MEAL).reply(404, { 'ingredients[1].unitId': 'errors.unit.notFound' });
 
 		await saveMeal(user, backend);
 
-		expect(dialog().queryByText('1 Jednostka o podanym identyfikatorze nie istnieje')).toBeInTheDocument();
+		expect(dialog().queryByText('Jednostka o podanym identyfikatorze nie istnieje')).toBeInTheDocument();
 	});
 
 	it('loads the meal list again after a new meal is saved', async () => {
@@ -862,24 +869,33 @@ describe('Menu management page', () => {
 
 		await openTypesDialog(user);
 
-		expect(
-			dialog()
-				.getAllByPlaceholderText('Wpisz nazwę typu')
-				.map((field: HTMLElement) => asInstance(field, HTMLInputElement).value),
-		).toEqual(['Zupy', 'Dania główne']);
+		expect(typeNames()).toEqual(['Zupy', 'Dania główne']);
+	});
+
+	it('names the language of each type name in the language of the page', async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage();
+
+		await switchToEnglish(user, backend);
+		await user.click(screen.getByRole('button', { name: 'Add a new dish type' }));
+
+		expect(dialog().getByPlaceholderText("Enter the new type's name (Polish)")).toBeInTheDocument();
+		expect(dialog().getByPlaceholderText("Enter the new type's name (English)")).toBeInTheDocument();
 	});
 
 	it('sends a renamed meal type to the backend', async () => {
 		const user = userEvent.setup();
 		const backend = await openTypesDialog(user);
 
-		backend.on('PUT', '/menu/type/1').reply(200, null);
+		backend.on('PUT', '/menu/type/1').reply(200, aType({ names: { PL: 'Zupy i kremy' } }));
 
-		await user.type(dialog().getAllByPlaceholderText('Wpisz nazwę typu')[0], ' i kremy');
+		await user.type(dialog().getAllByPlaceholderText('Wpisz nazwę typu (polski)')[0], ' i kremy');
 		await user.click(dialog().getByRole('button', { name: 'Zmień nazwę typu: Zupy i kremy' }));
 		await backend.settled();
 
-		expect(backend.requests('PUT', '/menu/type/1').map((request) => request.body)).toEqual(['Zupy i kremy']);
+		expect(backend.requests('PUT', '/menu/type/1').map((request) => request.body)).toEqual([
+			{ names: { PL: 'Zupy i kremy', EN: 'Soups' } },
+		]);
 	});
 
 	it('keeps the type filter as it was while a type name is only typed, not saved', async () => {
@@ -887,7 +903,7 @@ describe('Menu management page', () => {
 
 		await openTypesDialog(user);
 
-		await user.type(dialog().getAllByPlaceholderText('Wpisz nazwę typu')[0], ' i kremy');
+		await user.type(dialog().getAllByPlaceholderText('Wpisz nazwę typu (polski)')[0], ' i kremy');
 
 		const filter = within(screen.getByRole('combobox', { name: 'Typ', hidden: true }));
 
@@ -898,9 +914,9 @@ describe('Menu management page', () => {
 		const user = userEvent.setup();
 		const backend = await openTypesDialog(user);
 
-		backend.on('PUT', '/menu/type/1').reply(200, null);
+		backend.on('PUT', '/menu/type/1').reply(200, aType({ names: { PL: 'Zupy i kremy' } }));
 
-		await user.type(dialog().getAllByPlaceholderText('Wpisz nazwę typu')[0], ' i kremy');
+		await user.type(dialog().getAllByPlaceholderText('Wpisz nazwę typu (polski)')[0], ' i kremy');
 		await user.click(dialog().getByRole('button', { name: 'Zmień nazwę typu: Zupy i kremy' }));
 		await backend.settled();
 
@@ -913,7 +929,7 @@ describe('Menu management page', () => {
 		const user = userEvent.setup();
 		const backend = await openTypesDialog(user);
 
-		backend.on('PUT', '/menu/type/1').reply(400, { type: 'Typ posiłku o podanej nazwie już istnieje' });
+		backend.on('PUT', '/menu/type/1').reply(400, { 'names[PL]': 'errors.dishType.nameTaken' });
 
 		await user.click(dialog().getByRole('button', { name: 'Zmień nazwę typu: Zupy' }));
 		await backend.settled();
@@ -934,26 +950,170 @@ describe('Menu management page', () => {
 		expect(screen.queryByText('Nie udało się zapisać zmian. Spróbuj ponownie.')).not.toBeInTheDocument();
 	});
 
+	it('sends a meal type renamed in English with its Polish name unchanged', async () => {
+		const user = userEvent.setup();
+		const backend = await openTypesDialog(user);
+
+		backend.on('PUT', '/menu/type/1').reply(200, aType({ names: { EN: 'Soups and creams' } }));
+
+		await user.type(dialog().getAllByPlaceholderText('Wpisz nazwę typu (angielski)')[0], ' and creams');
+		await user.click(dialog().getByRole('button', { name: 'Zmień nazwę typu: Zupy' }));
+		await backend.settled();
+
+		expect(backend.requests('PUT', '/menu/type/1').map((request) => request.body)).toEqual([
+			{ names: { PL: 'Zupy', EN: 'Soups and creams' } },
+		]);
+	});
+
+	it('marks only the refused name, and only in its own row', async () => {
+		const user = userEvent.setup();
+		const backend = await openTypesDialog(user);
+
+		backend.on('PUT', '/menu/type/1').reply(400, { 'names[EN]': 'errors.dishType.nameTaken' });
+
+		await user.click(dialog().getByRole('button', { name: 'Zmień nazwę typu: Zupy' }));
+		await backend.settled();
+
+		const marked = (placeholder: string): boolean[] =>
+			dialog()
+				.getAllByPlaceholderText(placeholder)
+				.map((field: HTMLElement) => field.classList.contains('is-invalid'));
+
+		expect(marked('Wpisz nazwę typu (polski)')).toEqual([false, false]);
+		expect(marked('Wpisz nazwę typu (angielski)')).toEqual([true, false]);
+	});
+
+	it('shows a reason both names are refused for once', async () => {
+		const user = userEvent.setup();
+		const backend = await openTypesDialog(user);
+
+		backend
+			.on('POST', TYPES)
+			.reply(400, { 'names[PL]': 'errors.dishType.nameRequired', 'names[EN]': 'errors.dishType.nameRequired' });
+
+		await user.click(dialog().getByRole('button', { name: 'Dodaj typ' }));
+		await backend.settled();
+
+		expect(dialog().getAllByText('Nazwa typu posiłku jest wymagana w każdym języku').length).toBe(1);
+	});
+
+	it("sends a type's new picture and shows it", async () => {
+		const user = userEvent.setup({ pointerEventsCheck: 0 });
+		const backend = await openTypesDialog(user);
+		const image = new File(['jpg'], 'zupy.jpg', { type: 'image/jpeg' });
+
+		backend.on('PUT', '/menu/type/1/image').reply(200, aType({ imageUrl: 'data:image/jpeg;base64,bmV3' }));
+
+		await user.upload(dialog().getByLabelText('Zmień zdjęcie typu: Zupy'), image);
+		await backend.settled();
+
+		const [request] = backend.requests('PUT', '/menu/type/1/image');
+
+		expect(asInstance(asInstance(request.body, FormData).get('image'), File).name).toBe('zupy.jpg');
+		expect(
+			dialog()
+				.getAllByRole('presentation')
+				.map((picture: HTMLElement) => picture.getAttribute('src')),
+		).toContain('data:image/jpeg;base64,bmV3');
+	});
+
+	it("shows the backend's message when it refuses a type's picture", async () => {
+		const user = userEvent.setup({ pointerEventsCheck: 0 });
+		const backend = await openTypesDialog(user);
+
+		backend.on('PUT', '/menu/type/1/image').reply(400, { image: 'errors.image.tooLarge' });
+
+		await user.upload(
+			dialog().getByLabelText('Zmień zdjęcie typu: Zupy'),
+			new File(['jpg'], 'zupy.jpg', { type: 'image/jpeg' }),
+		);
+		await backend.settled();
+
+		expect(dialog().getByRole('alert')).toHaveTextContent('Rozmiar obrazka jest zbyt duży');
+	});
+
+	it('moves a type up and lists the types in the order the backend answers', async () => {
+		const user = userEvent.setup();
+		const backend = await openTypesDialog(user);
+
+		backend.on('PUT', '/menu/type/order').reply(200, [MAIN_COURSES, aType()]);
+
+		await user.click(dialog().getByRole('button', { name: 'Przesuń wyżej: Dania główne' }));
+		await backend.settled();
+
+		expect(backend.requests('PUT', '/menu/type/order').map((request) => request.body)).toEqual([[2, 1]]);
+		expect(typeNames()).toEqual(['Dania główne', 'Zupy']);
+	});
+
+	it('moves a type down', async () => {
+		const user = userEvent.setup();
+		const backend = await openTypesDialog(user);
+
+		backend.on('PUT', '/menu/type/order').reply(200, [MAIN_COURSES, aType()]);
+
+		await user.click(dialog().getByRole('button', { name: 'Przesuń niżej: Zupy' }));
+		await backend.settled();
+
+		expect(backend.requests('PUT', '/menu/type/order').map((request) => request.body)).toEqual([[2, 1]]);
+	});
+
+	it('cannot move the first type up or the last one down', async () => {
+		await openTypesDialog(userEvent.setup());
+
+		expect(dialog().getByRole('button', { name: 'Przesuń wyżej: Zupy' })).toBeDisabled();
+		expect(dialog().getByRole('button', { name: 'Przesuń niżej: Dania główne' })).toBeDisabled();
+	});
+
+	it('keeps the order and says why when the backend refuses a move', async () => {
+		const user = userEvent.setup();
+		const backend = await openTypesDialog(user);
+
+		backend.on('PUT', '/menu/type/order').reply(400, { type: 'errors.dishType.orderOutdated' });
+
+		await user.click(dialog().getByRole('button', { name: 'Przesuń niżej: Zupy' }));
+		await backend.settled();
+
+		expect(typeNames()).toEqual(['Zupy', 'Dania główne']);
+		expect(dialog().getByRole('alert')).toHaveTextContent(
+			'Lista typów posiłków zmieniła się w międzyczasie. Odśwież stronę i spróbuj ponownie',
+		);
+	});
+
+	it('sends one move at a time', async () => {
+		const user = userEvent.setup({ delay: null });
+		const backend = await openTypesDialog(user);
+
+		backend.on('PUT', '/menu/type/order').reply(200, [MAIN_COURSES, aType()]);
+
+		await user.dblClick(dialog().getByRole('button', { name: 'Przesuń niżej: Zupy' }));
+		await backend.settled();
+
+		expect(backend.requests('PUT', '/menu/type/order').length).toBe(1);
+	});
+
 	it('sends a new meal type to the backend', async () => {
 		const user = userEvent.setup();
 		const backend = await openTypesDialog(user);
 
-		backend.on('POST', TYPES).reply(200, { id: 3, name: 'Napoje' });
+		backend.on('POST', TYPES).reply(200, BEVERAGES);
 
-		await user.type(dialog().getByPlaceholderText('Wpisz nazwę nowego typu'), 'Napoje');
+		await user.type(dialog().getByPlaceholderText('Wpisz nazwę nowego typu (polski)'), 'Napoje');
+		await user.type(dialog().getByPlaceholderText('Wpisz nazwę nowego typu (angielski)'), 'Beverages');
 		await user.click(dialog().getByRole('button', { name: 'Dodaj typ' }));
 		await backend.settled();
 
-		expect(backend.requests('POST', TYPES).map((request) => request.body)).toEqual(['Napoje']);
+		expect(backend.requests('POST', TYPES).map((request) => request.body)).toEqual([
+			{ names: { PL: 'Napoje', EN: 'Beverages' } },
+		]);
 	});
 
 	it('lists the new meal type the backend returns', async () => {
 		const user = userEvent.setup();
 		const backend = await openTypesDialog(user);
 
-		backend.on('POST', TYPES).reply(200, { id: 3, name: 'Napoje' });
+		backend.on('POST', TYPES).reply(200, BEVERAGES);
 
-		await user.type(dialog().getByPlaceholderText('Wpisz nazwę nowego typu'), 'Napoje');
+		await user.type(dialog().getByPlaceholderText('Wpisz nazwę nowego typu (polski)'), 'Napoje');
 		await user.click(dialog().getByRole('button', { name: 'Dodaj typ' }));
 		await backend.settled();
 
@@ -964,9 +1124,9 @@ describe('Menu management page', () => {
 		const user = userEvent.setup();
 		const backend = await openTypesDialog(user);
 
-		backend.on('POST', TYPES).reply(400, { type: 'Typ posiłku o podanej nazwie już istnieje' });
+		backend.on('POST', TYPES).reply(400, { 'names[PL]': 'errors.dishType.nameTaken' });
 
-		await user.type(dialog().getByPlaceholderText('Wpisz nazwę nowego typu'), 'Zupy');
+		await user.type(dialog().getByPlaceholderText('Wpisz nazwę nowego typu (polski)'), 'Zupy');
 		await user.click(dialog().getByRole('button', { name: 'Dodaj typ' }));
 		await backend.settled();
 
@@ -979,7 +1139,7 @@ describe('Menu management page', () => {
 
 		backend.on('POST', TYPES).reply(500, aServerError());
 
-		await user.type(dialog().getByPlaceholderText('Wpisz nazwę nowego typu'), 'Napoje');
+		await user.type(dialog().getByPlaceholderText('Wpisz nazwę nowego typu (polski)'), 'Napoje');
 		await user.click(dialog().getByRole('button', { name: 'Dodaj typ' }));
 		await backend.settled();
 
@@ -1055,7 +1215,7 @@ describe('Menu management page', () => {
 		const user = userEvent.setup();
 		const backend = await openMenuPage();
 
-		backend.on('POST', MENU).reply(400, { meal: TAKEN });
+		backend.on('POST', MENU).reply(400, { meal: 'errors.dish.alreadyOnMenu' });
 		await openPanel(user, 'Menu wiosenne', 'Zupy');
 
 		await addToMenu(user, backend, 'Menu zimowe', 'Zupy', 'Żurek');
@@ -1111,14 +1271,14 @@ describe('Menu management page', () => {
 		const user = userEvent.setup();
 		const backend = await openMenuPage();
 
-		backend.on('DELETE', '/menu/1?meal=1').reply(404, { meal: 'POsiłek o podanym identyfikatorze nie istnieje' });
+		backend.on('DELETE', '/menu/1?meal=1').reply(404, { meal: 'errors.dish.notFound' });
 		await openPanel(user, 'Menu zimowe', 'Zupy');
 
 		await user.click(panel('Menu zimowe', 'Zupy').getByRole('button', { name: 'Usuń z menu: Żurek' }));
 		await backend.settled();
 
 		expect(
-			panel('Menu zimowe', 'Zupy').queryByText('POsiłek o podanym identyfikatorze nie istnieje'),
+			panel('Menu zimowe', 'Zupy').queryByText('Posiłek o podanym identyfikatorze nie istnieje'),
 		).toBeInTheDocument();
 	});
 
@@ -1252,7 +1412,7 @@ describe('Menu management page', () => {
 		const user = userEvent.setup();
 		const backend = await openMealDialog(user);
 
-		backend.on('PATCH', UPDATE_MEAL).reply(400, { price: 'Cena jest za wysoka' });
+		backend.on('PATCH', UPDATE_MEAL).reply(400, { price: 'test.priceTooHigh' });
 
 		await saveMeal(user, backend);
 
@@ -1265,7 +1425,7 @@ describe('Menu management page', () => {
 		const user = userEvent.setup();
 		const backend = await openMealDialog(user);
 
-		backend.on('PATCH', UPDATE_MEAL).reply(400, { 'ingredient[1].amount': 'Ilość jest za duża' });
+		backend.on('PATCH', UPDATE_MEAL).reply(400, { 'ingredients[1].amount': 'test.amountTooLarge' });
 
 		await saveMeal(user, backend);
 
@@ -1278,7 +1438,7 @@ describe('Menu management page', () => {
 		const user = userEvent.setup();
 		const backend = await openMealDialog(user);
 
-		backend.on('PATCH', UPDATE_MEAL).reply(400, { mealId: 'Posiłek nie istnieje' });
+		backend.on('PATCH', UPDATE_MEAL).reply(400, { mealId: 'test.noDish' });
 
 		await saveMeal(user, backend);
 
@@ -1289,7 +1449,7 @@ describe('Menu management page', () => {
 		const user = userEvent.setup();
 		const backend = await openMealDialog(user);
 
-		backend.on('PATCH', UPDATE_MEAL).reply(400, { name: 'Posiłek o tej nazwie już istnieje' });
+		backend.on('PATCH', UPDATE_MEAL).reply(400, { name: 'test.dishNameTaken' });
 		await saveMeal(user, backend);
 
 		await user.type(dialog().getByLabelText('Nazwa posiłku'), 'x');
@@ -1302,12 +1462,27 @@ describe('Menu management page', () => {
 		const user = userEvent.setup();
 		const backend = await openMealDialog(user);
 
-		backend.on('PATCH', UPDATE_MEAL).reply(400, { name: 'Posiłek o tej nazwie już istnieje' });
+		backend.on('PATCH', UPDATE_MEAL).reply(400, { name: 'test.dishNameTaken' });
 		await saveMeal(user, backend);
 
 		await saveMeal(user, backend);
 
 		expect(backend.requests('PATCH', UPDATE_MEAL)).toHaveLength(1);
 		expect(dialog().getByLabelText('Nazwa posiłku')).toHaveFocus();
+	});
+
+	it("names the types and the meals' types in English once the language is switched", async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage();
+
+		backend.on('GET', TYPES).reply(200, [aType({ name: 'Soups' })]);
+		backend.on('POST', MEAL_LIST).reply(200, { totalElements: 1, meals: [{ ...ZUREK, type: 'Soups' }] });
+		backend.on('GET', '/menu/unit/').reply(200, [{ id: 1, name: 'g' }]);
+
+		await switchToEnglish(user, backend);
+
+		expect(screen.queryByRole('option', { name: 'Soups' })).toBeInTheDocument();
+		expect(within(screen.getByRole('row', { name: /Żurek/ })).queryByText('Soups')).toBeInTheDocument();
+		expect(backend.requests('GET', '/menu/unit/').length).toBe(2);
 	});
 });

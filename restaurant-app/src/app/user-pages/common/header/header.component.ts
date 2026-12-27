@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
 import {
@@ -10,7 +10,9 @@ import {
 } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { inEachLanguage } from '../../../i18n/in-each-language';
 import { LanguageSwitcherComponent } from '../../../shared/language-switcher/language-switcher.component';
+import { DishTypesStore } from '../../../store/dish-types.store';
 
 @Component({
 	selector: 'app-header',
@@ -29,5 +31,11 @@ import { LanguageSwitcherComponent } from '../../../shared/language-switcher/lan
 	],
 })
 export class HeaderComponent {
+	protected readonly dishTypes = inject(DishTypesStore);
+
 	public isMenuCollapsed = true;
+
+	constructor() {
+		this.dishTypes.load(inEachLanguage(() => undefined));
+	}
 }

@@ -74,7 +74,7 @@ interface Rule {
 
 const RULES: Rule[] = [
 	{ field: 'firstName', problem: 'missing', value: '', message: 'Imię jest wymagane' },
-	{ field: 'firstName', problem: 'too short', value: 'An', message: 'Imię jest nieprawidłowe' },
+	{ field: 'firstName', problem: 'too short', value: 'A', message: 'Imię jest nieprawidłowe' },
 	{
 		field: 'firstName',
 		problem: 'longer than 32 characters',
@@ -82,7 +82,7 @@ const RULES: Rule[] = [
 		message: 'Imię jest za długie. Może mieć maksymalnie 32 znaki',
 	},
 	{ field: 'surname', problem: 'missing', value: '', message: 'Nazwisko jest wymagane' },
-	{ field: 'surname', problem: 'too short', value: 'No', message: 'Nazwisko jest nieprawidłowe' },
+	{ field: 'surname', problem: 'too short', value: 'N', message: 'Nazwisko jest nieprawidłowe' },
 	{
 		field: 'surname',
 		problem: 'longer than 32 characters',
@@ -132,7 +132,7 @@ describe('Reservation customer step', () => {
 				surname: 'Nowak',
 				email: 'anna.nowak@example.pl',
 				phoneNr: '123456789',
-				fromHour: '2026-12-15T17:00:00.000Z',
+				fromHour: '2026-12-15T17:00:00',
 				peopleNr: 2,
 				tableIds: [3],
 			},
@@ -216,7 +216,7 @@ describe('Reservation customer step', () => {
 		const user = userEvent.setup();
 		const backend = await openCustomerStep(user);
 
-		backend.on('POST', RESERVE).reply(400, { email: 'W podanym terminie rezerwacja już istnieje' });
+		backend.on('POST', RESERVE).reply(400, { fromHour: 'errors.reservation.taken' });
 
 		await reserve(user, backend, VALID);
 
@@ -228,7 +228,7 @@ describe('Reservation customer step', () => {
 		const user = userEvent.setup();
 		const backend = await openCustomerStep(user);
 
-		backend.on('POST', RESERVE).reply(400, { phoneNr: 'Podany numer telefonu jest nieprawidłowy' });
+		backend.on('POST', RESERVE).reply(400, { phoneNr: 'errors.phone.invalid' });
 
 		await reserve(user, backend, VALID);
 
@@ -240,8 +240,8 @@ describe('Reservation customer step', () => {
 		const backend = await openCustomerStep(user);
 
 		backend.on('POST', RESERVE).reply(400, {
-			fromHour: 'Data i godzina rezerwacji muszą być z przyszłości',
-			tableId: 'Stolik o podanym identyfikatorze nie istnieje',
+			fromHour: 'errors.reservation.dateNotFuture',
+			tableId: 'test.noTable',
 		});
 
 		await reserve(user, backend, VALID);
@@ -371,7 +371,7 @@ describe('Reservation customer step', () => {
 			const user = userEvent.setup();
 			const backend = await openCustomerStep(user);
 
-			backend.on('POST', RESERVE).reply(400, { [backendField]: 'Pole odrzucone przez serwer' });
+			backend.on('POST', RESERVE).reply(400, { [backendField]: 'test.fieldRejected' });
 
 			await reserve(user, backend, VALID);
 
@@ -383,7 +383,7 @@ describe('Reservation customer step', () => {
 		const user = userEvent.setup();
 		const backend = await openCustomerStep(user);
 
-		backend.on('POST', RESERVE).reply(400, { restaurantId: 'Restauracja nie istnieje' });
+		backend.on('POST', RESERVE).reply(400, { restaurantId: 'test.noRestaurant' });
 
 		await reserve(user, backend, VALID);
 
@@ -394,7 +394,7 @@ describe('Reservation customer step', () => {
 		const user = userEvent.setup();
 		const backend = await openCustomerStep(user);
 
-		backend.on('POST', RESERVE).reply(400, { phoneNr: 'Podany numer telefonu jest nieprawidłowy' });
+		backend.on('POST', RESERVE).reply(400, { phoneNr: 'errors.phone.invalid' });
 		await reserve(user, backend, VALID);
 
 		await user.clear(screen.getByLabelText('Numer telefonu'));
@@ -408,7 +408,7 @@ describe('Reservation customer step', () => {
 		const user = userEvent.setup();
 		const backend = await openCustomerStep(user);
 
-		backend.on('POST', RESERVE).reply(400, { phoneNr: 'Podany numer telefonu jest nieprawidłowy' });
+		backend.on('POST', RESERVE).reply(400, { phoneNr: 'errors.phone.invalid' });
 		await reserve(user, backend, VALID);
 
 		await user.click(screen.getByRole('button', { name: 'Zarezerwuj' }));
@@ -422,7 +422,7 @@ describe('Reservation customer step', () => {
 		const user = userEvent.setup();
 		const backend = await openCustomerStep(user);
 
-		backend.on('POST', RESERVE).reply(400, { phoneNr: 'Podany numer telefonu jest nieprawidłowy' });
+		backend.on('POST', RESERVE).reply(400, { phoneNr: 'errors.phone.invalid' });
 		await reserve(user, backend, VALID);
 		backend.on('POST', RESERVE).reply(200, null);
 

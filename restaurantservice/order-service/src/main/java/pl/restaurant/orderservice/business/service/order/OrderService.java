@@ -17,7 +17,7 @@ import java.util.Map;
 public interface OrderService {
     OrderListView getOrderList(OrderFilters filters);
 
-    OrdersInfo getOrderInfo(Long orderId, String type);
+    OrdersInfo getOrderInfo(Long orderId, OrderType type);
 
     List<ActiveOrder> getActiveOrders(Long restaurantId);
 

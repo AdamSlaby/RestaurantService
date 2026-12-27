@@ -14,24 +14,29 @@ import java.io.IOException;
 @Service
 public class RabbitmqListenerImpl implements RabbitmqListener {
     private final MailSender mailSender;
+    private final ConfirmationContent content;
     private final Resource logo;
 
-    public RabbitmqListenerImpl(MailSender mailSender, @Value("classpath:static/restaurantIcon.jpg") Resource logo) {
+    public RabbitmqListenerImpl(MailSender mailSender, ConfirmationContent content,
+                                @Value("classpath:static/restaurantIcon.jpg") Resource logo) {
         this.mailSender = mailSender;
+        this.content = content;
         this.logo = logo;
     }
 
     @RabbitListener(queuesToDeclare = @Queue("${app.messaging.reservation-queue}"))
     @Override
     public void receiveReservationMessage(ReservationEmailInfo info) throws MessagingException, IOException {
-        mailSender.sendMail(info.getEmail(), MailSenderImpl.RESERVATION_CONFIRMATION,
-                MailSenderImpl.getContentForReservationConfirmation(info), true, logo.getContentAsByteArray());
+        send(info.email(), content.ofReservation(info));
     }
 
     @RabbitListener(queuesToDeclare = @Queue("${app.messaging.order-queue}"))
     @Override
     public void receiveOrderMessage(OrderEmailInfo info) throws MessagingException, IOException {
-        mailSender.sendMail(info.getEmail(), MailSenderImpl.ORDER_CONFIRMATION,
-                MailSenderImpl.getContentForOrderConfirmation(info), true, logo.getContentAsByteArray());
+        send(info.email(), content.ofOrder(info));
+    }
+
+    private void send(String addressee, Confirmation confirmation) throws MessagingException, IOException {
+        mailSender.sendMail(addressee, confirmation.subject(), confirmation.content(), true, logo.getContentAsByteArray());
     }
 }

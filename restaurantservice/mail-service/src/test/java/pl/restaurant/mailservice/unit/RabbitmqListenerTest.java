@@ -1,6 +1,7 @@
 package pl.restaurant.mailservice.unit;
 
 import jakarta.mail.MessagingException;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.test.system.CapturedOutput;
@@ -11,6 +12,8 @@ import pl.restaurant.mailservice.api.request.OrderEmailInfo;
 import pl.restaurant.mailservice.api.request.OrderInfo;
 import pl.restaurant.mailservice.api.request.ReservationEmailInfo;
 import pl.restaurant.mailservice.api.request.RestaurantShortInfo;
+import pl.restaurant.mailservice.business.service.Confirmation;
+import pl.restaurant.mailservice.business.service.ConfirmationContent;
 import pl.restaurant.mailservice.business.service.MailSender;
 import pl.restaurant.mailservice.business.service.RabbitmqListenerImpl;
 
@@ -30,18 +33,26 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(OutputCaptureExtension.class)
 class RabbitmqListenerTest {
     private final MailSender mailSender = mock(MailSender.class);
+    private final ConfirmationContent content = mock(ConfirmationContent.class);
     private final TrackedLogo logo = new TrackedLogo();
-    private final RabbitmqListenerImpl listener = new RabbitmqListenerImpl(mailSender, logo);
+    private final RabbitmqListenerImpl listener = new RabbitmqListenerImpl(mailSender, content, logo);
+
+    @BeforeEach
+    void setUp() {
+        when(content.ofReservation(any())).thenReturn(new Confirmation("booked", "reservation"));
+        when(content.ofOrder(any())).thenReturn(new Confirmation("ordered", "order"));
+    }
 
     @Test
     void aReservationIsConfirmedWithoutTheListenerWritingItToTheLog(CapturedOutput output) throws Exception {
         listener.receiveReservationMessage(reservation());
 
-        verify(mailSender).sendMail(eq("jan@example.com"), anyString(), anyString(), eq(true), any(byte[].class));
+        verify(mailSender).sendMail(eq("jan@example.com"), eq("booked"), eq("reservation"), eq(true), any(byte[].class));
         assertThat(output).doesNotContain("jan@example.com", "600700800", "Kowalski");
     }
 

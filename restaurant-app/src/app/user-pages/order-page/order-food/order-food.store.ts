@@ -4,13 +4,13 @@ import { patchState, signalStore, withComputed, withMethods, withState } from '@
 
 import { DishOrderView } from '../../../model/dish/dish-order-view';
 import { BasketStore } from '../../../store/basket.store';
+import { DishTypesStore } from '../../../store/dish-types.store';
 
-/** The dish type of each tab, in tab order. */
-const TAB_TYPES = ['Zupy', 'Dania główne', 'Ryby', 'Sałatki', 'Desery', 'Napoje'];
 const SHORTEST_PHRASE = 3;
 
 interface OrderFoodState {
-	tab: number;
+	/** The dish type of the tab chosen last; null while the first tab is shown. */
+	chosenTab: number | null;
 	/** The last phrase long enough to search by; null while the tabs show their dishes. */
 	phrase: string | null;
 	/** The portions chosen for each dish before it is ordered, by dish id; kept across tabs. */
@@ -19,13 +19,17 @@ interface OrderFoodState {
 
 /** The dishes to order on the order page: tabs by dish type, a search by name and the chosen portions. */
 export const OrderFoodStore = signalStore(
-	withState<OrderFoodState>(() => ({ tab: 0, phrase: null, amounts: new Map() })),
+	withState<OrderFoodState>(() => ({ chosenTab: null, phrase: null, amounts: new Map() })),
+	withComputed(({ chosenTab }, dishTypes = inject(DishTypesStore)) => ({
+		tabs: dishTypes.sections,
+		tab: computed(() => chosenTab() ?? dishTypes.sections().at(0)?.typeId),
+	})),
 	withComputed(({ tab, phrase }, basket = inject(BasketStore)) => ({
 		shown: computed(() => {
 			const searched = phrase();
 
 			return searched === null
-				? basket.dishes().filter((dish) => dish.type === TAB_TYPES[tab()])
+				? basket.dishes().filter((dish) => dish.typeId === tab())
 				: basket.dishes().filter((dish) => dish.name.toLowerCase().includes(searched.toLowerCase()));
 		}),
 	})),
@@ -38,8 +42,8 @@ export const OrderFoodStore = signalStore(
 		};
 
 		return {
-			showTab(tab: number): void {
-				patchState(store, { tab });
+			showTab(chosenTab: number): void {
+				patchState(store, { chosenTab });
 			},
 			/** Searches by the phrase once it has three letters; a shorter one keeps the dishes shown. */
 			search(phrase: string): void {
@@ -49,7 +53,7 @@ export const OrderFoodStore = signalStore(
 			},
 			/** Back to the first tab's dishes. */
 			clearSearch(): void {
-				patchState(store, { tab: 0, phrase: null });
+				patchState(store, { chosenTab: null, phrase: null });
 			},
 			addPortion(dish: DishOrderView): void {
 				withAmount(dish, 1);

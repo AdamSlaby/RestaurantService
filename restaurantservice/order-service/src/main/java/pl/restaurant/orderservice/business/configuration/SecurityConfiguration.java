@@ -26,7 +26,8 @@ public class SecurityConfiguration {
                 .requestMatchers(paths.matcher("/restaurant/{id}")).hasAnyRole(Role.MANAGER.toString(), Role.ADMIN.toString(), Role.WAITER.toString())
                 .requestMatchers(paths.matcher("/restaurant/update/{id}")).hasAnyRole(Role.MANAGER.toString(), Role.ADMIN.toString(), Role.WAITER.toString())
                 .requestMatchers(paths.matcher("/online/{id}")).hasAnyRole(Role.MANAGER.toString(), Role.ADMIN.toString(), Role.WAITER.toString())
-                .requestMatchers(paths.matcher("/pay/paypal/{id}")).permitAll()
+                .requestMatchers(paths.matcher(HttpMethod.POST, "/pay/paypal/{id}")).permitAll()
+                .requestMatchers(paths.matcher(HttpMethod.POST, "/pay/payu/{id}")).permitAll()
                 .requestMatchers(paths.matcher("/pay/cancel")).permitAll()
                 .requestMatchers(paths.matcher("/pay/success")).permitAll()
                 .requestMatchers(paths.matcher("/statistic/income")).hasAnyRole(Role.MANAGER.toString(), Role.ADMIN.toString(), Role.WAITER.toString())
@@ -38,9 +39,7 @@ public class SecurityConfiguration {
     }
 
     @Bean
-    public WebSecurityCustomizer ignorePayuCallbacks() {
-        return web -> web.ignoring().requestMatchers(
-                paths.matcher(HttpMethod.GET, "/pay/payu/{id}"),
-                paths.matcher(HttpMethod.POST, "/pay/payu/notify"));
+    public WebSecurityCustomizer ignorePayuNotifications() {
+        return web -> web.ignoring().requestMatchers(paths.matcher(HttpMethod.POST, "/pay/payu/notify"));
     }
 }

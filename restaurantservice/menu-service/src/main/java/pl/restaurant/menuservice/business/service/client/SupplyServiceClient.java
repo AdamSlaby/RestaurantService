@@ -1,24 +1,24 @@
 package pl.restaurant.menuservice.business.service.client;
 
-import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.service.annotation.PutExchange;
+import org.springframework.web.service.annotation.PostExchange;
 import pl.restaurant.menuservice.api.response.OrderValidation;
 
 import jakarta.validation.Valid;
 import java.util.List;
 
-@FeignClient(name = "SUPPLY-SERVICE")
 public interface SupplyServiceClient {
 
-    @PostMapping("/{id}")
+    @PostExchange("/{id}")
     void checkSupplies(@PathVariable("id") Long restaurantId,
                               @RequestBody @Valid OrderValidation order);
-    @PutMapping("/update/{id}")
+    @PutExchange("/update/{id}")
     void updateSupplies(@PathVariable("id") Long restaurantId,
                         @RequestBody @Valid List<OrderValidation> orders,
                         @RequestHeader(value = "Authorization") String authorizationHeader);
 
-    @PutMapping("/rollback/{id}")
+    @PutExchange("/rollback/{id}")
     void rollbackOrderSupplies(@PathVariable("id") Long restaurantId,
                                @RequestBody @Valid List<OrderValidation> orders,
                                @RequestHeader(value = "Authorization") String authorizationHeader);

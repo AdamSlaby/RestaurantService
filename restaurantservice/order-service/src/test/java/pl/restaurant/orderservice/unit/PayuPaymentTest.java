@@ -29,7 +29,7 @@ class PayuPaymentTest {
         OnlineOrderEntity order = new OnlineOrderEntity();
         order.setPrice(new BigDecimal("45.50"));
         order.setMeals(Set.of());
-        when(orderService.getOrder(5L)).thenReturn(order);
+        when(orderService.getOrderToPay(5L, "secret")).thenReturn(order);
         when(orderService.getOrderDescription(order)).thenReturn("Zamówienie");
         when(payuClient.createOrder(any())).thenReturn("https://secure.snd.payu.com/pay/?orderId=ABC");
         SitePolicy site = new SitePolicy() {
@@ -46,7 +46,7 @@ class PayuPaymentTest {
         PayuServiceImpl service = new PayuServiceImpl(orderService, new JsonMapper(), site,
                 new TestCallbackPolicy(), payuClient, mock(PayuSignatureVerifier.class), TestPaymentTerms.inEuroWithinAQuarterOfAnHour());
 
-        String redirect = service.createPayment(5L, "203.0.113.7");
+        String redirect = service.createPayment(5L, "secret", "203.0.113.7");
 
         assertThat(redirect).isEqualTo("https://secure.snd.payu.com/pay/?orderId=ABC");
         ArgumentCaptor<Payload> payload = ArgumentCaptor.forClass(Payload.class);

@@ -46,7 +46,7 @@ export class StyleguideComponent {
 	protected readonly radii = ['rounded-1', 'rounded-2', 'rounded-3', 'rounded-pill'];
 	protected readonly shadows = ['--shadow-card', '--shadow-panel'];
 	protected readonly sampleForm = form(signal({ name: '' }), (path) => {
-		required(path.name, { message: 'Imię jest wymagane' });
+		required(path.name, { message: 'order.form.name.required' });
 	});
 
 	constructor() {

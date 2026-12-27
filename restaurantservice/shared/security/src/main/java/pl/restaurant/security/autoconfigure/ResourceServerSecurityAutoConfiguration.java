@@ -1,6 +1,7 @@
 package pl.restaurant.security.autoconfigure;
 
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -8,6 +9,7 @@ import org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSec
 import org.springframework.boot.security.oauth2.server.resource.autoconfigure.web.OAuth2ResourceServerWebSecurityAutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -17,9 +19,12 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import pl.restaurant.security.AuthorizationRules;
 import pl.restaurant.security.KeycloakClientRolesConverter;
+import pl.restaurant.security.OwnRestaurant;
+import pl.restaurant.security.OwnRestaurantAccess;
 import pl.restaurant.security.ResourceServerPolicy;
 import pl.restaurant.security.RestAccessDeniedHandler;
 import pl.restaurant.security.RestAuthenticationEntryPoint;
+import pl.restaurant.security.RestaurantAccess;
 
 @AutoConfiguration(before = {ServletWebSecurityAutoConfiguration.class, OAuth2ResourceServerWebSecurityAutoConfiguration.class})
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
@@ -36,6 +41,13 @@ public class ResourceServerSecurityAutoConfiguration {
     @ConditionalOnMissingBean
     public RestAccessDeniedHandler restAccessDeniedHandler() {
         return new RestAccessDeniedHandler();
+    }
+
+    @Bean
+    @ConditionalOnBean(OwnRestaurant.class)
+    @ConditionalOnMissingBean
+    public RestaurantAccess restaurantAccess(OwnRestaurant ownRestaurant) {
+        return new OwnRestaurantAccess(ownRestaurant);
     }
 
     @Configuration(proxyBeanMethods = false)
@@ -60,6 +72,7 @@ public class ResourceServerSecurityAutoConfiguration {
                         requests.requestMatchers(paths.matcher("/v3/api-docs/**"), paths.matcher("/v3/api-docs.yaml"), paths.matcher("/configuration/ui"), paths.matcher("/swagger-resources/**"),
                                 paths.matcher("/configuration/security"), paths.matcher("/swagger-ui.html"), paths.matcher("/webjars/**")).permitAll();
                         requests.requestMatchers(paths.matcher("/error")).permitAll();
+                        requests.requestMatchers(paths.matcher(HttpMethod.GET, "/actuator/**")).permitAll();
                         rules.authorize(requests);
                         requests.anyRequest().denyAll();
                     })

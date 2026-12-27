@@ -1,11 +1,11 @@
 package pl.restaurant.restaurantservice.business.service;
 
 import pl.restaurant.restaurantservice.api.request.Restaurant;
+import pl.restaurant.restaurantservice.api.response.DeliveryTerms;
 import pl.restaurant.restaurantservice.api.response.RestaurantInfo;
 import pl.restaurant.restaurantservice.api.response.RestaurantShortInfo;
 import pl.restaurant.restaurantservice.api.response.Table;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 public interface RestaurantService {
@@ -31,5 +31,5 @@ public interface RestaurantService {
 
     boolean isRestaurantTableExist(Long restaurantId, Long tableId);
 
-    BigDecimal getRestaurantDeliveryFee(Long id);
+    DeliveryTerms getDeliveryTerms(Long id);
 }

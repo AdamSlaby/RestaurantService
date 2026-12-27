@@ -5,8 +5,10 @@ import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { catchError, EMPTY, firstValueFrom, pipe, startWith, switchMap, tap } from 'rxjs';
 
 import { RestaurantShortInfo } from '../../model/restaurant/restaurant-short-info';
-import { EmployeeService } from '../../service/employee.service';
+import { LoginService } from '../../service/login.service';
+import { PageNavigation } from '../../service/page-navigation';
 import { RestaurantService } from '../../service/restaurant.service';
+import { NotificationStore } from '../../store/notification.store';
 import { SessionStore } from '../../store/session.store';
 
 interface MainNavState {
@@ -24,7 +26,9 @@ export const MainNavStore = signalStore(
 	})),
 	withMethods((store) => {
 		const restaurantService = inject(RestaurantService);
-		const employeeService = inject(EmployeeService);
+		const loginService = inject(LoginService);
+		const navigation = inject(PageNavigation);
+		const notifications = inject(NotificationStore);
 		const session = inject(SessionStore);
 
 		return {
@@ -44,19 +48,18 @@ export const MainNavStore = signalStore(
 					),
 				),
 			),
-			/** Tells the backend and ends the session, also when the backend fails; false when nobody was logged in any more. */
-			logOut(): Promise<boolean> {
-				const end = (): boolean => {
-					if (!session.isLoggedIn()) {
-						return false;
-					}
+			/** Ends the session and leaves through Keycloak's logout; when that fails the employee is still signed in, and is told so. */
+			async logOut(): Promise<void> {
+				try {
+					const next = await firstValueFrom(loginService.logOut());
 
 					session.end();
-
-					return true;
-				};
-
-				return firstValueFrom(employeeService.logout()).then(end, end);
+					navigation.assign(next);
+				} catch {
+					if (session.isLoggedIn()) {
+						notifications.show('workerNav.page.logoutFailed');
+					}
+				}
 			},
 		};
 	}),

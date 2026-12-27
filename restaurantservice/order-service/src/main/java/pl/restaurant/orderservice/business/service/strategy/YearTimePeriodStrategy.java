@@ -16,6 +16,6 @@ public class YearTimePeriodStrategy implements TimePeriodStrategy {
     @Override
     public Time calculateTimePeriod(GenerateChartOptions data) {
         LocalDate first = LocalDate.of(Integer.parseInt(data.getPeriod()), 1, 1);
-        return new Time(businessTime.startOf(first), businessTime.startOf(first.plusYears(1)).minusSeconds(1));
+        return new Time(businessTime.startOf(first), businessTime.startOf(first.plusYears(1)));
     }
 }

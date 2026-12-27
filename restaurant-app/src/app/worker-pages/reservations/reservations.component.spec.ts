@@ -18,10 +18,10 @@ type User = ReturnType<typeof userEvent.setup>;
 
 /** 15 December 2026 in Warsaw, New York and Auckland alike. */
 const NOW = new Date('2026-12-15T08:00:00Z');
-const ALL_RESTAURANTS_RESERVATIONS = '/restaurant/reservation/list?date=2026-12-15T00:00:00.000Z';
-const TODAYS_RESERVATIONS = '/restaurant/reservation/list?date=2026-12-15T00:00:00.000Z&restaurant=1';
-const GDANSK_RESERVATIONS = '/restaurant/reservation/list?date=2026-12-15T00:00:00.000Z&restaurant=2';
-const PICKED_DAYS_RESERVATIONS = '/restaurant/reservation/list?date=2026-12-20T00:00:00.000Z&restaurant=1';
+const ALL_RESTAURANTS_RESERVATIONS = '/restaurant/reservation/list?date=2026-12-15';
+const TODAYS_RESERVATIONS = '/restaurant/reservation/list?date=2026-12-15&restaurant=1';
+const GDANSK_RESERVATIONS = '/restaurant/reservation/list?date=2026-12-15&restaurant=2';
+const PICKED_DAYS_RESERVATIONS = '/restaurant/reservation/list?date=2026-12-20&restaurant=1';
 const MANAGER = aSession({ role: 'manager', restaurantId: '1' });
 
 const STARTED = aReservationShortInfo({
@@ -41,10 +41,11 @@ const LATE = aReservationShortInfo({
 async function openReservationsPage(
 	reservations: ReservationShortInfoReply[] = [STARTED, EVENING, LATE],
 	session: StoredSession = MANAGER,
+	now = NOW,
 ): Promise<FakeBackend> {
 	const { backend } = await renderApp('/admin/reservations', {
 		session,
-		now: NOW,
+		now,
 		replies: (replies) => {
 			replies.on('GET', '/restaurant/').reply(200, [aRestaurantShortInfo()]);
 			replies.on('GET', TODAYS_RESERVATIONS).reply(200, reservations);
@@ -164,7 +165,7 @@ describe('Worker reservations page', () => {
 		const backend = await openReservationsPage();
 		const earlier = backend.on('GET', PICKED_DAYS_RESERVATIONS).replyLater(200, [EVENING]);
 
-		backend.on('GET', '/restaurant/reservation/list?date=2026-12-21T00:00:00.000Z&restaurant=1').reply(200, [LATE]);
+		backend.on('GET', '/restaurant/reservation/list?date=2026-12-21&restaurant=1').reply(200, [LATE]);
 
 		await pickDay(user, backend, '2026-12-20');
 		await pickDay(user, backend, '2026-12-21');
@@ -264,7 +265,7 @@ describe('Worker reservations page', () => {
 
 		backend
 			.on('DELETE', '/restaurant/reservation/8')
-			.reply(400, { reservationId: 'Rezerwacja nie może zostać usunięta.' });
+			.reply(400, { reservationId: 'errors.reservation.notDeletable' });
 
 		await user.click(screen.getByRole('button', { name: 'Usuń rezerwację 8' }));
 		await user.click(screen.getByRole('button', { name: 'Tak' }));
@@ -357,19 +358,34 @@ describe('Worker reservations page', () => {
 		expect(detail('Identyfikator rezerwacji')).toBe('8');
 	});
 
-	it('asks for nothing and asks to choose a restaurant when an admin sees all restaurants', async () => {
-		const { backend } = await renderApp('/admin/reservations', {
+	it('lists the reservations of all restaurants with the restaurant of each when an admin sees all of them', async () => {
+		const inKrakow = aReservationShortInfo({ id: 8, tableIds: [3], restaurant: TWO_RESTAURANTS[0] });
+		const inGdansk = aReservationShortInfo({ id: 9, tableIds: [3], restaurant: TWO_RESTAURANTS[1] });
+
+		await renderApp('/admin/reservations', {
 			session: aSession({ role: 'admin', restaurantId: 'null' }),
 			now: NOW,
 			replies: (replies) => {
-				replies.on('GET', '/restaurant/').reply(200, [aRestaurantShortInfo()]);
-				replies.on('GET', ALL_RESTAURANTS_RESERVATIONS).reply(200, [EVENING]);
+				replies.on('GET', '/restaurant/').reply(200, TWO_RESTAURANTS);
+				replies.on('GET', ALL_RESTAURANTS_RESERVATIONS).reply(200, [inKrakow, inGdansk]);
 			},
 		});
 
-		expect(backend.requests('GET', ALL_RESTAURANTS_RESERVATIONS)).toEqual([]);
-		expect(screen.queryByText('Wybierz restaurację z listy u góry, aby zobaczyć rezerwacje.')).toBeInTheDocument();
-		expect(shownIds()).toEqual([]);
+		expect(screen.queryByRole('columnheader', { name: 'Restauracja' })).toBeInTheDocument();
+		expect(
+			screen
+				.getAllByRole('rowheader')
+				.map((id) => [id.textContent?.trim(), id.nextElementSibling?.textContent?.trim()]),
+		).toEqual([
+			['8', 'Kraków, ul. Floriańska'],
+			['9', 'Gdańsk, ul. Długa'],
+		]);
+	});
+
+	it('leaves the restaurant column out for a single restaurant', async () => {
+		await openReservationsPage();
+
+		expect(screen.queryByRole('columnheader', { name: 'Restauracja' })).not.toBeInTheDocument();
 	});
 
 	it("shows the backend's message above the list when a reservation's details cannot be loaded", async () => {
@@ -378,7 +394,7 @@ describe('Worker reservations page', () => {
 
 		backend
 			.on('GET', '/restaurant/reservation/info/8')
-			.reply(404, { reservationId: 'Rezerwacja o podanym identyfikatorze nie istnieje' });
+			.reply(404, { reservationId: 'errors.reservation.notFound' });
 
 		await viewDetails(user, backend, 8);
 
@@ -397,6 +413,24 @@ describe('Worker reservations page', () => {
 		const messages = screen.getAllByRole('alert').map((alert) => alert.textContent?.trim());
 
 		expect(messages).toEqual(['Nie udało się wczytać detali rezerwacji.']);
+	});
+
+	it("opens on the restaurant's day when it is still yesterday in UTC", async () => {
+		await openReservationsPage([EVENING], MANAGER, new Date('2026-12-14T23:30:00Z'));
+
+		expect(shownIds()).toEqual(['8']);
+	});
+
+	it("offers to remove only the reservations not started yet on the restaurant's clock", async () => {
+		const quarterAgo = aReservationShortInfo({ id: 5, fromHour: '2026-12-15T08:45:00' });
+		const inAQuarter = aReservationShortInfo({ id: 6, fromHour: '2026-12-15T09:15:00' });
+
+		await openReservationsPage([quarterAgo, inAQuarter]);
+
+		expect([5, 6].map((id) => screen.queryByRole('button', { name: `Usuń rezerwację ${id}` }) !== null)).toEqual([
+			false,
+			true,
+		]);
 	});
 
 	it('separates several tables with a comma and a space', async () => {

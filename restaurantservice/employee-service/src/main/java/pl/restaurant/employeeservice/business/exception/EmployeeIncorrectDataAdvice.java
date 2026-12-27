@@ -23,14 +23,6 @@ public class EmployeeIncorrectDataAdvice {
         errors.put("startShift", ex.getMessage());
         return errors;
     }
-    @ResponseBody
-    @ExceptionHandler(InvalidLoginCredentialsException.class)
-    @ResponseStatus(HttpStatus.UNAUTHORIZED)
-    public Map<String, String> invalidCredentialsHandler(InvalidLoginCredentialsException ex) {
-        Map<String, String> errors = new HashMap<>();
-        errors.put("password", ex.getMessage());
-        return errors;
-    }
 
     @ResponseBody
     @ExceptionHandler(WorkstationNotFoundException.class)
@@ -39,6 +31,13 @@ public class EmployeeIncorrectDataAdvice {
         Map<String, String> errors = new HashMap<>();
         errors.put("workstationId", ex.getMessage());
         return errors;
+    }
+
+    @ResponseBody
+    @ExceptionHandler(AdministratorWorkstationException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, String> administratorWorkstationHandler(AdministratorWorkstationException ex) {
+        return Map.of("workstationId", ex.getMessage());
     }
 
     @ResponseBody

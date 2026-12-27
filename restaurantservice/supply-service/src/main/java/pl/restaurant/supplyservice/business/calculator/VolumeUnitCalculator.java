@@ -6,7 +6,7 @@ import java.util.LinkedHashMap;
 public class VolumeUnitCalculator extends UnitCalculator {
     public VolumeUnitCalculator() {
         this.converter = new LinkedHashMap<>();
-        this.converter.put("l", BigDecimal.valueOf(1000.000));
-        this.converter.put("ml", BigDecimal.valueOf(1.000));
+        this.converter.put("L", BigDecimal.valueOf(1000.000));
+        this.converter.put("ML", BigDecimal.valueOf(1.000));
     }
 }

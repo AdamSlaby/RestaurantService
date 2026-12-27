@@ -4,7 +4,9 @@ import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.http.client.HttpClientSettings;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import pl.restaurant.orderservice.business.configuration.PayuHttpClientConfiguration;
 
@@ -12,9 +14,13 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class PayuHttpClientConfigurationTest {
     private HttpServer payu;
@@ -47,9 +53,7 @@ class PayuHttpClientConfigurationTest {
 
     @Test
     void the302AnswerOfCreateOrderIsReadAndNotFollowed() {
-        String apiUrl = "http://127.0.0.1:" + payu.getAddress().getPort();
-        RestClient client = new PayuHttpClientConfiguration()
-                .payuHttpClient(RestClient.builder(), TestPayuPolicy.withSecondKey("key").withApiUrl(apiUrl));
+        RestClient client = payuClient(HttpClientSettings.defaults());
 
         ResponseEntity<String> response = client.post().uri("/api/v2_1/orders").body("{}").retrieve()
                 .toEntity(String.class);
@@ -57,5 +61,37 @@ class PayuHttpClientConfigurationTest {
         assertThat(response.getStatusCode().value()).isEqualTo(302);
         assertThat(response.getBody()).contains("redirectUri");
         assertThat(redirectTargetHits).hasValue(0);
+    }
+
+    @Test
+    void anAnswerSlowerThanTheConfiguredReadTimeoutIsGivenUp() {
+        CountDownLatch answered = new CountDownLatch(1);
+        payu.createContext("/slow", exchange -> {
+            awaitQuietly(answered);
+            exchange.sendResponseHeaders(200, -1);
+            exchange.close();
+        });
+        RestClient client = payuClient(HttpClientSettings.defaults().withReadTimeout(Duration.ofMillis(200)));
+
+        try {
+            assertThatThrownBy(() -> client.get().uri("/slow").retrieve().toBodilessEntity())
+                    .isInstanceOf(ResourceAccessException.class);
+        } finally {
+            answered.countDown();
+        }
+    }
+
+    private RestClient payuClient(HttpClientSettings settings) {
+        String apiUrl = "http://127.0.0.1:" + payu.getAddress().getPort();
+        return new PayuHttpClientConfiguration().payuHttpClient(RestClient.builder(), settings,
+                TestPayuPolicy.withSecondKey("key").withApiUrl(apiUrl));
+    }
+
+    private static void awaitQuietly(CountDownLatch latch) {
+        try {
+            latch.await(5, TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 }

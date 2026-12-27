@@ -1,13 +1,14 @@
 package pl.restaurant.menuservice.integration;
 
-import org.jeasy.random.EasyRandom;
-import org.jeasy.random.EasyRandomParameters;
+import org.instancio.Instancio;
+import org.instancio.settings.Keys;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
+import pl.restaurant.language.Language;
 import pl.restaurant.menuservice.api.request.MealMenu;
 import pl.restaurant.menuservice.api.response.Dish;
 import pl.restaurant.menuservice.api.response.DishOrderView;
@@ -19,6 +20,7 @@ import pl.restaurant.menuservice.business.exception.menu.MenuNotFoundException;
 import pl.restaurant.menuservice.business.service.MenuService;
 import pl.restaurant.menuservice.data.entity.MealEntity;
 import pl.restaurant.menuservice.data.entity.MenuEntity;
+import pl.restaurant.menuservice.data.entity.Season;
 import pl.restaurant.menuservice.data.entity.TypeEntity;
 import pl.restaurant.menuservice.data.repository.MealRepo;
 import pl.restaurant.menuservice.data.repository.MenuRepo;
@@ -38,6 +40,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest
 @ActiveProfiles("test")
 public class MenuServiceTest extends PostgresTest {
+    private long seed;
     @Autowired
     private MenuService menuService;
 
@@ -59,10 +62,10 @@ public class MenuServiceTest extends PostgresTest {
         MealEntity meal3 = getMeal("Barszcz biały", "Zupy");
         MealEntity meal4 = getMeal("Rosół", "Zupy");
         this.mealId = mealRepo.save(getMeal("Filet z kurczaka", "Dania główne")).getMealId();
-        menuRepo.save(getMenu("Zima", List.of(meal)));
-        menuRepo.save(getMenu("Wiosna", List.of(meal2)));
-        menuRepo.save(getMenu("Lato", List.of(meal3)));
-        menuRepo.save(getMenu("Jesień", List.of(meal4)));
+        menuRepo.save(getMenu(Season.WINTER, List.of(meal)));
+        menuRepo.save(getMenu(Season.SPRING, List.of(meal2)));
+        menuRepo.save(getMenu(Season.SUMMER, List.of(meal3)));
+        menuRepo.save(getMenu(Season.AUTUMN, List.of(meal4)));
     }
 
     @AfterEach
@@ -109,7 +112,7 @@ public class MenuServiceTest extends PostgresTest {
     @Test
     public void addMealToMenuByMealNameSuccess() {
         //given
-        String season = "Lato";
+        Season season = Season.SUMMER;
         String mealName = "Filet z kurczaka";
         Integer menuId = menuRepo.getBySeason(season).get().getMenuId();
         MealMenu mealMenu = new MealMenu(mealName, menuId);
@@ -127,7 +130,7 @@ public class MenuServiceTest extends PostgresTest {
     @Test
     public void addMealToMenuByMealIdSuccess() {
         //given
-        String season = "Lato";
+        Season season = Season.SUMMER;
         String mealName = "Filet z kurczaka";
         Integer mealId = mealRepo.findByName(mealName).get().getMealId();
         Integer menuId = menuRepo.getBySeason(season).get().getMenuId();
@@ -157,7 +160,7 @@ public class MenuServiceTest extends PostgresTest {
     @Test
     public void addMealToMenuFailureInvalidMealNameOrId() {
         //given
-        String season = "Lato";
+        Season season = Season.SUMMER;
         String mealName = String.valueOf(0);
         Integer menuId = menuRepo.getBySeason(season).get().getMenuId();
         MealMenu mealMenu = new MealMenu(mealName, menuId);
@@ -169,7 +172,7 @@ public class MenuServiceTest extends PostgresTest {
     @Test
     public void addMealToMenuFailureMealAlreadyAdded() {
         //given
-        String season = "Lato";
+        Season season = Season.SUMMER;
         String mealName = "Barszcz biały";
         Integer menuId = menuRepo.getBySeason(season).get().getMenuId();
         MealMenu mealMenu = new MealMenu(mealName, menuId);
@@ -181,7 +184,7 @@ public class MenuServiceTest extends PostgresTest {
     @Test
     public void removeMealFromMenuSuccess() {
         //given
-        String season = "Lato";
+        Season season = Season.SUMMER;
         String mealName = "Barszcz biały";
         Integer mealId = mealRepo.findByName(mealName).get().getMealId();
         Integer menuId = menuRepo.getBySeason(season).get().getMenuId();
@@ -197,7 +200,7 @@ public class MenuServiceTest extends PostgresTest {
     @Test
     public void removeMealFromMenuFailureMealNotFound() {
         //given
-        String season = "Lato";
+        Season season = Season.SUMMER;
         Integer mealId = 0;
         Integer menuId = menuRepo.getBySeason(season).get().getMenuId();
         //when
@@ -216,7 +219,7 @@ public class MenuServiceTest extends PostgresTest {
         assertThrows(MenuNotFoundException.class, () -> menuService.removeMealFromMenu(menuId, mealId));
     }
 
-    private MenuEntity getMenu(String season, List<MealEntity> meals) {
+    private MenuEntity getMenu(Season season, List<MealEntity> meals) {
         return MenuEntity.builder()
                 .season(season)
                 .meals(new HashSet<>(meals))
@@ -224,8 +227,7 @@ public class MenuServiceTest extends PostgresTest {
     }
 
     private MealEntity getMeal(String mealName, String typeName) {
-        EasyRandom generator = new EasyRandom(getParameters());
-        MealEntity meal = generator.nextObject(MealEntity.class);
+        MealEntity meal = random(MealEntity.class);
         meal.setMealId(null);
         meal.setName(mealName);
         meal.setBest(false);
@@ -237,13 +239,15 @@ public class MenuServiceTest extends PostgresTest {
     }
 
     private TypeEntity getTypeEntity(String typeName) {
-        return typeRepo.findByName(typeName).orElseThrow();
+        return typeRepo.findByName(Language.PL, typeName).orElseThrow();
     }
 
-    private EasyRandomParameters getParameters() {
-        EasyRandomParameters parameters = new EasyRandomParameters();
-        parameters.stringLengthRange(3, 3);
-        parameters.collectionSizeRange(1, 3);
-        return parameters;
+    private <T> T random(Class<T> type) {
+        return Instancio.of(type)
+                .withSetting(Keys.STRING_MIN_LENGTH, 3).withSetting(Keys.STRING_MAX_LENGTH, 3)
+                .withSetting(Keys.COLLECTION_MIN_SIZE, 1).withSetting(Keys.COLLECTION_MAX_SIZE, 3)
+                .withSetting(Keys.MAP_MIN_SIZE, 1).withSetting(Keys.MAP_MAX_SIZE, 1)
+                .withSeed(seed++)
+                .create();
     }
 }

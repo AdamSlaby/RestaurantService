@@ -8,6 +8,7 @@ import pl.restaurant.orderservice.api.request.OrderFilters;
 import pl.restaurant.orderservice.api.response.ActiveOrder;
 import pl.restaurant.orderservice.api.response.OnlineOrderInfo;
 import pl.restaurant.orderservice.api.response.OrderShortInfo;
+import pl.restaurant.orderservice.api.response.ReservedOrder;
 import pl.restaurant.orderservice.api.response.chart.ChartData;
 import pl.restaurant.orderservice.business.model.MealAmount;
 import pl.restaurant.orderservice.business.service.statistic.Time;
@@ -20,13 +21,14 @@ import java.util.Map;
 
 public interface OnlineOrderService {
     OnlineOrderEntity getOrder(Long orderId);
+    OnlineOrderEntity getOrderToPay(Long orderId, String secret);
     OnlineOrderInfo getOrderInfo(Long orderId);
     Page<OrderShortInfo> getOrderList(OrderFilters filters, Pageable pageable);
     List<ActiveOrder> getActiveOrders(Long restaurantId);
 
     String getOrderDescription(OnlineOrderEntity order);
 
-    Long reserveOrder(OnlineOrder onlineOrder);
+    ReservedOrder reserveOrder(OnlineOrder onlineOrder);
 
     void rollbackOrder(Long orderId);
 

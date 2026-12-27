@@ -1,10 +1,9 @@
 package pl.restaurant.restaurantservice.api.request;
 
 import lombok.*;
-import org.springframework.format.annotation.DateTimeFormat;
 
 import jakarta.validation.constraints.NotNull;
-import java.time.LocalDateTime;
+import java.time.LocalTime;
 
 @Getter
 @Setter
@@ -15,14 +14,12 @@ import java.time.LocalDateTime;
 public class OpeningHour {
     private Long hourId;
 
-    @NotNull(message = "Numer dnia tygodnia jest wymagany")
+    @NotNull(message = "errors.openingHours.dayRequired")
     private Integer weekDayNr;
 
-    @NotNull(message = "Godzina otwrcia jest wymagana")
-    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
-    private LocalDateTime fromHour;
+    @NotNull(message = "errors.openingHours.fromRequired")
+    private LocalTime fromHour;
 
-    @NotNull(message = "Godzina zamknięcia jest wymagana")
-    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
-    private LocalDateTime toHour;
+    @NotNull(message = "errors.openingHours.toRequired")
+    private LocalTime toHour;
 }

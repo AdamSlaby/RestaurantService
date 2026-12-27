@@ -2,9 +2,7 @@ import { Component, computed, inject, input, signal, viewChild, TemplateRef } fr
 import { form, FormField, FormRoot, required } from '@angular/forms/signals';
 
 import { FullCalendarModule } from '@fullcalendar/angular';
-import { CalendarOptions, LocaleInput } from '@fullcalendar/core';
-import enGbLocale from '@fullcalendar/core/locales/en-gb';
-import plLocale from '@fullcalendar/core/locales/pl';
+import { CalendarOptions } from '@fullcalendar/core';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import {
 	NgbCalendar,
@@ -19,15 +17,14 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { notBeforeToday } from '../../forms/rules';
 import { serverErrors } from '../../forms/server-errors';
-import { Language, LanguageService } from '../../i18n/language.service';
-import { MessageTextPipe } from '../../i18n/message-text.pipe';
+import { LanguageService } from '../../i18n/language.service';
+import { LANGUAGE_SETTINGS } from '../../i18n/languages';
 import { translatedText } from '../../i18n/translated-text';
 import { Schedule } from '../../model/schedule/schedule';
 import { ScheduleInfo } from '../../model/schedule/schedule-info';
 import { ScheduleUpdate } from '../../model/schedule/schedule-update';
 import { CalendarToggleComponent } from '../../shared/calendar-toggle/calendar-toggle.component';
 import { FieldErrorsComponent } from '../../shared/field-errors/field-errors.component';
-import { DateUtility } from '../../utility/date-utility';
 import { EmployeeScheduleStore } from './employee-schedule.store';
 
 /** A shift as the dialog edits it: its day and its start and end on that day. */
@@ -36,9 +33,6 @@ interface ShiftDraft {
 	startShiftTime: NgbTimeStruct | null;
 	endShiftTime: NgbTimeStruct | null;
 }
-
-/** FullCalendar's texts and formats for each language. */
-const CALENDAR_LOCALES: Record<Language, LocaleInput> = { pl: plLocale, en: enGbLocale };
 
 const NO_SHIFT: ShiftDraft = { startShiftDate: null, startShiftTime: null, endShiftTime: null };
 
@@ -49,7 +43,6 @@ const NO_SHIFT: ShiftDraft = { startShiftDate: null, startShiftTime: null, endSh
 	styleUrls: ['./employee-schedule.component.scss'],
 	providers: [EmployeeScheduleStore],
 	imports: [
-		MessageTextPipe,
 		TranslatePipe,
 		FieldErrorsComponent,
 		CalendarToggleComponent,
@@ -123,7 +116,7 @@ export class EmployeeScheduleComponent {
 	/** The settings with the button's text and the events; a language change draws the calendar again. */
 	protected readonly calendarOptions = computed((): CalendarOptions => ({
 		...this.calendarSettings,
-		locale: CALENDAR_LOCALES[this.language()],
+		locale: LANGUAGE_SETTINGS[this.language()].calendar,
 		customButtons: {
 			addEventButton: {
 				text: this.addShiftText(),
@@ -154,8 +147,9 @@ export class EmployeeScheduleComponent {
 					}
 
 					const scheduleId = this.editScheduleId();
-					const startShift = DateUtility.wallClockAsUtc(startShiftDate, startShiftTime);
-					const endShift = DateUtility.wallClockAsUtc(startShiftDate, endShiftTime);
+					const day = Temporal.PlainDate.from(startShiftDate);
+					const startShift = day.toPlainDateTime(startShiftTime);
+					const endShift = day.toPlainDateTime(endShiftTime);
 					const saved = scheduleId
 						? await this.store.change({ id: scheduleId, startShift, endShift } satisfies ScheduleUpdate)
 						: await this.store.add({
@@ -174,7 +168,6 @@ export class EmployeeScheduleComponent {
 					return serverErrors(
 						this.store.errors(),
 						{
-							startShiftDate: field.startShiftDate,
 							startShift: field.startShiftTime,
 							endShift: field.endShiftTime,
 						},
@@ -205,16 +198,12 @@ export class EmployeeScheduleComponent {
 		const shift = this.store.shifts().find((candidate) => candidate.id.toString() === id);
 
 		if (shift) {
-			const timeOf = (date: Date): NgbTimeStruct => ({
-				hour: date.getHours(),
-				minute: date.getMinutes(),
-				second: date.getSeconds(),
-			});
+			const { startShift: start, endShift: end } = shift;
 
 			this.scheduleForm().reset({
-				startShiftDate: DateUtility.localDayOf(shift.startShift),
-				startShiftTime: timeOf(shift.startShift),
-				endShiftTime: timeOf(shift.endShift),
+				startShiftDate: { year: start.year, month: start.month, day: start.day },
+				startShiftTime: { hour: start.hour, minute: start.minute, second: start.second },
+				endShiftTime: { hour: end.hour, minute: end.minute, second: end.second },
 			});
 		}
 

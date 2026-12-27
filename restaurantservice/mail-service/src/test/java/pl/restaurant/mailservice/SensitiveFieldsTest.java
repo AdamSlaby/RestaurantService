@@ -56,10 +56,10 @@ class SensitiveFieldsTest {
     }
 
     @Test
-    void aMessageToTheRestaurantIsLoggedWithTheSendersContactDataMasked() {
+    void aMessageToTheRestaurantIsLoggedWithTheSendersContactDataAndTextMasked() {
         MailInfo mail = new MailInfo("Jan", "jan@example.com", "600700800", "Rezerwacja", "Czy macie wolny stolik?");
 
         assertThat(masker.mask(mail)).contains("\"name\":\"Jan\"", "\"email\":\"***\"", "\"phoneNumber\":\"***\"")
-                .doesNotContain("jan@example.com", "600700800");
+                .doesNotContain("jan@example.com", "600700800", "Rezerwacja", "wolny stolik");
     }
 }

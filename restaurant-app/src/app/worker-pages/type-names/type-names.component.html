@@ -1,0 +1,24 @@
+<div class="input-group mb-2">
+	@for (language of languages(); track language.code) {
+		<span class="input-group-text">{{ language.code }}</span>
+		<input
+			[value]="names()[language.code] ?? ''"
+			(input)="change(language.code, $event)"
+			type="text"
+			[class.is-valid]="renamed()"
+			[class.is-invalid]="refused().includes(language.code)"
+			class="form-control"
+			[placeholder]="placeholder() | translate: { language: language.name }"
+		/>
+	}
+	<button (click)="submitted.emit()" class="btn btn-outline-grey" type="button" [attr.aria-label]="action()">
+		<fa-icon [icon]="icon()" />
+	</button>
+</div>
+@if (reasons().length > 0) {
+	<div class="invalid-feedback d-block text-center" role="alert">
+		@for (reason of reasons(); track reason) {
+			<div>{{ reason | translate }}</div>
+		}
+	</div>
+}

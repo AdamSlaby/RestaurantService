@@ -8,9 +8,9 @@ type User = ReturnType<typeof userEvent.setup>;
 /** "Today" in the reservation tests: bookings are possible from 11 December 2026 on. */
 export const TODAY = { year: 2026, month: 12, day: 10 };
 
-/** The available-hours request for a day of December 2026, which the page sends as 14:00 local time. */
+/** The available-hours request for a day of December 2026, as the page sends it. */
 export function hoursPath(day: number, people: number): string {
-	return `/restaurant/reservation/hours?date=${new Date(2026, 11, day, 14, 0).toISOString()}&people=${people}&restaurant=1`;
+	return `/restaurant/reservation/hours?date=2026-12-${day}&people=${people}&restaurant=1`;
 }
 
 /** Chooses 2 people, 15 December 2026 and 17:00 (table 3) on the date step. */

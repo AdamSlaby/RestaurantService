@@ -1,8 +1,17 @@
 spring:
+  threads:
+    virtual:
+      enabled: true
   application:
     name: MENU-SERVICE
   profiles:
     active: dev
+    group:
+      dev: server
+  http:
+    clients:
+      connect-timeout: 10s
+      read-timeout: 60s
   jackson:
     deserialization:
       fail-on-null-for-primitives: false
@@ -24,11 +33,11 @@ spring:
       max-file-size: 5MB
       max-request-size: 6MB
 
-server:
-  tomcat:
-    threads:
-      max: 50
-    max-connections: 20
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
 
 eureka:
   client:

@@ -6,6 +6,7 @@ import tools.jackson.databind.annotation.JsonSerialize;
 import tools.jackson.databind.ext.javatime.deser.LocalDateTimeDeserializer;
 import tools.jackson.databind.ext.javatime.ser.LocalDateTimeSerializer;
 import lombok.*;
+import pl.restaurant.language.Language;
 import pl.restaurant.logging.Sensitive;
 
 import java.time.LocalDateTime;
@@ -18,6 +19,7 @@ import java.util.List;
 @NoArgsConstructor
 public class ReservationEmailInfo {
     private Long id;
+    private Language language;
     private String restaurantInfo;
     private List<Long> tableIds;
     private String name;

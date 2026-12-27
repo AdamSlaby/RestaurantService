@@ -1,159 +1,41 @@
-@let soups = store.soups();
-@let mainDishes = store.mainDishes();
-@let fish = store.fish();
-@let salads = store.salads();
-@let desserts = store.desserts();
-@let beverages = store.beverages();
+@let sections = store.sections();
 @let active = activeFragment();
+@let onImage = linksOnImage();
 <app-header />
 <section class="container-fluid">
 	<h1 class="visually-hidden">{{ 'menu.page.title' | translate }}</h1>
-	<app-topic-image
-		id="soup"
-		[urlImage]="soupImg"
-		[minHeight]="600"
-		[content]="'menu.page.sections.soups' | translate"
-		[primary]="false"
-	/>
-	<div id="soupContent" class="row">
-		<div class="col-xl-4 offset-xl-2 px-2 px-lg-4">
-			<app-dish-list [dishes]="soups[0]" [showBest]="true" />
+	@for (section of sections; track section.typeId) {
+		<app-topic-image
+			[id]="section.anchor"
+			[urlImage]="section.image"
+			[minHeight]="$first ? 600 : 500"
+			[content]="section.name"
+			[primary]="false"
+		/>
+		<div [id]="section.anchor + 'Content'" class="row">
+			<div class="col-xl-4 offset-xl-2 px-2 px-lg-4">
+				<app-dish-list [dishes]="section.columns[0]" [showBest]="true" />
+			</div>
+			<div class="col-xl-4 px-2 px-lg-4">
+				<app-dish-list [dishes]="section.columns[1]" [showBest]="true" />
+			</div>
 		</div>
-		<div class="col-xl-4 px-2 px-lg-4">
-			<app-dish-list [dishes]="soups[1]" [showBest]="true" />
-		</div>
-	</div>
-	<app-topic-image
-		id="main-dish"
-		[urlImage]="mainDishImg"
-		[minHeight]="500"
-		[content]="'menu.page.sections.mainDishes' | translate"
-		[primary]="false"
-	/>
-	<div id="main-dishContent" class="row">
-		<div class="col-xl-4 offset-xl-2 px-2 px-lg-4">
-			<app-dish-list [dishes]="mainDishes[0]" [showBest]="true" />
-		</div>
-		<div class="col-xl-4 px-2 px-lg-4">
-			<app-dish-list [dishes]="mainDishes[1]" [showBest]="true" />
-		</div>
-	</div>
-	<app-topic-image
-		id="fish"
-		[urlImage]="fishImg"
-		[minHeight]="500"
-		[content]="'menu.page.sections.fish' | translate"
-		[primary]="false"
-	/>
-	<div id="fishContent" class="row">
-		<div class="col-xl-4 offset-xl-2 px-2 px-lg-4">
-			<app-dish-list [dishes]="fish[0]" [showBest]="true" />
-		</div>
-		<div class="col-xl-4 px-2 px-lg-4">
-			<app-dish-list [dishes]="fish[1]" [showBest]="true" />
-		</div>
-	</div>
-	<app-topic-image
-		id="salad"
-		[urlImage]="saladImg"
-		[minHeight]="500"
-		[content]="'menu.page.sections.salads' | translate"
-		[primary]="false"
-	/>
-	<div id="saladContent" class="row">
-		<div class="col-xl-4 offset-xl-2 px-2 px-lg-4">
-			<app-dish-list [dishes]="salads[0]" [showBest]="true" />
-		</div>
-		<div class="col-xl-4 px-2 px-lg-4">
-			<app-dish-list [dishes]="salads[1]" [showBest]="true" />
-		</div>
-	</div>
-	<app-topic-image
-		id="dessert"
-		[urlImage]="dessertImg"
-		[minHeight]="500"
-		[content]="'menu.page.sections.desserts' | translate"
-		[primary]="false"
-	/>
-	<div id="dessertContent" class="row">
-		<div class="col-xl-4 offset-xl-2 px-2 px-lg-4">
-			<app-dish-list [dishes]="desserts[0]" [showBest]="true" />
-		</div>
-		<div class="col-xl-4 px-2 px-lg-4">
-			<app-dish-list [dishes]="desserts[1]" [showBest]="true" />
-		</div>
-	</div>
-	<app-topic-image
-		id="beverage"
-		[urlImage]="beverageImg"
-		[minHeight]="500"
-		[content]="'menu.page.sections.beverages' | translate"
-		[primary]="false"
-	/>
-	<div id="beverageContent" class="row">
-		<div class="col-xl-4 offset-xl-2 px-2 px-lg-4">
-			<app-dish-list [dishes]="beverages[0]" [showBest]="true" />
-		</div>
-		<div class="col-xl-4 px-2 px-lg-4">
-			<app-dish-list [dishes]="beverages[1]" [showBest]="true" />
-		</div>
-	</div>
-	<nav class="section-nav" [attr.aria-label]="'menu.page.sectionNav' | translate">
-		<button
-			type="button"
-			(window:scroll)="onScroll()"
-			id="soupLink"
-			class="btn btn-outline-grey p-2 position-fixed"
-			[attr.aria-label]="'menu.page.sections.soups' | translate"
-			[class.active]="active === 'soup'"
-			[attr.aria-current]="active === 'soup' ? 'true' : null"
-			(click)="scrollToSection('soup')"
-		></button>
-		<button
-			type="button"
-			id="mainDishLink"
-			class="btn p-2 position-fixed"
-			[attr.aria-label]="'menu.page.sections.mainDishes' | translate"
-			[class.active]="active === 'main-dish'"
-			[attr.aria-current]="active === 'main-dish' ? 'true' : null"
-			(click)="scrollToSection('main-dish')"
-		></button>
-		<button
-			type="button"
-			id="fishLink"
-			class="btn p-2 position-fixed"
-			[attr.aria-label]="'menu.page.sections.fish' | translate"
-			[class.active]="active === 'fish'"
-			[attr.aria-current]="active === 'fish' ? 'true' : null"
-			(click)="scrollToSection('fish')"
-		></button>
-		<button
-			type="button"
-			id="saladLink"
-			class="btn p-2 position-fixed"
-			[attr.aria-label]="'menu.page.sections.salads' | translate"
-			[class.active]="active === 'salad'"
-			[attr.aria-current]="active === 'salad' ? 'true' : null"
-			(click)="scrollToSection('salad')"
-		></button>
-		<button
-			type="button"
-			id="dessertLink"
-			class="btn p-2 position-fixed"
-			[attr.aria-label]="'menu.page.sections.desserts' | translate"
-			[class.active]="active === 'dessert'"
-			[attr.aria-current]="active === 'dessert' ? 'true' : null"
-			(click)="scrollToSection('dessert')"
-		></button>
-		<button
-			type="button"
-			id="beverageLink"
-			class="btn p-2 position-fixed"
-			[attr.aria-label]="'menu.page.sections.beverages' | translate"
-			[class.active]="active === 'beverage'"
-			[attr.aria-current]="active === 'beverage' ? 'true' : null"
-			(click)="scrollToSection('beverage')"
-		></button>
+	}
+	<nav class="section-nav" [attr.aria-label]="'menu.page.sectionNav' | translate" (window:scroll)="onScroll()">
+		@for (section of sections; track section.typeId) {
+			<button
+				#sectionLink
+				type="button"
+				class="btn p-2 position-fixed"
+				[style.--position]="$index"
+				[class.btn-outline-light]="onImage"
+				[class.btn-outline-grey]="!onImage"
+				[attr.aria-label]="section.name"
+				[class.active]="active === section.anchor"
+				[attr.aria-current]="active === section.anchor ? 'true' : null"
+				(click)="scrollToSection(section.anchor)"
+			></button>
+		}
 	</nav>
 </section>
 <app-footer />

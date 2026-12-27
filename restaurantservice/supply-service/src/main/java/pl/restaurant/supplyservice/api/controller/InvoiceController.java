@@ -6,10 +6,14 @@ import pl.restaurant.supplyservice.api.request.Invoice;
 import pl.restaurant.supplyservice.api.request.InvoiceFilters;
 import pl.restaurant.supplyservice.api.response.InvoiceListView;
 import pl.restaurant.supplyservice.api.response.InvoiceView;
+import pl.restaurant.supplyservice.api.response.SavedInvoice;
+import pl.restaurant.supplyservice.api.response.TaxRate;
 import pl.restaurant.supplyservice.business.service.InvoiceService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/invoice")
@@ -27,14 +31,19 @@ public class InvoiceController {
         return invoiceService.getInvoiceList(filters);
     }
 
+    @GetMapping("/tax-types")
+    public List<TaxRate> getTaxRates() {
+        return invoiceService.getTaxRates();
+    }
+
     @PostMapping("/")
-    public void addInvoice(@RequestBody @Valid Invoice invoice, HttpServletRequest request) {
-        invoiceService.addInvoice(invoice, request.getHeader("Authorization"));
+    public SavedInvoice addInvoice(@RequestBody @Valid Invoice invoice, HttpServletRequest request) {
+        return invoiceService.addInvoice(invoice, request.getHeader("Authorization"));
     }
 
     @PutMapping("/")
-    public void updateInvoice(@RequestBody @Valid Invoice invoice, @RequestParam("nr") String invoiceNr,
+    public SavedInvoice updateInvoice(@RequestBody @Valid Invoice invoice, @RequestParam("nr") String invoiceNr,
                               HttpServletRequest request) {
-        invoiceService.updateInvoice(invoiceNr, invoice, request.getHeader("Authorization"));
+        return invoiceService.updateInvoice(invoiceNr, invoice, request.getHeader("Authorization"));
     }
 }

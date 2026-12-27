@@ -5,7 +5,9 @@ import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { catchError, EMPTY, pipe, switchMap, tap } from 'rxjs';
 
 import { Dish } from '../../../model/dish/dish';
+import { DishSection } from '../../../model/dish/dish-section';
 import { MenuService } from '../../../service/menu.service';
+import { DishTypesStore } from '../../../store/dish-types.store';
 
 interface MenuPageState {
 	dishes: Dish[];
@@ -14,8 +16,12 @@ interface MenuPageState {
 /** The dishes of one type, the first half in the left column and the rest, one fewer when odd, in the right. */
 type DishColumns = [Dish[], Dish[]];
 
-function inTwoColumns(dishes: Dish[], type: string): DishColumns {
-	const ofType = dishes.filter((dish) => dish.type === type);
+interface MenuSection extends DishSection {
+	columns: DishColumns;
+}
+
+function inTwoColumns(dishes: Dish[], typeId: number): DishColumns {
+	const ofType = dishes.filter((dish) => dish.typeId === typeId);
 	const inFirst = Math.ceil(ofType.length / 2);
 
 	return [ofType.slice(0, inFirst), ofType.slice(inFirst)];
@@ -24,13 +30,13 @@ function inTwoColumns(dishes: Dish[], type: string): DishColumns {
 /** The public menu page: the restaurant's dishes, by type in two columns. */
 export const MenuPageStore = signalStore(
 	withState<MenuPageState>({ dishes: [] }),
-	withComputed(({ dishes }) => ({
-		soups: computed(() => inTwoColumns(dishes(), 'Zupy')),
-		mainDishes: computed(() => inTwoColumns(dishes(), 'Dania główne')),
-		fish: computed(() => inTwoColumns(dishes(), 'Ryby')),
-		salads: computed(() => inTwoColumns(dishes(), 'Sałatki')),
-		desserts: computed(() => inTwoColumns(dishes(), 'Desery')),
-		beverages: computed(() => inTwoColumns(dishes(), 'Napoje')),
+	withComputed(({ dishes }, dishTypes = inject(DishTypesStore)) => ({
+		sections: computed((): MenuSection[] =>
+			dishTypes.sections().map((section) => ({
+				...section,
+				columns: inTwoColumns(dishes(), section.typeId),
+			})),
+		),
 	})),
 	withMethods((store, menuService = inject(MenuService)) => ({
 		load: rxMethod<void>(

@@ -1,7 +1,7 @@
 package pl.restaurant.employeeservice.component;
 
-import org.jeasy.random.EasyRandom;
-import org.jeasy.random.EasyRandomParameters;
+import org.instancio.Instancio;
+import org.instancio.settings.Keys;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -25,6 +25,7 @@ import pl.restaurant.employeeservice.data.entity.EmployeeEntity;
 import pl.restaurant.employeeservice.data.entity.WorkstationEntity;
 import pl.restaurant.employeeservice.data.repository.EmployeeRepo;
 import pl.restaurant.employeeservice.data.repository.WorkstationRepo;
+import pl.restaurant.security.RestaurantAccess;
 import pl.restaurant.testdatabase.PostgresTest;
 
 import java.math.BigDecimal;
@@ -40,6 +41,7 @@ import static org.mockito.Mockito.when;
 @ActiveProfiles("test")
 @AutoConfigureRestTestClient
 public class EmployeeControllerTest extends PostgresTest {
+    private long seed;
     @Autowired
     private RestTestClient restTestClient;
 
@@ -48,6 +50,9 @@ public class EmployeeControllerTest extends PostgresTest {
 
     @Autowired
     private WorkstationRepo workstationRepo;
+
+    @MockitoBean
+    private RestaurantAccess restaurantAccess;
 
     @MockitoBean
     private RestaurantServiceClient client;
@@ -61,7 +66,7 @@ public class EmployeeControllerTest extends PostgresTest {
 
     @BeforeEach
     public void fillDatabase() throws Exception {
-        EmployeeEntity employee = employeeRepo.save(getEmployee("Kucharz"));
+        EmployeeEntity employee = employeeRepo.save(getEmployee("COOK"));
         this.employeeId = employee.getEmployeeId();
         this.workstationId = employee.getWorkstation().getWorkstationId();
         this.url = URI.create("http://localhost:" + port + "/").toURL();
@@ -75,7 +80,7 @@ public class EmployeeControllerTest extends PostgresTest {
     @Test
     public void getEmployeeInfoSuccess() {
         //given
-        RestaurantShortInfo shortInfo = new EasyRandom(getParameters()).nextObject(RestaurantShortInfo.class);
+        RestaurantShortInfo shortInfo = random(RestaurantShortInfo.class);
         //when
         when(client.getRestaurantShortInfo(any(Long.class))).thenReturn(shortInfo);
         EntityExchangeResult<EmployeeInfo> response = restTestClient
@@ -98,10 +103,11 @@ public class EmployeeControllerTest extends PostgresTest {
     @Test
     public void updateEmployeeSuccess() {
         //given
-        Employee employee = mapDataToObject(getEmployee("Kelner"));
+        Employee employee = mapDataToObject(getEmployee("WAITER"));
         String pesel = "75072666566";
         employee.setPesel(pesel);
         employee.setWorkstationId(this.workstationId);
+        employee.setRestaurantId(2L);
         //when
         when(client.isRestaurantExist(any(Long.class))).thenReturn(true);
         EntityExchangeResult<String> response = restTestClient
@@ -111,12 +117,13 @@ public class EmployeeControllerTest extends PostgresTest {
         //then
         assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
         assertThat(updatedEmployee.getPesel()).isEqualTo(pesel);
+        assertThat(updatedEmployee.getRestaurantId()).isEqualTo(2L);
     }
 
     @Test
     public void updateEmployeeFailureWorkstationNotFound() {
         //given
-        Employee employee = mapDataToObject(getEmployee("Kelner"));
+        Employee employee = mapDataToObject(getEmployee("WAITER"));
         employee.setWorkstationId(0);
         //when
         when(client.isRestaurantExist(any(Long.class))).thenReturn(true);
@@ -166,8 +173,7 @@ public class EmployeeControllerTest extends PostgresTest {
     }
 
     private AddressEntity getAddress() {
-        EasyRandom easyRandom = new EasyRandom(getParameters());
-        AddressEntity address = easyRandom.nextObject(AddressEntity.class);
+        AddressEntity address = random(AddressEntity.class);
         address.setAddressId(null);
         address.setEmployee(null);
         address.setCity("Kielce");
@@ -178,16 +184,17 @@ public class EmployeeControllerTest extends PostgresTest {
         return address;
     }
 
-    private EasyRandomParameters getParameters() {
-        EasyRandomParameters parameters = new EasyRandomParameters();
-        parameters.stringLengthRange(3, 3);
-        parameters.collectionSizeRange(1, 1);
-        return parameters;
+    private <T> T random(Class<T> type) {
+        return Instancio.of(type)
+                .withSetting(Keys.STRING_MIN_LENGTH, 3).withSetting(Keys.STRING_MAX_LENGTH, 3)
+                .withSetting(Keys.COLLECTION_MIN_SIZE, 1).withSetting(Keys.COLLECTION_MAX_SIZE, 1)
+                .withSeed(seed++)
+                .create();
     }
 
-    private WorkstationEntity seededWorkstation(String name) {
+    private WorkstationEntity seededWorkstation(String code) {
         return workstationRepo.findAll().stream()
-                .filter(workstation -> workstation.getName().equals(name))
+                .filter(workstation -> workstation.getCode().equals(code))
                 .findFirst().orElseThrow();
     }
 }

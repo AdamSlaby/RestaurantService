@@ -42,7 +42,9 @@ describe('News detail', () => {
 		const user = userEvent.setup();
 		const backend = await openNews(aNewsInfo({ newsId: 7, title: 'Wigilia w restauracji' }));
 
-		backend.on('GET', '/news/list/info?pageNr=0').reply(200, [aNewsInfo({ newsId: 1, title: 'Nowe menu zimowe' })]);
+		backend
+			.on('GET', '/news/list/info?pageNr=0')
+			.reply(200, { news: [aNewsInfo({ newsId: 1, title: 'Nowe menu zimowe' })], last: true });
 
 		await user.click(screen.getByRole('link', { name: 'Powrót do aktualności >' }));
 		await backend.settled();

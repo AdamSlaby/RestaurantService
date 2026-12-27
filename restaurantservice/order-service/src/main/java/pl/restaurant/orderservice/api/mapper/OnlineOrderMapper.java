@@ -1,9 +1,11 @@
 package pl.restaurant.orderservice.api.mapper;
 
 import lombok.experimental.UtilityClass;
+import pl.restaurant.language.Language;
 import pl.restaurant.orderservice.api.request.OnlineOrder;
 import pl.restaurant.orderservice.api.request.Order;
 import pl.restaurant.orderservice.api.response.*;
+import pl.restaurant.orderservice.api.response.chart.OrderType;
 import pl.restaurant.orderservice.data.entity.*;
 
 import java.math.BigDecimal;
@@ -12,7 +14,6 @@ import java.time.Instant;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import static pl.restaurant.orderservice.business.service.order.OnlineOrderServiceImpl.ONLINE_TYPE;
 
 @UtilityClass
 public class OnlineOrderMapper {
@@ -44,13 +45,13 @@ public class OnlineOrderMapper {
                 .dishesInfo(order.getMeals().stream()
                         .map(el -> new DishShortInfo(el.getMealName(), el.getQuantity()))
                         .collect(Collectors.toList()))
-                .orderType(ONLINE_TYPE)
+                .orderType(OrderType.ONLINE)
                 .orderDate(order.getOrderDate())
                 .build();
     }
 
     public static OnlineOrderEntity mapObjectToData(OnlineOrder order, BigDecimal price, AddressEntity address,
-                                                    Instant now, Duration paymentDeadline) {
+                                                    Instant now, Duration paymentDeadline, Language language) {
         Instant timeToPaid = order.getPaymentMethod() == PaymentMethod.PAYPAL ||
                 order.getPaymentMethod() == PaymentMethod.PAYU ? now.plus(paymentDeadline) : null;
         boolean isPaid = order.getPaymentMethod() != PaymentMethod.PAYPAL &&
@@ -69,6 +70,7 @@ public class OnlineOrderMapper {
                 .paymentMethod(order.getPaymentMethod())
                 .price(price)
                 .address(address)
+                .language(language)
                 .build();
     }
 
@@ -94,6 +96,7 @@ public class OnlineOrderMapper {
     public static OrderEmailInfo mapDataToEmailInfo(OnlineOrderEntity order, RestaurantShortInfo restaurant) {
         return OrderEmailInfo.builder()
                 .id(order.getOrderId())
+                .language(order.getLanguage())
                 .restaurantInfo(restaurant)
                 .name(order.getName())
                 .surname(order.getSurname())
@@ -101,7 +104,7 @@ public class OnlineOrderMapper {
                 .phoneNr(order.getPhoneNr())
                 .address(AddressMapper.mapDataToObject(order.getAddress()))
                 .floor(order.getFloor())
-                .paymentMethod(order.getPaymentMethod().toString())
+                .paymentMethod(order.getPaymentMethod().name())
                 .orders(order.getMeals().stream()
                         .map(OrderMapper::mapDataToObject)
                         .collect(Collectors.toList()))
@@ -113,6 +116,7 @@ public class OnlineOrderMapper {
                                                     RestaurantShortInfo restaurant) {
         return OrderEmailInfo.builder()
                 .id(order.getOrderId())
+                .language(order.getLanguage())
                 .restaurantInfo(restaurant)
                 .name(order.getName())
                 .surname(order.getSurname())
@@ -120,7 +124,7 @@ public class OnlineOrderMapper {
                 .phoneNr(order.getPhoneNr())
                 .address(AddressMapper.mapDataToObject(order.getAddress()))
                 .floor(order.getFloor())
-                .paymentMethod(order.getPaymentMethod().toString())
+                .paymentMethod(order.getPaymentMethod().name())
                 .orders(meals.stream()
                         .map(OrderMapper::mapDataToObject)
                         .collect(Collectors.toList()))

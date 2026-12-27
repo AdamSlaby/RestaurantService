@@ -6,14 +6,14 @@ export interface InvoiceView {
 	nr: string;
 	restaurantId: number;
 	restaurantInfo: RestaurantShortInfo | null;
-	date: Date;
+	date: Temporal.PlainDate;
 	sellerName: string;
 	buyerName: string;
 	sellerAddress: Address;
 	buyerAddress: Address;
 	sellerNip: string;
 	buyerNip: string;
-	completionDate: Date;
+	completionDate: Temporal.PlainDate;
 	price: number;
 	goods: GoodView[];
 }

@@ -3,13 +3,13 @@ package pl.restaurant.restaurantservice.api.controller;
 import lombok.AllArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import pl.restaurant.restaurantservice.api.request.Restaurant;
+import pl.restaurant.restaurantservice.api.response.DeliveryTerms;
 import pl.restaurant.restaurantservice.api.response.RestaurantInfo;
 import pl.restaurant.restaurantservice.api.response.RestaurantShortInfo;
 import pl.restaurant.restaurantservice.api.response.Table;
 import pl.restaurant.restaurantservice.business.service.RestaurantService;
 
 import jakarta.validation.Valid;
-import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -22,9 +22,9 @@ public class RestaurantController {
         return restaurantService.getRestaurantInfo(id);
     }
 
-    @GetMapping("/fee/{id}")
-    public BigDecimal getRestaurantDeliveryFee(@PathVariable Long id) {
-        return restaurantService.getRestaurantDeliveryFee(id);
+    @GetMapping("/delivery-terms/{id}")
+    public DeliveryTerms getDeliveryTerms(@PathVariable Long id) {
+        return restaurantService.getDeliveryTerms(id);
     }
 
     @GetMapping("/exist/{id}")

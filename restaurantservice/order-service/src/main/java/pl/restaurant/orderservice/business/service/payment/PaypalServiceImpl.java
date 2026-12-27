@@ -9,10 +9,7 @@ import pl.restaurant.orderservice.business.service.client.paypal.PaypalOrderRequ
 import pl.restaurant.orderservice.business.service.order.OnlineOrderService;
 import pl.restaurant.orderservice.data.entity.OnlineOrderEntity;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import java.util.Optional;
-import java.util.UUID;
 
 @Service
 public class PaypalServiceImpl implements PaypalService {
@@ -32,9 +29,9 @@ public class PaypalServiceImpl implements PaypalService {
     }
 
     @Override
-    public String createPayment(Long orderId) {
-        OnlineOrderEntity order = orderService.getOrder(orderId);
-        String key = UUID.randomUUID().toString();
+    public String createPayment(Long orderId, String secret) {
+        OnlineOrderEntity order = orderService.getOrderToPay(orderId, secret);
+        String key = PaymentKeys.generate();
         PaypalOrder paypalOrder = paypalClient.createOrder(new PaypalOrderRequest(
                 orderId.toString(),
                 orderService.getOrderDescription(order),
@@ -73,11 +70,9 @@ public class PaypalServiceImpl implements PaypalService {
         } catch (OrderNotFoundException ex) {
             return Optional.empty();
         }
-        if (order.isPaid() || key == null || order.getPaymentKey() == null || order.getPaypalOrderId() == null) {
+        if (order.isPaid() || order.getPaypalOrderId() == null || !PaymentKeys.matches(order.getPaymentKey(), key)) {
             return Optional.empty();
         }
-        boolean keyMatches = MessageDigest.isEqual(order.getPaymentKey().getBytes(StandardCharsets.UTF_8),
-                key.getBytes(StandardCharsets.UTF_8));
-        return keyMatches ? Optional.of(order) : Optional.empty();
+        return Optional.of(order);
     }
 }

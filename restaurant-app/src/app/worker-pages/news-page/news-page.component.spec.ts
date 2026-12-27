@@ -174,7 +174,7 @@ describe('Worker news page', () => {
 		});
 	});
 
-	it('searches by publication day, sent as UTC midnight', async () => {
+	it('searches by publication day', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewsPage();
 
@@ -182,7 +182,7 @@ describe('Worker news page', () => {
 		await user.click(screen.getByRole('button', { name: 'Szukaj' }));
 		await backend.settled();
 
-		expect(lastBody(backend)).toEqual({ date: '2026-12-10T00:00:00.000Z', sortEvent: null, pageNr: 0 });
+		expect(lastBody(backend)).toEqual({ date: '2026-12-10', sortEvent: null, pageNr: 0 });
 	});
 
 	it('loads the page chosen in the pagination', async () => {
@@ -371,12 +371,12 @@ describe('Worker news page', () => {
 		const user = userEvent.setup();
 		const backend = await openNewsPage();
 
-		backend.on('DELETE', '/news/1').reply(404, { newsId: 'Wiadomość o podanym iddentyfikatorze nie istnieje' });
+		backend.on('DELETE', '/news/1').reply(404, { newsId: 'errors.news.notFound' });
 
 		await confirmRemoval(user, backend);
 
 		expect(
-			within(screen.getByRole('dialog')).queryByText('Wiadomość o podanym iddentyfikatorze nie istnieje'),
+			within(screen.getByRole('dialog')).queryByText('Wiadomość o podanym identyfikatorze nie istnieje'),
 		).toBeInTheDocument();
 	});
 

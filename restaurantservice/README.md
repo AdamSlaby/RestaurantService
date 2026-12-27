@@ -13,19 +13,22 @@ Nine Spring Boot services behind a Spring Cloud Gateway, registered in Eureka, s
 | Module | Port | What it does |
 |---|---|---|
 | `eureka` | 8761 | Service registry |
-| `gateway` | 9000 | The only entry point: routes `/<service>/**` to the services, CORS for the frontend, a rate limit on the public write endpoints, Swagger UI for all services |
-| `mail-service` | 9995 | The contact form, and the confirmations of reservations and orders it receives through RabbitMQ |
+| `gateway` | 9000 | The only entry point: routes `/<service>/**` to the services, CORS for the frontend, the employees' login and session, a rate limit on the public write endpoints, Swagger UI for all services |
+| `mail-service` | 9995 | The contact form, and the confirmations of reservations and orders it receives through RabbitMQ, in the guest's language; the texts are in `messages*.properties` |
 | `news-service` | 9996 | News with images |
 | `restaurant-service` | 9998 | Restaurants, opening hours, tables and reservations |
-| `employee-service` | 9997 | Employees, workstations and schedules; their Keycloak accounts; the employees' login |
+| `employee-service` | 9997 | Employees, workstations and schedules; their Keycloak accounts |
 | `menu-service` | 9994 | Meals with images, ingredients, meal types, units and the season menus |
 | `supply-service` | 9993 | Invoices and the stock of each restaurant |
 | `order-service` | 9992 | Online and restaurant orders, payments by PayU and PayPal, statistics |
 
 The libraries under `shared/` are plain jars that a service adds as a dependency; each configures itself through Spring Boot's auto-configuration:
 
-- `file-storage`: images on disk, named by a UUID, their type detected from the content, written and deleted together with the database transaction.
+- `language`: the languages of the application, and the one a request asks for with `Accept-Language`, Polish when it names neither.
+- `dictionary`: reference data (workstations, units) with its Polish and English texts from the service's `dictionary` table, in the request's language.
+- `file-storage`: images on disk, named by a UUID, their type detected from the content, written and deleted together with the database transaction. The pictures the first meal types start with come inside the menu service (`src/main/resources/type-images`) and are served from the same address; browsers keep them for a year, so a changed picture needs a new file name and a migration.
 - `time`: the UTC clock and the business zone (`app.time.zone`) for "now" and "today".
+- `service-clients`: reads another service's refusal of a dish, so that it is passed on with its place in the order; the service registers the handler for its clients itself.
 - `logging`: one masked log line per request, outgoing call and RabbitMQ message, structured as ECS JSON, with trace ids.
 - `security`: the Keycloak resource server setup, the realm's roles and the `401` and `403` answers; a service contributes only its own `AuthorizationRules`.
 - `security-test` and `test-database`, for tests only: security switched off in the `test` profile, the shared authorization test methods, and PostgreSQL in Testcontainers.
@@ -46,9 +49,9 @@ set -a; . ./.env; set +a
 |---|---|---|
 | Infrastructure | `EUREKA_URL`, `EUREKA_HOSTNAME`, `KEYCLOAK_URL`, `KEYCLOAK_ISSUER`, `DB_HOST`, `POSTGRES_PORT` | Defaults for a local setup |
 | | `RABBITMQ_ADDRESSES` | Required, the broker of `mail`, `restaurant` and `order` |
-| Addresses | `FRONTEND_ORIGIN` (the gateway's CORS), `GATEWAY_TRUSTED_PROXIES` (proxies whose `X-Forwarded-For` the gateway trusts), `PUBLIC_URL` (where the browser loads images from), `ORDER_SERVICE_PUBLIC_URL` (PayU's notification and PayPal's return addresses), `FRONTEND_URL` (where payments send the customer back), `IMAGES_PATH` (the image folder) | Defaults for a local setup |
+| Addresses | `FRONTEND_ORIGIN` (the app's address in the browser: the gateway's CORS and where a login comes back to), `GATEWAY_TRUSTED_PROXIES` (proxies whose `X-Forwarded-For` the gateway trusts), `PUBLIC_URL` (where the browser loads images from), `ORDER_SERVICE_PUBLIC_URL` (PayU's notification and PayPal's return addresses), `FRONTEND_URL` (where payments send the customer back), `IMAGES_PATH` (the image folder) | Defaults for a local setup |
 | Databases | `POSTGRES_PASSWORD`, `KEYCLOAK_DB_USERNAME`, `KEYCLOAK_DB_PASSWORD`, and `<SERVICE>_DB_USERNAME`, `<SERVICE>_DB_PASSWORD` for `NEWS`, `RESTAURANT`, `EMPLOYEE`, `MENU`, `SUPPLY` and `ORDER` | Secrets |
-| Keycloak clients | `EMPLOYEE_KEYCLOAK_CLIENT_SECRET`, `ORDER_KEYCLOAK_CLIENT_SECRET` | Secrets, from the one-time steps below |
+| Keycloak clients | `GATEWAY_KEYCLOAK_CLIENT_SECRET`, `EMPLOYEE_KEYCLOAK_CLIENT_SECRET`, `ORDER_KEYCLOAK_CLIENT_SECRET` | Secrets, from the one-time steps below |
 | Mail | `MAIL_HOST`, `MAIL_PORT` | Gmail's SMTP by default |
 | | `MAIL_USERNAME`, `MAIL_PASSWORD` | Secrets |
 | | `MAIL_FROM`, `MAIL_RESTAURANT_ADDRESS` (the contact form's recipient) | `MAIL_USERNAME` by default |
@@ -69,11 +72,12 @@ docker compose up -d
 
 Once after the first restore (the admin console is at http://localhost:8080):
 
-1. `employee-service` creates, renames and deletes the employees' Keycloak accounts with its own service account (client credentials). Run `dev/keycloak-employee-service-account.sh` once with `KC_ADMIN_USER` and `KC_ADMIN_PASSWORD` set to a Keycloak admin (for example the temporary admin below): it switches on the service account of the `employee-service` client, adds the client scope `kc-admin-api` to the client as Default (since Keycloak 26 the admin API accepts only tokens with this scope's audience) and gives the service account the roles `manage-users` and `view-clients` of `realm-management`. The realm user `admin` is no longer used by the services; the script leaves it alone.
+1. `employee-service` creates, renames and deletes the employees' Keycloak accounts with its own service account (client credentials). Run `dev/keycloak-employee-service-account.sh` once with `KC_ADMIN_USER` and `KC_ADMIN_PASSWORD` set to a Keycloak admin (for example the temporary admin below): it switches on the service account of the `employee-service` client, adds the client scope `kc-admin-api` to the client as Default (since Keycloak 26 the admin API accepts only tokens with this scope's audience) and gives the service account the roles `manage-users` and `view-clients` of `realm-management`, and switches off the client's password and browser logins (employees sign in through the gateway's client). Run it again on a realm that was set up before the login moved to the gateway. The realm user `admin` is no longer used by the services; the script leaves it alone.
 2. Copy the client secret of `employee-service` into `EMPLOYEE_KEYCLOAK_CLIENT_SECRET`.
 3. `order-service` signs in to `menu-service` and `supply-service` with its own service account (client credentials). Run `dev/keycloak-order-service-account.sh` once with `KC_ADMIN_USER` and `KC_ADMIN_PASSWORD` set to a Keycloak admin (for example the temporary admin below): it makes the `order-service` client confidential with a service account, gives that account the `computer` role of `menu-service` and `supply-service`, switches off the client's password and browser logins and deletes the user `computer`, which nothing uses any more. Then copy the secret from Clients → `order-service` → Credentials into `ORDER_KEYCLOAK_CLIENT_SECRET`.
+4. The gateway signs the employees in with a client of its own. Run `dev/keycloak-gateway-client.sh` once with `KC_ADMIN_USER` and `KC_ADMIN_PASSWORD` set as above, and with `FRONTEND_ORIGIN` when the app is not at `http://localhost:4200`: it creates the confidential client `gateway` (authorization code flow with PKCE only) with the app's callback and logout addresses, and can be run again when the address changes. It also switches off Keycloak's "Verify Profile" step for the realm: the employees' accounts have no e-mail address, and at their first login on Keycloak's page it would ask for one. And it gives the realm the app's login theme (`dev/keycloak-themes`, mounted by `compose.yaml`; recreate the container with `docker compose up -d` if it is older), in Polish and English by the browser's language, with the username only. Then copy the secret from Clients → `gateway` → Credentials into `GATEWAY_KEYCLOAK_CLIENT_SECRET`; the gateway does not start without it.
 
-A backup taken afterwards keeps the client scope and both service accounts, so a later restore from it needs only the two secrets of steps 2 and 3.
+A backup taken afterwards keeps the client scope, both service accounts and the gateway's client, so a later restore from it needs only the three secrets of steps 2 to 4.
 
 If the admin console password is lost, create a temporary admin with a password from an environment variable:
 
@@ -109,7 +113,7 @@ dev/backup-sample-data.sh <backup folder>
 ## Database migrations
 
 - Each service owns one schema in `restaurant` and connects with its own role; it never reads another service's schema.
-- Flyway runs at start and keeps its history in the service's schema. Scripts live in the service's `src/main/resources/db/migration`, named `V<n>__<what>.sql`, plain PostgreSQL SQL without schema prefixes. Reference rows the application cannot work without (workstations, units, meal types) are seed migrations; sample data is not.
+- Flyway runs at start and keeps its history in the service's schema. Scripts live in the service's `src/main/resources/db/migration`, named `V<n>__<what>.sql`, plain PostgreSQL SQL without schema prefixes. Reference rows the application cannot work without (workstations, units, meal types) are seed migrations; sample data is not. Workstations and units are lists of codes; their texts are rows of the schema's `dictionary` table, one per language, and a new entry needs a text in every language. To add a language: a constant in `Language` (shared module `dictionary`), a migration with its texts in the menu, supply and employee services (Polish is shown until then), and its code in Keycloak (`dev/keycloak-gateway-client.sh` and the login theme's `theme.properties`).
 - Hibernate only validates the schema (`ddl-auto: validate`); it never creates or alters anything.
 - Names are lower-case `snake_case` and never quoted. Constraints are named `<table>_pk`, `<table>_<column>_fk`, `_uq`, `_ck`, and every foreign key has an index unless another index already starts with its column.
 - Moments (`Instant`) are `timestamptz`, wall-clock times `timestamp` or `time`, dates `date`.
@@ -135,15 +139,25 @@ The services run in UTC and decide "today" in the business zone (`app.time.zone`
 
 ## Profiles and logs
 
-Every service's `application.yaml` makes `dev` the active profile, and the settings of a running system (data source, ports, Keycloak, payments, the image folder) are in `application-dev.yaml`; there is no profile for a server yet. In `dev` the logs are readable lines, include the response bodies and log SQL statements; in any other profile they are ECS JSON and leave the response bodies out.
+The settings of a running system (data source, ports, Keycloak, payments, the image folder) are in each service's `application-server.yaml`. A server starts the services with the profile `server`; the logs are ECS JSON and leave the response bodies out. `application.yaml` makes `dev` the active profile, which takes in `server` and adds what helps while developing: readable log lines with the response bodies and the SQL statements.
 
-Each request, outgoing call and RabbitMQ message gets one log line with its status and duration, its payload masked: wherever they appear, usernames, passwords, secrets and tokens, PESEL numbers, account numbers, salaries, an invoice buyer's NIP and address (the seller's stay visible) and the PayU buyer's IP address; by annotation, the contact data and addresses of customers, guests and employees. Names stay visible. The lines carry a `traceId` shared by the gateway, the Feign calls and the RabbitMQ messages, and the Keycloak id of the signed-in user as `userId`.
+`GET /actuator/health` says whether a service is up, without details and without a login. Other Actuator endpoints are not exposed on the service's own port.
+
+Each request, outgoing call and RabbitMQ message gets one log line with its status and duration, its payload masked: wherever they appear, usernames, passwords, secrets and tokens, PESEL numbers, account numbers, salaries, an invoice buyer's NIP and address (the seller's stay visible) and the PayU buyer's IP address; by annotation, the contact data and addresses of customers, guests and employees. Names stay visible. The lines carry a `traceId` shared by the gateway, the calls between services and the RabbitMQ messages, and the Keycloak id of the signed-in user as `userId`.
 
 ## API documentation and security
 
 The gateway serves Swagger UI for all services at http://localhost:9000/swagger-ui.html.
 
-Every service except `mail`, `eureka` and the gateway is a Keycloak resource server: it accepts the realm's tokens and reads the roles of its own client (`manager`, `admin`, `waiter`, and `computer` for calls between services). Anything a service does not allow explicitly is refused. The gateway limits the public write endpoints per client: orders 10, reservations 5 and contact messages 3 per 10 minutes, then `429`.
+Every service except `mail`, `eureka` and the gateway is a Keycloak resource server: it accepts the realm's tokens and reads the roles of its own client (`manager`, `admin`, `waiter`, and `computer` for calls between services). Anything a service does not allow explicitly is refused. The gateway limits the public write endpoints per client: orders 10, reservations 5 and contact messages 3 per 10 minutes, then `429`; starting a login is limited to 30 per 10 minutes.
+
+The gateway is the frontend's backend for the login, so the browser never holds a token:
+
+- `GET /oauth2/authorization/keycloak` opens Keycloak's login page; Keycloak returns to `/login/oauth2/code/keycloak`, and the gateway sends the browser to the app's `/admin`, or to `/login?failed`. The browser reaches both under the app's own address and its `/api` prefix.
+- The tokens stay in the gateway's session. The browser gets its id in the cookie `SESSION` (`HttpOnly`, `Secure`, `SameSite=Lax`); the session ends after 30 idle minutes, with a logout, or when Keycloak no longer renews its token. It lives in the gateway's memory, so a restart of the gateway ends it.
+- Every request of a session goes on with its access token as `Authorization: Bearer`, renewed shortly before it expires, and without the browser's cookies. The services stay resource servers; the gateway itself allows everything and leaves the roles to them.
+- A write with the session cookie needs the value of the cookie `XSRF-TOKEN` in the header `X-XSRF-TOKEN`, otherwise `403`. Requests without a session (customers, PayU) need none.
+- `POST /logout` ends the session and answers `204` with Keycloak's logout page in `Location`, which the page then opens.
 
 ## Build and test
 
@@ -165,3 +179,34 @@ docker buildx build --platform linux/arm64 -t restaurant/news-service:0.0.1 news
 ```
 
 The unpacking runs on the build machine's own platform, so images for `linux/arm64` (the Oracle Cloud target) build on an x86 machine without emulation. Both platforms in one image (`--platform linux/amd64,linux/arm64`) build and stay local with Docker's containerd image store; to publish them, add `--push` and a registry tag. The heap is limited to 75 % of the container's memory through `JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=75.0`; set a memory limit per container and override the variable where needed. The services that store images (`news-service`, `menu-service`) need a volume for `IMAGES_PATH` that the user `1000` can write.
+
+## Server
+
+`compose.server.yaml` adds to `compose.yaml` what a server needs: the images of the nine services and the frontend, Keycloak in production mode, memory limits (about 8 GB together), health checks, log rotation, and Caddy as the only way in, which gets and renews the TLS certificates by itself. Only ports 80 and 443 are public; PostgreSQL and Keycloak's own port listen on the server's `127.0.0.1`.
+
+Two DNS names must lead to the server, for example `restaurant.example` for the app and `auth.restaurant.example` for Keycloak's login page. The app's name also serves the API under `/api`. The second name passes only the login of the realm `restaurant`; the admin console is not reachable from outside.
+
+First start:
+
+1. Install Docker, open ports 80 and 443, and copy this folder to the server, with `../restaurant-app` next to it when the images are built there.
+2. Write `.env` from `.env.example` and fill in its section "Server" too. `COMPOSE_FILE` there makes every `docker compose` command and every script under `dev/` use both files. Create the folder of `IMAGES_PATH` so that the user `1000` can write to it. For real payments also set `PAYPAL_API_URL`, `PAYU_API_URL`, `PAYU_POS_ID` and `PAYU_CLIENT_ID`.
+3. Bring the images: build the jars (`./mvnw -B clean package -DskipTests`) and then run `docker compose build` on the server, or push the images from the build machine to a registry (see above).
+4. Load the variables (`set -a; . ./.env; set +a`), then `docker compose up -d postgres`, restore a backup or start with an empty realm, and `docker compose up -d keycloak`.
+5. With `KC_ADMIN_USER` and `KC_ADMIN_PASSWORD` set, run the three scripts of the one-time steps above, then `dev/keycloak-server-admin.sh`, and put the three clients' secrets into `.env`.
+6. `docker compose up -d`. The gateway answers `503` for about half a minute, until it knows the services.
+
+Keycloak's admin console opens through an SSH tunnel, at http://localhost:8080 after `ssh -L 8080:localhost:8080 <server>`. After 10 wrong passwords an account waits, a minute at first and up to 15 minutes.
+
+An update: replace the jars or images, then `docker compose up -d --build` (or `pull` and `up -d`). `docker compose ps` shows the health of each container. Each service gives its metrics on port 9090 inside the network, for example:
+
+```
+docker compose exec menu-service bash -c 'exec 3<>/dev/tcp/localhost/9090; printf "GET /actuator/metrics/jvm.memory.used HTTP/1.0\r\n\r\n" >&3; cat <&3'
+```
+
+`deploy/backup.sh <folder> [how many to keep]` writes a dated backup in the format of the sample data, so `dev/restore-sample-data.sh` restores it, and deletes the oldest beyond the number (14 by default). Run it every night, for example with cron:
+
+```
+30 3 * * * /srv/restaurant/restaurantservice/deploy/backup.sh /srv/backups
+```
+
+A backup on the same machine does not survive the machine: fetch the folder from another one, for example with `rsync -a <server>:/srv/backups/ <local folder>/`. It holds personal data, password hashes and the clients' secrets.

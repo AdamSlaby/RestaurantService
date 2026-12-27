@@ -149,8 +149,8 @@
 					[class.is-invalid]="good.taxType().touched() && good.taxType().invalid()"
 				>
 					<option disabled hidden [ngValue]="null">{{ 'invoices.goods.taxType.choose' | translate }}</option>
-					@for (type of taxTypes; track type) {
-						<option [ngValue]="type">{{ type }}</option>
+					@for (tax of taxRates(); track tax.type) {
+						<option [ngValue]="tax.type">{{ tax.type }}</option>
 					}
 				</select>
 				<app-field-errors [state]="good.taxType()" />
@@ -184,7 +184,7 @@
 	@if (list.touched() && list.errors().length > 0) {
 		<div class="invalid-feedback d-block">
 			@for (error of list.errors(); track $index) {
-				<div>{{ error | messageText }}</div>
+				<div>{{ error.message | translate }}</div>
 			}
 		</div>
 	}

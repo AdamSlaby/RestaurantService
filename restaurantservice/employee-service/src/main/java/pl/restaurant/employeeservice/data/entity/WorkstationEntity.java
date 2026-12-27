@@ -27,7 +27,7 @@ public class WorkstationEntity implements Serializable {
     private Integer workstationId;
 
     @Column(length = 30, nullable = false)
-    private String name;
+    private String code;
 
     @OneToMany(mappedBy = "workstation", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private Set<EmployeeEntity> employees = new HashSet<>();

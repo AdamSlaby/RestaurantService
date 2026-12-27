@@ -45,7 +45,7 @@ class PayuCustomerIpTest extends PostgresTest {
         OnlineOrderEntity order = new OnlineOrderEntity();
         order.setPrice(new BigDecimal("45.50"));
         order.setMeals(Set.of());
-        when(orderService.getOrder(5L)).thenReturn(order);
+        when(orderService.getOrderToPay(5L, "secret")).thenReturn(order);
         when(orderService.getOrderDescription(any())).thenReturn("Zamówienie");
         when(payuClient.createOrder(any())).thenReturn("https://secure.snd.payu.com/pay/?orderId=ABC");
 
@@ -56,7 +56,10 @@ class PayuCustomerIpTest extends PostgresTest {
 
     private String customerIpFor(String forwardedFor) throws Exception {
         clearInvocations(payuClient);
-        HttpRequest.Builder request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/pay/payu/5"));
+        HttpRequest.Builder request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/pay/payu/5"))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString("""
+                        {"secret":"secret"}"""));
         if (forwardedFor != null) {
             request.header("X-Forwarded-For", forwardedFor);
         }

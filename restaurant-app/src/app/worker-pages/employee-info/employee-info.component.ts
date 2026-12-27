@@ -9,19 +9,17 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { addressSchema } from '../../forms/address-schema';
 import { personId, requiredMatching } from '../../forms/rules';
 import { serverErrors } from '../../forms/server-errors';
-import { MessageTextPipe } from '../../i18n/message-text.pipe';
 import { EmployeeInfo } from '../../model/employee/employee-info';
 import { RegexPattern } from '../../model/regex-pattern';
 import { RestaurantShortInfo } from '../../model/restaurant/restaurant-short-info';
 import { WorkstationListView } from '../../model/workstation/workstation-list-view';
-import { DateUtility } from '../../utility/date-utility';
 import { EmployeeJobComponent } from '../employee-job/employee-job.component';
 import { EmployeePersonalComponent } from '../employee-personal/employee-personal.component';
 import { EmployeeScheduleComponent } from '../employee-schedule/employee-schedule.component';
 import { EmployeeDraft, EmployeeInfoStore } from './employee-info.store';
 
-function calendarDay(day: string | null | undefined): NgbDateStruct | null {
-	return day ? DateUtility.calendarDayOf(day) : null;
+function calendarDay(day: Temporal.PlainDate | null): NgbDateStruct | null {
+	return day && { year: day.year, month: day.month, day: day.day };
 }
 
 /** A new employee: nothing filled in, active. */
@@ -63,7 +61,6 @@ function draftOf(employee: EmployeeInfo): EmployeeDraft {
 	templateUrl: './employee-info.component.html',
 	providers: [EmployeeInfoStore],
 	imports: [
-		MessageTextPipe,
 		TranslatePipe,
 		FaIconComponent,
 		FormRoot,
@@ -97,7 +94,7 @@ export class EmployeeInfoComponent {
 				invalid: 'employees.personal.name.invalid',
 				tooLong: { max: 32, message: 'employees.personal.name.tooLong' },
 			});
-			requiredMatching(path.surname, RegexPattern.SURNAME, {
+			requiredMatching(path.surname, RegexPattern.NAME, {
 				required: 'employees.personal.surname.required',
 				invalid: 'employees.personal.surname.invalid',
 			});

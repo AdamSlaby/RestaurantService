@@ -1,0 +1,25 @@
+{$APP_DOMAIN} {
+	header Strict-Transport-Security "max-age=31536000"
+	handle_path /api/* {
+		request_body {
+			max_size 6MB
+		}
+		reverse_proxy gateway:9000 {
+			header_up -Origin
+		}
+	}
+	handle {
+		reverse_proxy frontend:4200
+	}
+}
+
+{$AUTH_DOMAIN} {
+	header Strict-Transport-Security "max-age=31536000"
+	@login path /realms/restaurant/* /resources/*
+	handle @login {
+		reverse_proxy keycloak:8080
+	}
+	handle {
+		respond 404
+	}
+}

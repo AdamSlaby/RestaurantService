@@ -13,7 +13,7 @@ import {
 } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { NgbDateToDateAdapter } from 'src/app/adapter/datepicker-date-adapter';
+import { NgbPlainDateAdapter } from 'src/app/adapter/datepicker-adapter';
 
 import { withoutEmpty } from '../../forms/filters';
 import { translatedText } from '../../i18n/translated-text';
@@ -32,7 +32,7 @@ interface NewsFilterDraft {
 	newsId: string;
 	employeeId: string;
 	title: string;
-	date: Date | null;
+	date: Temporal.PlainDate | null;
 }
 
 const NO_FILTERS: NewsFilterDraft = { newsId: '', employeeId: '', title: '', date: null };
@@ -40,7 +40,7 @@ const NO_FILTERS: NewsFilterDraft = { newsId: '', employeeId: '', title: '', dat
 @Component({
 	selector: 'app-news-page',
 	templateUrl: './news-page.component.html',
-	providers: [{ provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }, NewsPageStore],
+	providers: [{ provide: NgbDateAdapter, useClass: NgbPlainDateAdapter }, NewsPageStore],
 	imports: [
 		LocalDatePipe,
 		TranslatePipe,

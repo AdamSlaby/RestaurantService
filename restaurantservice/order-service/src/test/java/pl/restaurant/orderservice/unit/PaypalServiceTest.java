@@ -29,6 +29,7 @@ import static org.mockito.Mockito.when;
 
 class PaypalServiceTest {
     private static final String KEY = "0b4c6f5e-8a1d-4f3b-9e2a-7c5d1e0f9a3b";
+    private static final String SECRET = "6a0d9c1e-2f47-4b8a-8d15-3e7b9c0a4f62";
 
     private OnlineOrderService orderService;
     private PaypalClient paypalClient;
@@ -55,6 +56,7 @@ class PaypalServiceTest {
         order = new OnlineOrderEntity();
         order.setPrice(new BigDecimal("45.50"));
         when(orderService.getOrder(5L)).thenReturn(order);
+        when(orderService.getOrderToPay(5L, SECRET)).thenReturn(order);
         when(orderService.getOrderDescription(order)).thenReturn("Zamówienie");
     }
 
@@ -62,7 +64,7 @@ class PaypalServiceTest {
     void createPaymentSendsOurUrlsWithAFreshKeyAndStoresIt() {
         when(paypalClient.createOrder(any())).thenReturn(new PaypalOrder("PAYPAL-1", "https://paypal.test/approve"));
 
-        assertThat(paypalService.createPayment(5L)).isEqualTo("https://paypal.test/approve");
+        assertThat(paypalService.createPayment(5L, SECRET)).isEqualTo("https://paypal.test/approve");
 
         ArgumentCaptor<PaypalOrderRequest> request = ArgumentCaptor.forClass(PaypalOrderRequest.class);
         verify(paypalClient).createOrder(request.capture());
@@ -77,8 +79,8 @@ class PaypalServiceTest {
     @Test
     void eachPaymentGetsItsOwnKey() {
         when(paypalClient.createOrder(any())).thenReturn(new PaypalOrder("PAYPAL-1", "https://paypal.test/approve"));
-        paypalService.createPayment(5L);
-        paypalService.createPayment(5L);
+        paypalService.createPayment(5L, SECRET);
+        paypalService.createPayment(5L, SECRET);
 
         ArgumentCaptor<String> keys = ArgumentCaptor.forClass(String.class);
         verify(orderService, times(2)).savePaypalPayment(eq(5L), eq("PAYPAL-1"), keys.capture());
@@ -89,7 +91,7 @@ class PaypalServiceTest {
     void failedPaypalOrderStoresNothing() {
         when(paypalClient.createOrder(any())).thenThrow(new PaypalErrorException("rejected"));
 
-        assertThatThrownBy(() -> paypalService.createPayment(5L)).isInstanceOf(PaypalErrorException.class);
+        assertThatThrownBy(() -> paypalService.createPayment(5L, SECRET)).isInstanceOf(PaypalErrorException.class);
         verify(orderService, never()).savePaypalPayment(any(), any(), any());
     }
 

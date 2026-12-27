@@ -7,7 +7,6 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { notLongerThan } from '../../forms/rules';
 import { serverErrors } from '../../forms/server-errors';
-import { MessageTextPipe } from '../../i18n/message-text.pipe';
 import { FieldErrorsComponent } from '../../shared/field-errors/field-errors.component';
 import { NewsFormStore } from './news-form.store';
 
@@ -29,7 +28,7 @@ function withoutImage(errors: ReadonlyMap<string, string>): Map<string, string> 
 	templateUrl: './news-form.component.html',
 	styleUrls: ['./news-form.component.scss'],
 	providers: [NewsFormStore],
-	imports: [MessageTextPipe, TranslatePipe, FieldErrorsComponent, FaIconComponent, FormRoot, FormField],
+	imports: [TranslatePipe, FieldErrorsComponent, FaIconComponent, FormRoot, FormField],
 })
 export class NewsFormComponent {
 	protected readonly store = inject(NewsFormStore);

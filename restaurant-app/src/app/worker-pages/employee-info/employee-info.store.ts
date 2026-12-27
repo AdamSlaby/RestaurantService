@@ -3,14 +3,13 @@ import { computed, inject } from '@angular/core';
 import { NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
-import { catchError, EMPTY, firstValueFrom, pipe, switchMap, tap } from 'rxjs';
+import { catchError, EMPTY, firstValueFrom, Observable, pipe, switchMap, tap } from 'rxjs';
 
 import { Address } from '../../model/address';
 import { Credentials } from '../../model/credentials';
 import { Employee } from '../../model/employee/employee';
 import { EmployeeInfo } from '../../model/employee/employee-info';
 import { EmployeeService } from '../../service/employee.service';
-import { DateUtility } from '../../utility/date-utility';
 import { ErrorUtility } from '../../utility/error-utility';
 
 /** The employee id that stands for a new employee. */
@@ -39,13 +38,13 @@ interface EmployeeInfoState {
 	employeeId: number;
 	employee: EmployeeInfo | null;
 	saved: boolean;
-	/** A new employee's login, which the page shows once after saving. */
+	/** The login of an account just created, which the page shows once after saving. */
 	credentials: Credentials | null;
 	errors: Map<string, string>;
 }
 
-function utcMidnightOrNull(day: NgbDateStruct | null): Date | null {
-	return day ? DateUtility.utcMidnightOf(day) : null;
+function plainDate(day: NgbDateStruct | null): Temporal.PlainDate | null {
+	return day ? Temporal.PlainDate.from(day) : null;
 }
 
 /** The body the backend takes for a new or changed employee. */
@@ -59,8 +58,8 @@ function employeeOf(draft: EmployeeDraft): Employee {
 		salary: draft.salary ?? 0,
 		active: draft.active === 'true',
 		accountNr: draft.accountNr,
-		employmentDate: utcMidnightOrNull(draft.employmentDate),
-		dismissalDate: utcMidnightOrNull(draft.dismissalDate),
+		employmentDate: plainDate(draft.employmentDate),
+		dismissalDate: plainDate(draft.dismissalDate),
 		address: draft.address,
 		restaurantId: draft.restaurantId ?? 0,
 	};
@@ -93,10 +92,14 @@ export const EmployeeInfoStore = signalStore(
 									patchState(store, {
 										employee: {
 											...employee,
+											employmentDate: Temporal.PlainDate.from(employee.employmentDate),
+											dismissalDate:
+												employee.dismissalDate &&
+												Temporal.PlainDate.from(employee.dismissalDate),
 											schedulesInfo: employee.schedulesInfo.map((shift) => ({
 												...shift,
-												startShift: new Date(shift.startShift),
-												endShift: new Date(shift.endShift),
+												startShift: Temporal.PlainDateTime.from(shift.startShift),
+												endShift: Temporal.PlainDateTime.from(shift.endShift),
 											})),
 										},
 										saved: false,
@@ -121,17 +124,15 @@ export const EmployeeInfoStore = signalStore(
 				return false;
 			};
 
-			return store.isNew()
-				? firstValueFrom(employeeService.addEmployee(employee)).then((credentials) => {
-						patchState(store, { saved: true, credentials });
+			const answer: Observable<Credentials | null> = store.isNew()
+				? employeeService.addEmployee(employee)
+				: employeeService.updateEmployee(employee, store.employeeId());
 
-						return true;
-					}, failed)
-				: firstValueFrom(employeeService.updateEmployee(employee, store.employeeId())).then(() => {
-						patchState(store, { saved: true });
+			return firstValueFrom(answer).then((credentials) => {
+				patchState(store, { saved: true, credentials });
 
-						return true;
-					}, failed);
+				return true;
+			}, failed);
 		},
 	})),
 );

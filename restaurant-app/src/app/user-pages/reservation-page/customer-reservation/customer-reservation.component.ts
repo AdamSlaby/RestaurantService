@@ -8,7 +8,6 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { requiredMatching } from '../../../forms/rules';
 import { serverErrors } from '../../../forms/server-errors';
-import { MessageTextPipe } from '../../../i18n/message-text.pipe';
 import { RegexPattern } from '../../../model/regex-pattern';
 import { LocalDatePipe } from '../../../pipe/local-date.pipe';
 import { FieldErrorsComponent } from '../../../shared/field-errors/field-errors.component';
@@ -20,16 +19,7 @@ const EMPTY_CUSTOMER: CustomerDraft = { name: '', surname: '', email: '', phoneN
 	selector: 'app-customer-reservation',
 	templateUrl: './customer-reservation.component.html',
 	providers: [CustomerReservationStore],
-	imports: [
-		LocalDatePipe,
-		MessageTextPipe,
-		TranslatePipe,
-		FieldErrorsComponent,
-		FaIconComponent,
-		FormRoot,
-		FormField,
-		RouterLink,
-	],
+	imports: [LocalDatePipe, TranslatePipe, FieldErrorsComponent, FaIconComponent, FormRoot, FormField, RouterLink],
 })
 export class CustomerReservationComponent implements AfterViewInit {
 	protected readonly store = inject(CustomerReservationStore);
@@ -48,7 +38,7 @@ export class CustomerReservationComponent implements AfterViewInit {
 				invalid: 'reservation.customer.name.invalid',
 				tooLong: { max: 32, message: 'reservation.customer.name.tooLong' },
 			});
-			requiredMatching(path.surname, RegexPattern.SURNAME, {
+			requiredMatching(path.surname, RegexPattern.NAME, {
 				required: 'reservation.customer.surname.required',
 				invalid: 'reservation.customer.surname.invalid',
 				tooLong: { max: 32, message: 'reservation.customer.surname.tooLong' },

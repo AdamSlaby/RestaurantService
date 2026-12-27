@@ -8,23 +8,25 @@ import { ReservationInfo } from '../../model/reservation/reservation-info';
 import { ReservationShortInfo } from '../../model/reservation/reservation-short-info';
 import { ReservationService } from '../../service/reservation.service';
 import { SessionStore } from '../../store/session.store';
-import { DateUtility } from '../../utility/date-utility';
 import { ErrorUtility } from '../../utility/error-utility';
+import { RESTAURANT_ZONE } from '../../utility/restaurant-zone';
 
-/** What the list request asks for: one restaurant's reservations of one calendar day. */
+/** What the list request asks for: the reservations of one calendar day, of one restaurant or of all with null. */
 interface ReservationsRequest {
-	day: Date;
-	restaurantId: string;
+	day: Temporal.PlainDate;
+	restaurantId: string | null;
 }
 
 /** A row of the list: a reservation with its tables written out. */
 export interface ReservationRow extends ReservationShortInfo {
 	tables: string;
+	/** It has not started yet, so it can still be removed. */
+	upcoming: boolean;
 }
 
 interface ReservationsState {
-	/** The day shown, as the UTC midnight of its calendar day. */
-	day: Date;
+	/** The day shown; the restaurant's today when the page opens. */
+	day: Temporal.PlainDate;
 	reservations: ReservationShortInfo[];
 	tableId: number | null;
 	reservationId: number | null;
@@ -34,10 +36,10 @@ interface ReservationsState {
 	removalError: string | null;
 }
 
-/** The worker reservations page: one day's reservations of the chosen restaurant, their filters, details and removal. */
+/** The worker reservations page: one day's reservations of the chosen restaurant or of all, their filters, details and removal. */
 export const ReservationsStore = signalStore(
 	withState<ReservationsState>(() => ({
-		day: DateUtility.utcMidnightOf(DateUtility.localDayOf(new Date())),
+		day: Temporal.Now.plainDateISO(RESTAURANT_ZONE),
 		reservations: [],
 		tableId: null,
 		reservationId: null,
@@ -46,24 +48,30 @@ export const ReservationsStore = signalStore(
 		removalError: null,
 	})),
 	withComputed(({ day, reservations, tableId, reservationId, details }, session = inject(SessionStore)) => ({
-		/** What the list request sends; null while no single restaurant is chosen. */
+		/** What the list request sends; null once the session ends. */
 		request: computed((): ReservationsRequest | null => {
 			const restaurant = session.workerRestaurant();
 
-			return restaurant?.id ? { day: day(), restaurantId: restaurant.id } : null;
+			return restaurant ? { day: day(), restaurantId: restaurant.id } : null;
 		}),
-		restaurantChosen: computed(() => session.chosenRestaurant() !== null),
+		/** The rows are of several restaurants, so each says which. */
+		allRestaurants: computed(() => session.chosenRestaurant() === null),
 		/** The reservations of the typed table, or the one with the typed id; all of them when neither is typed. */
 		shown: computed((): ReservationRow[] => {
 			const table = tableId();
 			const wanted = reservationId();
+			const now = Temporal.Now.plainDateTimeISO(RESTAURANT_ZONE);
 
 			return reservations()
 				.filter(
 					(reservation) =>
 						(!table || reservation.tableIds.includes(table)) && (!wanted || reservation.id === wanted),
 				)
-				.map((reservation) => ({ ...reservation, tables: reservation.tableIds.join(', ') }));
+				.map((reservation) => ({
+					...reservation,
+					tables: reservation.tableIds.join(', '),
+					upcoming: Temporal.PlainDateTime.compare(reservation.fromHour, now) > 0,
+				}));
 		}),
 		detailsTables: computed(() => details()?.tableIds.join(', ') ?? ''),
 	})),
@@ -77,8 +85,8 @@ export const ReservationsStore = signalStore(
 							patchState(store, {
 								reservations: reservations.map((reservation) => ({
 									...reservation,
-									fromHour: new Date(reservation.fromHour),
-									toHour: new Date(reservation.toHour),
+									fromHour: Temporal.PlainDateTime.from(reservation.fromHour),
+									toHour: Temporal.PlainDateTime.from(reservation.toHour),
 								})),
 							}),
 						),
@@ -87,7 +95,7 @@ export const ReservationsStore = signalStore(
 				),
 			),
 		),
-		chooseDay(day: Date): void {
+		chooseDay(day: Temporal.PlainDate): void {
 			patchState(store, { day });
 		},
 		/** Shows the reservations of this table; the id filter is emptied. */
@@ -110,7 +118,11 @@ export const ReservationsStore = signalStore(
 			return firstValueFrom(reservationService.getReservationInfo(reservationId)).then(
 				(details) => {
 					patchState(store, {
-						details: { ...details, fromHour: new Date(details.fromHour), toHour: new Date(details.toHour) },
+						details: {
+							...details,
+							fromHour: Temporal.PlainDateTime.from(details.fromHour),
+							toHour: Temporal.PlainDateTime.from(details.toHour),
+						},
 					});
 
 					return true;

@@ -42,21 +42,28 @@ class EmployeeSchemaTest extends PostgresTest {
     void theMigrationsCreateTheEmployeeSchemaThatTheEntitiesExpect() {
         assertThat(jdbcTemplate.queryForList(
                 "select table_name from information_schema.tables where table_schema = 'employee' order by table_name",
-                String.class)).containsExactly("address", "employee", "flyway_schema_history", "schedule", "workstation");
+                String.class)).containsExactly("address", "dictionary", "employee", "flyway_schema_history", "schedule", "workstation");
         assertThat(jdbcTemplate.queryForList(
                 "select version from employee.flyway_schema_history where success and version is not null order by installed_rank",
-                String.class)).containsExactly("1", "2");
+                String.class)).containsExactly("1", "2", "3");
     }
 
     @Test
     void theSeedHoldsTheTenWorkstationsAndNewOnesGetTheNextId() {
         assertThat(jdbcTemplate.queryForList(
-                "select workstation_id || ' ' || name from employee.workstation order by workstation_id", String.class))
-                .containsExactly("1 Szef kuchni", "2 Menedżer", "3 Administrator", "4 Zastępca szefa kuchni",
-                        "5 Kucharz", "6 Asystent kucharzy", "7 Zespół sprzątający", "8 Kelner", "9 Recepcjonista",
-                        "10 Kierownik kuchni");
+                """
+                        select workstation_id || ' ' || pl.text || ' / ' || en.text
+                        from employee.workstation w
+                        join employee.dictionary pl on pl.dictionary = 'workstation' and pl.code = w.code and pl.language = 'PL'
+                        join employee.dictionary en on en.dictionary = 'workstation' and en.code = w.code and en.language = 'EN'
+                        order by workstation_id
+                        """, String.class))
+                .containsExactly("1 Szef kuchni / Head chef", "2 Menedżer / Manager", "3 Administrator / Administrator",
+                        "4 Zastępca szefa kuchni / Deputy head chef", "5 Kucharz / Cook", "6 Asystent kucharzy / Kitchen assistant",
+                        "7 Zespół sprzątający / Cleaning staff", "8 Kelner / Waiter", "9 Recepcjonista / Receptionist",
+                        "10 Kierownik kuchni / Kitchen manager");
         WorkstationEntity extra = new WorkstationEntity();
-        extra.setName("Sommelier");
+        extra.setCode("SOMMELIER");
         WorkstationEntity saved = workstationRepo.save(extra);
 
         assertThat(saved.getWorkstationId()).isEqualTo(11);

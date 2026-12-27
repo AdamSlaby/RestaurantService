@@ -1,7 +1,6 @@
 @let guests = store.guests();
 @let groupGuests = store.groupGuests();
-@let day = store.day();
-@let moment = store.moment();
+@let day = chosenDay().value();
 @let hours = store.hours();
 <div class="row my-5">
 	<div class="col-xl-6 offset-xl-3" id="form">
@@ -59,7 +58,7 @@
 						/>
 					</div>
 				}
-				@if ((guests || groupGuests) && moment && hours) {
+				@if ((guests || groupGuests) && day && hours) {
 					<div class="fs-5 pb-2 col-xl-6 d-inline-block">
 						<span class="mb-2 d-flex"
 							><fa-icon class="me-2" [icon]="faClock" />

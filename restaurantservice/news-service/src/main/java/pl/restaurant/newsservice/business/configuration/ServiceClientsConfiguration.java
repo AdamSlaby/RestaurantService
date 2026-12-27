@@ -1,0 +1,22 @@
+package pl.restaurant.newsservice.business.configuration;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.web.client.support.RestClientHttpServiceGroupConfigurer;
+import org.springframework.web.service.registry.ImportHttpServices;
+import pl.restaurant.newsservice.business.exception.EmployeeNotFoundException;
+import pl.restaurant.newsservice.business.service.EmployeeServiceClient;
+
+@Configuration
+@ImportHttpServices(group = "EMPLOYEE-SERVICE", types = EmployeeServiceClient.class)
+public class ServiceClientsConfiguration {
+
+    @Bean
+    public RestClientHttpServiceGroupConfigurer refusalsOfOtherServices() {
+        return groups -> groups.forEachClient((group, client) ->
+                client.defaultStatusHandler(HttpStatusCode::is4xxClientError, (request, response) -> {
+                    throw new EmployeeNotFoundException();
+                }));
+    }
+}

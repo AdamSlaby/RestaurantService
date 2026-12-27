@@ -2,7 +2,7 @@ import { inject } from '@angular/core';
 
 import { patchState, signalStore, withHooks, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
-import { catchError, EMPTY, pipe, switchMap, tap } from 'rxjs';
+import { catchError, EMPTY, filter, map, pipe, switchMap, tap } from 'rxjs';
 
 import { RestaurantInfo } from '../../../model/restaurant/restaurant-info';
 import { RestaurantService } from '../../../service/restaurant.service';
@@ -12,13 +12,13 @@ interface FooterState {
 	info: RestaurantInfo | null;
 }
 
-function withDates(info: RestaurantInfo): RestaurantInfo {
+function withTimes(info: RestaurantInfo): RestaurantInfo {
 	return {
 		...info,
 		openingHours: info.openingHours.map((hour) => ({
 			...hour,
-			fromHour: new Date(hour.fromHour),
-			toHour: new Date(hour.toHour),
+			fromHour: Temporal.PlainTime.from(hour.fromHour),
+			toHour: Temporal.PlainTime.from(hour.toHour),
 		})),
 	};
 }
@@ -27,11 +27,14 @@ function withDates(info: RestaurantInfo): RestaurantInfo {
 export const FooterStore = signalStore(
 	withState<FooterState>({ info: null }),
 	withMethods((store, restaurantService = inject(RestaurantService), visitor = inject(VisitorStore)) => ({
+		/** Loads nothing while no restaurant is chosen, as on the employees' login page. */
 		load: rxMethod<void>(
 			pipe(
-				switchMap(() =>
-					restaurantService.getRestaurantInfo(visitor.restaurantId()).pipe(
-						tap((info) => patchState(store, { info: withDates(info) })),
+				map(() => visitor.restaurantId()),
+				filter((restaurantId) => restaurantId !== null),
+				switchMap((restaurantId) =>
+					restaurantService.getRestaurantInfo(restaurantId).pipe(
+						tap((info) => patchState(store, { info: withTimes(info) })),
 						catchError(() => EMPTY),
 					),
 				),

@@ -1,8 +1,17 @@
 spring:
+  threads:
+    virtual:
+      enabled: true
   application:
     name: ORDER-SERVICE
   profiles:
     active: dev
+    group:
+      dev: server
+  http:
+    clients:
+      connect-timeout: 10s
+      read-timeout: 60s
   jackson:
     deserialization:
       fail-on-null-for-primitives: false
@@ -22,30 +31,23 @@ spring:
         jwt:
           issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8080/realms/restaurant}
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
 server:
   request:
     header:
       forwarded:
         strategy: web-server
         naming: x-forwarded
-  tomcat:
-    threads:
-      max: 50
-    max-connections: 20
 
 eureka:
   client:
     service-url:
       defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
-
-management:
-  endpoints:
-    web:
-      exposure:
-        include: "*"
-  endpoint:
-    httptrace:
-      enabled: true
 
 app:
   payment:

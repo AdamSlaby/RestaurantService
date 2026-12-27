@@ -1,6 +1,7 @@
 @let basket = store.basket();
 @let fullPrice = store.fullPrice();
 @let belowMinimum = store.belowMinimum();
+@let terms = store.deliveryTerms();
 @let dishById = store.dishById();
 
 <h4 class="text-grey pb-3 border-bottom text-center">{{ 'order.basket.title' | translate }}</h4>
@@ -51,7 +52,7 @@
 	</div>
 }
 <div>
-	@if (basket.size > 0) {
+	@if (basket.size > 0 && terms) {
 		<div class="mt-4">
 			@if (belowMinimum) {
 				<div class="bg-info text-center rounded-3 py-2 mb-2">
@@ -59,15 +60,15 @@
 						'order.basket.belowMinimum'
 							| translate
 								: {
-										minimum: store.minimumOrder,
-										missing: (store.minimumOrder - fullPrice | money),
+										minimum: (terms.minimalDeliveryPrice | money: 'short'),
+										missing: (terms.minimalDeliveryPrice - fullPrice | money),
 								  }
 					}}
 				</div>
 			}
 			<div class="d-flex justify-content-between fw-bolder mb-2">
 				<span>{{ 'order.basket.delivery' | translate }}</span>
-				<span>{{ store.deliveryFee | money }}</span>
+				<span>{{ terms.deliveryFee | money }}</span>
 			</div>
 			<div class="d-flex justify-content-between fw-bolder mb-4">
 				<span>{{ 'order.basket.total' | translate }}</span>
@@ -78,7 +79,7 @@
 	@if (basket.size > 0 && showFormBtn()) {
 		<div class="d-grid gap-2">
 			<button
-				[disabled]="belowMinimum"
+				[disabled]="!terms || belowMinimum"
 				[routerLink]="['/order/customer']"
 				fragment="orderForm"
 				class="btn btn-outline-grey"

@@ -14,10 +14,10 @@ import jakarta.validation.constraints.NotNull;
 @AllArgsConstructor
 @NoArgsConstructor
 public class MealMenu {
-    @NotBlank(message = "Nazwa lub identyfikator posiłku nie może być pusty")
+    @NotBlank(message = "errors.dish.nameRequired")
     private String meal;
 
-    @NotNull(message = "Identyfikator menu nie może być pusty")
-    @Min(value = 0, message = "Identyfikator posiłku nie może być liczbą ujemną")
+    @NotNull(message = "errors.menu.required")
+    @Min(value = 0, message = "errors.dish.invalid")
     private Integer menuId;
 }

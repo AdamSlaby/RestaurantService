@@ -7,7 +7,6 @@ import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { numberOf, textOf } from '../../forms/filters';
-import { MessageTextPipe } from '../../i18n/message-text.pipe';
 import { OrderInfo } from '../../model/order/order-info';
 import { MoneyPipe } from '../../pipe/money.pipe';
 import { FieldErrorsComponent } from '../../shared/field-errors/field-errors.component';
@@ -18,7 +17,7 @@ import { dishCheckOf, OrderInfoStore } from '../order-info/order-info.store';
 	selector: 'app-order-dishes',
 	templateUrl: './order-dishes.component.html',
 	styleUrls: ['./order-dishes.component.scss'],
-	imports: [MoneyPipe, MessageTextPipe, TranslatePipe, FieldErrorsComponent, FaIconComponent, NgbTooltip],
+	imports: [MoneyPipe, TranslatePipe, FieldErrorsComponent, FaIconComponent, NgbTooltip],
 })
 export class OrderDishesComponent {
 	protected readonly store = inject(OrderInfoStore);
@@ -36,6 +35,7 @@ export class OrderDishesComponent {
 
 	protected removeDish(index: number): void {
 		this.orders()().value.update((rows) => rows.filter((_row, position) => position !== index));
+		this.store.dishesChanged();
 	}
 
 	protected async addDish(): Promise<void> {

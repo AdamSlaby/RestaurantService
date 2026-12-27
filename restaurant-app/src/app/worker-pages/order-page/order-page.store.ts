@@ -12,6 +12,7 @@ import {
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { catchError, EMPTY, filter, pipe, switchMap, tap } from 'rxjs';
 
+import { OrderType } from '../../model/order-type';
 import { OrderFilters } from '../../model/order/order-filters';
 import { OrderListView } from '../../model/order/order-list-view';
 import { SortEvent } from '../../model/sort-event';
@@ -27,10 +28,17 @@ interface OrderPageState {
 	list: OrderListView | null;
 }
 
+function withMoments(list: OrderListView): OrderListView {
+	return {
+		...list,
+		orders: list.orders.map((order) => ({ ...order, orderDate: Temporal.Instant.from(order.orderDate) })),
+	};
+}
+
 /** The worker orders page: the applied search, sort and page, and the orders they load. */
 export const OrderPageStore = signalStore(
 	withState<OrderPageState>({
-		filters: { type: 'Online', isCompleted: null },
+		filters: { type: OrderType.ONLINE, isCompleted: null },
 		sort: null,
 		list: null,
 	}),
@@ -56,7 +64,7 @@ export const OrderPageStore = signalStore(
 				filter((request) => request !== null),
 				switchMap((request) =>
 					orderService.getOrderList(request).pipe(
-						tap((list) => patchState(store, { list })),
+						tap((list) => patchState(store, { list: withMoments(list) })),
 						catchError(() => EMPTY),
 					),
 				),
@@ -67,7 +75,7 @@ export const OrderPageStore = signalStore(
 			patchState(store, { filters, page: 1 });
 		},
 		/** Clears the search but the order type, which Reset keeps. */
-		reset(type: string): void {
+		reset(type: OrderType): void {
 			patchState(store, {
 				filters: { orderId: null, type, orderDate: null, isCompleted: null },
 				sort: null,

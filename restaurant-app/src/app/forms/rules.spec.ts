@@ -39,9 +39,43 @@ describe('requiredMatching', () => {
 	});
 
 	it('reports text that does not match with the invalid message', () => {
-		const errors = errorsOf('An', rules);
+		const errors = errorsOf('A', rules);
 
 		expect(errors).toEqual([{ kind: 'pattern', message: 'Imię jest nieprawidłowe' }]);
+	});
+});
+
+describe('requiredMatching with letters of any language', () => {
+	const MESSAGES = { required: 'Pole jest wymagane', invalid: 'Pole jest nieprawidłowe' };
+	const accepted: [string, string, string[]][] = [
+		['a name', RegexPattern.NAME, ['Łucja', 'Zoë', 'Анна', 'Νίκος', 'Zoe\u0308', 'Jo', 'Anna-Maria', 'Jan Paweł']],
+		['a surname', RegexPattern.NAME, ['Müller', 'Nowak-Müller', 'Іваненко', "O'Brien", 'O’Brien', 'van der Berg']],
+		['a city', RegexPattern.CITY, ['Łódź', 'Київ', 'Nowy Sącz', 'Bielsko-Biała', 'St. Gallen']],
+		['a street', RegexPattern.STREET, ['10 Lutego', 'Św. Jana', 'Al. 3-go Maja', 'Hauptstraße', "Rue de l'Église"]],
+	];
+	const refused: [string, string, string[]][] = [
+		['a name', RegexPattern.NAME, ['J', 'J4n', 'Jan!', 'Jan  Paweł']],
+		['a surname', RegexPattern.NAME, ['Nowak-', 'Now4k', 'Abcdefghijklmnopqr-Abcdefghijklmno']],
+		['a city', RegexPattern.CITY, ['Ay', 'Kr4ków', 'Kraków ', 'Bielsko--Biała']],
+		['a street', RegexPattern.STREET, ['Długa!', 'Długa & Krótka', 'Długa, 5', 'Długa/5']],
+	];
+	const messagesOf = (regex: string, values: string[]): (string | undefined)[] =>
+		values.map((value) => errorsOf(value, (path) => requiredMatching(path, regex, MESSAGES))[0]?.message);
+
+	accepted.forEach(([field, regex, values]) => {
+		it(`accepts ${values.join(', ')} as ${field}`, () => {
+			const messages = messagesOf(regex, values);
+
+			expect(messages).toEqual(values.map(() => undefined));
+		});
+	});
+
+	refused.forEach(([field, regex, values]) => {
+		it(`refuses ${values.join('; ')} as ${field}`, () => {
+			const messages = messagesOf(regex, values);
+
+			expect(messages).toEqual(values.map(() => 'Pole jest nieprawidłowe'));
+		});
 	});
 });
 
@@ -66,7 +100,7 @@ describe('requiredMatching with a length cap', () => {
 	});
 
 	it('still reports text under the cap that does not match with the invalid message', () => {
-		const errors = errorsOf('An', rules);
+		const errors = errorsOf('A', rules);
 
 		expect(errors).toEqual([{ kind: 'pattern', message: 'Imię jest nieprawidłowe' }]);
 	});

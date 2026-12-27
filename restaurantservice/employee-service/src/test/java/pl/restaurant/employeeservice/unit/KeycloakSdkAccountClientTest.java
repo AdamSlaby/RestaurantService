@@ -1,5 +1,6 @@
 package pl.restaurant.employeeservice.unit;
 
+import jakarta.ws.rs.core.Response;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.keycloak.admin.client.Keycloak;
@@ -13,7 +14,7 @@ import org.keycloak.representations.idm.CredentialRepresentation;
 import org.keycloak.representations.idm.RoleRepresentation;
 import org.keycloak.representations.idm.UserRepresentation;
 import pl.restaurant.employeeservice.business.service.client.keycloak.AccountDetails;
-import pl.restaurant.employeeservice.business.service.client.keycloak.AccountSummary;
+import pl.restaurant.employeeservice.business.service.client.keycloak.KeycloakAccountNotCreatedException;
 import pl.restaurant.employeeservice.business.service.client.keycloak.KeycloakAccountNotFoundException;
 import pl.restaurant.employeeservice.business.service.client.keycloak.KeycloakAdminPolicy;
 import pl.restaurant.employeeservice.business.service.client.keycloak.KeycloakSdkAccountClient;
@@ -22,6 +23,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -46,9 +48,13 @@ class KeycloakSdkAccountClientTest {
     }
 
     @Test
-    void createsAnEnabledAccountWithAPermanentPassword() {
+    void createsAnEnabledAccountWithATemporaryPassword() {
+        Response created201 = answer(Response.Status.CREATED);
+        when(users.create(any())).thenReturn(created201);
+
         client.createAccount("7", new AccountDetails("marek-7", "Marek", "Kowalski"), "secret");
 
+        verify(created201).close();
         ArgumentCaptor<UserRepresentation> created = ArgumentCaptor.forClass(UserRepresentation.class);
         verify(users).create(created.capture());
         UserRepresentation account = created.getValue();
@@ -60,7 +66,18 @@ class KeycloakSdkAccountClientTest {
         CredentialRepresentation credential = account.getCredentials().get(0);
         assertThat(credential.getType()).isEqualTo(CredentialRepresentation.PASSWORD);
         assertThat(credential.getValue()).isEqualTo("secret");
-        assertThat(credential.isTemporary()).isFalse();
+        assertThat(credential.isTemporary()).isTrue();
+    }
+
+    @Test
+    void aRefusedAccountIsReportedAndTheAnswerClosed() {
+        Response refusal = answer(Response.Status.CONFLICT);
+        when(users.create(any())).thenReturn(refusal);
+
+        assertThatThrownBy(() -> client.createAccount("7", new AccountDetails("marek-7", "Marek", "Kowalski"), "secret"))
+                .isInstanceOf(KeycloakAccountNotCreatedException.class).hasMessageContaining("409")
+                .hasMessageNotContaining("secret");
+        verify(refusal).close();
     }
 
     @Test
@@ -75,6 +92,17 @@ class KeycloakSdkAccountClientTest {
     }
 
     @Test
+    void takesTheRoleOfEachConfiguredServiceAway() {
+        RoleScopeResource newsRoles = givenClient("news-service", "news-uuid");
+        RoleScopeResource menuRoles = givenClient("menu-service", "menu-uuid");
+
+        client.revokeRoleInEveryService("marek-7", "waiter");
+
+        verify(newsRoles).remove(List.of(role("news-uuid", "waiter")));
+        verify(menuRoles).remove(List.of(role("menu-uuid", "waiter")));
+    }
+
+    @Test
     void updatesAndDeletesTheAccountFoundByItsUsername() {
         client.updateAccount("marek-7", new AccountDetails("piotr-7", "Piotr", "Kowalski"));
         client.deleteAccount("marek-7");
@@ -84,18 +112,6 @@ class KeycloakSdkAccountClientTest {
         assertThat(updated.getValue().getUsername()).isEqualTo("piotr-7");
         assertThat(updated.getValue().getFirstName()).isEqualTo("Piotr");
         verify(user).remove();
-    }
-
-    @Test
-    void readsTheNameAndTheRoleInTheOwnServicesClient() {
-        UserRepresentation representation = new UserRepresentation();
-        representation.setFirstName("Marek");
-        representation.setLastName("Kowalski");
-        when(user.toRepresentation()).thenReturn(representation);
-        RoleScopeResource ownRoles = givenClient("employee-service", "employee-uuid");
-        when(ownRoles.listAll()).thenReturn(List.of(role("employee-uuid", "manager")));
-
-        assertThat(client.account("marek-7")).isEqualTo(new AccountSummary("Marek", "Kowalski", "manager"));
     }
 
     @Test
@@ -128,6 +144,13 @@ class KeycloakSdkAccountClientTest {
         client.deleteAccount("ola-1");
 
         verify(users, never()).get(org.mockito.ArgumentMatchers.anyString());
+    }
+
+    private static Response answer(Response.Status status) {
+        Response response = mock(Response.class);
+        when(response.getStatusInfo()).thenReturn(status);
+        when(response.getStatus()).thenReturn(status.getStatusCode());
+        return response;
     }
 
     private static UserRepresentation account(String id, String username) {

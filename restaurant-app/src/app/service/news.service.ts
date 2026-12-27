@@ -9,6 +9,7 @@ import { News } from '../model/news/news';
 import { NewsFilters } from '../model/news/news-filters';
 import { NewsInfo } from '../model/news/news-info';
 import { NewsListView } from '../model/news/news-list-view';
+import { NewsPage } from '../model/news/news-page';
 import { API_URL } from './api-url';
 
 @Service()
@@ -28,8 +29,8 @@ export class NewsService {
 		return this.http.get<NewsInfo>(this.GET_NEWS_INFO + newsId, { context: publicRequest() });
 	}
 
-	public getNewsClientList(pageNr: number): Observable<NewsInfo[]> {
-		return this.http.get<NewsInfo[]>(this.GET_NEWS_CLIENT + '?pageNr=' + pageNr, { context: publicRequest() });
+	public getNewsClientList(pageNr: number): Observable<NewsPage> {
+		return this.http.get<NewsPage>(this.GET_NEWS_CLIENT + '?pageNr=' + pageNr, { context: publicRequest() });
 	}
 
 	public getNews(newsId: number): Observable<News> {

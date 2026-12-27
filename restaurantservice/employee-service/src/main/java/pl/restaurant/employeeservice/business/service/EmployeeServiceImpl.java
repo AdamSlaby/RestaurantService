@@ -1,5 +1,9 @@
 package pl.restaurant.employeeservice.business.service;
 
+import pl.restaurant.employeeservice.api.response.OwnProfile;
+import pl.restaurant.language.RequestLanguage;
+import pl.restaurant.security.RestaurantAccess;
+import pl.restaurant.security.Role;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -15,7 +19,6 @@ import pl.restaurant.employeeservice.api.response.*;
 import pl.restaurant.employeeservice.business.exception.*;
 import pl.restaurant.employeeservice.business.utility.CredentialsGenerator;
 import pl.restaurant.employeeservice.business.service.client.keycloak.AccountDetails;
-import pl.restaurant.employeeservice.business.service.client.keycloak.AccountSummary;
 import pl.restaurant.employeeservice.business.service.client.keycloak.KeycloakAccountClient;
 import pl.restaurant.employeeservice.business.utility.ValidationUtility;
 import pl.restaurant.employeeservice.data.entity.AddressEntity;
@@ -36,25 +39,29 @@ import java.util.Optional;
 @Service
 @AllArgsConstructor
 public class EmployeeServiceImpl implements EmployeeService {
-    private static final String ADMIN = "Administrator";
-    private static final String MANAGER = "Menedżer";
-    private static final String WAITER = "Kelner";
+    private static final String ADMIN = "ADMINISTRATOR";
+    private static final String MANAGER = "MANAGER";
+    private static final String WORKSTATION_TEXT = "w.text";
+    private static final String WAITER = "WAITER";
     private EmployeeRepo employeeRepo;
     private ScheduleRepo scheduleRepo;
     private RestaurantServiceClient restaurantServiceClient;
     private AddressRepo addressRepo;
     private WorkstationRepo workstationRepo;
-    private LoginService loginService;
     private KeycloakAccountClient keycloakAccountClient;
     private BusinessTime businessTime;
     private PagingPolicy pagingPolicy;
+    private RequestLanguage requestLanguage;
+    private RestaurantAccess restaurantAccess;
+    private AdministratorAccess administratorAccess;
 
     @Override
     public EmployeeListView getEmployees(EmployeeFilters filter) {
+        restaurantAccess.check(filter.getRestaurantId());
         Pageable pageable = mapSortEventToPageable(filter);
         Page<EmployeeShortInfo> page = employeeRepo.getEmployees(filter.getRestaurantId(), filter.getEmployeeId(),
                 filter.getActive(), filter.getSurname(), filter.getWorkstationId(),
-                pageable);
+                requestLanguage.current(), pageable);
         return EmployeeListView.builder()
                 .totalElements(page.getTotalElements())
                 .employees(page.getContent())
@@ -66,6 +73,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     public EmployeeInfo getEmployeeInfo(Long employeeId) {
         EmployeeEntity employee = employeeRepo.findById(employeeId)
                 .orElseThrow(EmployeeNotFoundException::new);
+        restaurantAccess.check(employee.getRestaurantId());
         LocalDateTime dateTime = businessTime.localNow().withHour(1);
         List<ScheduleInfo> schedules = scheduleRepo.getSchedulesFromDate(dateTime, employee.getEmployeeId());
         RestaurantShortInfo restaurantInfo = restaurantServiceClient
@@ -75,38 +83,14 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override
-    public LoginResponse logIn(Credentials credentials) {
-        KeycloakResponse response = loginService.login(credentials);
-        AccountSummary account = keycloakAccountClient.account(credentials.getUsername());
-        Long employeeId = Long.parseLong(credentials.getUsername().split("-")[1]);
-        Long restaurantId = null;
-        Optional<Long> restaurantIdOpt = employeeRepo.getEmployeeRestaurantId(employeeId);
-        if (restaurantIdOpt.isPresent())
-            restaurantId = restaurantIdOpt.get();
-
-        return LoginResponse.builder()
-                .accessToken(response.getAccess_token())
-                .refreshToken(response.getRefresh_token())
-                .employeeId(employeeId)
-                .fullName(account.firstName() + " " + account.lastName())
-                .role(account.role())
-                .restaurantId(restaurantId)
-                .build();
-    }
-
-    @Override
-    public void logOut(LogoutRequest logoutRequest) {
-        loginService.logout(logoutRequest);
-    }
-
-    @Override
     public ScheduleInfo addScheduleForEmployee(Schedule schedule) {
+        EmployeeEntity employee = employeeRepo.findById(schedule.getEmployeeId())
+                .orElseThrow(EmployeeNotFoundException::new);
+        restaurantAccess.check(employee.getRestaurantId());
         if (scheduleRepo.getScheduleByDateAndEmployeeId(schedule.getStartShift(),
                 schedule.getEndShift(), schedule.getEmployeeId()).isPresent()) {
             throw new ScheduleAlreadyExistsException();
         }
-        EmployeeEntity employee = employeeRepo.findById(schedule.getEmployeeId())
-                .orElseThrow(EmployeeNotFoundException::new);
         ScheduleEntity savedSchedule = scheduleRepo.save(ScheduleEntity.builder()
                 .employee(employee)
                 .startShift(schedule.getStartShift())
@@ -118,6 +102,8 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override
     @Transactional(rollbackFor = NoSuchMethodError.class)
     public Credentials addEmployee(Employee employee) {
+        restaurantAccess.check(employee.getRestaurantId());
+        administratorAccess.checkWorkstation(employee.getWorkstationId());
         validateEmployee(employee);
         if (!restaurantServiceClient.isRestaurantExist(employee.getRestaurantId()))
             throw new RestaurantNotFoundException();
@@ -126,10 +112,7 @@ public class EmployeeServiceImpl implements EmployeeService {
                 .orElseThrow(WorkstationNotFoundException::new);
         EmployeeEntity savedEmployee = employeeRepo
                 .save(EmployeeMapper.mapObjectToData(employee, address, workstation));
-        if (isKeycloakUser(workstation)) {
-            return createKeycloakUser(savedEmployee, workstation);
-        }
-        return new Credentials();
+        return accountRole(savedEmployee).map(role -> createKeycloakUser(savedEmployee, role)).orElseGet(Credentials::new);
     }
 
     @Override
@@ -137,6 +120,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     public ScheduleInfo updateEmployeeSchedule(ScheduleInfo scheduleInfo) {
         ScheduleEntity schedule = scheduleRepo.findById(scheduleInfo.getId())
                 .orElseThrow(ScheduleNotFoundException::new);
+        restaurantAccess.check(schedule.getEmployee().getRestaurantId());
         Optional<ScheduleEntity> savedSchedule = scheduleRepo.getScheduleByDateAndEmployeeId(scheduleInfo.getStartShift(),
                 scheduleInfo.getEndShift(), schedule.getEmployee().getEmployeeId());
         if (savedSchedule.isPresent() && !Objects.equals(savedSchedule.get().getScheduleId(), scheduleInfo.getId())) {
@@ -149,13 +133,19 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     @Override
     @Transactional
-    public void updateEmployee(Employee employee, Long employeeId) {
+    public Credentials updateEmployee(Employee employee, Long employeeId) {
+        EmployeeEntity employeeEntity = employeeRepo.findById(employeeId)
+                .orElseThrow(EmployeeNotFoundException::new);
+        restaurantAccess.check(employeeEntity.getRestaurantId());
+        restaurantAccess.check(employee.getRestaurantId());
+        administratorAccess.checkEmployee(employeeId);
+        administratorAccess.checkWorkstation(employee.getWorkstationId());
         validateEmployee(employee);
         if (!restaurantServiceClient.isRestaurantExist(employee.getRestaurantId()))
             throw new RestaurantNotFoundException();
-        EmployeeEntity employeeEntity = employeeRepo.findById(employeeId)
-                .orElseThrow(EmployeeNotFoundException::new);
-        String oldName = employeeEntity.getName();
+        String oldUsername = CredentialsGenerator.generateUsername(employeeEntity.getName(), employeeId);
+        Optional<String> oldRole = accountRole(employeeEntity);
+        employeeEntity.setRestaurantId(employee.getRestaurantId());
         employeeEntity.setName(employee.getName());
         employeeEntity.setSurname(employee.getSurname());
         employeeEntity.setWorkstation(workstationRepo.findById(employee.getWorkstationId())
@@ -173,11 +163,7 @@ public class EmployeeServiceImpl implements EmployeeService {
         employeeEntity.getAddress().setFlatNr(employee.getAddress().getFlatNr());
         employeeEntity.getAddress().setPostcode(employee.getAddress().getPostcode());
         employeeRepo.save(employeeEntity);
-        if (isKeycloakUser(employeeEntity.getWorkstation())) {
-            keycloakAccountClient.updateAccount(CredentialsGenerator.generateUsername(oldName, employeeId),
-                    new AccountDetails(CredentialsGenerator.generateUsername(employee.getName(), employeeId),
-                            employee.getName(), employee.getSurname()));
-        }
+        return updateKeycloakUser(oldUsername, oldRole, employeeEntity);
     }
 
     @Override
@@ -185,10 +171,12 @@ public class EmployeeServiceImpl implements EmployeeService {
     public void dismissEmployee(Long employeeId) {
         EmployeeEntity employee = employeeRepo.findById(employeeId)
                 .orElseThrow(EmployeeNotFoundException::new);
+        restaurantAccess.check(employee.getRestaurantId());
+        administratorAccess.checkEmployee(employeeId);
         employee.setActive(false);
         employee.setDismissalDate(businessTime.today());
         employeeRepo.save(employee);
-        if (isKeycloakUser(employee.getWorkstation())) {
+        if (accountRole(employee.getWorkstation()).isPresent()) {
             keycloakAccountClient.deleteAccount(CredentialsGenerator
                     .generateUsername(employee.getName(), employee.getEmployeeId()));
         }
@@ -197,17 +185,29 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override
     @Transactional
     public void removeEmployeeSchedule(Long scheduleId) {
+        restaurantAccess.check(scheduleRepo.getRestaurantId(scheduleId).orElseThrow(ScheduleNotFoundException::new));
         scheduleRepo.deleteById(scheduleId);
     }
 
     @Override
     public boolean isAdminEmployeeExist(Long employeeId) {
-        return employeeRepo.existsByEmployeeIdAndWorkstationNameAndActive(employeeId, ADMIN, true);
+        return employeeRepo.existsByEmployeeIdAndWorkstationCodeAndActive(employeeId, ADMIN, true);
     }
 
     @Override
     public String getEmployeeFullName(Long employeeId) {
         return employeeRepo.getEmployeeFullNameById(employeeId).orElseThrow(EmployeeNotFoundException::new);
+    }
+
+    @Override
+    public Long getOwnRestaurantId(String username) {
+        return employeeRepo.getEmployeeRestaurantId(CredentialsGenerator.employeeId(username)).orElse(null);
+    }
+
+    @Override
+    public OwnProfile getOwnProfile(String username, Role role) {
+        Long employeeId = CredentialsGenerator.employeeId(username);
+        return new OwnProfile(employeeId, getEmployeeFullName(employeeId), role.toString(), getOwnRestaurantId(username));
     }
 
     private Pageable mapSortEventToPageable(EmployeeFilters filter) {
@@ -218,7 +218,7 @@ public class EmployeeServiceImpl implements EmployeeService {
                 String column = filter.getSortEvent().getColumn();
                 EmployeeEntity.class.getDeclaredField(column);
                 if (column.equals("workstation"))
-                    column = "workstation.name";
+                    column = WORKSTATION_TEXT;
                 if (filter.getSortEvent().getDirection().equals(SortDirection.ASC))
                     return PageRequest.of(filter.getPageNr(), pagingPolicy.pageSize(), Sort.by(Sort.Direction.ASC, column));
                 else if (filter.getSortEvent().getDirection().equals(SortDirection.DESC)) {
@@ -236,30 +236,47 @@ public class EmployeeServiceImpl implements EmployeeService {
         ValidationUtility.validateAccountNr(employee.getAccountNr());
     }
 
-    private boolean isKeycloakUser(WorkstationEntity workstation) {
-        return Objects.equals(workstation.getName(), ADMIN) || Objects.equals(workstation.getName(), MANAGER) ||
-                Objects.equals(workstation.getName(), WAITER);
+    private static Optional<String> accountRole(EmployeeEntity employee) {
+        return employee.isActive() ? accountRole(employee.getWorkstation()) : Optional.empty();
     }
 
-    private Credentials createKeycloakUser(EmployeeEntity employee, WorkstationEntity workstation) {
+    private static Optional<String> accountRole(WorkstationEntity workstation) {
+        return switch (workstation.getCode()) {
+            case ADMIN -> Optional.of("admin");
+            case MANAGER -> Optional.of("manager");
+            case WAITER -> Optional.of("waiter");
+            default -> Optional.empty();
+        };
+    }
+
+    private Credentials createKeycloakUser(EmployeeEntity employee, String role) {
         String password = CredentialsGenerator.generatePassword();
-        String username = CredentialsGenerator.generateUsername(employee.getName(), employee.getEmployeeId());
-        keycloakAccountClient.createAccount(employee.getEmployeeId().toString(),
-                new AccountDetails(username, employee.getName(), employee.getSurname()), password);
-
-        addRoles(username, workstation);
-        return new Credentials(username, password);
+        AccountDetails details = accountDetails(employee);
+        keycloakAccountClient.createAccount(employee.getEmployeeId().toString(), details, password);
+        keycloakAccountClient.grantRoleInEveryService(details.username(), role);
+        return new Credentials(details.username(), password);
     }
 
-    private void addRoles(String username, WorkstationEntity workstation) {
-        String role;
-        if (Objects.equals(workstation.getName(), ADMIN)) {
-            role = "admin";
-        } else if (Objects.equals(workstation.getName(), MANAGER)) {
-            role = "manager";
-        } else {
-            role = "waiter";
+    private Credentials updateKeycloakUser(String oldUsername, Optional<String> oldRole, EmployeeEntity employee) {
+        Optional<String> newRole = accountRole(employee);
+        if (oldRole.isEmpty()) {
+            return newRole.map(role -> createKeycloakUser(employee, role)).orElseGet(Credentials::new);
         }
-        keycloakAccountClient.grantRoleInEveryService(username, role);
+        if (newRole.isEmpty()) {
+            keycloakAccountClient.deleteAccount(oldUsername);
+            return new Credentials();
+        }
+        AccountDetails details = accountDetails(employee);
+        keycloakAccountClient.updateAccount(oldUsername, details);
+        if (!newRole.equals(oldRole)) {
+            keycloakAccountClient.revokeRoleInEveryService(details.username(), oldRole.get());
+            keycloakAccountClient.grantRoleInEveryService(details.username(), newRole.get());
+        }
+        return new Credentials();
+    }
+
+    private static AccountDetails accountDetails(EmployeeEntity employee) {
+        String username = CredentialsGenerator.generateUsername(employee.getName(), employee.getEmployeeId());
+        return new AccountDetails(username, employee.getName(), employee.getSurname());
     }
 }

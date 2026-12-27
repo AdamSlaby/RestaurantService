@@ -1,4 +1,5 @@
-import { AfterViewInit, Component, inject, signal } from '@angular/core';
+import { afterRenderEffect, Component, computed, ElementRef, inject, signal, viewChildren } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 
 import { TranslatePipe } from '@ngx-translate/core';
@@ -16,61 +17,33 @@ import { MenuPageStore } from './menu-page.store';
 	providers: [MenuPageStore],
 	imports: [TranslatePipe, HeaderComponent, TopicImageComponent, DishListComponent, FooterComponent],
 })
-export class MenuComponent implements AfterViewInit {
+export class MenuComponent {
 	protected readonly store = inject(MenuPageStore);
-	private route = inject(ActivatedRoute);
+	private readonly fragment = toSignal(inject(ActivatedRoute).fragment);
+	private readonly loaded = computed(() => this.store.sections().length > 0 && this.store.dishes().length > 0);
 
-	protected soupImg = 'assets/soup-image.jpg';
-	protected mainDishImg = 'assets/main_dish_image.jpg';
-	protected fishImg = 'assets/fish_image.jpg';
-	protected saladImg = 'assets/salad-image.jpg';
-	protected dessertImg = 'assets/dessert_image.jpg';
-	protected beverageImg = 'assets/beverage-picture.jpg';
+	private readonly sectionLinks = viewChildren<ElementRef<HTMLElement>>('sectionLink');
 	protected readonly activeFragment = signal<string | null>(null);
+	/** Whether the section links lie on a section's image, where they are light. */
+	protected readonly linksOnImage = signal(false);
 
-	public ngAfterViewInit(): void {
-		this.route.fragment.subscribe((fragment) => {
-			const element = document.querySelector('#' + fragment);
-
-			setTimeout(() => {
-				if (element && fragment) {
-					element.scrollIntoView();
-					this.activeFragment.set(fragment);
-				}
-			}, 100);
-		});
+	constructor() {
+		this.scrollToLinkedSection();
 	}
 
 	protected onScroll(): void {
-		const images: HTMLElement[] = [];
-		const links: HTMLElement[] = [];
-		const imagesDivIds = ['soup', 'main-dish', 'fish', 'salad', 'dessert', 'beverage'];
-		const linkIds = ['soupLink', 'mainDishLink', 'fishLink', 'saladLink', 'dessertLink', 'beverageLink'];
+		const links = this.sectionLinks().map((link) => link.nativeElement);
+		const anchors = this.store.sections().map(({ anchor }) => anchor);
 
-		for (let i = 0; i < imagesDivIds.length; i++) {
-			this.isSectionActive(imagesDivIds[i]);
-
-			const image = document.getElementById(imagesDivIds[i]);
-			const link = document.getElementById(linkIds[i]);
-
-			if (image) {
-				images.push(image);
-			}
-
-			if (link) {
-				links.push(link);
-			}
+		for (const anchor of anchors) {
+			this.isSectionActive(anchor);
 		}
 
-		for (const image of images) {
-			if (this.checkSideNavOverlapImage(image, links[0], links[links.length - 1])) {
-				MenuComponent.showLinksAs(links, 'btn-outline-light', 'btn-outline-grey');
-
-				break;
-			} else {
-				MenuComponent.showLinksAs(links, 'btn-outline-grey', 'btn-outline-light');
-			}
-		}
+		this.linksOnImage.set(
+			anchors
+				.map((anchor) => document.getElementById(anchor))
+				.some((image) => image && this.checkSideNavOverlapImage(image, links[0], links[links.length - 1])),
+		);
 	}
 
 	protected scrollToSection(section: string): void {
@@ -79,6 +52,21 @@ export class MenuComponent implements AfterViewInit {
 		if (element) {
 			element.scrollIntoView();
 		}
+	}
+
+	/** Once the sections and dishes are drawn, and again once the fonts are loaded: both move the sections. */
+	private scrollToLinkedSection(): void {
+		afterRenderEffect(() => {
+			const fragment = this.fragment();
+
+			if (!fragment || !this.loaded()) {
+				return;
+			}
+
+			this.scrollToSection(fragment);
+			this.activeFragment.set(fragment);
+			void document.fonts.ready.then(() => this.scrollToSection(fragment));
+		});
 	}
 
 	private isSectionActive(fragment: string): void {
@@ -102,13 +90,5 @@ export class MenuComponent implements AfterViewInit {
 		const bottomLinkBorder = linkBottom.getBoundingClientRect().bottom;
 
 		return topImageBorder < topLinkBorder && bottomImageBorder > bottomLinkBorder;
-	}
-
-	/** Gives the side menu's links one outline style instead of the other. */
-	private static showLinksAs(links: Element[], shown: string, hidden: string): void {
-		for (const link of links) {
-			link.classList.remove(hidden);
-			link.classList.add(shown);
-		}
 	}
 }

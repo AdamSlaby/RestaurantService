@@ -9,18 +9,28 @@ import java.math.RoundingMode;
 import java.util.Map;
 
 public abstract class UnitCalculator {
+    private static final int SCALE = 3;
+
     Map<String, BigDecimal> converter;
 
     public Result calculateUnits(SupplyEntity supply, BigDecimal quantity, UnitEntity unit, Operation operation) {
-        BigDecimal result = getResult(supply, quantity, unit, operation).setScale(3, RoundingMode.UNNECESSARY);
-        for (Map.Entry<String, BigDecimal> entry: converter.entrySet()) {
-            BigDecimal divide = result.divide(entry.getValue(), RoundingMode.UNNECESSARY);
-            if (divide.compareTo(BigDecimal.ONE) >= 0)
-                return new Result(divide, entry.getKey());
+        BigDecimal result = getResult(supply, quantity, unit, operation).setScale(SCALE, RoundingMode.UNNECESSARY);
+        String smallest = null;
+        for (Map.Entry<String, BigDecimal> entry : converter.entrySet()) {
+            smallest = entry.getKey();
+            if (result.compareTo(entry.getValue()) >= 0 && fits(result, entry.getValue())) {
+                return new Result(result.divide(entry.getValue(), RoundingMode.UNNECESSARY), smallest);
+            }
         }
-        if (result.compareTo(BigDecimal.ZERO) == 0)
-            return new Result(result, "g");
-        return new Result(result, null);
+        return new Result(result, smallest);
+    }
+
+    private static boolean fits(BigDecimal result, BigDecimal unit) {
+        return result.remainder(unit.movePointLeft(SCALE)).signum() == 0;
+    }
+
+    public boolean covers(SupplyEntity supply, BigDecimal quantity, UnitEntity unit) {
+        return subtractUnits(supply, quantity, unit).signum() >= 0;
     }
 
     BigDecimal getResult(SupplyEntity supply, BigDecimal quantity, UnitEntity unit, Operation operation) {
@@ -32,16 +42,16 @@ public abstract class UnitCalculator {
     }
 
     BigDecimal addUnits(SupplyEntity supply, BigDecimal quantity, UnitEntity unit) {
-        return supply.getQuantity().multiply(converter.get(supply.getUnit().getName()))
-                .add(quantity.multiply(converter.get(unit.getName())));
+        return supply.getQuantity().multiply(converter.get(supply.getUnit().getCode()))
+                .add(quantity.multiply(converter.get(unit.getCode())));
     }
 
     BigDecimal subtractUnits(SupplyEntity supply, BigDecimal quantity, UnitEntity unit) {
-        return supply.getQuantity().multiply(converter.get(supply.getUnit().getName()))
-                .subtract(quantity.multiply(converter.get(unit.getName())));
+        return supply.getQuantity().multiply(converter.get(supply.getUnit().getCode()))
+                .subtract(quantity.multiply(converter.get(unit.getCode())));
     }
 
     public boolean isUnit(UnitEntity unit) {
-        return converter.containsKey(unit.getName());
+        return converter.containsKey(unit.getCode());
     }
 }

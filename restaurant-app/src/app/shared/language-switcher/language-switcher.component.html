@@ -5,7 +5,7 @@
 >
 	@for (language of languages; track language) {
 		<option [value]="language" [selected]="language === current()" [attr.lang]="language">
-			{{ names[language] }}
+			{{ settings[language].name }}
 		</option>
 	}
 </select>

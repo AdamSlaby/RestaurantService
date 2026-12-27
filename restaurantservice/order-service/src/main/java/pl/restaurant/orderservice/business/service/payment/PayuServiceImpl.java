@@ -37,8 +37,8 @@ public class PayuServiceImpl implements PayuService {
     }
 
     @Override
-    public String createPayment(Long orderId, String customerIp) {
-        OnlineOrderEntity order = orderService.getOrder(orderId);
+    public String createPayment(Long orderId, String secret, String customerIp) {
+        OnlineOrderEntity order = orderService.getOrderToPay(orderId, secret);
         return payuClient.createOrder(PayuMapper.mapOrderToPayload(order,
                 callbackPolicy.payuNotifyUrl(sitePolicy.orderServiceUrl(), orderId),
                 sitePolicy.frontendUrl(),
@@ -50,7 +50,7 @@ public class PayuServiceImpl implements PayuService {
         signatureVerifier.verify(body, signatureHeader);
         Notification notification = readNotification(body);
         if (!orderId.toString().equals(notifiedOrderId(notification))) {
-            throw new InvalidPayuNotificationException("Powiadomienie dotyczy innego zamówienia");
+            throw new InvalidPayuNotificationException("The notification is about another order");
         }
         String status = notification.getOrder().getStatus();
         if (status.equals("COMPLETED")) {
@@ -71,11 +71,11 @@ public class PayuServiceImpl implements PayuService {
         try {
             Notification notification = objectMapper.readValue(body, Notification.class);
             if (notification.getOrder() == null || notification.getOrder().getStatus() == null) {
-                throw new InvalidPayuNotificationException("Powiadomienie nie zawiera statusu zamówienia");
+                throw new InvalidPayuNotificationException("The notification has no order status");
             }
             return notification;
         } catch (JacksonException ex) {
-            throw new InvalidPayuNotificationException("Powiadomienie ma nieprawidłowy format");
+            throw new InvalidPayuNotificationException("The notification cannot be read");
         }
     }
 

@@ -6,9 +6,11 @@ import { catchError, EMPTY, filter, firstValueFrom, pipe, switchMap, tap } from 
 
 import { Address } from '../../model/address';
 import { DishListView } from '../../model/dish/dish-list-view';
+import { OrderType } from '../../model/order-type';
 import { DishCheck } from '../../model/order/dish-check';
 import { OnlineOrder } from '../../model/order/online-order';
 import { OnlineOrderInfo } from '../../model/order/online-order-info';
+import { Order } from '../../model/order/order';
 import { OrderInfo } from '../../model/order/order-info';
 import { OrderShortInfo } from '../../model/order/order-short-info';
 import { RestaurantOrder } from '../../model/order/restaurant-order';
@@ -20,9 +22,10 @@ import { RestaurantService } from '../../service/restaurant.service';
 import { SessionStore, WorkerRestaurant } from '../../store/session.store';
 import { ErrorUtility } from '../../utility/error-utility';
 import { MapperUtility } from '../../utility/mapper-utility';
+import { dishRefusals, RefusedDish } from '../../utility/refused-dishes';
 
 /** The order the details show: one from the list, or a new order of that type. */
-export type ShownOrder = OrderShortInfo | 'Online' | 'Restaurant';
+export type ShownOrder = OrderShortInfo | OrderType.ONLINE | OrderType.RESTAURANT;
 
 /** What the worker filled in on a new online order, in the shape of the order the backend reserves. */
 export interface OnlineOrderDraft {
@@ -55,8 +58,18 @@ interface OrderInfoState {
 	saved: boolean;
 	/** The backend's messages by field, from the last save it refused. */
 	errors: Map<string, string>;
+	/** The dishes the backend refused in the last save, with the reasons. */
+	refusedDishes: RefusedDish[];
 	/** Why the dish typed in could not be added. */
 	dishError: string | null;
+}
+
+function withMoments<T extends Pick<OnlineOrderInfo, 'orderDate' | 'deliveryDate'>>(order: T): T {
+	return {
+		...order,
+		orderDate: Temporal.Instant.from(order.orderDate),
+		deliveryDate: order.deliveryDate && Temporal.Instant.from(order.deliveryDate),
+	};
 }
 
 /** The stock check's body for a dish and the amount typed. */
@@ -85,7 +98,7 @@ function restaurantOrderOf(draft: RestaurantOrderDraft, restaurantId: string | n
 /** The order details beside the orders list: the order shown, what its form offers, saving it. */
 export const OrderInfoStore = signalStore(
 	withState<OrderInfoState>(() => ({
-		shown: 'Online',
+		shown: OrderType.ONLINE,
 		onlineOrder: null,
 		restaurantOrder: null,
 		dishes: [],
@@ -95,6 +108,7 @@ export const OrderInfoStore = signalStore(
 		checking: false,
 		saved: false,
 		errors: new Map(),
+		refusedDishes: [],
 		dishError: null,
 	})),
 	withComputed(({ shown, onlineOrder, restaurantOrder, saving, checking }) => ({
@@ -102,7 +116,7 @@ export const OrderInfoStore = signalStore(
 		isOnline: computed(() => {
 			const order = shown();
 
-			return typeof order === 'string' ? order === 'Online' : order.type === 'Online';
+			return typeof order === 'string' ? order === OrderType.ONLINE : order.type === OrderType.ONLINE;
 		}),
 		completed: computed(() => {
 			const order = shown();
@@ -113,7 +127,7 @@ export const OrderInfoStore = signalStore(
 		readOnly: computed(() => {
 			const order = shown();
 
-			return typeof order !== 'string' && (order.type === 'Online' || order.completed);
+			return typeof order !== 'string' && (order.type === OrderType.ONLINE || order.completed);
 		}),
 		order: computed(() => onlineOrder() ?? restaurantOrder()),
 		/** Whether the order shown has been paid; only online orders record it. */
@@ -133,9 +147,9 @@ export const OrderInfoStore = signalStore(
 								tap((info) =>
 									patchState(
 										store,
-										shown.type === 'Online'
-											? { onlineOrder: info.onlineOrder }
-											: { restaurantOrder: info.restaurantOrder },
+										shown.type === OrderType.ONLINE
+											? { onlineOrder: withMoments(info.onlineOrder) }
+											: { restaurantOrder: withMoments(info.restaurantOrder) },
 									),
 								),
 								catchError(() => EMPTY),
@@ -192,13 +206,19 @@ export const OrderInfoStore = signalStore(
 
 			return true;
 		};
-		const failed = (error: unknown): boolean => {
-			patchState(store, { saving: false, saved: false, errors: ErrorUtility.fieldErrors(error) });
+		const failed =
+			(sent: Order[]) =>
+			(error: unknown): boolean => {
+				patchState(store, {
+					saving: false,
+					saved: false,
+					...dishRefusals(ErrorUtility.fieldErrors(error), sent),
+				});
 
-			return false;
-		};
+				return false;
+			};
 		const startSaving = (): void =>
-			patchState(store, { saving: true, errors: new Map<string, string>(), dishError: null });
+			patchState(store, { saving: true, errors: new Map<string, string>(), refusedDishes: [], dishError: null });
 
 		return {
 			/** Places a new online order; false, with the reasons in `errors`, when it fails. */
@@ -207,12 +227,11 @@ export const OrderInfoStore = signalStore(
 					return Promise.resolve(false);
 				}
 
+				const order = onlineOrderOf(draft, session.chosenRestaurant());
+
 				startSaving();
 
-				return firstValueFrom(orderService.reserveOrder(onlineOrderOf(draft, session.chosenRestaurant()))).then(
-					saved,
-					failed,
-				);
+				return firstValueFrom(orderService.reserveOrder(order)).then(saved, failed(order.orders));
 			},
 			/** Adds a new restaurant order, or the dishes added to the shown one; false, with the reasons in `errors`, when it fails. */
 			saveRestaurant(draft: RestaurantOrderDraft): Promise<boolean> {
@@ -222,7 +241,7 @@ export const OrderInfoStore = signalStore(
 				if (store.isNew()) {
 					startSaving();
 
-					return firstValueFrom(orderService.addRestaurantOrder(order)).then(saved, failed);
+					return firstValueFrom(orderService.addRestaurantOrder(order)).then(saved, failed(order.orders));
 				}
 
 				if (existing === null) {
@@ -231,11 +250,18 @@ export const OrderInfoStore = signalStore(
 
 				startSaving();
 
-				return firstValueFrom(orderService.updateRestaurantOrder(existing.id, order)).then(saved, failed);
+				return firstValueFrom(orderService.updateRestaurantOrder(existing.id, order)).then(
+					saved,
+					failed(order.orders),
+				);
 			},
 		};
 	}),
 	withMethods((store, session = inject(SessionStore), mealService = inject(MealService)) => ({
+		/** Forgets the refused dishes once the order's dishes change. */
+		dishesChanged(): void {
+			patchState(store, { refusedDishes: [] });
+		},
 		dishNotFound(): void {
 			patchState(store, { dishError: 'orders.dishes.notFound' });
 		},

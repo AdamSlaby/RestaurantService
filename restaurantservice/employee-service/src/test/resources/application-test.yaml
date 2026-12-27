@@ -24,11 +24,6 @@ app:
   keycloak:
     server-url: http://localhost:8080/
     realm: restaurant
-    login:
-      url: http://localhost:8080/realms/restaurant/protocol/openid-connect/token
-    logout:
-      url: http://localhost:8080/realms/restaurant/protocol/openid-connect/logout
-    grant-type: password
     client-id: employee-service
     client-secret: test
     clients: employee-service,restaurant-service,news-service,menu-service,supply-service,order-service

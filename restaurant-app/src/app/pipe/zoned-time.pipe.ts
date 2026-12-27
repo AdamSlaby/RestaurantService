@@ -2,6 +2,7 @@ import { inject, Pipe, PipeTransform } from '@angular/core';
 
 import { dateFormat } from '../i18n/formats';
 import { LanguageService } from '../i18n/language.service';
+import { RESTAURANT_ZONE } from '../utility/restaurant-zone';
 
 export type ZonedTimeFormat = 'dateTime' | 'time';
 
@@ -11,8 +12,8 @@ const OPTIONS: Record<ZonedTimeFormat, Intl.DateTimeFormatOptions> = {
 };
 
 /**
- * A server-stamped moment (a string without a zone is UTC) as the restaurant's wall-clock time, in the current
- * language. Impure, so a language change shows; the last text is kept while value, format, zone and language stay.
+ * A moment as the restaurant's wall-clock time, in the current language. Impure, so a language change shows; the
+ * last text is kept while value, format, zone and language stay.
  */
 @Pipe({ name: 'zonedTime', pure: false })
 export class ZonedTimePipe implements PipeTransform {
@@ -20,9 +21,9 @@ export class ZonedTimePipe implements PipeTransform {
 	private last: { key: string; value: unknown; text: string } | null = null;
 
 	public transform(
-		value: Date | string | null | undefined,
+		value: Temporal.Instant | null | undefined,
 		format: ZonedTimeFormat = 'dateTime',
-		timeZone = 'Europe/Warsaw',
+		timeZone = RESTAURANT_ZONE,
 	): string {
 		const key = `${this.locale()}|${format}|${timeZone}`;
 		let last = this.last;
@@ -35,21 +36,7 @@ export class ZonedTimePipe implements PipeTransform {
 		return last.text;
 	}
 
-	private text(value: Date | string | null | undefined, format: ZonedTimeFormat, timeZone: string): string {
-		if (value == null || value === '') {
-			return '';
-		}
-
-		const moment = value instanceof Date ? value : new Date(ZonedTimePipe.asUtc(value));
-
-		if (Number.isNaN(moment.getTime())) {
-			return '';
-		}
-
-		return dateFormat(this.locale(), { ...OPTIONS[format], timeZone }).format(moment);
-	}
-
-	private static asUtc(value: string): string {
-		return /(Z|[+-]\d\d:?\d\d)$/.test(value) ? value : `${value}Z`;
+	private text(value: Temporal.Instant | null | undefined, format: ZonedTimeFormat, timeZone: string): string {
+		return value ? dateFormat(this.locale(), { ...OPTIONS[format], timeZone }).format(value.epochMilliseconds) : '';
 	}
 }

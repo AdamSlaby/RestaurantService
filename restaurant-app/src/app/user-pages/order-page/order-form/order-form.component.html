@@ -209,11 +209,16 @@
 		</div>
 	</div>
 	@for (error of orderForm().errors(); track error.message) {
-		<div class="invalid-feedback d-block">{{ error | messageText }}</div>
+		<div class="invalid-feedback d-block">{{ error.message | translate }}</div>
+	}
+	@for (refused of store.refusedDishes(); track $index) {
+		<div class="invalid-feedback d-block">
+			{{ 'shared.refusedDish' | translate: { dish: refused.name, reason: (refused.message | translate) } }}
+		</div>
 	}
 	@if (paymentError) {
 		<div class="invalid-feedback d-block">
-			{{ paymentError | messageText }}
+			{{ paymentError | translate }}
 		</div>
 	}
 	@if (acceptedOrderId !== null) {

@@ -15,18 +15,18 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class RestaurantOrder {
-    @NotNull(message = "Identyfikator restauracji nie może być pusty")
-    @Min(value = 0, message = "Identyfikator restaracji nie może być liczbą ujemną")
+    @NotNull(message = "errors.restaurant.required")
+    @Min(value = 0, message = "errors.restaurant.invalid")
     private Long restaurantId;
 
-    @NotNull(message = "Numer stolika nie może być pusty")
-    @Min(value = 1, message = "Numer stolika musi być liczbą dodatnią")
+    @NotNull(message = "errors.table.required")
+    @Min(value = 1, message = "errors.table.notPositive")
     private Long tableId;
 
     private List<@Valid Order> orders;
 
-    @NotNull(message = "Cena zamówienia nie może być pusta")
-    @Digits(integer = 5, fraction = 2, message = "Cena zamówienia jest nieprawidłowa")
-    @Min(value = 0, message = "Cena zamówienia nie może być liczbą ujemną")
+    @NotNull(message = "errors.order.priceRequired")
+    @Digits(integer = 5, fraction = 2, message = "errors.order.priceInvalid")
+    @Min(value = 0, message = "errors.order.priceNegative")
     private BigDecimal price;
 }

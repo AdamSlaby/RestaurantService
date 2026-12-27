@@ -17,6 +17,7 @@ public class SecurityConfiguration {
     public AuthorizationRules authorizationRules() {
         return requests -> requests
                 .requestMatchers(paths.matcher("/invoice/list")).hasAnyRole(Role.ADMIN.toString(), Role.MANAGER.toString())
+                .requestMatchers(paths.matcher("/invoice/tax-types")).hasAnyRole(Role.ADMIN.toString(), Role.MANAGER.toString())
                 .requestMatchers(paths.matcher("/invoice/")).hasAnyRole(Role.ADMIN.toString(), Role.MANAGER.toString())
                 .requestMatchers(paths.matcher("/list/{id}")).hasAnyRole(Role.ADMIN.toString(), Role.MANAGER.toString())
                 .requestMatchers(paths.matcher("/")).hasAnyRole(Role.ADMIN.toString(), Role.MANAGER.toString())

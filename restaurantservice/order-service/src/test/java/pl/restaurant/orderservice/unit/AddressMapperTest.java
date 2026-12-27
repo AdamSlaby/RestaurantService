@@ -1,7 +1,7 @@
 package pl.restaurant.orderservice.unit;
 
-import org.jeasy.random.EasyRandom;
-import org.jeasy.random.EasyRandomParameters;
+import org.instancio.Instancio;
+import org.instancio.settings.Keys;
 import org.junit.jupiter.api.Test;
 import pl.restaurant.orderservice.api.mapper.AddressMapper;
 import pl.restaurant.orderservice.api.request.Address;
@@ -12,11 +12,12 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 public class AddressMapperTest {
+    private long seed;
 
     @Test
     public void mapDataToObjectSuccess() {
         //given
-        AddressEntity addressEntity = new EasyRandom(getParameters()).nextObject(AddressEntity.class);
+        AddressEntity addressEntity = random(AddressEntity.class);
         //when
         Address address = AddressMapper.mapDataToObject(addressEntity);
         //then
@@ -31,7 +32,7 @@ public class AddressMapperTest {
     @Test
     public void mapObjectToDataSuccess() {
         //given
-        Address address = new EasyRandom(getParameters()).nextObject(Address.class);
+        Address address = random(Address.class);
         //when
         AddressEntity addressEntity = AddressMapper.mapObjectToData(address);
         //then
@@ -45,10 +46,11 @@ public class AddressMapperTest {
         assertNull(addressEntity.getOrder());
     }
 
-    private EasyRandomParameters getParameters() {
-        EasyRandomParameters parameters = new EasyRandomParameters();
-        parameters.stringLengthRange(3, 3);
-        parameters.collectionSizeRange(1, 1);
-        return parameters;
+    private <T> T random(Class<T> type) {
+        return Instancio.of(type)
+                .withSetting(Keys.STRING_MIN_LENGTH, 3).withSetting(Keys.STRING_MAX_LENGTH, 3)
+                .withSetting(Keys.COLLECTION_MIN_SIZE, 1).withSetting(Keys.COLLECTION_MAX_SIZE, 1)
+                .withSeed(seed++)
+                .create();
     }
 }

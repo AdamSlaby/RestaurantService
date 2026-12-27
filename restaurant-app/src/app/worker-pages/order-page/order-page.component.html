@@ -19,8 +19,8 @@
 					[formField]="filters.type"
 					[attr.aria-label]="'orders.page.filters.type' | translate"
 				>
-					<option [ngValue]="'Online'">{{ 'orders.page.filters.online' | translate }}</option>
-					<option [ngValue]="'Restaurant'">{{ 'orders.page.filters.restaurant' | translate }}</option>
+					<option [ngValue]="orderType.ONLINE">{{ 'orders.page.filters.online' | translate }}</option>
+					<option [ngValue]="orderType.RESTAURANT">{{ 'orders.page.filters.restaurant' | translate }}</option>
 				</select>
 			</div>
 			<div class="mb-3">
@@ -103,7 +103,7 @@
 							@for (order of list.orders; track order.id) {
 								<tr>
 									<th scope="row">{{ order.id }}</th>
-									<td>{{ order.type }}</td>
+									<td>{{ orderTypeLabels[order.type] | translate }}</td>
 									<td>{{ order.price | money }}</td>
 									<td>
 										{{ order.orderDate | zonedTime }}

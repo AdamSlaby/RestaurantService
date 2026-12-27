@@ -1,5 +1,5 @@
 export interface Schedule {
 	employeeId: number;
-	endShift: Date;
-	startShift: Date;
+	endShift: Temporal.PlainDateTime;
+	startShift: Temporal.PlainDateTime;
 }

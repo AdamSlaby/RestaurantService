@@ -1,6 +1,7 @@
 package pl.restaurant.orderservice.api.response;
 
 import lombok.*;
+import pl.restaurant.language.Language;
 import pl.restaurant.orderservice.api.request.Address;
 
 import java.math.BigDecimal;
@@ -13,6 +14,7 @@ import java.util.List;
 @NoArgsConstructor
 public class OrderEmailInfo {
     private Long id;
+    private Language language;
     private RestaurantShortInfo restaurantInfo;
     private String name;
     private String surname;

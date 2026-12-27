@@ -15,6 +15,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import pl.restaurant.language.Language;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -68,6 +69,9 @@ public class OnlineOrderEntity implements Serializable {
     @Column(length = 36)
     private String paymentKey;
 
+    @Column(length = 36)
+    private String paymentSecret;
+
     private Instant deliveryDate;
 
     @Enumerated(EnumType.STRING)
@@ -76,6 +80,11 @@ public class OnlineOrderEntity implements Serializable {
 
     @Column(precision = 7, scale = 2, nullable = false)
     private BigDecimal price;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 2, nullable = false)
+    @Builder.Default
+    private Language language = Language.DEFAULT;
 
     @OneToMany(mappedBy = "order", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private Set<OnlineOrderMealEntity> meals;

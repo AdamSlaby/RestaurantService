@@ -16,9 +16,9 @@ import pl.restaurant.employeeservice.api.request.Address;
 import pl.restaurant.employeeservice.api.request.Employee;
 import pl.restaurant.employeeservice.api.response.RestaurantShortInfo;
 import pl.restaurant.employeeservice.api.response.ScheduleInfo;
+import pl.restaurant.employeeservice.business.service.AdministratorAccess;
 import pl.restaurant.employeeservice.business.service.EmployeeService;
 import pl.restaurant.employeeservice.business.service.client.keycloak.KeycloakAccountClient;
-import pl.restaurant.employeeservice.business.service.LoginService;
 import pl.restaurant.employeeservice.business.service.RestaurantServiceClient;
 import pl.restaurant.employeeservice.config.MutableClock;
 import pl.restaurant.employeeservice.data.entity.EmployeeEntity;
@@ -27,6 +27,7 @@ import pl.restaurant.employeeservice.data.entity.WorkstationEntity;
 import pl.restaurant.employeeservice.data.repository.EmployeeRepo;
 import pl.restaurant.employeeservice.data.repository.ScheduleRepo;
 import pl.restaurant.employeeservice.data.repository.WorkstationRepo;
+import pl.restaurant.security.RestaurantAccess;
 import pl.restaurant.testdatabase.PostgresTest;
 
 import java.math.BigDecimal;
@@ -71,10 +72,13 @@ public class EmployeeTimesTest extends PostgresTest {
     private KeycloakAccountClient keycloakAccountClient;
 
     @MockitoBean
-    private LoginService loginService;
+    private RestaurantServiceClient restaurantClient;
 
     @MockitoBean
-    private RestaurantServiceClient restaurantClient;
+    private RestaurantAccess restaurantAccess;
+
+    @MockitoBean
+    private AdministratorAccess administratorAccess;
 
     @AfterEach
     void clear() {
@@ -119,7 +123,7 @@ public class EmployeeTimesTest extends PostgresTest {
     }
 
     private EmployeeEntity cook() {
-        WorkstationEntity workstation = seededWorkstation("Kucharz");
+        WorkstationEntity workstation = seededWorkstation("COOK");
         Employee employee = Employee.builder()
                 .restaurantId(1L).name("Marek").surname("Kowalski").phoneNr("300 300 300")
                 .pesel("06222157267").accountNr("72109024025463152737292491").salary(BigDecimal.valueOf(3000))
@@ -136,9 +140,9 @@ public class EmployeeTimesTest extends PostgresTest {
                 .build());
     }
 
-    private WorkstationEntity seededWorkstation(String name) {
+    private WorkstationEntity seededWorkstation(String code) {
         return workstationRepo.findAll().stream()
-                .filter(workstation -> workstation.getName().equals(name))
+                .filter(workstation -> workstation.getCode().equals(code))
                 .findFirst().orElseThrow();
     }
 }

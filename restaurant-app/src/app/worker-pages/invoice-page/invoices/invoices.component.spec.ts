@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
-import { anInvoice, anInvoiceShortInfo } from '../../../../testing/builders/invoice';
+import { anInvoice, anInvoiceShortInfo, theTaxRates } from '../../../../testing/builders/invoice';
 import { aRestaurantShortInfo } from '../../../../testing/builders/restaurant-short-info';
 import { aSession } from '../../../../testing/builders/session';
 import { FakeBackend } from '../../../../testing/fake-backend';
@@ -36,6 +36,7 @@ async function openInvoicesPage(totalElements = 2): Promise<FakeBackend> {
 		},
 	});
 
+	backend.on('GET', '/supply/invoice/tax-types').reply(200, theTaxRates());
 	backend.on('GET', '/supply/unit/').reply(200, [{ id: 1, name: 'kg' }]);
 	backend.on('GET', '/menu/ingredient/map').reply(200, { 1: 'Mąka' });
 	backend.on('GET', '/supply/invoice/?nr=FV/11/2026').reply(200, anInvoice({ nr: 'FV/11/2026' }));
@@ -152,7 +153,7 @@ describe('Invoices page', () => {
 		expect(lastBody(backend)).toEqual({
 			restaurantId: '1',
 			nr: 'FV/12',
-			date: '2026-12-14T00:00:00.000Z',
+			date: '2026-12-14',
 			sellerName: 'Smak',
 			sortEvent: null,
 			pageNr: 0,
@@ -358,6 +359,7 @@ describe('Invoices page', () => {
 				replies.on('GET', '/restaurant/').reply(200, TWO_RESTAURANTS);
 				replies.on('POST', INVOICE_LIST).reply(200, { totalElements: 0, invoices: [] });
 				replies.on('GET', '/menu/ingredient/map').reply(200, {});
+				replies.on('GET', '/supply/invoice/tax-types').reply(200, theTaxRates());
 				replies.on('GET', '/supply/unit/').reply(200, []);
 			},
 		});

@@ -10,7 +10,7 @@ import { FormFieldSelectDirective } from '../../directive/form-field-select.dire
 import { addressSchema } from '../../forms/address-schema';
 import { requiredMatching } from '../../forms/rules';
 import { serverErrors } from '../../forms/server-errors';
-import { MessageTextPipe } from '../../i18n/message-text.pipe';
+import { OrderType } from '../../model/order-type';
 import { OnlineOrderInfo } from '../../model/order/online-order-info';
 import { OrderInfo } from '../../model/order/order-info';
 import { PAYMENT_METHOD_LABELS, PaymentMethod } from '../../model/payment-method';
@@ -65,7 +65,6 @@ function notEmpty(rows: OrderInfo[]): { kind: string; message: string } | undefi
 	providers: [OrderInfoStore],
 	imports: [
 		MoneyPipe,
-		MessageTextPipe,
 		TranslatePipe,
 		FieldErrorsComponent,
 		FaIconComponent,
@@ -98,7 +97,7 @@ export class OrderInfoComponent {
 				invalid: 'orders.customer.name.invalid',
 				tooLong: { max: 32, message: 'orders.customer.name.tooLong' },
 			});
-			requiredMatching(path.surname, RegexPattern.SURNAME, {
+			requiredMatching(path.surname, RegexPattern.NAME, {
 				required: 'orders.customer.surname.required',
 				invalid: 'orders.customer.surname.invalid',
 				tooLong: { max: 32, message: 'orders.customer.surname.tooLong' },
@@ -130,7 +129,6 @@ export class OrderInfoComponent {
 							email: field.email,
 							phoneNr: field.phoneNr,
 							floor: field.floor,
-							'address.floor': field.floor,
 							'address.city': field.address.city,
 							'address.street': field.address.street,
 							'address.houseNr': field.address.houseNr,
@@ -196,9 +194,9 @@ export class OrderInfoComponent {
 			const shown = this.store.shown();
 
 			untracked(() => {
-				if (shown === 'Online') {
+				if (shown === OrderType.ONLINE) {
 					this.onlineOrderForm().reset(EMPTY_ONLINE_ORDER);
-				} else if (shown === 'Restaurant') {
+				} else if (shown === OrderType.RESTAURANT) {
 					this.restaurantOrderForm().reset(EMPTY_RESTAURANT_ORDER);
 				}
 			});

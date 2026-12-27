@@ -8,11 +8,11 @@ import { FakeBackend } from '../../../testing/fake-backend';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
 
 const ACTIVE_ORDERS = [
-	{ id: 12, orderType: 'Online', orderDate: '2026-07-14T17:30:00', dishesInfo: [{ name: 'Żurek', amount: 2 }] },
+	{ id: 12, orderType: 'ONLINE', orderDate: '2026-07-14T17:30:00Z', dishesInfo: [{ name: 'Żurek', amount: 2 }] },
 	{
 		id: 13,
-		orderType: 'W restauracji',
-		orderDate: '2026-07-14T17:45:00',
+		orderType: 'RESTAURANT',
+		orderDate: '2026-07-14T17:45:00Z',
 		dishesInfo: [{ name: 'Rosół', amount: 1 }],
 	},
 ];
@@ -53,8 +53,8 @@ describe('Dashboard', () => {
 				replies.on('GET', '/order/active?rId=1').reply(200, [
 					{
 						id: 12,
-						orderType: 'Online',
-						orderDate: '2026-07-14T17:30:00',
+						orderType: 'ONLINE',
+						orderDate: '2026-07-14T17:30:00Z',
 						dishesInfo: [{ name: 'Żurek', amount: 2 }],
 					},
 				]);
@@ -140,7 +140,7 @@ describe('Dashboard', () => {
 		const user = userEvent.setup();
 		const backend = await openManagerDashboard();
 
-		backend.on('PATCH', '/order/restaurant/13').reply(400, { orderId: 'Zamówienie zostało już zrealizowane' });
+		backend.on('PATCH', '/order/restaurant/13').reply(400, { orderId: 'test.orderCompleted' });
 
 		await user.click(screen.getByRole('button', { name: 'Zrealizuj zamówienie 13' }));
 		await user.click(screen.getByRole('button', { name: 'Tak' }));

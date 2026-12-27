@@ -4,11 +4,12 @@ import { patchState, signalStore, withComputed, withHooks, withMethods, withStat
 import { RxMethod, rxMethod } from '@ngrx/signals/rxjs-interop';
 import { catchError, EMPTY, firstValueFrom, Observable, pipe, switchMap, tap } from 'rxjs';
 
+import { inEachLanguage } from '../../i18n/in-each-language';
 import { IngredientInfo } from '../../model/meal/ingredient-info';
 import { MealFilters } from '../../model/meal/meal-filters';
 import { MealInfo } from '../../model/meal/meal-info';
 import { MealListView } from '../../model/meal/meal-list-view';
-import { Type } from '../../model/meal/type';
+import { Type, TypeNames } from '../../model/meal/type';
 import { Unit } from '../../model/meal/unit';
 import { MenuView, MenuViewReply } from '../../model/menu-view';
 import { SortEvent } from '../../model/sort-event';
@@ -35,17 +36,22 @@ interface MenuPageState {
 	/** The meal the dialog edits, loaded before it opens. */
 	meal: MealInfo | null;
 	removeError: string | null;
-	/** The backend's messages about meal types: `type` for a new one, `type<row>` for a renamed one. */
+	/** The backend's messages about meal types: by field for a new one, by field and row for a renamed one. */
 	typeErrors: Map<string, string>;
 	/** The row of the type renamed last. */
 	renamedType: number | null;
+	/** Whether a new order of the types is being saved; another move waits for it. */
+	_orderingTypes: boolean;
 }
 
 const CLEARED_FILTERS: MealSearch = { mealName: null, typeId: null };
 
 /** The backend sends each menu's meals by type as an object; the page reads them as a `Map`. */
 function withMealMap(menu: MenuViewReply): MenuView {
-	return { ...menu, mealMap: new Map(Object.entries(menu.mealMap)) };
+	return {
+		...menu,
+		mealMap: new Map(Object.entries(menu.mealMap).map(([typeId, meals]) => [Number(typeId), meals])),
+	};
 }
 
 function typeErrors(error: unknown, suffix: string): Map<string, string> {
@@ -83,6 +89,7 @@ export const MenuPageStore = signalStore(
 		removeError: null,
 		typeErrors: new Map(),
 		renamedType: null,
+		_orderingTypes: false,
 	})),
 	withComputed(({ filters, sort, page, menus }) => ({
 		/** What the list request sends; any change loads the list again. */
@@ -148,7 +155,7 @@ export const MenuPageStore = signalStore(
 			patchState(store, { meal: null });
 		},
 		/** Drops the meal from the type in the menu shown, once the backend has taken it off. */
-		takeOffMenu(menuId: number, type: string, mealId: number): void {
+		takeOffMenu(menuId: number, typeId: number, mealId: number): void {
 			patchState(store, {
 				menus: store.menus().map((menu) => {
 					if (menu.id !== menuId) {
@@ -158,8 +165,8 @@ export const MenuPageStore = signalStore(
 					const mealMap = new Map(menu.mealMap);
 
 					mealMap.set(
-						type,
-						(mealMap.get(type) ?? []).filter((meal) => meal.id !== mealId),
+						typeId,
+						(mealMap.get(typeId) ?? []).filter((meal) => meal.id !== mealId),
 					);
 
 					return { ...menu, mealMap };
@@ -203,10 +210,10 @@ export const MenuPageStore = signalStore(
 		},
 	})),
 	withMethods((store, typeService = inject(TypeService)) => ({
-		addType(name: string): Promise<boolean> {
+		addType(names: TypeNames): Promise<boolean> {
 			patchState(store, { typeErrors: new Map<string, string>() });
 
-			return firstValueFrom(typeService.addType(name)).then(
+			return firstValueFrom(typeService.addType(names)).then(
 				(type) => {
 					patchState(store, { types: [...store.types(), type] });
 
@@ -220,15 +227,13 @@ export const MenuPageStore = signalStore(
 			);
 		},
 		/** Renames the type in row `row`; false, with the reason under that row, when it fails. */
-		renameType(type: Type, row: number): Promise<boolean> {
+		renameType(typeId: number, names: TypeNames, row: number): Promise<boolean> {
 			patchState(store, { typeErrors: new Map<string, string>(), renamedType: null });
 
-			return firstValueFrom(typeService.updateType(type.name, type.id)).then(
-				() => {
+			return firstValueFrom(typeService.updateType(names, typeId)).then(
+				(renamed) => {
 					patchState(store, {
-						types: store
-							.types()
-							.map((stored) => (stored.id === type.id ? { ...stored, name: type.name } : stored)),
+						types: store.types().map((stored) => (stored.id === typeId ? renamed : stored)),
 						renamedType: row,
 					});
 
@@ -242,13 +247,58 @@ export const MenuPageStore = signalStore(
 			);
 		},
 	})),
+	withMethods((store, typeService = inject(TypeService)) => ({
+		/** Gives the type in row `row` a new picture; false, with the reason under that row, when it fails. */
+		changeTypeImage(typeId: number, image: File, row: number): Promise<boolean> {
+			patchState(store, { typeErrors: new Map<string, string>() });
+
+			return firstValueFrom(typeService.updateImage(image, typeId)).then(
+				(changed) => {
+					patchState(store, {
+						types: store.types().map((stored) => (stored.id === typeId ? changed : stored)),
+					});
+
+					return true;
+				},
+				(error: unknown) => {
+					patchState(store, { typeErrors: typeErrors(error, row.toString()) });
+
+					return false;
+				},
+			);
+		},
+		/** Moves the type in row `row` one row up or down; false, with the reason under that row, when it fails. */
+		moveType(row: number, change: -1 | 1): Promise<boolean> {
+			if (store._orderingTypes()) {
+				return Promise.resolve(false);
+			}
+
+			const ids = store.types().map(({ id }) => id);
+
+			ids.splice(row + change, 0, ...ids.splice(row, 1));
+			patchState(store, { typeErrors: new Map<string, string>(), renamedType: null, _orderingTypes: true });
+
+			return firstValueFrom(typeService.orderTypes(ids)).then(
+				(types) => {
+					patchState(store, { types, _orderingTypes: false });
+
+					return true;
+				},
+				(error: unknown) => {
+					patchState(store, { typeErrors: typeErrors(error, row.toString()), _orderingTypes: false });
+
+					return false;
+				},
+			);
+		},
+	})),
 	withHooks({
 		onInit(store): void {
 			store._loadIngredients();
-			store._loadList(store.request);
+			store._loadList(inEachLanguage(store.request));
 			store.loadMenus();
-			store._loadTypes();
-			store._loadUnits();
+			store._loadTypes(inEachLanguage(() => undefined));
+			store._loadUnits(inEachLanguage(() => undefined));
 		},
 	}),
 );

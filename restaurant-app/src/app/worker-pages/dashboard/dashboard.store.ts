@@ -21,7 +21,7 @@ interface DashboardState {
 	mealsAmount: number | null;
 	activeOrdersAmount: number | null;
 	/** When the income was last loaded, which the page shows as the figures' time. */
-	lastUpdateTime: Date;
+	lastUpdateTime: Temporal.Instant;
 	chart: Chart[];
 	activeOrders: ActiveOrder[] | null;
 	completionError: string | null;
@@ -52,7 +52,7 @@ export const DashboardStore = signalStore(
 		ordersAmount: null,
 		mealsAmount: null,
 		activeOrdersAmount: null,
-		lastUpdateTime: new Date(),
+		lastUpdateTime: Temporal.Now.instant(),
 		chart: [],
 		activeOrders: null,
 		completionError: null,
@@ -60,7 +60,7 @@ export const DashboardStore = signalStore(
 	withMethods((store, statisticService = inject(StatisticService), orderService = inject(OrderService)) => ({
 		_loadIncome: loader(
 			(restaurantId) => statisticService.getTodayIncome(restaurantId),
-			(income) => patchState(store, { income, lastUpdateTime: new Date() }),
+			(income) => patchState(store, { income, lastUpdateTime: Temporal.Now.instant() }),
 		),
 		_loadOrdersAmount: loader(
 			(restaurantId) => statisticService.getTodayDeliveredOrdersAmount(restaurantId),
@@ -80,7 +80,13 @@ export const DashboardStore = signalStore(
 		),
 		_loadActiveOrders: loader(
 			(restaurantId) => orderService.getActiveOrders(restaurantId),
-			(activeOrders) => patchState(store, { activeOrders }),
+			(activeOrders) =>
+				patchState(store, {
+					activeOrders: activeOrders.map((order) => ({
+						...order,
+						orderDate: Temporal.Instant.from(order.orderDate),
+					})),
+				}),
 		),
 	})),
 	withMethods((store, session = inject(SessionStore), orderService = inject(OrderService)) => {

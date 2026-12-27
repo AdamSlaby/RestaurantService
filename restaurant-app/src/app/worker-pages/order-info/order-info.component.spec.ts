@@ -28,9 +28,9 @@ async function openOrdersPage(): Promise<FakeBackend> {
 			replies.on('POST', ORDER_LIST).reply(200, {
 				totalElements: 3,
 				orders: [
-					anOrderShortInfo({ id: 1, type: 'Online' }),
-					anOrderShortInfo({ id: 2, type: 'Restaurant' }),
-					anOrderShortInfo({ id: 3, type: 'Restaurant', completed: true }),
+					anOrderShortInfo({ id: 1, type: 'ONLINE' }),
+					anOrderShortInfo({ id: 2, type: 'RESTAURANT' }),
+					anOrderShortInfo({ id: 3, type: 'RESTAURANT', completed: true }),
 				],
 			});
 		},
@@ -49,7 +49,7 @@ async function openOrdersPage(): Promise<FakeBackend> {
 async function openOnlineOrder(user: User, info = anOnlineOrderInfo()): Promise<FakeBackend> {
 	const backend = await openOrdersPage();
 
-	backend.on('GET', '/order/info/1?type=Online').reply(200, info);
+	backend.on('GET', '/order/info/1?type=ONLINE').reply(200, info);
 	await user.click(screen.getByRole('button', { name: 'Zobacz detale zamówienia 1' }));
 	await backend.settled();
 
@@ -59,7 +59,7 @@ async function openOnlineOrder(user: User, info = anOnlineOrderInfo()): Promise<
 async function openRestaurantOrder(user: User, info = aRestaurantOrderInfo()): Promise<FakeBackend> {
 	const backend = await openOrdersPage();
 
-	backend.on('GET', '/order/info/2?type=Restaurant').reply(200, info);
+	backend.on('GET', '/order/info/2?type=RESTAURANT').reply(200, info);
 	await user.click(screen.getByRole('button', { name: 'Zobacz detale zamówienia 2' }));
 	await backend.settled();
 
@@ -190,7 +190,7 @@ const RULES: Rule[] = [
 	{
 		field: 'first name',
 		problem: 'too short',
-		values: { ...CUSTOMER, firstName: 'An' },
+		values: { ...CUSTOMER, firstName: 'A' },
 		message: 'Imię jest nieprawidłowe',
 	},
 	{ field: 'surname', problem: 'missing', values: { ...CUSTOMER, surname: '' }, message: 'Nazwisko jest wymagane' },
@@ -312,7 +312,7 @@ describe('Order details', () => {
 	it("shows an online order's payment method and whether it is paid", async () => {
 		const user = userEvent.setup();
 
-		await openOnlineOrder(user, anOnlineOrderInfo({ paymentMethod: 'Karta', paid: true }));
+		await openOnlineOrder(user, anOnlineOrderInfo({ paymentMethod: 'CARD', paid: true }));
 
 		expect([shownUnder('Metoda płatności:'), shownUnder('Stan realizacji płatności:')]).toEqual([
 			'Karta',
@@ -325,7 +325,7 @@ describe('Order details', () => {
 
 		await openOnlineOrder(
 			user,
-			anOnlineOrderInfo({ orderDate: '2026-07-14T17:30:00', deliveryDate: '2026-07-14T18:15:00' }),
+			anOnlineOrderInfo({ orderDate: '2026-07-14T17:30:00Z', deliveryDate: '2026-07-14T18:15:00Z' }),
 		);
 
 		expect([shownUnder('Data zamówienia:'), shownUnder('Data realizacji zamówienia:')]).toEqual([
@@ -385,7 +385,7 @@ describe('Order details', () => {
 	it("shows a restaurant order's times in Warsaw time", async () => {
 		const user = userEvent.setup();
 
-		await openRestaurantOrder(user, aRestaurantOrderInfo({ orderDate: '2026-12-14T18:00:00' }));
+		await openRestaurantOrder(user, aRestaurantOrderInfo({ orderDate: '2026-12-14T18:00:00Z' }));
 
 		expect(shownUnder('Data zamówienia:')).toBe('14 gru 2026, 19:00');
 	});
@@ -404,7 +404,7 @@ describe('Order details', () => {
 	it('keeps a new restaurant order empty when the order opened before it arrives after it', async () => {
 		const user = userEvent.setup();
 		const backend = await openOrdersPage();
-		const earlier = backend.on('GET', '/order/info/2?type=Restaurant').replyLater(200, aRestaurantOrderInfo());
+		const earlier = backend.on('GET', '/order/info/2?type=RESTAURANT').replyLater(200, aRestaurantOrderInfo());
 
 		await user.click(screen.getByRole('button', { name: 'Zobacz detale zamówienia 2' }));
 		await user.click(screen.getByRole('button', { name: 'Dodaj nowe zamówienie na miejscu' }));
@@ -461,8 +461,8 @@ describe('Order details', () => {
 		const backend = await openOrdersPage();
 
 		backend
-			.on('GET', '/order/info/3?type=Restaurant')
-			.reply(200, aRestaurantOrderInfo({ id: 3, deliveryDate: '2026-12-14T19:00:00' }));
+			.on('GET', '/order/info/3?type=RESTAURANT')
+			.reply(200, aRestaurantOrderInfo({ id: 3, deliveryDate: '2026-12-14T19:00:00Z' }));
 
 		await user.click(screen.getByRole('button', { name: 'Zobacz detale zamówienia 3' }));
 		await backend.settled();
@@ -477,8 +477,8 @@ describe('Order details', () => {
 		const backend = await openOrdersPage();
 
 		backend
-			.on('GET', '/order/info/3?type=Restaurant')
-			.reply(200, aRestaurantOrderInfo({ id: 3, deliveryDate: '2026-12-14T19:00:00' }));
+			.on('GET', '/order/info/3?type=RESTAURANT')
+			.reply(200, aRestaurantOrderInfo({ id: 3, deliveryDate: '2026-12-14T19:00:00Z' }));
 
 		await user.click(screen.getByRole('button', { name: 'Zobacz detale zamówienia 3' }));
 		await backend.settled();
@@ -490,7 +490,7 @@ describe('Order details', () => {
 		const user = userEvent.setup();
 		const backend = await openRestaurantOrder(user);
 
-		backend.on('POST', VALIDATE).reply(400, { message: NO_STOCK });
+		backend.on('POST', VALIDATE).reply(400, { message: 'test.noStock' });
 
 		await addDish(user, backend, '1', '2');
 
@@ -598,9 +598,7 @@ describe('Order details', () => {
 		const backend = await openNewOrder(user, 'na miejscu');
 
 		backend.on('POST', VALIDATE).reply(200, null);
-		backend
-			.on('POST', ADD_RESTAURANT_ORDER)
-			.reply(404, { restaurantId: 'Restauracja o podanym identyfikatorze nie istnieje' });
+		backend.on('POST', ADD_RESTAURANT_ORDER).reply(404, { restaurantId: 'errors.restaurant.notFound' });
 
 		await chooseTable(user, 'Stolik nr 2');
 		await addDish(user, backend, '1', '2');
@@ -784,7 +782,7 @@ describe('Order details', () => {
 				restaurantId: '1',
 				orders: [ZUREK_TWICE],
 				address: { city: 'Kraków', street: 'Długa', houseNr: '5', flatNr: '2', postcode: '31-147' },
-				paymentMethod: 'Gotówka',
+				paymentMethod: 'CASH',
 			},
 		]);
 	});
@@ -794,7 +792,7 @@ describe('Order details', () => {
 		const backend = await openNewOrder(user, 'online');
 
 		backend.on('POST', VALIDATE).reply(200, null);
-		backend.on('POST', RESERVE).reply(400, { email: 'Podany email jest za długi' });
+		backend.on('POST', RESERVE).reply(400, { email: 'errors.email.tooLong' });
 
 		await fillCustomer(user, CUSTOMER);
 		await addDish(user, backend, '1', '2');
@@ -890,12 +888,41 @@ describe('Order details', () => {
 		await backend.settled();
 	});
 
+	it("shows the backend's message about refused dishes under the dishes of a new online order", async () => {
+		const user = userEvent.setup();
+		const backend = await fillNewOnlineOrder(user);
+
+		backend.on('POST', RESERVE).reply(400, { orders: 'test.orderInvalid' });
+
+		await save(user, backend);
+
+		const message = screen.getByText('Zamówienie jest niepoprawne');
+		const positionOfSubmit = message.compareDocumentPosition(screen.getByRole('button', { name: 'Zapisz' }));
+
+		expect(positionOfSubmit).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+	});
+
+	it('names the sold-out dish of a refused order until that dish is removed', async () => {
+		const user = userEvent.setup();
+		const backend = await fillNewOnlineOrder(user);
+
+		backend.on('POST', RESERVE).reply(400, { 'orders[0].dishId': 'errors.dish.soldOut' });
+		await save(user, backend);
+
+		const refusal = 'Żurek: Danie skończyło się. Proszę wybrać inny posiłek';
+		const shownAfterSaving = screen.queryByText(refusal) !== null;
+
+		await user.click(screen.getByRole('button', { name: 'Usuń: Żurek' }));
+
+		expect([shownAfterSaving, screen.queryByText(refusal) !== null]).toEqual([true, false]);
+	});
+
 	ONLINE_BACKEND_FIELDS.forEach(([backendField, label]) => {
 		it(`shows the backend's message about ${backendField} under its field in a new online order`, async () => {
 			const user = userEvent.setup();
 			const backend = await fillNewOnlineOrder(user);
 
-			backend.on('POST', RESERVE).reply(400, { [backendField]: 'Pole odrzucone przez serwer' });
+			backend.on('POST', RESERVE).reply(400, { [backendField]: 'test.fieldRejected' });
 
 			await save(user, backend);
 
@@ -907,7 +934,7 @@ describe('Order details', () => {
 		const user = userEvent.setup();
 		const backend = await fillNewOnlineOrder(user);
 
-		backend.on('POST', RESERVE).reply(400, { restaurantId: 'Restauracja nie istnieje' });
+		backend.on('POST', RESERVE).reply(400, { restaurantId: 'test.noRestaurant' });
 
 		await save(user, backend);
 
@@ -918,7 +945,7 @@ describe('Order details', () => {
 		const user = userEvent.setup();
 		const backend = await fillNewOnlineOrder(user);
 
-		backend.on('POST', RESERVE).reply(400, { email: 'Podany email jest za długi' });
+		backend.on('POST', RESERVE).reply(400, { email: 'errors.email.tooLong' });
 		await save(user, backend);
 
 		await user.type(screen.getByLabelText(LABELS.email), 'x');
@@ -931,7 +958,7 @@ describe('Order details', () => {
 		const user = userEvent.setup();
 		const backend = await fillNewOnlineOrder(user);
 
-		backend.on('POST', RESERVE).reply(400, { email: 'Podany email jest za długi' });
+		backend.on('POST', RESERVE).reply(400, { email: 'errors.email.tooLong' });
 		await save(user, backend);
 
 		await save(user, backend);
@@ -954,7 +981,7 @@ describe('Order details', () => {
 		const backend = await openNewOrder(user, 'na miejscu');
 
 		backend.on('POST', VALIDATE).reply(200, null);
-		backend.on('POST', ADD_RESTAURANT_ORDER).reply(400, { tableId: 'Stolik jest zajęty' });
+		backend.on('POST', ADD_RESTAURANT_ORDER).reply(400, { tableId: 'test.tableTaken' });
 
 		await chooseTable(user, 'Stolik nr 2');
 		await addDish(user, backend, '1', '2');
@@ -968,9 +995,7 @@ describe('Order details', () => {
 		const backend = await openNewOrder(user, 'na miejscu');
 
 		backend.on('POST', VALIDATE).reply(200, null);
-		backend
-			.on('POST', ADD_RESTAURANT_ORDER)
-			.reply(404, { restaurantId: 'Restauracja o podanym identyfikatorze nie istnieje' });
+		backend.on('POST', ADD_RESTAURANT_ORDER).reply(404, { restaurantId: 'errors.restaurant.notFound' });
 
 		await chooseTable(user, 'Stolik nr 2');
 		await addDish(user, backend, '1', '2');
@@ -984,7 +1009,7 @@ describe('Order details', () => {
 		const backend = await openNewOrder(user, 'na miejscu');
 
 		backend.on('POST', VALIDATE).reply(200, null);
-		backend.on('POST', ADD_RESTAURANT_ORDER).reply(400, { tableId: 'Stolik jest zajęty' });
+		backend.on('POST', ADD_RESTAURANT_ORDER).reply(400, { tableId: 'test.tableTaken' });
 		await chooseTable(user, 'Stolik nr 2');
 		await addDish(user, backend, '1', '2');
 		await save(user, backend);

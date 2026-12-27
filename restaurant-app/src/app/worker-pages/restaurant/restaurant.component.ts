@@ -6,12 +6,11 @@ import { faInfo, faMinus, faPenToSquare, faPlus } from '@fortawesome/free-solid-
 import { NgbTimeAdapter, NgbTimepicker } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { NgbTimeDateAdapter } from '../../adapter/timepicker-adapter';
+import { NgbPlainTimeAdapter } from '../../adapter/timepicker-adapter';
 import { addressSchema } from '../../forms/address-schema';
 import { numberOf } from '../../forms/filters';
 import { requiredMatching } from '../../forms/rules';
 import { serverErrors } from '../../forms/server-errors';
-import { MessageTextPipe } from '../../i18n/message-text.pipe';
 import { RegexPattern } from '../../model/regex-pattern';
 import { Restaurant, RestaurantOpeningHour } from '../../model/restaurant/restaurant';
 import { DayPipe } from '../../pipe/day.pipe';
@@ -65,17 +64,8 @@ function hourFields(field: FieldTree<RestaurantDraft>, days: number): Record<str
 	selector: 'app-restaurant',
 	templateUrl: './restaurant.component.html',
 	styleUrls: ['./restaurant.component.scss'],
-	providers: [RestaurantStore, { provide: NgbTimeAdapter, useClass: NgbTimeDateAdapter }],
-	imports: [
-		MessageTextPipe,
-		TranslatePipe,
-		FieldErrorsComponent,
-		FaIconComponent,
-		FormRoot,
-		FormField,
-		NgbTimepicker,
-		DayPipe,
-	],
+	providers: [RestaurantStore, { provide: NgbTimeAdapter, useClass: NgbPlainTimeAdapter }],
+	imports: [TranslatePipe, FieldErrorsComponent, FaIconComponent, FormRoot, FormField, NgbTimepicker, DayPipe],
 })
 export class RestaurantComponent {
 	protected readonly store = inject(RestaurantStore);

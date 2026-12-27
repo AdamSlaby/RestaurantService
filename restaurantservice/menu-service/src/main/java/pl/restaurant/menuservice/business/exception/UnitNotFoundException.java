@@ -1,7 +1,14 @@
 package pl.restaurant.menuservice.business.exception;
 
 public class UnitNotFoundException extends RuntimeException {
+    private final int index;
+
     public UnitNotFoundException(int index) {
-        super(index + " Jednostka o podanym identyfikatorze nie istnieje");
+        super("errors.unit.notFound");
+        this.index = index;
+    }
+
+    public int getIndex() {
+        return index;
     }
 }

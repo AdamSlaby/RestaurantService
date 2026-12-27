@@ -5,6 +5,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import pl.restaurant.orderservice.api.response.chart.OrderType;
+
 import java.math.BigDecimal;
 import java.time.Instant;
 
@@ -14,12 +16,12 @@ import java.time.Instant;
 @NoArgsConstructor
 public class OrderShortInfo {
     private Long id;
-    private String type;
+    private OrderType type;
     private BigDecimal price;
     private Instant orderDate;
     private boolean isCompleted;
 
-    public OrderShortInfo(Long id, String type, BigDecimal price, Instant orderDate, Instant dateTime) {
+    public OrderShortInfo(Long id, OrderType type, BigDecimal price, Instant orderDate, Instant dateTime) {
         this.id = id;
         this.type = type;
         this.price = price;

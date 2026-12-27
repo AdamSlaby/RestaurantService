@@ -2,22 +2,22 @@ package pl.restaurant.supplyservice.business.service;
 
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import pl.restaurant.dictionary.Dictionaries;
 import pl.restaurant.supplyservice.api.response.Unit;
 import pl.restaurant.supplyservice.business.exception.UnitNotFoundException;
 import pl.restaurant.supplyservice.data.entity.UnitEntity;
 import pl.restaurant.supplyservice.data.repository.UnitRepo;
 
 import java.util.List;
+import java.util.Map;
 
 @Service
 @AllArgsConstructor
 public class UnitServiceImpl implements UnitService {
-    private UnitRepo unitRepo;
+    private static final String UNITS = "unit";
 
-    @Override
-    public boolean validateUnitIds(List<Integer> unitIds) {
-        return unitRepo.existsAllByUnitIdIn(unitIds);
-    }
+    private UnitRepo unitRepo;
+    private Dictionaries dictionaries;
 
     @Override
     public UnitEntity getUnit(Integer unitId, String fieldName) {
@@ -26,13 +26,16 @@ public class UnitServiceImpl implements UnitService {
     }
 
     @Override
-    public UnitEntity getUnit(String unit) {
-        return unitRepo.findByName(unit)
+    public UnitEntity getUnit(String code) {
+        return unitRepo.findByCode(code)
                 .orElseThrow(UnitNotFoundException::new);
     }
 
     @Override
     public List<Unit> getAllUnits() {
-        return unitRepo.getAllUnits();
+        Map<String, String> names = dictionaries.texts(UNITS);
+        return unitRepo.findAllByOrderByUnitId().stream()
+                .map(unit -> new Unit(unit.getUnitId(), unit.getCode(), names.get(unit.getCode())))
+                .toList();
     }
 }

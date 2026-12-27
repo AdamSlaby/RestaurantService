@@ -10,7 +10,7 @@ public class UnitMapper {
     public static UnitEntity mapObjectToData(Unit unit) {
         return UnitEntity.builder()
                 .unitId(unit.getId())
-                .name(unit.getName())
+                .code(unit.getCode())
                 .build();
     }
 }

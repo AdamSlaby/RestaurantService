@@ -23,7 +23,7 @@ import java.util.Map;
 import java.util.Optional;
 
 public class RateLimitFilter implements WebFilter, Ordered {
-	private static final String MESSAGE = "Zbyt wiele prób. Spróbuj ponownie za kilka minut.";
+	private static final String MESSAGE = "errors.tooManyAttempts";
 
 	private final RateLimitPolicy policy;
 	private final TokenBuckets buckets;

@@ -10,6 +10,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import pl.restaurant.filestorage.FileStoragePolicy;
+import pl.restaurant.language.Language;
 import pl.restaurant.menuservice.api.request.Meal;
 import pl.restaurant.menuservice.business.exception.image.IncorrectImageException;
 import pl.restaurant.menuservice.business.exception.image.IncorrectImageExtensionException;
@@ -183,7 +184,7 @@ public class MealServiceImageTest extends PostgresTest {
     }
 
     private TypeEntity type() {
-        return typeRepo.findByName("Dania główne").orElseThrow();
+        return typeRepo.findByName(Language.PL, "Dania główne").orElseThrow();
     }
 
     private Path stored(String key) {

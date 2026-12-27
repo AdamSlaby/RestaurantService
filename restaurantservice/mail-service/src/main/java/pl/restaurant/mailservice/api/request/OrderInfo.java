@@ -1,17 +1,6 @@
 package pl.restaurant.mailservice.api.request;
 
-import lombok.*;
-
 import java.math.BigDecimal;
 
-@Getter
-@Setter
-@Builder
-@AllArgsConstructor
-@NoArgsConstructor
-public class OrderInfo {
-    private Integer dishId;
-    private String name;
-    private Integer amount;
-    private BigDecimal price;
+public record OrderInfo(Integer dishId, String name, Integer amount, BigDecimal price) {
 }

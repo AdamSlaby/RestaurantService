@@ -12,6 +12,7 @@ import java.util.List;
 @NoArgsConstructor
 public class ReservationShortInfo {
     private Long id;
+    private RestaurantShortInfo restaurant;
     private List<Long> tableIds;
     private LocalDateTime fromHour;
     private LocalDateTime toHour;

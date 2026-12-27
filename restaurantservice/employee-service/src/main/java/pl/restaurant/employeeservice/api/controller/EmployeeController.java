@@ -1,16 +1,21 @@
 package pl.restaurant.employeeservice.api.controller;
 
 import lombok.AllArgsConstructor;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.core.oidc.StandardClaimNames;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.bind.annotation.*;
 import pl.restaurant.employeeservice.api.request.*;
 import pl.restaurant.employeeservice.api.response.EmployeeInfo;
 import pl.restaurant.employeeservice.api.response.EmployeeListView;
-import pl.restaurant.employeeservice.api.response.LoginResponse;
+import pl.restaurant.employeeservice.api.response.OwnProfile;
 import pl.restaurant.employeeservice.api.response.ScheduleInfo;
 import pl.restaurant.employeeservice.business.service.EmployeeService;
+import pl.restaurant.security.Role;
 
-import jakarta.servlet.ServletException;
 import jakarta.validation.Valid;
+
+import java.util.stream.Stream;
 
 @RestController
 @AllArgsConstructor
@@ -37,19 +42,19 @@ public class EmployeeController {
         return employeeService.getEmployeeFullName(employeeId);
     }
 
+    @GetMapping("/own/restaurant")
+    public Long getOwnRestaurantId(Authentication caller) {
+        return employeeService.getOwnRestaurantId(username(caller));
+    }
+
+    @GetMapping("/own/profile")
+    public OwnProfile getOwnProfile(Authentication caller) {
+        return employeeService.getOwnProfile(username(caller), role(caller));
+    }
+
     @PostMapping("/schedule/new")
     public ScheduleInfo addScheduleForEmployee(@RequestBody @Valid Schedule schedule) {
         return employeeService.addScheduleForEmployee(schedule);
-    }
-
-    @PostMapping("/login")
-    public LoginResponse logIn(@RequestBody @Valid Credentials credentials) {
-        return employeeService.logIn(credentials);
-    }
-
-    @PostMapping("/logout")
-    public void logOut(@RequestBody @Valid LogoutRequest logoutRequest) throws ServletException {
-        employeeService.logOut(logoutRequest);
     }
 
     @PostMapping()
@@ -63,9 +68,9 @@ public class EmployeeController {
     }
 
     @PutMapping("/{id}")
-    public void updateEmployee(@RequestBody @Valid Employee employee,
-                               @PathVariable("id") Long employeeId) {
-        employeeService.updateEmployee(employee, employeeId);
+    public Credentials updateEmployee(@RequestBody @Valid Employee employee,
+                                      @PathVariable("id") Long employeeId) {
+        return employeeService.updateEmployee(employee, employeeId);
     }
 
     @DeleteMapping("/dismiss/{id}")
@@ -76,5 +81,17 @@ public class EmployeeController {
     @DeleteMapping("/schedule/{id}")
     public void removeEmployeeSchedule(@PathVariable("id") Long scheduleId) {
         employeeService.removeEmployeeSchedule(scheduleId);
+    }
+
+    private static String username(Authentication caller) {
+        return caller instanceof JwtAuthenticationToken token
+                ? token.getToken().getClaimAsString(StandardClaimNames.PREFERRED_USERNAME)
+                : caller.getName();
+    }
+
+    private static Role role(Authentication caller) {
+        return Stream.of(Role.ADMIN, Role.MANAGER, Role.WAITER)
+                .filter(role -> role.isHeldBy(caller))
+                .findFirst().orElseThrow();
     }
 }

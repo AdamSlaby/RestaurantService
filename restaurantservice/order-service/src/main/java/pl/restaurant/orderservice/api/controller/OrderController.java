@@ -5,9 +5,11 @@ import org.springframework.web.bind.annotation.*;
 import pl.restaurant.orderservice.api.request.OnlineOrder;
 import pl.restaurant.orderservice.api.request.OrderFilters;
 import pl.restaurant.orderservice.api.request.RestaurantOrder;
+import pl.restaurant.orderservice.api.response.ReservedOrder;
 import pl.restaurant.orderservice.api.response.ActiveOrder;
 import pl.restaurant.orderservice.api.response.OrderListView;
 import pl.restaurant.orderservice.api.response.OrdersInfo;
+import pl.restaurant.orderservice.api.response.chart.OrderType;
 import pl.restaurant.orderservice.business.service.order.OnlineOrderService;
 import pl.restaurant.orderservice.business.service.order.OrderService;
 import pl.restaurant.orderservice.business.service.order.RestaurantOrderService;
@@ -28,7 +30,7 @@ public class OrderController {
     }
 
     @GetMapping("/info/{id}")
-    public OrdersInfo getOrderInfo(@PathVariable("id") Long orderId, @RequestParam("type") String type) {
+    public OrdersInfo getOrderInfo(@PathVariable("id") Long orderId, @RequestParam("type") OrderType type) {
         return orderService.getOrderInfo(orderId, type);
     }
 
@@ -48,7 +50,7 @@ public class OrderController {
     }
 
     @PostMapping("/reserve")
-    public Long reserveOrder(@RequestBody @Valid OnlineOrder onlineOrder) {
+    public ReservedOrder reserveOrder(@RequestBody @Valid OnlineOrder onlineOrder) {
         return onlineOrderService.reserveOrder(onlineOrder);
     }
 

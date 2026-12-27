@@ -12,9 +12,9 @@ export interface OnlineOrderInfo {
 	phoneNr: string;
 	address: Address;
 	floor: number | null;
-	orderDate: Date;
+	orderDate: Temporal.Instant;
 	paid: boolean;
-	deliveryDate: string | null;
+	deliveryDate: Temporal.Instant | null;
 	paymentMethod: PaymentMethod;
 	orders: OrderInfo[];
 	price: number;

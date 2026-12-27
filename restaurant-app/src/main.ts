@@ -9,4 +9,13 @@ if (environment.production) {
 	enableProdMode();
 }
 
-void bootstrapApplication(AppComponent, appConfig);
+/** `Temporal` is loaded first where the browser does not have it. */
+async function start(): Promise<void> {
+	if (!('Temporal' in globalThis)) {
+		await import('temporal-polyfill/global');
+	}
+
+	await bootstrapApplication(AppComponent, appConfig);
+}
+
+void start();

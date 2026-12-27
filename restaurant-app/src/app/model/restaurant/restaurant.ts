@@ -5,8 +5,8 @@ import { Table } from '../table';
 export interface RestaurantOpeningHour {
 	hourId: number | null;
 	weekDayNr: number;
-	fromHour: Date | null;
-	toHour: Date | null;
+	fromHour: Temporal.PlainTime | null;
+	toHour: Temporal.PlainTime | null;
 }
 
 export interface Restaurant {

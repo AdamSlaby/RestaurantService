@@ -6,8 +6,9 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotEmpty;
-import java.time.LocalDateTime;
+import jakarta.validation.constraints.NotNull;
+import pl.restaurant.orderservice.api.response.chart.OrderType;
+import java.time.LocalDate;
 
 @Getter
 @Setter
@@ -17,9 +18,9 @@ public class OrderFilters {
     private Long restaurantId;
     private Long orderId;
 
-    @NotEmpty(message = "Typ zamównienia nie może być pusty")
-    private String type;
-    private LocalDateTime orderDate;
+    @NotNull(message = "errors.order.typeRequired")
+    private OrderType type;
+    private LocalDate orderDate;
     private Boolean isCompleted;
 
     @Valid

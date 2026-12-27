@@ -6,7 +6,7 @@ import { faPlus, faEye, faPenToSquare } from '@fortawesome/free-solid-svg-icons'
 import { NgbDateAdapter, NgbInputDatepicker, NgbPagination, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { NgbDateToDateAdapter } from 'src/app/adapter/datepicker-date-adapter';
+import { NgbPlainDateAdapter } from 'src/app/adapter/datepicker-adapter';
 import { SortDirection } from 'src/app/model/sort-direction';
 
 import { withoutEmpty } from '../../../forms/filters';
@@ -23,7 +23,7 @@ import { InvoicesStore } from './invoices.store';
 /** The invoices list's filters as typed; the day is sent only once chosen. */
 interface InvoiceFilterDraft {
 	nr: string;
-	date: Date | null;
+	date: Temporal.PlainDate | null;
 	sellerName: string;
 }
 
@@ -32,7 +32,7 @@ const NO_FILTERS: InvoiceFilterDraft = { nr: '', date: null, sellerName: '' };
 @Component({
 	selector: 'app-invoices',
 	templateUrl: './invoices.component.html',
-	providers: [InvoicesStore, { provide: NgbDateAdapter, useClass: NgbDateToDateAdapter }],
+	providers: [InvoicesStore, { provide: NgbDateAdapter, useClass: NgbPlainDateAdapter }],
 	imports: [
 		LocalDatePipe,
 		MoneyPipe,

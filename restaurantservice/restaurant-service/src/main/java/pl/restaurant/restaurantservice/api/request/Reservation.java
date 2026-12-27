@@ -20,37 +20,38 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class Reservation {
-    @NotNull(message = "Identyfikator restauracji nie może być pusty")
-    @Min(value = 1, message = "Identyfikator restauracji nie może być liczbą ujemną")
+    @NotNull(message = "errors.restaurant.required")
+    @Min(value = 1, message = "errors.restaurant.invalid")
     private Long restaurantId;
 
-    @NotEmpty(message = "Imię osoby rezerwującej nie może być puste")
-    @Pattern(regexp = "^[a-zA-ZĄąĆćĘęŁłŃńÓóŚśŹźŻż]{3,32}$", message = "Podane imię jest nieprawidłowe")
+    @NotEmpty(message = "errors.name.required")
+    @Pattern(regexp = "^(?=.{2,33}$)[\\p{L}\\p{M}]+([ '’-][\\p{L}\\p{M}]+)*$", message = "errors.name.invalid")
     private String name;
 
-    @NotBlank(message = "Nazwisko pracownika jest wymagane")
-    @Pattern(regexp = "^[a-zA-ZĄąĆćĘęŁłŃńÓóŚśŹźŻż]{3,32}(-[a-zA-ZĄąĆćĘęŁłŃńÓóŚśŹźŻż]{3,32})?$",
-            message = "Podane nazwisko jest nieprawidłowe")
+    @NotBlank(message = "errors.surname.required")
+    @Pattern(regexp = "^(?=.{2,33}$)[\\p{L}\\p{M}]+([ '’-][\\p{L}\\p{M}]+)*$",
+            message = "errors.surname.invalid")
     private String surname;
 
     @Sensitive
-    @NotBlank(message = "Numer telefonu pracownika jest wymagany")
+    @NotBlank(message = "errors.phone.required")
     @Pattern(regexp = "^(?<!\\w)(\\(?(\\+|00)?48\\)?)?[ -]?\\d{3}[ -]?\\d{3}[ -]?\\d{3}(?!\\w)$",
-            message = "Podany numer telefonu jest nieprawidłowy")
+            message = "errors.phone.invalid")
     private String phoneNr;
 
     @Sensitive
-    @NotBlank(message = "Email osoby rezerwującej jest wymagany")
-    @Email(message = "Podany email jest nieprawidłowy")
-    @Size(max = 30, message = "Podany email jest za długi")
+    @NotBlank(message = "errors.email.required")
+    @Email(message = "errors.email.invalid")
+    @Size(max = 30, message = "errors.email.tooLong")
     private String email;
 
-    @NotNull(message = "Data i godzina rezerwacji nie może być pusta")
-    @Future(message = "Data i godzina rezerwacji muszą być z przyszłości")
+    @NotNull(message = "errors.reservation.dateRequired")
+    @Future(message = "errors.reservation.dateNotFuture")
     private LocalDateTime fromHour;
 
-    @NotNull(message = "Liczba osób w rezerwacji nie moze być pusta")
+    @NotNull(message = "errors.reservation.guestsRequired")
     private Integer peopleNr;
 
-    private List<@NotNull(message = "Identyfikator stołu nie może być pusty") Long> tableIds;
+    @NotEmpty(message = "errors.table.required")
+    private List<@NotNull(message = "errors.table.required") Long> tableIds;
 }

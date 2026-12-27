@@ -5,8 +5,8 @@ export interface RestaurantOrderInfo {
 	id: number;
 	tableId: number;
 	restaurantInfo: RestaurantShortInfo;
-	orderDate: Date;
-	deliveryDate: string | null;
+	orderDate: Temporal.Instant;
+	deliveryDate: Temporal.Instant | null;
 	orders: OrderInfo[];
 	price: number;
 }

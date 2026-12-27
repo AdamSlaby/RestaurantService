@@ -11,6 +11,6 @@ public class CalculateUnitCreator implements Creator<UnitCalculator, UnitEntity>
         unitCalculator = new VolumeUnitCalculator();
         if (unitCalculator.isUnit(value1) && unitCalculator.isUnit(value2))
             return unitCalculator;
-        throw new RuntimeException("Podana jednostka jest nieprawidłowa");
+        throw new IllegalArgumentException("The units cannot be converted into each other");
     }
 }

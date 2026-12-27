@@ -3,15 +3,14 @@ import { FormsModule } from '@angular/forms';
 import { form, FormField } from '@angular/forms/signals';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faEye, faPenToSquare, faPlus, faXmark } from '@fortawesome/free-solid-svg-icons';
-import { NgbModal, NgbPagination, NgbTooltip, NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { faArrowDown, faArrowUp, faEye, faPenToSquare, faPlus, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { NgbModal, NgbModalOptions, NgbPagination, NgbTooltip, NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
-import { textOf, withoutEmpty } from '../../forms/filters';
-import { MessageTextPipe } from '../../i18n/message-text.pipe';
+import { withoutEmpty } from '../../forms/filters';
 import { translatedText } from '../../i18n/translated-text';
-import { Type } from '../../model/meal/type';
+import { Type, TypeNames } from '../../model/meal/type';
 import { Season } from '../../model/season';
 import { SortDirection } from '../../model/sort-direction';
 import { SortEvent } from '../../model/sort-event';
@@ -20,6 +19,7 @@ import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dial
 import { SortableHeaderComponent } from '../../shared/sortable-header/sortable-header.component';
 import { MealFormComponent } from '../meal-form/meal-form.component';
 import { SeasonMenuComponent } from '../season-menu/season-menu.component';
+import { TypeNamesComponent } from '../type-names/type-names.component';
 import { MenuPageStore } from './menu-page.store';
 
 /** The meals list's filters as typed; the name is sent only once typed. */
@@ -36,7 +36,6 @@ const NO_FILTERS: MealFilterDraft = { mealName: '', typeId: null };
 	providers: [MenuPageStore],
 	imports: [
 		MoneyPipe,
-		MessageTextPipe,
 		TranslatePipe,
 		ConfirmDialogComponent,
 		FormField,
@@ -48,6 +47,7 @@ const NO_FILTERS: MealFilterDraft = { mealName: '', typeId: null };
 		NgbPagination,
 		SeasonMenuComponent,
 		MealFormComponent,
+		TypeNamesComponent,
 	],
 })
 export class MenuPageComponent {
@@ -56,6 +56,8 @@ export class MenuPageComponent {
 
 	private readonly headers = viewChildren(SortableHeaderComponent);
 	protected faPlus = faPlus;
+	protected faArrowUp = faArrowUp;
+	protected faArrowDown = faArrowDown;
 	protected faEye = faEye;
 	protected faPenToSquare = faPenToSquare;
 	protected faXmark = faXmark;
@@ -67,11 +69,11 @@ export class MenuPageComponent {
 	protected readonly removeQuestion = translatedText('menuEditor.page.removeQuestion', () => ({
 		id: this.selectedMealId(),
 	}));
-	protected typeName = '';
-	protected readonly textOf = textOf;
+	/** The new type's names as typed. */
+	protected readonly newType = signal<TypeNames>({});
 	protected chosenMealId = -1;
 	/** The type names as typed in the type dialog, by type id, until they are saved. */
-	protected readonly typeDrafts = signal<ReadonlyMap<number, string>>(new Map());
+	protected readonly typeDrafts = signal<ReadonlyMap<number, TypeNames>>(new Map());
 
 	protected filterMeals(): void {
 		const { mealName, typeId } = this.filters().value();
@@ -93,7 +95,7 @@ export class MenuPageComponent {
 
 	protected addMealType(modal: TemplateRef<unknown>): void {
 		this.typeDrafts.set(new Map());
-		this.open(modal);
+		this.open(modal, { size: 'lg' });
 	}
 
 	protected onSort($event: SortEvent): void {
@@ -123,23 +125,29 @@ export class MenuPageComponent {
 		this.open(removeMealForm);
 	}
 
-	protected draftTypeName(type: Type, name: string): void {
-		this.typeDrafts.update((drafts) => new Map(drafts).set(type.id, name));
+	protected draftType(type: Type, names: TypeNames): void {
+		this.typeDrafts.update((drafts) => new Map(drafts).set(type.id, names));
 	}
 
 	protected addType(): void {
-		void this.store.addType(this.typeName);
+		void this.store.addType(this.newType());
 	}
 
 	protected editType(type: Type, row: number): void {
-		void this.store.renameType({ ...type, name: this.typeDraft(type) }, row);
+		void this.store.renameType(type.id, this.typeDrafts().get(type.id) ?? type.names, row);
 	}
 
-	private open(content: TemplateRef<unknown>): void {
-		this.modalService.open(content, {});
+	protected changeTypeImage(type: Type, event: Event, row: number): void {
+		const input = event.target instanceof HTMLInputElement ? event.target : null;
+		const image = input?.files?.[0];
+
+		if (input && image) {
+			void this.store.changeTypeImage(type.id, image, row);
+			input.value = '';
+		}
 	}
 
-	private typeDraft(type: Type): string {
-		return this.typeDrafts().get(type.id) ?? type.name;
+	private open(content: TemplateRef<unknown>, options: NgbModalOptions = {}): void {
+		this.modalService.open(content, options);
 	}
 }

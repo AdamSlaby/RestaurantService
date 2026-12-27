@@ -1,8 +1,7 @@
 package pl.restaurant.menuservice.integration;
 
-import org.jeasy.random.EasyRandom;
-import org.jeasy.random.EasyRandomParameters;
-import org.jeasy.random.FieldPredicates;
+import org.instancio.Instancio;
+import org.instancio.settings.Keys;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,6 +10,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.test.context.ActiveProfiles;
+import pl.restaurant.language.Language;
 import pl.restaurant.menuservice.api.response.MealShortInfo;
 import pl.restaurant.menuservice.data.entity.MealEntity;
 import pl.restaurant.menuservice.data.entity.TypeEntity;
@@ -27,11 +27,13 @@ import java.util.Arrays;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.instancio.Select.fields;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @DataJpaTest
 @ActiveProfiles("test")
 public class MealRepoTest extends PostgresTest {
+    private long seed;
     @Autowired
     private MealRepo mealRepo;
 
@@ -54,7 +56,7 @@ public class MealRepoTest extends PostgresTest {
         Pageable pageable = PageRequest.of(0, 10);
         String mealName = "Pomidorowa";
         //when
-        Page<MealShortInfo> page = mealRepo.getMeals(mealName, null, pageable);
+        Page<MealShortInfo> page = mealRepo.getMeals(mealName, null, Language.PL, pageable);
         //then
         assertThat(page.getContent()).hasSize(1);
         assertThat(page.getContent().get(0).getName()).isEqualTo(mealName);
@@ -67,7 +69,7 @@ public class MealRepoTest extends PostgresTest {
         String typeName = "Zupy";
         int typeId = getTypeEntity(typeName).getTypeId();
         //when
-        Page<MealShortInfo> page = mealRepo.getMeals(null, typeId, pageable);
+        Page<MealShortInfo> page = mealRepo.getMeals(null, typeId, Language.PL, pageable);
         //then
         assertThat(page.getContent()).hasSize(2);
         assertThat(page.getContent().get(0).getType()).isEqualTo(typeName);
@@ -82,7 +84,7 @@ public class MealRepoTest extends PostgresTest {
         int typeId = getTypeEntity(typeName).getTypeId();
         String mealName = "Pomidorowa";
         //when
-        Page<MealShortInfo> page = mealRepo.getMeals(mealName, typeId, pageable);
+        Page<MealShortInfo> page = mealRepo.getMeals(mealName, typeId, Language.PL, pageable);
         //then
         assertThat(page.getContent()).hasSize(1);
         assertThat(page.getContent().get(0).getName()).isEqualTo(mealName);
@@ -94,7 +96,7 @@ public class MealRepoTest extends PostgresTest {
         //given
         Pageable pageable = PageRequest.of(0, 10);
         //when
-        Page<MealShortInfo> page = mealRepo.getMeals(null, null, pageable);
+        Page<MealShortInfo> page = mealRepo.getMeals(null, null, Language.PL, pageable);
         //then
         assertThat(page.getContent()).hasSize(3);
     }
@@ -129,9 +131,27 @@ public class MealRepoTest extends PostgresTest {
         assertThat(all).hasSize(0);
     }
 
+    @Test
+    void theTypeOfAMealIsNamedInTheGivenLanguage() {
+        assertThat(mealRepo.getMeals("Filet", null, Language.EN, PageRequest.of(0, 10)))
+                .extracting(MealShortInfo::getType).containsExactly("Main courses");
+        assertThat(mealRepo.getMeals("Filet", null, Language.PL, PageRequest.of(0, 10)))
+                .extracting(MealShortInfo::getType).containsExactly("Dania główne");
+    }
+
+    @Test
+    void aTypeWithoutANameInTheLanguageKeepsItsDefaultName() {
+        TypeEntity type = getTypeEntity("Dania główne");
+        type.getNames().remove(Language.EN);
+        typeRepo.saveAndFlush(type);
+
+        assertThat(mealRepo.getMeals("Filet", null, Language.EN, PageRequest.of(0, 10)))
+                .extracting(MealShortInfo::getType).containsExactly("Dania główne");
+        assertThat(type.getName(Language.EN)).isEqualTo("Dania główne");
+    }
+
     private MealEntity getMeal(String mealName, String typeName) {
-        EasyRandom generator = new EasyRandom(getParameters());
-        MealEntity meal = generator.nextObject(MealEntity.class);
+        MealEntity meal = random(MealEntity.class);
         meal.setName(mealName);
         meal.setBest(false);
         meal.setType(getTypeEntity(typeName));
@@ -142,15 +162,16 @@ public class MealRepoTest extends PostgresTest {
     }
 
     private TypeEntity getTypeEntity(String typeName) {
-        return typeRepo.findByName(typeName).orElseThrow();
+        return typeRepo.findByName(Language.PL, typeName).orElseThrow();
     }
 
-    @SuppressWarnings("unchecked")
-    private EasyRandomParameters getParameters() {
-        EasyRandomParameters parameters = new EasyRandomParameters();
-        parameters.stringLengthRange(3, 3);
-        parameters.collectionSizeRange(1, 3);
-        parameters.excludeField(FieldPredicates.isAnnotatedWith(GeneratedValue.class));
-        return parameters;
+    private <T> T random(Class<T> type) {
+        return Instancio.of(type)
+                .withSetting(Keys.STRING_MIN_LENGTH, 3).withSetting(Keys.STRING_MAX_LENGTH, 3)
+                .withSetting(Keys.COLLECTION_MIN_SIZE, 1).withSetting(Keys.COLLECTION_MAX_SIZE, 3)
+                .withSetting(Keys.MAP_MIN_SIZE, 1).withSetting(Keys.MAP_MAX_SIZE, 1)
+                .ignore(fields().annotated(GeneratedValue.class))
+                .withSeed(seed++)
+                .create();
     }
 }

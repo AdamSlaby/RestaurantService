@@ -1,5 +1,6 @@
 package pl.restaurant.orderservice.business.exception;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
@@ -8,12 +9,15 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import pl.restaurant.serviceclients.SupplyErrorException;
 
 import jakarta.validation.ConstraintViolationException;
 import java.time.format.DateTimeParseException;
 import java.util.HashMap;
 import java.util.Map;
 
+@Slf4j
 @ControllerAdvice
 public class IncorrectDataAdvice {
 
@@ -40,8 +44,15 @@ public class IncorrectDataAdvice {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> invalidOrderHandler(InvalidOrderException ex) {
         Map<String, String> errors = new HashMap<>();
-        errors.put("order", ex.getMessage());
+        errors.put("orders", ex.getMessage());
         return errors;
+    }
+
+    @ResponseBody
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, String> unreadableParameterHandler(MethodArgumentTypeMismatchException ex) {
+        return Map.of(ex.getName(), "errors.request.parameterInvalid");
     }
 
     @ResponseBody
@@ -49,7 +60,7 @@ public class IncorrectDataAdvice {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> numberFormatHandler(NumberFormatException ex) {
         Map<String, String> errors = new HashMap<>();
-        errors.put("period", ex.getMessage());
+        errors.put("period", "errors.statistics.periodInvalid");
         return errors;
     }
 
@@ -58,7 +69,7 @@ public class IncorrectDataAdvice {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> dateTimeParserHandler(DateTimeParseException ex) {
         Map<String, String> errors = new HashMap<>();
-        errors.put("period", ex.getMessage());
+        errors.put("period", "errors.statistics.periodInvalid");
         return errors;
     }
 
@@ -69,6 +80,13 @@ public class IncorrectDataAdvice {
         Map<String, String> errors = new HashMap<>();
         errors.put("orderId", ex.getMessage());
         return errors;
+    }
+
+    @ResponseBody
+    @ExceptionHandler(OrderNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public Map<String, String> orderNotFoundHandler(OrderNotFoundException ex) {
+        return Map.of("orderId", ex.getMessage());
     }
 
     @ResponseBody
@@ -93,9 +111,7 @@ public class IncorrectDataAdvice {
     @ExceptionHandler(SupplyErrorException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> mealAlreadyAddedToMenuHandler(SupplyErrorException ex) {
-        Map<String, String> errors = new HashMap<>();
-        errors.put("order", ex.getMessage());
-        return errors;
+        return ex.getErrors();
     }
 
     @ResponseBody
@@ -120,8 +136,9 @@ public class IncorrectDataAdvice {
     @ExceptionHandler(PayuErrorException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> payuErrorHandler(PayuErrorException ex) {
+        log.warn("PayU payment failed: {}", ex.getMessage());
         Map<String, String> errors = new HashMap<>();
-        errors.put("payu", ex.getMessage());
+        errors.put("payu", "errors.payment.payuFailed");
         return errors;
     }
 
@@ -129,8 +146,9 @@ public class IncorrectDataAdvice {
     @ExceptionHandler(PaypalErrorException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> paypalErrorHandler(PaypalErrorException ex) {
+        log.warn("PayPal payment failed: {}", ex.getMessage());
         Map<String, String> errors = new HashMap<>();
-        errors.put("paypal", ex.getMessage());
+        errors.put("paypal", "errors.payment.paypalFailed");
         return errors;
     }
 

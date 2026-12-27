@@ -24,12 +24,12 @@ public class MailController {
 
     @PostMapping("/")
     public void sendMail(@RequestBody @Valid MailInfo mailInfo) {
-        StringBuilder builder = new StringBuilder(mailInfo.getContent());
-        builder.append("\nImię wysyłającego maila: ").append(mailInfo.getName());
-        builder.append("\nEmail nadawcy: ").append(mailInfo.getEmail());
-        builder.append("\nNumer telefonu nadawcy: ").append(mailInfo.getPhoneNumber());
+        StringBuilder builder = new StringBuilder(mailInfo.content());
+        builder.append("\nImię wysyłającego maila: ").append(mailInfo.name());
+        builder.append("\nEmail nadawcy: ").append(mailInfo.email());
+        builder.append("\nNumer telefonu nadawcy: ").append(mailInfo.phoneNumber());
         try {
-            mailSender.sendMail(senderPolicy.restaurantAddress(), mailInfo.getSubject(), builder.toString(), false);
+            mailSender.sendMail(senderPolicy.restaurantAddress(), mailInfo.subject(), builder.toString(), false);
         } catch (MessagingException ex) {
             throw new CannotSendMailException(ex);
         }

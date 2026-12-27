@@ -28,19 +28,23 @@ export class ReservationService {
 		});
 	}
 
-	public getReservations(date: Date, restaurantId: string | null): Observable<ReservationShortInfo[]> {
+	public getReservations(day: Temporal.PlainDate, restaurantId: string | null): Observable<ReservationShortInfo[]> {
 		if (!restaurantId) {
-			return this.http.get<ReservationShortInfo[]>(this.GET_RESERVATIONS + `?date=${date.toISOString()}`);
+			return this.http.get<ReservationShortInfo[]>(this.GET_RESERVATIONS + `?date=${day.toString()}`);
 		} else {
 			return this.http.get<ReservationShortInfo[]>(
-				this.GET_RESERVATIONS + `?date=${date.toISOString()}&restaurant=${restaurantId}`,
+				this.GET_RESERVATIONS + `?date=${day.toString()}&restaurant=${restaurantId}`,
 			);
 		}
 	}
 
-	public getAvailableHours(date: Date, peopleNr: number, restaurantId: string | null): Observable<AvailableHour[]> {
+	public getAvailableHours(
+		day: Temporal.PlainDate,
+		peopleNr: number,
+		restaurantId: string | null,
+	): Observable<AvailableHour[]> {
 		return this.http.get<AvailableHour[]>(
-			this.GET_AVAILABLE_HOURS + `?date=${date.toISOString()}&people=${peopleNr}&restaurant=${restaurantId}`,
+			this.GET_AVAILABLE_HOURS + `?date=${day.toString()}&people=${peopleNr}&restaurant=${restaurantId}`,
 			{ context: publicRequest() },
 		);
 	}
