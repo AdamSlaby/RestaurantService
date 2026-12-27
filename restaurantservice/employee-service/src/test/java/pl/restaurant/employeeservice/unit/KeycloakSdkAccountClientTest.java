@@ -48,7 +48,7 @@ class KeycloakSdkAccountClientTest {
     }
 
     @Test
-    void createsAnEnabledAccountWithAPermanentPassword() {
+    void createsAnEnabledAccountWithATemporaryPassword() {
         Response created201 = answer(Response.Status.CREATED);
         when(users.create(any())).thenReturn(created201);
 
@@ -66,7 +66,7 @@ class KeycloakSdkAccountClientTest {
         CredentialRepresentation credential = account.getCredentials().get(0);
         assertThat(credential.getType()).isEqualTo(CredentialRepresentation.PASSWORD);
         assertThat(credential.getValue()).isEqualTo("secret");
-        assertThat(credential.isTemporary()).isFalse();
+        assertThat(credential.isTemporary()).isTrue();
     }
 
     @Test

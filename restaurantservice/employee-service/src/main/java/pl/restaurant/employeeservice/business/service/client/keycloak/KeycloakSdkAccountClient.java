@@ -30,7 +30,7 @@ public class KeycloakSdkAccountClient implements KeycloakAccountClient {
     @Override
     public void createAccount(String id, AccountDetails details, String password) {
         CredentialRepresentation credential = new CredentialRepresentation();
-        credential.setTemporary(false);
+        credential.setTemporary(true);
         credential.setType(CredentialRepresentation.PASSWORD);
         credential.setValue(password);
         UserRepresentation user = representation(details);
