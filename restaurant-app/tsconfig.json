@@ -16,7 +16,7 @@
     "experimentalDecorators": true,
     "importHelpers": true,
     "target": "ES2022",
-    "lib": ["ES2022", "ES2023.Intl", "ESNext.Intl", "ESNext.Temporal", "DOM", "DOM.Iterable"],
+    "lib": ["ES2022", "ES2023.Intl", "ESNext.Intl", "ESNext.Temporal", "DOM"],
     "module": "preserve"
   },
   "angularCompilerOptions": {
