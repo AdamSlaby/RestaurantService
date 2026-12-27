@@ -7,6 +7,7 @@ import { Reservation } from '../../../model/reservation/reservation';
 import { ReservationService } from '../../../service/reservation.service';
 import { VisitorStore } from '../../../store/visitor.store';
 import { ErrorUtility } from '../../../utility/error-utility';
+import { RESTAURANT_ZONE } from '../../../utility/restaurant-zone';
 import { ReservationDraftStore } from '../reservation-draft.store';
 
 /** What the customer filled in on the reservation form. */
@@ -34,7 +35,7 @@ export const CustomerReservationStore = signalStore(
 			/** The number of guests chosen on the first step. */
 			peopleNr: reservationDraft.people() ?? 0,
 			/** The chosen day and hour, on the restaurant's clock. */
-			date: reservationDraft.moment() ?? Temporal.Now.plainDateTimeISO(),
+			date: reservationDraft.moment() ?? Temporal.Now.plainDateTimeISO(RESTAURANT_ZONE),
 			tables: reservationDraft.tables(),
 		};
 	}),
