@@ -5,7 +5,7 @@
 			<span class="d-flex fs-md text-uppercase text-light pt-4 mb-3">{{
 				'common.footer.about' | translate
 			}}</span>
-			<p class="text-black text-justify me-5 mb-4">
+			<p class="text-white opacity-75 text-justify me-5 mb-4">
 				{{ 'common.footer.aboutText' | translate }}
 			</p>
 		</div>
@@ -16,7 +16,7 @@
 				}}</span>
 				@for (hour of info.openingHours; track hour.hourId) {
 					<div class="d-flex flex-wrap gap-2 mb-2">
-						<div class="text-black text-capitalize">{{ hour.weekDayNr | day }}</div>
+						<div class="text-white opacity-75 text-capitalize">{{ hour.weekDayNr | day }}</div>
 						<div class="text-white text-nowrap ms-auto">
 							{{ hour.fromHour | localDate: 'time' }} -
 							{{ hour.toHour | localDate: 'time' }}
@@ -30,7 +30,7 @@
 				<span class="d-flex fs-md text-uppercase text-light pt-4 mb-3">{{
 					'common.footer.contact' | translate
 				}}</span>
-				<div class="text-black text-capitalize mb-1">{{ 'common.footer.address' | translate }}</div>
+				<div class="text-white opacity-75 text-capitalize mb-1">{{ 'common.footer.address' | translate }}</div>
 				<div class="text-white text-capitalize mb-1">
 					<fa-icon class="pe-1" [icon]="faLocationDot" />
 					{{
@@ -45,12 +45,12 @@
 					<fa-icon class="pe-1" [icon]="faCity" />
 					{{ info.address.postcode }} {{ info.address.city }}
 				</div>
-				<div class="text-black text-capitalize mb-1">{{ 'common.footer.phone' | translate }}</div>
+				<div class="text-white opacity-75 text-capitalize mb-1">{{ 'common.footer.phone' | translate }}</div>
 				<div class="text-white mb-1">
 					<fa-icon class="pe-1" [icon]="faPhone" />
 					{{ info.phoneNr | phone: 'PL' }}
 				</div>
-				<div class="text-black text-capitalize mb-1">{{ 'common.footer.email' | translate }}</div>
+				<div class="text-white opacity-75 text-capitalize mb-1">{{ 'common.footer.email' | translate }}</div>
 				<div class="text-white mb-1">
 					<fa-icon class="pe-1" [icon]="faEnvelope" />
 					{{ info.email }}
