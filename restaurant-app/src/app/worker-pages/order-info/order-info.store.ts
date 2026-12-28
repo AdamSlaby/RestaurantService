@@ -131,6 +131,8 @@ export const OrderInfoStore = signalStore(
 			return typeof order !== 'string' && (order.type === OrderType.ONLINE || order.completed);
 		}),
 		order: computed(() => onlineOrder() ?? restaurantOrder()),
+		/** A new order, or an existing one once it is loaded. */
+		ready: computed(() => typeof shown() === 'string' || onlineOrder() !== null || restaurantOrder() !== null),
 		/** Whether the order shown has been paid; only online orders record it. */
 		paid: computed(() => onlineOrder()?.paid ?? false),
 		/** The save button waits for a save and for a dish's stock check. */

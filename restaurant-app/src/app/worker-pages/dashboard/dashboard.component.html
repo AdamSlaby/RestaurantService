@@ -5,6 +5,7 @@
 @let lastUpdateTime = store.lastUpdateTime();
 @let chartData = shownChart();
 @let dishes = store.activeOrders();
+@let activeOrdersState = store.activeOrdersState();
 @let completing = store.completing();
 @let completionError = store.completionError();
 <div class="row m-0 px-2 py-3">
@@ -207,6 +208,7 @@
 						}
 					</tbody>
 				</table>
+				<app-list-state [state]="activeOrdersState" [empty]="'dashboard.page.activeOrders.empty' | translate" />
 			</div>
 		</div>
 	</div>

@@ -193,4 +193,25 @@ describe('Dashboard', () => {
 		);
 		expect(screen.queryByText('Nie udało się zapisać zmian. Spróbuj ponownie.')).not.toBeInTheDocument();
 	});
+
+	it('says there are no active orders once the last one is completed', async () => {
+		const user = userEvent.setup();
+		const { backend } = await renderApp('/admin/dashboard', {
+			session: aSession({ role: 'manager', restaurantId: '1' }),
+			replies: (replies) => {
+				answerDashboard(replies, '1');
+				replies.on('GET', '/order/active?rId=1').reply(200, [ACTIVE_ORDERS[0]]);
+				replies.on('PATCH', '/order/online/12').reply(200, null);
+			},
+		});
+
+		const before = screen.queryByText('Brak aktywnych zamówień');
+
+		await user.click(screen.getByRole('button', { name: 'Zrealizuj zamówienie 12' }));
+		await user.click(screen.getByRole('button', { name: 'Tak' }));
+		await backend.settled();
+
+		expect(before).toBeNull();
+		expect(screen.queryByText('Brak aktywnych zamówień')).toBeInTheDocument();
+	});
 });

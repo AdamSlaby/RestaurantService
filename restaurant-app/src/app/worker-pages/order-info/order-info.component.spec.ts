@@ -1091,4 +1091,32 @@ describe('Order details', () => {
 		expect(screen.queryByText('Nie znaleziono dania o podanej nazwie lub identyfikatorze.')).toBeInTheDocument();
 		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeInTheDocument();
 	});
+
+	it('says a new order has no dishes until one is added', async () => {
+		const user = userEvent.setup();
+		const backend = await openNewOrder(user, 'na miejscu');
+
+		backend.on('POST', VALIDATE).reply(200, true);
+
+		const before = screen.queryByText('Brak potraw w zamówieniu');
+
+		await addDish(user, backend, '1', '2');
+
+		expect(before).not.toBeNull();
+		expect(screen.queryByText('Brak potraw w zamówieniu')).not.toBeInTheDocument();
+	});
+
+	it('does not say an order has no dishes while it is loading', async () => {
+		const user = userEvent.setup();
+		const backend = await openOrdersPage();
+		const answer = backend.on('GET', '/order/info/2?type=RESTAURANT').replyLater(200, aRestaurantOrderInfo());
+
+		await user.click(screen.getByRole('button', { name: 'Zobacz detale zamówienia 2' }));
+		await backend.settled();
+
+		expect(screen.queryByText('Brak potraw w zamówieniu')).not.toBeInTheDocument();
+
+		answer.release();
+		await backend.settled();
+	});
 });

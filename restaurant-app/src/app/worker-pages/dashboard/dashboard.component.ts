@@ -21,6 +21,7 @@ import { ActiveOrder } from '../../model/order/active-order';
 import { MoneyPipe } from '../../pipe/money.pipe';
 import { ZonedTimePipe } from '../../pipe/zoned-time.pipe';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
+import { ListStateComponent } from '../../shared/list-state/list-state.component';
 import { DashboardStore } from './dashboard.store';
 
 @Component({
@@ -32,6 +33,7 @@ import { DashboardStore } from './dashboard.store';
 		MoneyPipe,
 		TranslatePipe,
 		ConfirmDialogComponent,
+		ListStateComponent,
 		FaIconComponent,
 		NgbTooltip,
 		LineChartModule,

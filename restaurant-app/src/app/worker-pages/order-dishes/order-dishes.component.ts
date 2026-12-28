@@ -10,6 +10,7 @@ import { numberOf, textOf } from '../../forms/filters';
 import { OrderInfo } from '../../model/order/order-info';
 import { MoneyPipe } from '../../pipe/money.pipe';
 import { FieldErrorsComponent } from '../../shared/field-errors/field-errors.component';
+import { ListStateComponent } from '../../shared/list-state/list-state.component';
 import { dishCheckOf, OrderInfoStore } from '../order-info/order-info.store';
 
 /** An order's dishes, kept in the parent form's `orders` field, with the row that adds a dish after a stock check. */
@@ -17,7 +18,7 @@ import { dishCheckOf, OrderInfoStore } from '../order-info/order-info.store';
 	selector: 'app-order-dishes',
 	templateUrl: './order-dishes.component.html',
 	styleUrls: ['./order-dishes.component.scss'],
-	imports: [MoneyPipe, TranslatePipe, FieldErrorsComponent, FaIconComponent, NgbTooltip],
+	imports: [MoneyPipe, TranslatePipe, FieldErrorsComponent, ListStateComponent, FaIconComponent, NgbTooltip],
 })
 export class OrderDishesComponent {
 	protected readonly store = inject(OrderInfoStore);

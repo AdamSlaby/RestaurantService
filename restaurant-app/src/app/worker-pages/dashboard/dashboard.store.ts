@@ -1,6 +1,6 @@
-import { inject, Signal } from '@angular/core';
+import { computed, inject, Signal } from '@angular/core';
 
-import { patchState, signalStore, withHooks, withMethods, withState } from '@ngrx/signals';
+import { patchState, signalStore, withComputed, withHooks, withMethods, withState } from '@ngrx/signals';
 import { RxMethod, rxMethod } from '@ngrx/signals/rxjs-interop';
 import { catchError, EMPTY, filter, finalize, firstValueFrom, Observable, pipe, switchMap, tap } from 'rxjs';
 
@@ -9,6 +9,7 @@ import { OrderType } from '../../model/order-type';
 import { ActiveOrder } from '../../model/order/active-order';
 import { OrderService } from '../../service/order.service';
 import { StatisticService } from '../../service/statistic.service';
+import { ListState, loadedState } from '../../shared/list-state/list-state';
 import { SessionStore, WorkerRestaurant } from '../../store/session.store';
 import { ErrorUtility } from '../../utility/error-utility';
 
@@ -24,6 +25,7 @@ interface DashboardState {
 	lastUpdateTime: Temporal.Instant;
 	chart: Chart[];
 	activeOrders: ActiveOrder[] | null;
+	_activeOrdersFailed: boolean;
 	completing: boolean;
 	completionError: string | null;
 }
@@ -32,6 +34,7 @@ interface DashboardState {
 function loader<T>(
 	fetch: (restaurantId: string | null) => Observable<T>,
 	keep: (value: T) => void,
+	fail: () => void = (): void => undefined,
 ): RxMethod<WorkerRestaurant | null> {
 	return rxMethod<WorkerRestaurant | null>(
 		pipe(
@@ -39,7 +42,11 @@ function loader<T>(
 			switchMap((restaurant) =>
 				fetch(restaurant.id).pipe(
 					tap(keep),
-					catchError(() => EMPTY),
+					catchError(() => {
+						fail();
+
+						return EMPTY;
+					}),
 				),
 			),
 		),
@@ -56,8 +63,20 @@ export const DashboardStore = signalStore(
 		lastUpdateTime: Temporal.Now.instant(),
 		chart: [],
 		activeOrders: null,
+		_activeOrdersFailed: false,
 		completing: false,
 		completionError: null,
+	})),
+	withComputed(({ activeOrders, _activeOrdersFailed }) => ({
+		activeOrdersState: computed((): ListState => {
+			const loaded = activeOrders();
+
+			if (_activeOrdersFailed()) {
+				return 'failed';
+			}
+
+			return loaded === null ? 'loading' : loadedState(loaded.length, false);
+		}),
 	})),
 	withMethods((store, statisticService = inject(StatisticService), orderService = inject(OrderService)) => ({
 		_loadIncome: loader(
@@ -84,11 +103,13 @@ export const DashboardStore = signalStore(
 			(restaurantId) => orderService.getActiveOrders(restaurantId),
 			(activeOrders) =>
 				patchState(store, {
+					_activeOrdersFailed: false,
 					activeOrders: activeOrders.map((order) => ({
 						...order,
 						orderDate: Temporal.Instant.from(order.orderDate),
 					})),
 				}),
+			() => patchState(store, { _activeOrdersFailed: true }),
 		),
 	})),
 	withMethods((store, session = inject(SessionStore), orderService = inject(OrderService)) => {

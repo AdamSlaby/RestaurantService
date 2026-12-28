@@ -1,6 +1,7 @@
 @let dishError = store.dishError();
 @let dishes = store.dishes();
 @let list = orders()();
+@let ready = store.ready();
 
 <hr class="mt-0 mb-2 mb-md-4" />
 <h5>{{ 'orders.dishes.title' | translate }}</h5>
@@ -47,6 +48,9 @@
 			}
 		</tbody>
 	</table>
+	@if (ready && list.value().length === 0) {
+		<app-list-state state="empty" [empty]="'orders.dishes.empty' | translate" />
+	}
 	<app-field-errors [state]="list" />
 	@for (refused of store.refusedDishes(); track $index) {
 		<div class="invalid-feedback d-block">
