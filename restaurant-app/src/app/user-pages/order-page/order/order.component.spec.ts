@@ -134,6 +134,20 @@ describe('Order page', () => {
 		expect(listedDishes()).toEqual(['Żurek', 'Rosół']);
 	});
 
+	it('opens the search empty again after it was closed with a phrase', async () => {
+		const user = userEvent.setup();
+
+		await openOrderPage();
+
+		await user.click(screen.getByRole('button', { name: 'Szukaj' }));
+		await user.type(screen.getByRole('textbox', { name: 'Szukaj' }), 'dor');
+		await user.click(screen.getByRole('button', { name: 'Zamknij wyszukiwanie' }));
+		await user.click(screen.getByRole('button', { name: 'Szukaj' }));
+
+		expect(screen.getByRole('textbox', { name: 'Szukaj' })).toHaveValue('');
+		expect(listedDishes()).toEqual(['Żurek', 'Rosół']);
+	});
+
 	it('shows the soups when the page opens', async () => {
 		await openOrderPage();
 

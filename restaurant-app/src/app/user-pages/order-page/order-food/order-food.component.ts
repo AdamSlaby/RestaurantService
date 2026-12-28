@@ -50,6 +50,7 @@ export class OrderFoodComponent {
 
 	protected onCloseClick(): void {
 		this.showSearchInput.set(false);
+		this.searchPhrase = '';
 		this.store.clearSearch();
 	}
 
