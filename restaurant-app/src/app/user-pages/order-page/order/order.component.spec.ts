@@ -191,6 +191,21 @@ describe('Order page', () => {
 		expect(listedDishes()).toEqual(['Żurek', 'Rosół']);
 	});
 
+	it.each([
+		['removed', '{Backspace}{Backspace}{Backspace}'],
+		['cut to two letters', '{Backspace}'],
+	])('shows the soups again when the search phrase is %s', async (_change, keys) => {
+		const user = userEvent.setup();
+
+		await openOrderPage();
+
+		await user.click(screen.getByRole('button', { name: 'Szukaj' }));
+		await user.type(screen.getByRole('textbox', { name: 'Szukaj' }), 'dor');
+		await user.keyboard(keys);
+
+		expect(listedDishes()).toEqual(['Żurek', 'Rosół']);
+	});
+
 	it('raises the price shown for a dish with each portion added', async () => {
 		const user = userEvent.setup();
 

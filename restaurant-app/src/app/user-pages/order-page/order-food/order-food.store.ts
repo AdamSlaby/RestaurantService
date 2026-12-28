@@ -11,7 +11,7 @@ const SHORTEST_PHRASE = 3;
 interface OrderFoodState {
 	/** The dish type of the tab chosen last; null while the first tab is shown. */
 	chosenTab: number | null;
-	/** The last phrase long enough to search by; null while the tabs show their dishes. */
+	/** The phrase to search by; null while it is too short and the tab's dishes are shown. */
 	phrase: string | null;
 	/** The portions chosen for each dish before it is ordered, by dish id; kept across tabs. */
 	amounts: ReadonlyMap<number, number>;
@@ -45,11 +45,9 @@ export const OrderFoodStore = signalStore(
 			showTab(chosenTab: number): void {
 				patchState(store, { chosenTab });
 			},
-			/** Searches by the phrase once it has three letters; a shorter one keeps the dishes shown. */
+			/** Searches by the phrase once it has three letters; a shorter one shows the tab's dishes. */
 			search(phrase: string): void {
-				if (phrase.length >= SHORTEST_PHRASE) {
-					patchState(store, { phrase });
-				}
+				patchState(store, { phrase: phrase.length >= SHORTEST_PHRASE ? phrase : null });
 			},
 			/** Back to the first tab's dishes. */
 			clearSearch(): void {
