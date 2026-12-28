@@ -82,7 +82,11 @@ export const EmployeeInfoStore = signalStore(
 		show: rxMethod<number>(
 			pipe(
 				tap((employeeId) =>
-					patchState(store, employeeId === NEW_EMPLOYEE_ID ? { employeeId, employee: null } : { employeeId }),
+					patchState(
+						store,
+						{ employeeId, saved: false },
+						employeeId === NEW_EMPLOYEE_ID ? { employee: null } : {},
+					),
 				),
 				switchMap((employeeId) =>
 					employeeId === NEW_EMPLOYEE_ID
@@ -102,7 +106,6 @@ export const EmployeeInfoStore = signalStore(
 												endShift: Temporal.PlainDateTime.from(shift.endShift),
 											})),
 										},
-										saved: false,
 									}),
 								),
 								catchError(() => EMPTY),

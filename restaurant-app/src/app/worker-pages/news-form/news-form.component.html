@@ -113,7 +113,7 @@
 
 					@if (saved) {
 						<div class="alert alert-success fs-xl text-center mt-2 mb-0" role="status">
-							{{ 'newsEditor.form.saved' | translate }}
+							{{ (isNew ? 'newsEditor.form.created' : 'newsEditor.form.saved') | translate }}
 						</div>
 					}
 

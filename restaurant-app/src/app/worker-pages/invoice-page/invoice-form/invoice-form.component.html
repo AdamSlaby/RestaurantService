@@ -166,7 +166,7 @@
 
 					@if (invoiceSaved) {
 						<div class="alert alert-success fs-xl text-center mt-2 mb-0" role="status">
-							{{ 'invoices.form.saved' | translate }}
+							{{ (isNew ? 'invoices.form.created' : 'invoices.form.saved') | translate }}
 						</div>
 					}
 

@@ -544,6 +544,7 @@ describe('Employee details', () => {
 		await choose(user, 'Miejsce pracy:', 'Kraków, ul Floriańska');
 		await save(user, backend);
 
+		expect(screen.queryByText('Pracownik został dodany')).toBeInTheDocument();
 		expect(screen.queryByText('Username: anowak Password: Haslo-123')).toBeInTheDocument();
 	});
 
@@ -613,6 +614,21 @@ describe('Employee details', () => {
 		await save(user, backend);
 
 		expect(screen.queryByText('Podany numer konta bankowego jest nieprawidłowy')).toBeInTheDocument();
+	});
+
+	it('drops the confirmation of a changed employee when a new one is started', async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeeDetails(user);
+
+		backend.on('PUT', UPDATE_EMPLOYEE).reply(200, null);
+		await save(user, backend);
+
+		await user.click(screen.getByRole('button', { name: 'Dodaj nowego pracownika' }));
+		await waitFor(() => screen.getByRole('radio', { name: 'TAK', checked: true }));
+
+		expect(
+			screen.queryByText(/dodany|zaktualizowane/, { selector: '[role=status] > div' }),
+		).not.toBeInTheDocument();
 	});
 
 	it('shows the form error and no confirmation when the backend rejects the employee', async () => {

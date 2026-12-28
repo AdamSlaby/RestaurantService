@@ -476,6 +476,21 @@ describe('Restaurant page', () => {
 		expect(sent).toEqual([[null, [1, 2, 3, 4, 5, 6, 7].map((day) => [day, null])]]);
 	});
 
+	it('drops the confirmation of a new restaurant when the chosen one is edited', async () => {
+		const user = userEvent.setup();
+		const backend = await openRestaurantPage();
+
+		backend.on('POST', ADD).reply(200, null);
+		backend.on('GET', ALL_RESTAURANTS).reply(200, [aRestaurantShortInfo()]);
+		await startNewRestaurant(user);
+		await fill(user, GDANSK);
+		await save(user, backend);
+
+		await user.click(screen.getByRole('button', { name: 'Edytuj dane restauracji' }));
+
+		expect(screen.queryByText(/dodana|zaktualizowane/, { selector: '[role=status]' })).not.toBeInTheDocument();
+	});
+
 	it('empties the form and keeps the confirmation after a new restaurant is saved', async () => {
 		const user = userEvent.setup();
 		const backend = await openRestaurantPage();
@@ -488,7 +503,7 @@ describe('Restaurant page', () => {
 		await save(user, backend);
 
 		expect([valueOf('E-mail:'), valueOf('Miasto:')]).toEqual(['', '']);
-		expect(screen.queryByText('Dane zostały zaktualizowane')).toBeInTheDocument();
+		expect(screen.queryByText('Restauracja została dodana')).toBeInTheDocument();
 	});
 
 	it('creates nothing more when the emptied new-restaurant form is saved again', async () => {

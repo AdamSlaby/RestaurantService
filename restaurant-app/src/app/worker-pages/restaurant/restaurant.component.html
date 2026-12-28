@@ -338,7 +338,7 @@
 
 							@if (saved) {
 								<div class="alert alert-success fs-xl text-center mt-2 mb-0" role="status">
-									{{ 'restaurant.page.saved' | translate }}
+									{{ (isNew ? 'restaurant.page.created' : 'restaurant.page.saved') | translate }}
 								</div>
 							}
 

@@ -635,7 +635,7 @@ describe('Invoice form', () => {
 		await fillNewInvoice(user, backend);
 		await save(user, backend);
 
-		expect(screen.queryByText('Dane zostały zaktualizowane')).toBeInTheDocument();
+		expect(screen.queryByText('Faktura została dodana')).toBeInTheDocument();
 	});
 
 	it("shows the backend's message when a new invoice's number is taken", async () => {
@@ -685,7 +685,7 @@ describe('Invoice form', () => {
 
 		expect([field('nr').value, field('sellerName').value]).toEqual(['', '']);
 		expect(screen.queryByRole('combobox', { name: 'Nazwa towaru 1' })).not.toBeInTheDocument();
-		expect(screen.queryByText('Dane zostały zaktualizowane')).toBeInTheDocument();
+		expect(screen.queryByText('Faktura została dodana')).toBeInTheDocument();
 		expect(screen.queryByText('Numer faktury jest wymagany')).not.toBeInTheDocument();
 	});
 

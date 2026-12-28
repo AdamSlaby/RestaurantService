@@ -97,7 +97,7 @@ export const RestaurantStore = signalStore(
 			patchState(store, { isNew: true, saved: false, errors: new Map<string, string>(), newTables: [] });
 		},
 		editOwn(): void {
-			patchState(store, { isNew: false });
+			patchState(store, { isNew: false, saved: false });
 		},
 	})),
 	withMethods((store, restaurantService = inject(RestaurantService)) => ({

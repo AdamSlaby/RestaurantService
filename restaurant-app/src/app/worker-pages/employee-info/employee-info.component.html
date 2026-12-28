@@ -50,7 +50,9 @@
 
 						@if (saved) {
 							<div class="alert alert-success mt-2 mb-0" role="status">
-								<div class="d-grid text-center fs-xl">{{ 'employees.info.saved' | translate }}</div>
+								<div class="d-grid text-center fs-xl">
+									{{ (isNew ? 'employees.info.created' : 'employees.info.saved') | translate }}
+								</div>
 								@if (credentials && credentials.username) {
 									<div class="d-grid text-center fs-xl">
 										{{ 'employees.info.username' | translate: { username: credentials.username } }}

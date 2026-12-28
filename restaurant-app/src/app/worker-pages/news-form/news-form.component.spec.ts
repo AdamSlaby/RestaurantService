@@ -206,7 +206,35 @@ describe('News form', () => {
 		await fillNewNews(user, { title: 'Koncert w sobotę', content: 'Zapraszamy o 20:00.' });
 		await save(user, backend);
 
+		expect(screen.queryByText('Wiadomość została dodana', { selector: '[role=status]' })).toBeInTheDocument();
+	});
+
+	it('confirms that a news item was changed', async () => {
+		const user = userEvent.setup();
+		const backend = await openNewsDetails(user);
+
+		backend.on('PATCH', UPDATE_NEWS).reply(200, null);
+
+		await retype(user, 'Tytuł', 'Nowe menu na zimę');
+		await save(user, backend);
+
 		expect(screen.queryByText('Dane zostały zaktualizowane', { selector: '[role=status]' })).toBeInTheDocument();
+	});
+
+	it('drops the confirmation of a new news item when another one is opened', async () => {
+		const user = userEvent.setup();
+		const backend = await openNewNewsForm(user);
+
+		backend.on('POST', ADD_NEWS).reply(200, null);
+		backend.on('GET', '/news/details/1').reply(200, aNews());
+
+		await choosePicture(user, [PICTURE]);
+		await fillNewNews(user, { title: 'Koncert w sobotę', content: 'Zapraszamy o 20:00.' });
+		await save(user, backend);
+		await user.click(screen.getByRole('button', { name: 'Edytuj: Nowe menu zimowe' }));
+		await backend.settled();
+
+		expect(screen.queryByText(/dodana|zaktualizowane/, { selector: '[role=status]' })).not.toBeInTheDocument();
 	});
 
 	it('sends the changed news item without a picture when none was chosen', async () => {
@@ -329,7 +357,7 @@ describe('News form', () => {
 			asInstance(screen.getByLabelText('Treść wiadomości'), HTMLTextAreaElement).value,
 			asInstance(screen.getByLabelText('Zdjęcie wiadomości'), HTMLInputElement).files?.length,
 		]).toEqual(['', '', 0]);
-		expect(screen.queryByText('Dane zostały zaktualizowane')).toBeInTheDocument();
+		expect(screen.queryByText('Wiadomość została dodana')).toBeInTheDocument();
 	});
 
 	it('creates nothing more when the emptied form is saved again', async () => {

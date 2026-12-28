@@ -605,6 +605,7 @@
         "table": "Table no. {{ id }}, seats: {{ seats }}"
       },
       "submit": "Save",
+      "created": "The restaurant has been added",
       "saved": "The details have been updated",
       "hasErrors": "The form contains errors"
     }
@@ -662,6 +663,7 @@
       "close": "Close news item details",
       "title": "News item details",
       "submit": "Save",
+      "created": "The news item has been added",
       "saved": "The details have been updated",
       "hasErrors": "The form contains errors",
       "author": "Author: {{ name }}"
@@ -804,6 +806,7 @@
       "title": "Employee information",
       "personalTitle": "Personal information",
       "submit": "Save",
+      "created": "The employee has been added",
       "saved": "The details have been updated",
       "hasErrors": "The form contains errors",
       "username": "Username: {{ username }}",
@@ -1017,6 +1020,7 @@
         "value": "{{ city }}, {{ street }}"
       },
       "submit": "Save",
+      "created": "The invoice has been added",
       "saved": "The details have been updated",
       "differentTax": "VAT amount other than its rate gives: {{ goods }}. Check it against the seller's invoice.",
       "hasErrors": "The form contains errors"

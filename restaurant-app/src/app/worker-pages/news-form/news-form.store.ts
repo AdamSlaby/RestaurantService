@@ -45,7 +45,9 @@ export const NewsFormStore = signalStore(
 		/** Shows the news item with this id, or an empty form for `-1`; an earlier item's late answer is dropped. */
 		show: rxMethod<number>(
 			pipe(
-				tap((newsId) => patchState(store, newsId === NEW_NEWS_ID ? { newsId, news: null } : { newsId })),
+				tap((newsId) =>
+					patchState(store, { newsId, saved: false }, newsId === NEW_NEWS_ID ? { news: null } : {}),
+				),
 				switchMap((newsId) =>
 					newsId === NEW_NEWS_ID
 						? EMPTY

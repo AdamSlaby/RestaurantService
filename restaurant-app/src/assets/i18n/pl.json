@@ -605,6 +605,7 @@
         "table": "Stolik nr {{ id }}, liczba miejsc: {{ seats }}"
       },
       "submit": "Zapisz",
+      "created": "Restauracja została dodana",
       "saved": "Dane zostały zaktualizowane",
       "hasErrors": "Formularz zawiera błędy"
     }
@@ -662,6 +663,7 @@
       "close": "Zamknij detale wiadomości",
       "title": "Detale wiadomości",
       "submit": "Zapisz",
+      "created": "Wiadomość została dodana",
       "saved": "Dane zostały zaktualizowane",
       "hasErrors": "Formularz zawiera błędy",
       "author": "Twórca: {{ name }}"
@@ -804,6 +806,7 @@
       "title": "Informacje na temat pracownika",
       "personalTitle": "Informacje osobowe",
       "submit": "Zapisz",
+      "created": "Pracownik został dodany",
       "saved": "Dane zostały zaktualizowane",
       "hasErrors": "Formularz zawiera błędy",
       "username": "Username: {{ username }}",
@@ -1017,6 +1020,7 @@
         "value": "{{ city }}, ul {{ street }}"
       },
       "submit": "Zapisz",
+      "created": "Faktura została dodana",
       "saved": "Dane zostały zaktualizowane",
       "differentTax": "Kwota VAT inna niż wynika ze stawki: {{ goods }}. Sprawdź ją z fakturą sprzedawcy.",
       "hasErrors": "Formularz zawiera błędy"
