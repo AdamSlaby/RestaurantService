@@ -1,5 +1,6 @@
 {$APP_DOMAIN} {
 	header Strict-Transport-Security "max-age=31536000"
+	encode zstd gzip
 	handle_path /api/* {
 		request_body {
 			max_size 6MB
