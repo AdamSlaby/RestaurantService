@@ -47,6 +47,7 @@ public class MealServiceImpl implements MealService {
     private static final JsonMapper MAPPER = JsonMapper.builderWithJackson2Defaults().build();
     private final static int AMOUNT = 10;
     private final static int BEST_MEALS_AMOUNT = 7;
+    private static final Sort NEWEST_FIRST = Sort.by(Sort.Direction.DESC, "mealId");
 
     private MealRepo mealRepo;
     private MealIngredientRepo mealIngredientRepo;
@@ -234,15 +235,15 @@ public class MealServiceImpl implements MealService {
     }
 
     private Pageable mapSortEventToPageable(MealFilters filters) {
-        if (filters.getSortEvent() == null) {
-            return PageRequest.of(filters.getPageNr(), AMOUNT);
+        if (filters.getSortEvent() == null || filters.getSortEvent().getDirection() == SortDirection.EMPTY) {
+            return PageRequest.of(filters.getPageNr(), AMOUNT, NEWEST_FIRST);
         } else {
             try {
                 String column = filters.getSortEvent().getColumn();
                 MealEntity.class.getDeclaredField(column);
                 Sort.Direction direction = filters.getSortEvent().getDirection().equals(SortDirection.DESC)
                         ? Sort.Direction.DESC : Sort.Direction.ASC;
-                return PageRequest.of(filters.getPageNr(), AMOUNT, sortBy(column, direction));
+                return PageRequest.of(filters.getPageNr(), AMOUNT, sortBy(column, direction).and(NEWEST_FIRST));
             } catch (NoSuchFieldException e) {
                 throw new ColumnNotFoundException();
             }
