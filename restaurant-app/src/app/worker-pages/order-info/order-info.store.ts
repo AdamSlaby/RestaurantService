@@ -22,6 +22,7 @@ import { RestaurantService } from '../../service/restaurant.service';
 import { SessionStore, WorkerRestaurant } from '../../store/session.store';
 import { ErrorUtility } from '../../utility/error-utility';
 import { MapperUtility } from '../../utility/mapper-utility';
+import { wholeGrosze } from '../../utility/money';
 import { dishRefusals, RefusedDish } from '../../utility/refused-dishes';
 
 /** The order the details show: one from the list, or a new order of that type. */
@@ -74,7 +75,7 @@ function withMoments<T extends Pick<OnlineOrderInfo, 'orderDate' | 'deliveryDate
 
 /** The stock check's body for a dish and the amount typed. */
 export function dishCheckOf(dish: DishListView, amount: number | null): DishCheck {
-	return { dishId: dish.id, amount, name: dish.name, price: dish.price * (amount ?? 0) };
+	return { dishId: dish.id, amount, name: dish.name, price: wholeGrosze(dish.price * (amount ?? 0)) };
 }
 
 function onlineOrderOf(draft: OnlineOrderDraft, restaurantId: string | null): OnlineOrder {
@@ -91,7 +92,7 @@ function restaurantOrderOf(draft: RestaurantOrderDraft, restaurantId: string | n
 		tableId: draft.tableId ?? 0,
 		restaurantId,
 		orders,
-		price: orders.reduce((sum, order) => sum + order.price, 0),
+		price: wholeGrosze(orders.reduce((sum, order) => sum + order.price, 0)),
 	};
 }
 

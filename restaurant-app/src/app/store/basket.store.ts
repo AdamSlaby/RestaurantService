@@ -11,6 +11,7 @@ import { MealService } from '../service/meal.service';
 import { MenuService } from '../service/menu.service';
 import { RestaurantService } from '../service/restaurant.service';
 import { ErrorUtility } from '../utility/error-utility';
+import { wholeGrosze } from '../utility/money';
 import { VisitorStore } from './visitor.store';
 
 interface BasketState {
@@ -24,7 +25,7 @@ interface BasketState {
 
 /** The unit price an order was added at, kept when its amount changes. */
 function unitPrice(order: Order): number {
-	return order.price / order.amount;
+	return wholeGrosze(order.price / order.amount);
 }
 
 /** The backend's reasons for refusing a dish, by field. */
@@ -39,7 +40,9 @@ export const BasketStore = signalStore(
 	withState<BasketState>({ basket: new Map(), dishes: [], deliveryTerms: null }),
 	withComputed(({ basket, dishes, deliveryTerms }) => {
 		const fullPrice = computed(() =>
-			[...basket().values()].reduce((sum, order) => sum + order.price, deliveryTerms()?.deliveryFee ?? 0),
+			wholeGrosze(
+				[...basket().values()].reduce((sum, order) => sum + order.price, deliveryTerms()?.deliveryFee ?? 0),
+			),
 		);
 
 		return {
@@ -84,7 +87,7 @@ export const BasketStore = signalStore(
 			if (order === null) {
 				basket.delete(dishId);
 			} else {
-				basket.set(dishId, order);
+				basket.set(dishId, { ...order, price: wholeGrosze(order.price) });
 			}
 
 			patchState(store, { basket });
@@ -173,8 +176,7 @@ export const BasketStore = signalStore(
 						return null;
 					}
 
-					const price = Number(unitPrice(order).toFixed(2));
-					const refusal = await refusalOf({ ...order, amount: order.amount + 1, price });
+					const refusal = await refusalOf({ ...order, amount: order.amount + 1, price: unitPrice(order) });
 
 					if (refusal === null) {
 						store.addPortion(dishId);

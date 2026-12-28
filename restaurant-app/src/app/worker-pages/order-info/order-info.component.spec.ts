@@ -581,6 +581,33 @@ describe('Order details', () => {
 		]);
 	});
 
+	it('sends the prices of a new restaurant order in whole grosze', async () => {
+		const user = userEvent.setup();
+		const backend = await openOrdersPage();
+
+		backend.on('GET', '/menu/meal/all').reply(200, [
+			{ id: 1, name: 'Żurek', price: 18.1 },
+			{ id: 2, name: 'Sos', price: 1.1 },
+		]);
+		backend.on('POST', VALIDATE).reply(200, null);
+		backend.on('POST', ADD_RESTAURANT_ORDER).reply(200, null);
+		await user.click(screen.getByRole('button', { name: 'Dodaj nowe zamówienie na miejscu' }));
+		await backend.settled();
+
+		await chooseTable(user, 'Stolik nr 2');
+		await addDish(user, backend, '1', '3');
+		await addDish(user, backend, '2', '3');
+		await save(user, backend);
+
+		const soups = { dishId: 1, name: 'Żurek', amount: 3, price: 54.3 };
+		const sauces = { dishId: 2, name: 'Sos', amount: 3, price: 3.3 };
+
+		expect(backend.requests('POST', VALIDATE).map((request) => request.body)).toEqual([soups, sauces]);
+		expect(backend.requests('POST', ADD_RESTAURANT_ORDER).map((request) => request.body)).toEqual([
+			{ tableId: 2, restaurantId: '1', orders: [soups, sauces], price: 57.6 },
+		]);
+	});
+
 	it('removes a dish from a new order', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewOrder(user, 'na miejscu');

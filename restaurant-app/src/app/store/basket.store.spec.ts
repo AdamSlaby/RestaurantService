@@ -108,6 +108,37 @@ describe('BasketStore', () => {
 		});
 	});
 
+	describe('prices in whole grosze', () => {
+		it.each([1, 2, 3, 4, 5, 6, 7, 8, 9])(
+			'keeps %i portions at 18.10 zł exact, however they were added',
+			(amount) => {
+				const exact = (1810 * amount) / 100;
+
+				basket.addOrder(aDishOrderView({ id: 1, amount, price: 18.1 }));
+				basket.addOrder(aDishOrderView({ id: 2, amount: 1, price: 18.1 }));
+				basket.addOrder(aDishOrderView({ id: 3, amount: 10, price: 18.1 }));
+
+				for (let portion = 1; portion < amount; portion++) {
+					basket.addPortion(2);
+				}
+
+				for (let portion = 10; portion > amount; portion--) {
+					basket.removePortion(3);
+				}
+
+				expect([...basket.basket().values()].map(({ price }) => price)).toEqual([exact, exact, exact]);
+			},
+		);
+
+		it('adds up the full price exactly', () => {
+			basket.addOrder(aDishOrderView({ id: 1, amount: 1, price: 0.1 }));
+			basket.addOrder(aDishOrderView({ id: 2, amount: 1, price: 18.1 }));
+			basket.addOrder(aDishOrderView({ id: 3, amount: 1, price: 36.2 }));
+
+			expect(basket.fullPrice()).toBe(59.4);
+		});
+	});
+
 	describe('orderPortion', () => {
 		it('asks about the unit price in whole grosze, as the backend refuses a longer fraction', async () => {
 			const validateOrder = vi.spyOn(TestBed.inject(MealService), 'validateOrder').mockReturnValue(of(undefined));
