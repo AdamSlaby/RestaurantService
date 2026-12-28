@@ -70,7 +70,12 @@
     "languageSwitcher": {
       "label": "Język"
     },
-    "refusedDish": "{{ dish }}: {{ reason }}"
+    "refusedDish": "{{ dish }}: {{ reason }}",
+    "listState": {
+      "loading": "Wczytywanie listy",
+      "clearFilters": "Wyczyść filtry",
+      "addHint": "Nową pozycję dodasz przyciskiem „{{ button }}”."
+    }
   },
   "contact": {
     "page": {
@@ -423,7 +428,8 @@
       },
       "activeOrders": {
         "title": "Aktywne zamówienia",
-        "refresh": "Zaktualizuj: Aktywne zamówienia"
+        "refresh": "Zaktualizuj: Aktywne zamówienia",
+        "empty": "Brak aktywnych zamówień"
       },
       "table": {
         "id": "ID",
@@ -482,7 +488,9 @@
       "removeLabel": "Usuń rezerwację {{ id }}",
       "removeQuestion": "Czy chcesz usunąć rezerwację o identyfikatorze {{ id }}?",
       "detailsFailed": "Nie udało się wczytać detali rezerwacji.",
-      "removeFailed": "Nie udało się usunąć rezerwacji."
+      "removeFailed": "Nie udało się usunąć rezerwacji.",
+      "empty": "Brak rezerwacji w tym dniu",
+      "unmatched": "Żadna rezerwacja nie pasuje do filtrów"
     }
   },
   "supply": {
@@ -533,7 +541,9 @@
       "filter": {
         "placeholder": "Wpisz nazwę składnika"
       },
-      "savedStatus": "Zapisano: {{ ingredient }}"
+      "savedStatus": "Zapisano: {{ ingredient }}",
+      "empty": "Brak składników",
+      "unmatched": "Żaden składnik nie pasuje do filtrów"
     }
   },
   "restaurant": {
@@ -639,7 +649,9 @@
       "editLabel": "Edytuj: {{ title }}",
       "removeLabel": "Usuń: {{ title }}",
       "removeQuestion": "Czy usunąć wiadomość o identyfikatorze {{ id }}?",
-      "removeFailed": "Nie udało się usunąć wiadomości."
+      "removeFailed": "Nie udało się usunąć wiadomości.",
+      "empty": "Brak wiadomości",
+      "unmatched": "Żadna wiadomość nie pasuje do filtrów"
     },
     "form": {
       "titleField": {
@@ -716,7 +728,9 @@
       "editLabel": "Edytuj: {{ name }}",
       "removeLabel": "Usuń: {{ name }}",
       "removeQuestion": "Czy usunąć posiłek o identyfikatorze {{ id }}?",
-      "removeFailed": "Nie udało się usunąć posiłku."
+      "removeFailed": "Nie udało się usunąć posiłku.",
+      "empty": "Brak posiłków",
+      "unmatched": "Żaden posiłek nie pasuje do filtrów"
     },
     "mealForm": {
       "name": {
@@ -801,7 +815,9 @@
       "editLabel": "Edytuj: {{ name }} {{ surname }}",
       "dismissLabel": "Zwolnij: {{ name }} {{ surname }}",
       "dismissQuestion": "Czy zwolnić pracownika o identyfikatorze {{ id }}?",
-      "dismissFailed": "Nie udało się zwolnić pracownika."
+      "dismissFailed": "Nie udało się zwolnić pracownika.",
+      "empty": "Brak aktywnych pracowników",
+      "unmatched": "Żaden pracownik nie pasuje do filtrów"
     },
     "info": {
       "close": "Zamknij informacje o pracowniku",
@@ -1099,7 +1115,9 @@
         "seller": "Nazwa sprzedawcy",
         "price": "Cena",
         "options": "Opcje"
-      }
+      },
+      "empty": "Brak faktur",
+      "unmatched": "Żadna faktura nie pasuje do filtrów"
     }
   },
   "orders": {
@@ -1135,7 +1153,9 @@
       "addOnline": "Dodaj nowe zamówienie online",
       "addRestaurant": "Dodaj nowe zamówienie na miejscu",
       "chooseRestaurant": "Wybierz restaurację z listy u góry, aby dodać zamówienie.",
-      "listTitle": "Lista dokonanych zamówień"
+      "listTitle": "Lista dokonanych zamówień",
+      "empty": "Brak zamówień tego typu",
+      "unmatched": "Żadne zamówienie nie pasuje do filtrów"
     },
     "info": {
       "details": "Detale zamówienia",
@@ -1184,7 +1204,8 @@
       },
       "add": "Dodaj",
       "notFound": "Nie znaleziono dania o podanej nazwie lub identyfikatorze.",
-      "addFailed": "Nie udało się dodać dania."
+      "addFailed": "Nie udało się dodać dania.",
+      "empty": "Brak potraw w zamówieniu"
     },
     "customer": {
       "name": {

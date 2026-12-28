@@ -1,0 +1,25 @@
+@let shown = state();
+@let picture = icon();
+@if (shown === 'loading') {
+	<div class="loading text-center text-secondary" [class]="picture ? 'py-5' : 'py-2'" role="status">
+		<div class="spinner-border" aria-hidden="true"></div>
+		<span class="visually-hidden">{{ 'shared.listState.loading' | translate }}</span>
+	</div>
+} @else if (shown === 'empty' || shown === 'unmatched') {
+	<div class="text-center text-secondary" [class]="picture ? 'py-5' : 'py-2'">
+		@if (picture) {
+			<fa-icon class="d-block fs-1 mb-2" [icon]="picture" />
+		}
+		@if (shown === 'unmatched') {
+			<p class="mb-3">{{ unmatched() }}</p>
+			<button type="button" class="btn btn-outline-grey" (click)="filtersCleared.emit()">
+				{{ 'shared.listState.clearFilters' | translate }}
+			</button>
+		} @else {
+			<p class="mb-0">{{ empty() }}</p>
+			@if (hint()) {
+				<p class="small mt-1 mb-0">{{ hint() }}</p>
+			}
+		}
+	</div>
+}

@@ -1,10 +1,13 @@
 import { Component, signal } from '@angular/core';
 import { form, FormField, required } from '@angular/forms/signals';
 
+import { faUsers } from '@fortawesome/free-solid-svg-icons';
+
 import { BusyDirective } from '../directive/busy.directive';
 import { CalendarToggleComponent } from '../shared/calendar-toggle/calendar-toggle.component';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
 import { FieldErrorsComponent } from '../shared/field-errors/field-errors.component';
+import { ListStateComponent } from '../shared/list-state/list-state.component';
 import { SortableHeaderComponent } from '../shared/sortable-header/sortable-header.component';
 
 /** A development page of the design tokens, the typography roles and the shared components. */
@@ -18,10 +21,12 @@ import { SortableHeaderComponent } from '../shared/sortable-header/sortable-head
 		ConfirmDialogComponent,
 		FieldErrorsComponent,
 		FormField,
+		ListStateComponent,
 		SortableHeaderComponent,
 	],
 })
 export class StyleguideComponent {
+	protected readonly faUsers = faUsers;
 	protected readonly colours = [
 		'--color-black',
 		'--color-white',

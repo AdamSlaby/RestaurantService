@@ -1,0 +1,9 @@
+.loading {
+	animation: appear 0s 300ms backwards;
+}
+
+@keyframes appear {
+	from {
+		opacity: 0;
+	}
+}

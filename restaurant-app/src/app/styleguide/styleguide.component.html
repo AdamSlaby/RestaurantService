@@ -74,6 +74,21 @@
 			</thead>
 		</table>
 
+		<h3 class="mt-4">Lista bez pozycji</h3>
+		<app-list-state
+			state="empty"
+			[icon]="faUsers"
+			empty="Brak aktywnych pracowników"
+			hint="Nową pozycję dodasz przyciskiem „Dodaj nowego pracownika”."
+		/>
+		<app-list-state
+			state="unmatched"
+			[icon]="faUsers"
+			empty="Brak aktywnych pracowników"
+			unmatched="Żaden pracownik nie pasuje do filtrów"
+		/>
+		<app-list-state state="empty" empty="Brak potraw w zamówieniu" />
+
 		<h3 class="mt-4">Przycisk w trakcie zapisu</h3>
 		<button type="button" class="btn btn-outline-grey" [appBusy]="true">Zapisz</button>
 
