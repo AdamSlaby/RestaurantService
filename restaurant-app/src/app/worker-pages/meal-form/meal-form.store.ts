@@ -5,6 +5,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { Ingredient } from '../../model/meal/ingredient';
 import { MealService } from '../../service/meal.service';
+import { NotificationStore } from '../../store/notification.store';
 import { ErrorUtility } from '../../utility/error-utility';
 
 /** The meal id that stands for a new meal. */
@@ -30,9 +31,10 @@ interface MealFormState {
 /** The meal dialog: saving a new meal or a changed one, with its picture and ingredients. */
 export const MealFormStore = signalStore(
 	withState<MealFormState>(() => ({ saving: false, errors: new Map(), saveError: null })),
-	withMethods((store, mealService = inject(MealService)) => ({
-		/** Adds the meal, or changes the one with `mealId`; false, with the reasons in state, when it fails. */
+	withMethods((store, mealService = inject(MealService), notifications = inject(NotificationStore)) => ({
+		/** Adds the meal, or changes the one with `mealId`, and says so; false, with the reasons in state, when it fails. */
 		save(draft: MealDraft, mealId: number): Promise<boolean> {
+			const isNew = mealId === NEW_MEAL_ID;
 			const data = new FormData();
 
 			data.set('name', draft.name);
@@ -46,11 +48,10 @@ export const MealFormStore = signalStore(
 			data.set('ingredients', JSON.stringify(draft.ingredients));
 			patchState(store, { saving: true, errors: new Map<string, string>(), saveError: null });
 
-			return firstValueFrom(
-				mealId === NEW_MEAL_ID ? mealService.addMeal(data) : mealService.updateMeal(data, mealId),
-			).then(
+			return firstValueFrom(isNew ? mealService.addMeal(data) : mealService.updateMeal(data, mealId)).then(
 				() => {
 					patchState(store, { saving: false });
+					notifications.showSuccess(isNew ? 'menuEditor.mealForm.created' : 'menuEditor.mealForm.saved');
 
 					return true;
 				},

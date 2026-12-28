@@ -756,6 +756,8 @@
         "required": "Dish type is required"
       },
       "submit": "Save",
+      "created": "The meal has been added",
+      "saved": "The meal has been updated",
       "hasErrors": "The form contains errors",
       "saveFailed": "The dish could not be saved."
     },

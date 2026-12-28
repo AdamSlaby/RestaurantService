@@ -708,6 +708,29 @@ describe('Menu management page', () => {
 		expect(screen.queryByRole('button', { name: 'Dodaj nowy posiłek' })).toBeInTheDocument();
 	});
 
+	it('confirms a new meal in a toast', async () => {
+		const user = userEvent.setup();
+		const backend = await openNewMealDialog(user);
+
+		backend.on('POST', ADD_MEAL).reply(200, null);
+
+		await fillMeal(user, NEW_MEAL);
+		await saveMeal(user, backend);
+
+		expect(screen.getByRole('alert')).toHaveTextContent('Posiłek został dodany');
+	});
+
+	it('confirms a changed meal in a toast', async () => {
+		const user = userEvent.setup();
+		const backend = await openMealDialog(user);
+
+		backend.on('PATCH', UPDATE_MEAL).reply(200, null);
+
+		await saveMeal(user, backend);
+
+		expect(screen.getByRole('alert')).toHaveTextContent('Posiłek został zaktualizowany');
+	});
+
 	it('sends the changed meal with the ingredients it keeps', async () => {
 		const user = userEvent.setup();
 		const backend = await openMealDialog(user);

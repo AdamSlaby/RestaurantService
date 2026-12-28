@@ -35,6 +35,28 @@ describe('NotificationStore', () => {
 		});
 	});
 
+	describe('showSuccess', () => {
+		it('adds a notice of a success, where show adds one of an error', () => {
+			notifications.show('Błąd');
+			notifications.showSuccess('Zapisano');
+
+			expect(notifications.notices().map(({ text, kind }) => [text, kind])).toEqual([
+				['Błąd', 'error'],
+				['Zapisano', 'success'],
+			]);
+		});
+
+		it('replaces the same text already shown, so each success is seen for the whole time', () => {
+			notifications.showSuccess('Zapisano');
+
+			const first = notifications.notices()[0];
+
+			notifications.showSuccess('Zapisano');
+
+			expect(notifications.notices().map((notice) => notice.id === first.id)).toEqual([false]);
+		});
+	});
+
 	describe('dismiss', () => {
 		it('removes only the dismissed notice', () => {
 			notifications.show('Pierwszy');

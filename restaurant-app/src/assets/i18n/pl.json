@@ -756,6 +756,8 @@
         "required": "Typ posiłku jest wymagany"
       },
       "submit": "Zapisz",
+      "created": "Posiłek został dodany",
+      "saved": "Posiłek został zaktualizowany",
       "hasErrors": "Formularz zawiera błędy",
       "saveFailed": "Nie udało się zapisać posiłku."
     },
