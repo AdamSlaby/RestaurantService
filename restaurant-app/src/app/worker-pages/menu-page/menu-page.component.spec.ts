@@ -1387,6 +1387,20 @@ describe('Menu management page', () => {
 		expect(dialog().queryByText('Nazwa posiłku jest wymagana')).not.toBeInTheDocument();
 	});
 
+	it('shows no error summary while only a correctly filled field has been left', async () => {
+		const user = userEvent.setup();
+
+		await openNewMealDialog(user);
+
+		const types = dialog().getByRole('combobox', { name: 'Typ posiłku' });
+
+		await user.click(types);
+		await user.selectOptions(types, within(types).getByRole('option', { name: 'Zupy' }));
+		await user.click(dialog().getByLabelText('Nazwa posiłku'));
+
+		expect(dialog().queryByText('Formularz zawiera błędy')).not.toBeInTheDocument();
+	});
+
 	it("shows the meal dialog's error summary once an emptied field is left", async () => {
 		const user = userEvent.setup();
 

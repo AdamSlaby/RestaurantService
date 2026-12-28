@@ -225,7 +225,7 @@
 		<div class="valid-feedback d-block">{{ 'order.form.accepted' | translate: { orderId: acceptedOrderId } }}</div>
 	}
 
-	@if (orderForm().touched() && orderForm().invalid()) {
+	@if (hasVisibleErrors(orderForm())) {
 		<div class="invalid-feedback d-block">{{ 'order.form.hasErrors' | translate }}</div>
 	}
 </form>

@@ -10,6 +10,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
 import { notLongerThan } from '../../forms/rules';
 import { serverErrors } from '../../forms/server-errors';
+import { hasVisibleErrors } from '../../forms/visible-errors';
 import { IngredientInfo } from '../../model/meal/ingredient-info';
 import { MealInfo } from '../../model/meal/meal-info';
 import { Type } from '../../model/meal/type';
@@ -73,6 +74,7 @@ function ingredientFields(field: FieldTree<MealDraftForm>, count: number): Recor
 })
 export class MealFormComponent implements OnInit {
 	protected readonly store = inject(MealFormStore);
+	protected readonly hasVisibleErrors = hasVisibleErrors;
 
 	public readonly modal = input.required<NgbActiveModal>();
 	public readonly mealId = input.required<number>();

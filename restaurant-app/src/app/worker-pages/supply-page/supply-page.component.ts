@@ -10,6 +10,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
 import { numberOf, textOf } from '../../forms/filters';
 import { serverErrors } from '../../forms/server-errors';
+import { hasVisibleErrors } from '../../forms/visible-errors';
 import { SupplyChange } from '../../model/supply/supply-info';
 import { FieldErrorsComponent } from '../../shared/field-errors/field-errors.component';
 import { SupplyDraft, SupplyPageStore } from './supply-page.store';
@@ -37,6 +38,7 @@ type RowDraft = Pick<SupplyChange, 'quantity' | 'unitId'>;
 })
 export class SupplyPageComponent {
 	protected readonly store = inject(SupplyPageStore);
+	protected readonly hasVisibleErrors = hasVisibleErrors;
 	private modalService = inject(NgbModal);
 
 	protected faSearch = faSearch;

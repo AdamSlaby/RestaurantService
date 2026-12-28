@@ -17,6 +17,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { notBeforeToday } from '../../forms/rules';
 import { serverErrors } from '../../forms/server-errors';
+import { hasVisibleErrors } from '../../forms/visible-errors';
 import { LanguageService } from '../../i18n/language.service';
 import { LANGUAGE_SETTINGS } from '../../i18n/languages';
 import { translatedText } from '../../i18n/translated-text';
@@ -55,6 +56,7 @@ const NO_SHIFT: ShiftDraft = { startShiftDate: null, startShiftTime: null, endSh
 })
 export class EmployeeScheduleComponent {
 	protected readonly store = inject(EmployeeScheduleStore);
+	protected readonly hasVisibleErrors = hasVisibleErrors;
 	private modalService = inject(NgbModal);
 	private calendar = inject(NgbCalendar);
 	private readonly translate = inject(TranslateService);

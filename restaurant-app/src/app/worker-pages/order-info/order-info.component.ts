@@ -10,6 +10,7 @@ import { FormFieldSelectDirective } from '../../directive/form-field-select.dire
 import { addressSchema } from '../../forms/address-schema';
 import { requiredMatching } from '../../forms/rules';
 import { serverErrors } from '../../forms/server-errors';
+import { hasVisibleErrors } from '../../forms/visible-errors';
 import { OrderType } from '../../model/order-type';
 import { OnlineOrderInfo } from '../../model/order/online-order-info';
 import { OrderInfo } from '../../model/order/order-info';
@@ -79,6 +80,7 @@ function notEmpty(rows: OrderInfo[]): { kind: string; message: string } | undefi
 })
 export class OrderInfoComponent {
 	protected readonly store = inject(OrderInfoStore);
+	protected readonly hasVisibleErrors = hasVisibleErrors;
 
 	public readonly order = input.required<ShownOrder>();
 	public readonly closeOrderDetails = output<void>();

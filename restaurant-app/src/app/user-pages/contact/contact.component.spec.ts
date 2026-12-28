@@ -333,6 +333,17 @@ describe('Contact page', () => {
 		expect(screen.queryByText('Imię jest wymagane')).not.toBeInTheDocument();
 	});
 
+	it('shows no error summary while only a correctly filled field has been left', async () => {
+		const user = userEvent.setup();
+
+		await openContactPage();
+
+		await user.type(screen.getByLabelText('Imię'), 'Anna');
+		await user.tab();
+
+		expect(screen.queryByText('Formularz zawiera błędy')).not.toBeInTheDocument();
+	});
+
 	it("shows the form's error summary once an emptied field is left", async () => {
 		const user = userEvent.setup();
 

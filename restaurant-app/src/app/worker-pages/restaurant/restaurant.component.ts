@@ -11,6 +11,7 @@ import { addressSchema } from '../../forms/address-schema';
 import { numberOf } from '../../forms/filters';
 import { requiredMatching } from '../../forms/rules';
 import { serverErrors } from '../../forms/server-errors';
+import { hasVisibleErrors } from '../../forms/visible-errors';
 import { RegexPattern } from '../../model/regex-pattern';
 import { Restaurant, RestaurantOpeningHour } from '../../model/restaurant/restaurant';
 import { DayPipe } from '../../pipe/day.pipe';
@@ -69,6 +70,7 @@ function hourFields(field: FieldTree<RestaurantDraft>, days: number): Record<str
 })
 export class RestaurantComponent {
 	protected readonly store = inject(RestaurantStore);
+	protected readonly hasVisibleErrors = hasVisibleErrors;
 
 	protected faInfo = faInfo;
 	protected faMinus = faMinus;

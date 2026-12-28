@@ -9,6 +9,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { addressSchema } from '../../forms/address-schema';
 import { personId, requiredMatching } from '../../forms/rules';
 import { serverErrors } from '../../forms/server-errors';
+import { hasVisibleErrors } from '../../forms/visible-errors';
 import { EmployeeInfo } from '../../model/employee/employee-info';
 import { RegexPattern } from '../../model/regex-pattern';
 import { RestaurantShortInfo } from '../../model/restaurant/restaurant-short-info';
@@ -71,6 +72,7 @@ function draftOf(employee: EmployeeInfo): EmployeeDraft {
 })
 export class EmployeeInfoComponent {
 	protected readonly store = inject(EmployeeInfoStore);
+	protected readonly hasVisibleErrors = hasVisibleErrors;
 
 	public readonly restaurants = input.required<RestaurantShortInfo[]>();
 	public readonly workstations = input.required<WorkstationListView[]>();

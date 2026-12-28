@@ -180,7 +180,7 @@
 						<div class="invalid-feedback d-block text-center">{{ error.message | translate }}</div>
 					}
 
-					@if (invoiceForm().touched() && invoiceForm().invalid()) {
+					@if (hasVisibleErrors(invoiceForm())) {
 						<div class="invalid-feedback d-block">
 							<div class="d-flex justify-content-center align-items-center">
 								{{ 'invoices.form.hasErrors' | translate }}

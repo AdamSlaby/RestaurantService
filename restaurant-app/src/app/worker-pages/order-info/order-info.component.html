@@ -140,7 +140,7 @@
 						@for (error of onlineOrderForm().errors(); track error.message) {
 							<div class="invalid-feedback d-block text-center">{{ error.message | translate }}</div>
 						}
-						@if (onlineOrderForm().touched() && onlineOrderForm().invalid()) {
+						@if (hasVisibleErrors(onlineOrderForm())) {
 							<div class="invalid-feedback d-block">
 								<div class="d-flex justify-content-center align-items-center">
 									{{ 'orders.info.hasErrors' | translate }}
@@ -251,7 +251,7 @@
 						@for (error of restaurantOrderForm().errors(); track error.message) {
 							<div class="invalid-feedback d-block text-center">{{ error.message | translate }}</div>
 						}
-						@if (restaurantOrderForm().touched() && restaurantOrderForm().invalid()) {
+						@if (hasVisibleErrors(restaurantOrderForm())) {
 							<div class="invalid-feedback d-block">
 								<div class="d-flex justify-content-center align-items-center">
 									{{ 'orders.info.hasErrors' | translate }}

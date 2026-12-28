@@ -20,6 +20,7 @@ import { NgbPlainDateAdapter } from '../../../adapter/datepicker-adapter';
 import { addressSchema } from '../../../forms/address-schema';
 import { notLongerThan, requiredMatching } from '../../../forms/rules';
 import { serverErrors } from '../../../forms/server-errors';
+import { hasVisibleErrors } from '../../../forms/visible-errors';
 import { GoodView } from '../../../model/invoice/good-view';
 import { InvoiceView } from '../../../model/invoice/invoice-view';
 import { RegexPattern } from '../../../model/regex-pattern';
@@ -135,6 +136,7 @@ function goodFields(field: FieldTree<InvoiceDraft>, count: number): Record<strin
 })
 export class InvoiceFormComponent {
 	protected readonly store = inject(InvoiceFormStore);
+	protected readonly hasVisibleErrors = hasVisibleErrors;
 
 	public readonly invoiceNr = input.required<string>();
 	public readonly closeInvoiceDetails = output<void>();

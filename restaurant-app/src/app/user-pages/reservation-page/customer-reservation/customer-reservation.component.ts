@@ -8,6 +8,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { requiredMatching } from '../../../forms/rules';
 import { serverErrors } from '../../../forms/server-errors';
+import { hasVisibleErrors } from '../../../forms/visible-errors';
 import { RegexPattern } from '../../../model/regex-pattern';
 import { LocalDatePipe } from '../../../pipe/local-date.pipe';
 import { FieldErrorsComponent } from '../../../shared/field-errors/field-errors.component';
@@ -23,6 +24,7 @@ const EMPTY_CUSTOMER: CustomerDraft = { name: '', surname: '', email: '', phoneN
 })
 export class CustomerReservationComponent implements AfterViewInit {
 	protected readonly store = inject(CustomerReservationStore);
+	protected readonly hasVisibleErrors = hasVisibleErrors;
 	private route = inject(ActivatedRoute);
 
 	protected faUserGroup = faUserGroup;

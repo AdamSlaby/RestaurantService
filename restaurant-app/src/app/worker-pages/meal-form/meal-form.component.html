@@ -182,7 +182,7 @@
 		@for (error of mealForm().errors(); track error.message) {
 			<div class="invalid-feedback d-block text-center">{{ error.message | translate }}</div>
 		}
-		@if ((mealForm().touched() && mealForm().invalid()) || imageError !== undefined) {
+		@if (hasVisibleErrors(mealForm()) || imageError !== undefined) {
 			<div class="invalid-feedback d-block">
 				<div class="d-flex justify-content-center align-items-center">
 					{{ 'menuEditor.mealForm.hasErrors' | translate }}

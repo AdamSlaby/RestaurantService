@@ -7,6 +7,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { notLongerThan } from '../../forms/rules';
 import { serverErrors } from '../../forms/server-errors';
+import { hasVisibleErrors } from '../../forms/visible-errors';
 import { FieldErrorsComponent } from '../../shared/field-errors/field-errors.component';
 import { NewsFormStore } from './news-form.store';
 
@@ -32,6 +33,7 @@ function withoutImage(errors: ReadonlyMap<string, string>): Map<string, string> 
 })
 export class NewsFormComponent {
 	protected readonly store = inject(NewsFormStore);
+	protected readonly hasVisibleErrors = hasVisibleErrors;
 	protected readonly imageInput = viewChild<ElementRef<HTMLInputElement>>('imageInput');
 	public readonly newsId = input.required<number>();
 	public readonly closeNewsDetails = output<void>();

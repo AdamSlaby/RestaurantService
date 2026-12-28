@@ -10,6 +10,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { addressSchema } from '../../../forms/address-schema';
 import { requiredMatching } from '../../../forms/rules';
 import { serverErrors } from '../../../forms/server-errors';
+import { hasVisibleErrors } from '../../../forms/visible-errors';
 import { PaymentMethod } from '../../../model/payment-method';
 import { RegexPattern } from '../../../model/regex-pattern';
 import { FieldErrorsComponent } from '../../../shared/field-errors/field-errors.component';
@@ -34,6 +35,7 @@ const EMPTY_ORDER: OrderDraft = {
 })
 export class OrderFormComponent implements AfterViewInit {
 	protected readonly store = inject(OrderFormStore);
+	protected readonly hasVisibleErrors = hasVisibleErrors;
 	private route = inject(ActivatedRoute);
 
 	protected faMoneyBill1Wave = faMoneyBill1Wave;
