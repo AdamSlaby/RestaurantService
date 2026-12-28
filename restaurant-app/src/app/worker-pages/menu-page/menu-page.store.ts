@@ -192,17 +192,11 @@ export const MenuPageStore = signalStore(
 		clearRemoveError(): void {
 			patchState(store, { removeError: null });
 		},
-		/** Removes the meal from the list; false, with the reason in `removeError`, when it fails. */
+		/** Removes the meal and loads the list again; false, with the reason in `removeError`, when it fails. */
 		remove(mealId: number): Promise<boolean> {
 			return firstValueFrom(mealService.deleteMeal(mealId)).then(
 				() => {
-					const list = store.list();
-
-					if (list) {
-						patchState(store, {
-							list: { ...list, meals: list.meals.filter((meal) => meal.id !== mealId) },
-						});
-					}
+					store._loadList(store.request());
 
 					return true;
 				},

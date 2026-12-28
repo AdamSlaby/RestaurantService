@@ -355,6 +355,20 @@ describe('Worker news page', () => {
 		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 	});
 
+	it('goes to the page before when the only news item on the last page is removed', async () => {
+		const user = userEvent.setup();
+		const backend = await openNewsPage(11);
+
+		await goToPage(user, backend, '2');
+		backend.on('DELETE', '/news/1').reply(200, null);
+		backend.on('POST', NEWS_LIST).reply(200, { totalElements: 10, news: [] });
+
+		await confirmRemoval(user, backend);
+
+		expect(bodies(backend).map((body) => fieldOf(body, 'pageNr'))).toEqual([0, 1, 1, 0]);
+		expect(currentPage()).toBe('1');
+	});
+
 	it('keeps the news item when the removal is cancelled', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewsPage();

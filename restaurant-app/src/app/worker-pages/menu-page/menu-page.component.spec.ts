@@ -543,18 +543,34 @@ describe('Menu management page', () => {
 		).toBeInTheDocument();
 	});
 
-	it('removes the meal after confirmation and takes it off the list', async () => {
+	it('removes the meal after confirmation and loads the list again', async () => {
 		const user = userEvent.setup();
 		const backend = await openMenuPage();
 
 		backend.on('DELETE', '/menu/meal/1').reply(200, null);
+		backend.on('POST', MEAL_LIST).reply(200, { totalElements: 1, meals: [PIEROGI] });
 
 		await confirmRemoval(user, backend);
 
 		expect(backend.requests('DELETE', '/menu/meal/1').length).toBe(1);
+		expect(bodies(backend).length).toBe(2);
 		expect(screen.queryByRole('row', { name: /Żurek/ })).not.toBeInTheDocument();
 		expect(screen.queryByRole('row', { name: /Pierogi ruskie/ })).toBeInTheDocument();
 		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+	});
+
+	it('goes to the page before when the only meal on the last page is removed', async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage(11);
+
+		await goToPage(user, backend, '2');
+		backend.on('DELETE', '/menu/meal/1').reply(200, null);
+		backend.on('POST', MEAL_LIST).reply(200, { totalElements: 10, meals: [] });
+
+		await confirmRemoval(user, backend);
+
+		expect(bodies(backend).map((body) => fieldOf(body, 'pageNr'))).toEqual([0, 1, 1, 0]);
+		expect(currentPage()).toBe('1');
 	});
 
 	it('keeps the meal when the removal is cancelled', async () => {
