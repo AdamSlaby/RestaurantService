@@ -35,6 +35,8 @@ import java.io.IOException;
 
 @Service
 public class NewsServiceImpl implements NewsService {
+    private static final String PUBLISHED_DATE = "publishedDate";
+    private static final Sort NEWEST_FIRST = Sort.by(Sort.Direction.DESC, "newsId");
     private final NewsRepo newsRepo;
     private final EmployeeServiceClient serviceClient;
     private final ImageStore imageStore;
@@ -134,18 +136,18 @@ public class NewsServiceImpl implements NewsService {
     }
 
     private Pageable mapSortEventToPageable(NewsFilters filters) {
-        if (filters.getSortEvent() == null) {
-            return PageRequest.of(filters.getPageNr(), pagingPolicy.staffPageSize());
+        if (filters.getSortEvent() == null || filters.getSortEvent().getDirection() == SortDirection.EMPTY) {
+            return PageRequest.of(filters.getPageNr(), pagingPolicy.staffPageSize(), NEWEST_FIRST);
         } else {
             try {
                 String column = filters.getSortEvent().getColumn();
+                if (column.equals("date")) {
+                    column = PUBLISHED_DATE;
+                }
                 NewsEntity.class.getDeclaredField(column);
-                if (filters.getSortEvent().getDirection().equals(SortDirection.ASC))
-                    return PageRequest.of(filters.getPageNr(), pagingPolicy.staffPageSize(), Sort.by(Sort.Direction.ASC, column));
-                else if (filters.getSortEvent().getDirection().equals(SortDirection.DESC)) {
-                    return PageRequest.of(filters.getPageNr(), pagingPolicy.staffPageSize(), Sort.by(Sort.Direction.DESC, column));
-                } else
-                    return PageRequest.of(filters.getPageNr(), pagingPolicy.staffPageSize(), Sort.by(column));
+                Sort.Direction direction = filters.getSortEvent().getDirection().equals(SortDirection.DESC)
+                        ? Sort.Direction.DESC : Sort.Direction.ASC;
+                return PageRequest.of(filters.getPageNr(), pagingPolicy.staffPageSize(), Sort.by(direction, column).and(NEWEST_FIRST));
             } catch (NoSuchFieldException e) {
                 throw new ColumnNotFoundException();
             }

@@ -41,6 +41,7 @@ import java.util.stream.IntStream;
 @AllArgsConstructor
 public class InvoiceServiceImpl implements InvoiceService {
     private final static int AMOUNT = 10;
+    private static final Sort NEWEST_FIRST = Sort.by(Sort.Direction.DESC, "invoiceId");
     private RestaurantServiceClient restaurantClient;
     private MenuServiceClient menuClientService;
     private InvoiceRepo invoiceRepo;
@@ -132,18 +133,15 @@ public class InvoiceServiceImpl implements InvoiceService {
     }
 
     private Pageable mapSortEventToPageable(InvoiceFilters filters) {
-        if (filters.getSortEvent() == null) {
-            return PageRequest.of(filters.getPageNr(), AMOUNT);
+        if (filters.getSortEvent() == null || filters.getSortEvent().getDirection() == SortDirection.EMPTY) {
+            return PageRequest.of(filters.getPageNr(), AMOUNT, NEWEST_FIRST);
         } else {
             try {
                 String column = filters.getSortEvent().getColumn();
                 InvoiceEntity.class.getDeclaredField(column);
-                if (filters.getSortEvent().getDirection().equals(SortDirection.ASC))
-                    return PageRequest.of(filters.getPageNr(), AMOUNT, Sort.by(Sort.Direction.ASC, column));
-                else if (filters.getSortEvent().getDirection().equals(SortDirection.DESC)) {
-                    return PageRequest.of(filters.getPageNr(), AMOUNT, Sort.by(Sort.Direction.DESC, column));
-                } else
-                    return PageRequest.of(filters.getPageNr(), AMOUNT, Sort.by(column));
+                Sort.Direction direction = filters.getSortEvent().getDirection().equals(SortDirection.DESC)
+                        ? Sort.Direction.DESC : Sort.Direction.ASC;
+                return PageRequest.of(filters.getPageNr(), AMOUNT, Sort.by(direction, column).and(NEWEST_FIRST));
             } catch (NoSuchFieldException e) {
                 throw new ColumnNotFoundException();
             }

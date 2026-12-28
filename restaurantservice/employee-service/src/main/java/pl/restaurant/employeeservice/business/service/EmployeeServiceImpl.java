@@ -43,6 +43,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     private static final String MANAGER = "MANAGER";
     private static final String WORKSTATION_TEXT = "w.text";
     private static final String WAITER = "WAITER";
+    private static final Sort NEWEST_FIRST = Sort.by(Sort.Direction.DESC, "employeeId");
     private EmployeeRepo employeeRepo;
     private ScheduleRepo scheduleRepo;
     private RestaurantServiceClient restaurantServiceClient;
@@ -211,20 +212,18 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     private Pageable mapSortEventToPageable(EmployeeFilters filter) {
-        if (filter.getSortEvent() == null) {
-            return PageRequest.of(filter.getPageNr(), pagingPolicy.pageSize());
+        if (filter.getSortEvent() == null || filter.getSortEvent().getDirection() == SortDirection.EMPTY) {
+            return PageRequest.of(filter.getPageNr(), pagingPolicy.pageSize(), NEWEST_FIRST);
         } else {
             try {
                 String column = filter.getSortEvent().getColumn();
                 EmployeeEntity.class.getDeclaredField(column);
-                if (column.equals("workstation"))
+                if (column.equals("workstation")) {
                     column = WORKSTATION_TEXT;
-                if (filter.getSortEvent().getDirection().equals(SortDirection.ASC))
-                    return PageRequest.of(filter.getPageNr(), pagingPolicy.pageSize(), Sort.by(Sort.Direction.ASC, column));
-                else if (filter.getSortEvent().getDirection().equals(SortDirection.DESC)) {
-                    return PageRequest.of(filter.getPageNr(), pagingPolicy.pageSize(), Sort.by(Sort.Direction.DESC, column));
-                } else
-                    return PageRequest.of(filter.getPageNr(), pagingPolicy.pageSize(), Sort.by(column));
+                }
+                Sort.Direction direction = filter.getSortEvent().getDirection().equals(SortDirection.DESC)
+                        ? Sort.Direction.DESC : Sort.Direction.ASC;
+                return PageRequest.of(filter.getPageNr(), pagingPolicy.pageSize(), Sort.by(direction, column).and(NEWEST_FIRST));
             } catch (NoSuchFieldException e) {
                 throw new ColumnNotFoundException();
             }
