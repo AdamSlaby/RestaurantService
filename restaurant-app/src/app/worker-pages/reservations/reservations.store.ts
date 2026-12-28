@@ -7,6 +7,7 @@ import { catchError, EMPTY, filter, finalize, firstValueFrom, pipe, switchMap, t
 import { ReservationInfo } from '../../model/reservation/reservation-info';
 import { ReservationShortInfo } from '../../model/reservation/reservation-short-info';
 import { ReservationService } from '../../service/reservation.service';
+import { ListState, loadedState } from '../../shared/list-state/list-state';
 import { SessionStore } from '../../store/session.store';
 import { ErrorUtility } from '../../utility/error-utility';
 import { RESTAURANT_ZONE } from '../../utility/restaurant-zone';
@@ -27,7 +28,9 @@ export interface ReservationRow extends ReservationShortInfo {
 interface ReservationsState {
 	/** The day shown; the restaurant's today when the page opens. */
 	day: Temporal.PlainDate;
-	reservations: ReservationShortInfo[];
+	/** The day's reservations; null until they are loaded. */
+	reservations: ReservationShortInfo[] | null;
+	_loadFailed: boolean;
 	tableId: number | null;
 	reservationId: number | null;
 	/** The reservation the details dialog shows, loaded before it opens. */
@@ -41,7 +44,8 @@ interface ReservationsState {
 export const ReservationsStore = signalStore(
 	withState<ReservationsState>(() => ({
 		day: Temporal.Now.plainDateISO(RESTAURANT_ZONE),
-		reservations: [],
+		reservations: null,
+		_loadFailed: false,
 		tableId: null,
 		reservationId: null,
 		details: null,
@@ -64,7 +68,7 @@ export const ReservationsStore = signalStore(
 			const wanted = reservationId();
 			const now = Temporal.Now.plainDateTimeISO(RESTAURANT_ZONE);
 
-			return reservations()
+			return (reservations() ?? [])
 				.filter(
 					(reservation) =>
 						(!table || reservation.tableIds.includes(table)) && (!wanted || reservation.id === wanted),
@@ -77,6 +81,17 @@ export const ReservationsStore = signalStore(
 		}),
 		detailsTables: computed(() => details()?.tableIds.join(', ') ?? ''),
 	})),
+	withComputed(({ reservations, shown, _loadFailed }) => ({
+		listState: computed((): ListState => {
+			const loaded = reservations();
+
+			if (_loadFailed()) {
+				return 'failed';
+			}
+
+			return loaded === null ? 'loading' : loadedState(shown().length, loaded.length > 0);
+		}),
+	})),
 	withMethods((store, reservationService = inject(ReservationService)) => ({
 		_load: rxMethod<ReservationsRequest | null>(
 			pipe(
@@ -85,6 +100,7 @@ export const ReservationsStore = signalStore(
 					reservationService.getReservations(request.day, request.restaurantId).pipe(
 						tap((reservations) =>
 							patchState(store, {
+								_loadFailed: false,
 								reservations: reservations.map((reservation) => ({
 									...reservation,
 									fromHour: Temporal.PlainDateTime.from(reservation.fromHour),
@@ -92,7 +108,11 @@ export const ReservationsStore = signalStore(
 								})),
 							}),
 						),
-						catchError(() => EMPTY),
+						catchError(() => {
+							patchState(store, { _loadFailed: true });
+
+							return EMPTY;
+						}),
 					),
 				),
 			),
@@ -149,7 +169,9 @@ export const ReservationsStore = signalStore(
 			).then(
 				() => {
 					patchState(store, {
-						reservations: store.reservations().filter((reservation) => reservation.id !== reservationId),
+						reservations: (store.reservations() ?? []).filter(
+							(reservation) => reservation.id !== reservationId,
+						),
 					});
 
 					return true;

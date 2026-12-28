@@ -2,7 +2,7 @@ import { Component, effect, inject, linkedSignal, signal, TemplateRef, untracked
 import { form, FormField } from '@angular/forms/signals';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faXmark, faEye, faPenToSquare, faSearch } from '@fortawesome/free-solid-svg-icons';
+import { faXmark, faEye, faPenToSquare, faSearch, faCalendarXmark } from '@fortawesome/free-solid-svg-icons';
 import { NgbDateAdapter, NgbModal, NgbInputDatepicker, NgbTooltip, NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -13,6 +13,7 @@ import { LocalDatePipe } from '../../pipe/local-date.pipe';
 import { PhonePipe } from '../../pipe/phone.pipe';
 import { CalendarToggleComponent } from '../../shared/calendar-toggle/calendar-toggle.component';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
+import { ListStateComponent } from '../../shared/list-state/list-state.component';
 import { ReservationsStore } from './reservations.store';
 
 @Component({
@@ -23,6 +24,7 @@ import { ReservationsStore } from './reservations.store';
 		LocalDatePipe,
 		TranslatePipe,
 		ConfirmDialogComponent,
+		ListStateComponent,
 		CalendarToggleComponent,
 		NgbInputDatepicker,
 		FormField,
@@ -39,6 +41,7 @@ export class ReservationsComponent {
 	protected faEye = faEye;
 	private faPenToSquare = faPenToSquare;
 	protected faSearch = faSearch;
+	protected readonly faCalendarXmark = faCalendarXmark;
 	protected readonly reservationToRemove = signal<number | null>(null);
 	protected readonly removeQuestion = translatedText('reservations.page.removeQuestion', () => ({
 		id: this.reservationToRemove() ?? '',

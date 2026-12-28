@@ -10,6 +10,7 @@ import { SupplyChange } from '../../model/supply/supply-info';
 import { IngredientService } from '../../service/ingredient.service';
 import { SupplyService } from '../../service/supply.service';
 import { UnitService } from '../../service/unit.service';
+import { ListState, loadedState } from '../../shared/list-state/list-state';
 import { SessionStore } from '../../store/session.store';
 import { ErrorUtility } from '../../utility/error-utility';
 
@@ -21,9 +22,12 @@ export interface SupplyDraft {
 }
 
 interface SupplyPageState {
-	supplies: SupplyChange[];
+	/** The chosen restaurant's stock; null until it is loaded. */
+	supplies: SupplyChange[] | null;
 	/** The ingredients' names by id; null until they are loaded. */
 	names: Map<number, string> | null;
+	/** Whether the stock or the names could not be loaded. */
+	_loadFailed: boolean;
 	units: Unit[];
 	nameFilter: string;
 	/** The ingredient whose row was saved last, until a row changes again. */
@@ -49,6 +53,7 @@ interface RowRefusal {
 function loadForRestaurant<T>(
 	fetch: (restaurantId: string) => Observable<T>,
 	keep: (value: T) => void,
+	fail: () => void = (): void => undefined,
 ): RxMethod<string | null> {
 	return rxMethod<string | null>(
 		pipe(
@@ -56,7 +61,11 @@ function loadForRestaurant<T>(
 			switchMap((restaurantId) =>
 				fetch(restaurantId).pipe(
 					tap(keep),
-					catchError(() => EMPTY),
+					catchError(() => {
+						fail();
+
+						return EMPTY;
+					}),
 				),
 			),
 		),
@@ -66,8 +75,9 @@ function loadForRestaurant<T>(
 /** The supply page: the chosen restaurant's stock, its name filter, saving a row and adding an ingredient. */
 export const SupplyPageStore = signalStore(
 	withState<SupplyPageState>(() => ({
-		supplies: [],
+		supplies: null,
 		names: null,
+		_loadFailed: false,
 		units: [],
 		nameFilter: '',
 		savedSupplyId: null,
@@ -88,9 +98,20 @@ export const SupplyPageStore = signalStore(
 
 			return byId === null
 				? []
-				: supplies()
+				: (supplies() ?? [])
 						.map((supply) => ({ ...supply, ingredientName: byId.get(supply.ingredientId) }))
 						.filter((supply) => (supply.ingredientName ?? '').toLocaleLowerCase().includes(typed));
+		}),
+	})),
+	withComputed(({ supplies, names, shown, _loadFailed }) => ({
+		listState: computed((): ListState => {
+			const loaded = supplies();
+
+			if (_loadFailed()) {
+				return 'failed';
+			}
+
+			return loaded === null || names() === null ? 'loading' : loadedState(shown().length, loaded.length > 0);
 		}),
 	})),
 	withMethods((store, supplyService = inject(SupplyService)) => {
@@ -99,8 +120,13 @@ export const SupplyPageStore = signalStore(
 
 		return {
 			_loadSupplies: loadForRestaurant(
-				(restaurantId) => supplyService.getAllSupplies(restaurantId),
+				(restaurantId) => {
+					patchState(store, { _loadFailed: false });
+
+					return supplyService.getAllSupplies(restaurantId);
+				},
 				(supplies) => patchState(store, { supplies }),
+				() => patchState(store, { _loadFailed: true }),
 			),
 			_loadNames: loadForRestaurant(
 				() => ingredientService.getAllIngredientsMap(),
@@ -110,6 +136,7 @@ export const SupplyPageStore = signalStore(
 							Object.entries(names).map(([ingredientId, name]) => [Number(ingredientId), name]),
 						),
 					}),
+				() => patchState(store, { _loadFailed: true }),
 			),
 			_loadUnits: loadForRestaurant(
 				() => unitService.getAllInvoiceUnits(),
@@ -140,13 +167,11 @@ export const SupplyPageStore = signalStore(
 			return firstValueFrom(supplyService.updateSupply(row)).then(
 				() => {
 					patchState(store, {
-						supplies: store
-							.supplies()
-							.map((supply) =>
-								supply.ingredientId === row.ingredientId
-									? { ...supply, quantity: row.quantity, unitId: row.unitId }
-									: supply,
-							),
+						supplies: (store.supplies() ?? []).map((supply) =>
+							supply.ingredientId === row.ingredientId
+								? { ...supply, quantity: row.quantity, unitId: row.unitId }
+								: supply,
+						),
 						savedSupplyId: row.ingredientId,
 						savedName: row.ingredientName ?? '',
 					});
@@ -185,7 +210,7 @@ export const SupplyPageStore = signalStore(
 				(supply) => {
 					patchState(store, {
 						saving: false,
-						supplies: [...store.supplies(), supply],
+						supplies: [...(store.supplies() ?? []), supply],
 						names: new Map(store.names()).set(supply.ingredientId, draft.ingredientName),
 						savedSupplyId: null,
 						savedName: '',

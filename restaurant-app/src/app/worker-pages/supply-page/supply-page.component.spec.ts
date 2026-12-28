@@ -627,4 +627,49 @@ describe('Supply page', () => {
 
 		expect(rows().map((row) => row[3])).toEqual(['kg', 'pcs']);
 	});
+
+	it('says there are no ingredients and how to add one when the stock is empty', async () => {
+		await renderApp('/admin/supply', {
+			session: aSession({ role: 'manager', restaurantId: '1' }),
+			replies: (replies) => {
+				replies.on('GET', '/restaurant/').reply(200, [aRestaurantShortInfo()]);
+				replies.on('GET', SUPPLIES).reply(200, []);
+				replies.on('GET', '/menu/ingredient/map').reply(200, {});
+				replies.on('GET', '/supply/unit/').reply(200, []);
+			},
+		});
+
+		expect(screen.queryByText('Brak składników')).toBeInTheDocument();
+		expect(screen.queryByText('Nową pozycję dodasz przyciskiem „Dodaj nowy składnik”.')).toBeInTheDocument();
+	});
+
+	it('does not call the stock empty when the names cannot be loaded', async () => {
+		await renderApp('/admin/supply', {
+			session: aSession({ role: 'manager', restaurantId: '1' }),
+			replies: (replies) => {
+				replies.on('GET', '/restaurant/').reply(200, [aRestaurantShortInfo()]);
+				replies.on('GET', SUPPLIES).reply(200, []);
+				replies.on('GET', '/menu/ingredient/map').reply(500, null);
+				replies.on('GET', '/supply/unit/').reply(200, []);
+			},
+		});
+
+		expect(screen.queryByText('Brak składników')).not.toBeInTheDocument();
+		expect(screen.queryByText('Wczytywanie listy')).not.toBeInTheDocument();
+	});
+
+	it('says when no ingredient matches the typed name, and clears the name', async () => {
+		const user = userEvent.setup();
+
+		await openSupplyPage();
+		await user.type(screen.getByPlaceholderText('Wpisz nazwę składnika'), 'cukier');
+
+		const message = screen.queryByText('Żaden składnik nie pasuje do filtrów');
+
+		await user.click(screen.getByRole('button', { name: 'Wyczyść filtry' }));
+
+		expect(message).not.toBeNull();
+		expect(screen.getByPlaceholderText('Wpisz nazwę składnika')).toHaveDisplayValue('');
+		expect(rows().map(([, name]) => name)).toEqual(['Mąka', 'Ziemniaki']);
+	});
 });

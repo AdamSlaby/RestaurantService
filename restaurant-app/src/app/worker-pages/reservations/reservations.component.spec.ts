@@ -487,4 +487,35 @@ describe('Worker reservations page', () => {
 
 		expect([backend.requests('GET', GDANSK_RESERVATIONS).length, shownIds()]).toEqual([1, ['9']]);
 	});
+
+	it('says there are no reservations on a day without any', async () => {
+		await openReservationsPage([]);
+
+		expect(screen.queryByText('Brak rezerwacji w tym dniu')).toBeInTheDocument();
+	});
+
+	it('does not call the day free when its reservations cannot be loaded', async () => {
+		const user = userEvent.setup();
+		const backend = await openReservationsPage([]);
+
+		backend.on('GET', PICKED_DAYS_RESERVATIONS).reply(500, null);
+		await pickDay(user, backend, '2026-12-20');
+
+		expect(screen.queryByText('Brak rezerwacji w tym dniu')).not.toBeInTheDocument();
+	});
+
+	it('says when no reservation has the typed table, and clears the filter', async () => {
+		const user = userEvent.setup();
+
+		await openReservationsPage();
+		await user.type(screen.getByPlaceholderText('Wpisz numer stolika'), '99');
+
+		const message = screen.queryByText('Żadna rezerwacja nie pasuje do filtrów');
+
+		await user.click(screen.getByRole('button', { name: 'Wyczyść filtry' }));
+
+		expect(message).not.toBeNull();
+		expect(screen.getByPlaceholderText('Wpisz numer stolika')).toHaveDisplayValue('');
+		expect(shownIds()).toEqual(['7', '8', '9']);
+	});
 });

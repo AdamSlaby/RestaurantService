@@ -1,5 +1,6 @@
 @let restaurantChosen = store.restaurantChosen();
 @let shown = store.shown();
+@let listState = store.listState();
 @let units = store.units();
 @let nameFilter = store.nameFilter();
 @let savedSupplyId = store.savedSupplyId();
@@ -123,9 +124,17 @@
 							}
 						</tbody>
 					</table>
+					<app-list-state
+						[state]="listState"
+						[icon]="faBoxOpen"
+						[empty]="'supply.page.empty' | translate"
+						[unmatched]="'supply.page.unmatched' | translate"
+						[hint]="'shared.listState.addHint' | translate: { button: ('supply.page.addNew' | translate) }"
+						(filtersCleared)="store.filterByName('')"
+					/>
 				</div>
 			} @else {
-				<p class="text-center mt-3">{{ 'supply.page.chooseRestaurant' | translate }}</p>
+				<app-list-state state="empty" [icon]="faBoxOpen" [empty]="'supply.page.chooseRestaurant' | translate" />
 			}
 		</div>
 	</div>

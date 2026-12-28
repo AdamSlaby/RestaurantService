@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { form, FormField, FormRoot, min, required } from '@angular/forms/signals';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faSearch, faCheck } from '@fortawesome/free-solid-svg-icons';
+import { faSearch, faCheck, faBoxOpen } from '@fortawesome/free-solid-svg-icons';
 import { NgbModal, NgbModalRef, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -14,6 +14,7 @@ import { serverErrors } from '../../forms/server-errors';
 import { hasVisibleErrors } from '../../forms/visible-errors';
 import { SupplyChange } from '../../model/supply/supply-info';
 import { FieldErrorsComponent } from '../../shared/field-errors/field-errors.component';
+import { ListStateComponent } from '../../shared/list-state/list-state.component';
 import { SupplyDraft, SupplyPageStore } from './supply-page.store';
 
 const EMPTY_SUPPLY: SupplyDraft = { ingredientName: '', quantity: null, unitId: null };
@@ -30,6 +31,7 @@ type RowDraft = Pick<SupplyChange, 'quantity' | 'unitId'>;
 		BusyDirective,
 		TranslatePipe,
 		FieldErrorsComponent,
+		ListStateComponent,
 		FormRoot,
 		FormField,
 		FormsModule,
@@ -44,6 +46,7 @@ export class SupplyPageComponent {
 	private modalService = inject(NgbModal);
 
 	protected faSearch = faSearch;
+	protected readonly faBoxOpen = faBoxOpen;
 	protected faCheck = faCheck;
 	/** The rows changed and not saved yet, by ingredient id. */
 	protected readonly rowDrafts = signal(new Map<number, RowDraft>());

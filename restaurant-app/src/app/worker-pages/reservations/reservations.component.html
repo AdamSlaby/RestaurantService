@@ -1,6 +1,7 @@
 @let shownDay = store.day();
 @let allRestaurants = store.allRestaurants();
 @let shown = store.shown();
+@let listState = store.listState();
 @let detailsError = store.detailsError();
 @let removing = store.removing();
 @let removalError = store.removalError();
@@ -135,6 +136,13 @@
 						}
 					</tbody>
 				</table>
+				<app-list-state
+					[state]="listState"
+					[icon]="faCalendarXmark"
+					[empty]="'reservations.page.empty' | translate"
+					[unmatched]="'reservations.page.unmatched' | translate"
+					(filtersCleared)="store.filterByTable(null)"
+				/>
 			</div>
 		</div>
 	</div>
