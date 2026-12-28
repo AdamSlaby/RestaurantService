@@ -549,6 +549,38 @@ describe('Employee details', () => {
 		expect(screen.queryByText('Username: anowak Password: Haslo-123')).toBeInTheDocument();
 	});
 
+	it('empties the form without any message and keeps the confirmation after a new employee is saved', async () => {
+		const user = userEvent.setup();
+		const backend = await openNewEmployeeForm(user);
+
+		backend.on('POST', ADD_EMPLOYEE).reply(200, { username: 'anowak', password: 'Haslo-123' });
+
+		await fillTextFields(user, NEW_EMPLOYEE);
+		await user.click(screen.getByRole('radio', { name: 'NIE' }));
+		await choose(user, 'Stanowisko pracy:', 'Kucharz');
+		await choose(user, 'Miejsce pracy:', 'Kraków, ul Floriańska');
+		await save(user, backend);
+
+		expect(keysOf(LABELS).filter((field) => valueOf(LABELS[field]) !== '')).toEqual([]);
+		expect(screen.getByRole('combobox', { name: 'Stanowisko pracy:' })).not.toHaveDisplayValue('Kucharz');
+		expect(screen.getByRole('combobox', { name: 'Miejsce pracy:' })).not.toHaveDisplayValue(/Floriańska/);
+		expect(screen.queryByRole('radio', { name: 'TAK', checked: true })).toBeInTheDocument();
+		expect(screen.queryByText(/jest wymagan/)).not.toBeInTheDocument();
+		expect(screen.queryByText('Username: anowak Password: Haslo-123')).toBeInTheDocument();
+	});
+
+	it('keeps the details in the form after an existing employee is saved', async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeeDetails(user);
+
+		backend.on('PUT', UPDATE_EMPLOYEE).reply(200, null);
+
+		await retype(user, 'Nazwisko', 'Nowak');
+		await save(user, backend);
+
+		expect([valueOf('Imię'), valueOf('Nazwisko')]).toEqual(['Jan', 'Nowak']);
+	});
+
 	it('goes back to the first page, where the newest employees are, after a new employee is saved', async () => {
 		const user = userEvent.setup();
 		const backend = await openNewEmployeeForm(user, 25);

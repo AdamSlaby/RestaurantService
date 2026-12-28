@@ -119,8 +119,10 @@ export class EmployeeInfoComponent {
 		{
 			submission: {
 				action: async (field) => {
+					const isNew = this.store.isNew();
+
 					if (await this.store.save(field().value())) {
-						field().reset();
+						field().reset(isNew ? NEW_EMPLOYEE : undefined);
 						this.saved.emit();
 
 						return undefined;
