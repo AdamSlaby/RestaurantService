@@ -51,7 +51,7 @@ set -a; . ./.env; set +a
 | | `RABBITMQ_ADDRESSES` | Required, the broker of `mail`, `restaurant` and `order` |
 | Addresses | `FRONTEND_ORIGIN` (the app's address in the browser: the gateway's CORS and where a login comes back to), `GATEWAY_TRUSTED_PROXIES` (proxies whose `X-Forwarded-For` the gateway trusts), `PUBLIC_URL` (where the browser loads images from), `ORDER_SERVICE_PUBLIC_URL` (PayU's notification and PayPal's return addresses), `FRONTEND_URL` (where payments send the customer back), `IMAGES_PATH` (the image folder) | Defaults for a local setup |
 | Databases | `POSTGRES_PASSWORD`, `KEYCLOAK_DB_USERNAME`, `KEYCLOAK_DB_PASSWORD`, and `<SERVICE>_DB_USERNAME`, `<SERVICE>_DB_PASSWORD` for `NEWS`, `RESTAURANT`, `EMPLOYEE`, `MENU`, `SUPPLY` and `ORDER` | Secrets |
-| Keycloak clients | `GATEWAY_KEYCLOAK_CLIENT_SECRET`, `EMPLOYEE_KEYCLOAK_CLIENT_SECRET`, `ORDER_KEYCLOAK_CLIENT_SECRET` | Secrets, from the one-time steps below |
+| Keycloak clients | `GATEWAY_KEYCLOAK_CLIENT_SECRET`, `EMPLOYEE_KEYCLOAK_CLIENT_SECRET`, `ORDER_KEYCLOAK_CLIENT_SECRET` | Secrets, copied from Keycloak, see below |
 | Mail | `MAIL_HOST`, `MAIL_PORT` | Gmail's SMTP by default |
 | | `MAIL_USERNAME`, `MAIL_PASSWORD` | Secrets |
 | | `MAIL_FROM`, `MAIL_RESTAURANT_ADDRESS` (the contact form's recipient) | `MAIL_USERNAME` by default |
@@ -70,14 +70,17 @@ dev/restore-sample-data.sh <backup folder>
 docker compose up -d
 ```
 
-Once after the first restore (the admin console is at http://localhost:8080):
+Then copy three client secrets into `.env`. In the admin console at http://localhost:8080, realm `restaurant`, they are under Clients → the client → Credentials:
 
-1. `employee-service` creates, renames and deletes the employees' Keycloak accounts with its own service account (client credentials). Run `dev/keycloak-employee-service-account.sh` once with `KC_ADMIN_USER` and `KC_ADMIN_PASSWORD` set to a Keycloak admin (for example the temporary admin below): it switches on the service account of the `employee-service` client, adds the client scope `kc-admin-api` to the client as Default (since Keycloak 26 the admin API accepts only tokens with this scope's audience) and gives the service account the roles `manage-users` and `view-clients` of `realm-management`, and switches off the client's password and browser logins (employees sign in through the gateway's client). Run it again on a realm that was set up before the login moved to the gateway. The realm user `admin` is no longer used by the services; the script leaves it alone.
-2. Copy the client secret of `employee-service` into `EMPLOYEE_KEYCLOAK_CLIENT_SECRET`.
-3. `order-service` signs in to `menu-service` and `supply-service` with its own service account (client credentials). Run `dev/keycloak-order-service-account.sh` once with `KC_ADMIN_USER` and `KC_ADMIN_PASSWORD` set to a Keycloak admin (for example the temporary admin below): it makes the `order-service` client confidential with a service account, gives that account the `computer` role of `menu-service` and `supply-service`, switches off the client's password and browser logins and deletes the user `computer`, which nothing uses any more. Then copy the secret from Clients → `order-service` → Credentials into `ORDER_KEYCLOAK_CLIENT_SECRET`.
-4. The gateway signs the employees in with a client of its own. Run `dev/keycloak-gateway-client.sh` once with `KC_ADMIN_USER` and `KC_ADMIN_PASSWORD` set as above, and with `FRONTEND_ORIGIN` when the app is not at `http://localhost:4200`: it creates the confidential client `gateway` (authorization code flow with PKCE only) with the app's callback and logout addresses, and can be run again when the address changes. It also switches off Keycloak's "Verify Profile" step for the realm: the employees' accounts have no e-mail address, and at their first login on Keycloak's page it would ask for one. And it gives the realm the app's login theme (`dev/keycloak-themes`, mounted by `compose.yaml`; recreate the container with `docker compose up -d` if it is older), in Polish and English by the browser's language, with the username only. Then copy the secret from Clients → `gateway` → Credentials into `GATEWAY_KEYCLOAK_CLIENT_SECRET`; the gateway does not start without it.
+| Client | Variable | Used for |
+|---|---|---|
+| `gateway` | `GATEWAY_KEYCLOAK_CLIENT_SECRET` | Signs the employees in (authorization code flow with PKCE only); the gateway does not start without it |
+| `employee-service` | `EMPLOYEE_KEYCLOAK_CLIENT_SECRET` | Creates, renames and deletes the employees' accounts with its service account: the roles `manage-users` and `view-clients` of `realm-management`, and the client scope `kc-admin-api` as Default, which the admin API requires |
+| `order-service` | `ORDER_KEYCLOAK_CLIENT_SECRET` | Calls `menu-service` and `supply-service` with its service account, which has their role `computer` |
 
-A backup taken afterwards keeps the client scope, both service accounts and the gateway's client, so a later restore from it needs only the three secrets of steps 2 to 4.
+The secrets stay the same after another restore of the same backup. The backup must be from 2026-12-28 or later: older ones hold the realm without the `gateway` client and with the other two set up differently.
+
+`dev/keycloak-gateway-client.sh` sets up the `gateway` client and the realm's login: the app's callback and logout addresses, the login theme (`dev/keycloak-themes`, mounted by `compose.yaml`) in Polish and English with the username only, the wait after too many wrong passwords, and no "Verify Profile" step, which would ask the employees for the e-mail address their accounts do not have. Run it again when the app's address changes, with `KC_ADMIN_USER` and `KC_ADMIN_PASSWORD` set to a Keycloak admin, and with `FRONTEND_ORIGIN` when the app is not at `http://localhost:4200`. The client keeps its secret.
 
 If the admin console password is lost, create a temporary admin with a password from an environment variable:
 
@@ -135,7 +138,7 @@ Each from `restaurantservice/`, in a shell that has loaded `.env`:
 
 `-am` builds the shared libraries under `shared/` that a service depends on; they have no application of their own and skip `spring-boot:run`. A service starts in its module folder, which is where the default `IMAGES_PATH` (`../../images/`) points to the image folder; each service that stores images keeps them in its own subfolder (`news/`, `menu/`). `PUBLIC_URL` is the address the browser reaches the gateway at; image URLs in responses start with it.
 
-The services run in UTC and decide "today" in the business zone (`app.time.zone`, `Europe/Warsaw`). `spring-boot:run` and the tests start every service's JVM with `-Duser.timezone=UTC` (set once in the root `pom.xml`), the images set `TZ=UTC`; when starting a jar by hand, pass `-Duser.timezone=UTC` as well. The services with the shared time module log a warning at start when their JVM is not in UTC.
+The services run in UTC and decide "today" in the business zone (`app.time.zone`, `Europe/Warsaw`). `spring-boot:run` and the tests start every service's JVM with `-Duser.timezone=UTC` (set once in the root `pom.xml`), the images set `TZ=UTC`; when starting a jar by hand, pass `-Duser.timezone=UTC` as well, and set `IMAGES_PATH` to a full path ending with `/`: the services that store images do not start with the relative default then. The services with the shared time module log a warning at start when their JVM is not in UTC.
 
 ## Profiles and logs
 
@@ -191,8 +194,8 @@ First start:
 1. Install Docker, open ports 80 and 443, and copy this folder to the server, with `../restaurant-app` next to it when the images are built there.
 2. Write `.env` from `.env.example` and fill in its section "Server" too. `COMPOSE_FILE` there makes every `docker compose` command and every script under `dev/` use both files. Create the folder of `IMAGES_PATH` so that the user `1000` can write to it. For real payments also set `PAYPAL_API_URL`, `PAYU_API_URL`, `PAYU_POS_ID` and `PAYU_CLIENT_ID`.
 3. Bring the images: build the jars (`./mvnw -B clean package -DskipTests`) and then run `docker compose build` on the server, or push the images from the build machine to a registry (see above).
-4. Load the variables (`set -a; . ./.env; set +a`), then `docker compose up -d postgres`, restore a backup or start with an empty realm, and `docker compose up -d keycloak`.
-5. With `KC_ADMIN_USER` and `KC_ADMIN_PASSWORD` set, run the three scripts of the one-time steps above, then `dev/keycloak-server-admin.sh`, and put the three clients' secrets into `.env`.
+4. Load the variables (`set -a; . ./.env; set +a`), then `docker compose up -d postgres`, restore a backup (it brings the realm the services need), and `docker compose up -d keycloak`.
+5. With `KC_ADMIN_USER` and `KC_ADMIN_PASSWORD` set, run `dev/keycloak-gateway-client.sh` for the server's address and then `dev/keycloak-server-admin.sh`, and put the three clients' secrets into `.env`.
 6. `docker compose up -d`. The gateway answers `503` for about half a minute, until it knows the services.
 
 Keycloak's admin console opens through an SSH tunnel, at http://localhost:8080 after `ssh -L 8080:localhost:8080 <server>`. After 10 wrong passwords an account waits, a minute at first and up to 15 minutes.

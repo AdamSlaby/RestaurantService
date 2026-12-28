@@ -82,7 +82,7 @@ The whole stack in containers with throwaway secrets, through the public gateway
 
 ## Needs the owner
 
-- The steps in `JOINT_CHANGES_PROGRESS.md`; `dev/keycloak-gateway-client.sh` now also turns on the protection against guessed passwords, so it is worth running again.
+- The steps in `JOINT_CHANGES_PROGRESS.md`; the Keycloak one is done.
 - Accounts of people whose position was changed before this branch: their Keycloak role is still the old one. Saving the employee does not repair it, since only a change of position does; compare the two lists once.
 - The server and everything in `ROADMAP.md` section 4.
 - Decisions: Eureka and nine services, the realm user `admin` (`ROADMAP.md` section 3).

@@ -96,7 +96,7 @@ Written before the code, from the owner's decisions of 2026-12-20 (a table per s
 
 ## Needs the owner
 
-1. **Keycloak, once per realm** (README, one-time steps; needs a Keycloak admin): `docker compose up -d` recreates Keycloak's container with the login theme; run `dev/keycloak-employee-service-account.sh` again (switches off the old password login) and `dev/keycloak-gateway-client.sh`; put the `gateway` client's secret into `GATEWAY_KEYCLOAK_CLIENT_SECRET`. Without these nobody can log in.
+1. **Keycloak, once per realm**: done on 2026-12-28 and kept in the sample data backup of that day.
 2. **Data**: check each restaurant's minimum order (the backend enforces it now) and the English names of meal types added by hand (they start with the Polish name).
 3. **Payments**: PayU and PayPal sandbox credentials and a public `ORDER_SERVICE_PUBLIC_URL`; a payment was never started against a real provider here.
 4. **Decision to confirm**: workstations and units keep their tables as code lists beside the `dictionary` table (reasons in the section above).
