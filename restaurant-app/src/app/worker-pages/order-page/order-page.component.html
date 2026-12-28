@@ -1,4 +1,6 @@
 @let list = store.list();
+@let listState = store.listState();
+@let addKey = store.filters().type === orderType.ONLINE ? 'orders.page.addOnline' : 'orders.page.addRestaurant';
 @let page = store.page();
 @let restaurantChosen = store.restaurantChosen();
 <div id="orderContent" class="row m-0 py-3 px-2">
@@ -144,7 +146,19 @@
 						</tbody>
 					}
 				</table>
-				@if (list) {
+				<app-list-state
+					[state]="listState"
+					[icon]="faReceipt"
+					[empty]="'orders.page.empty' | translate"
+					[unmatched]="'orders.page.unmatched' | translate"
+					[hint]="
+						restaurantChosen
+							? ('shared.listState.addHint' | translate: { button: (addKey | translate) })
+							: null
+					"
+					(filtersCleared)="resetFilters()"
+				/>
+				@if (list && list.totalElements > 0) {
 					<div class="d-flex justify-content-center align-items-center">
 						<ngb-pagination
 							[collectionSize]="list.totalElements"

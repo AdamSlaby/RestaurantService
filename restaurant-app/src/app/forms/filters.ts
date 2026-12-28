@@ -13,6 +13,11 @@ export function withoutEmpty<T extends object>(draft: T): Partial<T> {
 	return kept;
 }
 
+/** Whether any of these filters is set, so rows may be left out of the list. */
+export function isNarrowed(filters: object): boolean {
+	return Object.keys(withoutEmpty(filters)).length > 0;
+}
+
 /** The text of the input or select an event came from. */
 export function textOf(event: Event): string {
 	const target = event.target;

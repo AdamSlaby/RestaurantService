@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { form, FormField } from '@angular/forms/signals';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faPlus, faEye, faPenToSquare } from '@fortawesome/free-solid-svg-icons';
+import { faPlus, faEye, faPenToSquare, faReceipt } from '@fortawesome/free-solid-svg-icons';
 import { NgbDateAdapter, NgbInputDatepicker, NgbPagination, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -19,6 +19,7 @@ import { SortEvent } from '../../model/sort-event';
 import { MoneyPipe } from '../../pipe/money.pipe';
 import { ZonedTimePipe } from '../../pipe/zoned-time.pipe';
 import { CalendarToggleComponent } from '../../shared/calendar-toggle/calendar-toggle.component';
+import { ListStateComponent } from '../../shared/list-state/list-state.component';
 import { SortableHeaderComponent } from '../../shared/sortable-header/sortable-header.component';
 import { SessionStore } from '../../store/session.store';
 import { HtmlUtility } from '../../utility/html-utility';
@@ -49,6 +50,7 @@ const NO_FILTERS: OrderFilterDraft = { orderId: null, type: OrderType.ONLINE, or
 		FormFieldSelectDirective,
 		NgbInputDatepicker,
 		FaIconComponent,
+		ListStateComponent,
 		SortableHeaderComponent,
 		NgClass,
 		NgbTooltip,
@@ -65,6 +67,7 @@ export class OrderPageComponent {
 	protected readonly orderTypeLabels = ORDER_TYPE_LABELS;
 	protected faPlus = faPlus;
 	protected faEye = faEye;
+	protected readonly faReceipt = faReceipt;
 	protected faPenToSquare = faPenToSquare;
 	private readonly filterDraft = signal<OrderFilterDraft>(NO_FILTERS);
 	/** The filters as typed, applied by Szukaj. */

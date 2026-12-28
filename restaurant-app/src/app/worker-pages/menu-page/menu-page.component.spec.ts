@@ -1580,4 +1580,38 @@ describe('Menu management page', () => {
 		expect(within(screen.getByRole('row', { name: /Żurek/ })).queryByText('Soups')).toBeInTheDocument();
 		expect(backend.requests('GET', '/menu/unit/').length).toBe(2);
 	});
+
+	it('says there are no meals and how to add one when the list is empty', async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage();
+
+		backend.on('POST', MEAL_LIST).reply(200, { totalElements: 0, meals: [] });
+		await user.click(screen.getByRole('button', { name: 'Reset' }));
+		await backend.settled();
+
+		expect(screen.queryByText('Brak posiłków')).toBeInTheDocument();
+		expect(screen.queryByText('Nową pozycję dodasz przyciskiem „Dodaj nowy posiłek”.')).toBeInTheDocument();
+		expect(screen.queryByLabelText('Previous')).not.toBeInTheDocument();
+	});
+
+	it('says when no meals match the filters, and clears the filters', async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage();
+
+		backend.on('POST', MEAL_LIST).reply(200, { totalElements: 0, meals: [] });
+		await user.type(screen.getByPlaceholderText('Nazwa dania bądź napoju'), 'Bigos');
+		await user.click(screen.getByRole('button', { name: 'Szukaj' }));
+		await backend.settled();
+
+		const message = screen.queryByText('Żaden posiłek nie pasuje do filtrów');
+
+		backend.on('POST', MEAL_LIST).reply(200, { totalElements: 1, meals: [ZUREK] });
+		await user.click(screen.getByRole('button', { name: 'Wyczyść filtry' }));
+		await backend.settled();
+
+		expect(message).not.toBeNull();
+		expect(message).not.toBeInTheDocument();
+		expect(screen.getByPlaceholderText('Nazwa dania bądź napoju')).toHaveDisplayValue('');
+		expect(screen.queryByRole('row', { name: /Żurek/ })).toBeInTheDocument();
+	});
 });

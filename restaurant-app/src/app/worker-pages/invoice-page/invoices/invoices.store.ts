@@ -12,10 +12,12 @@ import {
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { catchError, EMPTY, filter, pipe, switchMap, tap } from 'rxjs';
 
+import { isNarrowed } from '../../../forms/filters';
 import { InvoiceFilters } from '../../../model/invoice/invoice-filters';
 import { InvoiceListView } from '../../../model/invoice/invoice-list-view';
 import { SortEvent } from '../../../model/sort-event';
 import { InvoiceService } from '../../../service/invoice.service';
+import { ListState, loadedState } from '../../../shared/list-state/list-state';
 import { SessionStore } from '../../../store/session.store';
 
 /** The search applied with "Szukaj"; a day never picked is left out of the request. */
@@ -25,6 +27,7 @@ interface InvoicesState {
 	filters: InvoiceSearch;
 	sort: SortEvent | null;
 	list: InvoiceListView | null;
+	listState: ListState;
 }
 
 /** The worker invoices page: the applied search, sort and page, and the invoices they load. */
@@ -33,6 +36,7 @@ export const InvoicesStore = signalStore(
 		filters: { nr: '', sellerName: '' },
 		sort: null,
 		list: null,
+		listState: 'loading',
 	}),
 	withLinkedState(() => ({
 		/** The page shown, counted from 1 as the pagination shows it; the first page again when another restaurant is chosen. */
@@ -58,6 +62,10 @@ export const InvoicesStore = signalStore(
 					invoiceService.getInvoiceList(request).pipe(
 						tap((list) =>
 							patchState(store, {
+								listState: loadedState(
+									list.totalElements,
+									isNarrowed({ nr: request.nr, date: request.date, sellerName: request.sellerName }),
+								),
 								list: {
 									...list,
 									invoices: list.invoices.map((invoice) => ({
@@ -67,7 +75,11 @@ export const InvoicesStore = signalStore(
 								},
 							}),
 						),
-						catchError(() => EMPTY),
+						catchError(() => {
+							patchState(store, { listState: 'failed' });
+
+							return EMPTY;
+						}),
 					),
 				),
 			),

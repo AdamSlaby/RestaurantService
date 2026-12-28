@@ -12,11 +12,13 @@ import {
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { catchError, EMPTY, filter, pipe, switchMap, tap } from 'rxjs';
 
+import { isNarrowed } from '../../forms/filters';
 import { OrderType } from '../../model/order-type';
 import { OrderFilters } from '../../model/order/order-filters';
 import { OrderListView } from '../../model/order/order-list-view';
 import { SortEvent } from '../../model/sort-event';
 import { OrderService } from '../../service/order.service';
+import { ListState, loadedState } from '../../shared/list-state/list-state';
 import { SessionStore } from '../../store/session.store';
 
 /** The search applied with "Szukaj"; a field never filled in is left out of the request. */
@@ -26,6 +28,7 @@ interface OrderPageState {
 	filters: OrderSearch;
 	sort: SortEvent | null;
 	list: OrderListView | null;
+	listState: ListState;
 }
 
 function withMoments(list: OrderListView): OrderListView {
@@ -41,6 +44,7 @@ export const OrderPageStore = signalStore(
 		filters: { type: OrderType.ONLINE, isCompleted: null },
 		sort: null,
 		list: null,
+		listState: 'loading',
 	}),
 	withLinkedState(() => ({
 		/** The page shown, counted from 1 as the pagination shows it; the first page again when another restaurant is chosen. */
@@ -64,8 +68,24 @@ export const OrderPageStore = signalStore(
 				filter((request) => request !== null),
 				switchMap((request) =>
 					orderService.getOrderList(request).pipe(
-						tap((list) => patchState(store, { list: withMoments(list) })),
-						catchError(() => EMPTY),
+						tap((list) =>
+							patchState(store, {
+								listState: loadedState(
+									list.totalElements,
+									isNarrowed({
+										orderId: request.orderId,
+										orderDate: request.orderDate,
+										isCompleted: request.isCompleted,
+									}),
+								),
+								list: withMoments(list),
+							}),
+						),
+						catchError(() => {
+							patchState(store, { listState: 'failed' });
+
+							return EMPTY;
+						}),
 					),
 				),
 			),

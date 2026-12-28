@@ -370,4 +370,40 @@ describe('Invoices page', () => {
 
 		expect(screen.queryByRole('heading', { name: 'Detale faktury' })).not.toBeInTheDocument();
 	});
+
+	it('says there are no invoices and how to add one when the list is empty', async () => {
+		const user = userEvent.setup();
+		const backend = await openInvoicesPage();
+
+		backend.on('POST', INVOICE_LIST).reply(200, { totalElements: 0, invoices: [] });
+		await user.click(screen.getByRole('button', { name: 'Reset' }));
+		await backend.settled();
+
+		expect(screen.queryByText('Brak faktur')).toBeInTheDocument();
+		expect(screen.queryByText('Nową pozycję dodasz przyciskiem „Dodaj nową fakturę”.')).toBeInTheDocument();
+		expect(screen.queryByLabelText('Previous')).not.toBeInTheDocument();
+	});
+
+	it('says when no invoices match the filters, and clears the filters', async () => {
+		const user = userEvent.setup();
+		const backend = await openInvoicesPage();
+
+		backend.on('POST', INVOICE_LIST).reply(200, { totalElements: 0, invoices: [] });
+		await user.type(screen.getByPlaceholderText('Numer faktury'), 'FV/99');
+		await user.click(screen.getByRole('button', { name: 'Szukaj' }));
+		await backend.settled();
+
+		const message = screen.queryByText('Żadna faktura nie pasuje do filtrów');
+
+		backend
+			.on('POST', INVOICE_LIST)
+			.reply(200, { totalElements: 1, invoices: [anInvoiceShortInfo({ nr: 'FV/12/2026' })] });
+		await user.click(screen.getByRole('button', { name: 'Wyczyść filtry' }));
+		await backend.settled();
+
+		expect(message).not.toBeNull();
+		expect(message).not.toBeInTheDocument();
+		expect(screen.getByPlaceholderText('Numer faktury')).toHaveDisplayValue('');
+		expect(screen.queryByRole('row', { name: /FV\/12\/2026/ })).toBeInTheDocument();
+	});
 });

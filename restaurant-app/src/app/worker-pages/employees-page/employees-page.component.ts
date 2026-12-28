@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { form, FormField } from '@angular/forms/signals';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faEye, faPenToSquare, faUserPlus, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { faEye, faPenToSquare, faUserPlus, faXmark, faUsers } from '@fortawesome/free-solid-svg-icons';
 import { NgbActiveModal, NgbModal, NgbPagination, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -13,6 +13,7 @@ import { translatedText } from '../../i18n/translated-text';
 import { SortDirection } from '../../model/sort-direction';
 import { SortEvent } from '../../model/sort-event';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
+import { ListStateComponent } from '../../shared/list-state/list-state.component';
 import { SortableHeaderComponent } from '../../shared/sortable-header/sortable-header.component';
 import { SessionStore } from '../../store/session.store';
 import { HtmlUtility } from '../../utility/html-utility';
@@ -40,6 +41,7 @@ const NO_FILTERS: EmployeeFilterDraft = { employeeId: '', surname: '', workstati
 		FormsModule,
 		FormFieldSelectDirective,
 		FaIconComponent,
+		ListStateComponent,
 		SortableHeaderComponent,
 		NgbTooltip,
 		NgbPagination,
@@ -52,6 +54,7 @@ export class EmployeesPageComponent {
 
 	private readonly headers = viewChildren(SortableHeaderComponent);
 	protected faEye = faEye;
+	protected readonly faUsers = faUsers;
 	protected faPenToSquare = faPenToSquare;
 	protected faXmark = faXmark;
 	protected faUserPlus = faUserPlus;

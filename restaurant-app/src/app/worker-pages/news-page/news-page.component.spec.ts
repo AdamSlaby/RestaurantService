@@ -460,4 +460,38 @@ describe('Worker news page', () => {
 			within(screen.getByRole('dialog')).queryByText('Nie udało się usunąć wiadomości.'),
 		).not.toBeInTheDocument();
 	});
+
+	it('says there are no news and how to add one when the list is empty', async () => {
+		const user = userEvent.setup();
+		const backend = await openNewsPage();
+
+		backend.on('POST', NEWS_LIST).reply(200, { totalElements: 0, news: [] });
+		await user.click(screen.getByRole('button', { name: 'Reset' }));
+		await backend.settled();
+
+		expect(screen.queryByText('Brak wiadomości')).toBeInTheDocument();
+		expect(screen.queryByText('Nową pozycję dodasz przyciskiem „Stwórz nową wiadomość”.')).toBeInTheDocument();
+		expect(screen.queryByLabelText('Previous')).not.toBeInTheDocument();
+	});
+
+	it('says when no news match the filters, and clears the filters', async () => {
+		const user = userEvent.setup();
+		const backend = await openNewsPage();
+
+		backend.on('POST', NEWS_LIST).reply(200, { totalElements: 0, news: [] });
+		await user.type(screen.getByPlaceholderText('Tytuł wiadomości'), 'Bal');
+		await user.click(screen.getByRole('button', { name: 'Szukaj' }));
+		await backend.settled();
+
+		const message = screen.queryByText('Żadna wiadomość nie pasuje do filtrów');
+
+		backend.on('POST', NEWS_LIST).reply(200, { totalElements: 1, news: [WINTER_MENU] });
+		await user.click(screen.getByRole('button', { name: 'Wyczyść filtry' }));
+		await backend.settled();
+
+		expect(message).not.toBeNull();
+		expect(message).not.toBeInTheDocument();
+		expect(screen.getByPlaceholderText('Tytuł wiadomości')).toHaveDisplayValue('');
+		expect(screen.queryByRole('row', { name: /Nowe menu zimowe/ })).toBeInTheDocument();
+	});
 });

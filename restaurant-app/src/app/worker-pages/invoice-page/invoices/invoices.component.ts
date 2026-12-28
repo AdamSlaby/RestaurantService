@@ -2,7 +2,7 @@ import { Component, inject, linkedSignal, signal, viewChildren } from '@angular/
 import { form, FormField } from '@angular/forms/signals';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faPlus, faEye, faPenToSquare } from '@fortawesome/free-solid-svg-icons';
+import { faPlus, faEye, faPenToSquare, faFileInvoice } from '@fortawesome/free-solid-svg-icons';
 import { NgbDateAdapter, NgbInputDatepicker, NgbPagination, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -14,6 +14,7 @@ import { SortEvent } from '../../../model/sort-event';
 import { LocalDatePipe } from '../../../pipe/local-date.pipe';
 import { MoneyPipe } from '../../../pipe/money.pipe';
 import { CalendarToggleComponent } from '../../../shared/calendar-toggle/calendar-toggle.component';
+import { ListStateComponent } from '../../../shared/list-state/list-state.component';
 import { SortableHeaderComponent } from '../../../shared/sortable-header/sortable-header.component';
 import { SessionStore } from '../../../store/session.store';
 import { HtmlUtility } from '../../../utility/html-utility';
@@ -41,6 +42,7 @@ const NO_FILTERS: InvoiceFilterDraft = { nr: '', date: null, sellerName: '' };
 		FormField,
 		NgbInputDatepicker,
 		FaIconComponent,
+		ListStateComponent,
 		SortableHeaderComponent,
 		NgbTooltip,
 		NgbPagination,
@@ -53,6 +55,7 @@ export class InvoicesComponent {
 	private readonly headers = viewChildren(SortableHeaderComponent);
 	protected faPlus = faPlus;
 	protected faEye = faEye;
+	protected readonly faFileInvoice = faFileInvoice;
 	protected faPenToSquare = faPenToSquare;
 	private readonly filterDraft = signal<InvoiceFilterDraft>(NO_FILTERS);
 	/** The filters as typed, applied by Szukaj. */

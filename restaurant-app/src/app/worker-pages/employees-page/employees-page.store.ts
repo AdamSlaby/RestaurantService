@@ -12,6 +12,7 @@ import {
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { catchError, EMPTY, filter, finalize, firstValueFrom, pipe, switchMap, tap } from 'rxjs';
 
+import { isNarrowed } from '../../forms/filters';
 import { inEachLanguage } from '../../i18n/in-each-language';
 import { EmployeeFilters } from '../../model/employee/employee-filters';
 import { EmployeeListView } from '../../model/employee/employee-list-view';
@@ -20,6 +21,7 @@ import { SortEvent } from '../../model/sort-event';
 import { WorkstationListView } from '../../model/workstation/workstation-list-view';
 import { EmployeeService } from '../../service/employee.service';
 import { RestaurantService } from '../../service/restaurant.service';
+import { ListState, loadedState } from '../../shared/list-state/list-state';
 import { SessionStore } from '../../store/session.store';
 import { ErrorUtility } from '../../utility/error-utility';
 
@@ -35,6 +37,7 @@ interface EmployeesPageState {
 	filters: EmployeeSearch;
 	sort: SortEvent | null;
 	list: EmployeeListView | null;
+	listState: ListState;
 	_allRestaurants: RestaurantShortInfo[];
 	workstations: WorkstationListView[];
 	dismissing: boolean;
@@ -45,12 +48,18 @@ interface EmployeesPageState {
 const OPENING_FILTERS: EmployeeSearch = { workstationId: null, active: true };
 const CLEARED_FILTERS: EmployeeSearch = { employeeId: null, surname: null, workstationId: null, active: true };
 
+/** The active employees are what the page is about, so only the other statuses count as a filter. */
+function narrowed({ employeeId, surname, workstationId, active }: EmployeeFilters): boolean {
+	return isNarrowed({ employeeId, surname, workstationId }) || active === false;
+}
+
 /** The worker employees page: the applied search, sort and page, the employees they load, and dismissing one. */
 export const EmployeesPageStore = signalStore(
 	withState<EmployeesPageState>({
 		filters: OPENING_FILTERS,
 		sort: null,
 		list: null,
+		listState: 'loading',
 		_allRestaurants: [],
 		workstations: [],
 		dismissing: false,
@@ -91,8 +100,17 @@ export const EmployeesPageStore = signalStore(
 					filter((request) => request !== null),
 					switchMap((request) =>
 						employeeService.getEmployees(request).pipe(
-							tap((list) => patchState(store, { list })),
-							catchError(() => EMPTY),
+							tap((list) =>
+								patchState(store, {
+									listState: loadedState(list.totalElements, narrowed(request)),
+									list,
+								}),
+							),
+							catchError(() => {
+								patchState(store, { listState: 'failed' });
+
+								return EMPTY;
+							}),
 						),
 					),
 				),

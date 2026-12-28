@@ -3,7 +3,15 @@ import { FormsModule } from '@angular/forms';
 import { form, FormField } from '@angular/forms/signals';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faArrowDown, faArrowUp, faEye, faPenToSquare, faPlus, faXmark } from '@fortawesome/free-solid-svg-icons';
+import {
+	faArrowDown,
+	faArrowUp,
+	faEye,
+	faPenToSquare,
+	faPlus,
+	faXmark,
+	faUtensils,
+} from '@fortawesome/free-solid-svg-icons';
 import { NgbModal, NgbModalOptions, NgbPagination, NgbTooltip, NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -16,6 +24,7 @@ import { SortDirection } from '../../model/sort-direction';
 import { SortEvent } from '../../model/sort-event';
 import { MoneyPipe } from '../../pipe/money.pipe';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
+import { ListStateComponent } from '../../shared/list-state/list-state.component';
 import { SortableHeaderComponent } from '../../shared/sortable-header/sortable-header.component';
 import { MealFormComponent } from '../meal-form/meal-form.component';
 import { SeasonMenuComponent } from '../season-menu/season-menu.component';
@@ -42,6 +51,7 @@ const NO_FILTERS: MealFilterDraft = { mealName: '', typeId: null };
 		FormsModule,
 		FormFieldSelectDirective,
 		FaIconComponent,
+		ListStateComponent,
 		SortableHeaderComponent,
 		NgbTooltip,
 		NgbPagination,
@@ -59,6 +69,7 @@ export class MenuPageComponent {
 	protected faArrowUp = faArrowUp;
 	protected faArrowDown = faArrowDown;
 	protected faEye = faEye;
+	protected readonly faUtensils = faUtensils;
 	protected faPenToSquare = faPenToSquare;
 	protected faXmark = faXmark;
 	protected season = Season;

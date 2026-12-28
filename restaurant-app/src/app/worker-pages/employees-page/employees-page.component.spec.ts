@@ -519,4 +519,108 @@ describe('Employees page', () => {
 			'en',
 		]);
 	});
+
+	it('says there are no employees and how to add one when the list is empty', async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeesPage();
+
+		backend.on('POST', EMPLOYEES).reply(200, { totalElements: 0, employees: [] });
+		await user.click(screen.getByRole('button', { name: 'Reset' }));
+		await backend.settled();
+
+		expect(screen.queryByText('Brak aktywnych pracowników')).toBeInTheDocument();
+		expect(screen.queryByText('Nową pozycję dodasz przyciskiem „Dodaj nowego pracownika”.')).toBeInTheDocument();
+		expect(screen.queryByLabelText('Previous')).not.toBeInTheDocument();
+	});
+
+	it('says when no employees match the filters, and clears the filters', async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeesPage();
+
+		backend.on('POST', EMPLOYEES).reply(200, { totalElements: 0, employees: [] });
+		await user.type(screen.getByPlaceholderText('Nazwisko pracownika'), 'Zieliński');
+		await user.click(screen.getByRole('button', { name: 'Szukaj' }));
+		await backend.settled();
+
+		const message = screen.queryByText('Żaden pracownik nie pasuje do filtrów');
+
+		backend.on('POST', EMPLOYEES).reply(200, { totalElements: 1, employees: [KOWALSKI] });
+		await user.click(screen.getByRole('button', { name: 'Wyczyść filtry' }));
+		await backend.settled();
+
+		expect(message).not.toBeNull();
+		expect(message).not.toBeInTheDocument();
+		expect(screen.getByPlaceholderText('Nazwisko pracownika')).toHaveDisplayValue('');
+		expect(screen.queryByRole('row', { name: /Kowalski/ })).toBeInTheDocument();
+	});
+
+	it('counts the inactive status as a filter', async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeesPage();
+
+		backend.on('POST', EMPLOYEES).reply(200, { totalElements: 0, employees: [] });
+		await user.selectOptions(screen.getByRole('combobox', { name: 'Status' }), 'Nieaktywny');
+		await user.click(screen.getByRole('button', { name: 'Szukaj' }));
+		await backend.settled();
+
+		expect(screen.queryByText('Żaden pracownik nie pasuje do filtrów')).toBeInTheDocument();
+	});
+
+	it('keeps the message about the filters until the list without them arrives', async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeesPage();
+
+		backend.on('POST', EMPLOYEES).reply(200, { totalElements: 0, employees: [] });
+		await user.type(screen.getByPlaceholderText('Nazwisko pracownika'), 'Zieliński');
+		await user.click(screen.getByRole('button', { name: 'Szukaj' }));
+		await backend.settled();
+
+		const everyone = backend.on('POST', EMPLOYEES).replyLater(200, { totalElements: 1, employees: [KOWALSKI] });
+
+		await user.click(screen.getByRole('button', { name: 'Wyczyść filtry' }));
+		await backend.settled();
+
+		expect(screen.queryByText('Żaden pracownik nie pasuje do filtrów')).toBeInTheDocument();
+
+		everyone.release();
+		await backend.settled();
+	});
+
+	it('shows that the first list is loading instead of calling it empty', async () => {
+		let release = (): void => undefined;
+		const { backend } = await renderApp('/admin/employees', {
+			session: aSession({ role: 'manager', restaurantId: '1' }),
+			replies: (replies) => {
+				replies.on('GET', '/restaurant/').reply(200, [aRestaurantShortInfo()]);
+				replies.on('GET', '/employee/workstation').reply(200, []);
+				({ release } = replies.on('POST', EMPLOYEES).replyLater(200, { totalElements: 0, employees: [] }));
+			},
+		});
+
+		const whileLoading = [
+			screen.queryByText('Wczytywanie listy'),
+			screen.queryByText('Brak aktywnych pracowników'),
+		];
+
+		release();
+		await backend.settled();
+		await screen.findByText('Brak aktywnych pracowników');
+
+		expect(whileLoading.map((shown) => shown !== null)).toEqual([true, false]);
+		expect(screen.queryByText('Wczytywanie listy')).not.toBeInTheDocument();
+	});
+
+	it('neither loads on nor calls the list empty when it cannot be loaded', async () => {
+		await renderApp('/admin/employees', {
+			session: aSession({ role: 'manager', restaurantId: '1' }),
+			replies: (replies) => {
+				replies.on('GET', '/restaurant/').reply(200, [aRestaurantShortInfo()]);
+				replies.on('GET', '/employee/workstation').reply(200, []);
+				replies.on('POST', EMPLOYEES).reply(500, null);
+			},
+		});
+
+		expect(screen.queryByText('Wczytywanie listy')).not.toBeInTheDocument();
+		expect(screen.queryByText('Brak aktywnych pracowników')).not.toBeInTheDocument();
+	});
 });

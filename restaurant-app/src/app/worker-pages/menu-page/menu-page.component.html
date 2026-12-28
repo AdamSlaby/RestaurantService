@@ -1,4 +1,5 @@
 @let list = store.list();
+@let listState = store.listState();
 @let page = store.page();
 @let types = store.types();
 @let units = store.units();
@@ -132,7 +133,15 @@
 						</tbody>
 					}
 				</table>
-				@if (list) {
+				<app-list-state
+					[state]="listState"
+					[icon]="faUtensils"
+					[empty]="'menuEditor.page.empty' | translate"
+					[unmatched]="'menuEditor.page.unmatched' | translate"
+					[hint]="'shared.listState.addHint' | translate: { button: ('menuEditor.page.addMeal' | translate) }"
+					(filtersCleared)="resetFilters()"
+				/>
+				@if (list && list.totalElements > 0) {
 					<div class="d-flex justify-content-center align-items-center">
 						<ngb-pagination
 							[collectionSize]="list.totalElements"

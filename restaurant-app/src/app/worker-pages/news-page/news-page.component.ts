@@ -2,7 +2,7 @@ import { Component, inject, signal, TemplateRef, viewChildren } from '@angular/c
 import { form, FormField } from '@angular/forms/signals';
 
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faEye, faPenToSquare, faPlus, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { faEye, faPenToSquare, faPlus, faXmark, faNewspaper } from '@fortawesome/free-solid-svg-icons';
 import {
 	NgbDateAdapter,
 	NgbActiveModal,
@@ -22,6 +22,7 @@ import { SortEvent } from '../../model/sort-event';
 import { LocalDatePipe } from '../../pipe/local-date.pipe';
 import { CalendarToggleComponent } from '../../shared/calendar-toggle/calendar-toggle.component';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
+import { ListStateComponent } from '../../shared/list-state/list-state.component';
 import { SortableHeaderComponent } from '../../shared/sortable-header/sortable-header.component';
 import { HtmlUtility } from '../../utility/html-utility';
 import { NewsFormComponent } from '../news-form/news-form.component';
@@ -49,6 +50,7 @@ const NO_FILTERS: NewsFilterDraft = { newsId: '', employeeId: '', title: '', dat
 		FormField,
 		NgbInputDatepicker,
 		FaIconComponent,
+		ListStateComponent,
 		SortableHeaderComponent,
 		NgbTooltip,
 		NgbPagination,
@@ -62,6 +64,7 @@ export class NewsPageComponent {
 	private readonly headers = viewChildren(SortableHeaderComponent);
 	protected faPlus = faPlus;
 	protected faEye = faEye;
+	protected readonly faNewspaper = faNewspaper;
 	protected faPenToSquare = faPenToSquare;
 	protected faXmark = faXmark;
 	private readonly filterDraft = signal<NewsFilterDraft>(NO_FILTERS);

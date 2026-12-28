@@ -1,4 +1,4 @@
-import { withoutEmpty } from './filters';
+import { isNarrowed, withoutEmpty } from './filters';
 
 describe('withoutEmpty', () => {
 	it('keeps the entries that hold a value, also false and 0', () => {
@@ -19,5 +19,19 @@ describe('withoutEmpty', () => {
 
 			expect(kept).toStrictEqual({ name: 'Anna' });
 		});
+	});
+});
+
+describe('isNarrowed', () => {
+	it('is true once one filter is set, also to false', () => {
+		const narrowed = isNarrowed({ name: '', completed: false });
+
+		expect(narrowed).toBe(true);
+	});
+
+	it('is false while every filter is empty', () => {
+		const narrowed = isNarrowed({ name: '', date: null, title: undefined });
+
+		expect(narrowed).toBe(false);
 	});
 });

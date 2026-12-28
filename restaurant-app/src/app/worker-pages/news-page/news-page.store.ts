@@ -4,10 +4,12 @@ import { patchState, signalStore, withComputed, withHooks, withMethods, withStat
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { catchError, EMPTY, finalize, firstValueFrom, pipe, switchMap, tap } from 'rxjs';
 
+import { isNarrowed } from '../../forms/filters';
 import { NewsFilters } from '../../model/news/news-filters';
 import { NewsListView } from '../../model/news/news-list-view';
 import { SortEvent } from '../../model/sort-event';
 import { NewsService } from '../../service/news.service';
+import { ListState, loadedState } from '../../shared/list-state/list-state';
 import { ErrorUtility } from '../../utility/error-utility';
 
 /** The search the worker applied with "Szukaj"; a field never filled in is left out of the request. */
@@ -24,6 +26,7 @@ interface NewsPageState {
 	/** The page shown, counted from 1 as the pagination shows it. */
 	page: number;
 	list: NewsListView | null;
+	listState: ListState;
 	removing: boolean;
 	removeError: string | null;
 }
@@ -37,7 +40,15 @@ function withDates(list: NewsListView): NewsListView {
 
 /** The worker news page: the applied search, sort and page, the news list they load, and removing a news item. */
 export const NewsPageStore = signalStore(
-	withState<NewsPageState>({ filters: {}, sort: null, page: 1, list: null, removing: false, removeError: null }),
+	withState<NewsPageState>({
+		filters: {},
+		sort: null,
+		page: 1,
+		list: null,
+		listState: 'loading',
+		removing: false,
+		removeError: null,
+	}),
 	withComputed(({ filters, sort, page }) => ({
 		/** What the list request sends; any change loads the list again. */
 		request: computed<NewsFilters>(() => ({ ...filters(), sortEvent: sort(), pageNr: page() - 1 })),
@@ -47,8 +58,25 @@ export const NewsPageStore = signalStore(
 			pipe(
 				switchMap((request) =>
 					newsService.getNewsList(request).pipe(
-						tap((list) => patchState(store, { list: withDates(list) })),
-						catchError(() => EMPTY),
+						tap((list) =>
+							patchState(store, {
+								listState: loadedState(
+									list.totalElements,
+									isNarrowed({
+										newsId: request.newsId,
+										employeeId: request.employeeId,
+										title: request.title,
+										date: request.date,
+									}),
+								),
+								list: withDates(list),
+							}),
+						),
+						catchError(() => {
+							patchState(store, { listState: 'failed' });
+
+							return EMPTY;
+						}),
 					),
 				),
 			),

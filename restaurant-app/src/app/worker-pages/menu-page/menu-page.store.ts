@@ -4,6 +4,7 @@ import { patchState, signalStore, withComputed, withHooks, withMethods, withStat
 import { RxMethod, rxMethod } from '@ngrx/signals/rxjs-interop';
 import { catchError, EMPTY, finalize, firstValueFrom, Observable, pipe, switchMap, tap } from 'rxjs';
 
+import { isNarrowed } from '../../forms/filters';
 import { inEachLanguage } from '../../i18n/in-each-language';
 import { IngredientInfo } from '../../model/meal/ingredient-info';
 import { MealFilters } from '../../model/meal/meal-filters';
@@ -18,6 +19,7 @@ import { MealService } from '../../service/meal.service';
 import { MenuService } from '../../service/menu.service';
 import { TypeService } from '../../service/type.service';
 import { UnitService } from '../../service/unit.service';
+import { ListState, loadedState } from '../../shared/list-state/list-state';
 import { ErrorUtility } from '../../utility/error-utility';
 
 /** The search applied with "Szukaj"; a name never typed is left out of the request. */
@@ -29,6 +31,7 @@ interface MenuPageState {
 	/** The page shown, counted from 1 as the pagination shows it. */
 	page: number;
 	list: MealListView | null;
+	listState: ListState;
 	menus: MenuView[];
 	types: Type[];
 	units: Unit[];
@@ -82,6 +85,7 @@ export const MenuPageStore = signalStore(
 		sort: null,
 		page: 1,
 		list: null,
+		listState: 'loading',
 		menus: [],
 		types: [],
 		units: [],
@@ -108,8 +112,20 @@ export const MenuPageStore = signalStore(
 				pipe(
 					switchMap((request) =>
 						mealService.getMeals(request).pipe(
-							tap((list) => patchState(store, { list })),
-							catchError(() => EMPTY),
+							tap((list) =>
+								patchState(store, {
+									listState: loadedState(
+										list.totalElements,
+										isNarrowed({ mealName: request.mealName, typeId: request.typeId }),
+									),
+									list,
+								}),
+							),
+							catchError(() => {
+								patchState(store, { listState: 'failed' });
+
+								return EMPTY;
+							}),
 						),
 					),
 				),
