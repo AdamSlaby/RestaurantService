@@ -22,5 +22,8 @@ kcadm update realms/restaurant -s loginTheme=restaurant -s loginWithEmailAllowed
   -s internationalizationEnabled=true -s 'supportedLocales=["pl","en"]' -s defaultLocale=pl
 kcadm update realms/restaurant -s bruteForceProtected=true -s permanentLockout=false -s failureFactor=10 \
   -s waitIncrementSeconds=60 -s maxFailureWaitSeconds=900 -s maxDeltaTimeSeconds=43200
-kcadm update authentication/required-actions/VERIFY_PROFILE -r restaurant -s enabled=false
+actions=$(kcadm get authentication/required-actions -r restaurant --fields alias --format csv --noquotes)
+if grep -qx VERIFY_PROFILE <<< "$actions"; then
+  kcadm update authentication/required-actions/VERIFY_PROFILE -r restaurant -s enabled=false
+fi
 echo "employees sign in through the gateway's client for $frontend; copy its secret from Clients -> gateway -> Credentials into GATEWAY_KEYCLOAK_CLIENT_SECRET"
