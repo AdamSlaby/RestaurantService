@@ -187,20 +187,30 @@ The unpacking runs on the build machine's own platform, so images for `linux/arm
 
 `compose.server.yaml` adds to `compose.yaml` what a server needs: the images of the nine services and the frontend, Keycloak in production mode, memory limits (about 8 GB together), health checks, log rotation, and Caddy as the only way in, which gets and renews the TLS certificates by itself. Only ports 80 and 443 are public; PostgreSQL and Keycloak's own port listen on the server's `127.0.0.1`.
 
-Two DNS names must lead to the server, for example `restaurant.example` for the app and `auth.restaurant.example` for Keycloak's login page. The app's name also serves the API under `/api`. The second name passes only the login of the realm `restaurant`; the admin console is not reachable from outside.
+Two DNS names must lead to the server, for example `restaurant.example` for the app and `auth.restaurant.example` for Keycloak's login page. The app's name also serves the API under `/api`. The second name passes only the login of the realm `restaurant`; the admin console is not reachable from outside. The names need not be bought: a free dynamic DNS name and a name below it (`name.duckdns.org` and `auth.name.duckdns.org`) work, certificates included.
 
 First start:
 
 1. Install Docker, open ports 80 and 443, and copy this folder to the server, with `../restaurant-app` next to it when the images are built there.
 2. Write `.env` from `.env.example` and fill in its section "Server" too. `COMPOSE_FILE` there makes every `docker compose` command and every script under `dev/` use both files. Create the folder of `IMAGES_PATH` so that the user `1000` can write to it. For real payments also set `PAYPAL_API_URL`, `PAYU_API_URL`, `PAYU_POS_ID` and `PAYU_CLIENT_ID`.
 3. Bring the images: build the jars (`./mvnw -B clean package -DskipTests`) and then run `docker compose build` on the server, or push the images from the build machine to a registry (see above).
-4. Load the variables (`set -a; . ./.env; set +a`), then `docker compose up -d postgres`, restore a backup (it brings the realm the services need), and `docker compose up -d keycloak`.
+4. Load the variables (`set -a; . ./.env; set +a`), then `docker compose up -d postgres`, restore a backup (it brings the realm the services need), give the image folders to the services' user (`sudo chown -R 1000:1000 <IMAGES_PATH>`: the restore creates them as the user who runs it), and `docker compose up -d keycloak`.
 5. With `KC_ADMIN_USER` and `KC_ADMIN_PASSWORD` set, run `dev/keycloak-gateway-client.sh` for the server's address and then `dev/keycloak-server-admin.sh`, and put the three clients' secrets into `.env`.
-6. `docker compose up -d`. The gateway answers `503` for about half a minute, until it knows the services.
+6. `docker compose up -d`. The gateway answers `503` for about half a minute, until it knows the services. On a small server the start takes minutes; the health checks wait 5 minutes before a container counts as unhealthy.
 
 Keycloak's admin console opens through an SSH tunnel, at http://localhost:8080 after `ssh -L 8080:localhost:8080 <server>`. After 10 wrong passwords an account waits, a minute at first and up to 15 minutes.
 
-An update: replace the jars or images, then `docker compose up -d --build` (or `pull` and `up -d`). `docker compose ps` shows the health of each container. Each service gives its metrics on port 9090 inside the network, for example:
+An update: replace the jars or images, then `docker compose up -d --build` (or `pull` and `up -d`). From the development machine, `deploy/update.sh <service>...` does it in one step for the named services (`frontend` is one of them): it builds their jars and `linux/arm64` images, sends the images over SSH, and restarts only those containers, waiting until they are healthy.
+
+```
+export DEPLOY_SERVER=<SSH name of the server>
+export DEPLOY_FOLDER=/srv/restaurant/restaurantservice
+deploy/update.sh menu-service frontend
+```
+
+Each run tags its images with the time and makes them `latest`, which the server runs while `IMAGE_TAG` is not set. To go back, give an older tag the name again (`docker tag restaurant/menu-service:<older tag> restaurant/menu-service:latest`) and run `docker compose up -d menu-service`. The script does not copy `compose.server.yaml`, the `Caddyfile` or `.env`: bring a change to those yourself.
+
+`docker compose ps` shows the health of each container. Each service gives its metrics on port 9090 inside the network, for example:
 
 ```
 docker compose exec menu-service bash -c 'exec 3<>/dev/tcp/localhost/9090; printf "GET /actuator/metrics/jvm.memory.used HTTP/1.0\r\n\r\n" >&3; cat <&3'
