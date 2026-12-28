@@ -144,10 +144,15 @@ export const MenuPageStore = signalStore(
 		goToPage(page: number): void {
 			patchState(store, { page });
 		},
-		/** After a meal was saved: its ingredients may be new, and the list shows it. */
-		reloadAfterSave(): void {
+		/** After a meal was saved: its ingredients may be new, and the list shows it, a new meal on the first page. */
+		reloadAfterSave(isNew: boolean): void {
 			store._loadIngredients();
-			store._loadList(store.request());
+
+			if (isNew && store.page() !== 1) {
+				patchState(store, { page: 1 });
+			} else {
+				store._loadList(store.request());
+			}
 		},
 	})),
 	withMethods((store, mealService = inject(MealService)) => ({

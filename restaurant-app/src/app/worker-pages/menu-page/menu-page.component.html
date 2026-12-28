@@ -283,6 +283,6 @@
 		[types]="types"
 		[units]="units"
 		[ingredients]="ingredients"
-		(saved)="store.reloadAfterSave()"
+		(saved)="store.reloadAfterSave(chosenMealId === -1)"
 	/>
 </ng-template>

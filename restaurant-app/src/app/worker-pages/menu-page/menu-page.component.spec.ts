@@ -842,6 +842,21 @@ describe('Menu management page', () => {
 		expect(bodies(backend).length).toBe(2);
 	});
 
+	it('goes back to the first page, where the newest meals are, after a new meal is saved', async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage(25);
+
+		backend.on('POST', ADD_MEAL).reply(200, null);
+		await goToPage(user, backend, '2');
+
+		await user.click(screen.getByRole('button', { name: 'Dodaj nowy posiłek' }));
+		await fillMeal(user, NEW_MEAL);
+		await saveMeal(user, backend);
+
+		expect(bodies(backend).map((body) => fieldOf(body, 'pageNr'))).toEqual([0, 1, 0]);
+		expect(currentPage()).toBe('1');
+	});
+
 	it('loads the meal list again after a meal is changed', async () => {
 		const user = userEvent.setup();
 		const backend = await openMealDialog(user);
