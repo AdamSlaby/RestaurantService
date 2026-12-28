@@ -87,9 +87,13 @@ export const InvoicesStore = signalStore(
 		},
 	})),
 	withMethods((store) => ({
-		/** Loads the shown page once more, after an invoice was saved. */
-		reload(): void {
-			store._load(store.request());
+		/** Loads the list again after a save: the first page, where the newest invoices are, for a new one, else the shown page. */
+		reloadAfterSave(isNew: boolean): void {
+			if (isNew && store.page() !== 1) {
+				patchState(store, { page: 1 });
+			} else {
+				store._load(store.request());
+			}
 		},
 	})),
 	withHooks({

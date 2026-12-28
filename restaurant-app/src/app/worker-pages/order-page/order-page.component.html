@@ -164,7 +164,7 @@
 		<app-order-info
 			id="orderForm"
 			(closeOrderDetails)="closeOrderDetails()"
-			(saved)="store.reload()"
+			(saved)="store.reloadAfterSave(typeof selectedOrder !== 'object')"
 			[order]="selectedOrder"
 		/>
 	}

@@ -140,7 +140,7 @@
 		<app-invoice-form
 			id="invoiceInfo"
 			(closeInvoiceDetails)="closeInvoiceDetails()"
-			(saved)="store.reload()"
+			(saved)="store.reloadAfterSave(selectedInvoiceNr === '')"
 			[invoiceNr]="selectedInvoiceNr"
 		/>
 	}

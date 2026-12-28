@@ -12,10 +12,11 @@ import { aRestaurantShortInfo } from '../../../../testing/builders/restaurant-sh
 import { aServerError } from '../../../../testing/builders/server-error';
 import { aSession, StoredSession } from '../../../../testing/builders/session';
 import { FakeBackend } from '../../../../testing/fake-backend';
+import { currentPage, pageEntry } from '../../../../testing/pagination';
 import { Queries } from '../../../../testing/queries';
 import { expectNoUnansweredRequests, renderApp } from '../../../../testing/render-app';
 import { switchToEnglish } from '../../../../testing/switch-language';
-import { asInstance, keysOf } from '../../../../testing/typed';
+import { asInstance, fieldOf, keysOf } from '../../../../testing/typed';
 import { SavedInvoice } from '../../../model/invoice/saved-invoice';
 
 type User = ReturnType<typeof userEvent.setup>;
@@ -77,13 +78,14 @@ function anInvoiceWithTwoGoods(overrides: Partial<InvoiceViewReply> = {}): Invoi
 async function openInvoicesPage(
 	session: StoredSession = MANAGER,
 	invoice = anInvoiceWithTwoGoods(),
+	totalElements = 2,
 ): Promise<FakeBackend> {
 	const { backend } = await renderApp('/admin/invoices', {
 		session,
 		replies: (replies) => {
 			replies.on('GET', '/restaurant/').reply(200, [aRestaurantShortInfo()]);
 			replies.on('POST', INVOICE_LIST).reply(200, {
-				totalElements: 2,
+				totalElements,
 				invoices: [
 					anInvoiceShortInfo({ nr: INVOICE_NR }),
 					anInvoiceShortInfo({
@@ -672,6 +674,21 @@ describe('Invoice form', () => {
 		await save(user, backend);
 
 		expect(backend.requests('POST', INVOICE_LIST).length).toBe(2);
+	});
+
+	it('goes back to the first page, where the newest invoices are, after a new invoice is saved', async () => {
+		const user = userEvent.setup();
+		const backend = await openInvoicesPage(undefined, undefined, 25);
+
+		backend.on('POST', ADD_INVOICE).reply(200, ACCEPTED);
+		await user.click(pageEntry('2'));
+		await backend.settled();
+		await fillNewInvoice(user, backend);
+
+		await save(user, backend);
+
+		expect(backend.requests('POST', INVOICE_LIST).map(({ body }) => fieldOf(body, 'pageNr'))).toEqual([0, 1, 0]);
+		expect(currentPage()).toBe('1');
 	});
 
 	it('empties the form and keeps the confirmation after a new invoice is saved', async () => {

@@ -6,6 +6,7 @@ import { aRestaurantShortInfo } from '../../../testing/builders/restaurant-short
 import { aServerError } from '../../../testing/builders/server-error';
 import { aSession } from '../../../testing/builders/session';
 import { FakeBackend } from '../../../testing/fake-backend';
+import { currentPage, pageEntry } from '../../../testing/pagination';
 import { Queries } from '../../../testing/queries';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
 import { asInstance, fieldOf, keysOf } from '../../../testing/typed';
@@ -20,13 +21,13 @@ const RESERVE = '/order/reserve';
 const ZUREK_TWICE = { dishId: 1, name: 'Żurek', amount: 2, price: 37 };
 const NO_STOCK = 'Brak składników do przygotowania dania';
 
-async function openOrdersPage(): Promise<FakeBackend> {
+async function openOrdersPage(totalElements = 3): Promise<FakeBackend> {
 	const { backend } = await renderApp('/admin/orders', {
 		session: aSession({ role: 'manager', restaurantId: '1' }),
 		replies: (replies) => {
 			replies.on('GET', '/restaurant/').reply(200, [aRestaurantShortInfo()]);
 			replies.on('POST', ORDER_LIST).reply(200, {
-				totalElements: 3,
+				totalElements,
 				orders: [
 					anOrderShortInfo({ id: 1, type: 'ONLINE' }),
 					anOrderShortInfo({ id: 2, type: 'RESTAURANT' }),
@@ -66,8 +67,8 @@ async function openRestaurantOrder(user: User, info = aRestaurantOrderInfo()): P
 	return backend;
 }
 
-async function openNewOrder(user: User, type: 'online' | 'na miejscu'): Promise<FakeBackend> {
-	const backend = await openOrdersPage();
+async function openNewOrder(user: User, type: 'online' | 'na miejscu', totalElements?: number): Promise<FakeBackend> {
+	const backend = await openOrdersPage(totalElements);
 
 	await user.click(screen.getByRole('button', { name: `Dodaj nowe zamówienie ${type}` }));
 	await backend.settled();
@@ -724,6 +725,40 @@ describe('Order details', () => {
 		await save(user, backend);
 
 		expect(backend.requests('POST', ORDER_LIST).length).toBe(2);
+	});
+
+	it('goes back to the first page, where the newest orders are, after a new order is saved', async () => {
+		const user = userEvent.setup();
+		const backend = await openNewOrder(user, 'na miejscu', 25);
+
+		backend.on('POST', VALIDATE).reply(200, null);
+		backend.on('POST', ADD_RESTAURANT_ORDER).reply(200, null);
+		await user.click(pageEntry('2'));
+		await backend.settled();
+		await chooseTable(user, 'Stolik nr 2');
+		await addDish(user, backend, '1', '2');
+
+		await save(user, backend);
+
+		expect(backend.requests('POST', ORDER_LIST).map(({ body }) => fieldOf(body, 'pageNr'))).toEqual([0, 1, 0]);
+		expect(currentPage()).toBe('1');
+	});
+
+	it('stays on the page after a restaurant order is updated', async () => {
+		const user = userEvent.setup();
+		const backend = await openOrdersPage(25);
+
+		backend.on('GET', '/order/info/2?type=RESTAURANT').reply(200, aRestaurantOrderInfo());
+		backend.on('PATCH', UPDATE_RESTAURANT_ORDER).reply(200, null);
+		await user.click(pageEntry('2'));
+		await backend.settled();
+		await user.click(screen.getByRole('button', { name: 'Zobacz detale zamówienia 2' }));
+		await backend.settled();
+
+		await save(user, backend);
+
+		expect(backend.requests('POST', ORDER_LIST).map(({ body }) => fieldOf(body, 'pageNr'))).toEqual([0, 1, 1]);
+		expect(currentPage()).toBe('2');
 	});
 
 	it('loads the order list again after a restaurant order is updated', async () => {

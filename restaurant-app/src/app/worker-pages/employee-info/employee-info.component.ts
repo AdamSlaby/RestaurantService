@@ -78,6 +78,7 @@ export class EmployeeInfoComponent {
 	public readonly workstations = input.required<WorkstationListView[]>();
 	public readonly employeeId = input.required<number>();
 	public readonly closeEmployeeDetails = output<void>();
+	public readonly saved = output<void>();
 	protected faUserCircle = faUserCircle;
 	protected faXmark = faXmark;
 
@@ -120,6 +121,7 @@ export class EmployeeInfoComponent {
 				action: async (field) => {
 					if (await this.store.save(field().value())) {
 						field().reset();
+						this.saved.emit();
 
 						return undefined;
 					}

@@ -41,8 +41,8 @@ export const NewsPageStore = signalStore(
 		/** What the list request sends; any change loads the list again. */
 		request: computed<NewsFilters>(() => ({ ...filters(), sortEvent: sort(), pageNr: page() - 1 })),
 	})),
-	withMethods((store, newsService = inject(NewsService)) => {
-		const load = rxMethod<NewsFilters>(
+	withMethods((store, newsService = inject(NewsService)) => ({
+		_load: rxMethod<NewsFilters>(
 			pipe(
 				switchMap((request) =>
 					newsService.getNewsList(request).pipe(
@@ -51,52 +51,54 @@ export const NewsPageStore = signalStore(
 					),
 				),
 			),
-		);
+		),
+	})),
+	withMethods((store, newsService = inject(NewsService)) => ({
+		/** Applies a search; the list starts again at the first page, in the same sort. */
+		search(filters: NewsSearch): void {
+			patchState(store, { filters, page: 1 });
+		},
+		reset(): void {
+			patchState(store, { filters: CLEARED_FILTERS, sort: null, page: 1 });
+		},
+		sortBy(sort: SortEvent): void {
+			patchState(store, { sort });
+		},
+		goToPage(page: number): void {
+			patchState(store, { page });
+		},
+		/** Loads the list again after a save: the first page, where the newest news are, for a new one, else the shown page. */
+		reloadAfterSave(isNew: boolean): void {
+			if (isNew && store.page() !== 1) {
+				patchState(store, { page: 1 });
+			} else {
+				store._load(store.request());
+			}
+		},
+		clearRemoveError(): void {
+			patchState(store, { removeError: null });
+		},
+		/** Removes the news item and loads the list again; false, with the reason in `removeError`, when it fails. */
+		remove(newsId: number): Promise<boolean> {
+			return firstValueFrom(newsService.deleteNews(newsId)).then(
+				() => {
+					store._load(store.request());
 
-		return {
-			load,
-			/** Applies a search; the list starts again at the first page, in the same sort. */
-			search(filters: NewsSearch): void {
-				patchState(store, { filters, page: 1 });
-			},
-			reset(): void {
-				patchState(store, { filters: CLEARED_FILTERS, sort: null, page: 1 });
-			},
-			sortBy(sort: SortEvent): void {
-				patchState(store, { sort });
-			},
-			goToPage(page: number): void {
-				patchState(store, { page });
-			},
-			/** Loads the same page again, after a change made elsewhere (a saved news item). */
-			reload(): void {
-				load(store.request());
-			},
-			clearRemoveError(): void {
-				patchState(store, { removeError: null });
-			},
-			/** Removes the news item and loads the list again; false, with the reason in `removeError`, when it fails. */
-			remove(newsId: number): Promise<boolean> {
-				return firstValueFrom(newsService.deleteNews(newsId)).then(
-					() => {
-						load(store.request());
+					return true;
+				},
+				(error: unknown) => {
+					patchState(store, {
+						removeError: ErrorUtility.reason(error, 'newsEditor.page.removeFailed'),
+					});
 
-						return true;
-					},
-					(error: unknown) => {
-						patchState(store, {
-							removeError: ErrorUtility.reason(error, 'newsEditor.page.removeFailed'),
-						});
-
-						return false;
-					},
-				);
-			},
-		};
-	}),
+					return false;
+				},
+			);
+		},
+	})),
 	withHooks({
 		onInit(store): void {
-			store.load(store.request);
+			store._load(store.request);
 		},
 	}),
 );

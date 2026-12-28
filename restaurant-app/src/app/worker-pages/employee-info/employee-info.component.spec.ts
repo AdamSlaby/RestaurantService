@@ -6,6 +6,7 @@ import { aRestaurantShortInfo } from '../../../testing/builders/restaurant-short
 import { aServerError } from '../../../testing/builders/server-error';
 import { aSession } from '../../../testing/builders/session';
 import { FakeBackend } from '../../../testing/fake-backend';
+import { currentPage, pageEntry } from '../../../testing/pagination';
 import { Queries } from '../../../testing/queries';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
 import { asInstance, fieldOf, keysOf } from '../../../testing/typed';
@@ -86,7 +87,7 @@ const NEW_EMPLOYEE: TextValues = {
 	salary: '5200',
 };
 
-async function openEmployeesPage(): Promise<FakeBackend> {
+async function openEmployeesPage(totalElements = 1): Promise<FakeBackend> {
 	const { backend } = await renderApp('/admin/employees', {
 		session: aSession({ role: 'admin', restaurantId: '1' }),
 		replies: (replies) => {
@@ -101,7 +102,7 @@ async function openEmployeesPage(): Promise<FakeBackend> {
 				{ id: 2, name: 'Kucharz' },
 			]);
 			replies.on('POST', '/employee/list').reply(200, {
-				totalElements: 1,
+				totalElements,
 				employees: [{ id: 1, name: 'Jan', surname: 'Kowalski', workstationId: 1 }],
 			});
 		},
@@ -121,8 +122,8 @@ async function openEmployeeDetails(user: User, employee: EmployeeInfoReply = anE
 }
 
 /** The empty form is ready once it has set the new employee to active. */
-async function openNewEmployeeForm(user: User): Promise<FakeBackend> {
-	const backend = await openEmployeesPage();
+async function openNewEmployeeForm(user: User, totalElements?: number): Promise<FakeBackend> {
+	const backend = await openEmployeesPage(totalElements);
 
 	await user.click(screen.getByRole('button', { name: 'Dodaj nowego pracownika' }));
 	await waitFor(() => screen.getByRole('radio', { name: 'TAK', checked: true }));
@@ -546,6 +547,37 @@ describe('Employee details', () => {
 
 		expect(screen.queryByText('Pracownik został dodany')).toBeInTheDocument();
 		expect(screen.queryByText('Username: anowak Password: Haslo-123')).toBeInTheDocument();
+	});
+
+	it('goes back to the first page, where the newest employees are, after a new employee is saved', async () => {
+		const user = userEvent.setup();
+		const backend = await openNewEmployeeForm(user, 25);
+
+		backend.on('POST', ADD_EMPLOYEE).reply(200, { username: 'anowak', password: 'Haslo-123' });
+		await user.click(pageEntry('2'));
+		await backend.settled();
+
+		await fillTextFields(user, NEW_EMPLOYEE);
+		await choose(user, 'Stanowisko pracy:', 'Kucharz');
+		await choose(user, 'Miejsce pracy:', 'Kraków, ul Floriańska');
+		await save(user, backend);
+
+		expect(backend.requests('POST', '/employee/list').map(({ body }) => fieldOf(body, 'pageNr'))).toEqual([
+			0, 1, 0,
+		]);
+		expect(currentPage()).toBe('1');
+	});
+
+	it('loads the employees list again after an employee is changed', async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeeDetails(user);
+
+		backend.on('PUT', UPDATE_EMPLOYEE).reply(200, null);
+
+		await retype(user, 'Nazwisko', 'Nowak');
+		await save(user, backend);
+
+		expect(backend.requests('POST', '/employee/list').length).toBe(2);
 	});
 
 	it("sends an existing employee's changed details to the backend", async () => {

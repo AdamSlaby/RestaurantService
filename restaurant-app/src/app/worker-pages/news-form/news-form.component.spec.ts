@@ -6,9 +6,10 @@ import { aRestaurantShortInfo } from '../../../testing/builders/restaurant-short
 import { aServerError } from '../../../testing/builders/server-error';
 import { aSession } from '../../../testing/builders/session';
 import { FakeBackend } from '../../../testing/fake-backend';
+import { currentPage, pageEntry } from '../../../testing/pagination';
 import { Queries } from '../../../testing/queries';
 import { expectNoUnansweredRequests, renderApp } from '../../../testing/render-app';
-import { asInstance } from '../../../testing/typed';
+import { asInstance, fieldOf } from '../../../testing/typed';
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -17,12 +18,15 @@ const ADD_NEWS = '/news/';
 const UPDATE_NEWS = '/news/1';
 const PICTURE = new File(['jpg'], 'zima.jpg', { type: 'image/jpeg' });
 
-async function openNewsPage(news = [aNewsShortInfo({ id: 1, title: 'Nowe menu zimowe' })]): Promise<FakeBackend> {
+async function openNewsPage(
+	news = [aNewsShortInfo({ id: 1, title: 'Nowe menu zimowe' })],
+	totalElements = news.length,
+): Promise<FakeBackend> {
 	const { backend } = await renderApp('/admin/news', {
 		session: aSession({ role: 'admin', restaurantId: 'null', employeeId: '4' }),
 		replies: (replies) => {
 			replies.on('GET', '/restaurant/').reply(200, [aRestaurantShortInfo()]);
-			replies.on('POST', NEWS_LIST).reply(200, { totalElements: news.length, news });
+			replies.on('POST', NEWS_LIST).reply(200, { totalElements, news });
 		},
 	});
 
@@ -45,8 +49,8 @@ async function openNewsDetails(user: User): Promise<FakeBackend> {
 	return backend;
 }
 
-async function openNewNewsForm(user: User): Promise<FakeBackend> {
-	const backend = await openNewsPage();
+async function openNewNewsForm(user: User, totalElements?: number): Promise<FakeBackend> {
+	const backend = await openNewsPage(undefined, totalElements);
 
 	await user.click(screen.getByRole('button', { name: 'Stwórz nową wiadomość' }));
 
@@ -328,6 +332,22 @@ describe('News form', () => {
 		await save(user, backend);
 
 		expect(backend.requests('POST', NEWS_LIST).length).toBe(2);
+	});
+
+	it('goes back to the first page, where the newest news are, after a news item is created', async () => {
+		const user = userEvent.setup();
+		const backend = await openNewNewsForm(user, 25);
+
+		backend.on('POST', ADD_NEWS).reply(200, null);
+		await user.click(pageEntry('2'));
+		await backend.settled();
+
+		await choosePicture(user, [PICTURE]);
+		await fillNewNews(user, { title: 'Koncert w sobotę', content: 'Zapraszamy o 20:00.' });
+		await save(user, backend);
+
+		expect(backend.requests('POST', NEWS_LIST).map(({ body }) => fieldOf(body, 'pageNr'))).toEqual([0, 1, 0]);
+		expect(currentPage()).toBe('1');
 	});
 
 	it('loads the list again after a news item is changed', async () => {

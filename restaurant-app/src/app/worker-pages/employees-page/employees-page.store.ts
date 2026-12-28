@@ -131,6 +131,14 @@ export const EmployeesPageStore = signalStore(
 		goToPage(page: number): void {
 			patchState(store, { page });
 		},
+		/** Loads the list again after a save: the first page, where the newest employees are, for a new one, else the shown page. */
+		reloadAfterSave(isNew: boolean): void {
+			if (isNew && store.page() !== 1) {
+				patchState(store, { page: 1 });
+			} else {
+				store._load(store.request());
+			}
+		},
 		clearDismissError(): void {
 			patchState(store, { dismissError: null });
 		},

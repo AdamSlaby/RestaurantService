@@ -154,7 +154,7 @@
 		<app-news-form
 			id="newsForm"
 			(closeNewsDetails)="closeNewsDetails()"
-			(saved)="store.reload()"
+			(saved)="store.reloadAfterSave(selectedNewsId() === -1)"
 			[newsId]="selectedNewsId()"
 		/>
 	}

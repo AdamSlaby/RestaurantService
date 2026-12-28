@@ -169,6 +169,7 @@
 		<app-employee-info
 			id="employeeInfo"
 			(closeEmployeeDetails)="closeEmployeeDetails()"
+			(saved)="store.reloadAfterSave(selectedEmployeeId() === -1)"
 			[employeeId]="selectedEmployeeId()"
 			[restaurants]="restaurants"
 			[workstations]="workstations"
