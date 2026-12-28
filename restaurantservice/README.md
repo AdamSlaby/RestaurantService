@@ -200,7 +200,17 @@ First start:
 
 Keycloak's admin console opens through an SSH tunnel, at http://localhost:8080 after `ssh -L 8080:localhost:8080 <server>`. After 10 wrong passwords an account waits, a minute at first and up to 15 minutes.
 
-An update: replace the jars or images, then `docker compose up -d --build` (or `pull` and `up -d`). `docker compose ps` shows the health of each container. Each service gives its metrics on port 9090 inside the network, for example:
+An update: replace the jars or images, then `docker compose up -d --build` (or `pull` and `up -d`). From the development machine, `deploy/update.sh <service>...` does it in one step for the named services (`frontend` is one of them): it builds their jars and `linux/arm64` images, sends the images over SSH, and restarts only those containers, waiting until they are healthy.
+
+```
+export DEPLOY_SERVER=<SSH name of the server>
+export DEPLOY_FOLDER=/srv/restaurant/restaurantservice
+deploy/update.sh menu-service frontend
+```
+
+Each run tags its images with the time and makes them `latest`, which the server runs while `IMAGE_TAG` is not set. To go back, give an older tag the name again (`docker tag restaurant/menu-service:<older tag> restaurant/menu-service:latest`) and run `docker compose up -d menu-service`. The script does not copy `compose.server.yaml`, the `Caddyfile` or `.env`: bring a change to those yourself.
+
+`docker compose ps` shows the health of each container. Each service gives its metrics on port 9090 inside the network, for example:
 
 ```
 docker compose exec menu-service bash -c 'exec 3<>/dev/tcp/localhost/9090; printf "GET /actuator/metrics/jvm.memory.used HTTP/1.0\r\n\r\n" >&3; cat <&3'
