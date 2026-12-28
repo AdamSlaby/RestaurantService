@@ -5,6 +5,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faXmark, faNewspaper } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { BusyDirective } from '../../directive/busy.directive';
 import { notLongerThan } from '../../forms/rules';
 import { serverErrors } from '../../forms/server-errors';
 import { hasVisibleErrors } from '../../forms/visible-errors';
@@ -29,7 +30,7 @@ function withoutImage(errors: ReadonlyMap<string, string>): Map<string, string> 
 	templateUrl: './news-form.component.html',
 	styleUrls: ['./news-form.component.scss'],
 	providers: [NewsFormStore],
-	imports: [TranslatePipe, FieldErrorsComponent, FaIconComponent, FormRoot, FormField],
+	imports: [BusyDirective, TranslatePipe, FieldErrorsComponent, FaIconComponent, FormRoot, FormField],
 })
 export class NewsFormComponent {
 	protected readonly store = inject(NewsFormStore);

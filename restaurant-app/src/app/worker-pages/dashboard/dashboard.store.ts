@@ -2,7 +2,7 @@ import { inject, Signal } from '@angular/core';
 
 import { patchState, signalStore, withHooks, withMethods, withState } from '@ngrx/signals';
 import { RxMethod, rxMethod } from '@ngrx/signals/rxjs-interop';
-import { catchError, EMPTY, filter, firstValueFrom, Observable, pipe, switchMap, tap } from 'rxjs';
+import { catchError, EMPTY, filter, finalize, firstValueFrom, Observable, pipe, switchMap, tap } from 'rxjs';
 
 import { Chart } from '../../model/chart/chart';
 import { OrderType } from '../../model/order-type';
@@ -24,6 +24,7 @@ interface DashboardState {
 	lastUpdateTime: Temporal.Instant;
 	chart: Chart[];
 	activeOrders: ActiveOrder[] | null;
+	completing: boolean;
 	completionError: string | null;
 }
 
@@ -55,6 +56,7 @@ export const DashboardStore = signalStore(
 		lastUpdateTime: Temporal.Now.instant(),
 		chart: [],
 		activeOrders: null,
+		completing: false,
 		completionError: null,
 	})),
 	withMethods((store, statisticService = inject(StatisticService), orderService = inject(OrderService)) => ({
@@ -113,12 +115,13 @@ export const DashboardStore = signalStore(
 			},
 			/** Marks the order as done and takes it off the list; false, with the reason in `completionError`, when it fails. */
 			complete(order: ActiveOrder): Promise<boolean> {
-				patchState(store, { completionError: null });
+				patchState(store, { completing: true, completionError: null });
 
 				return firstValueFrom(
-					order.orderType === OrderType.ONLINE
+					(order.orderType === OrderType.ONLINE
 						? orderService.completeOnlineOrder(order.id)
-						: orderService.completeRestaurantOrder(order.id),
+						: orderService.completeRestaurantOrder(order.id)
+					).pipe(finalize(() => patchState(store, { completing: false }))),
 				).then(
 					() => {
 						patchState(store, {

@@ -5,6 +5,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faPhone, faEnvelope, faLocationDot, faCity } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { BusyDirective } from '../../directive/busy.directive';
 import { notLongerThan, requiredMatching } from '../../forms/rules';
 import { serverErrors } from '../../forms/server-errors';
 import { hasVisibleErrors } from '../../forms/visible-errors';
@@ -27,6 +28,7 @@ const EMPTY_MAIL: MailInfo = { name: '', email: '', phoneNumber: '', subject: ''
 	styleUrls: ['./contact.component.scss'],
 	providers: [ContactPageStore],
 	imports: [
+		BusyDirective,
 		LocalDatePipe,
 		TranslatePipe,
 		FieldErrorsComponent,

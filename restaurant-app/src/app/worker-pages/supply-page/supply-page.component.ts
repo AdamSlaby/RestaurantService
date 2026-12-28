@@ -7,6 +7,7 @@ import { faSearch, faCheck } from '@fortawesome/free-solid-svg-icons';
 import { NgbModal, NgbModalRef, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { BusyDirective } from '../../directive/busy.directive';
 import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
 import { numberOf, textOf } from '../../forms/filters';
 import { serverErrors } from '../../forms/server-errors';
@@ -26,6 +27,7 @@ type RowDraft = Pick<SupplyChange, 'quantity' | 'unitId'>;
 	styleUrls: ['./supply-page.component.scss'],
 	providers: [SupplyPageStore],
 	imports: [
+		BusyDirective,
 		TranslatePipe,
 		FieldErrorsComponent,
 		FormRoot,

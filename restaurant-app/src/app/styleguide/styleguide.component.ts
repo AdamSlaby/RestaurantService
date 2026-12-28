@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { form, FormField, required } from '@angular/forms/signals';
 
+import { BusyDirective } from '../directive/busy.directive';
 import { CalendarToggleComponent } from '../shared/calendar-toggle/calendar-toggle.component';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
 import { FieldErrorsComponent } from '../shared/field-errors/field-errors.component';
@@ -12,6 +13,7 @@ import { SortableHeaderComponent } from '../shared/sortable-header/sortable-head
 	templateUrl: './styleguide.component.html',
 	styleUrls: ['./styleguide.component.scss'],
 	imports: [
+		BusyDirective,
 		CalendarToggleComponent,
 		ConfirmDialogComponent,
 		FieldErrorsComponent,

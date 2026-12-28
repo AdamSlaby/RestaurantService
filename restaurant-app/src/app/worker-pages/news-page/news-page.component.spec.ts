@@ -405,6 +405,33 @@ describe('Worker news page', () => {
 		expect(within(screen.getByRole('dialog')).queryByText('Nie udało się usunąć wiadomości.')).toBeInTheDocument();
 	});
 
+	it('disables Tak while a news item is being removed', async () => {
+		const user = userEvent.setup();
+		const backend = await openNewsPage();
+		const answer = backend.on('DELETE', '/news/1').replyLater(200, null);
+
+		await user.click(screen.getByRole('button', { name: 'Usuń: Nowe menu zimowe' }));
+		await user.click(screen.getByRole('button', { name: 'Tak' }));
+		await backend.settled();
+
+		expect(screen.getByRole('button', { name: 'Tak' })).toBeDisabled();
+		answer.release();
+		await backend.settled();
+	});
+
+	it('enables Tak again after a failed removal', async () => {
+		const user = userEvent.setup();
+		const backend = await openNewsPage();
+
+		backend.on('DELETE', '/news/1').reply(500, null);
+
+		await user.click(screen.getByRole('button', { name: 'Usuń: Nowe menu zimowe' }));
+		await user.click(screen.getByRole('button', { name: 'Tak' }));
+		await backend.settled();
+
+		expect(screen.getByRole('button', { name: 'Tak' })).toBeEnabled();
+	});
+
 	it("shows its own message in the dialog, not the server's or the general one, when the server fails the removal", async () => {
 		const user = userEvent.setup();
 		const backend = await openNewsPage();

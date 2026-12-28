@@ -151,6 +151,33 @@ describe('Dashboard', () => {
 		);
 	});
 
+	it('disables Tak while an order is being completed', async () => {
+		const user = userEvent.setup();
+		const backend = await openManagerDashboard();
+		const answer = backend.on('PATCH', '/order/online/12').replyLater(200, null);
+
+		await user.click(screen.getByRole('button', { name: 'Zrealizuj zamówienie 12' }));
+		await user.click(screen.getByRole('button', { name: 'Tak' }));
+		await backend.settled();
+
+		expect(screen.getByRole('button', { name: 'Tak' })).toBeDisabled();
+		answer.release();
+		await backend.settled();
+	});
+
+	it('enables Tak again after a failed completion', async () => {
+		const user = userEvent.setup();
+		const backend = await openManagerDashboard();
+
+		backend.on('PATCH', '/order/online/12').reply(500, null);
+
+		await user.click(screen.getByRole('button', { name: 'Zrealizuj zamówienie 12' }));
+		await user.click(screen.getByRole('button', { name: 'Tak' }));
+		await backend.settled();
+
+		expect(screen.getByRole('button', { name: 'Tak' })).toBeEnabled();
+	});
+
 	it("shows its own message in the dialog, not the server's or the general one, when the server fails to complete the order", async () => {
 		const user = userEvent.setup();
 		const backend = await openManagerDashboard();

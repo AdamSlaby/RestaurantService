@@ -6,6 +6,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCartShopping, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { BusyDirective } from '../../directive/busy.directive';
 import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
 import { addressSchema } from '../../forms/address-schema';
 import { requiredMatching } from '../../forms/rules';
@@ -65,6 +66,7 @@ function notEmpty(rows: OrderInfo[]): { kind: string; message: string } | undefi
 	templateUrl: './order-info.component.html',
 	providers: [OrderInfoStore],
 	imports: [
+		BusyDirective,
 		MoneyPipe,
 		TranslatePipe,
 		FieldErrorsComponent,

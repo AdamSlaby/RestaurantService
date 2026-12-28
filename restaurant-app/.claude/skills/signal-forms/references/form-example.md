@@ -92,7 +92,7 @@ rule, address schema, server-error helper and select directive.
 		}
 	</select>
 
-	<button type="submit" class="btn btn-outline-grey" [disabled]="bookingForm().submitting()">
+	<button type="submit" class="btn btn-outline-grey" [appBusy]="bookingForm().submitting()">
 		{{ 'booking.page.submit' | translate }}
 	</button>
 	@for (error of bookingForm().errors(); track error.message) {

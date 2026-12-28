@@ -607,6 +607,33 @@ describe('Menu management page', () => {
 		expect(dialog().queryByText('Nie udało się usunąć posiłku.')).toBeInTheDocument();
 	});
 
+	it('disables Tak while a meal is being removed', async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage();
+		const answer = backend.on('DELETE', '/menu/meal/1').replyLater(200, null);
+
+		await user.click(screen.getByRole('button', { name: 'Usuń: Żurek' }));
+		await user.click(screen.getByRole('button', { name: 'Tak' }));
+		await backend.settled();
+
+		expect(screen.getByRole('button', { name: 'Tak' })).toBeDisabled();
+		answer.release();
+		await backend.settled();
+	});
+
+	it('enables Tak again after a failed removal', async () => {
+		const user = userEvent.setup();
+		const backend = await openMenuPage();
+
+		backend.on('DELETE', '/menu/meal/1').reply(500, null);
+
+		await user.click(screen.getByRole('button', { name: 'Usuń: Żurek' }));
+		await user.click(screen.getByRole('button', { name: 'Tak' }));
+		await backend.settled();
+
+		expect(screen.getByRole('button', { name: 'Tak' })).toBeEnabled();
+	});
+
 	it("shows its own message in the dialog, not the server's or the general one, when the server fails the removal", async () => {
 		const user = userEvent.setup();
 		const backend = await openMenuPage();

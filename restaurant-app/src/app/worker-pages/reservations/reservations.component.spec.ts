@@ -276,6 +276,33 @@ describe('Worker reservations page', () => {
 		).toBeInTheDocument();
 	});
 
+	it('disables Tak while a reservation is being removed', async () => {
+		const user = userEvent.setup();
+		const backend = await openReservationsPage();
+		const answer = backend.on('DELETE', '/restaurant/reservation/8').replyLater(200, null);
+
+		await user.click(screen.getByRole('button', { name: 'Usuń rezerwację 8' }));
+		await user.click(screen.getByRole('button', { name: 'Tak' }));
+		await backend.settled();
+
+		expect(screen.getByRole('button', { name: 'Tak' })).toBeDisabled();
+		answer.release();
+		await backend.settled();
+	});
+
+	it('enables Tak again after a failed removal', async () => {
+		const user = userEvent.setup();
+		const backend = await openReservationsPage();
+
+		backend.on('DELETE', '/restaurant/reservation/8').reply(500, null);
+
+		await user.click(screen.getByRole('button', { name: 'Usuń rezerwację 8' }));
+		await user.click(screen.getByRole('button', { name: 'Tak' }));
+		await backend.settled();
+
+		expect(screen.getByRole('button', { name: 'Tak' })).toBeEnabled();
+	});
+
 	it("shows its own message in the dialog, not the server's or the general one, when the server fails the removal", async () => {
 		const user = userEvent.setup();
 		const backend = await openReservationsPage();

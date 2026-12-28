@@ -7,6 +7,7 @@ import { faMinus, faPlus } from '@fortawesome/free-solid-svg-icons';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { BusyDirective } from '../../directive/busy.directive';
 import { FormFieldSelectDirective } from '../../directive/form-field-select.directive';
 import { notLongerThan } from '../../forms/rules';
 import { serverErrors } from '../../forms/server-errors';
@@ -63,6 +64,7 @@ function ingredientFields(field: FieldTree<MealDraftForm>, count: number): Recor
 	styleUrls: ['./meal-form.component.scss'],
 	providers: [MealFormStore],
 	imports: [
+		BusyDirective,
 		TranslatePipe,
 		FieldErrorsComponent,
 		FormRoot,

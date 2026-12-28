@@ -2,6 +2,7 @@
 @let isNew = store.isNew();
 @let tables = store.tables();
 @let busy = store.busy();
+@let saving = store.saving();
 @let saved = store.saved();
 @let phoneNr = restaurantForm.phoneNr();
 @let email = restaurantForm.email();
@@ -330,7 +331,12 @@
 
 							<div class="form-group">
 								<div class="d-flex justify-content-center align-items-center">
-									<button type="submit" class="btn btn-outline-grey" [disabled]="busy">
+									<button
+										type="submit"
+										class="btn btn-outline-grey"
+										[appBusy]="saving"
+										[disabled]="busy"
+									>
 										{{ 'restaurant.page.submit' | translate }}
 									</button>
 								</div>

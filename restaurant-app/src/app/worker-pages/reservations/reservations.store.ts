@@ -2,7 +2,7 @@ import { computed, inject } from '@angular/core';
 
 import { patchState, signalStore, withComputed, withHooks, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
-import { catchError, EMPTY, filter, firstValueFrom, pipe, switchMap, tap } from 'rxjs';
+import { catchError, EMPTY, filter, finalize, firstValueFrom, pipe, switchMap, tap } from 'rxjs';
 
 import { ReservationInfo } from '../../model/reservation/reservation-info';
 import { ReservationShortInfo } from '../../model/reservation/reservation-short-info';
@@ -33,6 +33,7 @@ interface ReservationsState {
 	/** The reservation the details dialog shows, loaded before it opens. */
 	details: ReservationInfo | null;
 	detailsError: string | null;
+	removing: boolean;
 	removalError: string | null;
 }
 
@@ -45,6 +46,7 @@ export const ReservationsStore = signalStore(
 		reservationId: null,
 		details: null,
 		detailsError: null,
+		removing: false,
 		removalError: null,
 	})),
 	withComputed(({ day, reservations, tableId, reservationId, details }, session = inject(SessionStore)) => ({
@@ -138,7 +140,13 @@ export const ReservationsStore = signalStore(
 		},
 		/** Removes a reservation from the day's list; false, with the reason in `removalError`, when it fails. */
 		remove(reservationId: number): Promise<boolean> {
-			return firstValueFrom(reservationService.deleteReservation(reservationId)).then(
+			patchState(store, { removing: true });
+
+			return firstValueFrom(
+				reservationService
+					.deleteReservation(reservationId)
+					.pipe(finalize(() => patchState(store, { removing: false }))),
+			).then(
 				() => {
 					patchState(store, {
 						reservations: store.reservations().filter((reservation) => reservation.id !== reservationId),

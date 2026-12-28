@@ -2,7 +2,7 @@ import { computed, inject } from '@angular/core';
 
 import { patchState, signalStore, withComputed, withHooks, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
-import { catchError, EMPTY, firstValueFrom, pipe, switchMap, tap } from 'rxjs';
+import { catchError, EMPTY, finalize, firstValueFrom, pipe, switchMap, tap } from 'rxjs';
 
 import { NewsFilters } from '../../model/news/news-filters';
 import { NewsListView } from '../../model/news/news-list-view';
@@ -24,6 +24,7 @@ interface NewsPageState {
 	/** The page shown, counted from 1 as the pagination shows it. */
 	page: number;
 	list: NewsListView | null;
+	removing: boolean;
 	removeError: string | null;
 }
 
@@ -36,7 +37,7 @@ function withDates(list: NewsListView): NewsListView {
 
 /** The worker news page: the applied search, sort and page, the news list they load, and removing a news item. */
 export const NewsPageStore = signalStore(
-	withState<NewsPageState>({ filters: {}, sort: null, page: 1, list: null, removeError: null }),
+	withState<NewsPageState>({ filters: {}, sort: null, page: 1, list: null, removing: false, removeError: null }),
 	withComputed(({ filters, sort, page }) => ({
 		/** What the list request sends; any change loads the list again. */
 		request: computed<NewsFilters>(() => ({ ...filters(), sortEvent: sort(), pageNr: page() - 1 })),
@@ -80,7 +81,11 @@ export const NewsPageStore = signalStore(
 		},
 		/** Removes the news item and loads the list again; false, with the reason in `removeError`, when it fails. */
 		remove(newsId: number): Promise<boolean> {
-			return firstValueFrom(newsService.deleteNews(newsId)).then(
+			patchState(store, { removing: true });
+
+			return firstValueFrom(
+				newsService.deleteNews(newsId).pipe(finalize(() => patchState(store, { removing: false }))),
+			).then(
 				() => {
 					store._load(store.request());
 

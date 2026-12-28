@@ -47,3 +47,43 @@ body {
 	width: 2.75rem;
 	line-height: 1;
 }
+
+/* Shown only after 300 ms, so a quick answer does not make the button flicker. */
+.btn[aria-busy='true'] {
+	position: relative;
+	animation: busy-label 0s 300ms forwards;
+
+	&::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		width: 1.25em;
+		height: 1.25em;
+		margin: auto;
+		border: 0.15em solid var(--bs-btn-disabled-color);
+		border-right-color: transparent;
+		border-radius: 50%;
+		opacity: 0;
+		animation:
+			spinner-border 0.75s linear infinite,
+			busy-spinner 0s 300ms forwards;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.btn[aria-busy='true']::after {
+		animation-duration: 1.5s, 0s;
+	}
+}
+
+@keyframes busy-label {
+	to {
+		color: transparent;
+	}
+}
+
+@keyframes busy-spinner {
+	to {
+		opacity: 1;
+	}
+}

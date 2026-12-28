@@ -1,5 +1,6 @@
 @let list = store.list();
 @let page = store.page();
+@let removing = store.removing();
 @let removeError = store.removeError();
 
 <div id="newsContent" class="row m-0 py-3 px-2">
@@ -163,6 +164,7 @@
 <ng-template #removeNewsForm let-modal>
 	<app-confirm-dialog
 		[question]="removeQuestion()"
+		[busy]="removing"
 		[error]="removeError"
 		(confirmed)="removeNews(modal)"
 		(cancelled)="modal.close()"

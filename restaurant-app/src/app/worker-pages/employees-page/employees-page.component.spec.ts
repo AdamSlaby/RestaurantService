@@ -409,6 +409,33 @@ describe('Employees page', () => {
 		expect(within(screen.getByRole('dialog')).queryByText('Nie udało się zwolnić pracownika.')).toBeInTheDocument();
 	});
 
+	it('disables Tak while an employee is being dismissed', async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeesPage();
+		const answer = backend.on('DELETE', '/employee/dismiss/1').replyLater(200, null);
+
+		await user.click(screen.getByRole('button', { name: 'Zwolnij: Jan Kowalski' }));
+		await user.click(screen.getByRole('button', { name: 'Tak' }));
+		await backend.settled();
+
+		expect(screen.getByRole('button', { name: 'Tak' })).toBeDisabled();
+		answer.release();
+		await backend.settled();
+	});
+
+	it('enables Tak again after a failed dismissal', async () => {
+		const user = userEvent.setup();
+		const backend = await openEmployeesPage();
+
+		backend.on('DELETE', '/employee/dismiss/1').reply(500, null);
+
+		await user.click(screen.getByRole('button', { name: 'Zwolnij: Jan Kowalski' }));
+		await user.click(screen.getByRole('button', { name: 'Tak' }));
+		await backend.settled();
+
+		expect(screen.getByRole('button', { name: 'Tak' })).toBeEnabled();
+	});
+
 	it("shows its own message in the dialog, not the server's or the general one, when the server fails the dismissal", async () => {
 		const user = userEvent.setup();
 		const backend = await openEmployeesPage();

@@ -4,6 +4,7 @@
 @let readOnly = store.readOnly();
 @let paid = store.paid();
 @let busy = store.busy();
+@let saving = store.saving();
 @let orderSaved = store.saved();
 @let cities = store.cities();
 @let tables = store.tables();
@@ -124,7 +125,12 @@
 						<div class="form-group">
 							<div class="d-grid">
 								@if (!readOnly) {
-									<button type="submit" class="btn btn-outline-grey" [disabled]="busy">
+									<button
+										type="submit"
+										class="btn btn-outline-grey"
+										[appBusy]="saving"
+										[disabled]="busy"
+									>
 										{{ 'orders.info.submit' | translate }}
 									</button>
 								}
@@ -235,7 +241,12 @@
 						<div class="form-group">
 							<div class="d-grid">
 								@if (!readOnly) {
-									<button type="submit" class="btn btn-outline-grey" [disabled]="busy">
+									<button
+										type="submit"
+										class="btn btn-outline-grey"
+										[appBusy]="saving"
+										[disabled]="busy"
+									>
 										{{ 'orders.info.submit' | translate }}
 									</button>
 								}

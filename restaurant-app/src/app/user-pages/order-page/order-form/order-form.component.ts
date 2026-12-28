@@ -7,6 +7,7 @@ import { faPaypal } from '@fortawesome/free-brands-svg-icons';
 import { faCreditCard, faMoneyBill1Wave } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { BusyDirective } from '../../../directive/busy.directive';
 import { addressSchema } from '../../../forms/address-schema';
 import { requiredMatching } from '../../../forms/rules';
 import { serverErrors } from '../../../forms/server-errors';
@@ -31,7 +32,7 @@ const EMPTY_ORDER: OrderDraft = {
 	selector: 'app-order-form',
 	templateUrl: './order-form.component.html',
 	providers: [OrderFormStore],
-	imports: [TranslatePipe, FieldErrorsComponent, FormRoot, FormField, FaIconComponent, RouterLink],
+	imports: [BusyDirective, TranslatePipe, FieldErrorsComponent, FormRoot, FormField, FaIconComponent, RouterLink],
 })
 export class OrderFormComponent implements AfterViewInit {
 	protected readonly store = inject(OrderFormStore);

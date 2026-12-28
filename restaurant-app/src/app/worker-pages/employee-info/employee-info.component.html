@@ -41,7 +41,7 @@
 								<button
 									type="submit"
 									class="btn btn-outline-grey"
-									[disabled]="employeeForm().submitting()"
+									[appBusy]="employeeForm().submitting()"
 								>
 									{{ 'employees.info.submit' | translate }}
 								</button>

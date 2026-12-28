@@ -161,7 +161,8 @@ the field. Hidden wins over the other two.
 - Labels, placeholders, options and the button's text go through the `translate` pipe
   (`[placeholder]="'booking.page.name.placeholder' | translate"`), values as parameters
   (`'booking.page.table.option' | translate: { table }`).
-- The submit button is `type="submit"` and `[disabled]="exampleForm().submitting()"`.
+- The submit button is `type="submit"` and `[appBusy]="exampleForm().submitting()"`
+  (`BusyDirective`: disables it, and shows a spinner once the save takes longer than a moment).
   Do not disable it while the form is invalid: an invalid submit is what shows the messages
   and moves the focus.
 

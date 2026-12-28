@@ -3,6 +3,7 @@
 @let restaurants = store.restaurants();
 @let workstations = store.workstations();
 @let workstationNames = store.workstationNames();
+@let dismissing = store.dismissing();
 @let dismissError = store.dismissError();
 <div id="employeesContent" class="row m-0 py-3 px-2">
 	<div class="col-xl-6 pb-3">
@@ -180,6 +181,7 @@
 <ng-template #dismissEmployeeForm let-modal>
 	<app-confirm-dialog
 		[question]="dismissQuestion()"
+		[busy]="dismissing"
 		[error]="dismissError"
 		(confirmed)="dismissEmployee(modal)"
 		(cancelled)="modal.close()"

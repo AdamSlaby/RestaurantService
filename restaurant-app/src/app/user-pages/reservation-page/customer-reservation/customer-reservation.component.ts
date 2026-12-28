@@ -6,6 +6,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faUserGroup, faCalendar, faClock } from '@fortawesome/free-solid-svg-icons';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { BusyDirective } from '../../../directive/busy.directive';
 import { requiredMatching } from '../../../forms/rules';
 import { serverErrors } from '../../../forms/server-errors';
 import { hasVisibleErrors } from '../../../forms/visible-errors';
@@ -20,7 +21,16 @@ const EMPTY_CUSTOMER: CustomerDraft = { name: '', surname: '', email: '', phoneN
 	selector: 'app-customer-reservation',
 	templateUrl: './customer-reservation.component.html',
 	providers: [CustomerReservationStore],
-	imports: [LocalDatePipe, TranslatePipe, FieldErrorsComponent, FaIconComponent, FormRoot, FormField, RouterLink],
+	imports: [
+		BusyDirective,
+		LocalDatePipe,
+		TranslatePipe,
+		FieldErrorsComponent,
+		FaIconComponent,
+		FormRoot,
+		FormField,
+		RouterLink,
+	],
 })
 export class CustomerReservationComponent implements AfterViewInit {
 	protected readonly store = inject(CustomerReservationStore);

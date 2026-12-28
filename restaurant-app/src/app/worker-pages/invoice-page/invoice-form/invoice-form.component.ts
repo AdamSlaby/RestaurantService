@@ -17,6 +17,7 @@ import { NgbDateAdapter, NgbInputDatepicker } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { NgbPlainDateAdapter } from '../../../adapter/datepicker-adapter';
+import { BusyDirective } from '../../../directive/busy.directive';
 import { addressSchema } from '../../../forms/address-schema';
 import { notLongerThan, requiredMatching } from '../../../forms/rules';
 import { serverErrors } from '../../../forms/server-errors';
@@ -123,6 +124,7 @@ function goodFields(field: FieldTree<InvoiceDraft>, count: number): Record<strin
 	templateUrl: './invoice-form.component.html',
 	providers: [InvoiceFormStore, { provide: NgbDateAdapter, useClass: NgbPlainDateAdapter }],
 	imports: [
+		BusyDirective,
 		TranslatePipe,
 		FieldErrorsComponent,
 		CalendarToggleComponent,

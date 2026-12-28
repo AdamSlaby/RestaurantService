@@ -173,7 +173,7 @@
 
 		<div class="form-group">
 			<div class="d-grid">
-				<button type="submit" class="btn btn-outline-grey" [disabled]="mealForm().submitting()">
+				<button type="submit" class="btn btn-outline-grey" [appBusy]="mealForm().submitting()">
 					{{ 'menuEditor.mealForm.submit' | translate }}
 				</button>
 			</div>

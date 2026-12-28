@@ -5,6 +5,7 @@
 @let lastUpdateTime = store.lastUpdateTime();
 @let chartData = shownChart();
 @let dishes = store.activeOrders();
+@let completing = store.completing();
 @let completionError = store.completionError();
 <div class="row m-0 px-2 py-3">
 	<div class="col-lg-6 col-xl-3 pb-3">
@@ -235,6 +236,7 @@
 	<ng-template #content let-modal>
 		<app-confirm-dialog
 			[question]="completeQuestion()"
+			[busy]="completing"
 			[error]="completionError"
 			(confirmed)="completeOrder(modal)"
 			(cancelled)="modal.close()"

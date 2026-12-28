@@ -15,6 +15,7 @@ import {
 } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
+import { BusyDirective } from '../../directive/busy.directive';
 import { notBeforeToday } from '../../forms/rules';
 import { serverErrors } from '../../forms/server-errors';
 import { hasVisibleErrors } from '../../forms/visible-errors';
@@ -44,6 +45,7 @@ const NO_SHIFT: ShiftDraft = { startShiftDate: null, startShiftTime: null, endSh
 	styleUrls: ['./employee-schedule.component.scss'],
 	providers: [EmployeeScheduleStore],
 	imports: [
+		BusyDirective,
 		TranslatePipe,
 		FieldErrorsComponent,
 		CalendarToggleComponent,

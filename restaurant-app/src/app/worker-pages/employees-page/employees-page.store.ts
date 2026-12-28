@@ -10,7 +10,7 @@ import {
 	withState,
 } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
-import { catchError, EMPTY, filter, firstValueFrom, pipe, switchMap, tap } from 'rxjs';
+import { catchError, EMPTY, filter, finalize, firstValueFrom, pipe, switchMap, tap } from 'rxjs';
 
 import { inEachLanguage } from '../../i18n/in-each-language';
 import { EmployeeFilters } from '../../model/employee/employee-filters';
@@ -37,6 +37,7 @@ interface EmployeesPageState {
 	list: EmployeeListView | null;
 	_allRestaurants: RestaurantShortInfo[];
 	workstations: WorkstationListView[];
+	dismissing: boolean;
 	dismissError: string | null;
 }
 
@@ -52,6 +53,7 @@ export const EmployeesPageStore = signalStore(
 		list: null,
 		_allRestaurants: [],
 		workstations: [],
+		dismissing: false,
 		dismissError: null,
 	}),
 	withLinkedState(() => ({
@@ -144,7 +146,13 @@ export const EmployeesPageStore = signalStore(
 		},
 		/** Dismisses the employee and loads the first page again; false, with the reason in `dismissError`, when it fails. */
 		dismiss(employeeId: number): Promise<boolean> {
-			return firstValueFrom(employeeService.dismissEmployee(employeeId)).then(
+			patchState(store, { dismissing: true });
+
+			return firstValueFrom(
+				employeeService
+					.dismissEmployee(employeeId)
+					.pipe(finalize(() => patchState(store, { dismissing: false }))),
+			).then(
 				() => {
 					if (store.page() === 1) {
 						store._load(store.request());

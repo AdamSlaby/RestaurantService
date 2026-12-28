@@ -5,6 +5,7 @@
 @let ingredients = store.ingredients();
 @let meal = store.meal();
 @let menuBySeason = store.menuBySeason();
+@let removing = store.removing();
 @let removeError = store.removeError();
 @let errors = store.typeErrors();
 @let correctType = store.renamedType();
@@ -192,6 +193,7 @@
 <ng-template #removeMealForm let-modal>
 	<app-confirm-dialog
 		[question]="removeQuestion()"
+		[busy]="removing"
 		[error]="removeError"
 		(confirmed)="removeMeal(modal)"
 		(cancelled)="modal.close()"

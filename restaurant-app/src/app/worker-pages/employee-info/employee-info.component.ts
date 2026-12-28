@@ -6,6 +6,7 @@ import { faUserCircle, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { BusyDirective } from '../../directive/busy.directive';
 import { addressSchema } from '../../forms/address-schema';
 import { personId, requiredMatching } from '../../forms/rules';
 import { serverErrors } from '../../forms/server-errors';
@@ -62,6 +63,7 @@ function draftOf(employee: EmployeeInfo): EmployeeDraft {
 	templateUrl: './employee-info.component.html',
 	providers: [EmployeeInfoStore],
 	imports: [
+		BusyDirective,
 		TranslatePipe,
 		FaIconComponent,
 		FormRoot,

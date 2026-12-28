@@ -2,7 +2,7 @@ import { computed, inject } from '@angular/core';
 
 import { patchState, signalStore, withComputed, withHooks, withMethods, withState } from '@ngrx/signals';
 import { RxMethod, rxMethod } from '@ngrx/signals/rxjs-interop';
-import { catchError, EMPTY, firstValueFrom, Observable, pipe, switchMap, tap } from 'rxjs';
+import { catchError, EMPTY, finalize, firstValueFrom, Observable, pipe, switchMap, tap } from 'rxjs';
 
 import { inEachLanguage } from '../../i18n/in-each-language';
 import { IngredientInfo } from '../../model/meal/ingredient-info';
@@ -35,6 +35,7 @@ interface MenuPageState {
 	ingredients: IngredientInfo[];
 	/** The meal the dialog edits, loaded before it opens. */
 	meal: MealInfo | null;
+	removing: boolean;
 	removeError: string | null;
 	/** The backend's messages about meal types: by field for a new one, by field and row for a renamed one. */
 	typeErrors: Map<string, string>;
@@ -86,6 +87,7 @@ export const MenuPageStore = signalStore(
 		units: [],
 		ingredients: [],
 		meal: null,
+		removing: false,
 		removeError: null,
 		typeErrors: new Map(),
 		renamedType: null,
@@ -194,7 +196,11 @@ export const MenuPageStore = signalStore(
 		},
 		/** Removes the meal and loads the list again; false, with the reason in `removeError`, when it fails. */
 		remove(mealId: number): Promise<boolean> {
-			return firstValueFrom(mealService.deleteMeal(mealId)).then(
+			patchState(store, { removing: true });
+
+			return firstValueFrom(
+				mealService.deleteMeal(mealId).pipe(finalize(() => patchState(store, { removing: false }))),
+			).then(
 				() => {
 					store._loadList(store.request());
 
