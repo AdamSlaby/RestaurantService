@@ -206,7 +206,7 @@ describe('News form', () => {
 		await fillNewNews(user, { title: 'Koncert w sobotę', content: 'Zapraszamy o 20:00.' });
 		await save(user, backend);
 
-		expect(screen.queryByText('Dane zostały zaktualizowane')).toBeInTheDocument();
+		expect(screen.queryByText('Dane zostały zaktualizowane', { selector: '[role=status]' })).toBeInTheDocument();
 	});
 
 	it('sends the changed news item without a picture when none was chosen', async () => {

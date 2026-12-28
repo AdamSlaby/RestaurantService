@@ -310,7 +310,7 @@ describe('Restaurant page', () => {
 
 		await save(user, backend);
 
-		expect(screen.queryByText('Dane zostały zaktualizowane')).toBeInTheDocument();
+		expect(screen.queryByText('Dane zostały zaktualizowane', { selector: '[role=status]' })).toBeInTheDocument();
 	});
 
 	it("shows the backend's message under the address field it rejects", async () => {

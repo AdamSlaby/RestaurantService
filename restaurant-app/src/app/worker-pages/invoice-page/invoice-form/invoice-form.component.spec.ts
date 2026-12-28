@@ -490,7 +490,7 @@ describe('Invoice form', () => {
 
 		await save(user, backend);
 
-		expect(screen.queryByText('Dane zostały zaktualizowane')).toBeInTheDocument();
+		expect(screen.queryByText('Dane zostały zaktualizowane', { selector: '[role=status]' })).toBeInTheDocument();
 	});
 
 	it('leaves a removed good out of the saved invoice', async () => {

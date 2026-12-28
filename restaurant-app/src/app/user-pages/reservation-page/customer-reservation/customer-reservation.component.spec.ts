@@ -163,6 +163,7 @@ describe('Reservation customer step', () => {
 		expect(
 			screen.queryByText(
 				'Termin został zarezerwowany. Potwierdzenie znajduje się na podanej skrzynce pocztowej.',
+				{ selector: '[role=status]' },
 			),
 		).toBeInTheDocument();
 	});

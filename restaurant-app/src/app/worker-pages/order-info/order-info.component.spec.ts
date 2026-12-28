@@ -453,7 +453,7 @@ describe('Order details', () => {
 
 		await save(user, backend);
 
-		expect(screen.queryByText('Zamówienie zostało zapisane')).toBeInTheDocument();
+		expect(screen.queryByText('Zamówienie zostało zapisane', { selector: '[role=status]' })).toBeInTheDocument();
 	});
 
 	it('offers no changes to a completed restaurant order', async () => {
@@ -662,7 +662,7 @@ describe('Order details', () => {
 		await save(user, backend);
 
 		expect(dishRows()).toEqual([]);
-		expect(screen.queryByText('Zamówienie zostało zapisane')).toBeInTheDocument();
+		expect(screen.queryByText('Zamówienie zostało zapisane', { selector: '[role=status]' })).toBeInTheDocument();
 	});
 
 	it('creates nothing more when the emptied restaurant order is saved again', async () => {

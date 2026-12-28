@@ -587,7 +587,9 @@ describe('Employee details', () => {
 		await retype(user, 'Nazwisko', 'Nowak');
 		await save(user, backend);
 
-		expect(screen.queryByText('Dane zostały zaktualizowane')).toBeInTheDocument();
+		expect(
+			screen.queryByText('Dane zostały zaktualizowane', { selector: '[role=status] > div' }),
+		).toBeInTheDocument();
 	});
 
 	it('shows the login of an employee whose new position comes with an account', async () => {

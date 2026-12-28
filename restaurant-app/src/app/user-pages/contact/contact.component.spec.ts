@@ -201,7 +201,7 @@ describe('Contact page', () => {
 
 		await sendMessage(user, backend, VALID);
 
-		expect(screen.queryByText('Wiadomość została wysłana')).toBeInTheDocument();
+		expect(screen.queryByText('Wiadomość została wysłana', { selector: '[role=status]' })).toBeInTheDocument();
 	});
 
 	it('shows that the message is being sent until the backend answers', async () => {
