@@ -1,5 +1,5 @@
 import { KeyValuePipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 
@@ -10,7 +10,7 @@ import { map } from 'rxjs';
 
 import { Order } from '../../../model/order/order';
 import { MoneyPipe } from '../../../pipe/money.pipe';
-import { BasketStore } from '../../../store/basket.store';
+import { BasketStore, DishRefusal } from '../../../store/basket.store';
 
 @Component({
 	selector: 'app-basket',
@@ -26,16 +26,19 @@ export class BasketComponent {
 	protected readonly showFormBtn = toSignal(this.router.events.pipe(map(() => this.notOnOrderForm())), {
 		initialValue: this.notOnOrderForm(),
 	});
+	/** The dish whose next portion the backend refused last. */
+	protected readonly refusal = signal<DishRefusal | null>(null);
 	protected faMinus = faMinus;
 	protected faPlus = faPlus;
 	protected faBasketShopping = faBasketShopping;
 
-	protected addDish(order: Order): void {
-		this.store.addPortion(order.dishId);
+	protected async addDish(order: Order): Promise<void> {
+		this.refusal.set(await this.store.orderPortion(order.dishId));
 	}
 
 	protected removeDish(order: Order): void {
 		this.store.removePortion(order.dishId);
+		this.refusal.set(null);
 	}
 
 	private notOnOrderForm(): boolean {

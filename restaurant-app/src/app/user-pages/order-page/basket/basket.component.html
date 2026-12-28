@@ -3,9 +3,11 @@
 @let belowMinimum = store.belowMinimum();
 @let terms = store.deliveryTerms();
 @let dishById = store.dishById();
+@let refused = refusal();
 
 <h4 class="text-grey pb-3 border-bottom text-center">{{ 'order.basket.title' | translate }}</h4>
 @for (order of basket | keyvalue; track order.key) {
+	@let errors = refused?.dishId === order.key ? refused.errors : null;
 	<div class="py-3 border-bottom">
 		<div class="d-flex pb-2">
 			<span class="pe-2">{{ order.value.amount }}x</span>
@@ -41,6 +43,9 @@
 				</button>
 			</div>
 		</div>
+		@if (errors?.has('message')) {
+			<div class="invalid-feedback d-block">{{ errors?.get('message') | translate }}</div>
+		}
 	</div>
 }
 @if (basket.size === 0) {

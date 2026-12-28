@@ -14,6 +14,7 @@ import { DishOrderView } from '../../../model/dish/dish-order-view';
 const DISHES = '/menu/dishes/list';
 const DELIVERY_TERMS = '/restaurant/delivery-terms/1';
 const VALIDATE_ORDER = '/menu/meal/valid/1';
+const SOLD_OUT = 'Danie skończyło się. Proszę wybrać inny posiłek';
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -57,6 +58,16 @@ async function openBasket(user: User): Promise<Queries> {
 	await user.click(screen.getByRole('button', { name: 'Koszyk' }));
 
 	return within(screen.getByRole('dialog'));
+}
+
+async function addPortionInBasket(user: User, backend: FakeBackend, basket: Queries): Promise<void> {
+	await user.click(basket.getByRole('button', { name: 'Zwiększ ilość w koszyku: Żurek' }));
+	await backend.settled();
+}
+
+/** What the backend was asked about, oldest first. */
+function checks(backend: FakeBackend): unknown[] {
+	return backend.requests('POST', VALIDATE_ORDER).map(({ body }) => body);
 }
 
 describe('Order page', () => {
@@ -351,6 +362,31 @@ describe('Order page', () => {
 		expect(basket.queryByText('2x')).toBeInTheDocument();
 	});
 
+	it('checks the portions in the basket together with the new ones', async () => {
+		const user = userEvent.setup();
+		const backend = await openOrderPage();
+
+		await orderDish(user, backend, 'Żurek');
+		backend.on('POST', VALIDATE_ORDER).reply(400, { message: 'errors.dish.soldOut' });
+		await orderDish(user, backend, 'Żurek');
+
+		expect(checks(backend)).toMatchObject([{ amount: 1 }, { amount: 2 }]);
+		expect(screen.queryByText(SOLD_OUT)).toBeInTheDocument();
+		expect((await openBasket(user)).queryByText('1x')).toBeInTheDocument();
+	});
+
+	it('takes the reason for a refusal away once the dish is accepted', async () => {
+		const user = userEvent.setup();
+		const backend = await openOrderPage();
+
+		backend.on('POST', VALIDATE_ORDER).reply(400, { message: 'errors.dish.soldOut' });
+		await orderDish(user, backend, 'Żurek');
+		backend.on('POST', VALIDATE_ORDER).reply(200, null);
+		await orderDish(user, backend, 'Żurek');
+
+		expect(screen.queryByText(SOLD_OUT)).not.toBeInTheDocument();
+	});
+
 	it('adds the delivery fee to the total of the basket', async () => {
 		const user = userEvent.setup();
 		const backend = await openOrderPage();
@@ -475,10 +511,60 @@ describe('Order page', () => {
 
 		const basket = await openBasket(user);
 
-		await user.click(basket.getByRole('button', { name: 'Zwiększ ilość w koszyku: Żurek' }));
+		await addPortionInBasket(user, backend, basket);
 
 		expect(basket.queryByText('2x')).toBeInTheDocument();
 		expect(basket.queryByText('37,00 zł')).toBeInTheDocument();
+		expect(checks(backend)).toMatchObject([{ amount: 1 }, { amount: 2 }]);
+	});
+
+	it('counts every one of two quick clicks on the basket button, each with its own check', async () => {
+		const user = userEvent.setup();
+		const backend = await openOrderPage();
+
+		await orderDish(user, backend, 'Żurek');
+
+		const basket = await openBasket(user);
+		const slow = backend.on('POST', VALIDATE_ORDER).replyLater(200, null);
+
+		await user.dblClick(basket.getByRole('button', { name: 'Zwiększ ilość w koszyku: Żurek' }));
+		slow.release();
+		await vi.waitFor(() => expect(checks(backend)).toMatchObject([{ amount: 1 }, { amount: 2 }, { amount: 3 }]));
+		await backend.settled();
+
+		expect(basket.queryByText('3x')).toBeInTheDocument();
+	});
+
+	it('shows in the basket why another portion is refused and keeps the portions', async () => {
+		const user = userEvent.setup();
+		const backend = await openOrderPage();
+
+		await orderDish(user, backend, 'Żurek');
+
+		const basket = await openBasket(user);
+
+		backend.on('POST', VALIDATE_ORDER).reply(400, { message: 'errors.dish.soldOut' });
+		await addPortionInBasket(user, backend, basket);
+
+		expect(basket.queryByText(SOLD_OUT)).toBeInTheDocument();
+		expect(basket.queryByText('1x')).toBeInTheDocument();
+	});
+
+	it('takes the reason out of the basket when a portion is taken away', async () => {
+		const user = userEvent.setup();
+		const backend = await openOrderPage();
+
+		await user.click(screen.getByRole('button', { name: 'Zwiększ ilość: Żurek' }));
+		await orderDish(user, backend, 'Żurek');
+
+		const basket = await openBasket(user);
+
+		backend.on('POST', VALIDATE_ORDER).reply(400, { message: 'errors.dish.soldOut' });
+		await addPortionInBasket(user, backend, basket);
+		await user.click(basket.getByRole('button', { name: 'Zmniejsz ilość w koszyku: Żurek' }));
+
+		expect(basket.queryByText('1x')).toBeInTheDocument();
+		expect(basket.queryByText(SOLD_OUT)).not.toBeInTheDocument();
 	});
 
 	it('takes a portion away from the basket', async () => {

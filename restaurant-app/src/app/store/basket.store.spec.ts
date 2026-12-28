@@ -6,6 +6,7 @@ import { aDeliveryTerms } from '../../testing/builders/delivery-terms';
 import { aDishOrderView } from '../../testing/builders/dish-order-view';
 import { DishOrderView } from '../model/dish/dish-order-view';
 import { DeliveryTerms } from '../model/restaurant/delivery-terms';
+import { MealService } from '../service/meal.service';
 import { MenuService } from '../service/menu.service';
 import { RestaurantService } from '../service/restaurant.service';
 import { BasketStore } from './basket.store';
@@ -104,6 +105,29 @@ describe('BasketStore', () => {
 			basket.addPortion(8);
 
 			expect([...basket.basket().keys()]).toEqual([7]);
+		});
+	});
+
+	describe('orderPortion', () => {
+		it('asks about the unit price in whole grosze, as the backend refuses a longer fraction', async () => {
+			const validateOrder = vi.spyOn(TestBed.inject(MealService), 'validateOrder').mockReturnValue(of(undefined));
+
+			basket.addOrder(aDishOrderView({ id: 7, name: 'Żurek', amount: 1, price: 18.1 }));
+			basket.addPortion(7);
+			basket.addPortion(7);
+
+			await basket.orderPortion(7);
+
+			expect(validateOrder.mock.lastCall?.[1]).toEqual({ dishId: 7, name: 'Żurek', amount: 4, price: 18.1 });
+		});
+
+		it('asks nothing about a dish that is not in the basket', async () => {
+			const validateOrder = vi.spyOn(TestBed.inject(MealService), 'validateOrder');
+
+			const refusal = await basket.orderPortion(7);
+
+			expect(refusal).toBeNull();
+			expect(validateOrder).not.toHaveBeenCalled();
 		});
 	});
 
