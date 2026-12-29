@@ -5,7 +5,7 @@ import { provideAnimations } from '@angular/platform-browser/animations';
 import { provideRouter, withAutoCleanupInjectors, withInMemoryScrolling } from '@angular/router';
 
 import { NgbDatepickerI18n } from '@ng-bootstrap/ng-bootstrap';
-import { provideTranslateService } from '@ngx-translate/core';
+import { provideMissingTranslationHandler, provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 
 import { routes } from './app.routes';
@@ -37,7 +37,7 @@ export const appConfig: ApplicationConfig = {
 		provideAnimations(),
 		provideTranslateService({
 			fallbackLang: LANGUAGES[0],
-			missingTranslationHandler: UnknownKeyHandler,
+			missingTranslationHandler: provideMissingTranslationHandler(UnknownKeyHandler),
 			loader: provideTranslateHttpLoader({ prefix: '/assets/i18n/', suffix: '.json', useHttpBackend: true }),
 		}),
 		provideAppInitializer(() => inject(LanguageService).load()),

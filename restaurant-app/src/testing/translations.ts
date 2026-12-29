@@ -1,6 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 
-import { provideTranslateService, TranslateLoader, TranslateService, TranslationObject } from '@ngx-translate/core';
+import {
+	provideMissingTranslationHandler,
+	provideTranslateService,
+	TranslateLoader,
+	TranslateService,
+	TranslationObject,
+} from '@ngx-translate/core';
 import { firstValueFrom, of } from 'rxjs';
 
 import { UnknownKeyHandler } from '../app/i18n/unknown-key.handler';
@@ -14,7 +20,7 @@ export async function translationsIn(polish: TranslationObject): Promise<Transla
 		providers: [
 			provideTranslateService({
 				fallbackLang: 'pl',
-				missingTranslationHandler: UnknownKeyHandler,
+				missingTranslationHandler: provideMissingTranslationHandler(UnknownKeyHandler),
 				loader: (): TranslateLoader => ({ getTranslation: () => of(polish) }),
 			}),
 		],
