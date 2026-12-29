@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, signal, viewChild, TemplateRef } from '@angular/core';
 import { form, FormField, FormRoot, required } from '@angular/forms/signals';
 
+import { faPenToSquare, faXmark, IconDefinition } from '@fortawesome/free-solid-svg-icons';
 import { FullCalendarModule } from '@fullcalendar/angular';
 import { CalendarOptions } from '@fullcalendar/core';
 import timeGridPlugin from '@fullcalendar/timegrid';
@@ -37,6 +38,14 @@ interface ShiftDraft {
 }
 
 const NO_SHIFT: ShiftDraft = { startShiftDate: null, startShiftTime: null, endShiftTime: null };
+
+/** An icon as HTML text, for the calendar's events, which Angular does not render. */
+function iconHtml({ icon: [width, height, , , path] }: IconDefinition): string {
+	return (
+		`<svg class="d-block" width="16" height="16" viewBox="0 0 ${width} ${height}" fill="currentColor" aria-hidden="true">` +
+		`<path d="${path.toString()}"/></svg>`
+	);
+}
 
 /** An employee's shifts in a week calendar, with the dialog that adds or edits a shift. */
 @Component({
@@ -91,18 +100,22 @@ export class EmployeeScheduleComponent {
 					'<span class="position-relative" style="font-size: 16px;">' +
 					event.timeText +
 					'</span>' +
-					'<button type="button" class="editBtn ms-md-4 position-relative" id="edit-' +
+					'<button type="button" class="icon-button ms-md-auto position-relative" id="edit-' +
 					event.event.id +
 					'"' +
 					' aria-label="' +
 					this.translate.instant('employees.schedule.editShiftLabel', { time: event.timeText }) +
-					'"></button>' +
-					'<button type="button" class="removeBtn ms-md-1 position-relative" id="remove-' +
+					'">' +
+					iconHtml(faPenToSquare) +
+					'</button>' +
+					'<button type="button" class="icon-button ms-md-1 position-relative" id="remove-' +
 					event.event.id +
 					'"' +
 					' aria-label="' +
 					this.translate.instant('employees.schedule.removeShiftLabel', { time: event.timeText }) +
-					'"></button>' +
+					'">' +
+					iconHtml(faXmark) +
+					'</button>' +
 					'</div>',
 			};
 		},

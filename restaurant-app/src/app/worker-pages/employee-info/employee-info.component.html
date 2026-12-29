@@ -29,7 +29,7 @@
 			</div>
 			<div class="col-xl-9 mt-4">
 				<h5 class="fw-light">{{ 'employees.info.personalTitle' | translate }}</h5>
-				<form [formRoot]="employeeForm">
+				<form [formRoot]="employeeForm" autocomplete="off">
 					<app-employee-personal [employee]="employeeForm" />
 					<app-employee-job
 						[employee]="employeeForm"

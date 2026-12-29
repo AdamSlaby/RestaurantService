@@ -29,6 +29,7 @@
 					[formField]="customerForm.name"
 					class="form-control"
 					id="name"
+					autocomplete="given-name"
 					[class.is-invalid]="name.touched() && name.invalid()"
 				/>
 				<app-field-errors [state]="name" />
@@ -41,6 +42,7 @@
 					[formField]="customerForm.surname"
 					class="form-control"
 					id="surname"
+					autocomplete="family-name"
 					[class.is-invalid]="surname.touched() && surname.invalid()"
 				/>
 				<app-field-errors [state]="surname" />
@@ -48,11 +50,12 @@
 			<div class="form-group mb-4">
 				<label for="email">{{ 'reservation.customer.emailField.label' | translate }}</label>
 				<input
-					type="text"
+					type="email"
 					[placeholder]="'reservation.customer.emailField.placeholder' | translate"
 					[formField]="customerForm.email"
 					class="form-control"
 					id="email"
+					autocomplete="email"
 					[class.is-invalid]="email.touched() && email.invalid()"
 				/>
 				<app-field-errors [state]="email" />
@@ -60,11 +63,12 @@
 			<div class="form-group mb-4">
 				<label for="phoneNumber">{{ 'reservation.customer.phoneNumber.label' | translate }}</label>
 				<input
-					type="text"
+					type="tel"
 					[placeholder]="'reservation.customer.phoneNumber.placeholder' | translate"
 					[formField]="customerForm.phoneNr"
 					class="form-control"
 					id="phoneNumber"
+					autocomplete="tel"
 					[class.is-invalid]="phoneNr.touched() && phoneNr.invalid()"
 				/>
 				<app-field-errors [state]="phoneNr" />

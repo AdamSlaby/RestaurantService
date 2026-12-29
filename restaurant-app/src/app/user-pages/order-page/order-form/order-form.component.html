@@ -22,6 +22,7 @@
 			[formField]="orderForm.name"
 			class="form-control"
 			id="name"
+			autocomplete="given-name"
 			[class.is-invalid]="name.touched() && name.invalid()"
 		/>
 		<app-field-errors [state]="name" />
@@ -34,6 +35,7 @@
 			[formField]="orderForm.surname"
 			class="form-control"
 			id="surname"
+			autocomplete="family-name"
 			[class.is-invalid]="surname.touched() && surname.invalid()"
 		/>
 		<app-field-errors [state]="surname" />
@@ -41,11 +43,12 @@
 	<div class="form-group mb-4 col-md-5 d-md-inline-block">
 		<label for="email">{{ 'order.form.emailField.label' | translate }}</label>
 		<input
-			type="text"
+			type="email"
 			[placeholder]="'order.form.emailField.placeholder' | translate"
 			[formField]="orderForm.email"
 			class="form-control"
 			id="email"
+			autocomplete="email"
 			[class.is-invalid]="email.touched() && email.invalid()"
 		/>
 		<app-field-errors [state]="email" />
@@ -53,11 +56,12 @@
 	<div class="form-group mb-4 offset-md-2 col-md-5 d-md-inline-block">
 		<label for="phoneNumber">{{ 'order.form.phoneNumber.label' | translate }}</label>
 		<input
-			type="text"
+			type="tel"
 			[placeholder]="'order.form.phoneNumber.placeholder' | translate"
 			[formField]="orderForm.phoneNr"
 			class="form-control"
 			id="phoneNumber"
+			autocomplete="tel"
 			[class.is-invalid]="phoneNr.touched() && phoneNr.invalid()"
 		/>
 		<app-field-errors [state]="phoneNr" />
@@ -69,6 +73,7 @@
 		<select
 			class="form-select"
 			id="citySelect"
+			autocomplete="address-level2"
 			[formField]="orderForm.address.city"
 			[class.is-invalid]="city.touched() && city.invalid()"
 		>
@@ -123,6 +128,7 @@
 			[formField]="orderForm.address.postcode"
 			class="form-control"
 			id="postcode"
+			autocomplete="postal-code"
 			[class.is-invalid]="postcode.touched() && postcode.invalid()"
 		/>
 		<app-field-errors [state]="postcode" />

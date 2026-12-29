@@ -36,7 +36,7 @@
 			</div>
 			<div class="col-xl-9">
 				@if (isOnline) {
-					<form [formRoot]="onlineOrderForm">
+					<form [formRoot]="onlineOrderForm" autocomplete="off">
 						<app-order-customer [order]="onlineOrderForm" [cities]="cities" />
 
 						<hr class="mt-0 mb-2 mb-md-4" />

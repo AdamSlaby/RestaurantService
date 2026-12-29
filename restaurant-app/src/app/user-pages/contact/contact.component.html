@@ -63,6 +63,7 @@
 							[formField]="contactForm.name"
 							class="form-control"
 							id="name"
+							autocomplete="given-name"
 							[class.is-invalid]="name.touched() && name.invalid()"
 						/>
 						<app-field-errors [state]="name" />
@@ -70,11 +71,12 @@
 					<div class="form-group mb-4">
 						<label for="email">{{ 'contact.page.emailField.label' | translate }}</label>
 						<input
-							type="text"
+							type="email"
 							[placeholder]="'contact.page.emailField.placeholder' | translate"
 							[formField]="contactForm.email"
 							class="form-control"
 							id="email"
+							autocomplete="email"
 							[class.is-invalid]="email.touched() && email.invalid()"
 						/>
 						<app-field-errors [state]="email" />
@@ -82,11 +84,12 @@
 					<div class="form-group mb-4">
 						<label for="phoneNumber">{{ 'contact.page.phoneNumber.label' | translate }}</label>
 						<input
-							type="text"
+							type="tel"
 							[placeholder]="'contact.page.phoneNumber.placeholder' | translate"
 							[formField]="contactForm.phoneNumber"
 							class="form-control"
 							id="phoneNumber"
+							autocomplete="tel"
 							[class.is-invalid]="phoneNumber.touched() && phoneNumber.invalid()"
 						/>
 						<app-field-errors [state]="phoneNumber" />
