@@ -1,12 +1,26 @@
+map $uri $static_expires {
+    default epoch;
+    "~^/(media/)?[^/]+-[A-Za-z0-9_-]{8}\.(js|css|woff2?|jpg|png|svg)$" 1y;
+}
+
 server {
     listen 4200;
     server_name localhost;
     root /usr/share/nginx/html;
     index index.html;
+    expires $static_expires;
+
+    gzip on;
+    gzip_comp_level 6;
+    gzip_vary on;
+    gzip_min_length 1024;
+    gzip_types text/css application/javascript application/json image/svg+xml;
 
     add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: ${IMAGE_ORIGIN}; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
 
     location /api/ {
+        expires off;
+        gzip off;
         proxy_pass ${API_GATEWAY}/;
         proxy_set_header Origin "";
         client_max_body_size 6m;

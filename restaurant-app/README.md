@@ -42,6 +42,8 @@ nginx forwards `/api/…` to the backend gateway without the prefix (`nginx/defa
 - `API_GATEWAY`: the gateway's address as nginx inside the container reaches it, without a trailing slash. The default `http://localhost:9000` is the container itself, so either run it with `--network host` or pass the address, e.g. `docker run -p 4200:4200 -e API_GATEWAY=http://host.docker.internal:9000 …`. Requests reach the gateway without an `Origin` header, so its CORS rule does not apply to them, and bodies up to 6 MB pass (the backend's upload limit).
 - `IMAGE_ORIGIN`: where the browser loads the backend's images from (the backend's `PUBLIC_URL`), allowed by the Content-Security-Policy; default `http://localhost:9000`. When the backend serves images under the app's own `/api`, the origin is the app's and this only needs to match it.
 
+nginx compresses text files with gzip. Files with a content hash in the name are cached for a year; everything else (`index.html`, `assets/`) is revalidated on every request. Responses under `/api/` are passed on unchanged in both respects.
+
 nginx sends a Content-Security-Policy: scripts, connections and fonts only from the app's origin, styles also inline (Angular's component styles), images from the app, `data:` and `IMAGE_ORIGIN`, no framing. The fonts' licences are served under `/licenses/fonts/`.
 
 ## Architecture
