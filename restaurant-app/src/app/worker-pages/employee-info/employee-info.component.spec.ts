@@ -343,6 +343,28 @@ describe('Employee details', () => {
 		expect(screen.queryByRole('button', { name: 'Usuń godziny pracy: 10:00 - 18:00' })).toBeInTheDocument();
 	});
 
+	it("draws an icon on a shift's edit and remove buttons", async () => {
+		const user = userEvent.setup();
+
+		await openEmployeeDetails(
+			user,
+			anEmployeeInfo({
+				schedulesInfo: [aShift({ startShift: `${TODAY}T10:00:00`, endShift: `${TODAY}T18:00:00` })],
+			}),
+		);
+
+		const iconSizes = screen.getAllByRole('button', { name: /(Edytuj|Usuń) godziny pracy/ }).map((button) => {
+			const box = button.querySelector('svg path')?.getBoundingClientRect();
+
+			return [Math.ceil(box?.width ?? 0) > 5, Math.ceil(box?.height ?? 0) > 5];
+		});
+
+		expect(iconSizes).toEqual([
+			[true, true],
+			[true, true],
+		]);
+	});
+
 	it("names the shift dialog's date button and time pickers", async () => {
 		const user = userEvent.setup();
 
